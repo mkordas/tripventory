@@ -72,7 +72,16 @@ The full OP-08 catalogue edition is delivered in one change, with a guarded one-
 
 On 2027-01-02 the owner chose to run the cutover as a step of the deployment workflow. The database is Neon in Frankfurt (#1153), so there is no provider backup that this workflow could order. Start `hourly.yml` on `main` with `identity_cutover=check`, then with `activate`.
 
-`check` leaves the service open. A revision without traffic asks the real server and is removed again. It fails if the server is not Neon, if the service may not create, rename and remove a database, if there is no room for a second copy, or if a retired id has a reference. It prints only these answers, sizes and table names.
+`check` leaves the service open. A revision without traffic asks the real server and is removed again. It fails in these cases:
+
+- The server is not Neon.
+- The service does not own the database, or may not read every table.
+- Copying a database, or exchanging two names in one transaction, does not work. This is tried on empty databases.
+- The database has settings of its own, which a copy does not take along.
+- There is no room for a second copy, or the name for the way back is taken.
+- A retired id has a reference.
+
+It prints only these answers, sizes, the number of sessions of other roles, and table names. While it runs, its address is public and shows the same.
 
 `activate` does this in order:
 
@@ -82,15 +91,15 @@ On 2027-01-02 the owner chose to run the cutover as a step of the deployment wor
 4. Runs the guarded cutover in one transaction.
 5. Starts the same version without approval and waits for `/actuator/health/catalogueIdentitySteady`. That answer is UP only if the receipt is committed in the database and the approval is gone. Then the service is marked with the label `identity-cutover` and opened.
 
-If a step fails, or the run is cancelled or lost, the job `identity` opens the service again. It first stops an approved instance that may still run. Then it asks the database: the new version answers only if the cutover was committed, and with `prove-pending` only if it was not. It chooses an image only on one of these proofs. Without a proof the service stays closed and nothing is guessed. `identity_cutover=recover` starts the same job by hand. The service itself keeps the state, in an environment variable with the previous image. Do not retry by weakening the guard or deleting old records.
+If a step fails, or the run is cancelled or lost, the job `identity` tries to open the service again. It first stops an instance that may still change the database. Then it asks the database: the new version answers only if the cutover was committed, and with `prove-pending` only if it was not. It chooses an image only on one of these proofs. Without a proof the service stays closed and nothing is guessed; start `identity_cutover=recover` when the server answers again. The service itself keeps the state, in an environment variable with the previous image. Do not retry by weakening the guard or deleting old records.
 
 The guard refuses any visit, wish, achievement or collection entry on one of the old ids, also a closed one. It also refuses private binary content that it cannot read: a connected mailbox and a story draft, which expires after seven days. The workflow prints the table name if it may read the log. A local database of a developer needs `TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_APPROVED=true` once, or a fresh volume.
 
-Rehearsed on 2027-01-02 on PostGIS with a database that `main` created, plus 30,000 synthetic places: the check while the previous version served, copy and cutover on a quarter of one processor (114 seconds of the 240 that the startup probe allows), the receipt without approval, the refused `prove-pending`, the copy put back, and the previous version on it. The rehearsal ran on plain PostgreSQL. The real Neon server is proved only by `check` in the workflow.
+Rehearsed on 2027-01-02 on PostGIS with a database that `main` created, plus 30,000 synthetic places: the check while the previous version served, copy and cutover on a quarter of one processor (114 seconds of the 240 that the startup probe allows), the receipt without approval, the refused `prove-pending`, the copy put back, and the previous version on it. The rehearsal ran on plain PostgreSQL. It proves nothing about the real Neon and Cloud Run. `check` tries the steps there, but not the copy of the real database and not the time it takes.
 
 Until the public receipt is there, `revision.py` holds every ordinary Web deployment. The migration has the highest number, so that an older version still starts after it. A lower number would make Flyway refuse the older version.
 
-The copy holds private data and is for this cutover only. Remove it within seven days with `identity_cutover=drop-backup`. To go back while it exists, the owner can start `identity_cutover=restore-backup`. It closes and stops the service, puts the copy in place of the database in one transaction, and starts the previous version. Writes made since the cutover are then no longer in the app. They stay in `<database>_after_unesco_primary` until somebody removes it. Do not put a binary from before the cutover on the new database: it recreates retired rows or does not start.
+The copy holds private data and is for this cutover only. Remove it within seven days with `identity_cutover=drop-backup`. To go back while it exists, the owner can start `identity_cutover=restore-backup`. It first asks, with the service open, whether the copy can come back. Then it closes and stops the service, exchanges the two databases in one transaction, and starts the previous version. If the exchange fails, the version after the cutover opens again with all data. After a way back, writes made since the cutover are no longer in the app. They stay in `<database>_after_unesco_primary` until the owner removes it, and until then a new cutover is refused. Grants of the database to other roles are not in the copy. Do not put a binary from before the cutover on the new database: it recreates retired rows or does not start.
 
 The exact fresh/legacy PostGIS integration tests, concurrent/rollback behavior, native/web CI and current visual evidence are release prerequisites; no production migration is claimed until these and operational verification actually pass.
 

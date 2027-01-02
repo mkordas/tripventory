@@ -29,7 +29,8 @@ internal class CatalogueCutoverBackup : ApplicationContextInitializer<Configurab
             env.getRequiredProperty("spring.datasource.password"),
         )
         when (mode) {
-            "check" -> answerHealthOnly(port(env), backup.check())
+            "check" -> answerHealthOnly(port(env), backup.check().json())
+            "check-restore" -> answerHealthOnly(port(env), """{"status":"UP","missing":${words(backup.missingForRestore())}}""")
             "create" -> backup.create()
             "restore" -> {
                 backup.restore()
@@ -48,8 +49,8 @@ internal class CatalogueCutoverBackup : ApplicationContextInitializer<Configurab
 }
 
 /** Only the startup probe, or the workflow through a private tag, asks. This version must not touch the database any further. */
-private fun answerHealthOnly(port: Int, report: CutoverCheck? = null): Nothing {
-    val body = (report?.json() ?: """{"status":"UP"}""").toByteArray()
+private fun answerHealthOnly(port: Int, report: String = """{"status":"UP"}"""): Nothing {
+    val body = report.toByteArray()
     HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0).apply {
         createContext("/actuator/health") { exchange ->
             exchange.use {
@@ -65,38 +66,87 @@ private fun answerHealthOnly(port: Int, report: CutoverCheck? = null): Nothing {
 
 /** What the real server allows. Fixed words, table names and megabytes only: the workflow log is public. */
 internal data class CutoverCheck(
-    val neon: Boolean, val copies: Boolean, val databaseMb: Long, val usedMb: Long, val limitMb: Long?, val blockers: List<String>,
+    val neon: Boolean, val missing: List<String>, val databaseMb: Long, val usedMb: Long, val limitMb: Long?,
+    val otherSessions: Long, val blockers: List<String>,
 ) {
-    fun json() = """{"status":"UP","neon":$neon,"copies":$copies,"databaseMb":$databaseMb,"usedMb":$usedMb,"limitMb":$limitMb,"blockers":[${blockers.joinToString(",") { "\"$it\"" }}]}"""
+    fun json() = """{"status":"UP","neon":$neon,"missing":${words(missing)},"databaseMb":$databaseMb,"usedMb":$usedMb,"limitMb":$limitMb,"otherSessions":$otherSessions,"blockers":${words(blockers)}}"""
 }
 
-internal class DatabaseCopy(url: String, private val user: String, private val password: String, private val drainSeconds: Int = 60) {
+private fun words(all: List<String>) = all.joinToString(",", "[", "]") { "\"$it\"" }
+
+internal class DatabaseCopy(url: String, private val user: String, private val password: String, private val drainSeconds: Int = 20) {
     private val source = JdbcAddress.of(url)
     val name = "${source.database}$SUFFIX"
+    private val aside = "${source.database}$ASIDE"
 
-    /**
-     * Changes nothing that a traveller or an older version could see, and takes no lock on a table. An empty database is
-     * created, renamed and removed, because these are the steps of the copy and of its way back.
-     */
-    fun check(): CutoverCheck {
-        val (probe, renamed) = "${source.database}_cutover_probe" to "${source.database}_cutover_probe_renamed"
-        return connect(ADMIN).use { admin ->
-            val copies = try {
-                for (left in listOf(probe, renamed)) admin.run("DROP DATABASE IF EXISTS ${quote(left)}")
-                admin.run("CREATE DATABASE ${quote(probe)}")
-                admin.run("ALTER DATABASE ${quote(probe)} RENAME TO ${quote(renamed)}")
-                admin.run("DROP DATABASE ${quote(renamed)}")
-                true
-            } catch (_: SQLException) {
-                false
-            }
+    /** Changes nothing that a traveller or an older version could see, and takes no lock on a table. */
+    fun check(): CutoverCheck = connect(ADMIN).use { admin ->
+        connect(source.database).use { db ->
             CutoverCheck(
-                source.neon, copies,
+                source.neon,
+                listOfNotNull(
+                    "ownership of the database".takeUnless { owns(admin, source.database) },
+                    "a free name for the way back".takeIf { exists(admin, aside) },
+                    // A copy does not take these along.
+                    "the settings of the database".takeIf {
+                        admin.number("SELECT count(*) FROM pg_db_role_setting s JOIN pg_database d ON d.oid = s.setdatabase WHERE d.datname = '${source.database}'") > 0
+                    },
+                    "the right to read every table".takeIf {
+                        db.number("SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE $TABLES AND NOT (has_schema_privilege(n.oid, 'USAGE') AND has_table_privilege(c.oid, 'SELECT'))") > 0
+                    },
+                    "copying and exchanging databases".takeUnless { rehearse(admin) },
+                ),
                 admin.number("SELECT (pg_database_size('${source.database}') / 1048576)::bigint"),
                 admin.number("SELECT trunc(coalesce(sum(pg_database_size(datname)), 0) / 1048576) FROM pg_database WHERE has_database_privilege(datname, 'CONNECT')"),
                 admin.number("SELECT coalesce(max(setting::bigint), 0) FROM pg_settings WHERE name = 'neon.max_cluster_size'").takeIf { it > 0 },
-                connect(source.database).use(::blockers),
+                admin.number("SELECT count(*) FROM pg_stat_activity WHERE datname = '${source.database}' AND usename IS DISTINCT FROM current_user"),
+                blockers(db),
             )
+        }
+    }
+
+    /** What the way back needs, asked while the service is still open. */
+    fun missingForRestore(): List<String> = connect(ADMIN).use { admin ->
+        listOfNotNull(
+            "the copy".takeUnless { exists(admin, name) && owns(admin, name) && !connect(name).use(::activated) && connect(name).use { it.number("SELECT count(*) FROM geo_entity") } > 0 },
+            "ownership of the database".takeUnless { owns(admin, source.database) },
+            "a free name for the database of today".takeIf { exists(admin, aside) },
+        )
+    }
+
+    /** The steps of the copy and of its way back, on two empty databases that go again. */
+    private fun rehearse(admin: Connection): Boolean {
+        val (one, two, free) = listOf("one", "two", "free").map { "${source.database}_cutover_probe_$it" }
+        fun clear() = listOf(one, two, free).forEach { admin.run("DROP DATABASE IF EXISTS ${quote(it)}") }
+        return try {
+            clear()
+            admin.run("CREATE DATABASE ${quote(one)}")
+            admin.run("CREATE DATABASE ${quote(two)} TEMPLATE ${quote(one)}")
+            exchange(admin, one, two, free)
+            true
+        } catch (_: SQLException) {
+            false
+        } finally {
+            runCatching(::clear)
+        }
+    }
+
+    private fun exists(admin: Connection, database: String) = admin.number("SELECT count(*) FROM pg_database WHERE datname = '$database'") > 0
+    private fun owns(admin: Connection, database: String) =
+        admin.number("SELECT count(*) FROM pg_database WHERE datname = '$database' AND pg_has_role(datdba, 'USAGE')") > 0
+
+    /** [present] gets the name [aside] and [next] gets the name of [present], both or none. */
+    private fun exchange(admin: Connection, present: String, next: String, aside: String) {
+        admin.autoCommit = false
+        try {
+            admin.run("ALTER DATABASE ${quote(present)} RENAME TO ${quote(aside)}")
+            admin.run("ALTER DATABASE ${quote(next)} RENAME TO ${quote(present)}")
+            admin.commit()
+        } catch (failure: SQLException) {
+            admin.rollback()
+            throw failure
+        } finally {
+            admin.autoCommit = true
         }
     }
 
@@ -126,7 +176,7 @@ internal class DatabaseCopy(url: String, private val user: String, private val p
             waitUntilAlone(admin)
             // A copy of an earlier, rolled back attempt misses what was written since.
             admin.run("DROP DATABASE IF EXISTS ${quote(name)}")
-            copy(admin)
+            whenAlone { admin.run("CREATE DATABASE ${quote(name)} TEMPLATE ${quote(source.database)}") }
         }
         val original = connect(source.database).use(::contents)
         check(original.isNotEmpty() && original == connect(name).use(::contents)) { "The copy differs from the database" }
@@ -149,10 +199,7 @@ internal class DatabaseCopy(url: String, private val user: String, private val p
         if (!connect(source.database).use(::activated)) return log.info("$LOG the earlier database is already back")
         connect(ADMIN).use { admin ->
             waitUntilAlone(admin)
-            admin.autoCommit = false
-            admin.run("ALTER DATABASE ${quote(source.database)} RENAME TO ${quote("${source.database}$ASIDE")}")
-            admin.run("ALTER DATABASE ${quote(name)} RENAME TO ${quote(source.database)}")
-            admin.commit()
+            whenAlone { exchange(admin, source.database, name, aside) }
         }
         check(!connect(source.database).use(::activated)) { "The copy differs from the database" }
         log.info("$LOG the earlier database is back")
@@ -166,13 +213,12 @@ internal class DatabaseCopy(url: String, private val user: String, private val p
     }
 
     /** The server itself refuses while any session is left, also one of its own maintenance, which passes. */
-    private fun copy(admin: Connection) {
-        repeat(COPY_ATTEMPTS) { attempt ->
+    private fun whenAlone(step: () -> Unit) {
+        repeat(ATTEMPTS) { attempt ->
             try {
-                admin.run("CREATE DATABASE ${quote(name)} TEMPLATE ${quote(source.database)}")
-                return
+                return step()
             } catch (inUse: SQLException) {
-                if (inUse.sqlState != OBJECT_IN_USE || attempt == COPY_ATTEMPTS - 1) throw inUse
+                if (inUse.sqlState != OBJECT_IN_USE || attempt == ATTEMPTS - 1) throw inUse
                 Thread.sleep(5_000)
             }
         }
@@ -212,7 +258,7 @@ internal class DatabaseCopy(url: String, private val user: String, private val p
     /** The number and the content of the rows of every table. */
     private fun contents(db: Connection): Map<String, List<String>> = db.rows(
         """SELECT format('%I.%I', n.nspname, c.relname) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE c.relkind = 'r' AND n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname !~ '^pg_(toast|temp)'"""
+            WHERE $TABLES"""
     ).associate { (table) -> table to db.rows("SELECT count(*), coalesce(sum(hashtextextended(t::text, 0)), 0) FROM $table t").single() }
 
     private fun Connection.rows(sql: String): List<List<String>> = createStatement().use { query ->
@@ -230,7 +276,8 @@ internal class DatabaseCopy(url: String, private val user: String, private val p
         const val ADMIN = "postgres"
         const val SUFFIX = "_before_unesco_primary"
         const val ASIDE = "_after_unesco_primary"
-        const val COPY_ATTEMPTS = 6
+        const val ATTEMPTS = 6
+        const val TABLES = "c.relkind = 'r' AND n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname !~ '^pg_(toast|temp)'"
         const val OBJECT_IN_USE = "55006"
         const val LOG = "catalogue-cutover:"
         val log = LoggerFactory.getLogger(CatalogueCutoverBackup::class.java)

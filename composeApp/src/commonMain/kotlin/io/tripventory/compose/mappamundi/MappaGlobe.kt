@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.*
 import io.tripventory.compose.common.rememberReducedMotion
-import io.tripventory.compose.explore.map.atlasPaletteFor
+import io.tripventory.compose.explore.map.FlatAtlasPalette
 import io.tripventory.compose.globe.GlobeVector
 import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.shared.mappamundi.MappaMeasure
@@ -481,7 +481,7 @@ internal fun DrawScope.drawGlobeRoof(
 
 /** Sea, sunlight and atmosphere in globe radii. */
 private class GlobeLight(background: Color) {
-    private val palette = atlasPaletteFor(darkTheme = true)
+    private val palette = FlatAtlasPalette
     private val sky = palette.graticule.copy(alpha = 1f)
     val land = lerp(palette.unvisitedLand, palette.oceanTop, 0.15f)
     val coast = palette.border.copy(alpha = 0.6f)

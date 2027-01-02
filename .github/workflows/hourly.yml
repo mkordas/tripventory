@@ -148,8 +148,8 @@ jobs:
               --remove-env-vars=TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_APPROVED \
               --startup-probe='httpGet.path=/actuator/health/readiness,httpGet.port=8080,periodSeconds=10,timeoutSeconds=5,failureThreshold=24' --quiet
           fi
-          curl -fsS --max-time 60 "$URL/actuator/health/readiness" | jq -e '.status == "UP"'
-          curl -fsS --max-time 30 "$URL/actuator/health/catalogueIdentitySteady" | jq -e '.status == "UP"'
+          curl -fsS --retry 10 --retry-delay 6 --retry-all-errors --max-time 60 "$URL/actuator/health/readiness" | jq -e '.status == "UP"'
+          curl -fsS --retry 10 --retry-delay 6 --retry-all-errors --max-time 30 "$URL/actuator/health/catalogueIdentitySteady" | jq -e '.status == "UP"'
           test "$(curl -fsS --max-time 30 "$URL/revision.txt")" = "$DEPLOY_SHA"
 
   # Its own job and time: a cancelled or lost deployment job cannot clean up after itself.

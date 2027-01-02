@@ -34,7 +34,8 @@ import java.util.concurrent.Executors
 @ExtendWith(OutputCaptureExtension::class)
 @SpringBootTest(classes = [CorrelationProbeApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("prod", "correlation-probe")
-@TestPropertySource(properties = ["spring.flyway.enabled=false"])
+// Without a database there is no catalogue receipt for the readiness group.
+@TestPropertySource(properties = ["spring.flyway.enabled=false", "management.endpoint.health.validate-group-membership=false"])
 class ProductionLoggingCorrelationIntegrationTest {
     @LocalServerPort lateinit var port: String
     @Autowired lateinit var objectMapper: ObjectMapper

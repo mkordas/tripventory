@@ -49,17 +49,21 @@ class CatalogueCutoverBackupTest {
 
     @Test
     fun `the copy comes back after a cutover and a repeated start changes nothing`() {
-        open().use { it.run("CREATE TABLE day(note text); INSERT INTO day VALUES ('before')") }
+        open().use { it.run("CREATE TABLE geo_entity(id int); INSERT INTO geo_entity VALUES (1); CREATE TABLE day(note text); INSERT INTO day VALUES ('before')") }
         val copy = copy(1)
+        assertEquals(listOf("the copy"), copy.missingForRestore())
         copy.create()
+        assertEquals(emptyList<String>(), copy.missingForRestore())
         open().use { it.run("CREATE TABLE catalogue_identity_cutover(edition text); INSERT INTO catalogue_identity_cutover VALUES ('x'); INSERT INTO day VALUES ('after')") }
         repeat(2) { copy.restore() }
         assertEquals(1, open().use { it.number("SELECT count(*) FROM day WHERE note = 'before'") })
         assertEquals(1, open().use { it.number("SELECT count(*) FROM day") })
         val aside = JdbcAddress.of(url).to("cutover_copy_test_after_unesco_primary")
         assertEquals(2, open(aside).use { it.number("SELECT count(*) FROM day") }, "what was written since stays")
+        // The database that was put aside blocks a second round before the service closes, and is never replaced.
+        assertEquals(listOf("the copy", "a free name for the database of today"), copy.missingForRestore())
         open(JdbcAddress.of(url).to("postgres")).use { it.run("DROP DATABASE cutover_copy_test_after_unesco_primary") }
-        open().use { it.run("DROP TABLE day") }
+        open().use { it.run("DROP TABLE day, geo_entity") }
     }
 
     @Test
@@ -73,13 +77,27 @@ class CatalogueCutoverBackupTest {
         }
         val before = open().use { it.number("SELECT count(*) FROM pg_database") }
         val clean = copy(1).check()
-        assertEquals(listOf(true, emptyList<String>(), null, false), listOf(clean.copies, clean.blockers, clean.limitMb, clean.neon))
+        assertEquals(listOf(emptyList<String>(), emptyList<String>(), null, false), listOf(clean.missing, clean.blockers, clean.limitMb, clean.neon))
         open().use { it.run("INSERT INTO visit_episode VALUES ('$old'); INSERT INTO letters VALUES ('x'); INSERT INTO collection VALUES (1, gen_random_uuid()); INSERT INTO collection_member VALUES (1, '$old')") }
         val blocked = copy(1).check()
         assertEquals(setOf("visit_episode.geo_entity_id", "letters.sealed", "collection_member.own"), blocked.blockers.toSet())
         assertTrue(blocked.json().contains("\"blockers\":[\"visit_episode.geo_entity_id\""))
         assertEquals(before, open().use { it.number("SELECT count(*) FROM pg_database") })
         open().use { it.run("DROP TABLE visit_episode, letters, collection_member, collection, geo_entity") }
+    }
+
+    @Test
+    fun `the check notices a role that may create databases but not copy this one`() {
+        val (role, database) = "cutover_guest" to JdbcAddress.of(url).database
+        open().use { it.run("CREATE TABLE geo_entity(id uuid); CREATE ROLE $role LOGIN CREATEDB PASSWORD 'x'; ALTER DATABASE $database SET work_mem = '5MB'; CREATE TABLE collection(id int, owner_user_id uuid); CREATE TABLE collection_member(collection_id int, geo_entity_id uuid); GRANT SELECT ON collection, collection_member TO $role") }
+        try {
+            assertEquals(
+                listOf("ownership of the database", "the settings of the database", "the right to read every table"),
+                DatabaseCopy(url, role, "x").check().missing,
+            )
+        } finally {
+            open().use { it.run("ALTER DATABASE $database RESET ALL; DROP TABLE geo_entity, collection, collection_member; DROP ROLE $role") }
+        }
     }
 
     @Test

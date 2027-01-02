@@ -4,11 +4,11 @@
 check <image>         ask the real database server, through a revision without traffic, whether the cutover can work
 activate <image>      check, close the service, stop it, copy the database, activate once, restart without approval, open
 recover               after a failed, cancelled or lost activation: open again with the version the database proves
-restore-backup        after a finished cutover: put the copy and the previous version back; later writes are set aside
+restore-backup        after a finished cutover: ask first whether the copy can come back, then put the copy and the previous version back; later writes are set aside
 drop-backup           remove the private copy of the database, which stays on the database server until then
 
 The service itself keeps the state, so a lost runner loses nothing: PREVIOUS names the image to return to from the
-first approved start until one outcome is proved.
+first start that may change the database until one outcome is proved. BEFORE names it as long as the copy exists.
 
 This repository and its logs are public: print no configuration value and no log line other than the cutover's own.
 """
@@ -27,6 +27,7 @@ PREVIOUS = "TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_PREVIOUS_IMAGE"
 BEFORE = "TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_BEFORE_IMAGE"
 ORDINARY = f"--remove-env-vars={APPROVED},{BACKUP}"
 INGRESS, SCALING = "run.googleapis.com/ingress", "run.googleapis.com/scalingMode"
+INSTANCES = "run.googleapis.com/manualInstanceCount"
 LONGEST_REQUEST = 900
 MESSAGES = ("catalogue-cutover:", "Catalogue cutover blocked:", "Existing catalogue requires", "Existing curated identity is",
             "An existing catalogue appeared", "Catalogue identity reference scan", "Old active identity has",
@@ -110,24 +111,27 @@ def fetch(url):
         ["curl", "-fsS", "--retry", "5", "--retry-all-errors", "--retry-delay", "5", "--max-time", "60", "--max-filesize", "8192", url], text=True))
 
 
-def check(image, run=gcloud, sleep=time.sleep, read=fetch):
-    """The service stays open. The revision gets no traffic, changes nothing in the data and goes again."""
-    service = describe(run)
-    closable(service)
+def ask(mode, image, run, sleep, read):
+    """One answer of the real database server. The service stays open: the revision gets no traffic and goes again."""
     print("Cutover: checking the database server", flush=True)
     try:
         update(run, "--no-traffic", f"--tag={TAG}", f"--image={image}", PLAIN,
-               f"--update-env-vars={BACKUP}=check,{PREVIOUS}={container(service)['image']}")
+               f"--update-env-vars={BACKUP}={mode},{PREVIOUS}={container(describe(run))['image']}")
         url = next(t["url"] for t in describe(run)["status"]["traffic"] if t.get("tag") == TAG)
-        report = read(url + "/actuator/health")
+        return read(url + "/actuator/health")
     finally:
         end_check(describe(run), run, sleep)
-    for name in ("neon", "copies", "databaseMb", "usedMb", "limitMb", "blockers"):
+
+
+def check(image, run=gcloud, sleep=time.sleep, read=fetch):
+    closable(describe(run))
+    report = ask("check", image, run, sleep, read)
+    for name in ("neon", "missing", "databaseMb", "usedMb", "limitMb", "otherSessions", "blockers"):
         print(f"  {name}: {json.dumps(report[name])}", flush=True)
     if report["neon"] is not True:
         raise ValueError("The database is not on the documented server")
-    if report["copies"] is not True:
-        raise ValueError("The database server does not let this service make, rename and remove a copy")
+    if report["missing"]:
+        raise ValueError("The copy or its way back would not work: " + ", ".join(report["missing"]))
     if report["limitMb"] and report["usedMb"] + 1.1 * report["databaseMb"] > report["limitMb"]:
         raise ValueError("There is no room for the copy")
     if report["blockers"]:
@@ -137,13 +141,34 @@ def check(image, run=gcloud, sleep=time.sleep, read=fetch):
 def end_check(service, run, sleep):
     previous = setting(service, PREVIOUS)
     if previous:
-        attempt(run, sleep, "--no-traffic", f"--image={previous}", f"--remove-env-vars={BACKUP},{PREVIOUS}", PLAIN)
-    newest_gets_traffic(run, sleep)
+        attempt(run, sleep, "--no-traffic", f"--image={previous}", f"--remove-env-vars={BACKUP},{PREVIOUS}", READY if activated(service) else PLAIN)
+    settle(run, sleep, "--to-latest", lambda s: any(t.get("latestRevision") and t.get("percent") == 100 for t in s["status"]["traffic"]), "update-traffic")
+    settle(run, sleep, f"--remove-tags={TAG}", newest_has_traffic, "update-traffic")
 
 
-def newest_gets_traffic(run, sleep):
-    for flags in (["--to-latest"], [f"--remove-tags={TAG}"]):
-        attempt(lambda *args, **_: run("run", "services", "update-traffic", *args[3:]), sleep, *flags)
+def settle(run, sleep, flag, reached, command="update"):
+    """A change that makes no revision. gcloud also fails when the change is there but the newest revision is a broken one,
+    as after a refused cutover. So the service itself decides."""
+    for left in reversed(range(3)):
+        try:
+            return run("run", "services", command, SERVICE, region(), flag, "--quiet")
+        except subprocess.CalledProcessError:
+            service = describe(run)
+            if reached(service) and service["status"].get("observedGeneration") == service["metadata"]["generation"]:
+                return None
+            if not left:
+                raise
+            sleep(15)
+
+
+def close(run, sleep):
+    settle(run, sleep, "--ingress=internal", lambda s: outer(s).get(INGRESS) == "internal")
+    settle(run, sleep, "--scaling=0", lambda s: outer(s).get(SCALING) == "manual" and str(outer(s).get(INSTANCES)) == "0")
+
+
+def reopen(run, sleep):
+    settle(run, sleep, "--scaling=auto", lambda s: outer(s).get(SCALING, "automatic") == "automatic")
+    settle(run, sleep, "--ingress=all", is_open)
 
 
 def activate(image, run=gcloud, sleep=time.sleep, read=fetch):
@@ -151,8 +176,7 @@ def activate(image, run=gcloud, sleep=time.sleep, read=fetch):
     service = describe(run)
     timeout = closable(service)
     print("Cutover: closing", flush=True)
-    update(run, "--ingress=internal")
-    update(run, "--scaling=0")
+    close(run, sleep)
     # A request that was already running may still write until it times out.
     sleep(timeout + 30)
     print("Cutover: copying and activating", flush=True)
@@ -180,11 +204,6 @@ def complete(run, sleep, previous):
     reopen(run, sleep)
 
 
-def reopen(run, sleep):
-    attempt(run, sleep, "--scaling=auto")
-    attempt(run, sleep, "--ingress=all")
-
-
 def starts(run, *flags):
     try:
         update(run, *flags)
@@ -194,43 +213,38 @@ def starts(run, *flags):
 
 
 def recover(run=gcloud, sleep=time.sleep):
-    """True when the cutover is complete. An image is chosen only on proof from the database, never on a failure."""
+    """True when the version after the cutover is open. An image is chosen only on proof from the database, never on a failure."""
     service = describe(run)
-    if setting(service, BACKUP) == "restore" or setting(service, BEFORE) == container(service)["image"]:
-        finish_restore(service, run, sleep)
-        return False
-    if activated(service):
-        reopen(run, sleep)
-        print("The cutover was complete. The new version is open")
-        return True
     previous, image = setting(service, PREVIOUS), container(service)["image"]
-    if setting(service, BACKUP) == "check" or (is_open(service) and not previous and not newest_has_traffic(service)):
+    if (setting(service, BACKUP) or "").startswith("check") or (is_open(service) and not previous and not newest_has_traffic(service)):
         end_check(service, run, sleep)
-        print("Only the check was running. The service was open all the time")
-        return False
+        print("Only a check was running. The service was open all the time")
+        return activated(service)
     if not previous:
-        # The approved version never started, or the previous one is back already.
-        if is_open(service):
-            print("The service was not changed")
-        else:
+        # The cutover is complete, or never started, or the previous version is back already.
+        if not is_open(service):
             reopen(run, sleep)
-            print("The cutover did not start. The previous version is open")
-        return False
+        print(f"The {'version after the cutover' if activated(service) else 'previous version'} is open")
+        return activated(service)
     if image != previous:
         explain(run)
-        # A cancelled workflow does not cancel an approved instance. Stop it before asking the database.
-        attempt(run, sleep, "--ingress=internal")
-        attempt(run, sleep, "--scaling=0")
+        # A cancelled workflow does not cancel an instance that may still change the database. Stop it before asking.
+        close(run, sleep)
         sleep(60)
         if proved_complete(run, sleep, image):
             complete(run, sleep, previous)
-            print("The cutover was complete. The new version is open")
+            print("The database has the cutover. The version after it is open")
             return True
-    attempt(run, sleep, f"--image={previous}", "--scaling=auto", ORDINARY, PLAIN)
-    attempt(run, sleep, f"--remove-env-vars={PREVIOUS}")
-    reopen(run, sleep)
-    print("The cutover did not complete. The previous version is open")
+    go_back(run, sleep, previous)
+    print("The database is as before the cutover. The previous version is open")
     return False
+
+
+def go_back(run, sleep, previous):
+    """Only after the proof that the database does not have the cutover."""
+    attempt(run, sleep, f"--image={previous}", "--scaling=auto", ORDINARY, PLAIN)
+    attempt(run, sleep, f"--remove-env-vars={PREVIOUS},{BEFORE}", f"--remove-labels={LABEL}")
+    reopen(run, sleep)
 
 
 def proved_complete(run, sleep, image):
@@ -259,35 +273,33 @@ def explain(run):
                 print("  " + line[line.index(message):][:160])
 
 
-def restore_backup(run=gcloud, sleep=time.sleep):
+def restore_backup(run=gcloud, sleep=time.sleep, read=fetch):
     service = describe(run)
-    if not activated(service) or not setting(service, BEFORE) or not is_open(service) or not newest_has_traffic(service):
-        raise ValueError("There is no finished cutover with a copy to go back to")
-    attempt(run, sleep, "--ingress=internal")
-    attempt(run, sleep, "--scaling=0")
-    sleep(min(int(service["spec"]["template"]["spec"].get("timeoutSeconds", 300)), LONGEST_REQUEST) + 30)
-    finish_restore(service, run, sleep)
-
-
-def finish_restore(service, run, sleep):
     before, image = setting(service, BEFORE), container(service)["image"]
-    if image != before:
-        attempt(run, sleep, f"--image={image}", "--scaling=auto", f"--update-env-vars={BACKUP}=restore", PLAIN)
-    attempt(run, sleep, f"--image={before}", "--scaling=auto", f"--remove-env-vars={BACKUP}", f"--remove-labels={LABEL}", PLAIN)
-    attempt(run, sleep, f"--remove-env-vars={BEFORE}")
-    reopen(run, sleep)
+    if not activated(service) or not before or setting(service, PREVIOUS) or not is_open(service) or not newest_has_traffic(service):
+        raise ValueError("There is no finished cutover with a copy to go back to")
+    missing = ask("check-restore", image, run, sleep, read)["missing"]
+    if missing:
+        raise ValueError("The copy cannot come back: " + ", ".join(missing) + ". The service was open all the time")
+    close(run, sleep)
+    sleep(min(int(service["spec"]["template"]["spec"].get("timeoutSeconds", 300)), LONGEST_REQUEST) + 30)
+    if starts(run, f"--image={image}", "--scaling=auto", f"--update-env-vars={BACKUP}=restore,{PREVIOUS}={before}", PLAIN):
+        go_back(run, sleep, before)
+    elif recover(run, sleep):
+        raise ValueError("The copy did not come back. The version after the cutover is open again and nothing was lost")
     print("The database and the version from before the cutover are back")
 
 
-def drop_backup(run=gcloud):
-    if not activated(describe(run)):
-        raise ValueError("The identity cutover is not active, so the copy of the database stays")
+def drop_backup(run=gcloud, sleep=time.sleep):
+    service = describe(run)
+    if not activated(service) or setting(service, PREVIOUS) or not is_open(service):
+        raise ValueError("There is no finished cutover, so the copy of the database stays")
+    # The way back ends first. Otherwise a later way back could find no copy.
+    attempt(run, sleep, f"--remove-env-vars={BEFORE}")
     try:
         update(run, f"--update-env-vars={BACKUP}=drop")
     finally:
-        attempt(run, time.sleep, f"--remove-env-vars={BACKUP}")
-    # The way back ends with the copy.
-    attempt(run, time.sleep, f"--remove-env-vars={BEFORE}")
+        attempt(run, sleep, f"--remove-env-vars={BACKUP}")
 
 
 def main(args):

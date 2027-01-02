@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.tripventory.compose.explore.map.atlasPaletteFor
+import io.tripventory.compose.explore.map.FlatAtlasPalette
 import kotlin.math.sqrt
 
 private fun path(outlines: List<FloatArray>) = Path().apply {
@@ -308,7 +308,7 @@ internal class MappaArt private constructor(
             background: Color, text: Color, measure: (String, TextStyle) -> TextLayoutResult,
             type: Typography, values: Map<String, String>,
         ): MappaArt {
-            val palette = atlasPaletteFor(darkTheme = true)
+            val palette = FlatAtlasPalette
             val visited = marks.mapTo(hashSetOf()) { it.country.key }
             return MappaArt(
                 land = path(world.outlines), coarseLand = path(world.outlines.map { it.coarse() }),
@@ -345,7 +345,7 @@ internal fun rememberMappaArt(world: MappaWorld, marks: List<MappaMark>, values:
     val palette = continentColors()
     val measurer = rememberTextMeasurer(cacheSize = 0)
     return remember(world, marks, values, theme, type, measurer) {
-        val deep = atlasPaletteFor(darkTheme = true).oceanBottom
+        val deep = FlatAtlasPalette.oceanBottom
         MappaArt.create(
             world, marks, palette.mapValues { MappaInk(it.value, deep) }, MappaInk(theme.secondary, deep),
             theme.background, theme.onSurface,

@@ -11,17 +11,19 @@ import identity_cutover as c
 
 def service(**over):
     value = {
-        "metadata": {"labels": {}, "annotations": {c.INGRESS: "all"}},
+        "metadata": {"labels": {}, "annotations": {c.INGRESS: "all"}, "generation": 7},
         "spec": {"template": {"metadata": {}, "spec": {"containers": [{"image": "old"}], "timeoutSeconds": 300}}},
-        "status": {"traffic": [{"percent": 100, "latestRevision": True}]},
+        "status": {"traffic": [{"percent": 100, "latestRevision": True}], "observedGeneration": 7},
     }
     value["metadata"].update(over)
     return value
 
 
 class Cloud:
-    """The service, the database behind it and the rules of a start. `fail` lists the numbers of the changes that break."""
-    def __init__(self, live=None, fail=(), commits=True):
+    """The service, the database behind it and the rules of a start. `fail` lists the numbers of the changes that break, with
+    `late` after they took effect. gcloud also reports an error for every change while the newest revision is a broken one."""
+    def __init__(self, live=None, fail=(), commits=True, late=False, copy=True):
+        self.late, self.ready, self.copy = late, True, copy
         self.live, self.fail, self.commits = live or service(), set(fail), commits
         self.changes, self.committed, self.serving, self.newest = [], False, "old", "old"
 
@@ -39,26 +41,26 @@ class Cloud:
             return json.dumps(self.live)
         if args[0] == "logging":
             return "x IllegalStateException: Catalogue cutover blocked: reference in visit_episode\nIllegalStateException: secret\n"
-        if args[2] == "update-traffic":
-            flag = args[5]
-            self.changes.append([flag])
-            if len(self.changes) in self.fail:
-                raise subprocess.CalledProcessError(1, "gcloud")
-            if flag == "--to-latest":
-                traffic = [t for t in self.live["status"]["traffic"] if t.get("tag")]
-                self.live["status"]["traffic"] = [{"percent": 100, "latestRevision": True}] + traffic
-                self.serving = self.newest
-            else:
-                self.live["status"]["traffic"] = [t for t in self.live["status"]["traffic"] if not t.get("tag")]
-            return None
         flags = [a for a in args if a.startswith("--") and not a.startswith(("--region", "--quiet", "--startup"))]
         self.changes.append(flags)
-        if len(self.changes) in self.fail:
+        broken = len(self.changes) in self.fail
+        if broken and not self.late:
             raise subprocess.CalledProcessError(1, "gcloud")
+        self.apply(flags)
+        if broken or not self.ready:
+            raise subprocess.CalledProcessError(1, "gcloud")
+
+    def apply(self, flags):
         env, starts = self.env(), False
         for flag in flags:
             name, _, value = flag[2:].partition("=")
-            if name == "no-traffic":
+            if name == "to-latest":
+                tags = [t for t in self.live["status"]["traffic"] if t.get("tag")]
+                self.live["status"]["traffic"] = [{"percent": 100, "latestRevision": True}] + tags
+                self.serving = self.newest
+            elif name == "remove-tags":
+                self.live["status"]["traffic"] = [t for t in self.live["status"]["traffic"] if not t.get("tag")]
+            elif name == "no-traffic":
                 self.live["status"]["traffic"] = [{"percent": 100}] + [t for t in self.live["status"]["traffic"] if t.get("tag")]
             elif name == "tag":
                 self.live["status"]["traffic"].append({"tag": value, "url": "https://check"})
@@ -68,6 +70,7 @@ class Cloud:
                 self.live["metadata"]["annotations"][c.INGRESS] = value
             elif name == "scaling":
                 self.live["metadata"]["annotations"][c.SCALING] = "automatic" if value == "auto" else "manual"
+                self.live["metadata"]["annotations"][c.INSTANCES] = value
             elif name == "image":
                 c.container(self.live)["image"], starts = value, True
             elif name == "update-labels":
@@ -79,8 +82,8 @@ class Cloud:
                 env.update(v.split("=", 1) for v in value.split(","))
                 starts = True
         c.container(self.live)["env"] = [{"name": k, "value": v} for k, v in env.items()]
-        if starts and not self.start(env):
-            raise subprocess.CalledProcessError(1, "gcloud")
+        if starts:
+            self.ready = self.start(env)
 
     def start(self, env):
         if self.image() == "old":
@@ -88,21 +91,22 @@ class Cloud:
             works = not self.committed
         elif env.get(c.BACKUP) == "prove-pending":
             works = not self.committed
-        elif env.get(c.BACKUP) in ("check", "restore"):
+        elif env.get(c.BACKUP) in ("check", "check-restore"):
             works = True
-            if env[c.BACKUP] == "restore":
-                self.committed = False
+        elif env.get(c.BACKUP) == "restore":
+            works = self.copy
+            self.committed = self.committed and not self.copy
         else:
             self.committed = self.committed or (env.get(c.APPROVED) == "true" and self.commits)
             works = self.committed
         if works:
-            self.newest = "proof" if env.get(c.BACKUP) in ("prove-pending", "check", "restore") else self.image()
+            self.newest = "proof" if env.get(c.BACKUP) in ("prove-pending", "check", "check-restore", "restore") else self.image()
             if any(t.get("latestRevision") for t in self.live["status"]["traffic"]):
                 self.serving = self.newest
         return works
 
 
-GOOD = {"neon": True, "copies": True, "databaseMb": 90, "usedMb": 100, "limitMb": 512, "blockers": []}
+GOOD = {"neon": True, "missing": [], "databaseMb": 90, "usedMb": 100, "limitMb": 512, "otherSessions": 0, "blockers": []}
 CHECK = 4  # changes of the check before the closing
 
 
@@ -125,8 +129,8 @@ class CutoverTest(unittest.TestCase):
         except subprocess.CalledProcessError:
             return False
 
-    def finished(self):
-        cloud = Cloud()
+    def finished(self, **rules):
+        cloud = Cloud(**rules)
         self.assertTrue(self.activate(cloud))
         cloud.changes.clear()
         return cloud
@@ -148,11 +152,11 @@ class CutoverTest(unittest.TestCase):
 
     def test_any_one_or_two_failures_end_open_with_the_version_that_fits_the_database(self):
         """Every pair of failed changes, in the activation or in the recovery, for a cutover that commits and one that is refused."""
-        for commits in (True, False):
+        for commits, late in ((True, False), (False, False), (True, True), (False, True)):
             for first in range(1, 20):
                 for second in range(first, 20):
-                    with self.subTest(commits=commits, fail=(first, second)):
-                        cloud = Cloud(fail=(first, second), commits=commits)
+                    with self.subTest(commits=commits, late=late, fail=(first, second)):
+                        cloud = Cloud(fail=(first, second), commits=commits, late=late)
                         if not self.activate(cloud):
                             try:
                                 c.recover(cloud, lambda _: None)
@@ -196,7 +200,7 @@ class CutoverTest(unittest.TestCase):
                 self.assertEqual("new" if cloud.committed else "old", cloud.serving)
 
     def test_a_check_that_finds_a_problem_leaves_the_service_open_and_as_it_was(self):
-        for problem in ({"neon": False}, {"copies": False}, {"limitMb": 190}, {"blockers": ["visit_episode.geo_entity_id"]}):
+        for problem in ({"neon": False}, {"missing": ["ownership of the database"]}, {"limitMb": 190}, {"blockers": ["visit_episode.geo_entity_id"]}):
             cloud, live = Cloud(), []
 
             def read(_):
@@ -208,19 +212,58 @@ class CutoverTest(unittest.TestCase):
             self.assertEqual(CHECK, len(cloud.changes))
             self.assertTrue(cloud.open() and cloud.serving == "old" and not cloud.env() and c.newest_has_traffic(cloud.live))
 
-    def test_the_copy_and_the_previous_version_come_back_also_after_an_interruption(self):
-        for broken in range(0, 9):
-            with self.subTest(broken=broken):
-                cloud = self.finished()
-                cloud.fail = set(range(broken, broken + 4)) if broken else set()
+    def test_a_refused_cutover_opens_again_although_every_change_reports_the_broken_revision(self):
+        cloud = Cloud(commits=False)
+        self.assertFalse(self.activate(cloud))
+        self.assertFalse(cloud.open() or cloud.ready)
+        self.assertFalse(c.recover(cloud, lambda _: None))
+        self.assertTrue(cloud.open() and cloud.serving == "old" and not cloud.env())
+
+    def test_the_way_back_ends_open_with_the_version_that_fits_after_any_two_failures(self):
+        for copy, late in ((True, False), (True, True), (False, False), (False, True)):
+            for first in range(0, 18):
+                for second in range(first, 18):
+                    with self.subTest(copy=copy, late=late, fail=(first, second)):
+                        cloud = self.finished(copy=copy)
+                        cloud.fail, cloud.late = {first, second}, late
+                        try:
+                            c.restore_backup(cloud, lambda _: None, lambda _: {"missing": []})
+                        except (ValueError, subprocess.CalledProcessError):
+                            try:
+                                c.recover(cloud, lambda _: None)
+                            except (ValueError, subprocess.CalledProcessError):
+                                c.recover(cloud, lambda _: None)
+                        self.assertTrue(cloud.open() and c.newest_has_traffic(cloud.live))
+                        self.assertTrue(cloud.committed or copy)
+                        self.assertEqual("new" if cloud.committed else "old", cloud.serving)
+                        self.assertEqual(cloud.committed, c.activated(cloud.live))
+                        self.assertEqual({c.BEFORE: "old"} if cloud.committed else {}, cloud.env())
+
+    def test_a_lost_runner_on_the_way_back_leaves_enough_to_recover(self):
+        for last in range(0, 12):
+            cloud, calls = self.finished(), []
+
+            def runner(*args, output=False):
+                if args[2] in ("update", "update-traffic"):
+                    calls.append(args)
+                    if len(calls) > last:
+                        raise KeyboardInterrupt
+                return cloud(*args, output=output)
+            with self.subTest(last=last):
                 try:
-                    c.restore_backup(cloud, lambda _: None)
-                except subprocess.CalledProcessError:
-                    cloud.fail = set()
-                    c.recover(cloud, lambda _: None)
-                self.assertTrue(cloud.open())
+                    c.restore_backup(runner, lambda _: None, lambda _: {"missing": []})
+                except KeyboardInterrupt:
+                    pass
+                c.recover(cloud, lambda _: None)
+                self.assertTrue(cloud.open() and c.newest_has_traffic(cloud.live))
                 self.assertEqual("new" if cloud.committed else "old", cloud.serving)
-                self.assertEqual(cloud.committed, c.activated(cloud.live))
+
+    def test_a_copy_that_cannot_come_back_never_closes_the_service(self):
+        cloud = self.finished()
+        with self.assertRaises(ValueError):
+            c.restore_backup(cloud, lambda _: None, lambda _: {"missing": ["the copy"]})
+        self.assertFalse(any("--ingress=internal" in change for change in cloud.changes))
+        self.assertTrue(cloud.open() and cloud.serving == "new" and c.newest_has_traffic(cloud.live))
         with self.assertRaises(ValueError):
             c.restore_backup(Cloud(), lambda _: None)
 
@@ -252,7 +295,7 @@ class CutoverTest(unittest.TestCase):
         self.assertEqual([], cloud.changes)
         cloud = self.finished()
         c.drop_backup(cloud)
-        self.assertEqual([[f"--update-env-vars={c.BACKUP}=drop"], [f"--remove-env-vars={c.BACKUP}"], [f"--remove-env-vars={c.BEFORE}"]], cloud.changes)
+        self.assertEqual([[f"--remove-env-vars={c.BEFORE}"], [f"--update-env-vars={c.BACKUP}=drop"], [f"--remove-env-vars={c.BACKUP}"]], cloud.changes)
         with self.assertRaises(ValueError):
             c.restore_backup(cloud, lambda _: None)
 
