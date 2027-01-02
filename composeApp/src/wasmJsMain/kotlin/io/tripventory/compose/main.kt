@@ -84,9 +84,9 @@ private external fun syntheticEarthMisaligned(): Boolean
 @JsFun("() => { const f=window.TRIPVENTORY_SYNTHETIC_REGIONS; return (['localhost','127.0.0.1','[::1]'].includes(location.hostname) && f?.marker === 'TV-834-SYNTHETIC' && typeof f.image === 'string' && f.image.length <= 87382) ? f.image : ''; }")
 private external fun syntheticRegionImage(): String
 
-/** 'ok' while the test still grants requests, then 'hold' or 'fail'. */
+/** 'ok' while the loopback test grants requests, then its selected synthetic outcome. */
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("() => { const f=window.TRIPVENTORY_SYNTHETIC_REGIONS; if (f.remaining > 0) { f.remaining--; return 'ok'; } return f.then === 'hold' ? 'hold' : 'fail'; }")
+@JsFun("() => { const f=window.TRIPVENTORY_SYNTHETIC_REGIONS; if (f.remaining > 0) { f.remaining--; return 'ok'; } return f.then === 'hold' ? 'hold' : f.then === 'relay-paused' ? 'relay-paused' : 'fail'; }")
 private external fun takeSyntheticRegionTile(): String
 
 @OptIn(ExperimentalEncodingApi::class)
@@ -107,7 +107,12 @@ private fun localRegionEvidenceSource(): OfflineTileSource? {
             delay(100L)
             turn = takeSyntheticRegionTile()
         }
-        if (turn == "ok") TileFetchResult.Ok(bytes) else TileFetchResult.Transient
+        when (turn) {
+            "ok" -> TileFetchResult.Ok(bytes)
+            // Generated pixels only; this exercises the manager/UI outcome, not the real HTTP relay.
+            "relay-paused" -> TileFetchResult.RelayPaused
+            else -> TileFetchResult.Transient
+        }
     }
 }
 

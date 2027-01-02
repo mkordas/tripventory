@@ -41,3 +41,5 @@ internal actual val platformOfflineChoiceFence: OfflineChoiceFence = object : Of
     override fun write(token: String): Boolean =
         choicePrefs?.edit()?.putString("receipt", token)?.commit() == true
 }
+
+internal actual fun offlineMapRelayOriginAllowed(): Boolean = true
