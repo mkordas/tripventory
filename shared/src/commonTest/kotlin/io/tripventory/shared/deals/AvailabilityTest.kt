@@ -155,9 +155,10 @@ class AvailabilityTest {
         val i = AvailabilityIndex(profile,LocalDate(2027,1,1),LocalDate(2027,1,31),blocks)
         val windows = i.windows(fares.reversed()+trip("01-05T10:00",null)+trip("01-07T10:00","01-09T14:00"),now)
         assertEquals(listOf("03","11","18"),windows.map { it.best.deal.id })
-        val later = i.windows(fares,at("01-02T17:00")).first()
+        val later = i.windows(fares,at("01-01T17:00")).first()
         assertEquals(windows.first().gap,later.gap)
-        assertEquals(at("01-02T17:00"),later.availableFrom)
+        assertEquals(at("01-01T17:00"),later.availableFrom)
+        assertTrue(i.windows(fares,at("01-02T17:00")).isEmpty()) // Expired fares cannot keep a window alive.
         assertEquals(blocks[0].start,windows.first().gap.end)
         assertEquals(600L,windows.first().best.stayMinutes)
         assertEquals(setOf("03"),windows.first().ids)
