@@ -49,6 +49,36 @@ class RoadTripGpxLayoutJvmTest {
     }
 
     @Test
+    fun `interrupted GPS trip never claims active recording and always shows its point count`() {
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val trip = RoadTripDto(id = "gps", activityId = "activity", title = "Synthetic route",
+            captureMode = "GPS_RECORDING", status = "RECORDING", rowVersion = 0,
+            createdAt = "2026-07-01T10:00:00Z", startsOn = "2026-07-01",
+            travelMode = "CAR", customTitle = false, countriesVisited = listOf("France"), trackPointCount = 3)
+        for (running in listOf(false, true)) {
+            val density = Density(1f)
+            val scene = ImageComposeScene(width = 390, height = 844, density = density) {
+                TripventoryTheme {
+                    CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                            RoadTripListItem(trip, strings, onOpen = {}, onEdit = {}, onDelete = {}, locallyRecording = running)
+                        }
+                    }
+                }
+            }
+            try {
+                scene.render(0L).close()
+                scene.render(32_000_000L).close()
+                val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                val tags = nodes.mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }
+                assertTrue(("road-trip-recording-pill" in tags) == running)
+                val count = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "road-trip-points-gps" }
+                assertTrue(count.config.getOrNull(SemanticsProperties.Text)?.any { it.text == strings.text(UiTextWorld.GPS_POINTS_SAVED, 3L) } == true)
+            } finally { scene.close() }
+        }
+    }
+
+    @Test
     fun `German GPX choice remains readable at 200 percent`() {
         for (width in listOf(320, 920)) {
             val height = 640

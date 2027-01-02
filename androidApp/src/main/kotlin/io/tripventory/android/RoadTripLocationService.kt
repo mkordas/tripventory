@@ -35,30 +35,50 @@ class RoadTripLocationService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var locationManager: LocationManager? = null
     private var listener: LocationListener? = null
+    private var listenerSession: String? = null
 
     override fun onCreate() {
         super.onCreate()
     }
 
     override fun onStartCommand(intent: android.content.Intent?, flags: Int, startId: Int): Int {
+        val id = intent?.getStringExtra(EXTRA_RECORDING_SESSION)
         val languageTag = intent?.getStringExtra(EXTRA_LANGUAGE_TAG) ?: Locale.getDefault().toLanguageTag()
         val strings = UiStrings(UiLanguages.fromTag(languageTag))
         createNotificationChannel(strings)
         val notification = buildNotification(strings)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (_: SecurityException) {
+            if (id != null && AndroidLocationBus.sessions.isCurrent(id)) {
+                AndroidLocationBus.errors.tryEmit(AndroidLocationEvent(id, DeviceLocationError.ANDROID_BACKGROUND_RECORDING_DENIED))
+            }
+            stopSelf(startId)
+            return START_NOT_STICKY
         }
-        if (listener == null) startGps()
+        // An old queued start intent may arrive after Stop or after another Start.
+        // Never attach that intent's listener to the new recording.
+        if (id == null || !AndroidLocationBus.sessions.isCurrent(id)) {
+            if (!AndroidLocationBus.sessions.hasCurrent()) stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        if (listenerSession != id || listener == null) {
+            removeListener()
+            startGps(id)
+        }
         return START_NOT_STICKY
     }
 
-    private fun startGps() {
+    private fun startGps(id: String) {
         val manager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
         locationManager = manager
         val locationListener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
+                if (!AndroidLocationBus.sessions.isCurrent(id)) return
                 val sample = DeviceLocationSample(
                     clientSampleId = UUID.randomUUID().toString(),
                     recordedAt = utcTimestamp(location.time),
@@ -71,32 +91,46 @@ class RoadTripLocationService : Service() {
                     ageMillis = location.ageMillis(),
                     isMock = location.isSimulated()
                 )
-                scope.launch { AndroidLocationBus.samples.emit(sample) }
+                scope.launch {
+                    // The collector checks the session again after this potentially suspended emit.
+                    AndroidLocationBus.samples.emit(AndroidLocationEvent(id, sample))
+                }
             }
             override fun onProviderEnabled(provider: String) = Unit
             override fun onProviderDisabled(provider: String) {
-                scope.launch { AndroidLocationBus.errors.emit(DeviceLocationError.GPS_DISABLED) }
+                scope.launch { AndroidLocationBus.errors.emit(AndroidLocationEvent(id, DeviceLocationError.GPS_DISABLED)) }
             }
             @Deprecated("Deprecated by Android")
             override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
         }
         listener = locationListener
+        listenerSession = id
         try {
+            if (!manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                AndroidLocationBus.errors.tryEmit(AndroidLocationEvent(id, DeviceLocationError.GPS_DISABLED))
+                stopSelf()
+                return
+            }
             // Do not emit last-known cached locations: they can predate the recording session.
             manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5_000L, 10f, locationListener, Looper.getMainLooper())
         } catch (_: SecurityException) {
-            scope.launch { AndroidLocationBus.errors.emit(DeviceLocationError.LOCATION_PERMISSION_REVOKED) }
+            scope.launch { AndroidLocationBus.errors.emit(AndroidLocationEvent(id, DeviceLocationError.LOCATION_PERMISSION_REVOKED)) }
             stopSelf()
         } catch (error: Exception) {
-            scope.launch { AndroidLocationBus.errors.emit(DeviceLocationError.GPS_PROVIDER_UNAVAILABLE) }
+            scope.launch { AndroidLocationBus.errors.emit(AndroidLocationEvent(id, DeviceLocationError.GPS_PROVIDER_UNAVAILABLE)) }
             stopSelf()
         }
     }
 
-    override fun onDestroy() {
+    private fun removeListener() {
         listener?.let { runCatching { locationManager?.removeUpdates(it) } }
         listener = null
+        listenerSession = null
         locationManager = null
+    }
+
+    override fun onDestroy() {
+        removeListener()
         scope.cancel()
         super.onDestroy()
     }
@@ -130,6 +164,7 @@ class RoadTripLocationService : Service() {
     }.format(Date(epochMillis))
 
     companion object {
+        const val EXTRA_RECORDING_SESSION = "io.tripventory.extra.RECORDING_SESSION"
         const val EXTRA_LANGUAGE_TAG = "io.tripventory.extra.LANGUAGE_TAG"
         private const val CHANNEL_ID = "tripventory_road_trip_recording"
         private const val NOTIFICATION_ID = 6418

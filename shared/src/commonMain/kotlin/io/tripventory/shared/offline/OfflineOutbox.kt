@@ -120,6 +120,25 @@ class OfflineOutbox(
         item
     }
 
+    /** Recheck a capture's route/account ownership inside the queue lock, immediately before
+     * returning an existing command or persisting a new fix. A stopped capture can still drain
+     * accepted fixes, but a cleared route or signed-out account cannot enqueue a late fix. */
+    suspend fun enqueueRoadTrackPointIfAllowed(
+        payloadJson: String,
+        createdAtEpochMillis: Long,
+        clientMutationId: String,
+        stillAllowed: () -> Boolean,
+    ): PendingMutation? = mutex.withLock {
+        val current = read()
+        if (!stillAllowed()) return@withLock null
+        current.firstOrNull { it.clientMutationId == clientMutationId }?.let { return@withLock it }
+        requirePendingQueueCapacity(current.size)
+        val item = PendingMutation(clientMutationId, "ROAD_TRIP_TRACK_APPEND", payloadJson,
+            createdAtEpochMillis = createdAtEpochMillis)
+        write(current + item)
+        item
+    }
+
     /** Persist an immutable manual visit before its first network attempt. */
     suspend fun prepareManualVisit(payloadJson: String, operationId: String, createdAtEpochMillis: Long): PendingMutation = mutex.withLock {
         val current = read()

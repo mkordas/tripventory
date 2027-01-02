@@ -9,6 +9,7 @@ import com.microsoft.playwright.Page
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.WaitForSelectorState
+import com.microsoft.playwright.options.BoundingBox
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -32,7 +33,8 @@ internal fun isSupersededApiRead(method: String, url: String, failure: String?):
     val cancelled = failure == "net::ERR_ABORTED" || failure == "Load request cancelled"
     if (!cancelled) return false
     return method == "GET" || (method == "POST" && URI.create(url).path in setOf(
-        "/api/v1/collections/progress", "/api/v1/achievements/place-impact", "/api/v1/flights/country-impact",
+        "/api/v1/collections/progress", "/api/v1/collections/evidence",
+        "/api/v1/achievements/place-impact", "/api/v1/flights/country-impact",
     ))
 }
 
@@ -42,6 +44,30 @@ internal fun isDisconnectedSnapshotRead(method: String, url: String, failure: St
 
 internal fun isDisconnectedSnapshotConsole(url: String, message: String, expectedUrl: String?): Boolean =
     expectedUrl != null && url == expectedUrl && message == "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+
+/** Actual dock-free Trips phone canvas, with the normal 8px vertical framing margin. */
+internal data class TripPhoneEvidenceFrame(val left: Double, val top: Double, val right: Double, val bottom: Double) {
+    fun contains(box: BoundingBox): Boolean = box.width > 0.0 && box.height > 0.0 &&
+        box.x >= left && box.y >= top && box.x + box.width <= right && box.y + box.height <= bottom
+}
+
+internal fun tripPhoneEvidenceFrame(
+    list: BoundingBox, navigation: BoundingBox, width: Int, height: Int, captureDockPresent: Boolean,
+): TripPhoneEvidenceFrame? {
+    if (captureDockPresent || width <= 0 || height <= 0) return null
+    if (listOf(list.x, list.y, list.width, list.height, navigation.x, navigation.y,
+            navigation.width, navigation.height).any { !it.isFinite() }) return null
+    if (list.width <= 0.0 || list.height <= 0.0 || navigation.width <= 0.0 || navigation.height <= 0.0 ||
+        navigation.y <= height / 2.0 || navigation.y + navigation.height > height + 2.0 ||
+        kotlin.math.abs(list.y + list.height - navigation.y) > 2.0) return null
+    val left = maxOf(0.0, list.x)
+    val top = maxOf(0.0, list.y) + 8.0
+    val right = minOf(width.toDouble(), list.x + list.width)
+    val bottom = minOf(height.toDouble(), list.y + list.height, navigation.y) - 8.0
+    if (left >= right || top >= bottom || navigation.x > left + 2.0 ||
+        navigation.x + navigation.width < right - 2.0) return null
+    return TripPhoneEvidenceFrame(left, top, right, bottom)
+}
 
 /** Crop a real CSS viewport only when the complete target is in the image. */
 internal fun completeCssViewportCrop(
@@ -1933,6 +1959,7 @@ abstract class WebE2ESupport {
         seasonalOptionLayoutWitness: Boolean = false,
         allowStableNotice: Boolean = false,
         reframeOnShift: Boolean = false,
+        fullCssFrames: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         require(minimumStableMillis >= 0L)
@@ -1996,11 +2023,38 @@ abstract class WebE2ESupport {
                 }
                 return@waitForCondition false
             }
-            val frame = page().paintFrame(deadline, target)
+            // On the observed desktop trace the full frame completed in 2820ms
+            // while the clipped RPC exhausted its 2500ms cap. For that caller,
+            // use the complete CSS viewport then crop; still require three equal
+            // real target frames and the original absolute 30s admission ceiling.
+            val frame = if (fullCssFrames) {
+                val budget = remainingPaintRpcMillis(deadline, 6000.0)
+                val bytes = budget?.let {
+                    try {
+                        page().screenshot(Page.ScreenshotOptions().setTimeout(it)
+                            .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS))
+                    } catch (_: com.microsoft.playwright.TimeoutError) { null }
+                }
+                val image = bytes?.let { javax.imageio.ImageIO.read(it.inputStream()) }
+                if (image == null || image.width != viewport.width || image.height != viewport.height) null
+                else completeCssViewportCrop(image, target.x, target.y, target.width, target.height)?.let {
+                    java.io.ByteArrayOutputStream().apply { javax.imageio.ImageIO.write(it, "png", this) }.toByteArray()
+                }
+            } else page().paintFrame(deadline, target)
             val (currentTarget, currentList, currentNotice) = pair.paintLayout(containerId, deadline, allowSettledNotice || allowStableNotice, nationalParksLayoutWitness, seasonalOptionLayoutWitness) ?: run {
                 reset(); return@waitForCondition false
             }
             if (frame == null || !same(target, currentTarget) || !same(pane, currentList) || !sameNotice(notice, currentNotice)) {
+                reset(); return@waitForCondition false
+            }
+            val currentViewport = checkNotNull(page().viewportSize())
+            if (currentViewport.width != viewport.width || currentViewport.height != viewport.height ||
+                currentTarget.x < maxOf(0.0, currentList.x) ||
+                currentTarget.x + currentTarget.width > minOf(currentViewport.width.toDouble(), currentList.x + currentList.width) ||
+                currentTarget.y < maxOf(0.0, currentList.y + verticalInset) ||
+                currentTarget.y + currentTarget.height > minOf(currentList.y + currentList.height - verticalInset, currentViewport.height - browserBottomInset) ||
+                currentTarget.height < minimumTargetHeight ||
+                (currentNotice != null && overlaps(currentNotice, currentTarget))) {
                 reset(); return@waitForCondition false
             }
             val matches = same(previousTarget, target) && same(previousList, pane) && sameNotice(previousNotice, notice) && previousFrame?.contentEquals(frame) == true
@@ -2167,7 +2221,9 @@ abstract class WebE2ESupport {
         phoneBottomInset: Double = 10.0,
         restoreListGeometry: Boolean = true,
         phoneFrame: Locator = ready,
+        phoneTripsWithoutDock: Boolean = false,
     ) {
+        require(!phoneTripsWithoutDock || phoneBottomInset == 10.0)
         if (evidenceRequested(wide)) {
             ready.scrollComposeIntoView()
             captureEvidence(wide)
@@ -2187,17 +2243,48 @@ abstract class WebE2ESupport {
                     bounds != null && bounds.width <= 391.0
                 }
             }
-            phoneFrame.scrollComposeIntoView(bottomInset = phoneBottomInset)
-            if (phoneFrame != ready) {
-                val visibleBottom = requireNotNull(page.viewportSize()).height.toDouble() - phoneBottomInset
-                for (target in listOf(ready, phoneFrame)) {
-                    val frame = requireNotNull(target.boundingBox())
-                    check(frame.y >= 0.0 && frame.y + frame.height <= visibleBottom + 1.0) {
-                        "Both the selected place and final action must be fully visible above the phone dock: $frame"
+            if (phoneTripsWithoutDock) {
+                // Trips moved capture into its header. The old 156px dock reserve
+                // rejected the visible Done button (654..694, actual nav at 764).
+                // Require the real no-dock contract, not a smaller guessed inset.
+                val dock = page.locator("#global-action-dock")
+                val nav = page.locator("#main-bottom-navigation")
+                nav.waitFor()
+                fun currentFrame(): TripPhoneEvidenceFrame? {
+                    val listBounds = mainList.boundingBox() ?: return null
+                    val navBounds = nav.boundingBox() ?: return null
+                    val size = requireNotNull(page.viewportSize())
+                    return tripPhoneEvidenceFrame(listBounds, navBounds, size.width, size.height, dock.count() != 0)
+                }
+                page.waitForCondition { currentFrame() != null }
+                val framed = checkNotNull(currentFrame())
+                val inset = requireNotNull(page.viewportSize()).height - framed.bottom
+                phoneFrame.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
+                fun assertTargetsFramed() {
+                    val frame = checkNotNull(currentFrame()) { "Trips must have a real dock-free list above navigation" }
+                    for (target in listOf(ready, phoneFrame).distinct()) {
+                        val bounds = checkNotNull(target.boundingBox())
+                        check(frame.contains(bounds)) {
+                            "Both selected place and final action must be fully visible in actual Trips list: $bounds, $frame"
+                        }
                     }
                 }
+                assertTargetsFramed()
+                captureEvidence(phone, stable = true)
+                assertTargetsFramed()
+            } else {
+                phoneFrame.scrollComposeIntoView(bottomInset = phoneBottomInset)
+                if (phoneFrame != ready) {
+                    val visibleBottom = requireNotNull(page.viewportSize()).height.toDouble() - phoneBottomInset
+                    for (target in listOf(ready, phoneFrame)) {
+                        val frame = requireNotNull(target.boundingBox())
+                        check(frame.y >= 0.0 && frame.y + frame.height <= visibleBottom + 1.0) {
+                            "Both the selected place and final action must be fully visible above the phone dock: $frame"
+                        }
+                    }
+                }
+                captureEvidence(phone)
             }
-            captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()
             if (restoreListGeometry && originalListBounds != null) {
@@ -2224,6 +2311,33 @@ abstract class WebE2ESupport {
     /** Editorial subject ids contain ':' and break `#id` selectors; use a quoted attribute instead. */
     protected fun Locator.exploreOpenButton(placeId: String): Locator =
         locator("""[id="explore-place-open-$placeId"]""")
+
+    protected data class CatalogueExploreResult(val id: String, val row: Locator)
+
+    /** Prefer a live catalogue attraction over a ranked editorial-only row with the same label. */
+    protected fun Page.catalogueExploreResult(matchingText: String): CatalogueExploreResult {
+        val rows = locator("#explore-place-list [id^='explore-result-']")
+            .filter(Locator.FilterOptions().setHasText(matchingText))
+        // Snapshot all matching identities atomically. Freeze the catalogue UUID, not
+        // the UI tag: it changes when the miniature finishes rendering.
+        var found: String? = null
+        waitForCondition {
+            val snapshot = rows.evaluateAll("""nodes => nodes.map(node => ({
+                id: node.id, opens: Array.from(node.querySelectorAll('[id^="explore-place-open-"]'), child => child.id)
+            }))""") as List<*>
+            found = snapshot.filterIsInstance<Map<*, *>>().firstNotNullOfOrNull { item ->
+                val id = catalogueExploreResultId(item["id"] as? String)
+                    ?: return@firstNotNullOfOrNull null
+                id.takeIf { "explore-place-open-$it" in (item["opens"] as? List<*>).orEmpty() }
+            }
+            found != null
+        }
+        val id = checkNotNull(found)
+        val row = locator(catalogueExploreResultSelector(id))
+            .filter(Locator.FilterOptions().setHasText(matchingText))
+            .filter(Locator.FilterOptions().setHas(locator("""[id="explore-place-open-$id"]""")))
+        return CatalogueExploreResult(id, row)
+    }
 
     /** Pin the actual catalogue UUID, but not the row's art-dependent test tag.
      * Loading PlaceArt renames the row; its nested details action retains a stable UUID. */

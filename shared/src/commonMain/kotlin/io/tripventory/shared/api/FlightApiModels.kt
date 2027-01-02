@@ -274,7 +274,9 @@ data class ApiProblemDto(
     /** Domain explanation from the server (English), e.g. which activity overlaps; absent for internal failures. */
     val reason: String? = null,
     /** Support code (TV-273): same value as the `X-Request-Id` response header. */
-    val requestId: String? = null
+    val requestId: String? = null,
+    /** Optional stable domain conflict subtype, distinct from the HTTP status. */
+    val conflict: String? = null
 )
 
 @Serializable

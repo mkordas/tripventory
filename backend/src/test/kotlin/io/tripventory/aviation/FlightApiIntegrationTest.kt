@@ -822,8 +822,68 @@ class FlightApiIntegrationTest {
         val stopped = post("/api/v1/road-trips/$tripId/stop", "{}")
 
         assertEquals(409, stopped.statusCode())
+        assertTrue(stopped.body().contains("\"conflict\":\"road_recording_empty\""), stopped.body())
         val status = jdbc.queryForObject("SELECT status FROM road_trip_entry WHERE id = ?", String::class.java, UUID.fromString(tripId))
         assertEquals("RECORDING", status)
+    }
+
+    @Test
+    fun `one GPS fix can be stopped and the same stop retried without touching another trip`() {
+        val started = post("/api/v1/road-trips/recordings", """{"title":"One fix"}""")
+        assertEquals(201, started.statusCode())
+        val tripId = Regex("\"id\":\"([^\"]+)\"").find(started.body())?.groupValues?.get(1)
+            ?: error("Recording ID missing")
+        val tripUuid = UUID.fromString(tripId)
+        val fix = post("/api/v1/road-trips/$tripId/points", """{"points":[{
+            "clientSampleId":"${UUID.randomUUID()}","sequenceNo":0,"recordedAt":"${Instant.now()}",
+            "latitude":1.0,"longitude":2.0,"accuracyMeters":8.0
+        }]}""")
+        assertEquals(200, fix.statusCode(), fix.body())
+        val stopped = post("/api/v1/road-trips/$tripId/stop", "{}")
+        assertEquals(200, stopped.statusCode(), stopped.body())
+        assertTrue(stopped.body().contains("\"trackPointCount\":1"), stopped.body())
+        val next = post("/api/v1/road-trips/recordings", """{"title":"Independent next recording"}""")
+        assertEquals(201, next.statusCode())
+        val retry = post("/api/v1/road-trips/$tripId/stop", "{}")
+        assertEquals(200, retry.statusCode(), retry.body())
+        assertEquals(stopped.body(), retry.body(), "Retry must retain the original completion time and row version")
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM road_trip_entry WHERE user_id = ? AND status = 'RECORDING'", Int::class.java, demoUser))
+        assertThrows(io.tripventory.common.NotFoundException::class.java) {
+            roadTripService.stopRecording(otherUser, tripUuid)
+        }
+        roadTripService.delete(demoUser, tripUuid)
+        assertEquals(404, post("/api/v1/road-trips/$tripId/stop", "{}").statusCode())
+    }
+
+    @Test
+    fun `stopping an overlapping recording retains its fix and reports the exact conflict`() {
+        val started = post("/api/v1/road-trips/recordings", """{"title":"Overlapping GPS"}""")
+        assertEquals(201, started.statusCode())
+        val tripId = Regex("\"id\":\"([^\"]+)\"").find(started.body())?.groupValues?.get(1)
+            ?: error("Recording ID missing")
+        val tripUuid = UUID.fromString(tripId)
+        val now = Instant.now()
+        val fix = post("/api/v1/road-trips/$tripId/points", """{"points":[{
+            "clientSampleId":"${UUID.randomUUID()}","sequenceNo":0,"recordedAt":"$now",
+            "latitude":1.0,"longitude":2.0,"accuracyMeters":8.0
+        }]}""")
+        assertEquals(200, fix.statusCode(), fix.body())
+        val conflict = UUID.randomUUID()
+        jdbc.update("""INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at)
+            VALUES (?, ?, 'FLIGHT', 'COMPLETED', ?, ?)""",
+            conflict, demoUser, Timestamp.from(now.minusSeconds(3600)), Timestamp.from(now.plusSeconds(3600)))
+        try {
+            val stopped = post("/api/v1/road-trips/$tripId/stop", "{}")
+            assertEquals(409, stopped.statusCode(), stopped.body())
+            assertTrue(stopped.body().contains("\"conflict\":\"road_recording_timeline_overlap\""), stopped.body())
+            assertEquals("RECORDING", jdbc.queryForObject("SELECT status FROM road_trip_entry WHERE id = ?", String::class.java, tripUuid))
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM road_trip_track_point WHERE road_trip_id = ?", Int::class.java, tripUuid))
+        } finally {
+            jdbc.update("DELETE FROM activity WHERE id = ?", conflict)
+        }
+        val retry = post("/api/v1/road-trips/$tripId/stop", "{}")
+        assertEquals(200, retry.statusCode(), retry.body())
+        assertTrue(retry.body().contains("\"trackPointCount\":1"), retry.body())
     }
 
     @Test
@@ -864,6 +924,7 @@ class FlightApiIntegrationTest {
         val tripId = Regex("\"id\":\"([^\"]+)\"").find(created.body())?.groupValues?.get(1)
             ?: error("Road trip ID missing")
         val tripUuid = UUID.fromString(tripId)
+        assertEquals(404, post("/api/v1/road-trips/$tripId/stop", "{}").statusCode())
         org.junit.jupiter.api.Assertions.assertThrows(io.tripventory.common.NotFoundException::class.java) {
             roadTripService.get(otherUser, tripUuid)
         }

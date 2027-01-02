@@ -56,7 +56,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         assertEquals(listOf("AIRPORT", "ATTRACTION"), stops.map { it.asJsonObject.get("entityType").asString })
         val done = page.locator("#road-trip-done")
         assertThat(done).isEnabled()
-        captureResponsiveEvidence("trips-route-wide", "trips-route-phone", done, phoneBottomInset = 156.0)
+        captureResponsiveEvidence("trips-route-wide", "trips-route-phone", done, phoneTripsWithoutDock = true)
         page.locator("#road-trip-stop-options-1").clickComposeInMainList()
         assertThat(page.locator("#road-trip-stop-transit")).isVisible()
         assertThat(page.locator("#road-trip-stop-remove")).isVisible()
@@ -135,8 +135,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             assertTrue(target != cityId, "A reviewed equivalent must be credited instead of the route city")
             if (!justTown) {
                 expected += cityId to target
-                // Capture the credited place, not an expanded calendar above it. The mobile
-                // capture dock and bottom navigation occupy 152 px on the proof viewport.
+                // Capture the credited place and Done together, not an expanded calendar.
+                // Trips uses the real main list above navigation without a capture dock.
                 val dateDone = page.locator("#road-trip-dates-done")
                 if (dateDone.count() > 0) {
                     dateDone.clickComposeInMainList(minimumStableMillis = 200L)
@@ -145,7 +145,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
                 }
                 assertThat(page.locator("#road-trip-stats-toggle")).hasCount(0)
                 captureResponsiveEvidence("road-trip-equivalent-wide", "road-trip-equivalent-phone", banner,
-                    phoneBottomInset = 156.0, phoneFrame = page.locator("#road-trip-done"))
+                    phoneFrame = page.locator("#road-trip-done"), phoneTripsWithoutDock = true)
             } else {
                 val changed = page.waitForResponse({ response ->
                     response.request().method() == "PUT" &&
@@ -762,7 +762,16 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             }.joinToString(",")
         post("/api/v1/road-trips/$trip/points", """{"points":[$points]}""", 200)
         post("/api/v1/road-trips/$trip/stop", "{}", 200)
-        page.navigate("$webBaseUrl/#/trips/$trip")
+        val browserMutations = mutableListOf<String>()
+        page.onRequest { request ->
+            val path = request.url().substringBefore('?')
+            if (request.method() in setOf("POST", "PUT", "PATCH", "DELETE") &&
+                (path.contains("/api/v1/road-trips") || path.contains("/api/v1/flights") || path.contains("/api/v1/visits"))) {
+                browserMutations += request.method() + " " + path
+            }
+        }
+        val tripUrl = "$webBaseUrl/#/trips/$trip"
+        page.navigate(tripUrl)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-detail-title"))
             .hasText("Antimeridian GPS fixture")
         val capture = page.locator("#global-header #global-quick-capture")
@@ -770,11 +779,43 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#global-action-dock")).hasCount(0)
         captureEvidence("road-trip-detail-capture-phone", stable = true)
         // The detail header remains functional; it must not require a fixed dock.
-        capture.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        // Quick Capture's real parser-status read may insert an extra card while
+        // the modal is entering. Let that actual layout input settle before the
+        // Close action: an early bottom-edge click can hit Import flights instead.
+        val parserStatus = page.waitForResponse({ it.request().method() == "GET" &&
+            it.url().substringBefore('?').endsWith("/api/v1/proposals/travel-text/status") }) {
+            capture.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        }
+        assertTrue(parserStatus.ok(), "Quick Capture's actual capability read must succeed")
+        val pasteAvailable = com.google.gson.JsonParser.parseString(parserStatus.text()).asJsonObject.get("available").asBoolean
         val sheet = page.locator("#quick-capture-sheet")
         assertThat(sheet).isVisible()
-        page.locator("#quick-capture-close").clickCompose()
+        assertThat(sheet.locator("#quick-capture-paste-text")).hasCount(if (pasteAvailable) 1 else 0)
+        val close = sheet.locator("#quick-capture-close")
+        val importAction = sheet.locator("#quick-capture-import")
+        // Observe actual separate controls, not merely a visible dialog node.
+        var lastControlGeometry = "not yet measured"
+        try {
+            page.waitForCondition {
+                val c = close.boundingBox()
+                val i = importAction.boundingBox()
+                val viewport = requireNotNull(page.viewportSize())
+                lastControlGeometry = "close=${c?.let { "${it.x},${it.y},${it.width},${it.height}" }} " +
+                    "import=${i?.let { "${it.x},${it.y},${it.width},${it.height}" }} " +
+                    "viewport=${viewport.width}×${viewport.height}"
+                c != null && i != null && c.width >= 44 && c.height >= 44 &&
+                    c.x >= 0 && c.x + c.width <= viewport.width &&
+                    c.y >= 0 && c.y + c.height < i.y && c.y + c.height <= viewport.height && i.y < viewport.height
+            }
+        } catch (timeout: com.microsoft.playwright.TimeoutError) {
+            println("Quick Capture Close/Import geometry: $lastControlGeometry")
+            throw timeout
+        }
+        close.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(sheet).isHidden()
+        assertThat(page.locator("#flight-import-back")).hasCount(0)
+        assertThat(page.locator("#road-trip-detail-title")).hasText("Antimeridian GPS fixture")
+        assertEquals(tripUrl, page.url(), "Closing Quick Capture must retain the exact recorded trip route")
         assertThat(page.locator("#global-action-dock")).hasCount(0)
         val map = page.locator("#road-trip-detail-map")
         map.scrollComposeInMainList()
@@ -889,7 +930,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             now - stableSince >= 350_000_000L
         }
         captureEvidence("next-trip-track-phone")
-        page.locator("#next-trip-close").clickCompose(requireWholeBounds = true)
+        page.locator("#next-trip-close").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(area).hasCount(0)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-detail-title"))
             .hasText("Antimeridian GPS fixture")
@@ -906,6 +947,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         assertTrue(list.width > 220.0, "The control gesture must fit entirely inside Trips")
         pinch(cx, cy, 36.0, 105.0)
         page.waitForCondition { browserScale() > outsideScale * 1.10 }
+        assertTrue(browserMutations.isEmpty(), "Opening, closing and zooming the recorded trip must not alter history: $browserMutations")
     }
 
 }

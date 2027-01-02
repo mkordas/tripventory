@@ -14,7 +14,8 @@ private val supportCodePattern = Regex("[A-Za-z0-9-]{1,64}")
  */
 fun apiCallException(statusCode: Int, body: String): ApiCallException {
     val problem = runCatching { problemJson.decodeFromString<ApiProblemDto>(body) }.getOrNull()
-    return ApiCallException(statusCode, problem?.userMessage().orEmpty(), problem?.requestId?.trim()?.takeIf(supportCodePattern::matches))
+    return ApiCallException(statusCode, problem?.userMessage().orEmpty(),
+        problem?.requestId?.trim()?.takeIf(supportCodePattern::matches), problem?.conflict)
 }
 
 /** The text a user sees for a problem: localized `detail`, then the domain `reason` on its own line. */

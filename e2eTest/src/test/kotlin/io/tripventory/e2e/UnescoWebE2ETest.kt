@@ -352,8 +352,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
         assertTrue(!fullyVisibleInList("#collection-select-WORLD_UNESCO"),
             "An absent lazy target must immediately report no visible geometry")
-        // The global viewport can still accept a mirrored target above the scrolled list after reload.
-        parks.clickComposeInMainList()
+        // The failed phone trace had a stable mirror at y=349, but the real canvas
+        // painted Travel progress there. Use the same actual Compose layout witness
+        // as the independent exact cursor test, never the stale native mirror.
+        parks.clickPaintedControl("main-scroll-list", reframeMainList = true, nationalParksLayoutWitness = true,
+            allowStableNotice = true)
         assertThat(page.locator("#collection-picker")).containsText("National Parks")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
@@ -803,112 +806,124 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.fillCompose("Add a place", name)
         val option = page.locator("#collection-add-$id")
         assertThat(option).containsText(name)
-        // Both prior failures clicked a stable semantic rectangle over a different
-        // actual painted region. Scroll the real list, require the primary label
-        // ink in the option, then make one physical click and prove the exact write.
-        fun painted() = option.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0)
+        // The semantic rectangle can stay on the wrong rarity shelf even after
+        // it settles. The route-bound real layout identifies the exact option;
+        // the full CSS viewport must also prove its painted search field and label.
         val search = page.locator("#collection-place-search")
-        // The last failed trace repeatedly accepted a clipped rectangle at y=696,
-        // while the actual collection had moved to the bottom of the full viewport.
-        // Verify the exact option inside its painted collection card, including the
-        // wide search field immediately preceding the results. A generic blue label
-        // on a different shelf is not sufficient evidence for a collection write.
-        fun matchesCollectionFrame(image: java.awt.image.BufferedImage, target: PaintBounds,
-                                   anchor: com.microsoft.playwright.options.BoundingBox): Boolean {
-            fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
-                kotlin.math.abs((rgb shr shift and 255) - (expected shr shift and 255)) <= 8
-            }
-            fun crop(x: Double, y: Double, width: Double, height: Double): java.awt.image.BufferedImage? {
-                val left = x.toInt(); val top = y.toInt(); val w = width.toInt(); val h = height.toInt()
-                return if (left >= 0 && top >= 0 && w > 0 && h > 0 &&
-                    left + w <= image.width && top + h <= image.height - 8) image.getSubimage(left, top, w, h)
-                else null
-            }
-            val field = crop(anchor.x, anchor.y, anchor.width, anchor.height) ?: return false
-            val button = crop(target.x, target.y, target.width, target.height) ?: return false
-            if (field.width < button.width * 2 || target.y < anchor.y + anchor.height - 1.0 ||
-                kotlin.math.abs(target.x - anchor.x) > 2.0) return false
-            // The broad search pill uses surfaceContainerHigh; neither the
-            // page background nor the surrounding collection card has that fill.
-            val fieldSamples = (field.height / 4 until field.height * 3 / 4 step 3).flatMap { y ->
-                (field.width / 4 until field.width * 3 / 4 step 4).map { x -> field.getRGB(x, y) }
-            }
-            if (fieldSamples.isEmpty() || fieldSamples.count { near(it, 0x202A3C) } * 100 < fieldSamples.size * 90) return false
-            val inkRows = (button.height / 4 until button.height * 3 / 4).map { y ->
-                (button.width / 10 until button.width * 9 / 10).count { x -> near(button.getRGB(x, y), 0x879CF3) }
-            }
-            return inkRows.count { it >= 2 } >= 7 && inkRows.sum() >= maxOf(24, button.width * button.height / 125) &&
-                inkRows.none { it > button.width / 2 }
+        val list = page.locator("#main-scroll-list")
+        val optionTag = "collection-add-$id"
+        fun actualBox(tag: String): PaintBounds? {
+            val values = (page.evaluate("""tag => {
+                const value = window.__tripventoryCollectionActionLayout?.[tag];
+                return location.hash === '#/explore/collections' && value?.route === location.hash ? value.rect : null;
+            }""", tag) as? List<*>)?.map { (it as Number).toDouble() } ?: return null
+            if (values.size != 4 || values.any { !it.isFinite() } || values[2] <= 0 || values[3] <= 0) return null
+            return PaintBounds(values[0], values[1], values[2], values[3])
         }
-        // The implicit move in mouse.click may flush Canvas/semantics reflow.
-        // Seat the pointer before the mutation and verify geometry again.
+        fun same(a: PaintBounds, b: PaintBounds): Boolean =
+            listOf(a.x - b.x, a.y - b.y, a.width - b.width, a.height - b.height).all { kotlin.math.abs(it) < 1.0 }
+        data class PairBounds(val field: PaintBounds, val target: PaintBounds)
+        fun measuredPair(): PairBounds? {
+            val field = actualBox("collection-place-search") ?: return null
+            val target = actualBox(optionTag) ?: return null
+            val pane = list.boundingBox() ?: return null
+            val viewport = requireNotNull(page.viewportSize())
+            fun inside(box: PaintBounds) = box.x >= maxOf(0.0, pane.x) && box.y >= maxOf(0.0, pane.y) &&
+                box.x + box.width <= minOf(viewport.width.toDouble(), pane.x + pane.width) &&
+                box.y + box.height <= minOf(viewport.height.toDouble() - 8.0, pane.y + pane.height)
+            if (!inside(field) || !inside(target)) return null
+            // Complete, adjacent field and first option, never a clipped
+            // unrelated primary-colour row or a mere text bounding rectangle.
+            if (field.width < target.width * 2 || kotlin.math.abs(field.x - target.x) > 24 ||
+                target.y < field.y + field.height - 2 || target.y - field.y - field.height > 64) return null
+            return PairBounds(field, target)
+        }
+        fun frame() = page.screenshot(Page.ScreenshotOptions()
+            .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0))
+        fun matchesFrame(frame: ByteArray, pair: PairBounds): Boolean {
+            val image = javax.imageio.ImageIO.read(frame.inputStream()) ?: return false
+            fun crop(box: PaintBounds) = completeCssViewportCrop(image, box.x, box.y, box.width, box.height)
+            val field = crop(pair.field) ?: return false
+            val button = crop(pair.target) ?: return false
+            return CollectionActionPaintWitness.hasField(field) && CollectionActionPaintWitness.hasOption(button)
+        }
         fun clickVerifiedOption() {
-            repeat(3) {
-                val candidate = painted()
-                val x = candidate.x + candidate.width / 2.0
-                val y = candidate.y + candidate.height / 2.0
-                page.mouse().move(x, y)
-                val hovered = painted()
-                val current = requireNotNull(option.boundingBox())
-                if (kotlin.math.abs(hovered.x + hovered.width / 2.0 - x) < 1.0 &&
-                    kotlin.math.abs(hovered.y + hovered.height / 2.0 - y) < 1.0 &&
-                    kotlin.math.abs(current.x - hovered.x) < 1.0 &&
-                    kotlin.math.abs(current.y - hovered.y) < 1.0 &&
-                    kotlin.math.abs(current.width - hovered.width) < 1.0 &&
-                    kotlin.math.abs(current.height - hovered.height) < 1.0) {
-                    check(option.isEnabled() && option.innerText().contains(name))
-                    val anchor = requireNotNull(search.boundingBox())
-                    val latest = requireNotNull(option.boundingBox())
-                    if (kotlin.math.abs(latest.x - hovered.x) >= 1.0 || kotlin.math.abs(latest.y - hovered.y) >= 1.0 ||
-                        kotlin.math.abs(latest.width - hovered.width) >= 1.0 || kotlin.math.abs(latest.height - hovered.height) >= 1.0) return@repeat
-                    // Obtain the full CSS viewport as the final real paint witness.
-                    // There is no browser RPC or artifact I/O between that witness
-                    // and the sole pointer down/up sequence.
-                    val frame = page.screenshot(Page.ScreenshotOptions()
-                        .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0))
-                    val image = javax.imageio.ImageIO.read(frame.inputStream())
-                    if (!matchesCollectionFrame(image, hovered, anchor)) {
-                        val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
-                        page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
-                        page.mouse().wheel(0.0, minOf(180.0, pane.height / 5.0))
-                        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                        return@repeat
-                    }
-                    try {
-                        page.mouse().down()
-                        page.mouse().up()
-                    } finally {
-                        bestEffortCapture {
-                            java.nio.file.Files.write(artifactsDirectory().resolve(currentTestName)
-                                .resolve("collection-add-before-$id.png"), frame)
+            val deadline = System.nanoTime() + java.time.Duration.ofSeconds(30).toNanos()
+            repeat(8) {
+                check(System.nanoTime() < deadline) { "Collection add layout did not settle within the input budget" }
+                val candidate = measuredPair()
+                if (candidate != null && matchesFrame(frame(), candidate)) {
+                    val x = candidate.target.x + candidate.target.width / 2
+                    val y = candidate.target.y + candidate.target.height / 2
+                    page.mouse().move(x, y)
+                    check(search.isEnabled() && option.isEnabled() && option.innerText().contains(name))
+                    val hovered = measuredPair()
+                    if (hovered != null && same(candidate.target, hovered.target) && same(candidate.field, hovered.field) &&
+                        kotlin.math.abs(hovered.target.x + hovered.target.width / 2 - x) < 1.0 &&
+                        kotlin.math.abs(hovered.target.y + hovered.target.height / 2 - y) < 1.0) {
+                        // The final full-viewport witness is the last browser call
+                        // before the one physical action. Do not perform artifact I/O
+                        // or another browser RPC between this paint and pointer down.
+                        val finalFrame = frame()
+                        if (matchesFrame(finalFrame, hovered) && System.nanoTime() < deadline) {
+                            try {
+                                page.mouse().down()
+                                page.mouse().up()
+                            } finally {
+                                bestEffortCapture {
+                                    java.nio.file.Files.write(artifactsDirectory().resolve(currentTestName)
+                                        .resolve("collection-add-before-$id.png"), finalFrame)
+                                }
+                            }
+                            return
                         }
                     }
-                    return
                 }
+                val pane = requireNotNull(list.boundingBox())
+                val before = frame()
+                page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2)
+                val real = actualBox(optionTag)
+                val top = maxOf(0.0, pane.y)
+                val bottom = minOf(requireNotNull(page.viewportSize()).height.toDouble(), pane.y + pane.height)
+                val delta = real?.let { ((it.y + it.height / 2) - (top + bottom) / 2).coerceIn(-pane.height * 0.5, pane.height * 0.5) }
+                    ?: pane.height * 0.3
+                page.mouse().wheel(0.0, if (kotlin.math.abs(delta) >= 20.0) delta else 120.0)
+                val remainingMs = (deadline - System.nanoTime()) / 1_000_000.0
+                check(remainingMs > 0) { "Collection add layout did not settle within the input budget" }
+                page.waitForCondition({ !page.screenshot(Page.ScreenshotOptions().setTimeout(minOf(2500.0, remainingMs))).contentEquals(before) },
+                    Page.WaitForConditionOptions().setTimeout(remainingMs))
             }
-            error("Collection add moved after pointer seating; refusing to click a different painted control")
+            error("Collection add paints neither the searched field nor its exact adjacent option; refusing input")
         }
-        // Subscribe before the potentially long paint/re-seat process, but start
-        // the response timeout only once the single verified real click is sent.
+        // Subscribe before re-framing; the response timeout starts only after
+        // the sole verified real click. It must write the exact catalogue ID.
+        fun matchesWrite(request: com.microsoft.playwright.Request): Boolean =
+            request.method() == "PUT" && request.url().endsWith("/api/v1/collections/$collectionId/members/$id")
+        val requests = mutableListOf<com.microsoft.playwright.Request>()
         val responses = mutableListOf<com.microsoft.playwright.Response>()
-        val listener = java.util.function.Consumer<com.microsoft.playwright.Response> { response ->
-            if (response.request().method() == "PUT" && response.url().endsWith("/api/v1/collections/$collectionId/members/$id")) {
-                responses.add(response)
-            }
+        val requestListener = java.util.function.Consumer<com.microsoft.playwright.Request> { request ->
+            if (matchesWrite(request)) requests.add(request)
         }
-        page.onResponse(listener)
-        val response = try {
+        val responseListener = java.util.function.Consumer<com.microsoft.playwright.Response> { response ->
+            if (matchesWrite(response.request())) responses.add(response)
+        }
+        page.onRequest(requestListener)
+        page.onResponse(responseListener)
+        try {
             clickVerifiedOption()
             page.waitForCondition { responses.isNotEmpty() }
-            checkNotNull(responses.firstOrNull())
+            val response = checkNotNull(responses.firstOrNull())
+            assertEquals(204, response.status(), "Adding the exact catalogue member must succeed")
+            option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            val member = page.locator("[id=collection-member-row-$id], [id=collection-member-row-$id-published]")
+            assertThat(member).hasCount(1)
+            assertThat(member).containsText(name)
+            assertEquals(1, requests.size, "One physical collection action must issue exactly one PUT")
+            assertEquals(1, responses.size, "One successful PUT must confirm the exact member")
         } finally {
-            page.offResponse(listener)
+            page.offRequest(requestListener)
+            page.offResponse(responseListener)
         }
-        assertEquals(204, response.status(), "Adding the exact catalogue member must succeed")
-        option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        val member = page.locator("[id=collection-member-row-$id], [id=collection-member-row-$id-published]")
-        assertThat(member).hasCount(1)
-        assertThat(member).containsText(name)
     }
 
     @Test
@@ -970,6 +985,108 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertTrue(Regex("\"items\"\\s*:\\s*\\[\\s*]").containsMatchIn(membersAfterReload.text()))
         page.locator("#collection-place-search").waitFor()
         assertThat(rows).hasCount(0)
+    }
+
+    /** The semantic mirror can report the old collection row after a shelf expands. The renderer's
+     * local-only measured coordinates identify this exact pill; the screenshot proves it is painted. */
+    private fun clickTimingPill(target: Locator, bottomInset: Double, requireHorizontalScroll: Boolean = false) {
+        val tag = requireNotNull(target.getAttribute("id"))
+        val list = page.locator("#main-scroll-list")
+        val viewport = requireNotNull(page.viewportSize())
+        fun frame(id: String): PaintBounds? {
+            val values = (page.evaluate("""id => {
+                const value = window.__tripventoryCollectionActionLayout?.[id];
+                return location.hash === '#/explore/collections' && value?.route === location.hash ? value.rect : null;
+            }""", id) as? List<*>)?.map { (it as Number).toDouble() } ?: return null
+            if (values.size != 4 || values.any { !it.isFinite() } || values[2] <= 0 || values[3] <= 0) return null
+            return PaintBounds(values[0], values[1], values[2], values[3])
+        }
+        fun inside(a: PaintBounds, b: PaintBounds) = a.x >= b.x - 1 && a.y >= b.y - 1 &&
+            a.x + a.width <= b.x + b.width + 1 && a.y + a.height <= b.y + b.height + 1
+        fun same(a: PaintBounds, b: PaintBounds) = listOf(a.x-b.x, a.y-b.y, a.width-b.width, a.height-b.height)
+            .all { kotlin.math.abs(it) < 1.0 }
+        fun painted(candidate: PaintBounds): Boolean {
+            val image = javax.imageio.ImageIO.read(page.screenshot(Page.ScreenshotOptions()
+                .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0)).inputStream()) ?: return false
+            val x = candidate.x.toInt(); val y = candidate.y.toInt(); val w = candidate.width.toInt(); val h = candidate.height.toInt()
+            if (x < 0 || y < 0 || w < 46 || h < 46 || x+w > image.width || y+h > image.height) return false
+            val selected = target.getAttribute("aria-selected") == "true"
+            val fill = if (selected) 0x343F5F else 0x171E2D // source: ChoicePill / TripventoryDarkColors
+            fun near(rgb: Int, expected: Int, tolerance: Int) = listOf(0,8,16).all { shift ->
+                kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= tolerance
+            }
+            var background = 0; var ink = 0; var count = 0
+            for (yy in h/4 until h*3/4) for (xx in w/8 until w*7/8) {
+                val rgb = image.getRGB(x+xx,y+yy)
+                if (near(rgb, fill, 24)) background++
+                if (near(rgb, if (selected) 0xE8EBF5 else 0xC2C9DA, 32)) ink++
+                count++
+            }
+            return count > 0 && background * 100 >= count * 30 && ink >= 8
+        }
+        fun admitted(): PaintBounds? {
+            val b = frame(tag) ?: return null
+            val strip = frame("collection-timing-strip") ?: return null
+            val pane = list.boundingBox() ?: return null
+            val top = maxOf(0.0, pane.y); val bottom = minOf(viewport.height - bottomInset, pane.y + pane.height)
+            if (b.width < 47.0 || b.height < 47.0 || b.y < top || b.y + b.height > bottom || b.x < pane.x || b.x+b.width > minOf(viewport.width.toDouble(), pane.x+pane.width) || !inside(b,strip)) return null
+            if (!tag.endsWith("-all") && !inside(b, frame("collection-timing-months") ?: return null)) return null
+            if (!target.isEnabled() || !painted(b)) return null
+            return frame(tag)?.takeIf { same(b,it) }
+        }
+        val deadline = System.nanoTime() + java.time.Duration.ofSeconds(30).toNanos()
+        var scrolledHorizontally = false
+        repeat(10) {
+            if (System.nanoTime() >= deadline) error("Seasonal pill $tag did not settle")
+            val candidate = admitted()
+            if (candidate != null) {
+                val x = candidate.x+candidate.width/2; val y = candidate.y+candidate.height/2
+                page.mouse().move(x,y)
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val hovered = admitted()
+                if (System.nanoTime() < deadline && hovered != null && same(candidate, hovered)) {
+                    check(!requireHorizontalScroll || scrolledHorizontally) { "Expected the narrow rail to require horizontal input for $tag" }
+                    page.mouse().down(); page.mouse().up()
+                    return
+                }
+            }
+            val pane = requireNotNull(list.boundingBox())
+            val top = maxOf(0.0,pane.y); val bottom = minOf(viewport.height-bottomInset,pane.y+pane.height)
+            val actual = frame(tag)
+            val rail = if (tag.endsWith("-all")) null else frame("collection-timing-months")
+            val before = page.screenshot(Page.ScreenshotOptions().setTimeout(2500.0))
+            val delta = actual?.let { ((it.y+it.height/2)-(top+bottom)/2).coerceIn(-pane.height*0.55,pane.height*0.55) } ?: pane.height*0.3
+            val horizontal = if (actual != null && rail != null && actual.y >= top && actual.y+actual.height <= bottom &&
+                (actual.x < rail.x || actual.x+actual.width > rail.x+rail.width))
+                ((actual.x+actual.width/2)-(rail.x+rail.width/2)).coerceIn(-rail.width,rail.width) else 0.0
+            if (kotlin.math.abs(horizontal) >= 1.0 && rail != null) {
+                // The rail itself is measured by Compose, including its clipping bounds; no stale DOM wheel target.
+                val beforeRelativeX = checkNotNull(actual).x - rail.x
+                page.mouse().move(rail.x+rail.width/2,rail.y+rail.height/2)
+                page.mouse().wheel(horizontal,0.0)
+                val remaining = (deadline-System.nanoTime())/1_000_000.0
+                check(remaining>0)
+                page.waitForCondition({
+                    val shifted = frame(tag) ?: return@waitForCondition false
+                    val currentRail = frame("collection-timing-months") ?: return@waitForCondition false
+                    val movement = beforeRelativeX - (shifted.x-currentRail.x)
+                    kotlin.math.abs(movement) >= 1.0 && movement * horizontal > 0.0
+                }, Page.WaitForConditionOptions().setTimeout(remaining))
+                // Count a horizontal gesture only after measured relative motion, not any changed image.
+                scrolledHorizontally = true
+            } else if (kotlin.math.abs(delta) >= 20.0) {
+                page.mouse().move(pane.x+12,(top+bottom)/2)
+                page.mouse().wheel(0.0,delta)
+            } else {
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                return@repeat
+            }
+            val remaining = (deadline-System.nanoTime())/1_000_000.0
+            check(remaining>0)
+            page.waitForCondition({ !page.screenshot(Page.ScreenshotOptions().setTimeout(minOf(2500.0,remaining))).contentEquals(before) },
+                Page.WaitForConditionOptions().setTimeout(remaining))
+        }
+        error("Seasonal pill $tag was not proven painted in its measured row; refusing input")
     }
 
     @Test
@@ -1057,11 +1174,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // The rail was at the very bottom of the canvas during the failed capture.
         // Frame it with clearance before sending a single physical click to each pill.
         // The exact selected-month, result-content and keyboard assertions remain unchanged.
-        all.clickComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
+        clickTimingPill(all, 160.0)
         assertThat(all).hasAttribute("aria-selected", "true")
         assertThat(peak).hasCount(0)
         assertThat(avoid).hasCount(0)
-        april.clickComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
+        clickTimingPill(april, 160.0)
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(peak).containsText("Colosseum")
         assertThat(peak).containsText("Eiffel Tower")
@@ -1079,7 +1196,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         page.keyboard().press("Space")
         assertThat(page.locator("#collection-timing-month-6")).hasAttribute("aria-selected", "true")
-        april.clickComposeInMainList(minimumStableMillis = 350L)
+        clickTimingPill(april, 16.0)
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(peak).containsText("Colosseum")
         assertThat(peak).containsText("Eiffel Tower")
@@ -1095,25 +1212,16 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(strip).isVisible()
         val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
         val bottomInset = requireNotNull(page.viewportSize()).height - nav.y + 8.0
-        all.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        clickTimingPill(all, bottomInset)
         assertThat(all).hasAttribute("aria-selected", "true")
         assertThat(peak).hasCount(0)
         assertThat(avoid).hasCount(0)
 
         // July lies outside the initial phone-width horizontal month list. Scroll
         // the actual row and tap its real canvas coordinate, not a DOM override.
-        val months = page.locator("#collection-timing-months")
-        months.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
-        val monthBounds = checkNotNull(months.boundingBox())
-        page.mouse().move(monthBounds.x + monthBounds.width / 2.0, monthBounds.y + monthBounds.height / 2.0)
-        page.mouse().wheel(monthBounds.width, 0.0)
         val july = page.locator("#collection-timing-month-7")
-        page.waitForCondition {
-            val rowBounds = months.boundingBox() ?: return@waitForCondition false
-            val pill = july.boundingBox() ?: return@waitForCondition false
-            pill.width >= 47.0 && pill.x >= rowBounds.x && pill.x + pill.width <= rowBounds.x + rowBounds.width
-        }
-        july.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        // The helper uses actual measured rail and pill rectangles for its horizontal wheel and one click.
+        clickTimingPill(july, bottomInset, requireHorizontalScroll = true)
         assertThat(july).hasAttribute("aria-selected", "true")
         assertThat(avoid).containsText("Colosseum")
         assertThat(avoid).not().containsText("Eiffel Tower")

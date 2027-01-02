@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import io.tripventory.compose.CardDetailsDisclosure
+import io.tripventory.compose.collectionActionLayout
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TripventorySemanticColors
@@ -93,7 +94,8 @@ internal fun SeasonalTimingSummaryStrip(
     val surfaceColor = scheme.surfaceContainer
 
     Surface(
-        modifier = modifier.fillMaxWidth().testTag("$tagPrefix-timing-strip"),
+        modifier = modifier.fillMaxWidth().testTag("$tagPrefix-timing-strip")
+            .then(if (tagPrefix == "collection") collectionActionLayout("$tagPrefix-timing-strip") else Modifier),
         shape = RoundedCornerShape(12.dp),
         color = surfaceColor,
         border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f)),
@@ -145,13 +147,15 @@ internal fun SeasonalTimingSummaryStrip(
                         label = strings.text(UiTextExperience.TIMING_ASSISTANT_MONTH_ALL),
                         chosen = liveSelection.value == null,
                         tag = "$tagPrefix-timing-month-all",
+                        modifier = if (tagPrefix == "collection") collectionActionLayout("$tagPrefix-timing-month-all") else Modifier,
                         stableSelectionLayout = true,
                         onPick = { onSelectMonth(null) },
                     )
                 }
                 val monthPills: @Composable (Modifier) -> Unit = { rowModifier ->
                     Box(
-                        modifier = rowModifier.onSizeChanged { railWidth = it.width }.drawWithContent {
+                        modifier = rowModifier.then(if (tagPrefix == "collection") collectionActionLayout("$tagPrefix-timing-months") else Modifier)
+                            .onSizeChanged { railWidth = it.width }.drawWithContent {
                             drawContent()
                             val fadeWidth = 14.dp.toPx().coerceAtMost(size.width / 2f)
                             if (railScroll.canScrollBackward && fadeWidth > 0f) {
@@ -192,7 +196,8 @@ internal fun SeasonalTimingSummaryStrip(
                                         label = strings.shortMonthName(month),
                                         chosen = liveSelection.value == month,
                                         tag = "$tagPrefix-timing-month-$month",
-                                        modifier = Modifier.onGloballyPositioned { coordinates ->
+                                        modifier = (if (tagPrefix == "collection") collectionActionLayout("$tagPrefix-timing-month-$month") else Modifier)
+                                            .onGloballyPositioned { coordinates ->
                                             val parentWidth = coordinates.parentLayoutCoordinates?.size?.width
                                                 ?: return@onGloballyPositioned
                                             val left = coordinates.positionInParent().x.roundToInt()

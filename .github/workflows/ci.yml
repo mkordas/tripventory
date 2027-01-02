@@ -557,7 +557,24 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: ./gradlew --stacktrace verifyAndroidDevice -Ptripventory.androidOnly=true -Pandroid.testInstrumentationRunnerArguments.notClass=io.tripventory.android.TravelModeDeviceSetup
+          script: ./gradlew --stacktrace verifyAndroidDevice -Ptripventory.androidOnly=true -Pandroid.testInstrumentationRunnerArguments.tripventoryGpsSyntheticEvidence=true -Pandroid.testInstrumentationRunnerArguments.notClass=io.tripventory.android.TravelModeDeviceSetup
+      - name: Verify native GPS visual evidence was collected
+        run: |
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import struct
+          root = Path("androidApp/build/outputs/connected_android_test_additional_output")
+          for orientation in ("portrait", "landscape"):
+              for state in ("active", "active-list", "interrupted", "resumed-list"):
+                  name = f"tripventory-gps-synthetic-{state}-{orientation}.png"
+                  files = list(root.rglob(name))
+                  assert len(files) == 1, f"Expected exactly one native test image: {name}, found {len(files)}"
+                  with files[0].open("rb") as png:
+                      header = png.read(24)
+                  assert header[:8] == b"\x89PNG\r\n\x1a\n" and header[12:16] == b"IHDR", name
+                  width, height = struct.unpack(">II", header[16:24])
+                  assert width > 0 and height > 0 and (width > height if orientation == "landscape" else height > width), (name, width, height)
+          PYTHON
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -567,6 +584,7 @@ jobs:
             **/build/reports/**
             **/build/outputs/apk/**
             **/build/outputs/androidTest-results/**
+            **/build/outputs/connected_android_test_additional_output/**/tripventory-gps-synthetic-*.png
           if-no-files-found: warn
           retention-days: 14
 

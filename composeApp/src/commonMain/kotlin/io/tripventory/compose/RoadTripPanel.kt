@@ -73,7 +73,6 @@ import io.tripventory.shared.api.HistoricalCityStopRequestDto
 import io.tripventory.shared.api.HistoricalRoadTripRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.RoadTripDto
-import io.tripventory.shared.api.RoadTripTrackPointRequestDto
 import io.tripventory.shared.api.StartRoadTripRecordingRequestDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.TravelMode
@@ -91,8 +90,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
 /** The server id of the trip an editing session writes to; null until its first save creates it. */
@@ -235,11 +232,16 @@ fun RoadTripPanel(
             scope.launch { autosaveMutex.withLock { } }.invokeOnCompletion { leaving.offline.close() }
         }
     }
-    var activeRecordingId by remember { mutableStateOf<String?>(null) }
-    var sampleSequence by remember { mutableStateOf(0L) }
+    val capture = remember(locationRecorder, offlineOutbox) {
+        locationRecorder as? RoadCaptureSession ?: locationRecorder?.let {
+            RoadCaptureSession(it, scope, offlineOutbox, sync = flushOfflineQueue)
+        }
+    }
+    DisposableEffect(capture) {
+        onDispose { if (capture !== locationRecorder) capture?.dispose() }
+    }
+    val activeRecordingId = capture?.trip?.id
     var citySearchJob by remember { mutableStateOf<Job?>(null) }
-    val sampleMutex = remember { Mutex() }
-    val offlineJson = remember { Json { ignoreUnknownKeys = true; explicitNulls = false } }
     // A delete is only sent once its undo window has passed; until then the card is replaced by an Undo row.
     val pendingDeletes = remember { mutableStateListOf<String>() }
     val deleteJobs = remember { mutableMapOf<String, Job>() }
@@ -253,11 +255,6 @@ fun RoadTripPanel(
     var editRequests by remember { mutableStateOf(0) }
     LaunchedEffect(editRequests) { if (editRequests > 0) editorPosition.bringIntoView() }
 
-    // If the authenticated app surface is removed (for example on sign-out/account switch),
-    // stop native GPS collection. Pending samples remain in the old account's outbox.
-    DisposableEffect(locationRecorder) {
-        onDispose { locationRecorder?.stop() }
-    }
     // Leaving the screen accepts every delete that is still inside its undo window.
     val latestApi by rememberUpdatedState(api)
     DisposableEffect(Unit) {
@@ -265,37 +262,10 @@ fun RoadTripPanel(
             val sender = latestApi
             pendingDeletes.toList().forEach { id ->
                 deleteJobs.remove(id)?.cancel()
+                if (capture?.trip?.id == id) capture.clear()
                 GlobalScope.launch { bestEffort { sender.delete(id) } }
             }
         }
-    }
-
-    suspend fun queuedTrackPoints(tripId: String): List<RoadTripTrackPointRequestDto> = offlineOutbox.pending()
-        .asSequence()
-        .filter { it.mutationType == "ROAD_TRIP_TRACK_APPEND" }
-        .mapNotNull { mutation -> runCatching {
-            offlineJson.decodeFromString<RoadTripTrackAppendOfflinePayload>(mutation.payloadJson).roadTripTrackAppend
-        }.getOrNull() }
-        .filter { it.tripId == tripId }
-        .flatMap { it.points.asSequence() }
-        .sortedBy { it.sequenceNo }
-        .toList()
-
-    suspend fun queuedLastSequence(tripId: String): Long? = queuedTrackPoints(tripId).maxOfOrNull { it.sequenceNo }
-
-    suspend fun hasQueuedPoints(tripId: String): Boolean = queuedTrackPoints(tripId).isNotEmpty()
-
-    suspend fun hasBlockingConflict(): Boolean = offlineOutbox.pending().any { it.state == MutationState.CONFLICT }
-
-    suspend fun queuePoint(tripId: String, point: RoadTripTrackPointRequestDto) {
-        offlineOutbox.enqueue(
-            mutationType = "ROAD_TRIP_TRACK_APPEND",
-            payloadJson = offlineJson.encodeToString(RoadTripTrackAppendOfflinePayload(RoadTripTrackAppendPayload(tripId, listOf(point)))),
-            createdAtEpochMillis = Clock.System.now().toEpochMilliseconds(),
-            // Replaying the same device sample reuses its mutation ID, not a second command.
-            clientMutationId = point.clientSampleId
-        )
-        statusMessage = strings.text(UiTextWorld.GPS_SAMPLE_QUEUED)
     }
 
     suspend fun refresh() {
@@ -305,6 +275,7 @@ fun RoadTripPanel(
             if (trips.isEmpty()) tripsLoadError = UserFacingError(strings.text(UiText.LOAD_TRIPS_FAILED))
             return
         }
+        val captureVersion = capture?.generation
         val stamp = readCache.privateReadRevocations.value
         val generation = readCache.beginPrivateRead(tripsKey)
         fun current() = readCache.currentPrivateRead(tripsKey, generation) &&
@@ -314,16 +285,20 @@ fun RoadTripPanel(
                 if (!current() || !readCache.grantRoadTrips(generation, loaded) || !current()) return@onSuccess
                 trips = loaded; tripsLoaded = true; tripsLoadError = null
                 val active = loaded.firstOrNull { it.captureMode == "GPS_RECORDING" && it.status == "RECORDING" }
-                activeRecordingId = active?.id
-                active?.let { recordMode = TravelMode.fromApi(it.travelMode) }
-                val queuedLastSequence = active?.let { queuedLastSequence(it.id) }
-                val serverLastSequence = active?.lastSequenceNo ?: -1L
-                sampleSequence = maxOf(serverLastSequence, queuedLastSequence ?: -1L) + 1L
+                if (capture?.generation == captureVersion) {
+                    cancellableRunCatching { capture?.restore(active) }.onFailure {
+                        capture?.clear()
+                        errorMessage = strings.text(UiTextWorld.GPS_STORE_FAILED, strings.text(UiText.GENERIC_ERROR))
+                    }
+                }
             }
             .onFailure {
                 if (!current()) return@onFailure
                 if (isAuthoritativeDenial(it)) {
                     trips = emptyList()
+                    // A current authoritative denial is not an offline outage.
+                    // Stop the live native collector even if this panel is re-entered.
+                    capture?.clear()
                     readCache.resolvePrivateRead(tripsKey, generation, false, listOf(tripsKey))
                 }
                 tripsLoaded = true
@@ -352,73 +327,6 @@ fun RoadTripPanel(
             cityOptions = matches
             if (groups.all { it == null } && matches.isEmpty()) errorMessage = strings.text(UiTextWorld.CITY_SEARCH_FAILED)
         }
-    }
-
-    fun beginDeviceCapture(tripId: String, newlyCreated: Boolean = false) {
-        val source = locationRecorder
-        if (source == null) {
-            errorMessage = strings.text(UiTextWorld.GPS_UNAVAILABLE_WEB)
-            return
-        }
-        source.start(
-            languageTag = languageTag,
-            onSample = { sample ->
-                scope.launch {
-                    sampleMutex.withLock {
-                        val sequence = sampleSequence
-                        sampleSequence = sequence + 1
-                        val point = RoadTripTrackPointRequestDto(
-                            sample.clientSampleId, sequence, sample.recordedAt, sample.latitude, sample.longitude,
-                            sample.accuracyMeters, sample.altitudeMeters, sample.speedMetersPerSecond, sample.headingDegrees
-                        )
-                        // Persist every point before attempting the network. A process death or
-                        // lost HTTP response must not erase a sample that the device already emitted.
-                        var persistedLocally = false
-                        runCatching {
-                            queuePoint(tripId, point)
-                            persistedLocally = true
-                            flushOfflineQueue()
-                        }.onSuccess {
-                            if (hasBlockingConflict()) {
-                                errorMessage = strings.text(UiTextWorld.GPS_CONFLICT)
-                                source.stop()
-                            } else if (hasQueuedPoints(tripId)) {
-                                errorMessage = null
-                                statusMessage = strings.text(UiTextWorld.GPS_QUEUE_WAITING)
-                            } else {
-                                errorMessage = null
-                                statusMessage = strings.text(UiTextWorld.GPS_TRACK_SAVED)
-                            }
-                        }.onFailure {
-                            errorMessage = if (persistedLocally) {
-                                strings.text(UiTextWorld.GPS_SYNC_FAILED, strings.text(UiText.GENERIC_ERROR))
-                            } else {
-                                strings.text(UiTextWorld.GPS_STORE_FAILED, strings.text(UiText.GENERIC_ERROR))
-                            }
-                            // If local persistence itself failed, stop rather than continue silently
-                            // dropping samples. Network failures leave the already persisted point queued.
-                            if (!persistedLocally) source.stop()
-                        }
-                    }
-                }
-            },
-            onError = { recorderError ->
-                scope.launch {
-                    errorMessage = localizedLocationError(strings, recorderError)
-                    val permissionProblem = recorderError in setOf(
-                        DeviceLocationError.PRECISE_LOCATION_REQUIRED,
-                        DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED,
-                        DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED
-                    )
-                    if (newlyCreated && permissionProblem) {
-                        // Do not leave an empty server-side recording behind after the user denies
-                        // the device permission. A later tap can start a clean session.
-                        runCatching { api.delete(tripId) }
-                            .onSuccess { activeRecordingId = null; refresh() }
-                    }
-                }
-            }
-        )
     }
 
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
@@ -639,7 +547,7 @@ fun RoadTripPanel(
     suspend fun commitDelete(tripId: String) {
         runCatching { api.delete(tripId) }
             .onSuccess {
-                if (activeRecordingId == tripId) { locationRecorder?.stop(); activeRecordingId = null }
+                if (capture?.trip?.id == tripId) capture.clear()
                 pendingDeletes.remove(tripId)
                 deleteJobs.remove(tripId)
                 refresh()
@@ -727,7 +635,7 @@ fun RoadTripPanel(
                 Icon(TripventoryIcons.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(strings.text(UiText.RECORD_CURRENT), Modifier.padding(start = 8.dp))
             }
-        } else if (locationRecorder != null) {
+        } else if (capture != null) {
             Card(
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(
@@ -740,8 +648,8 @@ fun RoadTripPanel(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
                         Icon(
-                            if (activeRecordingId != null) TripventoryIcons.FiberManualRecord else TripventoryIcons.MyLocation, contentDescription = null,
-                            tint = if (activeRecordingId != null) Color(0xFFFFB4AB) else MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp)
+                            if (capture.running) TripventoryIcons.FiberManualRecord else TripventoryIcons.MyLocation, contentDescription = null,
+                            tint = if (capture.running) Color(0xFFFFB4AB) else MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp)
                         )
                     }
                     Text(strings.text(UiText.RECORD_CURRENT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -750,32 +658,37 @@ fun RoadTripPanel(
                     }
                 }
                 if (activeRecordingId != null) {
-                    Text(strings.text(UiTextWorld.RECORDING_MODE, localizedTravelMode(strings, recordMode)), style = MaterialTheme.typography.bodySmall)
-                    Text(strings.text(UiTextWorld.RECORDING_ACTIVE, trips.firstOrNull { it.id == activeRecordingId }?.trackPointCount ?: sampleSequence), style = MaterialTheme.typography.bodyMedium)
-                    OutlinedButton(
-                        onClick = { beginDeviceCapture(activeRecordingId!!) },
+                    val recording = checkNotNull(capture.trip)
+                    Text(strings.text(UiTextWorld.RECORDING_MODE, localizedTravelMode(strings, TravelMode.fromApi(recording.travelMode))), style = MaterialTheme.typography.bodySmall)
+                    val label = if (capture.running) UiTextWorld.RECORDING_ACTIVE else UiTextWorld.GPS_POINTS_SAVED
+                    Text(strings.text(label, recording.trackPointCount), style = MaterialTheme.typography.bodyMedium)
+                    capture.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    if (!capture.running && !capture.finishing) OutlinedButton(
+                        onClick = { errorMessage = null; capture.begin(languageTag, strings) },
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-resume-record-button")
                     ) { Text(strings.text(UiText.RESUME_GPS)) }
                     Button(
                         onClick = {
                             busy = true
-                            locationRecorder.stop()
                             scope.launch {
-                                val tripId = activeRecordingId!!
-                                runCatching {
-                                    flushOfflineQueue()
-                                    if (hasQueuedPoints(tripId)) error(strings.text(UiTextWorld.GPS_QUEUE_WAITING))
-                                    api.stopRecording(tripId)
-                                }.onSuccess {
+                                errorMessage = null
+                                serverError = null
+                                cancellableRunCatching { capture.finish(api) }.onSuccess {
                                     statusMessage = strings.text(UiTextWorld.GPS_TRACK_SAVED)
-                                    activeRecordingId = null
                                     refresh()
-                                }.onFailure { errorMessage = strings.text(UiTextWorld.STOP_RECORDING_FAILED) }
+                                }.onFailure {
+                                    val shown = roadCaptureStopError(it, strings)
+                                    serverError = shown
+                                    errorMessage = shown.message
+                                    // The recording may have been removed or completed elsewhere.
+                                    // Refresh only from the authorized server; never delete local samples.
+                                    if (it is ApiCallException && it.statusCode == 404) refresh()
+                                }
                                 busy = false
                             }
                         },
-                        enabled = !busy,
+                        enabled = !busy && !capture.finishing,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-stop-record-button")
                     ) { Text(strings.text(UiTextWorld.STOP_SAVE)) }
                 } else {
@@ -786,12 +699,24 @@ fun RoadTripPanel(
                             scope.launch {
                                 runCatching { api.startRecording(StartRoadTripRecordingRequestDto(travelMode = recordMode.name)) }
                                     .onSuccess { trip ->
-                                        activeRecordingId = trip.id
-                                        statusMessage = strings.text(UiTextWorld.RECORDING_STARTED)
-                                        // Refresh accounts for any earlier local samples before the recorder
-                                        // can emit the first new sequence number.
+                                        if (cancellableRunCatching { capture.restore(trip) }.isFailure) {
+                                            capture.clear()
+                                            errorMessage = strings.text(UiTextWorld.GPS_STORE_FAILED, strings.text(UiText.GENERIC_ERROR))
+                                            return@onSuccess
+                                        }
+                                        errorMessage = null
+                                        statusMessage = null
+                                        capture.begin(languageTag, strings) {
+                                            val failure = capture.message
+                                            scope.launch {
+                                                cancellableRunCatching { api.delete(trip.id) }.onSuccess {
+                                                    if (capture.trip?.id == trip.id) capture.clear()
+                                                    errorMessage = failure
+                                                    refresh()
+                                                }
+                                            }
+                                        }
                                         refresh()
-                                        beginDeviceCapture(trip.id, newlyCreated = true)
                                     }
                                     .onFailure { errorMessage = strings.text(UiText.START_RECORDING_FAILED) }
                                 busy = false
@@ -1067,9 +992,10 @@ fun RoadTripPanel(
         }
 
         // 4. Saved trips. A trip that is being edited sits in the editor above until Done moves it back here.
-        val confirmedTrips = remember(trips, queuedTrips) {
+        val recording = capture?.trip
+        val confirmedTrips = remember(trips, queuedTrips, recording) {
             val pendingEdits = queuedTrips.mapNotNullTo(mutableSetOf()) { it.trip.tripId }
-            trips.filterNot { it.id in pendingEdits }
+            trips.filterNot { it.id in pendingEdits }.map { if (recording != null && it.id == recording.id) recording else it }
         }
         val tripList = rememberSavedTripList(confirmedTrips, draft.tripId, tripSort)
         val listed = tripList.trips
@@ -1092,7 +1018,8 @@ fun RoadTripPanel(
                         if (trip.id in pendingDeletes) {
                             RoadTripUndoRow(strings) { undoDelete(trip.id) }
                         } else {
-                            RoadTripListItem(trip, strings, onOpen = { onOpenTrip(trip.id) }, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) })
+                            RoadTripListItem(trip, strings, onOpen = { onOpenTrip(trip.id) }, onEdit = { startEditing(trip) }, onDelete = { requestDelete(trip) },
+                                locallyRecording = capture?.running == true && recording?.id == trip.id)
                         }
                     }
                 }

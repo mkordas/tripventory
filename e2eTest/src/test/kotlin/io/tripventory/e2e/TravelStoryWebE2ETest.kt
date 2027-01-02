@@ -627,18 +627,18 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
 
         // Dismissing first run restores the standard Overview shell and Quick Capture FAB.
         page.locator("#first-atlas-skip").clickFocusedStoryControl()
-        val capture = page.locator("#global-quick-capture")
+        val capture = page.locator("#global-header #global-quick-capture")
         capture.waitFor()
         assertThat(capture).isVisible()
         val captureSheet = page.locator("#quick-capture-sheet")
-        capture.clickFocusedStoryControl()
+        capture.clickPaintedControl("global-header", allowStableNotice = true)
         assertThat(captureSheet).isVisible()
         captureSheet.locator("#quick-capture-travel-story").clickFocusedStoryControl()
         assertThat(page.locator("#travel-story-screen")).isVisible()
         assertThat(captureSheet).hasCount(0)
         page.locator("#story-back-button").clickFocusedStoryControl()
         page.waitForCondition { page.url().endsWith("#/overview") }
-        capture.clickFocusedStoryControl()
+        capture.clickPaintedControl("global-header", allowStableNotice = true)
         assertThat(captureSheet.locator("#quick-capture-travel-story")).isVisible()
         captureSheet.locator("#quick-capture-close").clickFocusedStoryControl()
         assertThat(captureSheet).hasCount(0)

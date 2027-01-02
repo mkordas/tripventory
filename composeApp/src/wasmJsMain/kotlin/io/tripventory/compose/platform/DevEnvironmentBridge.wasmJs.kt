@@ -49,9 +49,14 @@ actual fun platformSubscribeDevEvents(
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("""(tag, x, y, width, height) => {
     if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
-    if (tag !== 'overview-sets' && tag !== 'overview-countries') return;
-    const frames = window.__tripventoryOverviewDisclosureLayout ??= Object.create(null);
-    if (location.hash !== '#/overview' || ![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+    const overview = tag === 'overview-sets' || tag === 'overview-countries';
+    const collection = tag === 'collection-place-search' || /^collection-add-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(tag) || /^collection-timing-(?:strip|months|month-(?:all|[1-9]|1[0-2]))$/.test(tag);
+    if (!overview && !collection) return;
+    const frames = overview
+        ? (window.__tripventoryOverviewDisclosureLayout ??= Object.create(null))
+        : (window.__tripventoryCollectionActionLayout ??= Object.create(null));
+    const route = overview ? '#/overview' : '#/explore/collections';
+    if (location.hash !== route || ![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
         delete frames[tag];
     } else {
         frames[tag] = { route: location.hash, rect: [x, y, width, height] };

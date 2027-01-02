@@ -512,6 +512,7 @@ internal fun CollectionsCard(
                     TextButton(
                         enabled = !memberBusy,
                         modifier = Modifier.testTag("collection-add-${place.geoEntityId}")
+                            .then(collectionActionLayout("collection-add-${place.geoEntityId}"))
                             .then(seasonalCollectionOptionLayoutEvidence(place.geoEntityId)),
                         onClick = {
                             val collectionId = selected.id
@@ -684,6 +685,24 @@ internal fun CollectionsCard(
 }
 
 /** Match the filled pill search treatment in Explore; the input remains a real accessible text field. */
+/** Local-only Compose geometry for physical browser test input. The bridge never records text or account state. */
+@Composable
+internal fun collectionActionLayout(tag: String): Modifier {
+    if (!platformIsDevEnvironment()) return Modifier
+    val density = LocalDensity.current.density
+    DisposableEffect(tag) {
+        onDispose { platformRecordOverviewDisclosureLayout(tag, 0.0, 0.0, 0.0, 0.0) }
+    }
+    return Modifier.onGloballyPositioned { coordinates ->
+        if (coordinates.isAttached) {
+            val point = coordinates.positionInWindow()
+            platformRecordOverviewDisclosureLayout(tag,
+                (point.x / density).toDouble(), (point.y / density).toDouble(),
+                (coordinates.size.width / density).toDouble(), (coordinates.size.height / density).toDouble())
+        }
+    }
+}
+
 @Composable
 private fun CollectionSearchField(value: String, onValueChange: (String) -> Unit, label: String, tag: String, enabled: Boolean) {
     val strings = LocalUiStrings.current
@@ -711,6 +730,7 @@ private fun CollectionSearchField(value: String, onValueChange: (String) -> Unit
         ),
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
             .semantics { contentDescription = label }.testTag(tag)
+            .then(if (tag == "collection-place-search") collectionActionLayout(tag) else Modifier)
     )
 }
 
