@@ -663,7 +663,11 @@ class BriefingCommunityService(
         val cursor = beforeId?.let { id -> jdbc.query("SELECT measured_at,id FROM wifi_speed_reports WHERE id=? AND user_id=? AND airport_id=? AND network_id=?",
             { rs, _ -> rs.getTimestamp(1) to rs.getObject(2,UUID::class.java) },id,userId,airportId,networkId).singleOrNull() ?: throw NotFoundException("Wi-Fi receipt cursor not found") }
         val predicate = if (cursor == null) "" else " AND (measured_at,id) < (?,?)"
-        val args = if (cursor == null) arrayOf(userId,airportId,networkId) else arrayOf(userId,airportId,networkId,cursor.first,cursor.second)
+        val args: Array<Any> = if (cursor == null) {
+            arrayOf<Any>(userId, airportId, networkId)
+        } else {
+            arrayOf<Any>(userId, airportId, networkId, cursor.first, cursor.second)
+        }
         return jdbc.query("SELECT id,airport_id,network_id,retracted,measured_at,download_mbps,upload_mbps,withdrawn_by_user,moderation_status FROM wifi_speed_reports WHERE user_id=? AND airport_id=? AND network_id=?$predicate ORDER BY measured_at DESC,id DESC LIMIT 50",
             { rs, _ -> wifiReceipt(rs) },*args)
     }

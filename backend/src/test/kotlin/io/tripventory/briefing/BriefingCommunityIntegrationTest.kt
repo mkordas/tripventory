@@ -175,6 +175,16 @@ class BriefingCommunityIntegrationTest {
         assertEquals(listOf(otherId.toString()),svc.wifiReportReceipts(other,airportId,req.networkId,null).map { it.id })
         assertTrue(svc.wifiReportReceipts(user,airportId,req.networkId,id).isEmpty())
         assertThrows(io.tripventory.common.NotFoundException::class.java) { svc.wifiReportReceipts(other,airportId,req.networkId,id) }
+        val olderId = svc.submitWifiReport(user, req.copy(clientMutationId = UUID.randomUUID().toString(), measuredAt = "2027-01-02T09:00:00Z"))
+        val tiedId = svc.submitWifiReport(user, req.copy(clientMutationId = UUID.randomUUID().toString()))
+        // PostgreSQL UUID ordering is unsigned byte order (canonical UUID string order).
+        val tiedNewestFirst = listOf(id.toString(), tiedId.toString()).sortedDescending()
+        assertEquals(tiedNewestFirst + olderId.toString(), svc.wifiReportReceipts(user, airportId, req.networkId, null).map { it.id })
+        assertEquals(listOf(tiedNewestFirst.last(), olderId.toString()),
+            svc.wifiReportReceipts(user, airportId, req.networkId, UUID.fromString(tiedNewestFirst.first())).map { it.id })
+        assertEquals(listOf(olderId.toString()),
+            svc.wifiReportReceipts(user, airportId, req.networkId, UUID.fromString(tiedNewestFirst.last())).map { it.id })
+        assertEquals(listOf(otherId.toString()), svc.wifiReportReceipts(other, airportId, req.networkId, null).map { it.id })
         assertThrows(IllegalArgumentException::class.java) { svc.submitWifiReport(user,req.copy(clientMutationId=UUID.randomUUID().toString(),externalProvider="unverified",externalResultId="123")) }
         assertThrows(io.tripventory.common.NotFoundException::class.java) { svc.submitWifiReport(UUID.randomUUID(),req) }
     }
