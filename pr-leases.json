@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1239": {
+      "owner": "dot-d0528-seasonal-painted",
+      "expectedHead": "8bcc7d2f214634275280232849d6446e3c44d567",
+      "baseHead": "c625a64528cc44327d70b7169ee06bf91284c439",
+      "leaseUntil": "2027-01-02T04:34:17.477Z"
+    }
+  }
 }
