@@ -392,6 +392,96 @@ class ExploreStateStoreTest {
     }
 
     @Test
+    fun deniedExploreStateRetiresProjectionAndSurvivesRestartWithoutLosingPendingWrites() = runTest {
+        val account = "denied-account"
+        val storage = TestCacheStorage()
+        val settings = MapSettingsFake()
+        val cache = OfflineReadCache(storage, account)
+        val outbox = OfflineOutbox(settings, account)
+        val previous = ExploreStateDto("ed", "before", listOf(
+            ExplorePlaceStateDto("private-place", ExplorePlaceStatus.WANT, "1", 0, emptyList(),
+                WantEpisodeDto("private-episode", "private-place", "2026-01-01T10:00:00Z")),
+        ))
+        val api = FakeExploreApi { ExploreStateFetch.Updated(previous) }
+        val store = ExploreStateStore(account, api, cache, outbox)
+        store.refresh("ed")
+        store.enqueueWant("pending-place", WantAction.SET)
+        assertEquals(InkState.WANT, store.snapshot.value.state.inkStateOf("private-place"))
+        val pending = outbox.pending()
+        api.handler = { throw io.tripventory.compose.ApiCallException(403, "Forbidden") }
+        val denied = store.refresh("ed")
+        assertEquals(ExploreFreshness.AUTHORIZATION_DENIED, denied.freshness)
+        assertEquals(null, denied.serverRevision)
+        assertEquals(null, denied.historyRevision)
+        assertEquals(InkState.GHOST, denied.state.inkStateOf("private-place"))
+        assertEquals(InkState.GHOST, denied.state.inkStateOf("pending-place"))
+        assertEquals(pending, outbox.pending())
+        assertTrue(cache.privateReadDenied(OfflineReadCache.KEY_EXPLORE_STATE))
+        val restartedCache = OfflineReadCache(storage, account)
+        val restarted = ExploreStateStore(account, api, restartedCache, outbox)
+        assertTrue(restartedCache.privateReadDenied(OfflineReadCache.KEY_EXPLORE_STATE))
+        assertEquals(null, restartedCache.load(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer()))
+        assertEquals(ExploreFreshness.AUTHORIZATION_DENIED, restarted.loadCached("ed").freshness)
+        api.handler = { known ->
+            assertEquals(null, known)
+            ExploreStateFetch.NotModified
+        }
+        assertEquals(ExploreFreshness.AUTHORIZATION_DENIED, restarted.refresh("ed").freshness)
+        assertEquals(InkState.GHOST, restarted.recompute().state.inkStateOf("pending-place"))
+        api.handler = { known ->
+            assertEquals(null, known)
+            ExploreStateFetch.Updated(ExploreStateDto("ed", "after", emptyList()))
+        }
+        val recovered = restarted.refresh("ed")
+        assertEquals("after", recovered.serverRevision)
+        assertEquals(InkState.GHOST, recovered.state.inkStateOf("private-place"))
+        assertEquals(InkState.WANT, recovered.state.inkStateOf("pending-place"))
+        assertEquals(pending, outbox.pending())
+        assertFalse(OfflineReadCache(storage, account).privateReadDenied(OfflineReadCache.KEY_EXPLORE_STATE))
+    }
+
+    @Test
+    fun historyDenialRetiresTheSharedExploreSnapshot() = runTest {
+        val cache = OfflineReadCache(TestCacheStorage(), "history-denied")
+        val outbox = OfflineOutbox(MapSettingsFake(), "history-denied")
+        val stateApi = FakeExploreApi { ExploreStateFetch.Updated(ExploreStateDto("ed", "live", emptyList())) }
+        val api = object : TravelDataApi by stateApi {
+            override suspend fun exploreHistory(revision: String, offset: Int, limit: Int): io.tripventory.shared.api.ExploreHistoryDto {
+                throw io.tripventory.compose.ApiCallException(401, "Unauthorized")
+            }
+        }
+        val store = ExploreStateStore("history-denied", api, cache, outbox)
+        assertEquals("live", store.refresh("ed").historyRevision)
+        store.enqueueWant("pending-place", WantAction.SET)
+        val pending = outbox.pending()
+        assertEquals(ExploreFreshness.AUTHORIZATION_DENIED, store.ensureFullHistory().freshness)
+        assertEquals(null, store.snapshot.value.historyRevision)
+        assertTrue(cache.privateReadDenied(OfflineReadCache.KEY_EXPLORE_STATE))
+        assertEquals(pending, outbox.pending())
+        assertEquals(InkState.GHOST, store.snapshot.value.state.inkStateOf("pending-place"))
+    }
+
+    @Test
+    fun accountEpochRetirementDiscardsLateExploreResponse() = runTest {
+        val storage = TestCacheStorage()
+        val cache = OfflineReadCache(storage, "epoch")
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val api = FakeExploreApi {
+            entered.complete(Unit)
+            release.await()
+            ExploreStateFetch.Updated(ExploreStateDto("ed", "late", emptyList()))
+        }
+        val store = ExploreStateStore("epoch", api, cache, OfflineOutbox(MapSettingsFake(), "epoch"))
+        val pending = async { store.refresh("ed") }
+        entered.await()
+        cache.clearAll()
+        release.complete(Unit)
+        assertEquals(ExploreFreshness.AUTHORIZATION_DENIED, pending.await().freshness)
+        assertEquals(null, cache.load(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer()))
+    }
+
+    @Test
     fun `browser fetch Error preserves cached Explore state and a later read recovers`() = runTest {
         val storage = TestCacheStorage()
         val account = "acct-fetch-error"

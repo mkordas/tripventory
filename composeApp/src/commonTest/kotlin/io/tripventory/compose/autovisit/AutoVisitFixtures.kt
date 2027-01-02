@@ -85,10 +85,20 @@ internal class FakeContext(private val outbox: OfflineOutbox) : AutoVisitContext
         "bundle-1", ExploreCatalogue.from(autoVisitSnapshot(), "en", profileVersion = "bundle-1")!!,
     )
 
-    override suspend fun catalogue() = edition
+    var historyDenied = false
+    var historyGeneration = 0L
+    override fun historyPermit(): () -> Boolean {
+        val generation = historyGeneration
+        val allowed = !historyDenied
+        return { allowed && !historyDenied && historyGeneration == generation }
+    }
+
+    override suspend fun catalogue() = edition.takeIf { !historyDenied }
     var beforeExploreState: suspend () -> Unit = {}
     override suspend fun exploreState(): ExploreState {
+        val current = historyPermit()
         beforeExploreState()
+        if (!current()) throw AutoVisitHistoryUnavailable()
         return OfflineExploreOverlay.project(null, outbox.pending()).state
     }
 }

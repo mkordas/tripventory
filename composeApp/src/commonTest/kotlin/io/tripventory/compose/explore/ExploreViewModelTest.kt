@@ -903,6 +903,12 @@ class ExploreViewModelTest {
         assertEquals("acct-remount-guard", vm.uiState.value.stateSnapshot.accountNamespace)
         assertEquals("rev-42", vm.uiState.value.stateSnapshot.serverRevision)
         assertEquals(setOf("p-colosseum"), vm.uiState.value.stateSnapshot.state.footprintBeenIds)
+        // Explicit authorization denial is not an uninitialized snapshot or an offline remount.
+        vm.updateExploreSnapshot(ExploreStoreSnapshot(accountNamespace = "acct-remount-guard",
+            freshness = ExploreFreshness.AUTHORIZATION_DENIED))
+        assertNull(vm.uiState.value.stateSnapshot.serverRevision)
+        assertTrue(vm.uiState.value.stateSnapshot.state.footprintBeenIds.isEmpty())
+        assertEquals(ExploreFreshness.AUTHORIZATION_DENIED, vm.uiState.value.stateSnapshot.freshness)
         // Account switching creates a new VM, never repurposes the old instance.
         val other = ExploreViewModel("acct-other")
         assertEquals("acct-other", other.uiState.value.stateSnapshot.accountNamespace)

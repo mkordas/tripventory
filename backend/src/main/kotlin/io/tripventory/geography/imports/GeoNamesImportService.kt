@@ -11,6 +11,7 @@ import java.nio.file.Path
 import java.sql.Date
 import java.time.LocalDate
 import java.util.UUID
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 
 private const val IMPORT_BATCH_SIZE = 500
@@ -38,6 +39,18 @@ private val SPECIAL_TERRITORY_IDS = mapOf(
     "GUERNSEY_ISLAND" to UUID.fromString("10000000-0000-4000-8000-000000000019"),
     "SAINT_HELENA_ISLAND" to UUID.fromString("10000000-0000-4000-8000-00000000001a")
 )
+
+/**
+ * The data file inside a GeoNames archive. alternateNamesV2.zip lists its language-code table first, and reading
+ * that instead of the names imports no translations at all.
+ */
+internal fun geoNamesDataEntry(zip: ZipFile, expectedName: String): ZipEntry? {
+    require(expectedName in setOf("allCountries.txt", "alternateNamesV2.txt"))
+    return zip.entries().asSequence().filter { !it.isDirectory && it.name == expectedName }.singleOrNull()
+}
+
+/** countryInfo.txt still lists Netherlands Antilles and Serbia and Montenegro; neither is a country to visit. */
+private val DISSOLVED_ISO2 = setOf("AN", "CS")
 
 /**
  * Streaming importer for the official GeoNames daily dumps.
@@ -81,7 +94,7 @@ class GeoNamesImportService @Autowired constructor(
                 val iso3 = fields.getOrNull(1)?.trim()?.uppercase().orEmpty()
                 val name = fields.getOrNull(4)?.trim().orEmpty()
                 val geonameId = fields.getOrNull(16)?.trim()?.toLongOrNull()
-                if (iso2.matches(Regex("[A-Z]{2}")) && iso3.matches(Regex("[A-Z]{3}")) &&
+                if (iso2 !in DISSOLVED_ISO2 && iso2.matches(Regex("[A-Z]{2}")) && iso3.matches(Regex("[A-Z]{3}")) &&
                     name.isNotBlank() && geonameId != null && geonameId > 0) {
                     rows += CountryRow(iso2, iso3, name.take(240), geonameId, resolveCountryEntityId(geonameId, iso2, iso3), CountryCategoryRules.unitKind(iso2))
                 }
@@ -136,7 +149,7 @@ class GeoNamesImportService @Autowired constructor(
     private fun importCountryMapCentres(allCountriesZip: Path, countryEntitiesByGeoNamesId: Map<Long, UUID>) {
         if (countryEntitiesByGeoNamesId.isEmpty()) return
         val pending = mutableListOf<CountryMapCentre>()
-        readFirstZipEntry(allCountriesZip) { line ->
+        readFirstZipEntry(allCountriesZip, "allCountries.txt") { line ->
             val fields = line.split('\t')
             if (fields.getOrNull(6) != "A" || fields.getOrNull(7) !in COUNTRY_POLITICAL_FEATURE_CODES) return@readFirstZipEntry
             val id = fields.getOrNull(0)?.toLongOrNull() ?: return@readFirstZipEntry
@@ -216,7 +229,7 @@ class GeoNamesImportService @Autowired constructor(
         var imported = 0
         val importedIds = HashSet<Long>()
         var batch = mutableListOf<PopulatedPlaceRow>()
-        readFirstZipEntry(allCountriesZip) { line ->
+        readFirstZipEntry(allCountriesZip, "allCountries.txt") { line ->
             val fields = line.split('\t')
             if (fields.getOrNull(6) != "P") return@readFirstZipEntry
             val geonameId = fields.getOrNull(0)?.toLongOrNull() ?: return@readFirstZipEntry
@@ -311,7 +324,7 @@ class GeoNamesImportService @Autowired constructor(
         if (importedGeoNamesIds.isEmpty()) return 0
         var imported = 0
         var batch = mutableListOf<AlternateNameRow>()
-        readFirstZipEntry(alternateNamesZip) { line ->
+        readFirstZipEntry(alternateNamesZip, "alternateNamesV2.txt") { line ->
             val fields = line.split('\t')
             if (fields.size < 10) return@readFirstZipEntry
             val geonameId = fields[1].toLongOrNull() ?: return@readFirstZipEntry
@@ -371,10 +384,9 @@ class GeoNamesImportService @Autowired constructor(
         )
     }
 
-    private fun readFirstZipEntry(path: Path, consume: (String) -> Unit) {
+    private fun readFirstZipEntry(path: Path, expectedName: String, consume: (String) -> Unit) {
         ZipFile(path.toFile()).use { zip ->
-            val entry = zip.entries().asSequence().firstOrNull { !it.isDirectory }
-                ?: error("GeoNames archive has no data entry: $path")
+            val entry = geoNamesDataEntry(zip, expectedName) ?: error("GeoNames archive lacks a unique expected data entry: $expectedName")
             zip.getInputStream(entry).bufferedReader(StandardCharsets.UTF_8).useLines { lines ->
                 lines.forEach(consume)
             }

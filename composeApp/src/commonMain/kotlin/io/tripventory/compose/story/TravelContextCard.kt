@@ -1,5 +1,6 @@
 package io.tripventory.compose.story
 
+import io.tripventory.compose.UiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +47,7 @@ import io.tripventory.shared.api.TravelContextDto
 import io.tripventory.shared.api.UpdateTravelContextRequestDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
 
 /**
  * Private Travel Context section inside Settings (OD-60, §5, §9).
@@ -56,24 +60,57 @@ internal fun TravelContextCard(
     modifier: Modifier = Modifier,
     onAddBase: (() -> Unit)? = null
 ) {
+    val owner = LocalStoryScope.current
+    // Observe retirement even if a same-subject login has not yet recomposed the parent.
+    val generation = owner?.loginChanges?.collectAsState()?.value
+    if (owner?.current() == false) return
+    key(api, owner, generation) {
+        TravelContextOwnedCard(api, owner, modifier, onAddBase)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TravelContextOwnedCard(api: StoryApi, owner: StoryScope?, modifier: Modifier, onAddBase: (() -> Unit)?) {
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
-    var context by remember { mutableStateOf<TravelContextDto?>(null) }
+    val access = remember(api, owner) { TravelContextAccess { owner?.current() != false } }
     var editingYear by remember { mutableStateOf(false) }
     var selectedDecade by remember { mutableStateOf<Int?>(null) }
-    var errorText by remember { mutableStateOf<String?>(null) }
+    var retry by remember { mutableStateOf(0) }
 
-    LaunchedEffect(api) {
+    suspend fun readOrWrite(attempt: Long, fallback: String, request: suspend () -> TravelContextDto): Boolean {
         try {
-            context = api.getTravelContext()
-            errorText = null
+            owner?.ensureCurrent()
+            val result = request()
+            owner?.ensureCurrent()
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            return access.complete(attempt, result)
         } catch (cancelled: CancellationException) {
+            access.cancel(attempt)
             throw cancelled
         } catch (err: Exception) {
-            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
+            access.fail(attempt, err, fallback)
+            if (access.visible == null) {
+                editingYear = false
+                selectedDecade = null
+            }
+            return false
         }
+    }
+
+    fun mutate(fallback: String, after: () -> Unit = {}, request: suspend () -> TravelContextDto) {
+        val attempt = access.beginMutation() ?: return
+        scope.launch {
+            if (readOrWrite(attempt, fallback, request)) after()
+        }
+    }
+
+    LaunchedEffect(api, owner, retry) {
+        val attempt = access.beginRead() ?: return@LaunchedEffect
+        readOrWrite(attempt, strings.text(UiTextStory.CONTEXT_BASE_ERROR)) { api.getTravelContext() }
     }
 
     Column(
@@ -93,7 +130,8 @@ internal fun TravelContextCard(
             color = scheme.onSurfaceVariant
         )
 
-        val ctx = context
+        val ctx = access.visible
+        val canEdit = access.canMutate
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -102,7 +140,11 @@ internal fun TravelContextCard(
             Column(Modifier.weight(1f)) {
                 Text(strings.text(UiTextStory.CONTEXT_BIRTH_YEAR), style = MaterialTheme.typography.labelLarge)
                 Text(
-                    text = ctx?.birthDate ?: ctx?.birthYear?.toString() ?: strings.text(UiTextStory.CONTEXT_NOT_SET),
+                    text = when {
+                        ctx != null -> ctx.birthDate ?: ctx.birthYear?.toString() ?: strings.text(UiTextStory.CONTEXT_NOT_SET)
+                        access.errorMessage != null -> strings.text(UiText.STATE_NO_COPY)
+                        else -> strings.text(UiText.STATE_LOADING)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                     modifier = Modifier.testTag("travel-context-birth-value")
@@ -110,48 +152,33 @@ internal fun TravelContextCard(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(
-                    onClick = { focus.clearFocus(force = true); editingYear = !editingYear; selectedDecade = null },
+                    enabled = canEdit,
+                    onClick = { if (access.canMutate) { focus.clearFocus(force = true); editingYear = !editingYear; selectedDecade = null } },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("travel-context-edit-birth")
                 ) { Text(strings.text(UiTextStory.REVIEW_EDIT)) }
                 if (ctx?.birthYear != null || ctx?.birthDate != null) {
                     TextButton(
                         onClick = {
                             focus.clearFocus(force = true)
-                            scope.launch {
-                                try {
-                                    context = api.updateBirth(UpdateTravelContextRequestDto(clearBirth = true))
-                                    editingYear = false
-                                    errorText = null
-                                } catch (cancelled: CancellationException) {
-                                    throw cancelled
-                                } catch (err: Exception) {
-                                    errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BIRTH_ERROR)
-                                }
+                            mutate(strings.text(UiTextStory.CONTEXT_BIRTH_ERROR), after = { editingYear = false; selectedDecade = null }) {
+                                api.updateBirth(UpdateTravelContextRequestDto(clearBirth = true))
                             }
                         },
+                        enabled = canEdit,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("travel-context-clear-birth")
                     ) { Text(strings.text(UiTextStory.CONTEXT_CLEAR_BIRTH)) }
                 }
             }
         }
 
-        if (editingYear) {
+        if (editingYear && canEdit) {
             TapOnlyBirthYearPicker(
                 selectedDecade = selectedDecade,
                 onSelectDecade = { selectedDecade = it },
                 onSelectYear = { year ->
                     focus.clearFocus(force = true)
-                    scope.launch {
-                        try {
-                            context = api.updateBirth(UpdateTravelContextRequestDto(birthYear = year))
-                            editingYear = false
-                            selectedDecade = null
-                            errorText = null
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (err: Exception) {
-                            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BIRTH_ERROR)
-                        }
+                    mutate(strings.text(UiTextStory.CONTEXT_BIRTH_ERROR), after = { editingYear = false; selectedDecade = null }) {
+                        api.updateBirth(UpdateTravelContextRequestDto(birthYear = year))
                     }
                 }
             )
@@ -170,7 +197,8 @@ internal fun TravelContextCard(
                 )
                 if (onAddBase != null) {
                     TextButton(
-                        onClick = { focus.clearFocus(force = true); onAddBase() },
+                        enabled = canEdit,
+                        onClick = { if (access.canMutate) { focus.clearFocus(force = true); onAddBase() } },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("travel-context-add-base")
                     ) { Text(strings.text(UiTextStory.REVIEW_CHOOSE_BASE)) }
                 }
@@ -223,17 +251,9 @@ internal fun TravelContextCard(
                                 TextButton(
                                     onClick = {
                                         focus.clearFocus(force = true)
-                                        scope.launch {
-                                            try {
-                                                context = api.deleteBase(baseId)
-                                                errorText = null
-                                            } catch (cancelled: CancellationException) {
-                                                throw cancelled
-                                            } catch (err: Exception) {
-                                                errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
-                                            }
-                                        }
+                                        mutate(strings.text(UiTextStory.CONTEXT_BASE_ERROR)) { api.deleteBase(baseId) }
                                     },
+                                    enabled = canEdit,
                                     modifier = Modifier.heightIn(min = 48.dp)
                                 ) { Text(strings.text(UiTextStory.REVIEW_REMOVE)) }
                             }
@@ -275,54 +295,42 @@ internal fun TravelContextCard(
                             Button(
                                 onClick = {
                                     focus.clearFocus(force = true)
-                                    scope.launch {
-                                        try {
-                                            context = api.saveBase(
-                                                TravelBaseDto(
-                                                    geoEntityId = sug.geoEntityId,
-                                                    label = sug.label,
-                                                    entityType = sug.entityType,
-                                                    countryCode = sug.countryCode,
-                                                    flagEmoji = sug.flagEmoji,
-                                                    isCurrent = sug.periodEndYear == null,
-                                                    startsOn = sug.periodStartYear?.let { "$it-01-01" },
-                                                    endsOn = sug.periodEndYear?.let { "$it-12-31" },
-                                                    startPrecision = if (sug.periodStartYear != null) "YEAR" else "UNKNOWN",
-                                                    endPrecision = if (sug.periodEndYear != null) "YEAR" else "UNKNOWN"
-                                                )
+                                    mutate(strings.text(UiTextStory.CONTEXT_BASE_ERROR)) {
+                                        api.saveBase(
+                                            TravelBaseDto(
+                                                geoEntityId = sug.geoEntityId,
+                                                label = sug.label,
+                                                entityType = sug.entityType,
+                                                countryCode = sug.countryCode,
+                                                flagEmoji = sug.flagEmoji,
+                                                isCurrent = sug.periodEndYear == null,
+                                                startsOn = sug.periodStartYear?.let { "$it-01-01" },
+                                                endsOn = sug.periodEndYear?.let { "$it-12-31" },
+                                                startPrecision = if (sug.periodStartYear != null) "YEAR" else "UNKNOWN",
+                                                endPrecision = if (sug.periodEndYear != null) "YEAR" else "UNKNOWN"
                                             )
-                                            errorText = null
-                                        } catch (cancelled: CancellationException) {
-                                            throw cancelled
-                                        } catch (err: Exception) {
-                                            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
-                                        }
+                                        )
                                     }
                                 },
+                                enabled = canEdit,
                                 colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) { Text(strings.text(UiTextStory.CONTEXT_ACCEPT)) }
                             OutlinedButton(
                                 onClick = {
                                     focus.clearFocus(force = true)
-                                    scope.launch {
-                                        try {
-                                            context = api.dismissSuggestedBase(
-                                                DismissInferredBaseRequestDto(
-                                                    geoEntityId = sug.geoEntityId,
-                                                    periodStartYear = sug.periodStartYear,
-                                                    periodEndYear = sug.periodEndYear,
-                                                    tripCount = sug.tripCount
-                                                )
+                                    mutate(strings.text(UiTextStory.CONTEXT_BASE_ERROR)) {
+                                        api.dismissSuggestedBase(
+                                            DismissInferredBaseRequestDto(
+                                                geoEntityId = sug.geoEntityId,
+                                                periodStartYear = sug.periodStartYear,
+                                                periodEndYear = sug.periodEndYear,
+                                                tripCount = sug.tripCount
                                             )
-                                            errorText = null
-                                        } catch (cancelled: CancellationException) {
-                                            throw cancelled
-                                        } catch (err: Exception) {
-                                            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
-                                        }
+                                        )
                                     }
                                 },
+                                enabled = canEdit,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) { Text(strings.text(UiTextStory.CONTEXT_DISMISS)) }
                         }
@@ -331,13 +339,20 @@ internal fun TravelContextCard(
             }
         }
 
-        errorText?.let {
+        access.errorMessage?.let {
             Text(
                 it,
                 style = MaterialTheme.typography.bodySmall,
                 color = TripventorySemanticColors.warning,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive }
             )
+            if (ctx == null) {
+                TextButton(
+                    onClick = { if (!access.busy && owner?.current() != false) retry++ },
+                    enabled = !access.busy,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("travel-context-retry"),
+                ) { Text(strings.text(UiText.STATE_RETRY)) }
+            }
         }
     }
 }

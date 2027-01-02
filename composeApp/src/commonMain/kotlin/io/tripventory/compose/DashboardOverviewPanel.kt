@@ -118,6 +118,7 @@ internal fun DashboardOverviewPanel(
 
             DashboardDisplayState.ERROR_NO_CACHE -> {
                 RetryState(
+                    recoverableRead = true,
                     error = UserFacingError(dashboardState.errorMessage ?: strings.text(UiTextWorld.DASHBOARD_ERROR)),
                     onRetry = onRetryDashboard,
                     modifier = Modifier.testTag("dashboard-error")

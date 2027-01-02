@@ -1,5 +1,6 @@
 package io.tripventory.compose.timeline
 
+import io.tripventory.compose.observeConnectivity
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -157,11 +158,20 @@ class KtorLogbookApi(
     }
 
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
-        withAccessTokenRetry(accessTokens, block)
+        if (memoryExpectedAccount != null) checkMemoryAccount()
+        withAccessTokenRetry(accessTokens) { token ->
+            if (memoryExpectedAccount != null) {
+                checkMemoryAccount()
+                if (accessTokens != null && token == null) throw ApiCallException(401, "Logbook account unavailable")
+            }
+            block(token).also { if (memoryExpectedAccount != null) checkMemoryAccount() }
+        }
     } catch (error: ClientRequestException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
+    } finally {
+        if (memoryExpectedAccount != null) checkMemoryAccount()
     }
 
 
@@ -170,6 +180,7 @@ class KtorLogbookApi(
             val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
             val client = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(json) }
             }
             return KtorLogbookApi(client, platformApiBaseUrl(), accessTokens, languageTag)

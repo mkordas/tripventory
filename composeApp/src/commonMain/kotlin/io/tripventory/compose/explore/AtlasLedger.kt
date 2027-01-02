@@ -1,5 +1,7 @@
 package io.tripventory.compose.explore
 
+import io.tripventory.compose.common.ScreenStateNotice
+import io.tripventory.compose.LocalOffline
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -218,9 +220,13 @@ internal fun AtlasLedger(
         when {
             uiState.catalogue == null && uiState.catalogueLoading -> LoadingState(tag = "explore-ledger-loading")
             uiState.catalogue == null && (uiState.catalogueError != null || uiState.catalogueOffline) -> RetryState(
+                recoverableRead = true,
                 error = UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
                 onRetry = retryCatalogue,
             )
+            // Without a saved copy there is nothing left to wait for offline.
+            !uiState.stateKnown && LocalOffline.current -> ScreenStateNotice(strings.text(UiText.STATE_NO_COPY),
+                Modifier.padding(vertical = 12.dp))
             !uiState.stateKnown -> LoadingState(tag = "explore-ledger-loading")
             else -> BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val wide = maxWidth >= 840.dp

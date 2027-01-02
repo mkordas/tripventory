@@ -69,7 +69,9 @@ data class CitySnapshotRow(
     val longitude: Double?,
     val population: Long?,
     val geoNamesIds: Set<Long>,
-    val parentCountries: List<SnapshotCountryParent>
+    val parentCountries: List<SnapshotCountryParent>,
+    /** Names by UI language that differ from [displayName]. */
+    val localizedNames: Map<String, String> = emptyMap()
 )
 
 /** One canonical entry served by `GET /api/v1/places/snapshot`. */
@@ -88,7 +90,8 @@ data class PlaceSnapshotRecord(
     val parentCountryIds: List<UUID>,
     val worldSetCodes: List<String>,
     val searchRank: Long?,
-    val explore: ExploreMetadata? = null
+    val explore: ExploreMetadata? = null,
+    val localizedNames: Map<String, String> = emptyMap()
 )
 
 /** Versioned snapshot of World Set attractions, national capitals, World Top Cities 250, and top core cities. */
@@ -302,7 +305,8 @@ class PlaceSnapshotService(
                 withinCityBoundaryParentId = null,
                 parentCountryIds = countries.map { it.geoEntityId }.sorted(),
                 worldSetCodes = worldSetCodes,
-                searchRank = city.population
+                searchRank = city.population,
+                localizedNames = city.localizedNames
             )
             if (worldSetCodes.isNotEmpty()) curated += record else nonCurated += record
         }
@@ -359,6 +363,16 @@ class PlaceSnapshotService(
                     val encoded = field?.toString()?.let { "=${it.length}:$it" } ?: "~"
                     digest.update(encoded.toByteArray(Charsets.UTF_8))
                     digest.update(0x1f)
+                }
+                if (p.localizedNames.isNotEmpty()) {
+                    // Length-frame keys and values; Map.toString() is ambiguous for names containing commas or equals.
+                    digest.update("names:${p.localizedNames.size}:".toByteArray(Charsets.UTF_8))
+                    p.localizedNames.toSortedMap().forEach { (language, name) ->
+                        for (value in listOf(language, name)) {
+                            digest.update("${value.length}:$value".toByteArray(Charsets.UTF_8))
+                            digest.update(0x1f)
+                        }
+                    }
                 }
                 digest.update('\n'.code.toByte())
             }

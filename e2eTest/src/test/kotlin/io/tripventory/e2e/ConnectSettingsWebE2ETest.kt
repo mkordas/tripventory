@@ -21,6 +21,23 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
         captureEvidence("connect-settings-off-wide")
     }
 
+    private fun hasPaintedSettingsGear(image: java.awt.image.BufferedImage): Boolean {
+        if (image.width < 24 || image.height < 24) return false
+        val cx = image.width / 2; val cy = image.height / 2
+        fun ink(x: Int, y: Int): Boolean {
+            val rgb = image.getRGB(cx + x, cy + y)
+            return minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145
+        }
+        // Material Settings gear: bright teeth and ring on all four sides but a dark
+        // central hole. The adjacent + button and blank/stale header cannot qualify.
+        if ((-2..1).any { y -> (-2..1).any { x -> ink(x, y) } }) return false
+        fun count(xs: IntRange, ys: IntRange) = ys.sumOf { y -> xs.count { x -> ink(x, y) } }
+        return count(-4..3, -10..-4) >= 14 && count(-4..3, 4..9) >= 14 &&
+            count(-10..-4, -4..3) >= 14 && count(4..9, -4..3) >= 14 &&
+            count(-10..-5, -10..-5) >= 3 && count(5..9, -10..-5) >= 3 &&
+            count(-10..-5, 5..9) >= 3 && count(5..9, 5..9) >= 3
+    }
+
     private fun prepareConnectOff(populatedFixture: Boolean = false) {
         if (populatedFixture) {
             // Connect's default-off controls are independent of first-launch onboarding.
@@ -48,7 +65,12 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#global-header")).isVisible()
         assertThat(page.locator("#first-atlas-header")).isHidden()
         val settings = page.locator("#navigation-options")
-        settings.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        if (requireNotNull(page.viewportSize()).width < 600) {
+            val press = settings.prepareSeatedPaintedPress(containerId = "global-header", verticalInset = 0.0,
+                fullCssFrames = true, paintReady = ::hasPaintedSettingsGear)
+            check(page.url().endsWith("#/overview")) { "Settings gear admission must stay on Overview" }
+            press()
+        } else settings.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/settings") }
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/connect/assistants") },

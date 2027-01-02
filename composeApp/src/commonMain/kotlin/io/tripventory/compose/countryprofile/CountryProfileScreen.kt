@@ -1,5 +1,6 @@
 package io.tripventory.compose.countryprofile
 
+import io.tripventory.compose.map.TerritoryNames
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -116,13 +117,13 @@ internal fun CountryProfileScreen(
     }
     var reloadNonce by remember { mutableStateOf(0) }
 
-    LaunchedEffect(api, countryKey, reloadNonce, strings.language.code, legacyCurrency) {
+    LaunchedEffect(api, readCache, accountNamespace, countryKey, reloadNonce, strings.language.code, legacyCurrency) {
         loading = true
         errorMsg = null
         fxHint = null
-        traveller = TravellerSettingsDto().migrateLegacyCurrency(legacyCurrency)
+        traveller = TravellerSettingsDto().migrateLegacyCurrency(legacyCurrency ?: savedFxHomeCurrency(readCache))
         cancellableRunCatching { api.getTravellerSettings() }
-            .onSuccess { traveller = (it ?: TravellerSettingsDto()).migrateLegacyCurrency(legacyCurrency) }
+            .onSuccess { if (it != null) traveller = it.migrateLegacyCurrency(legacyCurrency) }
         cancellableRunCatching {
             cancellableRunCatching { api.countryProfile(countryKey) }.getOrNull()
                 ?: bundledArrival(countryKey)?.copy(dataVersion = "offline")
@@ -137,14 +138,19 @@ internal fun CountryProfileScreen(
                 } else {
                     val localCode = loaded.essentials.currencies.firstOrNull()?.code
                     val homeCode = traveller.referenceCurrency
-                    if (localCode != null && loaded.dataVersion != "offline") {
+                    if (localCode != null && loaded.dataVersion == "offline") {
+                        fxHint = offlineFxHint(readCache, localCode, homeCode)
+                    } else if (localCode != null) {
                         if (localCode.equals(homeCode, ignoreCase = true)) {
                             fxHint = MentalFxEngine.evaluate(localCode, homeCode, 1.0)
                         } else {
                             cancellableRunCatching { api.fxRates(localCode, setOf(homeCode)) }
                                 .onSuccess { fx ->
-                                    val row = fx?.rows?.firstOrNull { it.quote.equals(homeCode, ignoreCase = true) }
-                                    fxHint = MentalFxEngine.evaluate(
+                                    val row = fx?.rows?.firstOrNull {
+                                        fx?.base?.equals(localCode, ignoreCase = true) == true && it.base.equals(localCode, ignoreCase = true) &&
+                                            it.quote.equals(homeCode, ignoreCase = true) && it.rate.isFinite() && it.rate > 0.0
+                                    }
+                                    fxHint = if (row == null) offlineFxHint(readCache, localCode, homeCode) else MentalFxEngine.evaluate(
                                         localCurrency = localCode,
                                         homeCurrency = homeCode,
                                         rateHomePerLocal = row?.rate,
@@ -153,6 +159,7 @@ internal fun CountryProfileScreen(
                                         ageHours = row?.let { quoteAge(it, fx?.stale == true, Clock.System.now()) },
                                     )
                                 }
+                                .onFailure { fxHint = offlineFxHint(readCache, localCode, homeCode) }
                         }
                     }
                 }
@@ -182,6 +189,7 @@ internal fun CountryProfileScreen(
             errorMsg != null || profile == null -> Column {
                 CountryBackButton(backLabel, focusBackOnArrival, onBack)
                 RetryState(
+                    recoverableRead = true,
                     error = io.tripventory.compose.common.UserFacingError(errorMsg ?: strings.text(UiTextCountryProfile.UNKNOWN)),
                     onRetry = { reloadNonce++ },
                 )
@@ -412,7 +420,7 @@ private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit
     val flagDto = remember(profile) {
         CountryItemDto(
             geoEntityId = profile.geoEntityId,
-            name = profile.name,
+            name = TerritoryNames.localize(profile.name, strings.language),
             isoAlpha2 = profile.isoAlpha2,
             isoAlpha3 = profile.isoAlpha3,
             mapKey = profile.mapKey,
@@ -451,7 +459,7 @@ private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = profile.name,
+                    text = TerritoryNames.localize(profile.name, strings.language),
                     modifier = Modifier.testTag("cp-name"),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
@@ -599,7 +607,7 @@ private fun CountryLandingView(
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "${strings.text(UiTextCountryProfile.LANDING_PACK)} · ${profile.name}",
+                text = "${strings.text(UiTextCountryProfile.LANDING_PACK)} · ${TerritoryNames.localize(profile.name, strings.language)}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF879CF3),

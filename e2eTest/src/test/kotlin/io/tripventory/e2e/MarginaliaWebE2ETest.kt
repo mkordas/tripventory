@@ -117,6 +117,39 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
         page.locator("#marginalia-share-EARTH_LAPS").clickComposeInMainList()
         page.locator("#marginalia-preview").waitFor()
         val beforeOffline = requests
+        // The delayed home FX refresh first reads traveller settings and then
+        // the complete home-currency table. The physical network cut may interrupt
+        // either sequential GET before Compose observes the offline event. Account
+        // only for paired diagnostics from these exact endpoints during this test's
+        // deliberate disconnect; Marginalia or any other failed API stays fatal.
+        val settingsEndpoint = backendRequest("/api/v1/settings/traveller").build().uri().toString()
+        val fxEndpoint = backendRequest("/api/v1/countries/fx/rates").build().uri().toString()
+        val disconnectedMessage = "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+        val disconnectedRefreshRequests = mutableListOf<String>()
+        val disconnectedRefreshConsole = mutableListOf<String>()
+        var intentionallyOffline = true
+        fun isHomeFxRefreshRead(url: String): Boolean {
+            if (url == settingsEndpoint) return true
+            if (url.substringBefore('?') != fxEndpoint) return false
+            val query = java.net.URI.create(url).query.orEmpty().split('&').associate {
+                it.substringBefore('=') to it.substringAfter('=', "")
+            }
+            return query.keys == setOf("base", "quotes") &&
+                query["base"].orEmpty().matches(Regex("[A-Z]{3}")) &&
+                query["quotes"].orEmpty().split(',').size > 100
+        }
+        page.onRequestFailed { request ->
+            if (intentionallyOffline && request.method() == "GET" && isHomeFxRefreshRead(request.url()) &&
+                request.failure() == "net::ERR_INTERNET_DISCONNECTED") {
+                disconnectedRefreshRequests += request.url()
+            }
+        }
+        page.onConsoleMessage { message ->
+            if (intentionallyOffline && message.type() == "error" && message.text() == disconnectedMessage) {
+                val url = message.location().replace(Regex(":\\d+:\\d+$"), "")
+                if (isHomeFxRefreshRead(url)) disconnectedRefreshConsole += url
+            }
+        }
         context.setOffline(true)
         try {
             assertThat(page.locator("#marginalia-share-dialog")).hasCount(0)
@@ -127,10 +160,24 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
             val reconnected = page.waitForResponse({ response ->
                 response.url().endsWith("/api/v1/achievements/marginalia") &&
                     response.request().method() == "GET" && response.ok()
-            }) { context.setOffline(false) }
+            }) {
+                intentionallyOffline = false
+                context.setOffline(false)
+            }
             assertEquals(200, reconnected.status())
         } finally {
+            intentionallyOffline = false
             context.setOffline(false)
+        }
+        // At most one of the sequential reads can fail in this transition.
+        // Match exact URLs and remove only the corresponding diagnostics.
+        assertTrue(disconnectedRefreshRequests.size <= 1, "Offline transition must not repeatedly fetch home FX")
+        assertEquals(disconnectedRefreshRequests, disconnectedRefreshConsole, "Unpaired offline home FX diagnostics")
+        for (url in disconnectedRefreshRequests) {
+            assertTrue(failedApiRequests.remove("GET $url: net::ERR_INTERNET_DISCONNECTED"))
+            val index = consoleErrors.indexOfLast { it == disconnectedMessage }
+            assertTrue(index >= 0, "Missing browser diagnostic for interrupted FX request")
+            consoleErrors.removeAt(index)
         }
         // Removing the offline dialog can retain the scroll anchor below the
         // reinserted notes. Start from the real top of Flights, not a series

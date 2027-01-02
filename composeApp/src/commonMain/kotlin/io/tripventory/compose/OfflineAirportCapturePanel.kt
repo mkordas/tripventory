@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.map.TerritoryNames
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.layout.Arrangement
@@ -539,7 +540,7 @@ internal fun LocalAirportPicker(
 private fun AirportSummary(strings: UiStrings, airport: AirportSnapshotEntryDto) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(airport.iataCode, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-        val place = listOfNotNull(airport.cityName, airport.countryName).joinToString(" · ")
+        val place = listOfNotNull(airport.cityName, airport.countryName?.let { TerritoryNames.localize(it, strings.language) }).joinToString(" · ")
         if (place.isNotBlank()) Text(place, style = MaterialTheme.typography.labelLarge)
     }
     Text(airportTitle(strings, airport), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

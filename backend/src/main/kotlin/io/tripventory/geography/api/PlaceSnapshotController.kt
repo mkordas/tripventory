@@ -55,7 +55,8 @@ data class PlaceSnapshotEntryResponse(
     val parentCountryIds: List<UUID>,
     val worldSetCodes: List<String>,
     val searchRank: Long?,
-    val explore: ExploreMetadata? = null
+    val explore: ExploreMetadata? = null,
+    val localizedNames: Map<String, String> = emptyMap()
 )
 
 private fun PlaceSnapshot.toResponse() = PlaceSnapshotResponse(
@@ -77,7 +78,8 @@ private fun PlaceSnapshot.toResponse() = PlaceSnapshotResponse(
             parentCountryIds = it.parentCountryIds,
             worldSetCodes = it.worldSetCodes,
             searchRank = it.searchRank,
-            explore = it.explore
+            explore = it.explore,
+            localizedNames = it.localizedNames
         )
     }
 )

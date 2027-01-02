@@ -107,8 +107,8 @@ internal fun TravelModeBadge(mode: TravelMode, modifier: Modifier = Modifier, si
     }
 }
 
-/** Modes offered when adding a trip. On foot is covered by hiking; older walking trips still display fine. */
-internal val selectableTravelModes: List<TravelMode> = TravelMode.entries.filter { it != TravelMode.WALKING }
+/** Modes offered when adding a trip. */
+internal val selectableTravelModes: List<TravelMode> = TravelMode.entries
 
 /**
  * The standard Material exposed drop-down, kept compact (never wider than [MODE_FIELD_MAX_WIDTH]): a tonal selector with the
@@ -129,7 +129,7 @@ internal fun TravelModeSelector(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val reportMenuPresence by rememberUpdatedState(onMenuPresenceChanged)
-    val current = if (selected == TravelMode.WALKING) TravelMode.HIKING else selected
+    val current = selected
     ExposedDropdownMenuBox(expanded = expanded && enabled, onExpandedChange = { expanded = it && enabled }, modifier = modifier.widthIn(max = MODE_FIELD_MAX_WIDTH).fillMaxWidth()) {
         Surface(
             shape = RoundedCornerShape(12.dp),

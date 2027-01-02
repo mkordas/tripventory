@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,10 +40,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.LocalAccountReadCache
+import io.tripventory.compose.UiText
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.platform.FlightNearbyLifecycleBridge
-import io.tripventory.shared.api.FlightShareInboxResponseDto
 import io.tripventory.shared.api.PersonalArrivalRequestDto
 import io.tripventory.shared.api.RespondFlightInvitationRequestDto
 import io.tripventory.shared.api.SharedFlightStatusKind
@@ -66,8 +69,25 @@ internal fun FlightsInboxAndFollowingSection(
     onFlightsChanged: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val account = LocalAccountReadCache.current
+    val epoch = account?.second?.privateReadRevocations?.collectAsState()?.value?.accountEpoch
+    key(api, account, epoch) {
+        AccountFlightInbox(api, strings, onFlightsChanged, modifier)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalUuidApi::class)
+@Composable
+private fun AccountFlightInbox(
+    api: FlightShareApi,
+    strings: UiStrings,
+    onFlightsChanged: () -> Unit,
+    modifier: Modifier,
+) {
     val scope = rememberCoroutineScope()
-    var inbox by remember { mutableStateOf<FlightShareInboxResponseDto?>(null) }
+    val read = remember { FlightInboxReadState() }
+    val inbox = read.data
+    var refreshFailed by remember { mutableStateOf(false) }
     var showCodePanel by remember { mutableStateOf(false) }
     var awaitingApproval by remember { mutableStateOf(false) }
     var expandedAlertsId by remember { mutableStateOf<String?>(null) }
@@ -78,7 +98,6 @@ internal fun FlightsInboxAndFollowingSection(
     val fgSignal by FlightNearbyLifecycleBridge.foregroundSignal.collectAsState()
     val bgSignal by FlightNearbyLifecycleBridge.backgroundSignal.collectAsState()
     var inForeground by remember { mutableStateOf(true) }
-    var generation by remember { mutableStateOf(0L) }
     val initialBg = remember { bgSignal }
     val initialFg = remember { fgSignal }
 
@@ -87,31 +106,69 @@ internal fun FlightsInboxAndFollowingSection(
         noticeIsError = true
     }
 
+    fun clearSelections() {
+        selectedLegsByInvite.clear()
+        expandedAlertsId = null
+        awaitingApproval = false
+        showCodePanel = false
+    }
+
+    fun actionFailed(error: Throwable) {
+        if (isFlightShareDenial(error)) {
+            read.revoke()
+            clearSelections()
+            refreshFailed = true
+        }
+        setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
+    }
+
     suspend fun refresh(): Boolean {
-        generation += 1L
-        val revision = generation
+        if (OfflineMode.disconnected.value) return false
+        val revision = read.begin()
         var ok = false
         runShareCall { api.inbox() }
             .onSuccess { loaded ->
-                if (revision != generation) return@onSuccess
-                inbox = loaded
-                ok = true
-                if (awaitingApproval && loaded.pendingInvitations.isNotEmpty()) {
-                    awaitingApproval = false
+                if (!read.accept(revision, loaded)) return@onSuccess
+                if (refreshFailed) notice = null
+                refreshFailed = false
+                val pending = loaded.pendingInvitations.associateBy { it.invitationId }
+                selectedLegsByInvite.keys.toList().forEach { id ->
+                    val legs = pending[id]?.legs?.map { it.flightId }?.toSet()
+                    if (legs == null) selectedLegsByInvite.remove(id)
+                    else selectedLegsByInvite[id] = selectedLegsByInvite.getValue(id).intersect(legs)
                 }
+                if (loaded.followingFlights.none { !it.revoked && it.participantId == expandedAlertsId }) expandedAlertsId = null
+                ok = true
+                if (awaitingApproval && loaded.pendingInvitations.isNotEmpty()) awaitingApproval = false
             }
-            .onFailure {
-                if (inbox == null) setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
+            .onFailure { error ->
+                when (read.fail(revision, error)) {
+                    FlightInboxFailure.SUPERSEDED -> return@onFailure
+                    FlightInboxFailure.DENIED -> {
+                        clearSelections()
+                        refreshFailed = true
+                        setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
+                    }
+                    FlightInboxFailure.RETAINED -> {
+                        // A transport outage is not a denial: retain the same-account last successful read.
+                        val offline = OfflineMode.disconnected.value || OfflineMode.unreachable.value
+                        refreshFailed = true
+                        if (!offline) setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
+                    }
+                }
             }
         return ok
     }
 
-    LaunchedEffect(api) { refresh() }
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(api, disconnected) {
+        if (!disconnected) refresh()
+    }
 
     LaunchedEffect(fgSignal) {
         if (fgSignal != initialFg) {
             inForeground = true
-            refresh()
+            if (!disconnected) refresh()
         }
     }
 
@@ -119,8 +176,8 @@ internal fun FlightsInboxAndFollowingSection(
         if (bgSignal != initialBg) inForeground = false
     }
 
-    LaunchedEffect(api, inForeground, awaitingApproval, inbox?.followingFlights?.any { !it.revoked }) {
-        if (!inForeground || awaitingApproval || inbox?.followingFlights?.none { !it.revoked } != false) return@LaunchedEffect
+    LaunchedEffect(api, disconnected, inForeground, awaitingApproval, inbox?.followingFlights?.any { !it.revoked }) {
+        if (disconnected || !inForeground || awaitingApproval || inbox?.followingFlights?.none { !it.revoked } != false) return@LaunchedEffect
         var retry = 60_000L
         while (true) {
             delay(retry)
@@ -128,8 +185,8 @@ internal fun FlightsInboxAndFollowingSection(
         }
     }
 
-    LaunchedEffect(awaitingApproval, showCodePanel) {
-        if (!awaitingApproval || !showCodePanel) return@LaunchedEffect
+    LaunchedEffect(disconnected, awaitingApproval, showCodePanel) {
+        if (disconnected || !awaitingApproval || !showCodePanel) return@LaunchedEffect
         var backoffMs = 4000L
         repeat(60) {
             if (!awaitingApproval || !showCodePanel) return@LaunchedEffect
@@ -159,6 +216,11 @@ internal fun FlightsInboxAndFollowingSection(
                 modifier = Modifier.testTag("fly-inbox-notice"),
             )
         }
+
+        if (refreshFailed && !disconnected) TextButton(
+            onClick = { scope.launch { refresh() } },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("fly-inbox-retry"),
+        ) { Text(strings.text(UiText.STATE_RETRY)) }
 
         if (!showCodePanel) {
             Row(
@@ -202,7 +264,7 @@ internal fun FlightsInboxAndFollowingSection(
                 scope.launch {
                     runShareCall { api.updateRecurringStatus(share.shareId, target) }
                         .onSuccess { refresh() }
-                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                        .onFailure { actionFailed(it) }
                     busyId = null
                 }
             }
@@ -264,7 +326,7 @@ internal fun FlightsInboxAndFollowingSection(
                                 scope.launch {
                                     runShareCall { api.decideJoinRequest(req.requestId, false) }
                                         .onSuccess { notice = null; refresh() }
-                                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                                        .onFailure { actionFailed(it) }
                                     busyId = null
                                 }
                             },
@@ -276,7 +338,7 @@ internal fun FlightsInboxAndFollowingSection(
                                 scope.launch {
                                     runShareCall { api.decideJoinRequest(req.requestId, true) }
                                         .onSuccess { notice = null; refresh() }
-                                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                                        .onFailure { actionFailed(it) }
                                     busyId = null
                                 }
                             },
@@ -354,9 +416,7 @@ internal fun FlightsInboxAndFollowingSection(
                                                 selectedLegsByInvite.remove(inv.invitationId)
                                                 refresh()
                                                 onFlightsChanged()
-                                            }.onFailure {
-                                                setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
-                                            }
+                                            }.onFailure { actionFailed(it) }
                                             busyId = null
                                         }
                                     },
@@ -380,9 +440,7 @@ internal fun FlightsInboxAndFollowingSection(
                                                 notice = null
                                                 selectedLegsByInvite.remove(inv.invitationId)
                                                 refresh()
-                                            }.onFailure {
-                                                setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
-                                            }
+                                            }.onFailure { actionFailed(it) }
                                             busyId = null
                                         }
                                     },
@@ -414,9 +472,7 @@ internal fun FlightsInboxAndFollowingSection(
                                                 notice = null
                                                 selectedLegsByInvite.remove(inv.invitationId)
                                                 refresh()
-                                            }.onFailure {
-                                                setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
-                                            }
+                                            }.onFailure { actionFailed(it) }
                                             busyId = null
                                         }
                                     },
@@ -429,7 +485,7 @@ internal fun FlightsInboxAndFollowingSection(
                                         scope.launch {
                                             runShareCall { api.blockPeer(inv.senderUserId) }
                                                 .onSuccess { notice = null; refresh() }
-                                                .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                                                .onFailure { actionFailed(it) }
                                             busyId = null
                                         }
                                     },
@@ -518,7 +574,7 @@ internal fun FlightsInboxAndFollowingSection(
                                                 scope.launch {
                                                     runShareCall { api.leaveParticipant(card.participantId) }
                                                         .onSuccess { notice = null; refresh() }
-                                                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                                                        .onFailure { actionFailed(it) }
                                                     busyId = null
                                                 }
                                             },
@@ -535,7 +591,7 @@ internal fun FlightsInboxAndFollowingSection(
                                                 scope.launch {
                                                     runShareCall { api.updateAlerts(card.participantId, card.alerts.copy(delaysAndCancellations = enabled)) }
                                                         .onSuccess { notice = null; refresh() }
-                                                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                                                        .onFailure { actionFailed(it) }
                                                 }
                                             },
                                         )
@@ -548,7 +604,7 @@ internal fun FlightsInboxAndFollowingSection(
                                                 scope.launch {
                                                     runShareCall { api.updateAlerts(card.participantId, card.alerts.copy(approachingArrival = enabled)) }
                                                         .onSuccess { notice = null; refresh() }
-                                                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                                                        .onFailure { actionFailed(it) }
                                                 }
                                             },
                                         )
@@ -573,9 +629,11 @@ internal fun FlightsInboxAndFollowingSection(
 
 @Composable
 internal fun rememberInviteCount(api: FlightShareApi?, account: String, onOverview: Boolean): Int {
-    var count by remember(api, account) { mutableStateOf(0) }
-    LaunchedEffect(api, account, onOverview) {
-        if (onOverview && api != null) count = fetchPendingFlightInviteCount(api)
+    val epoch = LocalAccountReadCache.current?.second?.privateReadRevocations?.collectAsState()?.value?.accountEpoch
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    var count by remember(api, account, epoch) { mutableStateOf(0) }
+    LaunchedEffect(api, account, epoch, onOverview, disconnected) {
+        if (onOverview && api != null && !disconnected) count = fetchPendingFlightInviteCount(api)
     }
     return count
 }

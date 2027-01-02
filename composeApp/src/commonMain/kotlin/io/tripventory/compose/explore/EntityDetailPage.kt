@@ -625,7 +625,7 @@ internal fun EntityDetailPage(
                 if (disconnected) {
                     if (cachedPlace == null) Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    RetryState(error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)), onRetry = { reload++ })
+                    RetryState(recoverableRead = true, error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)), onRetry = { reload++ })
                 }
             }
             card == null -> LoadingState()

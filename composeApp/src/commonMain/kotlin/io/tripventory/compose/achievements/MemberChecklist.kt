@@ -25,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,9 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.UnescoProgressCache
+import io.tripventory.compose.explore.rememberUnescoReader
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.privateHistoryFrame
 import io.tripventory.shared.api.AchievementFamilyDto
 import io.tripventory.shared.api.AchievementMemberDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -278,20 +282,26 @@ internal fun SightChecklist(
         Text(strings.text(if (open) "overview.flags_show_less" else "achievements.places"))
     }
     if (!open) return
-    LaunchedEffect(family, api, readCache, language) {
-        if (!items.isNullOrEmpty()) return@LaunchedEffect
-        val icons = family.setId == "WORLD_ICONS_250"
-        val rows = cancellableRunCatching {
-            if (icons) api.listTopSights() else api.listUnescoSights()
-        }.getOrNull() ?: if (icons) {
-            readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()))
+    val icons = family.setId == "WORLD_ICONS_250"
+    val reader = rememberUnescoReader(api, readCache, language)
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val frame = privateHistoryFrame(readCache, listOf(OfflineReadCache.KEY_UNESCO_SIGHTS))
+    val observed by reader.state.collectAsState()
+    var unescoSettled by remember(reader) { mutableStateOf(false) }
+    LaunchedEffect(family, api, readCache, language, reader, disconnected) {
+        if (icons) {
+            if (!items.isNullOrEmpty()) return@LaunchedEffect
+            val rows = (if (disconnected) null else cancellableRunCatching { api.listTopSights() }.getOrNull())
+                ?: readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()))
+            items = matchingSights(family, rows.orEmpty())
         } else {
-            readCache.load(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer())
-                ?.takeIf { it.isUsableFor(language) }?.items
+            try { reader.refresh(foreground = true) } finally { unescoSettled = true }
         }
-        items = matchingSights(family, rows.orEmpty())
     }
-    val list = items
+    val list = if (icons) items else {
+        val saved = reader.visible(observed).snapshot.takeUnless { frame.denied }
+        if (saved == null && !unescoSettled && !frame.denied) null else matchingSights(family, saved?.items.orEmpty())
+    }
     when {
         list == null -> Text(strings.text("common.state.loading"))
         list.isEmpty() -> Text(strings.text("achievements.detail_unknown"))

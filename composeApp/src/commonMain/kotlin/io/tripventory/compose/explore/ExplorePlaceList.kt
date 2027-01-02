@@ -1,5 +1,7 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.runtime.collectAsState
+import io.tripventory.compose.OfflineMode
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -159,7 +161,8 @@ internal fun ExplorePlaceList(
         val showCachedRetry = uiState.catalogueOffline || uiState.catalogueError != null
         val snapshot = uiState.stateSnapshot
         val staleStateKnown = snapshot.isStale && (snapshot.serverRevision != null || snapshot.lastError != null)
-        if (catalogue != null && (showCachedRetry || staleStateKnown)) {
+        // Offline the banner says it all, and there is nothing a retry could fetch.
+        if (catalogue != null && (showCachedRetry || staleStateKnown) && !OfflineMode.disconnected.collectAsState().value) {
             val isOfflineNotice = uiState.catalogueOffline ||
                 (staleStateKnown && snapshot.freshness == ExploreFreshness.STALE_OFFLINE)
             val staleDate = if (isOfflineNotice) null else (uiState.catalogueLoadedDate ?: catalogue.version)
@@ -190,12 +193,14 @@ internal fun ExplorePlaceList(
         when (screenState) {
             ScreenStateKind.LOADING -> LoadingState(tag = "explore-catalogue-loading")
             ScreenStateKind.ERROR -> RetryState(
+                recoverableRead = true,
                 error = catError ?: UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
                 onRetry = onRetryCatalogue,
             )
             ScreenStateKind.OFFLINE -> {
                 OfflineOrStaleNotice(offline = true, lastUpdated = null)
                 RetryState(
+                    recoverableRead = true,
                     error = UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
                     onRetry = onRetryCatalogue,
                 )

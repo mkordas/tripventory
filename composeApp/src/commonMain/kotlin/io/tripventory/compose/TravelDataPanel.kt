@@ -262,7 +262,7 @@ internal fun CollectionsCard(
                     selectedCollection = list.firstOrNull { it.editable }?.id
                 }
             }
-        }.onFailure { if (version == collectionsLoadVersion && collections.isEmpty()) message = strings.text(UiText.LOAD_COLLECTIONS_FAILED) }
+        }.onFailure { if (version == collectionsLoadVersion && collections.isEmpty()) message = strings.text(if (OfflineMode.disconnected.value || OfflineMode.unreachable.value) UiText.STATE_NO_COPY else UiText.LOAD_COLLECTIONS_FAILED) }
         if (version == collectionsLoadVersion) collectionsListSettled = true
     }
     fun requestMemberPage(cursors: List<String?> = listOf(null), scrollToStart: Boolean = false) {
@@ -361,7 +361,7 @@ internal fun CollectionsCard(
         cancellableRunCatching { api.searchPlaces(trimmed) }
             .onSuccess { if (selectedCollection == id && memberQuery.trim().equals(trimmed, true)) placeOptions = it }
             .onFailure {
-                val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
+                val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed, language = strings.language.code)
                 if (selectedCollection == id && memberQuery.trim().equals(trimmed, true)) {
                     if (offline != null) { placeOptions = offline; message = null }
                     else message = strings.text(UiText.GENERIC_ERROR)

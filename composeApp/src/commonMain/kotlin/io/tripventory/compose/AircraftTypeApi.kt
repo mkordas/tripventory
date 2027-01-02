@@ -28,6 +28,7 @@ class KtorAircraftTypeApi(
         fun create(accessTokens: AccessTokenProvider? = null): KtorAircraftTypeApi {
             val client = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = false }) }
             }
             return KtorAircraftTypeApi(client, platformApiBaseUrl(), accessTokens)

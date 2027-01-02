@@ -1,5 +1,6 @@
 package io.tripventory.compose.flight.share
 
+import io.tripventory.compose.observeConnectivity
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -15,6 +16,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.compose.AccessTokenProvider
+import io.tripventory.compose.GoogleAuthProvider
+import kotlinx.coroutines.CancellationException
 import io.tripventory.compose.platformApiBaseUrl
 import io.tripventory.shared.api.AlertPreferencesDto
 import io.tripventory.shared.api.ClaimPublicFlightShareRequestDto
@@ -86,7 +89,22 @@ class KtorFlightShareApi(
     private val accessTokens: AccessTokenProvider? = null,
     private val languageTag: String = "en",
 ) : FlightShareApi {
-    private suspend fun authToken(): String? = accessTokens?.accessTokenOrNull()
+    private val accountProvider = accessTokens as? GoogleAuthProvider
+    private val ownerSubject = accountProvider?.currentAccountOrNull()?.subject
+    private val ownerGeneration = accountProvider?.loginGeneration?.value
+
+    private fun ensureOwner() {
+        val provider = accountProvider ?: return
+        if (provider.currentAccountOrNull()?.subject != ownerSubject ||
+            provider.loginGeneration?.value !== ownerGeneration) {
+            throw CancellationException("Flight sharing account changed")
+        }
+    }
+
+    private suspend fun authToken(): String? {
+        ensureOwner()
+        return accessTokens?.accessTokenOrNull().also { ensureOwner() }
+    }
 
     override suspend fun context(flightId: String): FlightShareContextDto {
         val tok = authToken()
@@ -188,7 +206,7 @@ class KtorFlightShareApi(
         return http.get("$baseUrl/api/v1/flight-shares/inbox") {
             tok?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             header(HttpHeaders.AcceptLanguage, languageTag)
-        }.body()
+        }.body<FlightShareInboxResponseDto>().also { ensureOwner() }
     }
 
     override suspend fun respondInvitation(invitationId: String, request: RespondFlightInvitationRequestDto): RespondFlightInvitationResponseDto {
@@ -339,6 +357,7 @@ class KtorFlightShareApi(
         fun create(accessTokens: AccessTokenProvider?, languageTag: String = "en"): KtorFlightShareApi {
             val client = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) {
                     json(Json { ignoreUnknownKeys = true; encodeDefaults = true })
                 }

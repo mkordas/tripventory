@@ -89,7 +89,7 @@ internal fun weatherConditionKey(code: Int): String = when (code) {
  * It is called automatically when a flight or airport page opens; the result is not stored.
  */
 internal class OpenMeteoWeatherSource(
-    private val client: HttpClient = HttpClient(),
+    private val client: HttpClient = HttpClient { failLikeNativeWhenRejected() },
     private val baseUrl: String = "https://api.open-meteo.com"
 ) : AirportWeatherSource {
     override suspend fun current(latitude: Double, longitude: Double): AirportWeather? = try {

@@ -1,5 +1,7 @@
 package io.tripventory.compose.timeline
 
+import io.tripventory.compose.isAuthoritativeDenial
+import io.tripventory.compose.LocalOffline
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -120,6 +122,12 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     var state by memory::logbookState
+    // Revocations invalidate the displayed page synchronously, including the
+    // derived copy when one of its independently authorized sources is retired.
+    val denials = readCache?.privateReadDenials?.collectAsState()?.value.orEmpty()
+    val revocations = readCache?.privateReadRevocations?.collectAsState()?.value
+    val admitted = readCache == null || state.currentFor(readCache)
+    val shownState = if (admitted) state else state.retireRead()
     var error by remember { mutableStateOf<UserFacingError?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
     var appendJob by remember { mutableStateOf<Job?>(null) }
@@ -133,8 +141,8 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
     val cached = remember(readCache, wrapExpanded, revision) {
         if (wrapExpanded) readCache?.journeyActivities().orEmpty() else emptyMap()
     }
-    val eligible = remember(cached, state.entries) {
-        state.entries.selectableActivities(cached)
+    val eligible = remember(cached, shownState.entries) {
+        shownState.entries.selectableActivities(cached)
     }
     val included = remember(range, eligible) {
         if (range == null) emptySet() else eligible.filterValues { range.contains(it) }.keys
@@ -154,26 +162,61 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
         attempt++
     }
 
-    LaunchedEffect(state.year, attempt) {
-        if (state.loaded) return@LaunchedEffect
+    val offline = LocalOffline.current
+    // No automatic retry solely because a denial arrived. A source revocation
+    // retires the old derived view; a later real read may reconstruct a new one.
+    LaunchedEffect(denials, revocations) {
+        if (readCache != null && !state.currentFor(readCache)) {
+            resetAppend()
+            state = state.retireRead()
+            wrapExpanded = false
+            if (error == null) error = userFacingError(kotlinx.io.IOException("Saved logbook retired"), strings.text(UiText.GENERIC_ERROR))
+        }
+    }
+    LaunchedEffect(state.year, attempt, offline) {
+        if (state.loaded && admitted && (offline || !state.fromCopy)) return@LaunchedEffect
+        val read = readCache?.beginPrivateRead(LOGBOOK_READ_SCOPE)
+        val stamp = readCache?.privateReadRevocations?.value
+        fun current() = readCache == null || (read != null && stamp != null &&
+            readCache.currentPrivateRead(LOGBOOK_READ_SCOPE, read) &&
+            stamp.currentFor(readCache.privateReadRevocations.value, LOGBOOK_READ_SCOPE))
         try {
             val page = api.page(null, state.year, limit = maxOf(30, state.entries.size.coerceAtMost(100)))
             currentCoroutineContext().ensureActive()
-            state = state.withPage(page, append = false)
+            if (!current()) return@LaunchedEffect
+            if (readCache != null && read != null && !readCache.resolvePrivateRead(LOGBOOK_READ_SCOPE, read, true,
+                    LOGBOOK_COPY_SOURCES, grantCurrent = ::current)) return@LaunchedEffect
+            currentCoroutineContext().ensureActive()
+            if (!current()) return@LaunchedEffect
+            state = state.withPage(page, append = false).copy(readStamp = readCache?.privateReadRevocations?.value)
             error = null
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
+            currentCoroutineContext().ensureActive()
+            if (!current()) return@LaunchedEffect
+            if (isAuthoritativeDenial(failure)) {
+                resetAppend()
+                state = state.retireRead()
+                wrapExpanded = false
+                if (readCache != null && read != null) readCache.resolvePrivateRead(LOGBOOK_READ_SCOPE, read, false, LOGBOOK_COPY_SOURCES)
+            } else if (logbookCopyTransportFailure(failure) && readCache != null && current()) {
+                val copy = offlineLogbook(readCache, state.year)
+                if (copy != null) {
+                    state = state.withPage(copy, append = false).copy(fromCopy = true, readStamp = readCache.privateReadRevocations.value)
+                    error = null
+                    return@LaunchedEffect
+                }
+            }
             error = userFacingError(failure, strings.text(UiText.GENERIC_ERROR))
-            // A failed load is not a successful empty page. Re-entering the route retries it.
-            state = state.copy(loaded = false)
+            state = if (state.fromCopy) state.retireRead() else state.copy(loaded = false)
         }
     }
 
     Column(Modifier.fillMaxWidth().testTag("logbook-panel"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (api is KtorLogbookApi && !wrapExpanded) PrivateMemories(api) { memoryInUse = it }
-        if (onWrapUp != null && (state.loaded || state.entries.isNotEmpty())) {
+        if (onWrapUp != null && (shownState.loaded || shownState.entries.isNotEmpty())) {
             DisableSelection {
                 androidx.compose.material3.FilledTonalButton(
                     onClick = { focus.clearFocus(force = true); wrapExpanded = !wrapExpanded },
@@ -213,19 +256,19 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
         }
         if (!wrapExpanded) {
             OnThisDaySection(api, readCache, onOpenMemory, memory,
-                refreshKey = attempt, showIndependentFailure = state.loaded, featured = true)
+                refreshKey = attempt, showIndependentFailure = shownState.loaded, featured = true)
         }
-        if (state.eras.isNotEmpty()) {
+        if (shownState.eras.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("logbook-eras"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                state.eras.forEach { era ->
+                shownState.eras.forEach { era ->
                     FilterChip(selected = state.year == era.year, onClick = { focus.clearFocus(force = true); error = null; resetAppend(); state = state.selectYear(era.year) }, label = { Text("${era.year} · ${era.cumulativeItems}") })
                 }
             }
-            val shown = state.year?.let { y -> state.eras.firstOrNull { it.year == y } }
+            val shown = shownState.year?.let { y -> shownState.eras.firstOrNull { it.year == y } }
             if (shown != null) Text(strings.text(UiTextWorld.LOGBOOK_ERA_TOTAL, shown.year, shown.items), style = MaterialTheme.typography.labelMedium)
         }
         // A failed first page is a retryable error, never an empty logbook (TV-403).
-        when (resolveScreenState(count = if (state.loaded || state.entries.isNotEmpty()) state.entries.size else null, loading = !state.loaded && error == null, error = error)) {
+        when (resolveScreenState(count = if (shownState.loaded || shownState.entries.isNotEmpty()) shownState.entries.size else null, loading = !shownState.loaded && error == null, error = error)) {
             ScreenStateKind.LOADING -> LoadingState()
             ScreenStateKind.ERROR -> error?.let {
                 ErrorBanner(
@@ -240,12 +283,12 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
                 )
             }
             ScreenStateKind.EMPTY -> Text(strings.text(UiTextWorld.LOGBOOK_EMPTY), modifier = Modifier.testTag("logbook-empty"))
-            else -> error?.let { ErrorBanner(it, quiet = true, onRetry = if (state.loaded) null else ::retryFirstPage) }
+            else -> error?.let { ErrorBanner(it, quiet = true, onRetry = if (shownState.loaded) null else ::retryFirstPage) }
         }
         Column(Modifier.fillMaxWidth().testTag("logbook-timeline")) {
-            state.entries.forEachIndexed { index, entry ->
+            shownState.entries.forEachIndexed { index, entry ->
                 key(entry.activityId) {
-                    LogbookTimelineItem(first = index == 0, last = index == state.entries.lastIndex) {
+                    LogbookTimelineItem(first = index == 0, last = index == shownState.entries.lastIndex) {
                         val span = eligible[entry.activityId]
                         if (wrapExpanded) {
                             LogbookRow(entry, onOpen = span?.let { day ->
@@ -260,26 +303,39 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
                 }
             }
         }
-        if (state.canLoadMore) {
+        if (shownState.canLoadMore) {
             Button(
                 enabled = !loadingMore,
                 onClick = {
                     val cursor = state.nextCursor ?: return@Button
                     val forYear = state.year
                     val forGeneration = generation
+                    if (readCache != null && !state.currentFor(readCache)) return@Button
+                    val read = readCache?.beginPrivateRead(LOGBOOK_READ_SCOPE)
+                    val stamp = readCache?.privateReadRevocations?.value
+                    fun current() = readCache == null || (read != null && stamp != null &&
+                        readCache.currentPrivateRead(LOGBOOK_READ_SCOPE, read) &&
+                        stamp.currentFor(readCache.privateReadRevocations.value, LOGBOOK_READ_SCOPE))
                     loadingMore = true
                     appendJob = scope.launch {
                         try {
                             val page = api.page(cursor, forYear)
                             currentCoroutineContext().ensureActive()
-                            if (generation == forGeneration && state.year == forYear && state.nextCursor == cursor) {
+                            if (current() && generation == forGeneration && state.year == forYear && state.nextCursor == cursor &&
+                                (readCache == null || state.currentFor(readCache))) {
                                 state = state.withPage(page, append = true)
                                 error = null
                             }
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (failure: Exception) {
-                            if (generation == forGeneration && state.year == forYear && state.nextCursor == cursor) {
+                            currentCoroutineContext().ensureActive()
+                            if (current() && generation == forGeneration && state.year == forYear && state.nextCursor == cursor) {
+                                if (isAuthoritativeDenial(failure)) {
+                                    state = state.retireRead()
+                                    wrapExpanded = false
+                                    if (readCache != null && read != null) readCache.resolvePrivateRead(LOGBOOK_READ_SCOPE, read, false, LOGBOOK_COPY_SOURCES)
+                                }
                                 error = userFacingError(failure, strings.text(UiText.GENERIC_ERROR))
                             }
                         } finally {

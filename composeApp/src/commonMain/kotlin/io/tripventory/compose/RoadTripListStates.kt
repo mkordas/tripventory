@@ -16,7 +16,7 @@ import io.tripventory.compose.common.resolveScreenState
 internal fun RoadTripListStates(loaded: Boolean, count: Int, error: UserFacingError?, onRetry: () -> Unit) {
     when (resolveScreenState(count = if (loaded) count else null, loading = !loaded, error = error)) {
         ScreenStateKind.LOADING -> LoadingState()
-        ScreenStateKind.ERROR -> error?.let { RetryState(it, onRetry) }
+        ScreenStateKind.ERROR -> error?.let { RetryState(recoverableRead = true, error = it, onRetry = onRetry) }
         ScreenStateKind.EMPTY -> {
             TripLandscape()
             EmptyState()

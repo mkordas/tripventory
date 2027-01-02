@@ -139,9 +139,11 @@ internal fun CountryEssentialsSection(
                         color = Color(0xFFFFC184), textAlign = TextAlign.Center)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val types = ess.power.socketTypes.take(2)
+                    // Every listed type gets its picture; they shrink so that four still fit a phone tile.
+                    val types = ess.power.socketTypes
+                    val socketSize = if (types.size > 2) 28.dp else 36.dp
                     types.forEach { st ->
-                        PowerSocketGraphic(st, compatible = st in powerEval.compatibleSocketTypes, modifier = Modifier.size(36.dp))
+                        PowerSocketGraphic(st, compatible = st in powerEval.compatibleSocketTypes, modifier = Modifier.size(socketSize))
                     }
                 }
             }
@@ -423,18 +425,16 @@ internal fun CountryEssentialsSection(
         val localCurr = ess.currencies.firstOrNull()
         if (localCurr != null) {
             val offline = profile.dataVersion == "offline"
-            // Bundled arrival data has no exchange quote. Keep the saved home
-            // currency visible, but never reuse a stale online rate or offer
-            // conversion offline. Equal currency codes need no external quote.
-            val pocketHint = if (offline) {
-                MentalFxEngine.evaluate(localCurr.code, travellerSettings.referenceCurrency, null)
-            } else fxHint
+            // Bundled arrival data has no exchange quote: the screen passes the saved dated one,
+            // if any. Equal currency codes need no external quote.
+            val pocketHint = fxHint?.takeIf { it.homeCurrency.equals(travellerSettings.referenceCurrency, ignoreCase = true) && it.localCurrency.equals(localCurr.code, ignoreCase = true) }
+                ?: MentalFxEngine.evaluate(localCurr.code, travellerSettings.referenceCurrency, null).takeIf { offline }
             FxPocketCard(
                 localCode = localCurr.code,
                 currencyName = directory.currencies[localCurr.code] ?: localCurr.name,
                 homeCode = travellerSettings.referenceCurrency,
                 fxHint = pocketHint,
-                expanded = showConverter && !offline,
+                expanded = showConverter,
                 onToggleExpand = { showConverter = !showConverter },
             )
         }

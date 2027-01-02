@@ -8,3 +8,15 @@ milan	METRO	LIMC:MXP,LIML:LIN	https://milanairports.com/en/group/technical-data
 rome	METRO	LIRF:FCO,LIRA:CIA	https://www.adr.it/documents/17615/20916850/04_04_2022%2B-%2BIntegrated%2BAnnual%2BReport%2B2021.pdf/77c168e4-f91c-f931-69a2-82f3b4d6b4ce?t=1649063445669
 new_york	METRO	KJFK:JFK,KLGA:LGA,KEWR:EWR	https://www.panynj.gov/content/dam/corporate/budgets-pdfs/2025-Budget-Book.pdf
 warsaw	METRO	EPWA:WAW,EPMO:WMI	https://www.gov.pl/web/infrastruktura/porty-lotnicze
+paris	METRO	LFPG:CDG,LFPO:ORY	https://www.parisaeroport.fr/docs/default-source/groupe-fichiers/finance/relations-investisseurs/journ%C3%A9es-investisseurs/groupe-adp-toolbox-april-2025.pdf#page=36
+istanbul	METRO	LTFM:IST,LTFJ:SAW	https://www.dhmi.gov.tr/Lists/FaaliyetRaporlari/Attachments/27/Faaliyet-Raporu-2025-web-050526.pdf#page=62
+bangkok	METRO	VTBS:BKK,VTBD:DMK	https://www.airportthai.co.th/en/code-for-thailand-airport-icao/
+buenos_aires	METRO	SAEZ:EZE,SABE:AEP	https://turismo.buenosaires.gob.ar/en/article/getting-buenos-aires
+seoul	METRO	RKSI:ICN,RKSS:GMP	https://english.seoul.go.kr/service/entry/getting-to-seoul-from-incheon-airport/
+shanghai	METRO	ZSPD:PVG,ZSSS:SHA	https://www.shanghaiairport.com/enpd/dimianjiaotong/index.html
+beijing	METRO	ZBAA:PEK,ZBAD:PKX	https://english.beijing.gov.cn/studyinginbeijing/news/202505/P020250523359284274360.pdf#page=2
+osaka	METRO	RJBB:KIX,RJOO:ITM	https://www.kansai-airports.co.jp/en/business/
+washington	METRO	KIAD:IAD,KDCA:DCA	https://www.mwaa.com/media-center/authority-press-kit
+chicago	METRO	KORD:ORD,KMDW:MDW	https://www.flychicago.com/ConcessionsResources/assets/documents/CDA%20Sponsorship%20Opportunities%20RFI.pdf#page=4
+stockholm	METRO	ESSA:ARN,ESSB:BMA	https://www.swedavia.com/bromma/about-your-destination/stockholm/
+dubai	METRO	OMDB:DXB,OMDW:DWC	https://dubaiairports.ae/corporate/our-story/who-we-are

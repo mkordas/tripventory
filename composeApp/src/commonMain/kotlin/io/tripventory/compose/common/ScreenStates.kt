@@ -1,5 +1,7 @@
 package io.tripventory.compose.common
 
+import androidx.compose.runtime.collectAsState
+import io.tripventory.compose.OfflineMode
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +23,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalOffline
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
 
@@ -88,6 +91,19 @@ fun EmptyState(
     )
 }
 
+internal data class RetryPresentation(val error: UserFacingError, val quiet: Boolean)
+
+/** Infer nothing about a write from its generic error text. Only the caller knows the operation. */
+internal fun retryPresentation(
+    error: UserFacingError, quiet: Boolean, offline: Boolean, recoverableRead: Boolean,
+    generic: String, offlineCopy: String,
+): RetryPresentation {
+    val missingOfflineRead = offline && recoverableRead && error.supportCode == null &&
+        error.message.endsWith(generic)
+    val shown = if (missingOfflineRead) UserFacingError(error.message.removeSuffix(generic) + offlineCopy) else error
+    return RetryPresentation(shown, quiet || missingOfflineRead)
+}
+
 /**
  * Failure with a retry action. The retry button takes focus when it appears so keyboard and screen-reader users land on the recovery action.
  */
@@ -100,24 +116,29 @@ fun RetryState(
     actionTag: String = "screen-state-retry-action",
     // Only opt into quiet for a recoverable read/preview; uncertain writes retain error emphasis.
     quiet: Boolean = false,
+    recoverableRead: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
+    val (shown, calm) = retryPresentation(error, quiet, LocalOffline.current, recoverableRead,
+        strings.text(UiText.GENERIC_ERROR), strings.text(UiText.STATE_NO_COPY))
     val retryFocus = remember(error) { FocusRequester() }
     val focusManager = LocalFocusManager.current
-    LaunchedEffect(error) { runCatching { retryFocus.requestFocus() } }
+    // Offline the card is expected, and focusing it would scroll the page away from what was opened.
+    val offline = OfflineMode.disconnected.collectAsState().value
+    LaunchedEffect(error) { if (!offline) runCatching { retryFocus.requestFocus() } }
     val retryAction: @Composable () -> Unit = {
         // Release focus before the state changes, so the removed button does not drop focus to the root.
         Button(onClick = { focusManager.clearFocus(force = true); onRetry() }, modifier = Modifier.focusRequester(retryFocus).testTag(actionTag)) {
             Text(strings.text(UiText.STATE_RETRY))
         }
     }
-    val grouped = error.supportCode != null
+    val grouped = shown.supportCode != null
     val insets = if (grouped) Modifier else Modifier.padding(16.dp)
     Column(modifier = modifier.fillMaxWidth().then(insets).testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (grouped) {
-            ErrorBanner(error, quiet = quiet, recoveryAction = retryAction)
+            ErrorBanner(shown, quiet = calm, recoveryAction = retryAction)
         } else {
-            ErrorBanner(error = error, quiet = quiet)
+            ErrorBanner(error = shown, quiet = calm)
             retryAction()
         }
     }
@@ -130,10 +151,13 @@ fun RetryState(
 @Composable
 fun OfflineOrStaleNotice(offline: Boolean, lastUpdated: String?, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
+    // The app-wide banner already says the device is offline; a section only adds what it alone knows.
+    val sayOffline = offline && !LocalOffline.current
+    val stale = lastUpdated?.let { strings.text(UiText.STATE_STALE, strings.date(it)) }
     val message = when {
-        lastUpdated != null && offline -> strings.text(UiText.STATE_OFFLINE) + " " + strings.text(UiText.STATE_STALE, lastUpdated)
-        lastUpdated != null -> strings.text(UiText.STATE_STALE, lastUpdated)
-        offline -> strings.text(UiText.STATE_OFFLINE)
+        stale != null && sayOffline -> strings.text(UiText.STATE_OFFLINE) + " · " + stale
+        stale != null -> stale
+        sayOffline -> strings.text(UiText.STATE_OFFLINE)
         else -> return
     }
     ScreenStateNotice(message, modifier)

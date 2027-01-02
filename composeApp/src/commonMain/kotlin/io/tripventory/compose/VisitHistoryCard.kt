@@ -331,7 +331,7 @@ private fun VisitHistoryCardContent(
         val response = if (!OfflineMode.disconnected.value) readManualVisitCatching { api.searchPlaces(trimmed) } else null
         val local = response == null || response.exceptionOrNull()?.let(::isOfflineFallbackError) == true
         val results = response?.getOrNull() ?: if (local) {
-            placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed).orEmpty()
+            placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed, language = strings.language.code).orEmpty()
         } else emptyList()
         currentCoroutineContext().ensureActive()
         if (selected == null && query.trim() == trimmed) {
@@ -504,7 +504,7 @@ private fun VisitHistoryCardContent(
                 )
             }
             if (timelineOffline) {
-                Text(strings.text(UiText.STATE_OFFLINE), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!LocalOffline.current) Text(strings.text(UiText.STATE_OFFLINE), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (timelineFailed) {
                 Text(strings.text(UiText.LOAD_VISITS_FAILED), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 if (!disconnected) TextButton(onClick = { focusManager.clearFocus(force = true); scope.launch { refreshTimeline() } }) { Text(strings.text(UiText.STATE_RETRY)) }

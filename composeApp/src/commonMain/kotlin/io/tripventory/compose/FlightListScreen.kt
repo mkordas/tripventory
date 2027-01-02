@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
@@ -166,18 +167,21 @@ internal fun FlightHistoryHeader(
             }
         }
         when (availability) {
-            FlightHistoryAvailability.CACHED, FlightHistoryAvailability.PARTIAL -> {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ScreenStateNotice(
-                        message = strings.text(requireNotNull(flightHistoryNoticeKey(availability))),
-                        tag = "flight-history-availability",
-                    )
-                    TextButton(onClick = onRetry, modifier = Modifier.testTag("flight-history-retry")) {
-                        Text(strings.text(UiText.STATE_RETRY))
+            // Saved history offline is what the banner announces; there is nothing to refresh from.
+            FlightHistoryAvailability.CACHED, FlightHistoryAvailability.PARTIAL ->
+                if (availability == FlightHistoryAvailability.PARTIAL || !OfflineMode.disconnected.collectAsState().value) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ScreenStateNotice(
+                            message = strings.text(requireNotNull(flightHistoryNoticeKey(availability))),
+                            tag = "flight-history-availability",
+                        )
+                        TextButton(onClick = onRetry, modifier = Modifier.testTag("flight-history-retry")) {
+                            Text(strings.text(UiText.STATE_RETRY))
+                        }
                     }
                 }
-            }
             FlightHistoryAvailability.UNAVAILABLE -> RetryState(
+                recoverableRead = true,
                 error = UserFacingError(strings.text(requireNotNull(flightHistoryNoticeKey(availability)))),
                 onRetry = onRetry,
                 tag = "flight-history-availability",

@@ -604,10 +604,6 @@ internal fun OverviewTravelCard(
         Surface(color = androidx.compose.ui.graphics.Color(0xFF0D1D30)) {
             Column {
                 AtlasHeader(title, controls)
-                if (disconnected && !emptyAccount) {
-                    Text(strings.text(UiText.STATE_OFFLINE), Modifier.padding(horizontal = 14.dp),
-                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
                 if (!emptyAccount) {
                     OverviewPeriodHeadline(figures, cumulative, Modifier.padding(horizontal = 14.dp).padding(bottom = 10.dp))
                 }

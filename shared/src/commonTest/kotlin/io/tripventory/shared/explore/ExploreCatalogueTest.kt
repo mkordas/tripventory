@@ -106,7 +106,10 @@ class ExploreCatalogueTest {
     @Test
     fun legacyRowsRemainSearchableUntilResync() {
         val legacy = snapshot.copy(places = listOf(site.copy(explore = null)), exploreEdition = null)
-        val encoded = PlaceSnapshotCodec.encode(legacy).trimEnd().substringBeforeLast('\t').replaceFirst("TVPL2", "TVPL1")
+        // TVPL1 had 14 columns and no edition in its header.
+        val (header, row) = PlaceSnapshotCodec.encode(legacy).trimEnd().split('\n')
+        val encoded = header.replaceFirst("TVPL4", "TVPL1").substringBeforeLast('\t') + "\n" +
+            row.substringBeforeLast('\t').substringBeforeLast('\t')
         assertEquals(legacy, PlaceSnapshotCodec.decode(encoded))
         assertNull(ExploreCatalogue.from(legacy, "en"))
     }

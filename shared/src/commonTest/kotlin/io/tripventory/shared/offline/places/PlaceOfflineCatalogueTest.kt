@@ -5,6 +5,7 @@ import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -220,6 +221,30 @@ class PlaceOfflineCatalogueTest {
     }
 
     @Test
+    fun `localized names survive the local copy`() {
+        val named = sampleSnapshot("v1").let { it.copy(places = it.places.map { p -> p.copy(localizedNames = mapOf("pl" to "Rzym")) }) }
+        assertEquals(named, PlaceSnapshotCodec.decode(PlaceSnapshotCodec.encode(named)))
+    }
+
+    @Test
+    fun `copy from before localized names stays readable offline and is downloaded again`() = runTest {
+        val storage = FakeStorage()
+        val store = PlaceLocalStore(storage)
+        val old = sampleSnapshot("v1")
+        val rows = PlaceSnapshotCodec.encode(old).trimEnd().split('\n').drop(1).map { it.substringBeforeLast('\t') }
+        ChunkedLocalStore(storage, "tripventory.places.v1")
+            .write((listOf("TVPL2\tv1\t${rows.size}") + rows).joinToString("\n"), "v1|${rows.size}")
+        assertEquals(old, store.load())
+
+        val named = old.copy(places = old.places.map { it.copy(localizedNames = mapOf("pl" to "Rzym")) })
+        var advertised: String? = "unset"
+        PlaceCatalogSync({ known -> advertised = known; PlaceSnapshotFetch.Updated(named) }, store).refresh()
+
+        assertNull(advertised)
+        assertEquals(named, store.load())
+    }
+
+    @Test
     fun `codec rejects malformed headers, forbidden entity types, bad escapes, and count mismatches`() {
         assertNull(PlaceSnapshotCodec.decode(""))
         assertNull(PlaceSnapshotCodec.decode("BADMAGIC\tv1\t0\n"))
@@ -394,5 +419,16 @@ class PlaceOfflineCatalogueTest {
         )
         assertEquals(PlaceRefreshResult.Updated("v2", 9), catalogue.refresh())
         assertEquals("city-zurich", catalogue.searchCities("zurich").first().geoEntityId)
+    }
+}
+
+class PlaceTranslatedNameSearchTest {
+    @Test
+    fun `translated name finds a city and is shown in that language`() {
+        val rome = PlaceSnapshotEntryDto("rome", "CITY", "Rome", localizedNames = mapOf("pl" to "Rzym"))
+        val found = PlaceSearchIndex(listOf(rome)).search("Rzym").single()
+        assertEquals("Rzym", found.toPlaceDto("pl").name)
+        assertEquals("Rome", found.toPlaceDto("en").name)
+        assertEquals("rome", PlaceSearchIndex(listOf(rome)).search("rom").single().geoEntityId)
     }
 }

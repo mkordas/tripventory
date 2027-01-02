@@ -185,6 +185,7 @@ private fun motionMapReady(accountNamespace: String, renderer: MotionComposition
             LoadingState(tag = "motion-map-loading")
         }
         false -> RetryState(
+            recoverableRead = true,
             error = UserFacingError(LocalUiStrings.current.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
             onRetry = { ready = null },
             tag = "motion-map-unavailable", actionTag = "motion-map-retry", quiet = true,

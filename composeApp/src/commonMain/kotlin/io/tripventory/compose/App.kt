@@ -1,5 +1,8 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.countryprofile.OfflineFxRefresh
+import io.tripventory.compose.explore.OfflineUnescoRefresh
+import io.tripventory.compose.explore.OfflineAtlasStateRefresh
 import io.tripventory.compose.autovisit.AutoVisitAuthProvider
 import io.tripventory.compose.autovisit.AutoVisitRuntime
 import io.tripventory.compose.autovisit.AutoVisitSessionEffects
@@ -660,7 +663,7 @@ fun App(
     // Airports handed over by a Discovery prompt for a trip between them (TV-289), prefilled once in the road trip editor.
     val roadTripPrefillState = remember(accountNamespace) { mutableStateOf<List<PlaceDto>?>(null) }
     var roadTripPrefill by roadTripPrefillState
-    val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
+    val logbookMemory = remember(accountNamespace, loginGeneration) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
     val showingOverview = route.showsOverviewAtlas()
     val isCountryMemories = route.isCountryMemoriesRoute()
@@ -842,6 +845,15 @@ fun App(
         if (!disconnected && needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
 
+    val unescoReader = remember(activeTravelDataApi, readCache, storyScope, strings.language.code) {
+        io.tripventory.compose.explore.unescoReader(activeTravelDataApi, readCache, strings.language.code, storyScope)
+    }
+    if (controllerStarted && !previewScoped && !demoRestricted) {
+        OfflineFxRefresh(activeTravelDataApi, readCache, accountNamespace, disconnected)
+        OfflineUnescoRefresh(unescoReader, disconnected)
+        OfflineAtlasStateRefresh(exploreStore, readCache, disconnected)
+    }
+
     LaunchedEffect(selectedDestination, controller, disconnected, controllerStarted) {
         if (!controllerStarted) return@LaunchedEffect
         if (disconnected) {
@@ -889,6 +901,7 @@ fun App(
         LocalDemoPrivateActionsBlocked provides demoRestricted,
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
         io.tripventory.compose.story.LocalStoryScope provides storyScope,
+        io.tripventory.compose.explore.LocalUnescoReader provides unescoReader,
     ) {
     io.tripventory.compose.explore.map.OfflineMapsForTrips(state.savedFlights.takeIf { flightHistoryAvailability.hasKnownTotal }, airportCatalogue, airportRevision)
     Column(Modifier.fillMaxSize()) {
@@ -917,7 +930,7 @@ fun App(
         accountNamespace = accountNamespace,
         motionExportController = motionExportController.takeUnless { demoRestricted },
         activeAircraftTypeApi = activeAircraftTypeApi,
-        flightShareApi = remember(tokenProvider, activeLanguageTag) {
+        flightShareApi = remember(tokenProvider, activeLanguageTag, loginGeneration, accountNamespace) {
             io.tripventory.compose.flight.share.KtorFlightShareApi.create(tokenProvider, activeLanguageTag)
         },
         activeAirportDirectoryApi = activeAirportDirectoryApi,

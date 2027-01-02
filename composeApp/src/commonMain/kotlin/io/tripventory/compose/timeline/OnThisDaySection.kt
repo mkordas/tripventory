@@ -1,5 +1,7 @@
 package io.tripventory.compose.timeline
 
+import androidx.compose.runtime.collectAsState
+import io.tripventory.compose.OfflineMode
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -132,7 +134,9 @@ private fun AnniversaryContent(
         }
     }
     // Cached memories stay visible, but the timeline owns the first-page retry until it has loaded.
-    if (!state.visible && (!failed || !showIndependentFailure)) return
+    // Offline the banner explains the failed refresh, and a retry has nothing to reach.
+    val showFailure = failed && showIndependentFailure && !OfflineMode.disconnected.collectAsState().value
+    if (!state.visible && !showFailure) return
 
     Card(
         modifier = Modifier.fillMaxWidth().testTag("logbook-on-this-day"),
@@ -204,7 +208,7 @@ private fun AnniversaryContent(
             if (state.expanded) {
                 TextButton(onClick = { focus.clearFocus(force = true); state = state.collapse() }, modifier = Modifier.testTag("logbook-on-this-day-less")) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
             }
-            if (failed && showIndependentFailure) {
+            if (showFailure) {
                 Text(strings.text(UiTextWorld.LOGBOOK_TODAY_FAILED), style = MaterialTheme.typography.bodySmall)
                 if (!state.canLoadMore || cached) {
                     TextButton(enabled = !busy, onClick = { focus.clearFocus(force = true); attempt++ }, modifier = Modifier.testTag("logbook-on-this-day-retry")) {

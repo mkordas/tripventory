@@ -72,6 +72,122 @@ class DerivedCountryVisitsIntegrationTest {
         countries.progress(userId, "en").countries.single { it.isoAlpha2 == iso2 }.visited
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `dissolved countries stay in visit history but never return to collection through geonames`(
+        @org.junit.jupiter.api.io.TempDir dir: java.nio.file.Path,
+    ) {
+        val retired = listOf(Triple("AN", "ANT", "Netherlands Antilles"), Triple("CS", "SCG", "Serbia and Montenegro"))
+        val oldCodes = retired.map { it.first }.toSet()
+        val ids = retired.associate { it.first to UUID.randomUUID() }
+        val countryInfo = dir.resolve("countryInfo.txt")
+        val countriesZip = dir.resolve("allCountries.zip")
+        val namesZip = dir.resolve("alternateNamesV2.zip")
+        java.nio.file.Files.writeString(countryInfo, retired.mapIndexed { index, (iso2, iso3, name) ->
+            MutableList(19) { "" }.apply {
+                this[0] = iso2
+                this[1] = iso3
+                this[4] = name
+                this[16] = (9100129800L + index).toString()
+            }.joinToString("\t")
+        }.joinToString("\n"))
+        fun writeArchive(zip: java.nio.file.Path, entry: String, rows: List<String>) {
+            java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(zip)).use {
+                it.putNextEntry(java.util.zip.ZipEntry(entry))
+                it.write(rows.joinToString("\n", postfix = "\n").toByteArray(Charsets.UTF_8))
+                it.closeEntry()
+            }
+        }
+        // The importer deliberately accepts only the exact GeoNames data entry names.
+        // Supply valid political feature and alternate-name records for both retired IDs.
+        val controlGeoNamesId = 9100129950L
+        val controlAlternateNameId = 9100129951L
+        val controlCity = MutableList(19) { "" }.apply {
+            this[0] = controlGeoNamesId.toString()
+            this[1] = "Synthetic GeoNames Control"
+            this[4] = "50.0"
+            this[5] = "19.0"
+            this[6] = "P"
+            this[7] = "PPL"
+            this[8] = "PL"
+        }.joinToString("\t")
+        writeArchive(countriesZip, "allCountries.txt", retired.mapIndexed { index, (iso2, _, name) ->
+            MutableList(19) { "" }.apply {
+                this[0] = (9100129800L + index).toString()
+                this[1] = name
+                this[4] = "0.0"
+                this[5] = "0.0"
+                this[6] = "A"
+                this[7] = "PCLI"
+                this[8] = iso2
+            }.joinToString("\t")
+        } + controlCity)
+        writeArchive(namesZip, "alternateNamesV2.txt", retired.mapIndexed { index, (_, _, name) ->
+            listOf((9100129900L + index).toString(), (9100129800L + index).toString(),
+                "en", name, "1", "", "", "1", "", "").joinToString("\t")
+        } + listOf(controlAlternateNameId.toString(), controlGeoNamesId.toString(), "en",
+            "Synthetic GeoNames Alias", "1", "", "", "", "", "").joinToString("\t"))
+        val importer = io.tripventory.geography.imports.GeoNamesImportService(jdbc)
+        fun assertNoRetiredImport() {
+            val result = importer.importFiles(countriesZip, namesZip, countryInfo)
+            assertEquals(0, result.countriesImported)
+            // A real positive control forces both archive readers to consume their data.
+            assertEquals(1, result.populatedPlacesImported)
+            assertEquals(1, result.languageNamesProcessed)
+            assertEquals(1, jdbc.queryForObject(
+                """SELECT count(*) FROM geo_entity_name n JOIN geo_entity_external_id e ON e.geo_entity_id = n.geo_entity_id
+                   WHERE e.source_code = 'GEONAMES' AND e.external_id = ? AND n.source_code = 'GEONAMES_ALT'
+                     AND n.source_external_id = ? AND n.name = 'Synthetic GeoNames Alias'""".trimIndent(),
+                Int::class.java, controlGeoNamesId.toString(), controlAlternateNameId.toString(),
+            ))
+            for (index in retired.indices) {
+                assertEquals(0, jdbc.queryForObject(
+                    "SELECT count(*) FROM geo_entity_name WHERE source_code = 'GEONAMES_ALT' AND source_external_id = ?",
+                    Int::class.java, (9100129900L + index).toString(),
+                ))
+            }
+        }
+        assertNoRetiredImport()
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM territorial_unit_detail WHERE iso_3166_1_alpha2 IN ('AN','CS')", Int::class.java))
+
+        countries.setManualMarking(userId, true)
+        val controlId = countryId("PL")
+        val baseline = countries.progress(userId, "en").countries.map { it.geoEntityId }.toSet()
+        assertTrue(controlId in baseline)
+        val history = retired.mapIndexed { index, (iso2, iso3, name) ->
+            val id = ids.getValue(iso2)
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'TERRITORIAL_UNIT', ?, 'ACTIVE')", id, name)
+            jdbc.update("INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind, iso_3166_1_alpha2, iso_3166_1_alpha3) VALUES (?, 'SOVEREIGN_STATE', ?, ?)", id, iso2, iso3)
+            jdbc.update("INSERT INTO geo_entity_external_id(id, geo_entity_id, source_code, external_id) VALUES (?, ?, 'GEONAMES', ?)", UUID.randomUUID(), id, (9100129800L + index).toString())
+            for (category in listOf("ISO_3166_1_ENTITY", "UN_MEMBER_STATE")) {
+                jdbc.update("INSERT INTO geo_entity_country_category(geo_entity_id, category_code, source_code) VALUES (?, ?, 'TEST_FIXTURE')", id, category)
+            }
+            visits.create(userId, CreateVisitCommand(id, VisitDatePrecision.UNKNOWN))
+        }
+        // Replay the real migration on synthetic legacy rows, not a copy of its SQL.
+        jdbc.execute(org.springframework.jdbc.core.ConnectionCallback<Unit> { connection ->
+            org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
+                connection, org.springframework.core.io.ClassPathResource("db/migration/V1298_1__drop_dissolved_countries_from_counting.sql"),
+            )
+        })
+        assertNoRetiredImport()
+        for ((index, item) in retired.withIndex()) {
+            val id = ids.getValue(item.first)
+            assertEquals(id, jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'GEONAMES' AND external_id = ?", UUID::class.java, (9100129800L + index).toString()))
+            assertEquals("HISTORICAL", jdbc.queryForObject("SELECT lifecycle_status FROM geo_entity WHERE id = ?", String::class.java, id))
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM geo_entity_country_category WHERE geo_entity_id = ?", Int::class.java, id))
+        }
+        val after = countries.progress(userId, "en").countries
+        assertTrue(after.none { it.isoAlpha2 in oldCodes })
+        assertEquals(baseline, after.map { it.geoEntityId }.toSet())
+        assertTrue(countries.visitedCountryIds(userId).intersect(ids.values.toSet()).isEmpty())
+        assertTrue(countries.countryMembers(ids.values.toSet()).isEmpty())
+        val retained = visits.listWithNames(userId, "en").associateBy { it.episode.id }
+        for (episode in history) {
+            assertEquals(episode.geoEntityId, retained.getValue(episode.id).episode.geoEntityId)
+        }
+    }
+
+    @Test
     fun `visit epoch day decoder preserves legacy nullable and exceptional dates`() {
         val rows = jdbc.query(
             """SELECT v.starts_on, v.ends_on, v.fast,

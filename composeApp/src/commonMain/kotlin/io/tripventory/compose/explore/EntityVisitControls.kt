@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore
 
+import io.tripventory.compose.LocalOffline
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -111,7 +112,7 @@ internal fun EntityWantActions(
             onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
             onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
         )
-        if (snap.isStale) Text(strings.text(UiText.STATE_OFFLINE), style = MaterialTheme.typography.labelSmall)
+        if (snap.isStale && !LocalOffline.current) Text(strings.text(UiText.STATE_OFFLINE), style = MaterialTheme.typography.labelSmall)
         if (shouldOfferHistoryRetry(snap, historyFailed)) {
             TextButton(
                 enabled = canRetryHistory(refreshingHistory, historyRequest != null, historyHandoffRevision, snap.historyRevision),

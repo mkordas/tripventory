@@ -842,6 +842,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
                 LoadingState(tag = "flight-detail-stay-loading")
             } else {
                 RetryState(
+                    recoverableRead = true,
                     error = loadError ?: UserFacingError(strings.text(UiText.GENERIC_ERROR)),
                     onRetry = { reload++ },
                     quiet = true

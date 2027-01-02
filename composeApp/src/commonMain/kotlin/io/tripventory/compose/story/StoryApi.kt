@@ -1,5 +1,6 @@
 package io.tripventory.compose.story
 
+import io.tripventory.compose.observeConnectivity
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -293,6 +294,7 @@ class KtorStoryApi private constructor(
             val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
             val client = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(json) }
             }
             return KtorStoryApi(client, platformApiBaseUrl(), accessTokens, languageTag)

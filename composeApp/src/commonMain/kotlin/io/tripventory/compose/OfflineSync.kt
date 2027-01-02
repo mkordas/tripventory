@@ -44,6 +44,7 @@ class KtorOfflineMutationTransport(
         ): KtorOfflineMutationTransport {
             val client = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = false }) }
             }
             return KtorOfflineMutationTransport(client, platformApiBaseUrl(), accessTokens, onAutomaticDiscarded, maySendAutomatic = maySendAutomatic, onMutationApplied = onMutationApplied, expectedAccount = expectedAccount)

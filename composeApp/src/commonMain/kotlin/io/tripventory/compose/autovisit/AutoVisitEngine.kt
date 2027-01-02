@@ -61,7 +61,7 @@ class AutoVisitEngine(
     private val clockMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) {
-    private class Session(val detector: AutoVisitDetector, val triggerGeneration: Long) {
+    private class Session(val detector: AutoVisitDetector, val triggerGeneration: Long, val historyCurrent: () -> Boolean) {
         var here: GeoPoint? = null
         var plan: GeofencePlan? = null
         var lastSampleMs = 0L
@@ -406,12 +406,18 @@ class AutoVisitEngine(
     // --- Detection ----------------------------------------------------------------------------------------------
 
     /** Queues a live sample in arrival order; use [process] where the caller needs the outcome. */
+    private fun withHistoryPermit(captureStillAllowed: () -> Boolean): () -> Boolean {
+        val history = context.historyPermit()
+        return { captureStillAllowed() && history() }
+    }
+
     fun offer(sample: AutoVisitSample, trigger: AutoVisitTrigger, captureStillAllowed: () -> Boolean = { true }) {
-        if (captureStillAllowed()) incoming.trySend(QueuedFix(sample, trigger, captureGeneration.value, triggerGeneration(trigger), captureStillAllowed))
+        val allowed = withHistoryPermit(captureStillAllowed)
+        if (allowed()) incoming.trySend(QueuedFix(sample, trigger, captureGeneration.value, triggerGeneration(trigger), allowed))
     }
 
     suspend fun process(sample: AutoVisitSample, trigger: AutoVisitTrigger, captureStillAllowed: () -> Boolean = { true }): AutoVisitFixOutcome =
-        process(sample, trigger, captureGeneration.value, triggerGeneration(trigger), captureStillAllowed)
+        process(sample, trigger, captureGeneration.value, triggerGeneration(trigger), withHistoryPermit(captureStillAllowed))
 
     private suspend fun process(sample: AutoVisitSample, trigger: AutoVisitTrigger, generation: Long, epoch: Long, captureStillAllowed: () -> Boolean): AutoVisitFixOutcome = mutex.withLock {
         if (generation != captureGeneration.value || epoch != triggerGeneration(trigger)) return@withLock AutoVisitFixOutcome()
@@ -429,7 +435,7 @@ class AutoVisitEngine(
         discardRetiredSessionLocked(trigger)
         val session = sessions[trigger] ?: openSessionLocked(trigger, epoch) ?: return@withLock AutoVisitFixOutcome()
         val ready = edition ?: return@withLock AutoVisitFixOutcome()
-        if (!scope.isActive || epoch != triggerGeneration(trigger) || !captureStillAllowed()) {
+        if (!scope.isActive || epoch != triggerGeneration(trigger) || !captureStillAllowed() || !session.historyCurrent()) {
             sessions.remove(trigger)?.detector?.reset()
             return@withLock AutoVisitFixOutcome()
         }
@@ -454,19 +460,23 @@ class AutoVisitEngine(
         var sealed = 0
         var suggested = 0
         for (detection in detections) {
-            if (epoch != triggerGeneration(trigger) || !captureStillAllowed()) {
+            if (epoch != triggerGeneration(trigger) || !captureStillAllowed() || !session.historyCurrent()) {
                 sessions.remove(trigger)?.detector?.reset()
                 break
             }
             when (detection) {
             is Detection.Visit -> if (sealLocked(detection.receipt, ready, consent, trigger, now) {
                 scope.isActive && generation == captureGeneration.value &&
-                    epoch == triggerGeneration(trigger) && captureStillAllowed()
+                    epoch == triggerGeneration(trigger) && captureStillAllowed() && session.historyCurrent()
             }) sealed++
             is Detection.Suggest -> if (suggestLocked(detection.placeId, now)) suggested++
             }
         }
-        if (sealed > 0) updateDetectorsLocked(context.exploreState())
+        if (sealed > 0) {
+            val updated = try { context.exploreState() } catch (_: AutoVisitHistoryUnavailable) { null }
+            if (updated != null && session.historyCurrent()) updateDetectorsLocked(updated)
+            else sessions.remove(trigger)?.detector?.reset()
+        }
         val done = local.suppressedPlaceIds + local.suggestions.map { it.placeId }
         AutoVisitFixOutcome(sealed, suggested, candidates.count { it !in done && !been.project(it).isBeen })
     }
@@ -474,6 +484,8 @@ class AutoVisitEngine(
     private var been = ExploreState()
 
     private suspend fun openSessionLocked(trigger: AutoVisitTrigger, epoch: Long): Session? {
+        val historyCurrent = context.historyPermit()
+        if (!historyCurrent()) return null
         val current = context.catalogue()
         if (current?.profileBundleVersion != edition?.profileBundleVersion || current?.catalogue?.version != edition?.catalogue?.version) {
             // Evidence gathered against another edition cannot be sealed under this one.
@@ -481,9 +493,11 @@ class AutoVisitEngine(
             edition = current
         }
         val ready = current ?: return null
-        val session = Session(AutoVisitDetector(ready.catalogue::visitProfile), epoch)
+        val history = try { context.exploreState() } catch (_: AutoVisitHistoryUnavailable) { return null }
+        if (!historyCurrent()) return null
+        val session = Session(AutoVisitDetector(ready.catalogue::visitProfile), epoch, historyCurrent)
         sessions[trigger] = session
-        updateDetectorsLocked(context.exploreState())
+        updateDetectorsLocked(history)
         return session
     }
 
@@ -512,7 +526,8 @@ class AutoVisitEngine(
         stillAllowed: () -> Boolean,
     ): Boolean {
         // The history may have changed since the window opened (a manual visit, another trigger's receipt).
-        if (context.exploreState().project(receipt.placeId).isBeen || !stillAllowed()) return false
+        val history = try { context.exploreState() } catch (_: AutoVisitHistoryUnavailable) { return false }
+        if (history.project(receipt.placeId).isBeen || !stillAllowed()) return false
         val queued = outbox.pending().count { AutoVisitMutations.receiptOf(it) != null }
         if (queued >= MAX_QUEUED_RECEIPTS || !stillAllowed()) return false
         val detectionId = outbox.newClientMutationId()
@@ -542,7 +557,8 @@ class AutoVisitEngine(
     }
 
     private fun discardRetiredSessionLocked(trigger: AutoVisitTrigger) {
-        if (sessions[trigger]?.triggerGeneration != triggerGeneration(trigger)) {
+        val session = sessions[trigger]
+        if (session?.triggerGeneration != triggerGeneration(trigger) || session?.historyCurrent() == false) {
             sessions.remove(trigger)?.detector?.reset()
         }
     }
@@ -585,8 +601,11 @@ class AutoVisitEngine(
      */
     suspend fun planTravelMode(latitude: Double, longitude: Double): TravelModePlan? = mutex.withLock {
         if (!scope.isActive || travelConsentLocked(clockMs()) == null) return@withLock null
+        val historyCurrent = context.historyPermit()
+        if (!historyCurrent()) return@withLock null
         val ready = context.catalogue() ?: return@withLock null
-        val history = context.exploreState()
+        val history = try { context.exploreState() } catch (_: AutoVisitHistoryUnavailable) { return@withLock null }
+        if (!historyCurrent()) return@withLock null
         val withoutWants = ExploreState(footprintBeenIds = history.footprintBeenIds, evidencesByPlace = history.evidencesByPlace)
         val skip = local.suppressedPlaceIds + local.suggestions.map { it.placeId }
         GeofencePlanner.plan(
