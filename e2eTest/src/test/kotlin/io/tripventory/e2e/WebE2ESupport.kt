@@ -43,6 +43,20 @@ internal fun isDisconnectedSnapshotRead(method: String, url: String, failure: St
 internal fun isDisconnectedSnapshotConsole(url: String, message: String, expectedUrl: String?): Boolean =
     expectedUrl != null && url == expectedUrl && message == "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
 
+/** Crop a real CSS viewport only when the complete target is in the image. */
+internal fun completeCssViewportCrop(
+    frame: java.awt.image.BufferedImage, x: Double, y: Double, width: Double, height: Double,
+): java.awt.image.BufferedImage? {
+    if (!listOf(x, y, width, height).all { it.isFinite() } || x < 0 || y < 0 || width <= 0 || height <= 0 ||
+        x + width > frame.width || y + height > frame.height) return null
+    val left = kotlin.math.floor(x).toInt()
+    val top = kotlin.math.floor(y).toInt()
+    val right = kotlin.math.ceil(x + width).toInt()
+    val bottom = kotlin.math.ceil(y + height).toInt()
+    if (right <= left || bottom <= top) return null
+    return frame.getSubimage(left, top, right - left, bottom - top)
+}
+
 internal data class OverviewDisclosureRect(val x: Double, val y: Double, val width: Double, val height: Double) {
     fun inside(clip: OverviewDisclosureRect): Boolean = width > 0.0 && height > 0.0 &&
         x >= clip.x && x + width <= clip.x + clip.width && y >= clip.y && y + height <= clip.y + clip.height
@@ -1817,23 +1831,37 @@ abstract class WebE2ESupport {
             return (0 until h / 3).any { edge(it) >= w / 3 } &&
                 (h * 2 / 3 until h).any { edge(it) >= w / 3 }
         }
-        fun settle() = scrollComposeInMainList(browserBottomInset = browserBottomInset,
-            minimumStableMillis = 350L)
-        settle()
+        fun frame() = page().screenshot(Page.ScreenshotOptions()
+            .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS))
+        fun same(a: com.microsoft.playwright.options.BoundingBox, b: com.microsoft.playwright.options.BoundingBox) =
+            kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
+                kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
+        fun insidePane(box: com.microsoft.playwright.options.BoundingBox, pane: com.microsoft.playwright.options.BoundingBox,
+                       image: java.awt.image.BufferedImage) =
+            box.x >= maxOf(0.0, pane.x) && box.x + box.width <= minOf(image.width.toDouble(), pane.x + pane.width) &&
+                box.y >= maxOf(0.0, pane.y) && box.y + box.height <= minOf(image.height - browserBottomInset, pane.y + pane.height)
+        val list = page().locator("#main-scroll-list")
         // Repair the stale mirror using real physical wheel input, not a
         // speculative click. The test-specific direction follows the actual
         // shelf's order; successful matching controls never scroll again.
         for (attempt in 0 until 12) {
-            val rect = requireNotNull(boundingBox())
-            val image = javax.imageio.ImageIO.read(page().screenshot(Page.ScreenshotOptions()
-                .setClip(rect.x, rect.y, rect.width, rect.height)).inputStream())
-            if (matches(image)) break
-            val pane = requireNotNull(page().locator("#main-scroll-list").boundingBox())
-            val before = page().screenshot()
+            val rect = settleInMainList(browserBottomInset = browserBottomInset, minimumStableMillis = 350L)
+            val paneBefore = list.boundingBox() ?: continue
+            // A late layout can move a previously framed target outside the
+            // browser image. Capture the full real viewport, never an unchecked
+            // Playwright clip, and discard this sample if its geometry moved.
+            val before = frame()
+            val image = javax.imageio.ImageIO.read(before.inputStream()) ?: continue
+            val current = boundingBox() ?: continue
+            val pane = list.boundingBox() ?: continue
+            if (!same(rect, current) || !same(paneBefore, pane) || !insidePane(rect, paneBefore, image) ||
+                !insidePane(current, pane, image)) continue
+            val target = completeCssViewportCrop(image, rect.x, rect.y, rect.width, rect.height) ?: continue
+            if (completeCssViewportCrop(image, current.x, current.y, current.width, current.height) == null) continue
+            if (matches(target)) break
             page().mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
             page().mouse().wheel(0.0, scrollTowardShelf * pane.height * 0.4)
-            page().waitForCondition { !page().screenshot().contentEquals(before) }
-            settle()
+            page().waitForCondition { !frame().contentEquals(before) }
         }
         val box = requireStablePaintedBounds(browserBottomInset = browserBottomInset,
             verticalInset = 0.0, reframeOnShift = true, paintReady = ::matches)
