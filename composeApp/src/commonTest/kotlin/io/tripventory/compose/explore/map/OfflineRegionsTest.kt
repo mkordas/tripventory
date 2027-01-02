@@ -238,6 +238,29 @@ class OfflineRegionsTest {
     }
 
     @Test
+    fun relayPauseKeepsPartialTilesAndRequiresExplicitResume() = runTest {
+        val disk = Disk()
+        val provider = Provider()
+        var allowed = 2
+        provider.respond = { if (allowed-- > 0) TileFetchResult.Ok(it) else TileFetchResult.RelayPaused }
+        val regions = regions(disk, provider.source)
+        regions.open(); regions.follow(trips("CHE")); advanceUntilIdle()
+        assertEquals(OfflineRegionFailure.RELAY_PAUSED, regions.failures["CHE"])
+        assertEquals(OfflineRegionState.PARTIAL, regions.regionOf("CHE")?.state)
+        assertEquals(2, disk.tiles.size)
+        val asked = provider.asked.size
+        val heads = provider.heads
+        repeat(3) { regions.check(); advanceUntilIdle() }
+        assertEquals(asked, provider.asked.size)
+        assertEquals(heads, provider.heads)
+        assertFalse(regions.pendingTrips())
+        provider.respond = { TileFetchResult.Ok(it) }
+        regions.start("CHE"); advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, regions.regionOf("CHE")?.state)
+        assertNull(regions.failures["CHE"])
+    }
+
+    @Test
     fun corruptTileIsNeverShownAndRepairFetchesOnlyThatTile() = runTest {
         val disk = Disk()
         val provider = Provider()
