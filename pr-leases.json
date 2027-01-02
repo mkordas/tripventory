@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1065": {
-      "owner": "dot-1065-manual-route",
-      "expectedHead": "9746ad3140afc88c87371109935ca933ebfbc5bb",
-      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
-      "leaseUntil": "2027-01-02T11:07:25.781Z"
-    }
-  }
+  "leases": {}
 }
