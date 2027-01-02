@@ -828,7 +828,12 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     private fun assertEditedInputInvalidatesRetry(kind: String, original: String, edited: String) {
         val requests = openFailedImport(kind, original)
 
-        page.fillCompose("Flight import", edited, testTagOverride = "flight-$kind-input")
+        // Replace the selected text atomically; Backspace can destroy Compose's editable DOM bridge.
+        val input = page.locator("#flight-$kind-input")
+        input.clickComposeInMainList()
+        page.keyboard().press("ControlOrMeta+A")
+        page.keyboard().insertText(edited)
+        assertThat(input).hasText(edited)
         page.locator("#flight-$kind-retry").waitFor(hidden())
         assertEquals(1, requests.size)
 
