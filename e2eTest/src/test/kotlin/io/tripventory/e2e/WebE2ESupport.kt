@@ -9,6 +9,7 @@ import com.microsoft.playwright.Page
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.WaitForSelectorState
+import com.microsoft.playwright.options.BoundingBox
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -42,6 +43,30 @@ internal fun isDisconnectedSnapshotRead(method: String, url: String, failure: St
 
 internal fun isDisconnectedSnapshotConsole(url: String, message: String, expectedUrl: String?): Boolean =
     expectedUrl != null && url == expectedUrl && message == "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+
+/** Actual dock-free Trips phone canvas, with the normal 8px vertical framing margin. */
+internal data class TripPhoneEvidenceFrame(val left: Double, val top: Double, val right: Double, val bottom: Double) {
+    fun contains(box: BoundingBox): Boolean = box.width > 0.0 && box.height > 0.0 &&
+        box.x >= left && box.y >= top && box.x + box.width <= right && box.y + box.height <= bottom
+}
+
+internal fun tripPhoneEvidenceFrame(
+    list: BoundingBox, navigation: BoundingBox, width: Int, height: Int, captureDockPresent: Boolean,
+): TripPhoneEvidenceFrame? {
+    if (captureDockPresent || width <= 0 || height <= 0) return null
+    if (listOf(list.x, list.y, list.width, list.height, navigation.x, navigation.y,
+            navigation.width, navigation.height).any { !it.isFinite() }) return null
+    if (list.width <= 0.0 || list.height <= 0.0 || navigation.width <= 0.0 || navigation.height <= 0.0 ||
+        navigation.y <= height / 2.0 || navigation.y + navigation.height > height + 2.0 ||
+        kotlin.math.abs(list.y + list.height - navigation.y) > 2.0) return null
+    val left = maxOf(0.0, list.x)
+    val top = maxOf(0.0, list.y) + 8.0
+    val right = minOf(width.toDouble(), list.x + list.width)
+    val bottom = minOf(height.toDouble(), list.y + list.height, navigation.y) - 8.0
+    if (left >= right || top >= bottom || navigation.x > left + 2.0 ||
+        navigation.x + navigation.width < right - 2.0) return null
+    return TripPhoneEvidenceFrame(left, top, right, bottom)
+}
 
 /** Crop a real CSS viewport only when the complete target is in the image. */
 internal fun completeCssViewportCrop(
@@ -2161,7 +2186,9 @@ abstract class WebE2ESupport {
         phoneBottomInset: Double = 10.0,
         restoreListGeometry: Boolean = true,
         phoneFrame: Locator = ready,
+        phoneTripsWithoutDock: Boolean = false,
     ) {
+        require(!phoneTripsWithoutDock || phoneBottomInset == 10.0)
         if (evidenceRequested(wide)) {
             ready.scrollComposeIntoView()
             captureEvidence(wide)
@@ -2181,17 +2208,48 @@ abstract class WebE2ESupport {
                     bounds != null && bounds.width <= 391.0
                 }
             }
-            phoneFrame.scrollComposeIntoView(bottomInset = phoneBottomInset)
-            if (phoneFrame != ready) {
-                val visibleBottom = requireNotNull(page.viewportSize()).height.toDouble() - phoneBottomInset
-                for (target in listOf(ready, phoneFrame)) {
-                    val frame = requireNotNull(target.boundingBox())
-                    check(frame.y >= 0.0 && frame.y + frame.height <= visibleBottom + 1.0) {
-                        "Both the selected place and final action must be fully visible above the phone dock: $frame"
+            if (phoneTripsWithoutDock) {
+                // Trips moved capture into its header. The old 156px dock reserve
+                // rejected the visible Done button (654..694, actual nav at 764).
+                // Require the real no-dock contract, not a smaller guessed inset.
+                val dock = page.locator("#global-action-dock")
+                val nav = page.locator("#main-bottom-navigation")
+                nav.waitFor()
+                fun currentFrame(): TripPhoneEvidenceFrame? {
+                    val listBounds = mainList.boundingBox() ?: return null
+                    val navBounds = nav.boundingBox() ?: return null
+                    val size = requireNotNull(page.viewportSize())
+                    return tripPhoneEvidenceFrame(listBounds, navBounds, size.width, size.height, dock.count() != 0)
+                }
+                page.waitForCondition { currentFrame() != null }
+                val framed = checkNotNull(currentFrame())
+                val inset = requireNotNull(page.viewportSize()).height - framed.bottom
+                phoneFrame.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
+                fun assertTargetsFramed() {
+                    val frame = checkNotNull(currentFrame()) { "Trips must have a real dock-free list above navigation" }
+                    for (target in listOf(ready, phoneFrame).distinct()) {
+                        val bounds = checkNotNull(target.boundingBox())
+                        check(frame.contains(bounds)) {
+                            "Both selected place and final action must be fully visible in actual Trips list: $bounds, $frame"
+                        }
                     }
                 }
+                assertTargetsFramed()
+                captureEvidence(phone, stable = true)
+                assertTargetsFramed()
+            } else {
+                phoneFrame.scrollComposeIntoView(bottomInset = phoneBottomInset)
+                if (phoneFrame != ready) {
+                    val visibleBottom = requireNotNull(page.viewportSize()).height.toDouble() - phoneBottomInset
+                    for (target in listOf(ready, phoneFrame)) {
+                        val frame = requireNotNull(target.boundingBox())
+                        check(frame.y >= 0.0 && frame.y + frame.height <= visibleBottom + 1.0) {
+                            "Both the selected place and final action must be fully visible above the phone dock: $frame"
+                        }
+                    }
+                }
+                captureEvidence(phone)
             }
-            captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()
             if (restoreListGeometry && originalListBounds != null) {
