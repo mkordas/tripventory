@@ -843,9 +843,12 @@ fun App(
         if (!disconnected && needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
 
+    val unescoReader = remember(activeTravelDataApi, readCache, storyScope, strings.language.code) {
+        io.tripventory.compose.explore.unescoReader(activeTravelDataApi, readCache, strings.language.code, storyScope)
+    }
     if (controllerStarted && !previewScoped && !demoRestricted) {
         OfflineFxRefresh(activeTravelDataApi, readCache, accountNamespace, disconnected)
-        OfflineUnescoRefresh(activeTravelDataApi, readCache, accountNamespace, strings.language.code, disconnected)
+        OfflineUnescoRefresh(unescoReader, disconnected)
     }
 
     LaunchedEffect(selectedDestination, controller, disconnected, controllerStarted) {
@@ -895,6 +898,7 @@ fun App(
         LocalDemoPrivateActionsBlocked provides demoRestricted,
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
         io.tripventory.compose.story.LocalStoryScope provides storyScope,
+        io.tripventory.compose.explore.LocalUnescoReader provides unescoReader,
     ) {
     io.tripventory.compose.explore.map.OfflineMapsForTrips(state.savedFlights.takeIf { flightHistoryAvailability.hasKnownTotal }, airportCatalogue, airportRevision)
     Column(Modifier.fillMaxSize()) {

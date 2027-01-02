@@ -95,7 +95,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
-import kotlin.time.Clock
 
 /** Only the user's disclosure choices, not private catalogue data, survive lazy-item disposal. */
 internal class OverviewDiscoveryDisclosures(
@@ -183,16 +182,16 @@ internal fun OverviewDiscovery(
         )
     }
     val unescoLanguage = strings.language.code
-    var unescoCache by remember(accountNamespace, unescoLanguage) {
-        mutableStateOf(
-            readCache.load(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer())
-                ?.takeIf { it.isUsableFor(unescoLanguage) }
-        )
-    }
+    val unescoReader = rememberUnescoReader(api, readCache, unescoLanguage)
+    val unescoFrame = privateHistoryFrame(readCache, listOf(OfflineReadCache.KEY_UNESCO_SIGHTS))
+    val unescoObserved by unescoReader.state.collectAsState()
+    val unescoState = unescoReader.visible(unescoObserved)
+    val unescoCache = unescoState.snapshot.takeUnless { unescoFrame.denied }
     val unescoSights = unescoCache?.items.orEmpty()
-    var unescoLoading by remember(accountNamespace, unescoLanguage) { mutableStateOf(false) }
-    var unescoFresh by remember(accountNamespace, unescoLanguage) { mutableStateOf(false) }
-    var unescoError by remember(accountNamespace, unescoLanguage) { mutableStateOf<Throwable?>(null) }
+    val unescoDisconnected by OfflineMode.disconnected.collectAsState()
+    var unescoLoading by remember(unescoReader) { mutableStateOf(false) }
+    val unescoFresh = unescoState.fresh && !unescoDisconnected && !unescoFrame.denied
+    val unescoError = unescoState.error
     val airportRevision by airportCatalogue.revision.collectAsState()
     val airportFrame = privateHistoryFrame(readCache, privateAirportHistoryKeys)
     var loadedAirportRows by remember(accountNamespace, airportCatalogue, airportRevision) {
@@ -291,21 +290,10 @@ internal fun OverviewDiscovery(
         cancellableRunCatching { api.lastMembers() }.onSuccess { lastMembers = it }.onFailure { lastMembers = emptyList() }
     }
 
-    LaunchedEffect(api, accountNamespace, unescoLanguage, active, detailsOpen, setsReload) {
+    LaunchedEffect(unescoReader, active, detailsOpen, setsReload, unescoDisconnected) {
         if (!active || !detailsOpen) return@LaunchedEffect
         unescoLoading = true
-        unescoFresh = false
-        unescoError = null
-        cancellableRunCatching {
-            val rows = api.listUnescoSights()
-            check(UnescoProgressCache.isCompleteRoster(rows)) { "Incomplete UNESCO collection response" }
-            UnescoProgressCache(unescoLanguage, Clock.System.now().toString(), rows)
-        }.onSuccess { fresh ->
-            unescoCache = fresh
-            unescoFresh = true
-            readCache.save(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer(), fresh)
-        }.onFailure { unescoError = it }
-        unescoLoading = false
+        try { unescoReader.refresh(foreground = true) } finally { unescoLoading = false }
     }
 
     // A late One Away shelf or catalogue inserts rows above the deep-link target.
@@ -663,11 +651,11 @@ internal fun OverviewDiscovery(
                 if (!unescoFresh) {
                     val lastUpdated = unescoCache?.fetchedAt?.substringBefore('T')
                     if (unescoCache != null && lastUpdated != null) {
-                        OfflineOrStaleNotice(offline = unescoError != null && unescoError !is ApiCallException, lastUpdated = lastUpdated)
+                        OfflineOrStaleNotice(offline = unescoDisconnected || (unescoError != null && unescoError !is ApiCallException), lastUpdated = lastUpdated)
                     }
                     if (unescoLoading && unescoCache == null) LoadingState(tag = "explore-unesco-loading")
                     // Offline with a saved copy, the dated notice above says enough.
-                    unescoError?.takeUnless { unescoCache != null && OfflineMode.disconnected.value }?.let { error ->
+                    unescoError?.takeUnless { unescoCache != null && unescoDisconnected }?.let { error ->
                         RetryState(
                             recoverableRead = true,
                             error = userFacingError(error, strings.text(UiTextWorld.EXPLORE_SET_UNESCO_TITLE) + ": " + strings.text(UiText.GENERIC_ERROR)),

@@ -320,6 +320,7 @@ class KtorTravelDataApi(
     }
 
     override suspend fun listUnescoSights(): List<SightCatalogItemDto> = call { token ->
+        if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
         http.get("$baseUrl/api/v1/sights/unesco") { auth(token) }.body()
     }
 

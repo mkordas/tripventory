@@ -269,6 +269,10 @@ class OfflineReadCache(
     suspend fun grantTopSights(attempt: Long, fresh: List<SightCatalogItemDto>): Boolean =
         grantRecordSource(KEY_TOP_SIGHTS, attempt, ListSerializer(SightCatalogItemDto.serializer()), fresh)
 
+    /** A UNESCO roster includes private visited state, not just public catalogue facts. */
+    suspend fun grantUnescoSights(attempt: Long, fresh: UnescoProgressCache, ownerCurrent: () -> Boolean): Boolean =
+        fresh.isUsableFor(fresh.language) && grantRecordSource(KEY_UNESCO_SIGHTS, attempt, UnescoProgressCache.serializer(), fresh, ownerCurrent)
+
     suspend fun grantRoadTrips(attempt: Long, fresh: List<RoadTripDto>): Boolean =
         grantRecordSource(KEY_ROAD_TRIPS, attempt, ListSerializer(RoadTripDto.serializer()), fresh)
 
@@ -281,29 +285,23 @@ class OfflineReadCache(
     suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto): Boolean =
         grantRecordSource(KEY_RAREST_FINDS, attempt, RarestFindsCacheDto.serializer(), fresh)
 
-    private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T): Boolean {
+    private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T,
+        ownerCurrent: () -> Boolean = { true }): Boolean {
         val epoch = cacheEpoch
         currentCoroutineContext().ensureActive()
-        if (cacheEpoch != epoch || !currentPrivateRead(key, attempt)) return false
+        if (cacheEpoch != epoch || !currentPrivateRead(key, attempt) || !ownerCurrent()) return false
         if (!privateReadDenied(key)) {
             // Allowed scopes need no marker write. Uncertain durable denials still block on restart.
             save(key, serializer, fresh)
-            return cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key)
+            return cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key) && ownerCurrent()
         }
         // Denied scopes require serialized recovery.
         val encoded = runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
         if (!resolvePrivateReadInternal(key, attempt, true, listOf(key), null,
-                countryProgress = null, recordRecovery = encoded)) return false
+                countryProgress = null, recordRecovery = encoded, grantCurrent = ownerCurrent)) return false
         currentCoroutineContext().ensureActive()
-        return cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key)
+        return cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key) && ownerCurrent()
     }
-
-    private data class FlightRecovery(
-        val key: String,
-        val encoded: String,
-        val sourceAttempts: Map<String, Long> = emptyMap(),
-        val expectedSources: Map<String, String> = emptyMap(),
-    )
 
     suspend fun grantTimedFlightHistory(attempt: Long, fresh: List<FlightActivityDto>): Boolean =
         grantFlightHistory(KEY_FLIGHTS, attempt, ListSerializer(FlightActivityDto.serializer()), fresh)
@@ -381,8 +379,10 @@ class OfflineReadCache(
             denialPersistence.withLock {
                 if (cacheEpoch != epoch || (allowed && !grantCurrent())) return@withLock false
                 val current = currentPrivateRead(scope, attempt)
-                // Persist live denials without resurrecting a superseded scope.
-                if (!current && (allowed || relatedDenial == null)) return@withLock false
+                // A newer *attempt* is not a grant. Persist observed refusals while
+                // their scopes remain denied, even if payload eviction failed.
+                fun liveDenial() = privateReadDenied(scope) || relatedDenial?.let { privateReadDenied(it.first) } == true
+                if (!current && (allowed || !liveDenial())) return@withLock false
                 if (allowed && overviewReadScope(scope) && overviewRecovery == null &&
                     (privateReadDenied(scope) || privateReadDenied(OVERVIEW_READ_SCOPE))) return@withLock false
                 // Confirm primary refusal before clearing fallback.
@@ -503,7 +503,9 @@ class OfflineReadCache(
                 // Re-read concurrent denials after suspension.
                 if (allowed && !grantCurrent()) return@withLock false
                 val old = _privateReadDenials.value
-                val next = if (allowed) old - listOfNotNull(scope, overviewRecovery?.periodKey) else if (current) old + scope + listOfNotNull(relatedDenial?.first) else old
+                // Denial was recorded before suspension. Never re-add a scope
+                // already cleared by a newer verified grant.
+                val next = if (allowed) old - listOfNotNull(scope, overviewRecovery?.periodKey) else old
                 if (allowed && old == next && persistedDenials?.let { scope !in it && it == next } == true) return@withLock true
                 if (!allowed && persistedDenials == next) return@withLock current
                 suspend fun restoreDenialMarker() {
@@ -543,9 +545,9 @@ class OfflineReadCache(
                 }
                 if (!currentPrivateRead(scope, attempt) || !recoveryCurrent() || (allowed && !grantCurrent())) {
                     if (allowed) restoreDenialMarker()
-                    else if (relatedDenial != null) {
+                    else {
                         if (persisted) persistedDenials = next
-                        else if (privateReadDenied(scope) || privateReadDenied(relatedDenial.first)) evictOnFailure.forEach(::remove)
+                        else if (liveDenial()) evictOnFailure.forEach(::remove)
                     }
                     return@withLock false
                 }
@@ -1042,8 +1044,6 @@ class OfflineReadCache(
         private val CHUNK_SUFFIX = Regex("""\.g\d+\.c\d+$""")
         const val KEY_PRIVATE_READ_DENIALS = "private_read_denials"
         const val KEY_FLIGHT_BRIEFING_HISTORY_SCOPE = "flight-briefing-history"
-        private val FLIGHT_SOURCE_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS)
-        private val FLIGHT_RECOVERY_SCOPES = FLIGHT_SOURCE_KEYS + KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
         const val KEY_OVERVIEW_PERIOD_KEYS = "overview_period_keys"
         const val KEY_DASHBOARD_SUMMARY = "dashboard_summary"
         const val KEY_FLIGHT_STATISTICS = "flight_statistics"
@@ -1063,7 +1063,6 @@ class OfflineReadCache(
         const val KEY_COUNTRY_HISTORY_PROPOSALS = "country_history_proposals"
         const val KEY_COUNTRY_HISTORY_LOCAL_DRAFTS = "country_history_local_drafts"
         const val KEY_COUNTRY_HISTORY_SERVER_PROPOSALS = "country_history_server_proposals"
-        private val GUARDED_COUNTRY_PAYLOADS = setOf(KEY_COUNTRIES_PROGRESS, KEY_COUNTRY_HISTORY_SERVER_PROPOSALS)
         const val KEY_TOP_SIGHTS = "top_sights"
         const val KEY_UNESCO_SIGHTS = "unesco_sights"
         const val KEY_VISITS = "visits"
@@ -1090,13 +1089,7 @@ class OfflineReadCache(
 
         const val KEY_OBSERVED_ELEVATIONS = "records.observed-elevations"
 
-        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS, KEY_RAREST_FINDS)
-        private val WORLDMARK_EVIDENCE_SCOPES = FLIGHT_RECOVERY_SCOPES + setOf(KEY_VISITS, KEY_VISIT_TIMELINE,
-            KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_ROAD_TRIPS)
 
-        private val TRAVEL_FILM_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_ROAD_TRIPS,
-            KEY_COUNTRIES_PROGRESS, KEY_FLIGHT_BRIEFING_DENIED)
-        private val MEMORY_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ROAD_TRIPS)
 
         val ALL_KEYS = offlineReadCacheKeyInventory(KEY_REGIONAL_COLLECTION)
     }

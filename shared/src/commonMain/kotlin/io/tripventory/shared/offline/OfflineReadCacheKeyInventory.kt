@@ -41,3 +41,23 @@ internal fun offlineReadCacheKeyInventory(regionalCollectionKey: String): List<S
     OfflineReadCache.KEY_EXPERIENCE_INTERESTS,
     OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS,
 )
+
+/** Domain membership for private cache recovery and derived-history invalidation.
+ * The inventory is shared with the cache but never grants access by itself. */
+internal val FLIGHT_SOURCE_KEYS = setOf(OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_DATE_ONLY_FLIGHTS)
+internal val FLIGHT_RECOVERY_SCOPES = FLIGHT_SOURCE_KEYS + OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
+internal val GUARDED_COUNTRY_PAYLOADS = setOf(OfflineReadCache.KEY_COUNTRIES_PROGRESS, OfflineReadCache.KEY_COUNTRY_HISTORY_SERVER_PROPOSALS)
+internal val RECORD_RECOVERY_SCOPES = setOf(OfflineReadCache.KEY_TOP_SIGHTS, OfflineReadCache.KEY_UNESCO_SIGHTS, OfflineReadCache.KEY_ROAD_TRIPS, OfflineReadCache.KEY_OBSERVED_ELEVATIONS, OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, OfflineReadCache.KEY_RAREST_FINDS)
+internal val WORLDMARK_EVIDENCE_SCOPES = FLIGHT_RECOVERY_SCOPES + setOf(OfflineReadCache.KEY_VISITS, OfflineReadCache.KEY_VISIT_TIMELINE,
+    OfflineReadCache.KEY_COUNTRIES_PROGRESS, OfflineReadCache.KEY_TOP_SIGHTS, OfflineReadCache.KEY_ROAD_TRIPS)
+internal val TRAVEL_FILM_HISTORY_KEYS = setOf(OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, OfflineReadCache.KEY_ROAD_TRIPS,
+    OfflineReadCache.KEY_COUNTRIES_PROGRESS, OfflineReadCache.KEY_FLIGHT_BRIEFING_DENIED)
+internal val MEMORY_HISTORY_KEYS = setOf(OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, OfflineReadCache.KEY_VISITS, OfflineReadCache.KEY_VISIT_TIMELINE, OfflineReadCache.KEY_ROAD_TRIPS)
+
+/** Immutable typed payload for durable flight/record recovery. */
+internal data class FlightRecovery(
+    val key: String,
+    val encoded: String,
+    val sourceAttempts: Map<String, Long> = emptyMap(),
+    val expectedSources: Map<String, String> = emptyMap(),
+)
