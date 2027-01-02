@@ -91,6 +91,7 @@ internal fun FlightListFilterBar(
         val search: @Composable (Modifier) -> Unit = { modifier ->
             val hint = strings.text(UiTextAviation.FLIGHT_FILTER_SEARCH)
             OutlinedTextField(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                 value = filter.query,
                 onValueChange = { onChange(filter.copy(query = it)) },
                 placeholder = { Text(hint) },

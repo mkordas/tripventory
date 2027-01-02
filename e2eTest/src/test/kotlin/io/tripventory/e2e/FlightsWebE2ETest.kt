@@ -1522,73 +1522,96 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 ]}"""))
         }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
-        seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
+        val next = java.time.LocalDate.now(java.time.ZoneOffset.UTC).plusDays(14)
+        val later = next.plusDays(28)
+        seedManualFlight("LO3002", "FRA", "KRK", "${later}T10:00", "${later}T11:45", status = "PLANNED")
+        seedManualFlight("LO3004", "KRK", "CDG", "${next}T08:00", "${next}T10:30", status = "PLANNED")
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
         val cards = page.locator("[id^='flight-item-']")
         val first = cards.filter(Locator.FilterOptions().setHasText("LO3004")).first()
         val second = cards.filter(Locator.FilterOptions().setHasText("LO3002")).first()
         val third = cards.filter(Locator.FilterOptions().setHasText("LH1363")).first()
+        // Upcoming and History are independent periods: verify all three actual airline
+        // identities and painted marks in the appropriate visible period, never expect
+        // an off-period card to be composed just to make the earlier assertion pass.
+        fun awaitPaintedAirlineBadges(vararg expectedCards: Locator) {
+            page.waitForCondition({
+                val viewport = page.viewportSize() ?: return@waitForCondition false
+                val boxes = expectedCards.mapNotNull { card ->
+                    runCatching { card.boundingBox(Locator.BoundingBoxOptions().setTimeout(1_000.0)) }.getOrNull()
+                }
+                if (boxes.size != expectedCards.size) return@waitForCondition false
+                val frame = javax.imageio.ImageIO.read(page.screenshot().inputStream()) ?: return@waitForCondition false
+                val scaleX = frame.width.toDouble() / viewport.width
+                val scaleY = frame.height.toDouble() / viewport.height
+                val pixelScale = scaleX * scaleY
+                val minBrightPixels = (700 * pixelScale).toInt()
+                // These three fixture flights use LOT/LH dark-blue marks on light backing.
+                // At 1x the verified 36x36 centers have >900 bright and >220 ink pixels.
+                // Conservative scaled floors reject a blank backing without requiring
+                // an exact anti-aliased raster or assuming this palette for other airlines.
+                val minCenterBright = (500 * pixelScale).toInt().coerceAtLeast(1)
+                val minCenterInk = (70 * pixelScale).toInt().coerceAtLeast(1)
+                boxes.all { box ->
+                    val x0 = ((box.x + 16.0) * scaleX).toInt().coerceIn(0, frame.width)
+                    val x1 = ((box.x + 68.0) * scaleX).toInt().coerceIn(x0, frame.width)
+                    val y0 = ((box.y + 6.0) * scaleY).toInt().coerceIn(0, frame.height)
+                    val y1 = ((box.y + 68.0) * scaleY).toInt().coerceIn(y0, frame.height)
+                    // Exclude the rounded badge corners and adjacent carrier text.
+                    val centerX0 = ((box.x + 28.0) * scaleX).toInt().coerceIn(x0, x1)
+                    val centerX1 = ((box.x + 64.0) * scaleX).toInt().coerceIn(centerX0, x1)
+                    val centerY0 = ((box.y + 22.0) * scaleY).toInt().coerceIn(y0, y1)
+                    val centerY1 = ((box.y + 58.0) * scaleY).toInt().coerceIn(centerY0, y1)
+                    var bright = 0
+                    var centerBright = 0
+                    var centerInk = 0
+                    for (y in y0 until y1) {
+                        for (x in x0 until x1) {
+                            val rgb = frame.getRGB(x, y)
+                            val r = (rgb ushr 16) and 0xFF
+                            val g = (rgb ushr 8) and 0xFF
+                            val b = rgb and 0xFF
+                            val light = r >= 210 && g >= 210 && b >= 210
+                            if (light) bright++
+                            if (x >= centerX0 && x < centerX1 && y >= centerY0 && y < centerY1) {
+                                if (light) centerBright++
+                                if (r < 120 && g < 135 && b > r + 12) centerInk++
+                            }
+                        }
+                    }
+                    bright >= minBrightPixels && centerBright >= minCenterBright && centerInk >= minCenterInk
+                }
+            }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+        }
         page.waitForCondition({
-            first.count() == 1 && second.count() == 1 && third.count() == 1 &&
+            first.count() == 1 && second.count() == 1 &&
                 first.textContent().orEmpty().contains("Kraków") && first.textContent().orEmpty().contains("Paris") &&
                 first.textContent().orEmpty().contains("LOT Polish Airlines") &&
                 second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków") &&
-                second.textContent().orEmpty().contains("LOT Polish Airlines") &&
-                third.textContent().orEmpty().contains("Kraków") && third.textContent().orEmpty().contains("Frankfurt") &&
+                second.textContent().orEmpty().contains("LOT Polish Airlines")
+        }, Page.WaitForConditionOptions().setTimeout(100_000.0))
+        assertThat(cards.first()).containsText("LO3004")
+        assertThat(cards.nth(1)).containsText("LO3002")
+        assertThat(page.locator("#flight-period-upcoming")).containsText("Upcoming")
+        assertThat(first).containsText("Next flight")
+        assertThat(third).hasCount(0)
+        awaitPaintedAirlineBadges(first, second)
+        page.locator("#flight-period-history").clickComposeInMainList()
+        page.waitForCondition({
+            third.count() == 1 && third.textContent().orEmpty().contains("Kraków") &&
+                third.textContent().orEmpty().contains("Frankfurt") &&
                 third.textContent().orEmpty().contains("Lufthansa")
         }, Page.WaitForConditionOptions().setTimeout(100_000.0))
-        // AirlineBrandBadge is decorative inside the merged clickable flight Card, so its testTag
-        // is not emitted as a separate DOM node on Wasm. Verify the rendered badge pixels for all
-        // 3 wide rows before capture so the screenshot cannot race async produceState loading.
-        page.waitForCondition({
-            val viewport = page.viewportSize() ?: return@waitForCondition false
-            val boxes = listOf(first, second, third).mapNotNull { card ->
-                runCatching { card.boundingBox(Locator.BoundingBoxOptions().setTimeout(1_000.0)) }.getOrNull()
-            }
-            if (boxes.size != 3) return@waitForCondition false
-            val frame = javax.imageio.ImageIO.read(page.screenshot().inputStream()) ?: return@waitForCondition false
-            val scaleX = frame.width.toDouble() / viewport.width
-            val scaleY = frame.height.toDouble() / viewport.height
-            val pixelScale = scaleX * scaleY
-            val minBrightPixels = (700 * pixelScale).toInt()
-            // These three fixture flights use LOT/LH dark-blue marks on light backing.
-            // At 1x the verified 36x36 centers have >900 bright and >220 ink pixels.
-            // Conservative scaled floors reject a blank backing without requiring
-            // an exact anti-aliased raster or assuming this palette for other airlines.
-            val minCenterBright = (500 * pixelScale).toInt().coerceAtLeast(1)
-            val minCenterInk = (70 * pixelScale).toInt().coerceAtLeast(1)
-            boxes.all { box ->
-                val x0 = ((box.x + 16.0) * scaleX).toInt().coerceIn(0, frame.width)
-                val x1 = ((box.x + 68.0) * scaleX).toInt().coerceIn(x0, frame.width)
-                val y0 = ((box.y + 6.0) * scaleY).toInt().coerceIn(0, frame.height)
-                val y1 = ((box.y + 68.0) * scaleY).toInt().coerceIn(y0, frame.height)
-                // Exclude the rounded badge corners and adjacent carrier text.
-                val centerX0 = ((box.x + 28.0) * scaleX).toInt().coerceIn(x0, x1)
-                val centerX1 = ((box.x + 64.0) * scaleX).toInt().coerceIn(centerX0, x1)
-                val centerY0 = ((box.y + 22.0) * scaleY).toInt().coerceIn(y0, y1)
-                val centerY1 = ((box.y + 58.0) * scaleY).toInt().coerceIn(centerY0, y1)
-                var bright = 0
-                var centerBright = 0
-                var centerInk = 0
-                for (y in y0 until y1) {
-                    for (x in x0 until x1) {
-                        val rgb = frame.getRGB(x, y)
-                        val r = (rgb ushr 16) and 0xFF
-                        val g = (rgb ushr 8) and 0xFF
-                        val b = rgb and 0xFF
-                        val light = r >= 210 && g >= 210 && b >= 210
-                        if (light) bright++
-                        if (x >= centerX0 && x < centerX1 && y >= centerY0 && y < centerY1) {
-                            if (light) centerBright++
-                            if (r < 120 && g < 135 && b > r + 12) centerInk++
-                        }
-                    }
-                }
-                bright >= minBrightPixels && centerBright >= minCenterBright && centerInk >= minCenterInk
-            }
-        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+        assertThat(cards.first()).containsText("LH1363")
+        assertThat(first).hasCount(0)
+        assertThat(second).hasCount(0)
+        awaitPaintedAirlineBadges(third)
+        page.locator("#flight-period-upcoming").clickComposeInMainList()
+        assertThat(cards.first()).containsText("LO3004")
+        assertThat(cards.nth(1)).containsText("LO3002")
+        assertThat(first).containsText("Next flight")
+        awaitPaintedAirlineBadges(first, second)
         assertFlightToolbarAligned()
         captureEvidence("flight-list-wide")
 
@@ -1624,6 +1647,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#origin-airport-field").count())
         assertFlightToolbarAligned()
         captureEvidence("flight-list-phone")
+        page.locator("#flight-period-history").clickComposeInMainList()
+        val past = cards.filter(Locator.FilterOptions().setHasText("LH1363")).first()
+        past.scrollComposeInMainList()
+        assertThat(cards.first()).containsText("LH1363")
+        page.locator("#flight-period-upcoming").clickComposeInMainList()
+        assertThat(cards.first()).containsText("LO3004")
 
         // The global capture menu is still accessible from the compact header.
         page.locator("#global-quick-capture").clickCompose()

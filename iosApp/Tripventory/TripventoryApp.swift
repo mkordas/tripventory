@@ -4,24 +4,37 @@ import ComposeApp
 import GoogleSignIn
 
 @main
+@MainActor
 struct TripventoryApp: App {
     var body: some Scene {
         WindowGroup {
-            TripventoryComposeRoot()
-                .ignoresSafeArea()
-                .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.RestoreRequested"))) { _ in
-                    restoreGoogleSession()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.SignInRequested"))) { _ in
-                    signInWithGoogle()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.SignOutRequested"))) { _ in
-                    GIDSignIn.sharedInstance.signOut()
-                }
-                .onOpenURL { url in
-                    _ = GIDSignIn.sharedInstance.handle(url)
-                }
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-mp4-preview") {
+                MoviePreview()
+            } else {
+                normalRoot
+            }
+            #else
+            normalRoot
+            #endif
         }
+    }
+
+    private var normalRoot: some View {
+        TripventoryComposeRoot()
+            .ignoresSafeArea()
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.RestoreRequested"))) { _ in
+                restoreGoogleSession()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.SignInRequested"))) { _ in
+                signInWithGoogle()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.SignOutRequested"))) { _ in
+                GIDSignIn.sharedInstance.signOut()
+            }
+            .onOpenURL { url in
+                _ = GIDSignIn.sharedInstance.handle(url)
+            }
     }
 
     private func configureGoogle() -> Bool {
@@ -137,6 +150,16 @@ struct TripventoryApp: App {
 private struct TripventoryComposeRoot: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
         #if DEBUG
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-travel-film-export") {
+            IosMotionHost.shared.install(host: NativeMotionHost.shared)
+            return MainViewControllerKt.NativeTravelFilmExportSmokeViewController()
+        }
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-wrapped-export") {
+            IosMotionHost.shared.install(host: NativeMotionHost.shared)
+            return MainViewControllerKt.NativeWrappedExportSmokeViewController()
+        }
+        #endif
         if ProcessInfo.processInfo.arguments.contains("--ui-test-mobile-motion") {
             return MainViewControllerKt.MobileMotionPlaybackSmokeViewController()
         }
@@ -144,6 +167,7 @@ private struct TripventoryComposeRoot: UIViewControllerRepresentable {
             return MainViewControllerKt.OsmBasemapSmokeViewController()
         }
         #endif
+        IosMotionHost.shared.install(host: NativeMotionHost.shared)
         return MainViewControllerKt.MainViewController()
     }
 

@@ -69,9 +69,22 @@ def verify_sha256(root, path, digest):
 
 def verify_atlas(root):
     verify_sha256(root, EDITION, EDITION_SHA256)
+    sources = {}
     for line in (root / EDITION).read_text(encoding="utf-8").splitlines():
         name, digest = line.split("\t")
+        if name in sources:
+            raise ValueError(f"Duplicate Living Atlas source: {name}")
         verify_sha256(root, SOURCE.parent / name, digest)
+        sources[name] = digest
+    # The Living Atlas supersedes the earlier 24-key top-level bundle without
+    # replacing its owner's approved drawings. Independently tie the exact 21
+    # golden additions in the shipped edition back to the reviewed Git anchor.
+    for name in GOLDEN_ADDITIONS:
+        if name not in sources:
+            raise ValueError(f"Living Atlas omits approved golden drawing: {name}")
+        path = SOURCE.parent / name
+        blob = git(root, "rev-parse", f"{GOLDEN_ANCHOR}:{path}").decode().strip()
+        verify_blob(root, blob, path)
     if {p.name for p in (root / PACK).iterdir()} != set(ATLAS_PACK):
         raise ValueError("Expected the complete Living Atlas pack and index")
     for name, digest in ATLAS_PACK.items():
