@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import io.tripventory.compose.aircraft.AircraftCast
 import io.tripventory.compose.globe.GlobeCameraTimeline
 import io.tripventory.compose.globe.GlobeDetail
 import io.tripventory.compose.globe.GlobeFilmPainter
@@ -88,7 +89,10 @@ internal class TravelFilmPainter(
     private val look: TravelFilmLook = TravelFilmLook(),
     private val coasts: GlobeCoasts? = null,
     private val craft: GlobeCraft? = null,
+    /** Prepared aircraft take precedence over the existing generic craft pictures. */
+    cast: AircraftCast = AircraftCast.EMPTY,
 ) {
+    private val actors = cast.actors()
     private val timeline = script.timeline
     private val timing = timeline.timing
     private val story = TravelFilmStory.of(script.film, words)
@@ -131,7 +135,7 @@ internal class TravelFilmPainter(
     fun drawOver(canvas: Canvas, target: Size, micros: Long, reduced: Boolean = false) {
         canvasScope.draw(Density(target.width / WIDTH, 1f), LayoutDirection.Ltr, canvas, target) {
             val view = view(target, micros, reduced)
-            script.layerAt(micros, reduced).traveller?.let { with(vehicles) { drawTraveller(view, it, palette, craft) } }
+            script.layerAt(micros, reduced).traveller?.let { with(vehicles) { drawTraveller(view, it, palette, craft, actor = it.aircraft?.let(actors::get)) } }
             drawShade(micros)
             drawJourneyText(view, micros)
             drawHero(micros, reduced, behind = false)

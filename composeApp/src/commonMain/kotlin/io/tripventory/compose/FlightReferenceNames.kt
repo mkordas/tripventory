@@ -30,7 +30,10 @@ internal object FlightReferenceNames {
     suspend fun ensureLoaded() = lock.withLock {
         if (snapshot != null) return@withLock
         try {
-            suspend fun read(path: String) = readBundledResourceBytes(path).decodeToString()
+            suspend fun read(path: String): String {
+                check(!OfflineMode.disconnected.value) { "Browser offline before reference read" }
+                return readBundledResourceBytes(path).decodeToString()
+            }
             val aircraft = Utf8Properties.parseStrict(read("files/catalogue/aircraft-types.properties"))
             val identities = parseFlightAirlineIdentities(read(AIRLINE_IDENTITY_PACK)).carriers
             val names = parseAirlineNameExceptions(read(AIRLINE_NAME_PACK), identities)
@@ -45,6 +48,12 @@ internal object FlightReferenceNames {
     fun airlineIdentity(carrierCode: String?, flightNumber: String, departure: LocalDate?): ResolvedFlightCarrier? =
         snapshot?.let { it.identities.resolve(carrierCode, flightNumber, departure, it.airlines) }
             ?: airlineBrandCode(carrierCode, flightNumber)?.let { ResolvedFlightCarrier(it, it, null) }
+
+    /** Every airline with an identity of its own, or nothing while the catalogue cannot be read. */
+    suspend fun carriers(): List<AirlineIdentity> {
+        ensureLoaded()
+        return snapshot?.identities?.carriers.orEmpty()
+    }
 
     fun airlineName(carrierCode: String?, flightNumber: String): String? =
         airlineIdentity(carrierCode, flightNumber, null)?.name

@@ -74,6 +74,7 @@ private fun CountryLine(
     val problem = when {
         download != null || queued -> null
         failure == OfflineRegionFailure.INTERRUPTED -> OfflineRegionText.INTERRUPTED
+        failure == OfflineRegionFailure.RELAY_PAUSED -> OfflineRegionText.RELAY_PAUSED
         failure == OfflineRegionFailure.STORAGE_FULL -> OfflineRegionText.STORAGE_FULL
         failure == OfflineRegionFailure.NOT_PERMITTED -> OfflineRegionText.NOT_PERMITTED
         region?.state == OfflineRegionState.DAMAGED -> OfflineRegionText.DAMAGED

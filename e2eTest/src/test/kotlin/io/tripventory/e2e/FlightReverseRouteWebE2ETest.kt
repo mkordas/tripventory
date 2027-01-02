@@ -112,12 +112,39 @@ class FlightReverseRouteWebE2ETest : WebE2ESupport() {
         for ((label, code, name) in listOf(
                 Triple("Origin airport", "KRK", "KRK · Kraków John Paul II International Airport"),
                 Triple("Destination airport", "FRA", "FRA · Frankfurt Airport"))) {
-            page.fillCompose(label, code, inMainList = phone)
+            // The wide capture editor changes from one field to a two-column row.
+            // Frame the current field in the real list after that transition, then
+            // require the actual debounced airport lookup, not merely mirrored text.
+            val fieldTag = if (label == "Origin airport") "origin-airport-field" else "destination-airport-field"
+            val bottomInset = if (phone) 96.0 else 0.0
+            val field = page.locator("#$fieldTag")
+            field.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+            val lookup = page.waitForResponse({ response ->
+                val uri = java.net.URI.create(response.url())
+                response.request().method() == "GET" && uri.path == "/api/v1/airports" &&
+                    uri.rawQuery?.split('&')?.toSet() == setOf("query=$code", "limit=8")
+            }) { page.fillCompose(label, code, inMainList = true) }
+            assertTrue(lookup.ok(), "Airport lookup must succeed for the requested $code")
+            val option = JsonParser.parseString(lookup.text()).asJsonArray.singleOrNull {
+                it.asJsonObject.get("iataCode")?.takeUnless { iata -> iata.isJsonNull }?.asString == code
+            }
+            assertEquals(name, "$code · ${requireNotNull(option) { "Lookup omitted exact airport $code" }.asJsonObject.get("name").asString}")
+            if (field.evaluate("element => element instanceof HTMLInputElement") == true) {
+                assertThat(field).hasValue(code)
+            } else {
+                assertThat(field).hasText(code)
+            }
             assertFlights()
+            // The real suggestion must appear after the matching response. The
+            // date field is the stable preceding sibling, as in the existing
+            // mobile airport-selection regression; no second text edit or tap.
+            page.locator("#departure-date-field").scrollComposeInMainList(
+                browserBottomInset = bottomInset, minimumStableMillis = 350L)
             val item = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
                 Page.GetByRoleOptions().setName(name))
-            if (phone) item.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
-            else page.selectAirportSuggestion(name)
+            item.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+            if (phone) item.tapComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+            else item.clickComposeInMainList(minimumStableMillis = 350L)
             item.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
             assertFlights()
             assertThat(page.getByLabel(label)).hasText(name)

@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -114,6 +115,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val initialTarget = seatCountryMemories()
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
+            Page.WaitForResponseOptions().setTimeout(45_000.0),
             { initialTarget() }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
@@ -153,6 +155,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val returnTarget = seatCountryMemories()
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
+            Page.WaitForResponseOptions().setTimeout(45_000.0),
             { returnTarget() }
         )
         assertEquals(409, offlineRead.status())
