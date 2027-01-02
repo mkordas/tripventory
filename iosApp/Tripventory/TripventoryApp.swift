@@ -175,6 +175,9 @@ private struct TripventoryComposeRoot: UIViewControllerRepresentable {
             return MainViewControllerKt.NativeWrappedExportSmokeViewController()
         }
         #endif
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-mappa") {
+            return MainViewControllerKt.MappaNativeSmokeViewController()
+        }
         if ProcessInfo.processInfo.arguments.contains("--ui-test-mobile-motion") {
             return MainViewControllerKt.MobileMotionPlaybackSmokeViewController()
         }

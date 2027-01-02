@@ -1,4 +1,5 @@
 """Exercise the real controller and publisher with a fake GitHub API (no network)."""
+import ast
 import hashlib
 import json
 import os
@@ -277,9 +278,12 @@ class ScreenshotWorkflowTest(unittest.TestCase):
 
     def test_auto_opened_rejects_an_actual_oversized_manifest_directory(self):
         self.data["fixture_only"] = True
+        declarations = ast.parse((ROOT / "scripts/pr-screenshots.py").read_text())
+        maximum = next(ast.literal_eval(node.value) for node in declarations.body if isinstance(node, ast.Assign)
+                       and any(isinstance(target, ast.Name) and target.id == "MAX_GROUPS" for target in node.targets))
         self.data["manifests"] = {
             f"fixture-{i}.json": json.dumps({"checkpoints": [[f"fixture-{i}-phone", "mobile"]], "paths": []})
-            for i in range(193)
+            for i in range(maximum + 1)
         }
         self.data["pr"].update(changed_files=1, body="Screenshots: auto", mergeable=False)
         self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]

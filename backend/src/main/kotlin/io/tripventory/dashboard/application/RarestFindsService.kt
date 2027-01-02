@@ -31,7 +31,7 @@ class RarestFindsService(
     fun read(userId: UUID, acceptLanguage: String?): RarestFindsDto {
         // Use the same selected, collected country read as the all-time Overview. The full
         // country catalogue also includes internal territorial entities that are not collectible.
-        val (options, flightOverview) = countries.overviewFlights(userId)
+        val (options, flightOverview) = countries.overviewFlights(userId, includeMeasuredStays = false)
         val nonFlightCountryIds = footprint.nonFlightCountryDates(userId, flightOverview.footprintAirportIds)
             .keys.mapTo(hashSetOf(), UUID::fromString)
         val selected = countries.overviewCountries(
