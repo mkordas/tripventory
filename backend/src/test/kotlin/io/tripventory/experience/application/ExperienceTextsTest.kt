@@ -45,6 +45,20 @@ class ExperienceTextsTest {
     }
 
     @Test
+    fun `guide copy for an estimated sight stays apart from sourced fields`() {
+        val source = ExperienceCatalogueSource()
+        val id = requireNotNull(resource("catalogue/experience-identities.tsv")).lineSequence()
+            .first { it.startsWith("unesco:1229\t") }.substringAfter('\t')
+        val guide = requireNotNull(source.buildGuide(java.util.UUID.fromString(id), "pl", LocalDate.now(java.time.ZoneOffset.UTC)))
+        assertNull(guide.signatureExperience)
+        assertTrue(guide.factors.isEmpty())
+        val estimate = requireNotNull(guide.estimatedProfile)
+        assertNotNull(estimate.about)
+        assertTrue(estimate.factors.isNotEmpty() && estimate.factors.all { it.sourceUrls.isEmpty() && it.verifiedOn.isEmpty() })
+        assertEquals(TravelAdvisoryLevel.DO_NOT_TRAVEL, guide.advisory?.level)
+    }
+
+    @Test
     fun `travel advice goes stale instead of staying current forever`() {
         val advisories = TravelAdvisories.parse(
             "place_key\tlevel\tsource\tchecked_on\nunesco:1\tDO_NOT_TRAVEL\thttps://example.org\t2026-01-01\n",

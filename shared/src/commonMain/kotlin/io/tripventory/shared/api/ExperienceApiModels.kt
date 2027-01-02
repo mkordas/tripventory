@@ -242,6 +242,7 @@ data class DurationRangeDto(val minMinutes: Int, val maxMinutes: Int) {
 
     companion object {
         const val MAX_MINUTES = 14 * 24 * 60
+        const val LEGACY_MAX_MINUTES = 24 * 60
     }
 }
 
@@ -375,6 +376,35 @@ data class ExperienceVariantDto(
     val verifiedOn: String,
     val factors: List<ExperienceFactorDto> = emptyList(),
     val label: ExperienceVariantLabel? = null,
+    val multiDayDuration: DurationRangeDto? = null,
+) {
+    init { validateDurationWire(typicalDuration, multiDayDuration) }
+    val effectiveDuration: DurationRangeDto? get() = multiDayDuration ?: typicalDuration
+}
+
+private fun validateDurationWire(legacy: DurationRangeDto?, multiDay: DurationRangeDto?) {
+    require(legacy == null || legacy.maxMinutes <= DurationRangeDto.LEGACY_MAX_MINUTES) {
+        "typicalDuration must remain compatible with installed one-day clients"
+    }
+    require(multiDay == null || legacy == null && multiDay.maxMinutes > DurationRangeDto.LEGACY_MAX_MINUTES) {
+        "multiDayDuration must be a distinct additive range exceeding one day"
+    }
+}
+
+/** Unverified editorial planning hints, deliberately separate from sourced facts and old clients. */
+@Serializable
+data class EstimatedExperienceProfileDto(
+    val bestMonths: List<MonthRangeDto> = emptyList(),
+    val avoidMonths: List<MonthRangeDto> = emptyList(),
+    val bestTimeOfDay: VisitTimeOfDay? = null,
+    val duration: DurationRangeDto? = null,
+    val reliability: ExperienceReliability? = null,
+    val detourWorthiness: DetourWorthiness? = null,
+    val about: String? = null,
+    val proTip: String? = null,
+    val viewpoint: String? = null,
+    /** Conditions nobody has checked against a source; they never count as facts. */
+    val factors: List<ExperienceFactorDto> = emptyList(),
 )
 
 /** How far the UK government (FCDO) travel advice warns against being at a place; never a promise of safety. */
@@ -413,7 +443,13 @@ data class ExperienceGuideDto(
     val variants: List<ExperienceVariantDto> = emptyList(),
     val alternatives: List<ExperienceAlternativeDto> = emptyList(),
     val advisory: TravelAdvisoryDto? = null,
+    // Legacy clients cap typicalDuration at 24 hours. Longer ranges and estimates
+    // belong only to additive fields, never to legacy verified fields.
+    val multiDayDuration: DurationRangeDto? = null,
+    val estimatedProfile: EstimatedExperienceProfileDto? = null,
 ) {
+    init { validateDurationWire(typicalDuration, multiDayDuration) }
+    val effectiveDuration: DurationRangeDto? get() = multiDayDuration ?: typicalDuration
     /** Fresh factors ordered highest impact first so critical warnings and standout strengths surface immediately. */
     fun freshFactors(): List<ExperienceFactorDto> = factors
         .filterNot { it.stale }
@@ -427,7 +463,7 @@ data class ExperienceGuideDto(
         bestMonths.isNotEmpty() ||
             avoidMonths.isNotEmpty() ||
             bestTimeOfDay != null ||
-            typicalDuration != null ||
+            effectiveDuration != null ||
             reliability != null ||
             detourWorthiness != null ||
             !signatureExperience.isNullOrBlank() ||
@@ -436,9 +472,11 @@ data class ExperienceGuideDto(
         )
 
     /** True when at least one non-stale profile field or factor exists for display. */
-    val hasFreshContent: Boolean
+    val hasVerifiedContent: Boolean
         get() = hasFreshProfileFields() || freshFactors().isNotEmpty() || variants.isNotEmpty() ||
-            alternatives.any { !it.stale } || advisory != null
+            alternatives.any { !it.stale }
+
+    val hasFreshContent: Boolean get() = hasVerifiedContent || estimatedProfile != null || advisory != null
 }
 
 private fun factorPriority(polarity: FactorPolarity): Int = when (polarity) {

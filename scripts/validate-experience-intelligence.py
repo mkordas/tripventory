@@ -31,6 +31,7 @@ PROFILE_HEADER = [
 ]
 EXTENDED_PROFILE_HEADER = PROFILE_HEADER + ["variant_id", "variant_kind"]
 LABELED_PROFILE_HEADER = EXTENDED_PROFILE_HEADER + ["variant_label"]
+EDITORIAL_PROFILE_HEADER = LABELED_PROFILE_HEADER + ["editorial_duration_min"]
 FACTOR_HEADER = ["place_key", "factor", "polarity", "severity", "detail_key", "source", "verified_on"]
 EXTENDED_FACTOR_HEADER = FACTOR_HEADER + ["fact_state", "measurement"]
 VARIANT_FACTOR_HEADER = EXTENDED_FACTOR_HEADER + ["variant_id"]
@@ -649,12 +650,13 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
         prof_path = exp_dir / f"{shard}.tsv"
         if prof_path.is_file():
             header = first_line_header(prof_path)
-            schema = LABELED_PROFILE_HEADER if header == LABELED_PROFILE_HEADER else EXTENDED_PROFILE_HEADER if header == EXTENDED_PROFILE_HEADER else PROFILE_HEADER
+            schema = EDITORIAL_PROFILE_HEADER if header == EDITORIAL_PROFILE_HEADER else LABELED_PROFILE_HEADER if header == LABELED_PROFILE_HEADER else EXTENDED_PROFILE_HEADER if header == EXTENDED_PROFILE_HEADER else PROFILE_HEADER
             for idx, row in enumerate(read_tsv(prof_path, schema), start=2):
                 where = f"experience/{shard}.tsv:{idx}"
                 pk, best, avoid, tod, dur, rel, det, sig, tip, view, src, ver = row[:12]
                 variant_id, kind = row[12:14] if len(row) >= 14 else ("", "")
-                label = row[14] if len(row) == 15 else ""
+                label = row[14] if len(row) >= 15 else ""
+                editorial_duration = row[15] if len(row) == 16 else ""
                 if label and (not variant_id or label not in VARIANT_LABELS):
                     raise ExperienceError(f"{where}: invalid variant label")
                 if bool(variant_id) != bool(kind) or (kind and kind not in VARIANT_KINDS) or (variant_id and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", variant_id)):
@@ -678,6 +680,10 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     dm = DURATION_RE.match(dur)
                     if not dm or not (1 <= int(dm.group(1)) <= int(dm.group(2)) <= 20160):
                         raise ExperienceError(f"{where}: invalid duration '{dur}'")
+                if editorial_duration:
+                    hint = DURATION_RE.fullmatch(editorial_duration)
+                    if not src or not ver or variant_id or not dur or editorial_duration == dur or not hint or not (1 <= int(hint.group(1)) <= int(hint.group(2)) <= 20160):
+                        raise ExperienceError(f"{where}: invalid or unscoped editorial duration")
                 if rel and rel not in RELIABILITIES:
                     raise ExperienceError(f"{where}: unknown reliability '{rel}'")
                 if det and det not in DETOUR_LEVELS:
@@ -690,8 +696,11 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                         local_copy_places.add(pk)
                 if not any((best, avoid, tod, dur, rel, det, sig, tip, view, label)):
                     raise ExperienceError(f"{where}: empty profile row '{pk}'")
-                if src:  # blank means an editorial estimate
-                    check_sources(src, where)
+                if not src:
+                    if ver or variant_id or sig or tip or view:
+                        raise ExperienceError(f"{where}: an editorial estimate cannot claim verification, variant or sourced prose")
+                    continue  # Estimates never inflate verified coverage or expiry metrics.
+                check_sources(src, where)
                 verified = check_date(ver, today, where)
                 expiring.append({"key": storage_key, "factor": "PROFILE", "expires": add_months(verified, 12).isoformat()})
                 if verified >= subtract_months(today, 12):

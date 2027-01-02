@@ -45,11 +45,16 @@ import io.tripventory.shared.api.VisitTimeOfDay
 import io.tripventory.shared.experience.MonthWindow
 import io.tripventory.shared.experience.SeasonTimingVerdict
 
-/** With any season data, every month is rated: best, avoid, or otherwise good. No data stays unknown. */
+/** Render all months without interpreting an unclassified month as a recommendation. */
 internal fun seasonChartMonths(guide: ExperienceGuideDto): List<SeasonTimingVerdict> {
     val best = if (guide.stale) 0 else MonthWindow.toBitmask(guide.bestMonths)
     val avoid = if (guide.stale) 0 else MonthWindow.toBitmask(guide.avoidMonths)
-    return (1..12).map { month -> MonthWindow.assessVisitMonths(best, avoid, setOf(month)) }
+    return (1..12).map { month ->
+        when (val verdict = MonthWindow.assessVisitMonths(best, avoid, setOf(month))) {
+            SeasonTimingVerdict.NEUTRAL -> SeasonTimingVerdict.UNKNOWN
+            else -> verdict
+        }
+    }
 }
 
 /** Collapses month numbers into ranges, joining a December–January wrap. */
@@ -68,7 +73,6 @@ internal fun monthRanges(months: List<Int>): List<MonthRangeDto> {
 private fun seasonLabel(verdict: SeasonTimingVerdict): String = when (verdict) {
     SeasonTimingVerdict.PEAK_WINDOW -> UiTextExperience.BEST_MONTHS
     SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> UiTextExperience.AVOID_MONTHS
-    SeasonTimingVerdict.NEUTRAL -> UiTextExperience.SEASON_OK
     else -> UiTextExperience.SEASON_UNRATED
 }
 
@@ -102,10 +106,10 @@ internal fun ExperienceSeasonChart(
                 if (!guide.stale && guide.bestMonths.isNotEmpty()) {
                     RangeLabel(strings.text(UiTextExperience.BEST_MONTHS), formatMonthRanges(guide.bestMonths, strings), brand)
                 }
-                val good = months.indices.filter { months[it] == SeasonTimingVerdict.NEUTRAL }.map { it + 1 }
-                if (good.isNotEmpty()) {
-                    RangeLabel(strings.text(UiTextExperience.SEASON_OK), formatMonthRanges(monthRanges(good), strings),
-                        MaterialTheme.colorScheme.primary)
+                val unassessed = months.indices.filter { months[it] == SeasonTimingVerdict.UNKNOWN }.map { it + 1 }
+                if (unassessed.isNotEmpty()) {
+                    RangeLabel(strings.text(UiTextExperience.SEASON_UNRATED), formatMonthRanges(monthRanges(unassessed), strings),
+                        MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (!guide.stale && guide.avoidMonths.isNotEmpty()) {
                     RangeLabel(strings.text(UiTextExperience.AVOID_MONTHS), formatMonthRanges(guide.avoidMonths, strings), caution)
@@ -157,22 +161,19 @@ private fun MonthSpectrum(
                         val count = counts?.getOrElse(month - 1) { 0 }
                         val avoid = verdict == SeasonTimingVerdict.AVOID_WINDOW || verdict == SeasonTimingVerdict.MIXED_CAUTION
                         val recommended = verdict == SeasonTimingVerdict.PEAK_WINDOW
-                        val good = verdict == SeasonTimingVerdict.NEUTRAL
-                        val unknown = verdicts != null && !avoid && !recommended && !good
+                        val unknown = verdicts != null && !avoid && !recommended
                         val isCalendar = counts != null
                         val isSelected = month == chosen
                         val isPeak = isCalendar && (count ?: 0) > 0 && count == maximum
                         val fraction = when {
                             count != null -> count.toFloat() / maximum
                             unknown -> 0f
-                            good -> 0.68f
                             avoid -> 0.38f
                             else -> 1f
                         }
                         val tint = when {
                             avoid -> caution
                             unknown || count == 0 -> muted.copy(alpha = 0.55f)
-                            good -> brand
                             isSelected && isCalendar -> brand
                             isPeak -> gold
                             else -> success
@@ -218,7 +219,7 @@ private fun MonthSpectrum(
                                             else -> tint
                                         }
                                         val intensity = if (isCalendar && !isSelected && !isPeak) 0.42f + 0.58f * fraction else 1f
-                                        if (!unknown && (recommended || good || avoid || (count ?: 0) > 0)) {
+                                        if (!unknown && (recommended || avoid || (count ?: 0) > 0)) {
                                             val halo = if (isSelected && isCalendar) 3.dp.toPx() else 2.dp.toPx()
                                             val haloAlpha = if (isSelected && isCalendar) 0.26f else 0.14f * intensity
                                             drawRoundRect(

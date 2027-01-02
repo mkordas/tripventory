@@ -814,7 +814,9 @@ internal fun EntityDetailPage(
                                                     PlaceChips(parents, "entity-parents") { focus.clearFocus(force = true); onOpenEntity(it) }
                                                 }
                                                 val subtitle = card.shortDescription?.takeIf { it.isNotBlank() }
-                                                    ?: card.visitGuide(experienceGuide)?.takeUnless { it.stale }?.signatureExperience
+                                                    ?: card.visitGuide(experienceGuide)?.let { guide ->
+                                                        guide.signatureExperience?.takeUnless { guide.stale } ?: guide.estimatedProfile?.about
+                                                    }
                                                 subtitle?.takeIf { it.isNotBlank() }?.let {
                                                     Text(it, style = MaterialTheme.typography.bodyMedium,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,

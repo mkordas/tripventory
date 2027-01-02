@@ -215,10 +215,10 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
         // A variant without its own season shares the place's season.
         bestMonths = if (variant.hasSeason()) variant.bestMonths else guide.bestMonths,
         avoidMonths = if (variant.hasSeason()) variant.avoidMonths else guide.avoidMonths,
-        bestTimeOfDay = variant.bestTimeOfDay, typicalDuration = variant.typicalDuration,
+        bestTimeOfDay = variant.bestTimeOfDay, typicalDuration = variant.typicalDuration, multiDayDuration = variant.multiDayDuration,
         reliability = variant.reliability, signatureExperience = variant.signatureExperience,
         proTip = variant.proTip, bestViewpoint = variant.bestViewpoint,
-        stale = false, factors = variant.factors, variants = emptyList(),
+        stale = false, factors = variant.factors, variants = emptyList(), estimatedProfile = null,
     )
 
     val variantBar: @Composable () -> Unit = {
@@ -246,7 +246,6 @@ internal fun ExperiencePlanningTools(guide: ExperienceGuideDto, score: SightScor
                     val accent = when (plan.timing) {
                         SeasonTimingVerdict.PEAK_WINDOW -> TripventorySemanticColors.success
                         SeasonTimingVerdict.AVOID_WINDOW, SeasonTimingVerdict.MIXED_CAUTION -> TripventorySemanticColors.warning
-                        SeasonTimingVerdict.NEUTRAL -> MaterialTheme.colorScheme.primary
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
                     val icon = when (plan.timing) {

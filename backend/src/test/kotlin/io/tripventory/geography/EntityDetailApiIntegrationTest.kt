@@ -365,7 +365,8 @@ class EntityDetailApiIntegrationTest {
             assertEquals(200, response.statusCode(), slug)
             val plan = mapper.readTree(response.body())
             assertEquals(id(slug), plan.path("attractionId").asString())
-            return plan.path("factors").values().map { it.path("code").asString() }
+            return (plan.path("factors").values() + plan.path("estimatedProfile").path("factors").values())
+                .map { it.path("code").asString() }
         }
         assertTrue(factorCodes(parent).isNotEmpty())
         assertFalse("ALTITUDE_EXPOSURE" in factorCodes("jungfrau"))

@@ -308,8 +308,9 @@ internal fun PlaceExperienceCard(
                 }
             }
             guide.advisory?.let { ExperienceSafetyBanner(it) }
+            guide.estimatedProfile?.let { ExperienceEditorialEstimate(it) }
             val hasSeason = freshProfile && !optimizing && (guide.bestMonths.isNotEmpty() || guide.avoidMonths.isNotEmpty())
-            val hasSummary = freshProfile && (guide.bestTimeOfDay != null || guide.typicalDuration != null || guide.reliability != null)
+            val hasSummary = freshProfile && (guide.bestTimeOfDay != null || guide.effectiveDuration != null || guide.reliability != null)
             if (hasSeason || hasSummary || resolvedPrice != null) {
                 BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-guide-overview")) {
                     val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -445,7 +446,7 @@ internal fun PlaceExperienceCard(
                                                             ExperienceMetaChip(strings.text(UiTextExperience.DAYPART_CHART), strings.text(UiTextExperience.timeOfDayKey(it)),
                                                                 MaterialTheme.colorScheme.primary, "$prefix-daypart")
                                                         }
-                                                        variant.typicalDuration?.let {
+                                                        variant.effectiveDuration?.let {
                                                             ExperienceMetaChip(strings.text(UiTextExperience.DURATION), formatDurationRange(it, strings),
                                                                 MaterialTheme.colorScheme.primary, "$prefix-duration")
                                                         }
@@ -473,7 +474,7 @@ internal fun PlaceExperienceCard(
                         }
                     }
 
-                    ExperiencePlanningTools(guide, score, currentMonth, exploreStore, optimizing) { optimizing = !optimizing }
+                    if (guide.hasVerifiedContent) ExperiencePlanningTools(guide, score, currentMonth, exploreStore, optimizing) { optimizing = !optimizing }
 
                     if ((freshProfile && listOf(guide.signatureExperience, guide.proTip, guide.bestViewpoint).any { !it.isNullOrBlank() }) || allFactors.any { !it.detail.isNullOrBlank() }) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -663,7 +664,7 @@ private fun SmartAlternativesSection(
 /** Restore the compact A bento: responsive, source-backed duration and qualitative reliability. */
 @Composable
 private fun ExperienceTelemetryRow(guide: ExperienceGuideDto) {
-    val duration = guide.typicalDuration
+    val duration = guide.effectiveDuration
     val reliability = guide.reliability
     if (duration == null && reliability == null) return
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -702,7 +703,7 @@ private fun ExperienceMetaChip(
 }
 
 @Composable
-private fun ExperienceCalloutRow(
+internal fun ExperienceCalloutRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     body: String,
@@ -739,7 +740,7 @@ internal fun sourceDisplayLabel(url: String): String {
 }
 
 @Composable
-private fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: UiStrings) {
+internal fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: UiStrings) {
     if (factors.isEmpty()) return
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-factor-grid")) {
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)

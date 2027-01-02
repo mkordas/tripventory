@@ -18,7 +18,6 @@ object UiTextExperience {
     const val CALENDAR_EMPTY = "experience.calendar_empty"
     const val SEASON_CHART = "experience.season_chart"
     const val SEASON_UNRATED = "experience.season_unrated"
-    const val SEASON_OK = "experience.season_ok"
     const val CURRENT_MONTH = "experience.current_month"
     const val SAFETY_TITLE = "experience.safety_title"
     const val SAFETY_NONE = "experience.safety_none"
