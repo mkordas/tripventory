@@ -53,7 +53,7 @@ internal fun MobileAllowanceFields(state: MobileState, today: LocalDate, key: St
     }
     Text(strings.text("cp.net.days"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(1, 3, 5, 7, 10, 15, 30).forEach { n ->
+        listOf(1, 3, 5, 7, 10, 15, 30, state.days).distinct().sorted().forEach { n ->
             FilterChip(state.days == n, {
                 if (state.days != n) {
                     state.firstReady = false

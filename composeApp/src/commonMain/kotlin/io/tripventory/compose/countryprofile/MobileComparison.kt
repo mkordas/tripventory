@@ -278,8 +278,9 @@ internal fun MobileRouteEditor(state: MobileState, directory: TravellerDirectory
                     state.resetFollowing(index)
                 }
             }, strings.text("cp.net.start"), "cp-mobile-date-$index", allowFuture = true)
+            Text(strings.text("cp.net.days"), modifier = Modifier.testTag("cp-mobile-days-label-$index"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(1, 3, 5, 7, 10, 15, 30).forEach { n ->
+                listOf(1, 3, 5, 7, 10, 15, 30, stop.days).distinct().sorted().forEach { n ->
                     FilterChip(stop.days == n, {
                         if (n != stop.days) {
                             extra = extra.toMutableList().apply {
@@ -290,18 +291,19 @@ internal fun MobileRouteEditor(state: MobileState, directory: TravellerDirectory
                     }, label = { Text(n.toString()) })
                 }
             }
+            Text(strings.text("cp.net.usage"), modifier = Modifier.testTag("cp-mobile-usage-label-$index"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(1, 3, 5, 10, 20).forEach { gb ->
                     FilterChip(stop.gb == gb, {
                         if (gb != stop.gb) extra = extra.toMutableList().apply { set(position, stop.copy(gb = gb, covered = false)) }
                     }, label = { Text("$gb GB") })
                 }
-                TextButton({
-                    extra = extra.toMutableList().apply { removeAt(position) }
-                    state.resetFollowing(position)
-                }) {
-                    Text(strings.text("cp.net.remove"))
-                }
+            }
+            TextButton({
+                extra = extra.toMutableList().apply { removeAt(position) }
+                state.resetFollowing(position)
+            }, modifier = Modifier.testTag("cp-mobile-remove-$index")) {
+                Text(strings.text("cp.net.remove"))
             }
         }
     }
