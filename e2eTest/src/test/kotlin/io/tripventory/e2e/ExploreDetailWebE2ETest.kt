@@ -1545,16 +1545,35 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         val map = page.locator("#explore-sight-map")
         map.waitFor()
+        // The first catalogue result must mount before the phone toolbar is actionable:
+        // the map shell alone can precede the actual responsive catalogue layout.
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first().waitFor()
         // The global Full list toggle is folded into the phone filter sheet (TV-1022 D3).
-        // Measure the real canvas target after the map and its mobile layout are mounted.
-        page.clickVisibleExploreTool("explore-filter-toggle")
+        // Unlike its semantic mirror, the painted Tune icon must be present and settled.
+        fun clickPhoneFilters() {
+            val toggle = page.locator("#explore-filter-toggle")
+            fun painted() = toggle.requireStablePaintedBounds(
+                minimumTargetHeight = 47.5, minimumColors = 3, paintReady = ::hasPaintedPhoneTune,
+            )
+            val before = painted()
+            val x = before.x + before.width / 2.0
+            val y = before.y + before.height / 2.0
+            page.mouse().move(x, y)
+            val seated = painted()
+            assertTrue(kotlin.math.abs(seated.x + seated.width / 2.0 - x) < 1.0 &&
+                kotlin.math.abs(seated.y + seated.height / 2.0 - y) < 1.0,
+                "The actual painted Filters button must not move under the pointer")
+            assertThat(toggle).isEnabled()
+            page.mouse().click(x, y, com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+        }
+        clickPhoneFilters()
         val sheet = page.locator("#explore-phone-filter-sheet-controls")
         sheet.waitFor()
         val fullListToggle = sheet.locator("#explore-toggle-map")
         fullListToggle.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
         fullListToggle.clickPaintedControl("main-scroll-list")
         map.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        page.clickVisibleExploreTool("explore-filter-toggle")
+        clickPhoneFilters()
         page.locator("#explore-full-list-mode").waitFor()
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
@@ -1908,6 +1927,32 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.locator("#sightach-undo-summit").clickCompose()
         page.locator("#sightach-confirm-summit").waitFor()
         page.getByText("0 of 8 confirmed").waitFor()
+    }
+
+    /** The phone Tune glyph has three distinct centered horizontal bars separated by dark gaps. */
+    private fun hasPaintedPhoneTune(image: java.awt.image.BufferedImage): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 40 || h < 40) return false
+        val rows = (h / 4 until h * 3 / 4).map { y ->
+            (w / 4 until w * 3 / 4).count { x ->
+                val rgb = image.getRGB(x, y)
+                listOf(0, 8, 16).all { shift -> ((rgb shr shift) and 255) >= 110 }
+            }
+        }
+        val bars = mutableListOf<IntRange>()
+        var start = -1
+        for (i in 0..rows.size) {
+            val bar = i < rows.size && rows[i] >= w * 0.20
+            if (bar && start < 0) start = i
+            if (!bar && start >= 0) {
+                bars += start until i
+                start = -1
+            }
+        }
+        return bars.size == 3 && bars.all { it.count() in 1..3 } &&
+            bars.zipWithNext().all { (a, b) -> b.first - a.last in 3..6 } &&
+            kotlin.math.abs((bars[1].first + bars[1].last) / 2.0 - rows.size / 2.0) <= 2.0
     }
 
     private fun hasPaintedItalianFlag(image: java.awt.image.BufferedImage): Boolean {
