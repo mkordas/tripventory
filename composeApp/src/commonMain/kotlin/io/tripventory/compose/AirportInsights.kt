@@ -149,6 +149,10 @@ internal fun rememberFlightRouteMap(
 internal data class AirportInsightsLane<T>(val value: T?, val settled: Boolean)
 internal data class AirportInsightsData(val rarest: AirportInsightsLane<RarestVisitedAirportData>, val fleet: AirportInsightsLane<List<FleetEntry>>) {
     val settled: Boolean get() = rarest.settled && fleet.settled
+
+    /** A previous settled (including denied) projection is not a current authorized shelf. */
+    fun currentFleetReady(historyReady: Boolean, pairAllowed: Boolean, airportHistoryDenied: Boolean): Boolean =
+        historyReady && pairAllowed && !airportHistoryDenied && settled && fleet.value != null
 }
 
 /** Route-owned data does not disappear when an adjacent lazy item leaves the viewport. */

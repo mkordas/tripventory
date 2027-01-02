@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -313,6 +314,16 @@ internal fun AppRouteHost(
                     activeAircraftTypeApi, route.showsOverviewAtlas() && !isFirstRunOverview)
                 val rarityPredecessorsReady = !dashboardState.loading && insightsData.settled && !airportCatalogueRefreshPending &&
                     flightHistoryAvailability != FlightHistoryAvailability.LOADING && !marginalia.loading
+                // The previous denied records marker may still be mounted while a fresh pair is
+                // being persisted. A development-only route-owned tag observes actual authorized
+                // computed shelves, independently of whether the lazy shelf is currently mounted.
+                if (platformIsDevEnvironment() && isOverviewPage && !isFirstRunOverview &&
+                    rarityPredecessorsReady && insightsData.currentFleetReady(
+                        flightHistoryAvailability == FlightHistoryAvailability.READY, briefingAccessAllowed,
+                        privateAirportHistoryKeys.any(readCache::privateReadDenied),
+                    )) {
+                    Box(Modifier.size(0.dp).testTag("overview-private-flight-shelves-ready"))
+                }
                 val rarityNavigation = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
                     !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate,
                     predecessorsReady = rarityPredecessorsReady)

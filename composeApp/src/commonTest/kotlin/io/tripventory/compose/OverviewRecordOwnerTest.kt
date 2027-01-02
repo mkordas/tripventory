@@ -16,6 +16,24 @@ import kotlin.test.assertTrue
 
 class OverviewRecordOwnerTest {
     @Test
+    fun priorSettledDenialCannotBeMistakenForFreshAuthorizedFleet() {
+        val complete = AirportInsightsData(
+            AirportInsightsLane(null, true),
+            AirportInsightsLane(emptyList(), true),
+        )
+        val denied = complete.copy(fleet = AirportInsightsLane(null, true))
+        assertTrue(denied.settled, "A denied lane may legitimately be settled without data")
+        kotlin.test.assertFalse(denied.currentFleetReady(true, false, true))
+        kotlin.test.assertFalse(complete.currentFleetReady(true, false, false),
+            "A fresh timed HTTP response alone is not an authorized pair")
+        kotlin.test.assertFalse(complete.currentFleetReady(false, true, false))
+        kotlin.test.assertFalse(complete.currentFleetReady(true, true, true))
+        kotlin.test.assertFalse(denied.currentFleetReady(true, true, false))
+        kotlin.test.assertFalse(complete.copy(rarest = AirportInsightsLane(null, false)).currentFleetReady(true, true, false))
+        assertTrue(complete.currentFleetReady(true, true, false), "A known empty authorized fleet is valid")
+    }
+
+    @Test
     fun `rendered country action cannot borrow fresh stamp after coalesced denial and regrant`() = runTest {
         val settings = MapSettings()
         val cache = OfflineReadCache(settings, "rendered-country")

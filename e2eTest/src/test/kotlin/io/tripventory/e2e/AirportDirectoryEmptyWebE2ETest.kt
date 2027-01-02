@@ -59,10 +59,13 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
     }
 
     /** Bounded physical lazy-list reveal, with no accumulated wheel during real geometry movement. */
-    private fun revealMainItem(target: Locator, direction: Double, forbidden: Locator? = null) {
+    private fun revealMainItem(target: Locator, direction: Double, forbidden: Locator? = null, seekBothWays: Boolean = false) {
         val main = page.locator("#main-scroll-list")
         main.waitFor()
         val deadline = System.nanoTime() + 30_000_000_000L
+        require(!seekBothWays || forbidden == null) { "Denied-shelf traversal must remain monotonic" }
+        var searchDirection = direction
+        var reversed = false
         fun remainingMs() = (deadline - System.nanoTime()).coerceAtLeast(0L) / 1_000_000.0
         fun geometry() = page.locator("#main-scroll-list, #global-header, #flight-history-header, #offline-capture, #manual-flight-form, " +
             "#overview-stats, #personal-records, #personal-fleet, #fleet-tails-B738, " +
@@ -79,6 +82,17 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             if (remaining <= 0.0 || locator.count() != 1) return null
             return try {
                 locator.boundingBox(Locator.BoundingBoxOptions().setTimeout(minOf(500.0, remaining)))
+            } catch (_: TimeoutError) { null }
+        }
+        fun paintedPane(viewport: com.microsoft.playwright.options.BoundingBox): IntArray? {
+            val remaining = remainingMs()
+            if (!seekBothWays || remaining <= 0.0) return null
+            return try {
+                val image = javax.imageio.ImageIO.read(page.screenshot(Page.ScreenshotOptions()
+                    .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS)
+                    .setTimeout(minOf(2000.0, remaining))).inputStream()) ?: return null
+                val crop = completeCssViewportCrop(image, viewport.x, viewport.y, viewport.width, viewport.height) ?: return null
+                crop.getRGB(0, 0, crop.width, crop.height, null, 0, crop.width)
             } catch (_: TimeoutError) { null }
         }
         fun ready(): Boolean {
@@ -133,12 +147,13 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
                 continue
             }
             val before = geometry()
+            val beforePaint = paintedPane(viewport)
             if (remainingMs() <= 0.0) break
             page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
             if (remainingMs() <= 0.0) break
-            val step = viewport.height * 0.55
+            val step = viewport.height * if (seekBothWays) 0.35 else 0.55
             val targetBox = if (forbidden != null) bounds(target) else null
-            val delta = if (targetBox == null) direction * step else
+            val delta = if (targetBox == null) searchDirection * step else
                 (targetBox.y + targetBox.height / 2.0 - (viewport.y + viewport.height / 2.0)).coerceIn(-step, step)
             if (remainingMs() <= 0.0) break
             page.mouse().wheel(0.0, delta)
@@ -148,7 +163,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             var moved = false
             val wait = remainingMs()
             if (wait <= 0.0) break
-            page.waitForCondition({
+            try { page.waitForCondition({
                 assertAbsent()
                 val current = geometry()
                 val now = System.nanoTime()
@@ -159,7 +174,21 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
                 }
                 if (moved) now - changedAt >= 350_000_000L && now - began >= 350_000_000L
                 else now - began >= 700_000_000L
-            }, Page.WaitForConditionOptions().setTimeout(wait))
+            }, Page.WaitForConditionOptions().setTimeout(wait)) } catch (timeout: TimeoutError) {
+                if (!seekBothWays) throw timeout
+                break
+            }
+            if (seekBothWays && !moved && beforePaint != null) {
+                val afterPaint = paintedPane(viewport)
+                // Lazy semantics may omit every intervening row. A physically unchanged
+                // pane, not missing DOM alone, witnesses an edge. Reverse once; both
+                // edges without the real target must fail, never consume the full timeout.
+                if (afterPaint != null && beforePaint.contentEquals(afterPaint) && !ready()) {
+                    if (reversed) break
+                    reversed = true
+                    searchDirection = -searchDirection
+                }
+            }
         }
         assertAbsent()
         assertTrue(ready(), "The actual lazy-list target did not mount or fit: $target")
@@ -305,9 +334,14 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             else reply(route)
         }
         val fleetTail = page.locator("#fleet-tails-B738")
+        val authorizedShelves = page.locator("#overview-private-flight-shelves-ready")
         val records = page.locator("#personal-records")
         val privateShelf = page.locator("#personal-fleet,#airport-world-sets,#fleet-tails-B738,[id^='overview-world-set-']")
         fun showFleet() {
+            // A cached records marker can be settled while the fresh pair is still
+            // denied. Wait for the current authorized/computed shelves BEFORE moving.
+            authorizedShelves.waitFor(Locator.WaitForOptions().setState(
+                com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
             // Fleet and lifetime records now live on Overview, not Airport tools.
             val header = page.locator("#global-header")
             revealMainItem(header, -1.0)
@@ -315,7 +349,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             revealMainItem(records, 1.0)
             page.locator("#personal-records-data-settled").waitFor(
                 Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
-            revealMainItem(fleetTail, 1.0)
+            revealMainItem(fleetTail, 1.0, seekBothWays = true)
             fleetTail.scrollComposeInMainList(minimumStableMillis = 350L)
             assertThat(fleetTail).isVisible()
         }
@@ -368,6 +402,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             assertFalse(rejected.ok())
             // The same Overview remains mounted; its private flight projections must retire.
             assertThat(privateShelf).hasCount(0)
+            assertThat(authorizedShelves).hasCount(0)
             assertTrue(page.url().endsWith("#/overview"), "Denial must not leave the open Overview route")
             assertThat(page.locator("#offline-mode")).hasCount(0)
             // Finish the actual account reconnect and records reads before a second cut.
@@ -387,6 +422,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             page.context().setOffline(false)
             page.waitForCondition { held.isNotEmpty() }
             assertThat(privateShelf).hasCount(0)
+            assertThat(authorizedShelves).hasCount(0)
             assertTrue(page.url().endsWith("#/overview"))
             holdGrant = false
             val granted = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith(path) && it.ok() }) {
