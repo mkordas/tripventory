@@ -139,6 +139,7 @@ class DealsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("mobile")
+    @Tag("smoke")
     fun phoneManualAvailability() = withFailureArtifact {
         openOffers()
         aboveNavigation("#deals-manual")
@@ -189,6 +190,7 @@ class DealsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("mobile")
+    @Tag("smoke")
     fun staleDatesKeepTheLastBlocks() = withFailureArtifact {
         calendarFixture("2030-01-20",fresh=false)
         openOffers(connected=true)
