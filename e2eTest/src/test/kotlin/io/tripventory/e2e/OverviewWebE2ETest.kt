@@ -1310,8 +1310,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
         val more = page.locator("#overview-period-more")
         assertThat(more).containsText("More")
+        // A late layout shift can leave the semantic mirror below the real period chip.
+        // At the top of the list an upward rebind cannot move any painted pixels;
+        // scroll down into the list first, then let the existing shelf gate reframe
+        // the exact More chip. Never click the stale rectangle or retry the selection.
         val box = more.requirePaintedShelfAction(labelColor = 0xC2C9DA, outlined = true,
-            fillColor = 0x202A3C, scrollTowardShelf = -1.0)
+            fillColor = 0x202A3C, scrollTowardShelf = 1.0)
         page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
         page.locator("#overview-period-sheet").waitFor()
         val selected = page.waitForResponse({ response ->
