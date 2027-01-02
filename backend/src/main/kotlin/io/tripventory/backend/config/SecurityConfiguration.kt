@@ -68,6 +68,10 @@ class SecurityConfiguration {
                     "/api/v1/auth/sessions/logout"
                 ).permitAll()
                 it.requestMatchers(HttpMethod.GET, "/api/v1/public/snapshots/**", "/api/v1/public/live").permitAll()
+                it.requestMatchers(HttpMethod.GET, "/f/**", "/api/v1/public/flights/**").permitAll()
+                it.requestMatchers(HttpMethod.HEAD, "/f/**", "/api/v1/public/flights/**").permitAll()
+                it.requestMatchers(HttpMethod.POST, "/api/v1/public/flights/*/guest-join").permitAll()
+                it.requestMatchers(HttpMethod.DELETE, "/api/v1/public/flights/*/guest-join").permitAll()
                 it.requestMatchers(
                     HttpMethod.POST,
                     "/api/v1/public/compare-invitations",
@@ -81,6 +85,8 @@ class SecurityConfiguration {
                     "/.well-known/oauth-protected-resource/**",
                     "/.well-known/oauth-authorization-server",
                     "/.well-known/openid-configuration",
+                    "/.well-known/assetlinks.json",
+                    "/.well-known/apple-app-site-association",
                     "/oauth2/authorize"
                 ).permitAll()
                 it.requestMatchers(

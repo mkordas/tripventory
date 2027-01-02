@@ -26,6 +26,54 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
 class FlightPulseLayoutJvmTest {
     @Test
+    fun featuredDepartureKeepsFreshPulseGateWithoutLeakingAnExpiredGate() {
+        registerSkikoComposeImplementation()
+        try {
+            val strings = UiStrings(UiLanguages.fromTag("en"))
+            val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+            val fresh = io.tripventory.shared.domain.SavedFlightOption(
+                "fresh", "LH100", "KRK → FRA", "PLANNED", departureZone = "Europe/Warsaw", arrivalZone = "Europe/Berlin",
+                originIata = "KRK", destinationIata = "FRA",
+                scheduledDepartureLocal = "2028-05-01T10:00", scheduledArrivalLocal = "2028-05-01T12:00",
+                scheduledDepartureInstant = "2028-05-01T08:00:00Z", scheduledArrivalInstant = "2028-05-01T10:00:00Z",
+            )
+            val stale = fresh.copy(id = "stale", flightNumber = "LH102")
+            val pulse = FlightPulseSession(listOf(fresh, stale))
+            fun reading(at: Long, gate: String) = io.tripventory.shared.api.FlightDetailTimesDto(
+                receivedAtUtc = kotlin.time.Instant.fromEpochMilliseconds(at).toString(),
+                departure = io.tripventory.shared.api.FlightStationDto("KRK", gate = gate),
+            )
+            pulse.record(fresh, reading(now - 1_000, "A24"))
+            pulse.record(stale, reading(now - 360_000, "B99"))
+            val scene = ImageComposeScene(width = 360, height = 1800, density = Density(1f, 2f)) {
+                TripventoryTheme {
+                    CompositionLocalProvider(LocalUiStrings provides strings, LocalPulseSession provides pulse) {
+                        Column(Modifier.fillMaxWidth()) {
+                            FlightListItem(fresh, emptyMap(), strings, featured = true) {}
+                            FlightListItem(stale, emptyMap(), strings) {}
+                        }
+                    }
+                }
+            }
+            try {
+                scene.render(0L).close()
+                scene.render(32_000_000L).close()
+                fun nodes(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::nodes)
+                val tree = scene.semanticsOwners.flatMap { nodes(it.unmergedRootSemanticsNode) }
+                fun card(id: String) = tree.single { it.config.getOrNull(SemanticsProperties.TestTag) == "flight-item-$id" }
+                val freshNodes = nodes(card("fresh"))
+                val staleNodes = nodes(card("stale"))
+                val gate = freshNodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "pulse-list-gate" }
+                assertTrue(gate.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text.contains("A24") })
+                assertTrue(gate.boundsInRoot.left >= 0f && gate.boundsInRoot.right <= 360f)
+                assertTrue(freshNodes.any { n -> n.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == strings.text("flight.list.next") } })
+                assertTrue(staleNodes.none { it.config.getOrNull(SemanticsProperties.TestTag) == "pulse-list-gate" })
+                assertTrue(staleNodes.none { n -> n.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == strings.text("flight.list.next") || it.text.contains("B99") } })
+            } finally { scene.close() }
+        } finally { clearSkikoComposeImplementation() }
+    }
+
+    @Test
     fun urgentGateAndDeadlineFieldsKeepFullTranslatedTextOnNarrowPhoneAndWideDesktop() {
         registerSkikoComposeImplementation()
         try {

@@ -35,8 +35,26 @@ struct TripventoryApp: App {
                 GIDSignIn.sharedInstance.signOut()
             }
             .onOpenURL { url in
-                if url.scheme == "tripventory-pulse" { PulseCards.open() }
-                else { _ = GIDSignIn.sharedInstance.handle(url) }
+                if url.scheme == "tripventory-pulse" {
+                    PulseCards.open()
+                    return
+                }
+                if url.path.contains("/f/") {
+                    FlightDeepLinkBridge.shared.handleIncomingUrl(url: url.absoluteString)
+                    return
+                }
+                _ = GIDSignIn.sharedInstance.handle(url)
+            }
+            .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                if let url = activity.webpageURL, url.path.contains("/f/") {
+                    FlightDeepLinkBridge.shared.handleIncomingUrl(url: url.absoluteString)
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                FlightNearbyBridgeKt.stopFlightNearbyAdvertising()
+                FlightNearbyBridgeKt.stopFlightNearbyScanning()
+                FlightQrScannerBridgeKt.setFlightQrBrightnessBoost(enabled: false)
+                FlightNearbyLifecycleBridge.shared.onBackgrounded()
             }
     }
 

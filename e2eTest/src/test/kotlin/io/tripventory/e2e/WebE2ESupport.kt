@@ -1979,20 +1979,18 @@ abstract class WebE2ESupport {
         locator("""[id="explore-place-open-$placeId"]""")
 
     /** Prefer a live catalogue attraction over a ranked editorial-only row with the same label. */
-    protected fun Page.catalogueExploreResult(matchingText: String): Pair<String, Locator> {
-        // Artwork readiness changes the row tag. Its open button keeps the catalogue UUID.
+    protected fun Page.catalogueExploreResult(matchingText: String): Pair<Locator, String> {
         val rows = locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText(matchingText))
-        val buttons = rows.locator("[id^='explore-place-open-']")
-        val pattern = Regex("^explore-place-open-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-        var resultId: String? = null
+        var id: String? = null
         waitForCondition {
-            val ids = buttons.evaluateAll("buttons => buttons.map(button => button.id)") as List<*>
-            resultId = ids.filterIsInstance<String>().firstOrNull(pattern::matches)
-            resultId != null
+            id = (rows.evaluateAll("rows => rows.map(row => row.id)") as List<*>)
+                .firstNotNullOfOrNull { catalogueExploreResultId(it as? String) }
+            id != null
         }
-        val id = checkNotNull(resultId).removePrefix("explore-place-open-")
-        return id to rows.exploreOpenButton(id).also { it.waitFor() }
+        val placeId = checkNotNull(id)
+        // Pin the canonical row, not its changing position or artwork readiness.
+        return locator(catalogueExploreResultSelector(placeId)) to placeId
     }
 
     companion object {
