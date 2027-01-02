@@ -534,31 +534,49 @@ private fun DealCard(
                 fit?.workMinutes?.isEmpty()==true -> Text(strings.text("deals.time.none"))
             }
             if (expanded) {
-                Text(strings.text("deals.noSample"),style=MaterialTheme.typography.bodySmall,
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Text(strings.text("deals.details"), style=MaterialTheme.typography.titleMedium,
                     modifier=Modifier.testTag("deal-expanded-" + row.id))
                 fit?.let {
                     val zone = DealZone(it.zoneId)
                     Text("≈ " + strings.dateTime(zone.local(it.trip.start).toString()) +
-                        " – " + strings.dateTime(zone.local(it.trip.end).toString()) + " · " + zone.id)
+                        " – " + strings.dateTime(zone.local(it.trip.end).toString()) + " · " + zone.id,
+                        style = MaterialTheme.typography.bodySmall)
                     it.workMinutes?.forEach { (day,minutes) -> Text(strings.date(day.toString()) + " · $minutes min") }
                 }
-                for (legs in listOf(row.outbound,row.inbound).filter { it.isNotEmpty() }) {
-                    val title = if (legs===row.outbound) "story.leg.outbound" else "story.leg.return_leg"
-                    Text(strings.text(title)+" · "+(legs.last().end-legs.first().start),style=MaterialTheme.typography.titleMedium)
-                    for (leg in legs) Text("${leg.carrier} · ${leg.from} ${strings.dateTime(leg.localStart.toString())} ${leg.fromZone} – ${leg.to} ${strings.dateTime(leg.localEnd.toString())} ${leg.toZone}")
-                }
-                row.inbound.firstOrNull()?.let { back ->
+                DealLegSection(row.id, "outbound", strings.text("story.leg.outbound"), row.outbound)
+                if (row.inbound.isNotEmpty()) {
+                    DealLegSection(row.id, "return", strings.text("story.leg.return_leg"), row.inbound)
+                    val back = row.inbound.first()
                     val arrival = row.outbound.last()
                     Text(strings.text("deals.nights", arrival.localEnd.date.daysUntil(back.localStart.date)) +
-                        " · ${row.destination} · ${back.start - arrival.end}")
-
+                        " · ${row.destination} · ${back.start - arrival.end}",
+                        style=MaterialTheme.typography.labelLarge)
                 }
-                row.regular?.let { Text(money(it)) }
-                row.club?.let { Text("WDC · " + money(it)) }
-                row.bagKg?.let { Text("$it kg") }
-                if (wdc) row.savings?.let { Text(strings.text("deals.saving",money(it))) }
-                if (fx.currency != "PLN") Text(DealFx.PLN.format(price,strings.language.code != "en"))
-                Text("${row.source} · ${strings.dateTime(row.checked)} UTC", style = MaterialTheme.typography.bodySmall)
+                Surface(Modifier.fillMaxWidth().testTag("deal-expanded-price-" + row.id),
+                    shape=MaterialTheme.shapes.medium, color=MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        FlowRow(horizontalArrangement=Arrangement.spacedBy(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                            row.regular?.let {
+                                Column {
+                                    Text(strings.text("deals.regularFare"),style=MaterialTheme.typography.labelMedium)
+                                    Text(money(it),style=MaterialTheme.typography.titleSmall)
+                                }
+                            }
+                            row.club?.let {
+                                Column {
+                                    Text("WDC",style=MaterialTheme.typography.labelMedium)
+                                    Text(money(it),style=MaterialTheme.typography.titleSmall,color=MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
+                        row.bagKg?.let { Text(strings.text("deals.bagIncluded",it),style=MaterialTheme.typography.bodySmall) }
+                        if (wdc) row.savings?.let { Text(strings.text("deals.saving",money(it)),style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary) }
+                        if (fx.currency != "PLN") Text(DealFx.PLN.format(price,strings.language.code != "en"))
+                        Text(strings.text("deals.noSample"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${row.source} · ${strings.dateTime(row.checked)} UTC", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
                 if (place != null && name != null && store != null && onVisit != null) {
                     EntityWantActions(store,place,name,{ onVisit(place) },afterChange,history.places?.contains(place) == true)
                 }
@@ -579,6 +597,47 @@ private fun DealCard(
                 FilterChip(row.id in history.saved,bookmark,{ Text(strings.text(if (row.id in history.saved) "deals.saved" else "sightach.save")) },
                     Modifier.testTag("deal-save-"+row.id),enabled=row.id in history.saved || history.saved.size<500)
                 TextButton({ hide(row.destination) }, Modifier.testTag("deal-hide-" + row.id)) { Text(strings.text("deals.hide")) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DealLegSection(rowId:String, direction:String, title:String, legs:List<DealLeg>) {
+    if (legs.isEmpty()) return
+    val strings = LocalUiStrings.current
+    Surface(Modifier.fillMaxWidth().testTag("deal-leg-$direction-$rowId"),
+        shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Text(title+" · "+(legs.last().end-legs.first().start),style=MaterialTheme.typography.titleSmall)
+            legs.forEachIndexed { index, leg ->
+                if (index>0) HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+                Text(leg.carrier,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val stacked = maxWidth < 260.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+                    val from: @Composable (Modifier) -> Unit = { modifier ->
+                        Column(modifier,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                            Text(leg.from,style=MaterialTheme.typography.titleMedium)
+                            Text(strings.dateTime(leg.localStart.toString()),style=MaterialTheme.typography.bodySmall)
+                            Text(leg.fromZone,style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    val to: @Composable (Modifier) -> Unit = { modifier ->
+                        Column(modifier,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                            Text(leg.to,style=MaterialTheme.typography.titleMedium)
+                            Text(strings.dateTime(leg.localEnd.toString()),style=MaterialTheme.typography.bodySmall)
+                            Text(leg.toZone,style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (stacked) Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        from(Modifier.fillMaxWidth())
+                        to(Modifier.fillMaxWidth())
+                    } else Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                        from(Modifier.weight(1f))
+                        Icon(io.tripventory.compose.StatIcons.FlightTakeoff,null,Modifier.size(18.dp),tint=MaterialTheme.colorScheme.primary)
+                        to(Modifier.weight(1f))
+                    }
+                }
             }
         }
     }

@@ -44,7 +44,10 @@ class DealsWebE2ETest : WebE2ESupport() {
         captureEvidence("deals-undo-wide")
         scrollTo("#deal-details-fixture")
         page.locator("#deal-details-fixture").clickCompose()
-        scrollTo("#deal-expanded-fixture")
+        frameDetails("#deal-expanded-fixture")
+        withinDealsPane("#deal-expanded-fixture")
+        withinDealsPane("#deal-leg-outbound-fixture")
+        withinDealsPane("#deal-leg-return-fixture")
         captureEvidence("deals-details-wide")
         page.navigate("$webBaseUrl/#/explore/map")
         page.reload()
@@ -82,9 +85,17 @@ class DealsWebE2ETest : WebE2ESupport() {
         captureEvidence("deals-undo-phone")
         scrollTo("#deal-details-fixture")
         page.locator("#deal-details-fixture").clickCompose()
-        scrollTo("#deal-expanded-fixture")
-        aboveNavigation("#deal-expanded-fixture")
+        frameDetails("#deal-expanded-fixture")
+        withinDealsPane("#deal-expanded-fixture")
+        withinDealsPane("#deal-leg-outbound-fixture")
+        withinDealsPane("#deal-leg-return-fixture")
+        assertThat(page.getByText("Outbound · 5h")).isVisible()
+        assertThat(page.getByText("Return · 5h")).isVisible()
         captureEvidence("deals-details-phone")
+        frameDetails("#deal-expanded-price-fixture")
+        withinDealsPane("#deal-expanded-price-fixture")
+        assertThat(page.getByText("Save 34.78 PLN with WDC")).isVisible()
+        captureEvidence("deals-details-price-phone")
     }
 
     @Test
@@ -179,7 +190,7 @@ class DealsWebE2ETest : WebE2ESupport() {
         val bounds = checkNotNull(page.locator("#deals-results").boundingBox())
         page.mouse().move(bounds.x+bounds.width/2,bounds.y+bounds.height/2)
         val target = page.locator(id)
-        val bottom = bounds.y + if (id.startsWith("#deal-expanded-")) 310.0 else bounds.height - 8
+        val bottom = bounds.y + bounds.height - 8
         // Wait for the Compose canvas and its semantics overlay before sending another wheel event.
         page.waitForCondition {
             val before = checkNotNull(target.boundingBox())
@@ -196,6 +207,50 @@ class DealsWebE2ETest : WebE2ESupport() {
             }
         }
         assertThat(page.locator(id)).isVisible()
+    }
+
+    /** Scroll the actual current nested pane, not a stale rectangle or a fixed 310px virtual viewport. */
+    private fun frameDetails(id: String) {
+        val target = page.locator(id)
+        target.waitFor()
+        var lastY: Double? = null
+        var immobile = 0
+        page.waitForCondition {
+            val pane = checkNotNull(page.locator("#deals-results").boundingBox())
+            val outer = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            val browserBottom = requireNotNull(page.viewportSize()).height - bottomNavigationInset()
+            val top = maxOf(pane.y, outer.y) + 8
+            val bottom = minOf(pane.y+pane.height, outer.y+outer.height, browserBottom) - 8
+            val before = checkNotNull(target.boundingBox())
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val actual = checkNotNull(target.boundingBox())
+            if (kotlin.math.abs(actual.y - before.y) > 0.5) return@waitForCondition false
+            val visible = actual.y >= top && actual.y+actual.height <= bottom
+            val topBand = top + minOf(160.0, (bottom-top)/3)
+            immobile = if (lastY?.let { kotlin.math.abs(it-actual.y)<0.5 } == true) immobile+1 else 0
+            lastY = actual.y
+            if (visible && (actual.y <= topBand || immobile >= 4)) return@waitForCondition true
+            val distance = actual.y - (top+12)
+            page.mouse().move(pane.x+pane.width/2,(top+bottom)/2)
+            page.mouse().wheel(0.0,distance.coerceIn(-100.0,100.0))
+            false
+        }
+        assertThat(target).isVisible()
+    }
+
+    private fun withinDealsPane(id: String) {
+        val target = page.locator(id)
+        assertThat(target).isVisible()
+        val pane = checkNotNull(page.locator("#deals-results").boundingBox())
+        val outer = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        val action = checkNotNull(target.boundingBox())
+        val top = maxOf(pane.y, outer.y)
+        val bottom = minOf(pane.y + pane.height, outer.y + outer.height,
+            requireNotNull(page.viewportSize()).height - bottomNavigationInset())
+        check(action.y >= top && action.y + action.height <= bottom &&
+            action.x >= pane.x && action.x + action.width <= pane.x + pane.width) {
+            "$id is clipped: target=$action, pane=$pane, usable vertical range=$top..$bottom"
+        }
     }
 
     private fun aboveNavigation(id: String) {
