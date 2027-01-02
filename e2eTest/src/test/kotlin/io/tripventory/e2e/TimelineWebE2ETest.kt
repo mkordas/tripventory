@@ -75,18 +75,18 @@ class TimelineWebE2ETest : WebE2ESupport() {
         assertEquals(2, rome.count())
         rome.first().clickCompose(requireWholeBounds = true, minimumStableMillis = 250)
         noneOfTheFileLeft()
-        assertFalse(sent.any { "/stories/commit" in it })
+        assertFalse(sent.any { "/stories/commit" in it || "/stories/timeline/commit" in it })
         tap("timeline-compare")
         val add = page.locator("#timeline-add-visits")
         add.waitFor()
         captureEvidence("timeline-import-wide", stable = true)
-        assertFalse(sent.any { "/stories/commit" in it }, "Comparing saves nothing")
-        val saved = page.waitForResponse({ it.request().method() == "POST" && URI.create(it.url()).path == "/api/v1/stories/commit" }) { tap("timeline-add-visits") }
+        assertFalse(sent.any { "/stories/commit" in it || "/stories/timeline/commit" in it }, "Comparing saves nothing")
+        val saved = page.waitForResponse({ it.request().method() == "POST" && URI.create(it.url()).path == "/api/v1/stories/timeline/commit" }) { tap("timeline-add-visits") }
         assertTrue(saved.ok(), saved.text())
         page.locator("#timeline-import-undo").waitFor()
         assertFalse(""""flights":[{""" in saved.request().postData().orEmpty())
-        val undone = page.waitForResponse({ it.request().method() == "DELETE" && URI.create(it.url()).path.startsWith("/api/v1/journeys") }) { tap("timeline-import-undo") }
-        assertTrue(undone.ok())
+        val undone = page.waitForResponse({ it.request().method() == "POST" && Regex("/api/v1/stories/timeline/receipts/[^/]+/undo").matches(URI.create(it.url()).path) }) { tap("timeline-import-undo") }
+        assertTrue(undone.ok(), undone.text())
         noneOfTheFileLeft()
     }
 
