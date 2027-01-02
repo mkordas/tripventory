@@ -140,7 +140,7 @@ internal fun WhenPicker(
             step == PickStep.DAY || start == null -> CalendarGrid(
                 year, month, today, selected = pick.day?.let { LocalDate(year, month, it) },
                 enabled = { it.dayOfMonth <= lastSelectableDay(year, month, today) },
-                tag = { "$tagPrefix-day-${it.dayOfMonth}" },
+                tag = { "$tagPrefix-day-${it.dayOfMonth}" }, gridTag = "$tagPrefix-day-calendar",
                 onPick = { date -> val next = pick.pickDay(date.dayOfMonth); onPick(next); endOffset = 0; if (showEnd && next.day != null) step = PickStep.END },
             )
             else -> {
@@ -155,7 +155,7 @@ internal fun WhenPicker(
                 CalendarGrid(
                     monthStart.year, monthStart.monthNumber, today, selected = pick.endDay,
                     enabled = { it in selectableEnds }, tag = { "$tagPrefix-end-$it" },
-                    onPick = { onPick(pick.pickEnd(it)) }, rangeStart = start,
+                    onPick = { onPick(pick.pickEnd(it)) }, rangeStart = start, gridTag = "$tagPrefix-end-calendar",
                 )
             }
         }

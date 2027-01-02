@@ -67,6 +67,7 @@ internal fun CalendarGrid(
     tag: (LocalDate) -> String,
     onPick: (LocalDate) -> Unit,
     rangeStart: LocalDate? = null,
+    gridTag: String? = null,
 ) {
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
@@ -81,7 +82,7 @@ internal fun CalendarGrid(
         maxLines = 1, softWrap = false,
     ).size.width
     val minCell = maxOf(44.dp, with(density) { maxOf(headingWidth, dayWidth).toDp() } + 8.dp)
-    BoxWithConstraints(Modifier.widthIn(max = 380.dp).fillMaxWidth()) {
+    BoxWithConstraints(Modifier.widthIn(max = 380.dp).fillMaxWidth().then(gridTag?.let { Modifier.testTag(it) } ?: Modifier)) {
         // Large accessibility text is never shrunk. Scroll the aligned week if a narrow screen
         // cannot accommodate all seven full-size controls, instead of clipping the day or its hit target.
         val gridWidth = maxOf(maxWidth, minCell * 7 + 12.dp)

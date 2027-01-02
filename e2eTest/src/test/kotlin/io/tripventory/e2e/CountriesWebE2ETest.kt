@@ -259,9 +259,17 @@ class CountriesWebE2ETest : WebE2ESupport() {
             Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()
         page.selectDate("visit-when", "2026-06-15", beforeDone = {
             if (evidenceRequested("visits-calendar-wide") || evidenceRequested("visits-calendar-phone")) {
-                val selected = page.locator("#visit-when-day-15")
+                // Selecting the start day advances WhenPicker to the optional Until step.
+                // The old DAY node can linger until the responsive layout recomposes; frame
+                // the real END calendar, not a stale semantic node from the previous step.
+                val selected = page.locator("#visit-when-end-2026-06-15")
+                val calendar = page.locator("#visit-when-end-calendar")
+                assertThat(page.locator("#visit-when-day-15")).hasCount(0)
                 assertThat(selected).isVisible()
-                captureResponsiveEvidence("visits-calendar-wide", "visits-calendar-phone", selected)
+                calendar.scrollComposeIntoView()
+                captureResponsiveEvidence("visits-calendar-wide", "visits-calendar-phone", selected,
+                    phoneBottomInset = 96.0, phoneFrame = calendar)
+                assertThat(selected).isVisible()
             }
         })
         page.locator("#visit-when-done").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
