@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1281": {
+      "owner": "dot-1281-capture-1100",
+      "expectedHead": "b9dcc42a3e9cc10611b47f17eed75dd858669156",
+      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
+      "leaseUntil": "2027-01-02T10:09:00Z"
+    }
+  }
 }
