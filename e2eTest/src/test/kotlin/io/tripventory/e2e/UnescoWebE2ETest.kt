@@ -395,6 +395,39 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-card")).containsText("Yellowstone")
     }
 
+    /** A tonal pager button must contain the centered, correctly directed chevron.
+     * A stale rectangle on the rarity shelf must never admit a click. */
+    private fun hasPaintedCollectionChevron(image: java.awt.image.BufferedImage, right: Boolean): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 32 || h < 32) return false
+        fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs((rgb shr shift and 255) - (expected shr shift and 255)) <= 12
+        }
+        val corners = listOf(w / 4, w * 3 / 4).flatMap { x -> listOf(h / 4, h * 3 / 4).map { y -> image.getRGB(x, y) } }
+        // Material3 uses an 8% onSecondaryContainer state layer on pointer hover.
+        // Both actual tonal fills are valid, but the unrelated rarity shelf is not.
+        val normalFill = 0x293553
+        val hoveredFill = 0x374360
+        if (listOf(normalFill, hoveredFill).none { fill -> corners.count { near(it, fill) } >= 3 }) return false
+        val ink = (h / 4 until h * 3 / 4).flatMap { y ->
+            (w / 4 until w * 3 / 4).filter { x -> near(image.getRGB(x, y), 0xDCE4FC) }.map { x -> x to y }
+        }
+        if (ink.size < 16) return false
+        val spanX = ink.maxOf { it.first } - ink.minOf { it.first } + 1
+        val minY = ink.minOf { it.second }; val maxY = ink.maxOf { it.second }
+        val spanY = maxY - minY + 1
+        if (spanX !in w / 10..w / 2 || spanY !in h / 5..h / 2) return false
+        val upper = ink.filter { it.second < minY + spanY / 3.0 }
+        val lower = ink.filter { it.second > maxY - spanY / 3.0 }
+        val middle = ink.filter { it.second >= minY + spanY / 3.0 && it.second <= maxY - spanY / 3.0 }
+        if (upper.isEmpty() || lower.isEmpty() || middle.isEmpty()) return false
+        val a = upper.map { it.first }.average()
+        val b = lower.map { it.first }.average()
+        val c = middle.map { it.first }.average()
+        return if (right) c - a > 1.0 && c - b > 1.0 else a - c > 1.0 && b - c > 1.0
+    }
+
     @Test
     @Tag("smoke")
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
@@ -447,13 +480,93 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val next = page.locator("#collection-more-members")
         val previous = page.locator("#collection-previous-members")
         assertThat(previous).isDisabled()
+        fun clickPager(control: Locator, right: Boolean) {
+            val list = page.locator("#main-scroll-list")
+            fun matchesFrame(frame: ByteArray, target: com.microsoft.playwright.options.BoundingBox): Boolean {
+                val image = javax.imageio.ImageIO.read(frame.inputStream()) ?: return false
+                val x = target.x.toInt(); val y = target.y.toInt()
+                val w = target.width.toInt(); val h = target.height.toInt()
+                if (target.x < 0 || target.y < 0 || w < 32 || h < 32 ||
+                    x + w > image.width || y + h > image.height) return false
+                return hasPaintedCollectionChevron(image.getSubimage(x, y, w, h), right)
+            }
+            fun frame() = page.screenshot(Page.ScreenshotOptions()
+                .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0))
+            fun painted(reframe: Boolean = true) = control.requireStablePaintedBounds(verticalInset = 0.0,
+                minimumColors = 3, reframeOnShift = reframe) { hasPaintedCollectionChevron(it, right) }
+            // Collections follows Rarity. Start toward the real collection, but
+            // search both directions because the list can reflow in either direction.
+            // Never click the stale rarity card even if its semantic box is stable.
+            val directions = List(3) { 1.0 } + List(6) { -1.0 } + List(3) { 1.0 }
+            var nextWheel = 0
+            fun findPaintedPager(): PaintBounds {
+                while (true) {
+                    control.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
+                    val box = requireNotNull(control.boundingBox())
+                    val before = frame()
+                    if (matchesFrame(before, box)) return painted()
+                    check(nextWheel < directions.size) { "No real painted collection pager found in the list" }
+                    val pane = requireNotNull(list.boundingBox())
+                    page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+                    page.mouse().wheel(0.0, directions[nextWheel++] * pane.height * 0.25)
+                    // The list can reach an edge. A lack of movement is not a
+                    // click; continue the bounded search in the other direction.
+                    try {
+                        page.waitForCondition({ !frame().contentEquals(before) },
+                            Page.WaitForConditionOptions().setTimeout(1500.0))
+                    } catch (_: com.microsoft.playwright.TimeoutError) {
+                        // A physical edge does not establish a painted witness.
+                    }
+                }
+            }
+            val pane = requireNotNull(list.boundingBox())
+            page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+            // A moved pointer is not a click. Re-seat if late layout changed
+            // the actual control. Require both the semantic box and the entire
+            // CSS viewport's painted arrow immediately before one real action.
+            repeat(3) {
+                val before = findPaintedPager()
+                val x = before.x + before.width / 2.0
+                val y = before.y + before.height / 2.0
+                page.mouse().move(x, y)
+                // After pointer seating a reframe could move the pointer to the
+                // gutter even if the final geometry happens to be unchanged.
+                val after = try { painted(reframe = false) } catch (_: com.microsoft.playwright.TimeoutError) {
+                    return@repeat
+                }
+                val current = requireNotNull(control.boundingBox())
+                if (kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
+                    kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0 &&
+                    kotlin.math.abs(current.x - after.x) < 1.0 &&
+                    kotlin.math.abs(current.y - after.y) < 1.0 &&
+                    kotlin.math.abs(current.width - after.width) < 1.0 &&
+                    kotlin.math.abs(current.height - after.height) < 1.0) {
+                    check(control.isEnabled()) { "Collection pager must be enabled" }
+                    val finalFrame = frame()
+                    if (!matchesFrame(finalFrame, current)) return@repeat
+                    // Do not call mouse.click(), which moves the pointer again.
+                    // No browser call between the full-frame witness and down/up.
+                    page.mouse().down()
+                    page.mouse().up()
+                    return
+                }
+            }
+            error("Collection pager kept moving after pointer seating; refusing to click another control")
+        }
 
         var rejectedUrl: String? = null
         val observed = mutableListOf<Pair<String?, Int>>()
+        val responses = mutableListOf<com.microsoft.playwright.Response>()
         page.onResponse { response ->
             when {
-                matches(response.request(), firstCursor) -> observed += firstCursor to response.status()
-                matches(response.request(), null) -> observed += null to response.status()
+                matches(response.request(), firstCursor) -> {
+                    observed += firstCursor to response.status()
+                    responses += response
+                }
+                matches(response.request(), null) -> {
+                    observed += null to response.status()
+                    responses += response
+                }
             }
         }
         // Canonical UUID only; the Java regex crosses the Playwright JS driver.
@@ -469,7 +582,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
-        next.clickComposeInMainList(minimumStableMillis = 350L)
+        clickPager(next, right = true)
         page.waitForCondition { observed.size >= 2 }
         assertEquals(listOf(firstCursor to 400, null to 200), observed)
         assertTrue(rejectedUrl != null, "A real cursor request must have been rejected")
@@ -478,18 +591,20 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(previous).isDisabled()
         assertThat(next).isEnabled()
         assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
-        val second = page.waitForResponse({ matches(it.request(), firstCursor) }) {
-            next.clickComposeInMainList(minimumStableMillis = 350L)
-        }
+        clickPager(next, right = true)
+        page.waitForCondition { responses.size >= 3 }
+        val second = responses[2]
+        assertTrue(matches(second.request(), firstCursor))
         assertEquals(200, second.status())
         assertEquals(2, JsonParser.parseString(second.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(rows).hasCount(2)
         assertThat(rows.first()).not().hasAttribute("id", firstPark)
         assertThat(next).isDisabled()
         assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
-        val returned = page.waitForResponse({ matches(it.request(), null) }) {
-            previous.clickComposeInMainList(minimumStableMillis = 350L)
-        }
+        clickPager(previous, right = false)
+        page.waitForCondition { responses.size >= 4 }
+        val returned = responses[3]
+        assertTrue(matches(returned.request(), null))
         assertEquals(200, returned.status())
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
