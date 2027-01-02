@@ -72,10 +72,14 @@ internal enum class TripArea(val label: String, val km: Int) {
     TRACK(UiTextWorld.TRIP_TRACK, 5),
 }
 
-internal data class TripSearch(val area: TripArea, val points: List<GeoPoint>, val sourceLabel: String? = null) {
+internal data class TripSearch(val area: TripArea, val points: List<GeoPoint>, val sourceLabel: String? = null, val trackRuns: List<List<GeoPoint>> = emptyList()) {
     fun hits(index: ExploreIndex): List<Hit> {
         val radius = area.km * 1000.0
-        return if (area == TripArea.TRACK) index.along(points, radius)
+        return if (area == TripArea.TRACK) {
+            (trackRuns.ifEmpty { listOf(points) }).flatMap { run ->
+                if (run.size < 2) run.flatMap { index.within(it, radius) } else index.along(run, radius)
+            }.sortedWith(compareBy<Hit> { it.distanceMeters }.thenBy { it.placeId }).distinctBy { it.placeId }
+        }
         else points.distinct().flatMap { index.within(it, radius) }
             .sortedWith(compareBy<Hit> { it.distanceMeters }.thenBy { it.placeId }).distinctBy { it.placeId }
     }
@@ -98,11 +102,14 @@ internal fun finishingSets(impact: PlaceImpactDto?, id: String): Int? {
 internal fun RoadTripLensLink(trip: RoadTripDto, detail: RoadTripDto?) {
     val sources = LocalTripSources.current ?: return
     val search = remember(trip, detail) {
-        val track = detail?.takeIf { it.id == trip.id && it.captureMode == "GPS_RECORDING" }
-            ?.trackPoints.orEmpty().sortedBy { it.sequenceNo }.map { GeoPoint(it.latitude, it.longitude) }
+        val recordedPoints = detail?.takeIf { it.id == trip.id && it.captureMode == "GPS_RECORDING" }
+            ?.trackPoints.orEmpty().sortedBy { it.sequenceNo }
+        val track = recordedPoints.map { GeoPoint(it.latitude, it.longitude) }
+        val starts = (listOf(0) + recordedPoints.indices.filter { it > 0 && recordedPoints[it].discontinuityBefore } + track.size).distinct()
+        val runs = starts.zipWithNext().map { (from, to) -> track.subList(from, to) }
         roadSearch(track, trip.cityStops.mapNotNull {
             GeoPoint(it.latitude ?: return@mapNotNull null, it.longitude ?: return@mapNotNull null)
-        })
+        }).copy(trackRuns = runs)
     }
     if (search.points.isEmpty()) return
     val strings = LocalUiStrings.current

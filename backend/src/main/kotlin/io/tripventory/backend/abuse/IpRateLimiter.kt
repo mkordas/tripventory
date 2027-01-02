@@ -12,6 +12,7 @@ enum class AbuseLimitScope(val storageKey: String, val advisoryLockId: Int) {
     DEMO_IP("demo_ip", 5),
     DEMO_CODE("demo_code", 6),
     PUBLIC_WEB_API("public_web_api", 7),
+    TOGETHER_IP("together_ip", 8),
 }
 
 /**

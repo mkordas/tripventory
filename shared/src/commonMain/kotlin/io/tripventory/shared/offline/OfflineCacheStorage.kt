@@ -14,6 +14,8 @@ data class DateOnlyReceiptState(val attempt: Long = 0, val status: DateOnlyRecei
 
 interface OfflineCacheStorage {
     fun getStringOrNull(key: String): String?
+    /** For durability proofs, never use a stale legacy fallback. */
+    fun getPrimaryStringOrNull(key: String): String? = getStringOrNull(key)
     fun putString(key: String, value: String)
     fun remove(key: String)
     /** Raw bytes, for a store that keeps images: text would need Base64 and a third more space. Replaces text under [key]. */

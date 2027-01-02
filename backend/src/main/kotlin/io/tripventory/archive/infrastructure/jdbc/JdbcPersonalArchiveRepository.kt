@@ -1,6 +1,7 @@
 package io.tripventory.archive.infrastructure.jdbc
 
 import io.tripventory.common.regionalFlagEmoji
+import io.tripventory.roadtrips.infrastructure.jdbc.publicRoadTrackSql
 import io.tripventory.shared.api.ArchiveActivityRelationDto
 import io.tripventory.shared.api.ArchiveAttractionAchievementDto
 import io.tripventory.shared.api.ArchiveCollectionDto
@@ -177,11 +178,10 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
 
         val pointsByTrip = mutableMapOf<UUID, MutableList<ArchiveTrackPointDto>>()
         jdbc.query(
-            """
+            publicRoadTrackSql("p.user_id = ?") + """
             SELECT road_trip_id, sequence_no, recorded_at, latitude, longitude, accuracy_meters,
-                   altitude_meters, speed_mps, heading_degrees
-              FROM road_trip_track_point
-             WHERE user_id = ?
+                   altitude_meters, speed_mps, heading_degrees, public_break AS discontinuity_before
+              FROM public_points
              ORDER BY road_trip_id ASC, sequence_no ASC
             """.trimIndent(),
             { rs ->
@@ -194,7 +194,8 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
                     accuracyMeters = rs.getDouble("accuracy_meters"),
                     altitudeMeters = rs.nullableDouble("altitude_meters"),
                     speedMps = rs.nullableDouble("speed_mps"),
-                    headingDegrees = rs.nullableDouble("heading_degrees")
+                    headingDegrees = rs.nullableDouble("heading_degrees"),
+                    discontinuityBefore = rs.getBoolean("discontinuity_before")
                 )
             },
             userId

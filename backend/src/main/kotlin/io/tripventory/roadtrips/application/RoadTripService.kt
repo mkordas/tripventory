@@ -64,7 +64,8 @@ data class RoadTripTrackPoint(
     val accuracyMeters: Double,
     val altitudeMeters: Double?,
     val speedMetersPerSecond: Double?,
-    val headingDegrees: Double?
+    val headingDegrees: Double?,
+    val discontinuityBefore: Boolean = false
 )
 
 data class RoadTripDetails(
@@ -328,7 +329,8 @@ class RoadTripService(
                 // normalized value that was persisted, otherwise a retry with nanoseconds differs.
                 val persistedRecordedAt = point.recordedAt.truncatedTo(ChronoUnit.MICROS)
                 val same = existing.sequenceNo == point.sequenceNo && existing.recordedAt == persistedRecordedAt &&
-                    existing.latitude == point.latitude && existing.longitude == point.longitude && existing.accuracyMeters == point.accuracyMeters
+                    existing.latitude == point.latitude && existing.longitude == point.longitude && existing.accuracyMeters == point.accuracyMeters &&
+                    existing.discontinuityBefore == point.discontinuityBefore
                 if (!same) throw ConflictException("A GPS sample ID was retried with different coordinates or metadata")
                 alreadyStored++
             } else {

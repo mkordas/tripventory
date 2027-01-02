@@ -123,7 +123,8 @@ data class SyncRoadTripTrackPoint(
     val accuracyMeters: Double,
     val altitudeMeters: Double? = null,
     val speedMetersPerSecond: Double? = null,
-    val headingDegrees: Double? = null
+    val headingDegrees: Double? = null,
+    val discontinuityBefore: Boolean = false
 )
 data class SyncVisitPayload(
     val geoEntityId: UUID,
@@ -282,7 +283,7 @@ class SyncMutationService(
                 require(append.points.size <= 200) { "At most 200 GPS points can be synchronized in one mutation" }
                 val result = roadTrips.appendTrackPoints(userId, append.tripId, append.points.map {
                     TrackPointInput(it.clientSampleId, it.sequenceNo, it.recordedAt, it.latitude, it.longitude,
-                        it.accuracyMeters, it.altitudeMeters, it.speedMetersPerSecond, it.headingDegrees)
+                        it.accuracyMeters, it.altitudeMeters, it.speedMetersPerSecond, it.headingDegrees, it.discontinuityBefore)
                 })
                 mapOf("accepted" to result.accepted, "alreadyStored" to result.alreadyStored, "lastSequenceNo" to result.lastSequenceNo) to null
             }

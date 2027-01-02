@@ -11,6 +11,7 @@ import io.tripventory.visits.domain.GpsAutoVisitTrigger
 import io.tripventory.visits.domain.GpsAutomaticReceipt
 import io.tripventory.visits.domain.VisitDatePrecision
 import io.tripventory.visits.domain.VisitSource
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -34,6 +35,8 @@ class AutoVisitCommitService(
     private val visitProfiles: VisitProfileCatalogLoader,
     private val unesco: UnescoCatalogLoader,
     private val timelineLock: UserTimelineLock,
+    @Value("\${tripventory.autovisit.auto-enabled:false}")
+    private val autoVisitEnabled: Boolean = false,
 ) {
     @Transactional
     fun upsertConsentEpoch(userId: UUID, command: AutoVisitConsentEpochCommand) {
@@ -112,6 +115,9 @@ class AutoVisitCommitService(
     }
 
     fun validateReceipt(userId: UUID, geoEntityId: UUID, receipt: GpsAutomaticReceipt, now: Instant = Instant.now()) {
+        if (!autoVisitEnabled) {
+            throw ConflictException("Automatic visits are currently disabled until TV-825/TV-889 approval.")
+        }
         require(receipt.independentFixCount >= MIN_INDEPENDENT_FIXES) { "Receipt needs at least $MIN_INDEPENDENT_FIXES independent fixes" }
         require(receipt.profileVersion.isNotBlank()) { "profileVersion is required" }
         require(receipt.zoneId.isNotBlank()) { "zoneId is required" }

@@ -25,6 +25,7 @@ class AbuseLimitFilter(
         val method = request.method
         return when {
             path == LIVE_PATH && (method == "GET" || method == "HEAD") -> false
+            path == TOGETHER_PATH && (method == "GET" || method == "HEAD") -> false
             path.startsWith("/api/v1/public/snapshots/") && (method == "GET" || method == "HEAD") -> false
             path.startsWith("/api/v1/public/web/") && (method == "GET" || method == "HEAD") -> false
             path.startsWith("/api/v1/public/compare-invitations") && method == "POST" -> false
@@ -45,7 +46,8 @@ class AbuseLimitFilter(
         filterChain: FilterChain,
     ) {
         val live = request.servletPath == LIVE_PATH
-        if (live) {
+        val together = request.servletPath == TOGETHER_PATH
+        if (live || together) {
             response.setHeader("Cache-Control", "no-store")
             response.setHeader("X-Robots-Tag", "noindex")
             response.setHeader("Referrer-Policy", "no-referrer")
@@ -105,12 +107,14 @@ class AbuseLimitFilter(
     companion object {
         const val LIVE_PATH = "/api/v1/public/live"
         const val LIVE_HEADER = "Tripventory-Live-Link"
+        const val TOGETHER_PATH = "/api/v1/public/travel-together"
     }
 
     private fun resolveScopeAndLimits(path: String): Pair<AbuseLimitScope, AbuseLimitProperties.IpBucketLimits> =
         when {
             path == io.tripventory.identity.demo.DemoSessions.BASE -> AbuseLimitScope.DEMO_IP to properties.authSessions
             path == LIVE_PATH -> AbuseLimitScope.LIVE_IP to properties.publicSnapshots
+            path == TOGETHER_PATH -> AbuseLimitScope.TOGETHER_IP to properties.publicSnapshots
             path.startsWith("/api/v1/public/snapshots/") -> AbuseLimitScope.PUBLIC_SNAPSHOTS to properties.publicSnapshots
             path.startsWith("/api/v1/public/web/") || path.startsWith("/api/v1/public/compare-invitations") ->
                 AbuseLimitScope.PUBLIC_WEB_API to properties.publicSnapshots

@@ -75,9 +75,9 @@ class TripDateCopyWebE2ETest : WebE2ESupport() {
         fun trip(id: String, title: String, dates: String) =
             """{"id":"$id","activityId":"$id","title":"$title","customTitle":true,"captureMode":"HISTORICAL","status":"COMPLETED","rowVersion":1,"createdAt":"2026-03-19T13:00:00Z","notes":"private notes"$dates}"""
         val dates = ", \"startsOn\":\"2026-03-14\", \"endsOn\":\"2026-03-19\""
-        val json = (listOf(trip(datedId, "A private journey", dates), trip(undatedId, "Undated journey", "")) +
+        val records = (listOf(trip(datedId, "A private journey", dates), trip(undatedId, "Undated journey", "")) +
             partialDateCases.map { case -> trip(case.id, case.title, ", \"${case.dateField}\":\"2026-03-14\"") })
-            .joinToString(prefix = "[", postfix = "]")
+        val json = records.joinToString(prefix = "[", postfix = "]")
         page.route("**/api/v1/road-trips") { route ->
             if (route.request().method() == "GET") {
                 route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(json))
@@ -87,7 +87,19 @@ class TripDateCopyWebE2ETest : WebE2ESupport() {
         }
         // These completed trips exist only in the list fixture and have no stops.
         // Leave the real contribution endpoint untouched for every other trip.
-        for (id in listOf(datedId, undatedId) + partialDateCases.map { it.id }) {
+        for ((id, record) in (listOf(datedId, undatedId) + partialDateCases.map { it.id }).zip(records)) {
+            // These are list-only synthetic historical trips; the new Autopilot
+            // projection fetches full details and segments independently.
+            page.route("**/api/v1/road-trips/$id?includePoints=true&trackDiscontinuities=true") { route ->
+                if (route.request().method() == "GET") {
+                    route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(record))
+                } else route.resume()
+            }
+            page.route("**/api/v1/road-trips/$id/segments") { route ->
+                if (route.request().method() == "GET") {
+                    route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("[]"))
+                } else route.resume()
+            }
             page.route("**/api/v1/road-trips/$id/unique-contribution") { route ->
                 if (route.request().method() == "GET") {
                     route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")

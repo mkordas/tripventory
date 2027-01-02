@@ -40,17 +40,38 @@ internal data class AutoVisitLocalState(
 internal data class AutoVisitSafetyCommand(val mutation: PendingMutation?, val revoke: Boolean = false)
 
 /** Account-scoped persistence. An unreadable value means off, never an assumed consent. */
-internal class AutoVisitStore(private val settings: Settings, namespace: String) {
+internal class AutoVisitStore(
+    private val settings: Settings,
+    namespace: String,
+    private val cipher: io.tripventory.shared.offline.AutoVisitPayloadCipher = AutoVisitCryptoBridge.cipher()
+) {
     private val key = "tripventory.autovisit.v1.$namespace"
     private val safetyKey = "$key.safety"
     private fun requestKey(kind: WithdrawalKind) = "$key.requested.${kind.name.lowercase()}"
     private val json = Json { ignoreUnknownKeys = true }
 
+    private fun seal(raw: String): String =
+        if (cipher.isAvailable) cipher.encrypt(raw) ?: error("Auto-visit encryption failed") else raw
+
+    private fun unseal(stored: String): String? =
+        if (stored.startsWith(io.tripventory.shared.offline.AutoVisitPayloadCipher.ENVELOPE_PREFIX)) {
+            if (!cipher.isAvailable) null else cipher.decrypt(stored)
+        } else {
+            // Fail closed against plaintext downgrade once a hardware cipher is active.
+            if (cipher.isAvailable) null else stored
+        }
+
     private fun decode(raw: String): AutoVisitLocalState? =
-        runCatching { json.decodeFromString(AutoVisitLocalState.serializer(), raw) }.getOrNull()
+        unseal(raw)?.let { plaintext -> runCatching { json.decodeFromString(AutoVisitLocalState.serializer(), plaintext) }.getOrNull() }
 
     fun load(): AutoVisitLocalState {
-        val primary = settings.getStringOrNull(key)?.let(::decode) ?: AutoVisitLocalState()
+        val primaryRaw = settings.getStringOrNull(key)
+        val primary = if (primaryRaw != null) {
+            decode(primaryRaw) ?: AutoVisitLocalState(
+                consent = null, needsRenewal = true, foregroundStartedAtMs = 0, suggestions = emptyList(),
+                pendingSafety = listOf(AutoVisitSafetyCommand(null, revoke = true))
+            )
+        } else AutoVisitLocalState()
         val safetyRaw = settings.getStringOrNull(safetyKey) ?: return primary
         val safety = decode(safetyRaw)
         // An unreadable stop record must never restore the older active permission.
@@ -62,11 +83,11 @@ internal class AutoVisitStore(private val settings: Settings, namespace: String)
         return if (primary.safetyVersion > safety.safetyVersion) primary else safety
     }
 
-    fun save(state: AutoVisitLocalState) = settings.putString(key, json.encodeToString(AutoVisitLocalState.serializer(), state))
+    fun save(state: AutoVisitLocalState) = settings.putString(key, seal(json.encodeToString(AutoVisitLocalState.serializer(), state)))
 
     /** Independent durable fallback if the normal state write fails. Contains no raw locations. */
     fun saveSafety(state: AutoVisitLocalState) =
-        settings.putString(safetyKey, json.encodeToString(AutoVisitLocalState.serializer(), state))
+        settings.putString(safetyKey, seal(json.encodeToString(AutoVisitLocalState.serializer(), state)))
 
     /** Only after the primary state and exact queued command have both been persisted. */
     fun clearSafety() = settings.remove(safetyKey)

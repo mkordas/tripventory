@@ -438,6 +438,7 @@ class AppSessionControllerTest {
         val loading = launch { s.controller.loadMyFlights() }
         entered.await()
         assertFalse(loading.isCompleted)
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
         assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
         assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
         val onlineRows = s.controller.state.value.savedFlights
@@ -585,6 +586,29 @@ class AppSessionControllerTest {
         assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
         assertEquals(listOf("date"), s.controller.state.value.savedFlights.map { it.id })
         assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        s.controller.close()
+    }
+
+    @Test
+    fun `superseded timed denial retires provisional rows when cold date read is cancelled`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyGate = CompletableDeferred()
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        val key = OfflineReadCache.KEY_FLIGHTS
+        val attempt = s.cache.beginPrivateRead(key)
+        s.cache.resolvePrivateRead(key, attempt, allowed = false, evictOnFailure = listOf(key))
+        assertTrue(s.cache.privateReadDenied(key))
+        load.cancel()
+        runCurrent()
+        assertTrue(load.isCancelled)
+        assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
+        assertTrue(s.controller.state.value.savedFlights.isEmpty())
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
         s.controller.close()
     }
 

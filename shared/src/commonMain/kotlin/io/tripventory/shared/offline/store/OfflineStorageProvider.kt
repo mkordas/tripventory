@@ -17,6 +17,8 @@ class MigratingStorage(
     override fun getStringOrNull(key: String): String? =
         primary.getStringOrNull(key) ?: runCatching { legacy.getStringOrNull(key) }.getOrNull()
 
+    override fun getPrimaryStringOrNull(key: String): String? = primary.getPrimaryStringOrNull(key)
+
     /** Read this sensitive domain from the current store only; an older Settings copy must never reappear.
      * Deletions still hit both stores, but safety does not depend on either deletion succeeding. */
     internal fun withoutLegacyReads(): OfflineCacheStorage = object : OfflineCacheStorage by this@MigratingStorage {
@@ -35,6 +37,9 @@ class MigratingStorage(
     override fun putString(key: String, value: String) = primary.putString(key, value)
 
     override suspend fun awaitPersistence() { primary.awaitPersistence(); legacy.awaitPersistence() }
+
+    override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? =
+        primary.awaitPersistenceFor(keys) ?: run { primary.awaitPersistence(); true }
 
     override fun remove(key: String) {
         primary.remove(key)

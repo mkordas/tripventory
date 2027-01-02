@@ -387,32 +387,38 @@ internal fun PastTripsRouteContent(
     onChanged: () -> Unit,
     onSync: suspend () -> Unit
 ) {
-    RoadTripPanel(
-        roadTripApi, travelDataApi, locationRecorder, offlineOutbox, languageTag = languageTag, accountNamespace = accountNamespace,
-        onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = editTripId, onEditHandled = onEditHandled,
-        prefillStops = prefillStops, onPrefillHandled = onPrefillHandled,
-        placeCatalogue = placeCatalogue, airportCatalogue = airportCatalogue,
-        airportDirectory = airportDirectoryApi,
-        toolbar = { primaryAction ->
-            key(accountNamespace, storyApi) {
-                TripExchangeCard(storyApi, exchangeState) {
-                    exchangeState.savedRevision++
-                    onChanged()
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        RoadTripPanel(
+            roadTripApi, travelDataApi, locationRecorder, offlineOutbox, languageTag = languageTag, accountNamespace = accountNamespace,
+            onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = editTripId, onEditHandled = onEditHandled,
+            prefillStops = prefillStops, onPrefillHandled = onPrefillHandled,
+            placeCatalogue = placeCatalogue, airportCatalogue = airportCatalogue,
+            airportDirectory = airportDirectoryApi,
+            toolbar = { primaryAction ->
+                key(accountNamespace, storyApi) {
+                    TripExchangeCard(storyApi, exchangeState) {
+                        exchangeState.savedRevision++
+                        onChanged()
+                    }
+                    RoadTripGpxImportPanel(
+                        api = roadTripApi, travelDataApi = travelDataApi, strings = strings,
+                        onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
+                        onLandmarksSaved = onChanged,
+                        flightApi = flightApi, airports = airportsByIata,
+                        onOpenEntity = { navigate(AppRoute.EntityCard(it)) }, onOpenLogbook = { navigate(AppRoute.Logbook) },
+                        accountNamespace = accountNamespace, funnelTelemetry = funnelTelemetry, primaryAction = primaryAction
+                    )
                 }
-                RoadTripGpxImportPanel(
-                    api = roadTripApi, travelDataApi = travelDataApi, strings = strings,
-                    onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
-                    onLandmarksSaved = onChanged,
-                    flightApi = flightApi, airports = airportsByIata,
-                    onOpenEntity = { navigate(AppRoute.EntityCard(it)) }, onOpenLogbook = { navigate(AppRoute.Logbook) },
-                    accountNamespace = accountNamespace, funnelTelemetry = funnelTelemetry, primaryAction = primaryAction
-                )
-            }
-        },
-        quickCapture = quickCapture,
-        onQuickCaptureHandled = onQuickCaptureHandled,
-        flushOfflineQueue = onSync
-    )
+            },
+            quickCapture = quickCapture,
+            onQuickCaptureHandled = onQuickCaptureHandled,
+            flushOfflineQueue = onSync
+        )
+        io.tripventory.compose.autopilot.AutopilotTripsEntry(
+            strings = strings,
+            isWebPlatform = io.tripventory.compose.autovisit.AutoVisitRuntime.foregroundSource == null
+        )
+    }
 }
 
 @Composable

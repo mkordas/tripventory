@@ -24,14 +24,13 @@ import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
 
 /**
  * Prepares a debug build for the manual checks in `docs/testing/TRAVEL_MODE_DEVICE_TEST.md`, because the user-facing
- * switch arrives with TV-824. It exists only in the test APK, asserts nothing about the device, and is skipped unless
+ * switch arrives with TV-824. It exists only in the test APK, asserts nothing about the device, and is a no-op unless
  * `travelMode` is passed (`today`, `week`, `until_off`, `off` or `revoke`).
  *
  * With `latitude`/`longitude` it replaces the stored places with one new synthetic place there. Its ID is new each time,
@@ -44,7 +43,15 @@ class TravelModeDeviceSetup {
     fun prepare() {
         val arguments = InstrumentationRegistry.getArguments()
         val mode = arguments.getString("travelMode")
-        assumeTrue("Manual device preparation only", mode != null)
+        // The standard instrumentation suite discovers this manual setup entry point.
+        // Android's XML reporter counts assumption violations as failures; without explicit
+        // instructions, do not access the app, account or stored locations at all.
+        if (mode == null) {
+            require(arguments.getString("latitude") == null && arguments.getString("longitude") == null) {
+                "Coordinates require explicit travelMode"
+            }
+            return
+        }
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         runBlocking {
             withContext(Dispatchers.Main) {

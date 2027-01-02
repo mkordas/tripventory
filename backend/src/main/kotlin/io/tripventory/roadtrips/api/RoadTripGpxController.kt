@@ -33,8 +33,8 @@ class RoadTripGpxController(
     @GetMapping("/{tripId}/gpx")
     fun export(@PathVariable tripId: UUID, @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?): ResponseEntity<String> {
         val trip = roadTrips.get(currentUser.requireUserId(), tripId, includePoints = true, languageTag = acceptLanguage ?: "en")
-        val points = if (trip.trackPoints.isNotEmpty()) {
-            trip.trackPoints.map { GpxPoint(it.latitude, it.longitude, it.recordedAt.toEpochMilli(), it.altitudeMeters) }
+        val points = if (trip.captureMode == "GPS_RECORDING") {
+            trip.trackPoints.map { GpxPoint(it.latitude, it.longitude, it.recordedAt.toEpochMilli(), it.altitudeMeters, it.discontinuityBefore) }
         } else {
             // A trip typed in by hand has no GPS samples; its city stops are exported in order, with no invented times.
             trip.cityStops.mapNotNull { stop -> stop.latitude?.let { lat -> stop.longitude?.let { lon -> GpxPoint(lat, lon) } } }

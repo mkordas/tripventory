@@ -172,6 +172,7 @@ fun App(
     var publicShare by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot) }
     // A Live Odyssey link (#/live/<token>, TV-1053) is public in the same way; its token stays in the fragment.
     var publicLive by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.LiveOdyssey) }
+    var publicTogether by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.PublicTogether) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(250)
@@ -180,7 +181,23 @@ fun App(
             if (parsed != publicShare) publicShare = parsed
             val live = route as? AppRoute.LiveOdyssey
             if (live != publicLive) publicLive = live
+            val together = route as? AppRoute.PublicTogether
+            if (together != publicTogether) publicTogether = together
         }
+    }
+    publicTogether?.let { together ->
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+            TripventoryTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    io.tripventory.compose.autopilot.TravelTogetherGuestScreen(
+                        token = together.token,
+                        strings = uiStrings,
+                        onClose = { platformSetRouteHash(AppRoutes.toHash(AppRoute.Overview)); publicTogether = null }
+                    )
+                }
+            }
+        }
+        return
     }
     publicLive?.let { live ->
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
@@ -472,8 +489,9 @@ fun App(
         if (googleAccount?.isDemo == true) io.tripventory.shared.offline.SessionCacheStorage() else null
     }
     val offlineOutbox = remember(accountNamespace) {
-        if (demoCacheStorage == null) OfflineOutbox(namespace = accountNamespace)
-        else OfflineOutbox(demoCacheStorage, accountNamespace)
+        val c = io.tripventory.compose.autovisit.AutoVisitCryptoBridge.cipher()
+        if (demoCacheStorage == null) OfflineOutbox(namespace = accountNamespace, autoVisitCipher = c)
+        else OfflineOutbox(demoCacheStorage, accountNamespace, autoVisitCipher = c)
     }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
     val readCache = remember(accountNamespace) {
@@ -846,8 +864,27 @@ fun App(
             }
         }
     }
+    val autopilotController = io.tripventory.compose.autopilot.rememberAutopilotController(
+        accountNamespace = accountNamespace,
+        scope = scope,
+        roadTripApi = activeRoadTripApi,
+        flightApi = activeFlightApi,
+        travelDataApi = activeTravelDataApi,
+        exploreStore = exploreStore,
+        placeCatalogue = placeCatalogue,
+        airportCatalogue = airportCatalogue,
+        outbox = offlineOutbox,
+        localStorage = demoCacheStorage ?: io.tripventory.shared.offline.store.OfflineStorageProvider.cacheStorage(),
+        autoVisitEngine = autoVisit,
+        rawLocationRecorder = tripRecorder ?: locationRecorder,
+        accessTokens = tokenProvider,
+        languageTagProvider = { activeLanguageTag },
+        stringsProvider = { latestStrings },
+        flushQueue = { controller.performOfflineSync() },
+    )
     CompositionLocalProvider(
         LocalAutoVisitEngine provides autoVisit,
+        io.tripventory.compose.autopilot.LocalAutopilotController provides autopilotController,
         LocalOverviewReceiptScope provides scope,
         LocalOffline provides (disconnected || unreachable),
         io.tripventory.compose.explore.map.LocalOfflineRegionAccount provides accountNamespace.takeUnless { demoRestricted },
@@ -857,6 +894,7 @@ fun App(
         io.tripventory.compose.story.LocalStoryScope provides storyScope,
     ) {
     io.tripventory.compose.explore.map.OfflineMapsForTrips(state.savedFlights.takeIf { flightHistoryAvailability.hasKnownTotal }, airportCatalogue, airportRevision)
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
     if (googleAccount?.isDemo == true && signOutProvider != null) {
         TripventoryTheme {
@@ -954,6 +992,8 @@ fun App(
         showQuickCaptureState = showQuickCaptureState,
         wrappedStudioOpenState = wrappedStudioOpenState
     )
+    }
+    TripventoryTheme { io.tripventory.compose.autopilot.AutopilotRootOverlay(strings = uiStrings) }
     }
     }
     }

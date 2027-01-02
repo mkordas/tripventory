@@ -87,12 +87,15 @@ object PersonalArchiveValidator {
         val errors = mutableListOf<ArchiveValidationIssueDto>()
         val warnings = mutableListOf<ArchiveValidationIssueDto>()
 
-        if (archive.schemaVersion != PersonalArchiveDto.CURRENT_SCHEMA_VERSION) {
+        if (archive.schemaVersion !in setOf(1, PersonalArchiveDto.CURRENT_SCHEMA_VERSION)) {
             errors += ArchiveValidationIssueDto(
                 code = "UNSUPPORTED_SCHEMA_VERSION",
                 path = "$.schemaVersion",
-                message = "Unsupported archive schemaVersion=${archive.schemaVersion}; expected ${PersonalArchiveDto.CURRENT_SCHEMA_VERSION}."
+                message = "Unsupported archive schemaVersion=${archive.schemaVersion}; expected 1 or ${PersonalArchiveDto.CURRENT_SCHEMA_VERSION}."
             )
+        }
+        if (archive.schemaVersion == 1 && archive.trips.any { trip -> trip.trackPoints.any { it.discontinuityBefore } }) {
+            errors += ArchiveValidationIssueDto("UNSUPPORTED_TRACK_DISCONTINUITY", "$.trips", "Track discontinuities require archive schemaVersion 2.")
         }
         if (archive.exportedAt.isBlank()) {
             errors += ArchiveValidationIssueDto("MISSING_EXPORTED_AT", "$.exportedAt", "exportedAt must not be blank.")
@@ -418,7 +421,8 @@ object PersonalArchiveGpx {
         append("  <trk>\n")
         append("    <name>${escapeXml(trip.title)}</name>\n")
         append("    <trkseg>\n")
-        trip.trackPoints.sortedBy { it.sequenceNo }.forEach { pt ->
+        trip.trackPoints.sortedBy { it.sequenceNo }.forEachIndexed { index, pt ->
+            if (index > 0 && pt.discontinuityBefore) append("    </trkseg>\n    <trkseg>\n")
             append("      <trkpt lat=\"${pt.latitude}\" lon=\"${pt.longitude}\">")
             if (pt.altitudeMeters != null) append("<ele>${pt.altitudeMeters}</ele>")
             append("<time>${escapeXml(pt.recordedAt)}</time>")

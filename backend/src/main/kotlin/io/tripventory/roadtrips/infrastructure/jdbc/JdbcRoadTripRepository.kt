@@ -163,11 +163,11 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
     ).firstOrNull()
 
     override fun findTrackPointByClientSample(tripId: UUID, clientSampleId: UUID): StoredTrackPoint? = jdbc.query(
-        """SELECT sequence_no, recorded_at, latitude, longitude, accuracy_meters
+        """SELECT sequence_no, recorded_at, latitude, longitude, accuracy_meters, discontinuity_before
              FROM road_trip_track_point WHERE road_trip_id = ? AND client_sample_id = ?""".trimIndent(),
         { rs, _ -> StoredTrackPoint(
             rs.getLong("sequence_no"), rs.getTimestamp("recorded_at").toInstant(),
-            rs.getDouble("latitude"), rs.getDouble("longitude"), rs.getDouble("accuracy_meters")
+            rs.getDouble("latitude"), rs.getDouble("longitude"), rs.getDouble("accuracy_meters"), rs.getBoolean("discontinuity_before")
         ) }, tripId, clientSampleId
     ).firstOrNull()
 
@@ -176,11 +176,11 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
             """INSERT INTO road_trip_track_point(
                  id, road_trip_id, user_id, client_sample_id, sequence_no, recorded_at,
                  latitude, longitude, accuracy_meters, altitude_meters, speed_mps, heading_degrees,
-                 location
-               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ST_SetSRID(ST_MakePoint(?, ?), 4326))""".trimIndent(),
+                 location, discontinuity_before
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ST_SetSRID(ST_MakePoint(?, ?), 4326), ?)""".trimIndent(),
             UUID.randomUUID(), tripId, userId, point.clientSampleId, point.sequenceNo, Timestamp.from(point.recordedAt.truncatedTo(ChronoUnit.MICROS)),
             point.latitude, point.longitude, point.accuracyMeters, point.altitudeMeters, point.speedMetersPerSecond, point.headingDegrees,
-            point.longitude, point.latitude
+            point.longitude, point.latitude, point.discontinuityBefore
         )
     }
 
@@ -308,24 +308,22 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
     ).single()
 
     override fun findGpsDistanceKm(userId: UUID, tripId: UUID): Double = jdbc.queryForObject(
-        """SELECT COALESCE(SUM(ST_Distance(previous.location::geography, cur.location::geography)), 0) / 1000.0
-             FROM road_trip_track_point cur
-             JOIN road_trip_track_point previous ON previous.road_trip_id = cur.road_trip_id
-              AND previous.sequence_no = (SELECT MAX(p.sequence_no) FROM road_trip_track_point p
-                                           WHERE p.road_trip_id = cur.road_trip_id AND p.sequence_no < cur.sequence_no)
-            WHERE cur.road_trip_id = ? AND cur.user_id = ?""".trimIndent(),
+        publicRoadTrackSql("p.road_trip_id = ? AND p.user_id = ?") +
+            """ SELECT COALESCE(SUM(ST_Distance(prev_location::geography, location::geography)), 0) / 1000.0
+                FROM public_points WHERE prev_location IS NOT NULL AND NOT public_break""".trimIndent(),
         Double::class.java, tripId, userId
     ) ?: 0.0
 
     override fun findTrackPoints(userId: UUID, tripId: UUID): List<RoadTripTrackPoint> = jdbc.query(
-        """SELECT id, client_sample_id, sequence_no, recorded_at, latitude, longitude, accuracy_meters,
-                  altitude_meters, speed_mps, heading_degrees
-             FROM road_trip_track_point WHERE road_trip_id = ? AND user_id = ? ORDER BY sequence_no LIMIT 20000""".trimIndent(),
+        publicRoadTrackSql("p.road_trip_id = ? AND p.user_id = ?") +
+            """ SELECT id, client_sample_id, sequence_no, recorded_at, latitude, longitude, accuracy_meters,
+                       altitude_meters, speed_mps, heading_degrees, public_break AS discontinuity_before
+                FROM public_points ORDER BY sequence_no LIMIT 20000""".trimIndent(),
         { rs, _ -> RoadTripTrackPoint(
             rs.getObject("id", UUID::class.java), rs.getObject("client_sample_id", UUID::class.java), rs.getLong("sequence_no"),
             rs.getTimestamp("recorded_at").toInstant(), rs.getDouble("latitude"), rs.getDouble("longitude"), rs.getDouble("accuracy_meters"),
             rs.getObject("altitude_meters")?.let { (it as Number).toDouble() }, rs.getObject("speed_mps")?.let { (it as Number).toDouble() },
-            rs.getObject("heading_degrees")?.let { (it as Number).toDouble() }
+            rs.getObject("heading_degrees")?.let { (it as Number).toDouble() }, rs.getBoolean("discontinuity_before")
         ) }, tripId, userId
     )
 

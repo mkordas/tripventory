@@ -18,12 +18,20 @@ data class TrashedFlightSummary(
     val flightNumber: String?,
 )
 
+data class TrashedRoadTripSummary(
+    val title: String,
+    val travelMode: String,
+    val startsOn: String?,
+    val endsOn: String?,
+)
+
 data class TrashedActivity(
     val activityId: UUID,
     val activityType: String,
     val deletedAt: Instant,
     val purgeAfter: Instant,
     val flightSummary: TrashedFlightSummary? = null,
+    val roadTripSummary: TrashedRoadTripSummary? = null,
 )
 
 /** Universal 30-day Trash over soft-deleted activities (OD-08). Rows are never purged here; they just age out of the list. */
@@ -77,11 +85,14 @@ class ActivityTrashService(
                   COALESCE(airport_iata_on(f.origin_airport_id, COALESCE(f.scheduled_departure_date, f.scheduled_departure_local::date)),
                            origin.current_iata_code, origin.current_icao_code) AS origin_code,
                   COALESCE(airport_iata_on(f.destination_airport_id, COALESCE(f.scheduled_arrival_date, f.scheduled_arrival_local::date)),
-                           destination.current_iata_code, destination.current_icao_code) AS destination_code
+                           destination.current_iata_code, destination.current_icao_code) AS destination_code,
+                  rt.id AS road_trip_id, rt.title AS road_trip_title, rt.travel_mode AS road_trip_mode,
+                  rt.starts_on AS road_trip_starts_on, rt.ends_on AS road_trip_ends_on
              FROM activity a
              LEFT JOIN flight_activity f ON f.activity_id = a.id AND f.user_id = a.user_id AND a.activity_type = 'FLIGHT'
              LEFT JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
              LEFT JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
+             LEFT JOIN road_trip_entry rt ON rt.activity_id = a.id AND rt.user_id = a.user_id
             WHERE a.user_id = ? AND a.status = 'SOFT_DELETED' AND a.deleted_at > now() - make_interval(days => ?)
             ORDER BY a.deleted_at DESC, a.id""".trimIndent(),
         { rs, _ ->
@@ -94,9 +105,17 @@ class ActivityTrashService(
                     flightNumber = rs.getString("flight_number")?.trim()?.takeIf(String::isNotEmpty),
                 )
             } else null
+            val roadTripSummary = if (rs.getObject("road_trip_id") != null) {
+                TrashedRoadTripSummary(
+                    title = rs.getString("road_trip_title") ?: "Trip",
+                    travelMode = rs.getString("road_trip_mode") ?: "UNKNOWN",
+                    startsOn = rs.getObject("road_trip_starts_on", LocalDate::class.java)?.toString(),
+                    endsOn = rs.getObject("road_trip_ends_on", LocalDate::class.java)?.toString(),
+                )
+            } else null
             TrashedActivity(
                 rs.getObject("id", UUID::class.java), rs.getString("activity_type"), deletedAt,
-                deletedAt.plusSeconds(RETENTION_DAYS * 86_400), flightSummary,
+                deletedAt.plusSeconds(RETENTION_DAYS * 86_400), flightSummary, roadTripSummary,
             )
         }, userId, RETENTION_DAYS.toInt()
     )

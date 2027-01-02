@@ -602,34 +602,93 @@ class UnescoWebE2ETest : WebE2ESupport() {
     }
 
     private fun addCollectionMember(collectionId: String, name: String, id: String) {
-        page.fillCompose("Add a place", name)
+        page.fillCompose("Add a place", name, inMainList = true)
+        val search = page.locator("#collection-place-search")
         val option = page.locator("#collection-add-$id")
         assertThat(option).containsText(name)
-        // Both prior failures clicked a stable semantic rectangle over a different
-        // actual painted region. Scroll the real list, require the primary label
-        // ink in the option, then make one physical click and prove the exact write.
-        fun painted() = option.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0)
-        // The implicit move in mouse.click may flush Canvas/semantics reflow.
-        // Seat the pointer before the mutation and verify geometry again.
+        // A focused backing editor can move the painted shelf without updating the
+        // semantic mirror until the first pointer event. Leave it before measuring.
+        page.keyboard().press("Tab")
+        page.waitForCondition {
+            search.evaluate("(e) => { let a=e.ownerDocument.activeElement; while(a?.shadowRoot?.activeElement) a=a.shadowRoot.activeElement; return !a || !(a.matches('input,textarea') || a.isContentEditable); }") == true
+        }
+        if (search.evaluate("e => e instanceof HTMLInputElement") == true) assertThat(search).hasValue(name)
+        else assertThat(search).hasText(name)
+        assertThat(option).containsText(name)
+        fun painted() = option.requirePaintedShelfAction(labelColor = 0x879CF3, browserBottomInset = 96.0, scrollTowardShelf = 1.0)
+
+        // Primary label ink by itself also matches unrelated shelf actions. Require
+        // the adjacent, actual search field in a full viewport frame and clear the
+        // bottom edge before committing the one physical mutation.
         fun seatPointer(): PaintBounds {
-            repeat(3) {
+            repeat(6) { attempt ->
                 val candidate = painted()
                 val x = candidate.x + candidate.width / 2.0
                 val y = candidate.y + candidate.height / 2.0
                 page.mouse().move(x, y)
                 val hovered = painted()
+                // The paint helper may have moved the mouse to the scrolling gutter.
+                page.mouse().move(hovered.x + hovered.width / 2.0, hovered.y + hovered.height / 2.0)
                 val current = requireNotNull(option.boundingBox())
-                if (kotlin.math.abs(hovered.x + hovered.width / 2.0 - x) < 1.0 &&
-                    kotlin.math.abs(hovered.y + hovered.height / 2.0 - y) < 1.0 &&
-                    kotlin.math.abs(current.x - hovered.x) < 1.0 &&
-                    kotlin.math.abs(current.y - hovered.y) < 1.0 &&
-                    kotlin.math.abs(current.width - hovered.width) < 1.0 &&
-                    kotlin.math.abs(current.height - hovered.height) < 1.0) {
+                val field = requireNotNull(search.boundingBox())
+                val preceding = page.locator("[id^=collection-add-]").all()
+                    .takeWhile { it.getAttribute("id") != "collection-add-$id" }
+                val priorHeight = preceding.sumOf { requireNotNull(it.boundingBox()).height }
+                val frame = page.screenshot(Page.ScreenshotOptions()
+                    .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0))
+                val image = javax.imageio.ImageIO.read(frame.inputStream())
+                fun same(a: Double, b: Double) = kotlin.math.abs(a - b) < 1.0
+                fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 8
+                }
+                fun fieldStillPainted(): Boolean {
+                    val left = (field.x + field.width * .25).toInt()
+                    val right = (field.x + field.width * .75).toInt()
+                    val mid = (field.y + field.height / 2.0).toInt()
+                    if (left < 0 || right > image.width || left >= right || mid !in 0 until image.height) return false
+                    val fill = (left until right).count { column ->
+                        near(image.getRGB(column, mid), 0x202A3C)
+                    }
+                    return fill * 100 >= (right - left) * 85
+                }
+                fun optionStillPainted(): Boolean {
+                    val left = hovered.x.toInt(); val top = hovered.y.toInt()
+                    val width = hovered.width.toInt(); val height = hovered.height.toInt()
+                    if (left < 0 || top < 0 || width <= 0 || height <= 0 ||
+                        left + width > image.width || top + height > image.height) return false
+                    val rows = (height / 4 until height * 3 / 4).map { row ->
+                        (width / 10 until width * 9 / 10).count { column ->
+                            near(image.getRGB(left + column, top + row), 0x879CF3)
+                        }
+                    }
+                    return rows.count { it >= 2 } >= 7 && rows.sum() >= maxOf(24, width * height / 125)
+                }
+                java.nio.file.Files.write(artifactsDirectory().resolve(currentTestName)
+                    .resolve("collection-add-before-$id-$attempt.png"), frame)
+                val latest = requireNotNull(option.boundingBox())
+                val latestField = requireNotNull(search.boundingBox())
+                if (same(hovered.x + hovered.width / 2.0, x) && same(hovered.y + hovered.height / 2.0, y) &&
+                    same(current.x, hovered.x) && same(current.y, hovered.y) &&
+                    same(current.width, hovered.width) && same(current.height, hovered.height) &&
+                    same(latest.x, hovered.x) && same(latest.y, hovered.y) &&
+                    same(latest.width, hovered.width) && same(latest.height, hovered.height) &&
+                    same(latestField.x, field.x) && same(latestField.y, field.y) &&
+                    same(latestField.width, field.width) && same(latestField.height, field.height) &&
+                    hovered.y >= field.y + field.height + priorHeight - 2.0 &&
+                    hovered.y <= field.y + field.height + priorHeight + 32.0 * (preceding.size + 1) &&
+                    hovered.x >= field.x - 2.0 && hovered.x + hovered.width <= field.x + field.width + 2.0 &&
+                    hovered.y + hovered.height <= image.height - 96.0 && fieldStillPainted() && optionStillPainted()) {
                     check(option.isEnabled() && option.innerText().contains(name))
                     return hovered
                 }
+                // Reframe by actual wheel input, never a speculative click.
+                if (attempt < 5) {
+                    val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+                    page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+                    page.mouse().wheel(0.0, 240.0)
+                }
             }
-            error("Collection add moved after pointer seating; refusing to click a different painted control")
+            error("Collection add is not painted next to the search field; refusing a speculative click")
         }
         seatPointer()
         val response = page.waitForResponse(

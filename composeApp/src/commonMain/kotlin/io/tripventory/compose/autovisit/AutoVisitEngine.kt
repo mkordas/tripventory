@@ -11,6 +11,7 @@ import io.tripventory.shared.explore.autovisit.GeofencePlan
 import io.tripventory.shared.explore.autovisit.GeofencePlanner
 import io.tripventory.shared.explore.autovisit.LocationFix
 import io.tripventory.shared.explore.autovisit.RearmRegion
+import io.tripventory.shared.autopilot.AutopilotFeatureFlags
 import io.tripventory.shared.explore.autovisit.VisitReceipt
 import io.tripventory.shared.livemoments.LiveMomentPolicy
 import io.tripventory.shared.offline.OfflineOutbox
@@ -60,6 +61,7 @@ class AutoVisitEngine(
     private val travelMode: () -> TravelModePlatform? = { null },
     private val clockMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val featureFlags: () -> AutopilotFeatureFlags = { AutopilotFeatureFlags(autoVisitEnabled = false) },
 ) {
     private class Session(val detector: AutoVisitDetector, val triggerGeneration: Long) {
         var here: GeoPoint? = null
@@ -459,10 +461,17 @@ class AutoVisitEngine(
                 break
             }
             when (detection) {
-            is Detection.Visit -> if (sealLocked(detection.receipt, ready, consent, trigger, now) {
-                scope.isActive && generation == captureGeneration.value &&
-                    epoch == triggerGeneration(trigger) && captureStillAllowed()
-            }) sealed++
+            is Detection.Visit -> {
+                val allowedAuto = featureFlags().isAutoProfileAllowed(platform = "mobile", profileId = detection.receipt.placeId)
+                if (allowedAuto) {
+                    if (sealLocked(detection.receipt, ready, consent, trigger, now) {
+                        scope.isActive && generation == captureGeneration.value &&
+                            epoch == triggerGeneration(trigger) && captureStillAllowed()
+                    }) sealed++
+                } else {
+                    if (suggestLocked(detection.receipt.placeId, now)) suggested++
+                }
+            }
             is Detection.Suggest -> if (suggestLocked(detection.placeId, now)) suggested++
             }
         }

@@ -855,6 +855,33 @@ class FlightApiIntegrationTest {
     }
 
     @Test
+    fun `offline GPS sync preserves explicit public track discontinuities and old client safety`() {
+        val started = post("/api/v1/road-trips/recordings", """{"title":"Discontinuous offline track"}""")
+        assertEquals(201, started.statusCode(), started.body())
+        val tripId = Regex("\"id\":\"([^\"]+)\"").find(started.body())?.groupValues?.get(1)
+            ?: error("Recording ID missing")
+        val mutationId = UUID.randomUUID()
+        val at = Instant.now().minusSeconds(1)
+        val points = """[
+            {"clientSampleId":"${UUID.randomUUID()}","sequenceNo":0,"recordedAt":"$at","latitude":50.0,"longitude":19.0,"accuracyMeters":8.0},
+            {"clientSampleId":"${UUID.randomUUID()}","sequenceNo":1,"recordedAt":"${at.plusMillis(1)}","latitude":51.0,"longitude":19.0,"accuracyMeters":8.0,"discontinuityBefore":true}
+        ]"""
+        val body = """{"clientMutationId":"$mutationId","mutationType":"ROAD_TRIP_TRACK_APPEND","roadTripTrackAppend":{"tripId":"$tripId","points":$points}}"""
+        val first = post("/api/v1/sync/mutations", body)
+        val retry = post("/api/v1/sync/mutations", body)
+        assertEquals(200, first.statusCode(), first.body())
+        assertEquals(first.body(), retry.body())
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM road_trip_track_point WHERE road_trip_id = ? AND discontinuity_before", Int::class.java, UUID.fromString(tripId)))
+        val modern = get("/api/v1/road-trips/$tripId?trackDiscontinuities=true")
+        assertEquals(200, modern.statusCode(), modern.body())
+        assertTrue(modern.body().contains("\"discontinuityBefore\":true"))
+        val legacy = get("/api/v1/road-trips/$tripId")
+        assertEquals(200, legacy.statusCode(), legacy.body())
+        assertTrue(legacy.body().contains("\"trackPoints\":[]"))
+        assertTrue(modern.body().contains("\"distanceKm\":0.0"))
+    }
+
+    @Test
     fun `road trip details are scoped to their owner`() {
         val created = post("/api/v1/road-trips/historical", """{
             "title":"Private trip","startsOn":"2025-08-01","endsOn":"2025-08-02",

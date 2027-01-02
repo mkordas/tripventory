@@ -59,6 +59,18 @@ internal fun DashboardOverviewPanel(
         modifier = modifier.fillMaxWidth().testTag("dashboard-overview"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        val autopilot = io.tripventory.compose.autopilot.LocalAutopilotController.current
+        if (autopilot != null && (autopilot.isRecordingActive || autopilot.isPaused)) {
+            io.tripventory.compose.autopilot.ActiveAutopilotBanner(
+                strings = strings,
+                tripTitle = autopilot.activeTripTitle.ifBlank { strings.text(io.tripventory.compose.UiTextAutopilot.TITLE) },
+                distanceKm = autopilot.activeDistanceKm,
+                discoveryCount = autopilot.activeDiscoveryCount,
+                paused = autopilot.isPaused,
+                onOpen = autopilot::openCockpit,
+                onTogglePause = autopilot::togglePause
+            )
+        }
         if (disconnected && dashboardState.summary == null) {
             Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column

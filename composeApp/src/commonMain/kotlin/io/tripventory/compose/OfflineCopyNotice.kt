@@ -23,12 +23,42 @@ import io.tripventory.shared.offline.DateOnlyReceiptState
 import io.tripventory.shared.offline.DateOnlyReceiptStatus
 import io.tripventory.shared.offline.store.LocalWriteResult
 
-internal class OfflineCopyStatus {
+internal class OfflineCopyStatus(
+    private val diagnostic: ((String) -> Unit)? = if (platformIsDevEnvironment()) {
+        { message -> println("TV_OFFLINE_COPY " + message) }
+    } else null,
+) {
+    // Diagnostic labels intentionally omit account, period, record ID, payload, and raw exception text.
+    private fun scope(key: String): String = when {
+        key == OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS -> "overview-index"
+        key.startsWith("overview_stats_v3_") -> "overview-period"
+        key == OfflineReadCache.KEY_DATE_ONLY_FLIGHTS -> "date-only"
+        key == OfflineReadCache.KEY_FLIGHTS -> "flights"
+        key == OfflineReadCache.KEY_COUNTRIES_PROGRESS -> "countries"
+        key == OfflineReadCache.KEY_VISIT_TIMELINE || key == OfflineReadCache.KEY_VISITS -> "visits"
+        key == OfflineReadCache.KEY_ROAD_TRIPS -> "trips"
+        else -> "other"
+    }
+
+    private fun outcome(result: LocalWriteResult): String = when (result) {
+        LocalWriteResult.Stored -> "stored"
+        LocalWriteResult.QuotaExceeded -> "quota"
+        is LocalWriteResult.Failed -> when (result.reason) {
+            "period-index", "period-index-receipt", "period-index-unconfirmed", "period-index-superseded", "period-index-retired",
+            "period-retirement", "period-retirement-receipt", "period-retirement-superseded", "period-retirement-unconfirmed",
+            "retired-owner", "account-reset", "denied", "platform-storage-unavailable", "write", "encode",
+            "film-witness", "deferred", "flight-pack-storage-unavailable" -> result.reason
+            else -> "other"
+        }
+    }
     private val failures = mutableStateMapOf<String, LocalWriteResult>()
     private var dateOnlyReceipt by mutableStateOf(DateOnlyReceiptState())
     private var overviewUnconfirmed by mutableStateOf(false)
     fun recordOverviewUnconfirmed(value: Boolean) { overviewUnconfirmed = value }
-    fun recordDateOnlyReceipt(receipt: DateOnlyReceiptState) { dateOnlyReceipt = receipt }
+    fun recordDateOnlyReceipt(receipt: DateOnlyReceiptState) {
+        if (dateOnlyReceipt.status != receipt.status) diagnostic?.invoke("scope=date-only outcome=receipt-${receipt.status.name}")
+        dateOnlyReceipt = receipt
+    }
     var worldmarkRevision by mutableIntStateOf(0)
         private set
 
@@ -48,6 +78,11 @@ internal class OfflineCopyStatus {
         }
 
     fun record(key: String, result: LocalWriteResult) {
+        val prior = failures[key]
+        if ((result == LocalWriteResult.Stored && prior != null) ||
+            (result != LocalWriteResult.Stored && prior != result)) {
+            diagnostic?.invoke("scope=${scope(key)} outcome=${outcome(result)}")
+        }
         when (result) {
             LocalWriteResult.Stored -> {
                 failures.remove(key)

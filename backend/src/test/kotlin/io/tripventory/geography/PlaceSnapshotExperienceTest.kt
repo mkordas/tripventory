@@ -92,7 +92,7 @@ class PlaceSnapshotExperienceTest {
         assertNull(byId.getValue(unbound).experience)
 
         val encoded = metadata.encoded()
-        assertTrue("http" !in encoded)
+        assertTrue("http" !in metadata.copy(visitProfile = null).encoded())
         val overhead = encoded.length - metadata.copy(experience = null).encoded().length
         assertTrue(overhead in 1..256, "summary adds $overhead characters")
 

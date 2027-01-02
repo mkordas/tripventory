@@ -65,9 +65,14 @@ data class AcknowledgedWant(
 
 class OfflineOutbox(
     private val settings: OfflineCacheStorage,
-    namespace: String
+    namespace: String,
+    private val autoVisitCipher: AutoVisitPayloadCipher = UnavailableAutoVisitCipher
 ) : PendingMutationStore {
-    constructor(settings: Settings = Settings(), namespace: String = "local") : this(SettingsCacheStorage(settings), namespace)
+    constructor(
+        settings: Settings = Settings(),
+        namespace: String = "local",
+        autoVisitCipher: AutoVisitPayloadCipher = UnavailableAutoVisitCipher
+    ) : this(SettingsCacheStorage(settings), namespace, autoVisitCipher)
 
     // One lock per process, not per instance: a background Travel Mode burst and the open app each hold an outbox
     // for the same account, and every write replaces the whole queue.
@@ -375,7 +380,29 @@ class OfflineOutbox(
     private fun read(): List<PendingMutation> {
         val raw = settings.getStringOrNull(storageKey)
         if (raw == cachedRaw) return cachedItems
-        val decoded = raw?.let { decodePendingMutations(it, json) }.orEmpty()
+        val stored = raw?.let { decodePendingMutations(it, json) }.orEmpty()
+        var droppedAuto = false
+        val decoded = stored.mapNotNull { item ->
+            if (!item.payloadJson.startsWith(AutoVisitPayloadCipher.ENVELOPE_PREFIX)) {
+                item
+            } else if (!autoVisitCipher.isAvailable) {
+                // Caller lacks a hardware cipher (e.g. non-UI tool/test); preserve ciphertext untouched rather than dropping.
+                item
+            } else {
+                val plain = autoVisitCipher.decrypt(item.payloadJson)
+                if (plain == null) {
+                    // Key lost or ciphertext tampered: drop ONLY the auto-visit item; preserve manual edits.
+                    droppedAuto = true
+                    null
+                } else {
+                    item.copy(payloadJson = plain)
+                }
+            }
+        }
+        if (droppedAuto) {
+            write(decoded)
+            return decoded
+        }
         cachedRaw = raw
         cachedItems = decoded
         cachedById = decoded.associateBy { it.clientMutationId }
@@ -383,7 +410,22 @@ class OfflineOutbox(
     }
 
     private fun write(items: List<PendingMutation>) {
-        val raw = json.encodeToString(ListSerializer(PendingMutation.serializer()), items)
+        val persisted = if (autoVisitCipher.isAvailable) {
+            items.map { item ->
+                if (streamOf(item) == MutationStream.AUTO_VISIT &&
+                    !item.payloadJson.startsWith(AutoVisitPayloadCipher.ENVELOPE_PREFIX)
+                ) {
+                    val sealed = autoVisitCipher.encrypt(item.payloadJson)
+                        ?: error("Failed to encrypt AUTO_VISIT payload")
+                    item.copy(payloadJson = sealed)
+                } else {
+                    item
+                }
+            }
+        } else {
+            items
+        }
+        val raw = json.encodeToString(ListSerializer(PendingMutation.serializer()), persisted)
         settings.putString(storageKey, raw)
         cachedRaw = raw
         cachedItems = items

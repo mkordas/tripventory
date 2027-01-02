@@ -395,7 +395,8 @@ data class RoadTripTrackPointRequestDto(
     val accuracyMeters: Double,
     val altitudeMeters: Double? = null,
     val speedMetersPerSecond: Double? = null,
-    val headingDegrees: Double? = null
+    val headingDegrees: Double? = null,
+    val discontinuityBefore: Boolean = false
 )
 
 @Serializable
@@ -429,7 +430,8 @@ data class RoadTripTrackPointDto(
     val accuracyMeters: Double,
     val altitudeMeters: Double? = null,
     val speedMetersPerSecond: Double? = null,
-    val headingDegrees: Double? = null
+    val headingDegrees: Double? = null,
+    val discontinuityBefore: Boolean = false
 )
 
 /** Stable codes for how a road trip distance was derived. Servers send these; clients map them to localized text. */

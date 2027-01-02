@@ -76,6 +76,21 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM user_saved_countries WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_country_checklist_state WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_traveller_settings WHERE user_id = ?", userId)
+        // Autopilot & auto-visit account-scoped state (AP01, AP17, AP18, E2E isolation).
+        jdbc.update("DELETE FROM road_trip_segment WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM road_trip_edit_op WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM autopilot_preferences WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM autopilot_quality_counter WHERE user_id = ?", userId)
+        jdbc.update(
+            "DELETE FROM travel_together_participant WHERE participant_user_id = ? OR share_id IN (SELECT id FROM travel_together_share WHERE owner_user_id = ?)",
+            userId, userId
+        )
+        jdbc.update("DELETE FROM travel_together_invite WHERE owner_user_id = ?", userId)
+        jdbc.update("DELETE FROM travel_together_share WHERE owner_user_id = ?", userId)
+        jdbc.update("DELETE FROM auto_visit_receipt WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM auto_visit_suppression WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM auto_visit_detection_tombstone WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM auto_visit_consent_epoch WHERE user_id = ?", userId)
     }
 
     /** Test shortcut for toggling local deterministic Travel Story availability and one-shot 503 retry recovery. */

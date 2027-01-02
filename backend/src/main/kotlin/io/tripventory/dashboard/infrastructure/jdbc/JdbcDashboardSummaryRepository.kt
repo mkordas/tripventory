@@ -1,5 +1,7 @@
 package io.tripventory.dashboard.infrastructure.jdbc
 
+import io.tripventory.roadtrips.infrastructure.jdbc.publicRoadTrackSql
+
 import io.tripventory.dashboard.application.DashboardRoadTripSummary
 import io.tripventory.dashboard.application.DashboardSummaryRepository
 import org.springframework.jdbc.core.JdbcTemplate
@@ -50,26 +52,18 @@ class JdbcDashboardSummaryRepository(
 
         // Drive from the user-indexed road_trip_entry table and use a window function over
         // the (road_trip_id, sequence_no) index instead of a full scan + correlated subquery.
-        const val GPS_DISTANCE_SQL = """
-            WITH ordered_segments AS (
-                SELECT
-                    LAG(p.location) OVER (PARTITION BY p.road_trip_id ORDER BY p.sequence_no) AS prev_location,
-                    p.location AS current_location
-                FROM road_trip_entry t
+        val GPS_DISTANCE_SQL = publicRoadTrackSql("""
+            p.user_id = ? AND EXISTS (
+                SELECT 1 FROM road_trip_entry t
                 JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
-                JOIN road_trip_track_point p
-                  ON p.road_trip_id = t.id AND p.user_id = t.user_id
-                WHERE t.user_id = ?
+                WHERE t.id = p.road_trip_id AND t.user_id = p.user_id
                   AND t.capture_mode = 'GPS_RECORDING'
-                  AND a.deleted_at IS NULL
-                  AND a.status <> 'SOFT_DELETED'
+                  AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
             )
-            SELECT COALESCE(
-                SUM(ST_Distance(prev_location::geography, current_location::geography)),
-                0.0
-            ) / 1000.0
-            FROM ordered_segments
-            WHERE prev_location IS NOT NULL
+        """.trimIndent()) + """
+            SELECT COALESCE(SUM(ST_Distance(prev_location::geography, location::geography)), 0.0) / 1000.0
+            FROM public_points
+            WHERE prev_location IS NOT NULL AND NOT public_break
         """
 
         // Exclude AIRPORT / TRANSPORT_HUB entities so airport transit never inflates visited places,

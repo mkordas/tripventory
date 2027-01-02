@@ -178,6 +178,10 @@ object TravelFilmPlanner {
 
     /** A crossing with an unknown port is still a crossing; a drive or helicopter ride without two places has no leg to show. */
     private fun tripLegs(kind: TravelFilmKind, trip: RoadTripDto, places: Places): List<TravelFilmLeg> {
+        // Generic film legs imply a continuous journey even when geometry is absent.
+        // Leave interrupted GPS trips to the run-aware Autopilot film renderer rather
+        // than inventing a connecting route through a protected/unobserved interval.
+        if (trip.trackPoints.sortedBy { it.sequenceNo }.drop(1).any { it.discontinuityBefore }) return emptyList()
         val stops = trip.cityStops.sortedBy { it.ordinal }.map(places::stop)
         val recorded = trip.trackPoints.sortedBy { it.sequenceNo }
             .filter { it.latitude.isFinite() && it.longitude.isFinite() && it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 }

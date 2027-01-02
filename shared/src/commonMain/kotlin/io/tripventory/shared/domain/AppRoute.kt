@@ -48,6 +48,8 @@ sealed interface AppRoute {
     data class SharedSnapshot(val token: String) : AppRoute
     /** Public Live Odyssey page for a link holder (`#/live/<token>`, TV-1053); needs no sign-in. The fragment never reaches a server. */
     data class LiveOdyssey(val token: String) : AppRoute
+    /** Public read-only Travel Together page (`#/together/<token>`, AP17); needs no sign-in and never inherits visits or TP. */
+    data class PublicTogether(val token: String) : AppRoute
     /** Typed interactive Country Profile destination (`#/country/<key>` or `#/country/<key>/<section>`). */
     data class CountryProfile(val countryKey: String, val section: String? = null) : AppRoute
 }
@@ -105,6 +107,7 @@ object AppRoutes {
         is AppRoute.Settings -> "#/settings" + (route.group?.let { "/$it" } ?: "")
         is AppRoute.SharedSnapshot -> "#/s/${route.token}"
         is AppRoute.LiveOdyssey -> "#/live/${route.token}"
+        is AppRoute.PublicTogether -> "#/together/${route.token}"
         is AppRoute.CountryProfile -> buildString {
             append("#/country/")
             val normalizedKey = normalizeCountryRouteKey(route.countryKey) ?: route.countryKey
@@ -224,6 +227,7 @@ object AppRoutes {
             "settings" -> AppRoute.Settings(segments.getOrNull(1)?.lowercase()?.takeIf { it in SETTINGS_GROUPS })
             "s" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::SharedSnapshot) ?: DEFAULT
             "live" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::LiveOdyssey) ?: DEFAULT
+            "together" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::PublicTogether) ?: DEFAULT
             else -> DEFAULT
         }
     }

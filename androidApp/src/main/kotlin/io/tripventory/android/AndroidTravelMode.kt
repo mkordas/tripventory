@@ -21,6 +21,7 @@ import android.os.Looper
 import androidx.annotation.RequiresApi
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.autovisit.AutoVisitConsent
+import io.tripventory.compose.autovisit.autoVisitKeyedDigest
 import io.tripventory.compose.autovisit.AutoVisitEngine
 import io.tripventory.compose.autovisit.AutoVisitRuntime
 import io.tripventory.compose.autovisit.TravelModeAccess
@@ -278,8 +279,10 @@ internal object AndroidTravelMode : TravelModePlatform {
         setMonitoring(false)
     }
 
-    private fun binding(engine: AutoVisitEngine, consent: AutoVisitConsent) =
-        "${engine.accountNamespace}:${consent.epochId}:${consent.revision}:${consent.backgroundEndsAtMs}"
+    private fun binding(engine: AutoVisitEngine, consent: AutoVisitConsent): String? {
+        val raw = "${engine.accountNamespace}:${consent.epochId}:${consent.revision}:${consent.backgroundEndsAtMs}"
+        return autoVisitKeyedDigest(raw)
+    }
 
     private fun wakeToken() = state().getString(KEY_WAKE_TOKEN, null)
     private fun wakeUri(token: String?) = token?.let { Uri.parse("tripventory-travel://wake/$it") }
@@ -288,8 +291,9 @@ internal object AndroidTravelMode : TravelModePlatform {
     /** The token is opaque and part of PendingIntent identity, never mutable matching extras. */
     fun acceptsWake(engine: AutoVisitEngine, token: String?): Boolean {
         val consent = engine.snapshot.value.consent ?: return false
+        val expected = binding(engine, consent) ?: return false
         return token != null && token == wakeToken() && AutoVisitRuntime.isCurrent(engine) &&
-            state().getString(KEY_BINDING, null) == binding(engine, consent)
+            state().getString(KEY_BINDING, null) == expected
     }
 
     /** Still the registered token, although the stored consent has moved on: the process ended between the two. */
@@ -312,7 +316,7 @@ internal object AndroidTravelMode : TravelModePlatform {
     }
 
     private fun ensureWakeBinding(engine: AutoVisitEngine, consent: AutoVisitConsent): Boolean {
-        val expected = binding(engine, consent)
+        val expected = binding(engine, consent) ?: return false
         if (state().getString(KEY_BINDING, null) == expected && wakeToken() != null) return true
         disarm()
         return state().edit().putString(KEY_BINDING, expected).putString(KEY_WAKE_TOKEN, UUID.randomUUID().toString()).commit()

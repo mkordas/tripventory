@@ -69,14 +69,15 @@ class RoadTripController(
     fun appendPoints(@PathVariable tripId: UUID, @Valid @RequestBody request: AppendRoadTripPointsRequest) =
         roadTrips.appendTrackPoints(currentUser.requireUserId(), tripId, request.points.map {
             TrackPointInput(it.clientSampleId, it.sequenceNo, it.recordedAt, it.latitude, it.longitude,
-                it.accuracyMeters, it.altitudeMeters, it.speedMetersPerSecond, it.headingDegrees)
+                it.accuracyMeters, it.altitudeMeters, it.speedMetersPerSecond, it.headingDegrees, it.discontinuityBefore)
         })
 
     @PostMapping("/{tripId}/stop")
     fun stopRecording(
         @PathVariable tripId: UUID,
-        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ) = roadTrips.stopRecording(currentUser.requireUserId(), tripId, acceptLanguage ?: "en")
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
+        @RequestParam(defaultValue = "false") trackDiscontinuities: Boolean = false
+    ) = roadTrips.stopRecording(currentUser.requireUserId(), tripId, acceptLanguage ?: "en").forTrackClient(trackDiscontinuities)
 
     @GetMapping
     fun list(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
@@ -86,8 +87,9 @@ class RoadTripController(
     fun get(
         @PathVariable tripId: UUID,
         @RequestParam(defaultValue = "true") includePoints: Boolean,
-        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ) = roadTrips.get(currentUser.requireUserId(), tripId, includePoints, acceptLanguage ?: "en", withFirstTime = true)
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
+        @RequestParam(defaultValue = "false") trackDiscontinuities: Boolean = false
+    ) = roadTrips.get(currentUser.requireUserId(), tripId, includePoints, acceptLanguage ?: "en", withFirstTime = true).forTrackClient(trackDiscontinuities)
 
     /** Private read-only unique atlas credit of one completed trip; nothing is written. */
     @GetMapping("/{tripId}/unique-contribution")
@@ -146,5 +148,11 @@ data class RoadTripTrackPointRequest(
     val accuracyMeters: Double,
     val altitudeMeters: Double? = null,
     val speedMetersPerSecond: Double? = null,
-    val headingDegrees: Double? = null
+    val headingDegrees: Double? = null,
+    val discontinuityBefore: Boolean = false
 )
+
+/** Old clients draw a single polyline. Never give them geometry they cannot render safely. */
+internal fun io.tripventory.roadtrips.application.RoadTripDetails.forTrackClient(supportsBreaks: Boolean):
+    io.tripventory.roadtrips.application.RoadTripDetails =
+    if (!supportsBreaks && trackPoints.any { it.discontinuityBefore }) copy(trackPoints = emptyList()) else this

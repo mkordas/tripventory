@@ -38,6 +38,26 @@ class CountriesWebE2ETest : WebE2ESupport() {
         val mutationIds = mutableSetOf<String>()
         val offlineEquivalentReads = mutableListOf<String>()
         var auditOfflineEquivalent = false
+        // The immediate Journeys handoff can have one GET already in flight when
+        // Chromium cuts the connection, before Compose acknowledges offline. Pair
+        // only that exact endpoint's disconnect diagnostics; any later read stays fatal.
+        val roadTripsUrl = backendRequest("/api/v1/road-trips").build().uri().toString()
+        val disconnectMessage = "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+        val interruptedRoadTripsRequests = mutableListOf<String>()
+        val interruptedRoadTripsConsole = mutableListOf<String>()
+        var disconnectingRoadTrips = false
+        page.onRequestFailed { request ->
+            if (disconnectingRoadTrips && isDisconnectedSnapshotRead(request.method(), request.url(), request.failure(), roadTripsUrl)) {
+                interruptedRoadTripsRequests += request.url()
+            }
+        }
+        page.onConsoleMessage { message ->
+            val sourceUrl = message.location().replace(Regex(":\\d+:\\d+$"), "")
+            if (disconnectingRoadTrips && message.type() == "error" &&
+                isDisconnectedSnapshotConsole(sourceUrl, message.text(), roadTripsUrl)) {
+                interruptedRoadTripsConsole += sourceUrl
+            }
+        }
         page.onRequest { request ->
             if (auditOfflineEquivalent && request.method() == "GET" && request.url().substringBefore('?').endsWith("/api/v1/places/city-equivalents")) {
                 offlineEquivalentReads += request.url()
@@ -78,9 +98,11 @@ class CountriesWebE2ETest : WebE2ESupport() {
                 // Do not wait for or prefetch artwork: offline can interrupt this
                 // exact route handoff. The static glyphs are in the app bundle.
                 auditOfflineEquivalent = true
-                context.setOffline(true)
+                disconnectingRoadTrips = true
                 try {
+                    context.setOffline(true)
                     assertThat(page.locator("#offline-mode")).isVisible()
+                    disconnectingRoadTrips = false
                     assertThat(page.locator("#road-trip-gpx-pick-file")).isVisible()
                     assertThat(page.locator("#road-trip-city-search")).isVisible()
                     assertTrue(tripGlyphRequests.isEmpty(), "Trip glyphs must be available without any HTTP request: $tripGlyphRequests")
@@ -105,8 +127,17 @@ class CountriesWebE2ETest : WebE2ESupport() {
                     assertThat(banner).containsText("Show attraction")
                     assertTrue(offlineEquivalentReads.isEmpty())
                 } finally {
+                    disconnectingRoadTrips = false
                     auditOfflineEquivalent = false
                     context.setOffline(false)
+                }
+                assertTrue(interruptedRoadTripsRequests.size <= 1, "One immediate handoff read may be interrupted")
+                assertEquals(interruptedRoadTripsRequests, interruptedRoadTripsConsole, "Unpaired road-trip disconnect diagnostics")
+                for (url in interruptedRoadTripsRequests) {
+                    assertTrue(failedApiRequests.remove("GET $url: net::ERR_INTERNET_DISCONNECTED"))
+                    val index = consoleErrors.indexOfLast { it == disconnectMessage }
+                    assertTrue(index >= 0, "Missing paired browser console diagnostic")
+                    consoleErrors.removeAt(index)
                 }
                 // The explicit city-only choice belongs to the account draft, not this route's composition.
                 page.locator("#trips-journeys").clickComposeInMainList()

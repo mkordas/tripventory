@@ -37,13 +37,20 @@ internal fun thinTrack(track: List<GeoCoordinate>, limit: Int = 600): List<GeoCo
  * a dashed straight line from place to place for a remembered trip, or the recorded GPS track as a solid line.
  */
 @Composable
-internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate>, description: String, modifier: Modifier = Modifier) {
+internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate>, description: String, modifier: Modifier = Modifier, trackBreaks: Set<Int> = emptySet()) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val land = if (dark) Color(0xFF2B3A4F) else Color(0xFFD7DEE8)
     val ocean = if (dark) Color(0xFF091524) else Color(0xFFEAF4FB)
     val line = MaterialTheme.colorScheme.primary
     val ring = MaterialTheme.colorScheme.surface
-    val thinned = remember(track) { thinTrack(track) }
+    val thinnedRuns = remember(track, trackBreaks) {
+        val starts = (listOf(0) + trackBreaks.filter { it in 1 until track.size }.sorted() + track.size).distinct()
+        starts.zipWithNext().map { (from, to) -> thinTrack(track.subList(from, to)) }
+    }
+    val thinned = remember(thinnedRuns) { thinnedRuns.flatten() }
+    val thinnedBreaks = remember(thinnedRuns) {
+        thinnedRuns.runningFold(0) { count, run -> count + run.size }.drop(1).dropLast(1).toSet()
+    }
     val unwrappedStops = remember(stops) { unwrapLongitudes(stops.map { it.coordinate }) }
     val unwrappedTrack = remember(unwrappedStops, thinned) {
         val own = unwrapLongitudes(thinned)
@@ -61,12 +68,15 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
         val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
-        val projectedTrack = remember(unwrappedTrack, widthPx, baseHeight) {
+        val projectedTrack = remember(unwrappedTrack, thinnedBreaks, widthPx, baseHeight) {
             val points = roadGpsOffsets(unwrappedTrack, widthPx, baseHeight)
             if (points.size < 2) null else ProjectedRoadGpsTrack(
                 Path().apply {
                     moveTo(points.first().x, points.first().y)
-                    for (i in 1 until points.size) lineTo(points[i].x, points[i].y)
+                    for (i in 1 until points.size) {
+                        if (i in thinnedBreaks) moveTo(points[i].x, points[i].y)
+                        else lineTo(points[i].x, points[i].y)
+                    }
                 },
                 points.first(), points.last(),
             )

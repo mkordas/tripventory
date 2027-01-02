@@ -42,7 +42,7 @@ object PiiRedactor {
     private const val LABELLED_DECIMAL = """-?\d{1,3}[.,]\d{2,}"""
 
     /** Public share links, Connect OAuth/confirmation tokens, and similar bearer-like tokens, raw or percent-encoded, with any case. */
-    private val SHARE_TOKEN = Regex("""(?i)\b(?:tvs_snap|tvc_at|tvc_rt|tvc_code|tvc_cfm|tvc_cs|tvs|share|snap)(?:_|%5F)[A-Za-z0-9_%-]{20,}""")
+    private val SHARE_TOKEN = Regex("""(?i)\b(?:tvs_snap|tvt_tok|tvc_at|tvc_rt|tvc_code|tvc_cfm|tvc_cs|tvs|share|snap)(?:_|%5F)[A-Za-z0-9_%-]{20,}""")
     private val BEARER = Regex("""(?i)\bBearer(?:\s+|:\s*|(?:%20|%3[Aa])+)["']?[A-Za-z0-9._~+/=:%-]+["']?""")
 
     // Unicode letters and digits: the app is bilingual PL/EN. "@" may arrive as "%40" in a path.

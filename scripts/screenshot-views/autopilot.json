@@ -1,0 +1,28 @@
+{
+  "checkpoints": [
+    ["autopilot-trips-desktop", "desktop"],
+    ["autopilot-trips-mobile", "mobile"],
+    ["autopilot-live-desktop", "desktop"],
+    ["autopilot-live-mobile", "mobile"],
+    ["autopilot-live-3d-desktop", "desktop"],
+    ["autopilot-live-3d-mobile", "mobile"],
+    ["autopilot-flight-desktop", "desktop"],
+    ["autopilot-flight-mobile", "mobile"],
+    ["autopilot-segments-desktop", "desktop"],
+    ["autopilot-segments-mobile", "mobile"],
+    ["autopilot-export-desktop", "desktop"],
+    ["autopilot-export-mobile", "mobile"],
+    ["autopilot-recap-desktop", "desktop"],
+    ["autopilot-recap-mobile", "mobile"],
+    ["autopilot-together-guest-desktop", "desktop"],
+    ["autopilot-together-revoked-desktop", "desktop"],
+    ["autopilot-settings-desktop", "desktop"],
+    ["autopilot-settings-mobile", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/autopilot/*.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TripExchangeCard.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/settings/PrivacySettingsSection.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/AutopilotWebE2ETest.kt"
+  ]
+}

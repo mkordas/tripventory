@@ -1,11 +1,17 @@
 import SwiftUI
 import UIKit
+import Security
+import CryptoKit
 import ComposeApp
 import GoogleSignIn
 
 @main
 @MainActor
 struct TripventoryApp: App {
+    init() {
+        AutoVisitCryptoBridge.shared.registerHandler(handler: IosKeychainAutoVisitCipher())
+    }
+
     var body: some Scene {
         WindowGroup {
             #if DEBUG
@@ -172,4 +178,91 @@ private struct TripventoryComposeRoot: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+/// Thin iOS Keychain + CryptoKit AES-256-GCM / HMAC-SHA256 adapter for TV-1199.
+/// Device-only, accessible after first unlock so background Travel Mode wakeups can decrypt safely.
+private final class IosKeychainAutoVisitCipher: NSObject, IosAutoVisitCryptoHandler {
+    private static let aesAccount = "tripventory.autovisit.aes256gcm.v1"
+    private static let hmacAccount = "tripventory.autovisit.hmacsha256.v1"
+    private static let service = "io.tripventory.app.autovisit"
+    private static let prefix = "enc:v1:"
+
+    func isAvailable() -> Bool {
+        if loadKey(account: Self.aesAccount) != nil { return true }
+        var probe = Data(count: 32)
+        return probe.withUnsafeMutableBytes { buf in
+            SecRandomCopyBytes(kSecRandomDefault, 32, buf.baseAddress!)
+        } == errSecSuccess
+    }
+
+    func encrypt(plaintext: String) -> String? {
+        guard let keyData = try? loadOrCreateKey(account: Self.aesAccount),
+              let data = plaintext.data(using: .utf8),
+              let sealed = try? AES.GCM.seal(data, using: SymmetricKey(data: keyData)),
+              let combined = sealed.combined else {
+            return nil
+        }
+        return Self.prefix + combined.base64EncodedString()
+    }
+
+    func decrypt(envelope: String) -> String? {
+        guard envelope.hasPrefix(Self.prefix) else { return nil }
+        let b64 = String(envelope.dropFirst(Self.prefix.count))
+        guard let combined = Data(base64Encoded: b64),
+              let keyData = loadKey(account: Self.aesAccount),
+              let box = try? AES.GCM.SealedBox(combined: combined),
+              let opened = try? AES.GCM.open(box, using: SymmetricKey(data: keyData)) else {
+            return nil
+        }
+        return String(data: opened, encoding: .utf8)
+    }
+
+    func keyedDigest(input: String) -> String? {
+        guard let keyData = try? loadOrCreateKey(account: Self.hmacAccount),
+              let data = input.data(using: .utf8) else {
+            return nil
+        }
+        let mac = HMAC<SHA256>.authenticationCode(for: data, using: SymmetricKey(data: keyData))
+        return mac.map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func loadKey(account: String) -> Data? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var result: AnyObject?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
+        return result as? Data
+    }
+
+    private func loadOrCreateKey(account: String) throws -> Data {
+        if let existing = loadKey(account: account) { return existing }
+        var raw = Data(count: 32)
+        let status = raw.withUnsafeMutableBytes { buf in
+            SecRandomCopyBytes(kSecRandomDefault, 32, buf.baseAddress!)
+        }
+        guard status == errSecSuccess else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+        }
+        let attrs: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: account,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+            kSecValueData as String: raw
+        ]
+        let addStatus = SecItemAdd(attrs as CFDictionary, nil)
+        if addStatus == errSecDuplicateItem, let existing = loadKey(account: account) {
+            return existing
+        }
+        guard addStatus == errSecSuccess else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(addStatus))
+        }
+        return raw
+    }
 }

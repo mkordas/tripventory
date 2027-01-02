@@ -522,7 +522,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
         }
-        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val flightId = JsonParser.parseString(seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")).asJsonObject.get("id").asString
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#navigation-flights").waitFor()
         assertTrue(page.locator("#navigation-flights").innerText().contains("Loty"))
@@ -929,9 +929,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("polish")
     fun `flight briefing shows the A380 and five marks across widths`() = withFailureArtifact {
-        seedManualFlight("SQ325", "FRA", "SIN", "2026-12-31T22:00", "2027-01-01T17:00", status = "PLANNED")
+        val flightId = JsonParser.parseString(seedManualFlight("SQ325", "FRA", "SIN", "2026-12-31T22:00", "2027-01-01T17:00", status = "PLANNED")).asJsonObject.get("id").asString
         // A manual flight has no equipment field. Change only the model on the seeded segment.
         page.route("**/api/v1/flights") { route ->
+            if (route.request().method() != "GET") { route.resume(); return@route }
             val response = route.fetch()
             assertTrue(response.ok())
             val history = JsonParser.parseString(response.text()).asJsonArray
@@ -1527,11 +1528,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
             )
         }
         // Landing at FRA at 09:40 and leaving again at 17:40 is an 8 hour connection: long enough to be worth a question.
-        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
+        val inboundId = JsonParser.parseString(seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")).asJsonObject.get("id").asString
+        val outboundId = JsonParser.parseString(seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")).asJsonObject.get("id").asString
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
-        openFlight("LH1363")
+        openFlight("LH1363", inboundId, 2)
         page.waitForCondition { page.url().contains("#/flights/") }
         page.locator("#flight-detail-number").waitFor()
         val questions = page.locator("#flight-discovery-prompts")
@@ -1553,7 +1554,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.locator("#flight-detail-stay-counted").count() == 0 }
         assertTrue(page.locator("#flight-detail-stay-text").innerText().contains("just transit"))
         // The departing flight's page shows the same decision: no question is left to answer.
-        openFlight("LH1364")
+        openFlight("LH1364", outboundId, 2)
         page.locator("#flight-detail-number").waitFor()
         assertEquals(0, page.locator("#flight-discovery-borderline_layover").count())
     }
@@ -1679,11 +1680,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `answering in the country card clears the same connection question`() = withFailureArtifact {
-        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")
+        val inboundId = JsonParser.parseString(seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")).asJsonObject.get("id").asString
+        val outboundId = JsonParser.parseString(seedManualFlight("LH1364", "FRA", "KRK", "2020-05-01T17:40", "2020-05-01T19:20")).asJsonObject.get("id").asString
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
-        openFlight("LH1363")
+        openFlight("LH1363", inboundId, 2)
         page.locator("#flight-detail-number").waitFor()
         page.locator("#flight-discovery-borderline_layover").waitFor()
         // Marking the landing as transit from the country card decides the stay, so the question must go away.
@@ -1692,16 +1693,34 @@ class FlightsWebE2ETest : WebE2ESupport() {
         transit.clickCompose()
         page.waitForCondition { page.locator("#flight-discovery-prompts").count() == 0 }
         page.waitForCondition { page.locator("#flight-detail-stay-counted").count() == 0 }
-        openFlight("LH1364")
+        openFlight("LH1364", outboundId, 2)
         page.locator("#flight-detail-number").waitFor()
         assertEquals(0, page.locator("#flight-discovery-borderline_layover").count())
-        openFlight("LH1363")
+        openFlight("LH1363", inboundId, 2)
         val reset = page.locator("#flight-stay-override-auto")
         revealBelow(reset)
         reset.clickCompose()
         page.locator("#flight-detail-stay-counted").waitFor()
         page.locator("#flight-discovery-borderline_layover").waitFor()
         assertEquals(0, reset.count(), "Automatic mode must not offer a reset")
+    }
+
+    /** Open the exact seeded flight by one real pointer event after history geometry settles. */
+    private fun openFlight(number: String, id: String, expectedCount: Int) {
+        val back = page.locator("#flight-detail-back")
+        if (back.count() > 0) back.clickCompose(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/flights") }
+        page.locator("#tripventory-startup").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        page.locator("#flight-history-header").waitFor()
+        page.locator("#flight-history-availability").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertThat(page.locator("#flight-history-total"))
+            .hasText(Pattern.compile("^$expectedCount (?:flights?|lot(?:y|ów)?)$"))
+        val card = page.locator("#flight-item-$id")
+        assertThat(card).containsText(number)
+        card.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$id") }
+        page.locator("#flight-detail-number").waitFor()
+        page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     /** Opens a flight from the list, going back to the list first when a flight page is open. */
@@ -1734,12 +1753,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
             )
         }
         // KRK is present in the deterministic airport fixture; the UNESCO catalogue supplies actual nearby sights.
-        seedManualFlight("LH1363", "FRA", "KRK", "2020-05-01T08:00", "2020-05-01T09:40")
+        val inboundId = JsonParser.parseString(seedManualFlight("LH1363", "FRA", "KRK", "2020-05-01T08:00", "2020-05-01T09:40")).asJsonObject.get("id").asString
         seedManualFlight("LH1364", "KRK", "FRA", "2020-05-08T17:40", "2020-05-08T19:20")
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
         // Open the inbound leg explicitly: this is the arrival that generated the nearby sight suggestions.
-        openFlight("LH1363")
+        openFlight("LH1363", inboundId, 2)
         val question = page.locator("#flight-discovery-nearby_wonder").first()
         revealBelow(page.locator("#flight-discovery-prompts"))
         val sight = question.locator("#discovery-chip-sight")

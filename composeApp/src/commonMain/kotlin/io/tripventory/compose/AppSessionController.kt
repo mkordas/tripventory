@@ -402,12 +402,12 @@ internal class AppSessionController(
             // non-suspending settlement owns the history mutex; it cannot grant a total
             // or change another account's state. Already authorized timed rows remain usable.
             if (sessionActive(session) && _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
-                val hasAuthorizedRows = _state.value.savedFlights.any { row ->
-                    !readCache.privateReadDenied(if (row.dateOnly) OfflineReadCache.KEY_DATE_ONLY_FLIGHTS else OfflineReadCache.KEY_FLIGHTS)
-                }
-                val hasAuthorizedLane = (timedHistoryKnown && !readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS)) ||
-                    (dateOnlyHistoryKnown && !readCache.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS))
-                _flightHistoryAvailability.value = if (hasAuthorizedRows || hasAuthorizedLane)
+                val timedAllowed = !readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS)
+                val datesAllowed = !readCache.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS)
+                val authorizedRows = _state.value.savedFlights.filter { if (it.dateOnly) datesAllowed else timedAllowed }
+                _state.update { current -> AddFlightReducer.reduce(current, FlightsLoaded(authorizedRows)) }
+                val hasAuthorizedLane = (timedHistoryKnown && timedAllowed) || (dateOnlyHistoryKnown && datesAllowed)
+                _flightHistoryAvailability.value = if (authorizedRows.isNotEmpty() || hasAuthorizedLane)
                     FlightHistoryAvailability.PARTIAL else FlightHistoryAvailability.UNAVAILABLE
                 historyStage("SETTLED_" + _flightHistoryAvailability.value.name)
             }

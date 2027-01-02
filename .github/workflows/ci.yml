@@ -359,6 +359,14 @@ jobs:
                   github.ref == format('refs/pull/{0}/merge', github.event.pull_request.number)) }}
       - name: Verify pinned Gradle wrapper
         run: ./gradlew --version
+      - name: Install ffmpeg for real MP4 export verification
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
       - name: Run JVM verification
         # Keep independent test tasks running after failures and publish all reports together.
         run: ./gradlew --stacktrace --continue verifyJvm :backend:remainingBackendTest -Ptripventory.backendCiShard=combined -Ptripventory.jvmOnly=true
@@ -1002,8 +1010,12 @@ jobs:
           docker compose pull postgres &
           pull_pid=$!
           # The hosted image normally has apt indexes already; refresh only if installation fails.
-          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 ||
-            (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2)
+          media_tools=()
+          if [[ "$TRIPVENTORY_E2E_BROWSER" == chromium && ( "$TRIPVENTORY_E2E_SHARD" == discovery || "$TRIPVENTORY_E2E_SHARD" == all ) ]]; then
+            media_tools=(ffmpeg)
+          fi
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 "${media_tools[@]}" ||
+            (sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libgles2 "${media_tools[@]}")
           wait "$pull_pid"
       - name: Run PostGIS-backed web E2E
         id: primary
