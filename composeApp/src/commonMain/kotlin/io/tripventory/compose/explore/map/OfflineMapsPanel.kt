@@ -98,6 +98,7 @@ internal object OfflineRegionText {
     const val PAUSED = "explore.offline_paused"
     const val DAMAGED = "explore.offline_damaged"
     const val INTERRUPTED = "explore.offline_interrupted"
+    const val RELAY_PAUSED = "explore.offline_relay_paused"
     const val STORAGE_FULL = "explore.offline_storage_full"
     const val NOT_PERMITTED = "explore.offline_not_permitted"
     const val RELOAD_REQUIRED = "explore.offline_reload_required"

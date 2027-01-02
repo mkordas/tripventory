@@ -84,7 +84,9 @@ internal class OsmTileController<T : Any>(
                             return@start
                         }
                     }
-                    is TileFetchResult.Denied -> {
+                    // The owner-controlled relay pause is not a CARTO response. If
+                    // misrouted here, fail closed rather than extending provider retries.
+                    is TileFetchResult.Denied, TileFetchResult.RelayPaused -> {
                         disable()
                         return@start
                     }

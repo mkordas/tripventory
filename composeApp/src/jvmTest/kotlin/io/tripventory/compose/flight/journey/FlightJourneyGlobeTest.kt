@@ -1,6 +1,5 @@
 package io.tripventory.compose.flight.journey
 
-import io.tripventory.compose.globe.GlobeAircraftShape
 import io.tripventory.compose.globe.GlobeMarkerKind
 import io.tripventory.compose.globe.GlobeRouteKind
 import io.tripventory.compose.globe.GlobeVector
@@ -84,9 +83,11 @@ class FlightJourneyGlobeTest {
     fun aircraftUsesReportedFactsAndTheSharedTypeCode() {
         val reported = assertNotNull(journeyGlobeScene(input()).aircraft)
         assertEquals(262.0, reported.headingDegrees)
-        assertEquals(GlobeAircraftShape.AIRBUS_A320, reported.shape)
+        assertNull(reported.actor, "Until the aircraft is ready it is a plain silhouette.")
+        val actor = io.tripventory.compose.globe.GlobeFrames.actor("A320", "easyjet")
+        assertEquals(actor, journeyGlobeScene(input(), actor = actor).aircraft?.actor)
         val silent = assertNotNull(journeyGlobeScene(input(journey(type = null), heading = null)).aircraft)
-        assertEquals(GlobeAircraftShape.GENERIC_JET, silent.shape)
+        assertNull(silent.actor)
         assertEquals(259.0, silent.headingDegrees, 6.0, "Without a reported heading the nose points along the route.")
     }
 

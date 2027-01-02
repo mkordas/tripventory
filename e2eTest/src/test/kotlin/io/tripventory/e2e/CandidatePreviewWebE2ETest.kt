@@ -73,7 +73,31 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         // The photo contract is independent of the map viewport. Use the public global list
         // instead of trying to scroll a nested desktop result pane via the outer map gutter.
-        page.clickVisibleExploreTool("explore-toggle-map")
+        val fullListToggle = page.locator("#explore-toggle-map")
+        fullListToggle.waitFor()
+        assertThat(fullListToggle).containsText("Full list")
+        // A late offline receipt shifted the real pill down 88px and the old
+        // coordinate focused the native search instead. Its stale crop had
+        // zero bright label pixels, versus 99 in the actual dark pill.
+        val openFullList = fullListToggle.prepareSeatedPaintedPress(allowStableNotice = true, fullCssFrames = true) { image ->
+            val w = image.width; val h = image.height
+            val xs = w / 5 until w * 4 / 5
+            val ys = h / 4 until h * 3 / 4
+            val rows = ys.map { y -> xs.count { x ->
+                val rgb = image.getRGB(x, y)
+                minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145
+            } }
+            val fill = ys.sumOf { y -> xs.count { x ->
+                val rgb = image.getRGB(x, y)
+                listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((0x202A3C shr shift) and 255)) <= 16
+                }
+            } }
+            val area = xs.count() * ys.count()
+            area > 0 && rows.count { it >= 3 } >= 6 && rows.sum() >= 50 &&
+                rows.none { it > w / 2 } && fill * 100 >= 55 * area
+        }
+        openFullList()
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Iguazu")

@@ -52,7 +52,36 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         val navBox = checkNotNull(page.locator("#navigation-explore").boundingBox())
         val bottomInset = requireNotNull(page.viewportSize()).height - navBox.y + 8.0
 
-        page.locator("#explore-filter-toggle").clickComposeInMainList(browserBottomInset = bottomInset)
+        val filter = page.locator("#explore-filter-toggle")
+        assertThat(filter).hasAccessibleName("Filters")
+        // The previous 48px semantic box lagged the real Tune by 88px and
+        // clicked the map. Require the icon's three separated horizontal
+        // bands and the real dark tool-button surface, never generic map ink.
+        val openFilters = filter.prepareSeatedPaintedPress(allowStableNotice = true, browserBottomInset = bottomInset) { image ->
+            val w = image.width; val h = image.height
+            val xs = w / 5 until w * 4 / 5
+            val ys = h / 4 until h * 3 / 4
+            val rows = ys.map { y -> (w / 4 until w * 3 / 4).count { x ->
+                val rgb = image.getRGB(x, y)
+                minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145
+            } }
+            val groups = mutableListOf<Int>()
+            var run = 0
+            for (row in rows + 0) {
+                if (row >= maxOf(6, w / 6)) run++
+                else if (run > 0) { groups += run; run = 0 }
+            }
+            val fill = ys.sumOf { y -> xs.count { x ->
+                val rgb = image.getRGB(x, y)
+                listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((0x202A3C shr shift) and 255)) <= 16
+                }
+            } }
+            val area = xs.count() * ys.count()
+            area > 0 && groups.size == 3 && groups.all { it in 2..maxOf(3, h / 8) } &&
+                fill * 100 >= 55 * area
+        }
+        openFilters()
         val shareToggle = page.locator("#explore-share-toggle")
         assertThat(shareToggle).isVisible()
         val toggleBox = checkNotNull(shareToggle.boundingBox())

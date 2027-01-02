@@ -1754,7 +1754,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     /** Opens a flight from the list, going back to the list first when a flight page is open. */
     private fun openFlight(number: String, polish: Boolean = false) {
-        if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickCompose()
+        // The button scrolls with the page; settle its real frame before clicking.
+        if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/flights") }
         if (polish) page.waitForReadyFlightHistory(java.util.regex.Pattern.compile("[0-9]+ (lot|loty|lotów)"))
         else page.waitForReadyFlightHistory()

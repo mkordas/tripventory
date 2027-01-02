@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -90,11 +91,17 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val tab = page.locator("#country-memories-open")
         // Use the existing outline witness and the painted center label; settle
         // pointer entry before one physical press, outside the HTTP wait budget.
-        fun seatCountryMemories(): PaintBounds {
+        fun seatCountryMemories(): () -> Unit {
             tab.waitFor()
             assertThat(tab).isEnabled()
             assertThat(tab).containsText("Country memories")
-            return tab.seatPaintedControl { image ->
+            // The direct route can temporarily detach its layout while the
+            // notice and anchor settle. Finish actual gutter framing first.
+            tab.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
+            // Country memories is independent of an offline-copy receipt from the
+            // preceding import route. A settled, nonoverlapping notice may stay;
+            // target, pane and notice still need three identical painted frames.
+            return tab.prepareSeatedPaintedPress(allowStableNotice = true, fullCssFrames = true, slowTwoPhaseAdmission = true) { image ->
                 val w = image.width
                 val h = image.height
                 val rows = (h / 4 until h * 3 / 4).map { y ->
@@ -108,17 +115,13 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
                     rows.sum() >= maxOf(80, w * h / 100)
             }
         }
-        fun pressCountryMemories(target: PaintBounds) {
-            // Real 100ms press, not a fixed wait or a second attempt.
-            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
-                com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
-        }
         tab.waitFor()
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
         val initialTarget = seatCountryMemories()
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { pressCountryMemories(initialTarget) }
+            Page.WaitForResponseOptions().setTimeout(45_000.0),
+            { initialTarget() }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
@@ -157,7 +160,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val returnTarget = seatCountryMemories()
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { pressCountryMemories(returnTarget) }
+            Page.WaitForResponseOptions().setTimeout(45_000.0),
+            { returnTarget() }
         )
         assertEquals(409, offlineRead.status())
         assertThat(page.locator("#country-memories-back")).isVisible()
