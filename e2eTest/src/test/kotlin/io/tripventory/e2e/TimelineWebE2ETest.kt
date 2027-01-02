@@ -28,7 +28,7 @@ class TimelineWebE2ETest : WebE2ESupport() {
         sent.clear()
         val picker = page.waitForFileChooser { tap("timeline-choose") }
         picker.setFiles(FilePayload("Timeline.json", "application/json", TimelineDemo.export().text().toByteArray()))
-        assertThat(page.locator("#timeline-preview")).hasAccessibleName(Pattern.compile("(?s).*2026.*Italy.*"), LocatorAssertions.HasAccessibleNameOptions().setTimeout(60_000.0))
+        assertThat(page.locator("#timeline-preview")).hasAccessibleName(Pattern.compile("2026[\\s\\S]*Italy"), LocatorAssertions.HasAccessibleNameOptions().setTimeout(60_000.0))
     }
 
     private fun noneOfTheFileLeft() {
