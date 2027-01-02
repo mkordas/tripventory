@@ -56,8 +56,10 @@ private const val FLEXIBLE = MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420
 private fun avcFormat(p: MotionOutputProfile, color: Int) = MediaFormat.createVideoFormat(AVC, p.width, p.height).apply {
     setInteger(MediaFormat.KEY_COLOR_FORMAT, color)
     setInteger(MediaFormat.KEY_FRAME_RATE, p.fps)
-    // A Timeline film in 1080p needs far less than 4K.
-    setInteger(MediaFormat.KEY_BIT_RATE, if (p.width <= 1080) io.tripventory.compose.timelinefilm.FILM_BITRATE else 48_000_000)
+    // The Timeline profile has its own evidence and bitrate; do not change other film/legacy outputs.
+    val timeline = p.fps in listOf(30, 60) && p == MotionOutputProfile.timelineFilm(p.fps)
+    setInteger(MediaFormat.KEY_BIT_RATE, if (timeline) io.tripventory.compose.timelinefilm.FILM_BITRATE
+        else if (p.fps == 30) 8_000_000 else 48_000_000)
     setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
     setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
     setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)

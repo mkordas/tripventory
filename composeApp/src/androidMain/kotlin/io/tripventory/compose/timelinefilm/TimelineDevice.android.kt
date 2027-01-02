@@ -76,7 +76,7 @@ private class AndroidTimelineVideo(private val context: Context, private val fil
 
 /** The encoder of the yearly film with the size and rate of this one. */
 private class AndroidTimelineRecorder(private val context: Context) : TimelineRecorder {
-    private val profile = MotionOutputProfile.travelFilm("1080p", FILM_WIDTH, TimelineLength.RATE)
+    private val profile = MotionOutputProfile.timelineFilm(TimelineLength.RATE)
     private val folder = File(context.cacheDir, "timeline-film")
     private val encoder by lazy { AndroidMotionEncoder(context, androidMotionCodecs(listOf(profile))) }
     private fun target(): File {
@@ -103,6 +103,7 @@ private class AndroidTimelineRecorder(private val context: Context) : TimelineRe
     }
 
     override suspend fun record(frames: Int, draw: (Int, Canvas) -> Unit, progress: (Int) -> Unit): TimelineVideo {
+        require(frames in profile.minFrames..profile.maxFrames)
         val file = target()
         var done = false
         try {

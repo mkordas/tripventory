@@ -24,6 +24,8 @@ interface IosMovieFrameSource {
     val height: Int
     val fps: Int
     val count: Int
+    /** Only the dedicated private Timeline source may request the longer native output. */
+    val durationLimitSeconds: Int get() = 60
     @Throws(Exception::class)
     fun frame(index: Int): NSData
 }

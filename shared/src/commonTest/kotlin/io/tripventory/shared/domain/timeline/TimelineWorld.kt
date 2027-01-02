@@ -20,6 +20,17 @@ internal object TimelineWorld : TimelineAtlas {
         val edge = minOf(lon.mod(10.0), 10 - lon.mod(10.0)) * 78
         return TimelineCountryHit(listOf("AAA", "BBB", "CCC", "DDD", "EEE", "FFF")[(lon / 10).toInt().coerceAtMost(5)], edge > 3)
     }
+    // Synthetic world has exact longitude strips. Crossing a hidden strip's
+    // longitude is conservatively forbidden even outside its latitude range.
+    override fun certifiesCountryAvoidance(aLat: Double, aLon: Double, bLat: Double, bLon: Double, hidden: Set<String>): Boolean {
+        if (hidden.isEmpty()) return true
+        if (kotlin.math.abs(aLon - bLon) >= 180) return false
+        val keys = listOf("AAA", "BBB", "CCC", "DDD", "EEE", "FFF")
+        return hidden.all { key ->
+            val i = keys.indexOf(key)
+            i >= 0 && (maxOf(aLon, bLon) < i * 10 || minOf(aLon, bLon) > (i + 1) * 10)
+        }
+    }
     override fun shore(lat: Double, lon: Double): Int? = if (water(lat, lon)) null else if (lat in 39.8..40.2 && lon in 37.8..38.2) 3 else if (lon < 30) 1 else 2
     override fun water(lat: Double, lon: Double) = lon in 30.0..32.0
     override fun near(lat: Double, lon: Double, kind: TimelinePlaceKind) = index.near(lat, lon, kind)

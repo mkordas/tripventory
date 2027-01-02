@@ -32,6 +32,7 @@ private class TimelineMovieFrames(override val count: Int, private val draw: (In
     override val width = FILM_WIDTH
     override val height = FILM_HEIGHT
     override val fps = TimelineLength.RATE
+    override val durationLimitSeconds = TimelineLength.LONG.seconds
     private val bitmap = ImageBitmap(width, height)
     private val canvas = Canvas(bitmap)
     private val pixels = IntArray(width * height)
@@ -75,6 +76,7 @@ private class IosTimelineRecorder(private val host: IosMotionNativeHost, private
     override suspend fun able(): Boolean = withContext(Dispatchers.Default) { host.supportsVideo(FILM_WIDTH, FILM_HEIGHT, TimelineLength.RATE) }
 
     override suspend fun record(frames: Int, draw: (Int, Canvas) -> Unit, progress: (Int) -> Unit): TimelineVideo {
+        require(frames in 1..TimelineLength.LONG.seconds * TimelineLength.RATE)
         // The phone paints one film at a time, whichever part of the app asked for it.
         check(iosNativeRenderSlot.tryLock()) { "Busy" }
         var folder: String? = null

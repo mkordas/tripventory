@@ -53,8 +53,10 @@ internal class TimelineFilmHost(private val encoder: MotionLocalEncoder) {
     fun export(file: File?, edits: TimelineEdits, language: UiLanguage, outDir: File, explicitlyAuthorized: Boolean, cancelled: () -> Boolean = { false }, onProgress: (Int, Int) -> Unit = { _, _ -> }): MotionHostResult {
         if (!explicitlyAuthorized) return MotionHostResult.Refused(MotionHostRefusal.NOT_AUTHORIZED)
         val history = try { runBlocking { read(file) } } catch (e: TimelineReadException) { return MotionHostResult.Refused(MotionHostRefusal.INVALID_SCRIPT, e.problem.name) }
-        val profile = MotionOutputProfile.travelFilm("1080p", FILM_WIDTH, TimelineLength.RATE)
+        val profile = MotionOutputProfile.timelineFilm(TimelineLength.RATE)
         val plan = runBlocking { plan(history, if (edits.from == null) edits.ofYear(TimelineJourneys.latest(history)) else edits) } ?: return MotionHostResult.Refused(MotionHostRefusal.INVALID_SCRIPT, "no journey to show")
+        if (plan.pictures !in profile.minFrames..profile.maxFrames)
+            return MotionHostResult.Refused(MotionHostRefusal.UNSUPPORTED_PROFILE, "${plan.pictures} frames")
         return TimelineFrames(plan, language).use { source ->
             FilmFiles.encode(encoder, source, profile, outDir, "tripventory-timeline-${plan.year}-${plan.seconds}s", plan.revision, cancelled, onProgress)
         }
@@ -100,7 +102,10 @@ internal class TimelineFrames(val plan: TimelinePlan, language: UiLanguage, priv
 
         fun render(n: Int): ByteArray {
             if (width == FILM_WIDTH) painter.film(surface.canvas.asComposeCanvas(), n) else painter.draw(surface.canvas.asComposeCanvas(), Size(width.toFloat(), height.toFloat()), n / TimelineLength.PICTURES)
-            return surface.makeImageSnapshot().use { image -> checkNotNull(image.peekPixels()?.buffer?.bytes) { "No pixels" } }
+            return surface.makeImageSnapshot().use { image ->
+                val pixels = checkNotNull(image.peekPixels()) { "No pixels" }
+                try { checkNotNull(pixels.buffer?.bytes) { "No pixels" } } finally { pixels.close() }
+            }
         }
     }
 

@@ -51,6 +51,39 @@ class Mp4HeaderTest {
         assertTrue(film.indices.all { head.int(shifts + 16 + 8 * it) >= 0 })
     }
 
+    @Test fun exactFrameCoverageRejectsShiftedDuplicateMissingOrEmptySamples() {
+        val valid = listOf(Mp4Sample(10, 0, true), Mp4Sample(11, 2, false), Mp4Sample(12, 1, false))
+        assertTrue(validMp4Samples(valid, 3, avcC))
+        val invalid = listOf(
+            listOf(Mp4Sample(10, 1, true), Mp4Sample(11, 2, false), Mp4Sample(12, 3, false)),
+            listOf(Mp4Sample(10, 0, true), Mp4Sample(11, 1, false), Mp4Sample(12, 1, false)),
+            listOf(Mp4Sample(10, 0, true), Mp4Sample(11, -1, false), Mp4Sample(12, 2, false)),
+            listOf(Mp4Sample(10, 0, true), Mp4Sample(11, 1, false), Mp4Sample(12, 3, false)),
+            listOf(Mp4Sample(10, 0, true), Mp4Sample(0, 1, false), Mp4Sample(12, 2, false)),
+        )
+        for (film in invalid) {
+            assertFalse(validMp4Samples(film, 3, avcC))
+            assertFailsWith<IllegalArgumentException> { Mp4Header.build(1080, 1920, 30, film, avcC, null) }
+        }
+        assertFalse(validMp4Samples(valid, 4, avcC))
+        assertFalse(validMp4Samples(valid, 3, null))
+        assertFalse(validMp4Samples(valid, 3, ByteArray(6)))
+        assertFalse(validMp4Samples(valid.map { Mp4Sample(it.size, it.shown, false) }, 3, avcC))
+    }
+
+    @Test fun longTimelineHasExactNinetySecondDurationAtBothQualifiedRates() {
+        for (fps in listOf(30, 60)) {
+            val film = samples(90 * fps)
+            assertTrue(validMp4Samples(film, 90 * fps, avcC))
+            val head = Mp4Header.build(1080, 1920, fps, film, avcC, null)
+            val times = head.find("stts")
+            assertEquals(90 * fps, head.int(times + 12))
+            assertEquals(90_000 / fps, head.int(times + 16))
+            val movie = head.find("mvhd")
+            assertEquals(90 * 90_000, head.int(movie + 20))
+        }
+    }
+
     @Test fun aFilmThatDoesNotBeginWithAWholePictureIsRefused() {
         assertFailsWith<IllegalArgumentException> { Mp4Header.build(1080, 1920, 30, listOf(Mp4Sample(10, 0, false)), avcC, null) }
         assertFailsWith<IllegalArgumentException> { Mp4Header.build(1080, 1920, 30, emptyList(), avcC, null) }

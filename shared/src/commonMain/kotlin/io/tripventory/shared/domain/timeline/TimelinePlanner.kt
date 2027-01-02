@@ -3,6 +3,7 @@ package io.tripventory.shared.domain.timeline
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.acos
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
@@ -116,11 +117,14 @@ object TimelinePlanner {
 
     fun plan(journey: TimelineJourney, length: TimelineLength): TimelinePlan? {
         val year = journey.year ?: return null
-        val trips = journey.trips.filter { t -> t.ways.any { it.lats.size > 1 } }
+        // Reject a malformed journey as a whole rather than index mismatched
+        // epochs or fabricate a connection across a discarded way.
+        if (journey.trips.any { t -> t.ways.any { !TimelineRoutePrivacy.wellFormed(it) } }) return null
+        val trips = journey.trips.filter { t -> t.ways.isNotEmpty() }
         if (trips.isEmpty()) return null
-        val kept = TimelineJourney(year, journey.all, trips)
+        val kept = TimelineJourney(year, journey.all, trips, journey.preserveRouteGeometry)
         val weights = ArrayList<Double>()
-        val spans = trips.flatMapIndexed { n, trip -> spans(n, trip, weights) }
+        val spans = trips.flatMapIndexed { n, trip -> spans(n, trip, weights, journey.preserveRouteGeometry) }
         val room = length.frames - TimelinePlan.HOOK - TimelinePlan.REWIND - TimelinePlan.FINALE - TimelinePlan.END
         val seconds = shares(trips, spans, weights, room / FPS.toDouble(), length)
         val run = min(room.toDouble(), seconds.sum() * FPS).toInt()
@@ -134,7 +138,7 @@ object TimelinePlanner {
     }
 
     /** Points of a trip in space. A flight rises over the earth, the more the longer it is. */
-    private fun spans(n: Int, trip: TimelineTrip, weights: MutableList<Double>): List<TimelineSpan> {
+    private fun spans(n: Int, trip: TimelineTrip, weights: MutableList<Double>, preserveRouteGeometry: Boolean): List<TimelineSpan> {
         val chunks = ArrayList<MutableList<TimelineWay>>()
         for (w in trip.ways) { val last = chunks.lastOrNull(); if (w.mode != TimelineMode.FLIGHT && last != null && last[0].mode != TimelineMode.FLIGHT) last += w else chunks += mutableListOf(w) }
         val first = trip.ways.first().let { TimelineVector.of(it.lats[0], it.lons[0]) }
@@ -150,7 +154,11 @@ object TimelinePlanner {
             val weight = if (minor) .35 else if (plane) (if (km > 500) km.pow(.3) * .9 else km.pow(.33)) else km.pow(.41) * (1 + away / 4_200)
             val size = if (plane) km / EARTH else 2 * all.maxOf { (it - center).length }
             for (w in chunk) {
-                val (points, epochs) = if (plane) arc(w, km) else road(w, size)
+                val (points, epochs) = when {
+                    plane -> arc(w, km)
+                    preserveRouteGeometry -> w.lats.indices.map { TimelineVector.of(w.lats[it], w.lons[it]) } to w.epochs
+                    else -> road(w, size)
+                }
                 out += TimelineSpan(n, w.mode, points, epochs, w.km, center, size, minor); own += max(1e-6, weight * w.km / km)
             }
         }
@@ -185,9 +193,27 @@ object TimelinePlanner {
 
     private fun arc(w: TimelineWay, km: Double): Pair<List<TimelineVector>, LongArray> {
         val a = TimelineVector.of(w.lats[0], w.lons[0]); val b = TimelineVector.of(w.lats.last(), w.lons.last())
-        val angle = acos((a dot b).coerceIn(-1.0, 1.0)).coerceAtLeast(1e-9)
+        // Use the same well-conditioned angle as the privacy certificate. acos
+        // can round a permitted near-antipodal arc to PI; dividing by its sine
+        // then produces a path far from the certified sphere.
+        val cross = a cross b
+        val angle = atan2(cross.length, a dot b)
+        val tangent = if (cross.length >= 1e-12) (cross.unit() cross a).unit() else null
         val n = max(28, (km / 90).toInt()); val lift = min(.16, .008 + km / 9_000 * .11)
-        return (0 until n).map { i -> val t = i / (n - 1.0); (a * (sin((1 - t) * angle) / sin(angle)) + b * (sin(t * angle) / sin(angle))) * (1 + lift * (4 * t * (1 - t)).pow(.8)) } to
+        return (0 until n).map { i ->
+            val t = i / (n - 1.0)
+            when (i) {
+                0 -> a
+                n - 1 -> b
+                else -> {
+                    // The unit tangent follows the certified minor great-circle arc.
+                    // Coincident endpoints use a normalized local chord, avoiding a zero normal.
+                    val point = if (tangent != null) a * cos(t * angle) + tangent * sin(t * angle)
+                        else a * (1 - t) + b * t
+                    point.unit() * (1 + lift * (4 * t * (1 - t)).pow(.8))
+                }
+            }
+        } to
             LongArray(n) { w.epochs[0] + ((w.epochs.last() - w.epochs[0]) * (it / (n - 1.0))).toLong() }
     }
 

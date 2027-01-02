@@ -91,7 +91,13 @@ private external fun hasEncoder(): Boolean
     },
     error: (e) => { s.error = String((e && e.name) || 'EncodingError'); wake(); }
   });
-  s.encoder.configure({ codec, width, height, bitrate, framerate: fps, latencyMode: 'quality', hardwareAcceleration: hardware, avc: { format: 'avc' } });
+  try {
+    s.encoder.configure({ codec, width, height, bitrate, framerate: fps, latencyMode: 'quality', hardwareAcceleration: hardware, avc: { format: 'avc' } });
+  } catch (failure) {
+    // The Kotlin caller cannot close a session that failed before it was returned.
+    try { if (s.encoder.state !== 'closed') s.encoder.close(); } catch (_) { }
+    throw failure;
+  }
   return s;
 }""")
 private external fun openEncoder(codec: String, width: Int, height: Int, fps: Int, bitrate: Int, hardware: String): JsAny
@@ -200,27 +206,42 @@ private class WebTimelineVideo(blob: JsAny) : TimelineVideo {
 /** WebCodecs writes H.264, and [Mp4Header] makes a file of it. Everything stays in the memory of the page. */
 private object WebTimelineRecorder : TimelineRecorder {
     private const val FPS = TimelineLength.RATE
-    /** High, Main and Baseline at level 4.2, which 1080 x 1920 at 60 needs. */
-    private val codecs = listOf("avc1.64002a", "avc1.4d002a", "avc1.42e02a")
-    private var choice: Pair<String, String>? = null
+    private fun codecs(fps: Int) = if (fps == FPS) listOf("avc1.64002a", "avc1.4d002a", "avc1.42e02a")
+        else listOf("avc1.640028", "avc1.4d0028", "avc1.42e028")
+    private var fast: TimelineEncodeChoice? = null
+    private var slow: TimelineEncodeChoice? = null
     private var asked = false
 
     override suspend fun able(): Boolean {
-        if (asked) return choice != null
-        if (hasEncoder()) choice = listOf("no-preference", "prefer-software").firstNotNullOfOrNull { hardware -> codecs.firstOrNull { trial(it, hardware) }?.let { it to hardware } }
+        if (asked) return fast != null || slow != null
+        if (hasEncoder()) {
+            suspend fun qualify(fps: Int): TimelineEncodeChoice? {
+                for (hardware in listOf("no-preference", "prefer-software")) for (codec in codecs(fps)) {
+                    if (trial(codec, hardware, fps)) return TimelineEncodeChoice(codec, hardware, fps)
+                }
+                return null
+            }
+            fast = qualify(FPS)
+            slow = qualify(TimelineLength.FPS)
+        }
         asked = true
-        return choice != null
+        return fast != null || slow != null
     }
 
-    private suspend fun trial(codec: String, hardware: String): Boolean {
-        val session = try { openEncoder(codec, FILM_WIDTH, FILM_HEIGHT, FPS, FILM_BITRATE, hardware) } catch (_: Throwable) { return false }
+    private suspend fun trial(codec: String, hardware: String, fps: Int): Boolean {
+        val session = try { openEncoder(codec, FILM_WIDTH, FILM_HEIGHT, fps, FILM_BITRATE, hardware) } catch (_: Throwable) { return false }
         return try {
             val picture = ImageBitmap(FILM_WIDTH, FILM_HEIGHT)
-            repeat(2) { submit(session, picture, it, FPS) }
+            repeat(2) { submit(session, picture, it, fps) }
             flush(session).await<JsAny?>()
-            errorOf(session) == null && pieces(session) == 2 && pieceKey(session, 0) && description(session) != null
-        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Throwable) { false } finally { closeEncoder(session) }
+            currentCoroutineContext().ensureActive()
+            errorOf(session) == null && validMp4Samples(encodedSamples(session), 2, description(session)?.toByteArray())
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Throwable) { false }
+        finally { closeEncoder(session); forget(session) }
     }
+
+    private fun encodedSamples(session: JsAny): List<Mp4Sample> =
+        List(pieces(session)) { Mp4Sample(pieceSize(session, it), pieceShown(session, it), pieceKey(session, it)) }
 
     private fun submit(session: JsAny, planes: JsAny, index: Int, fps: Int) = encodePlanes(session, planes, FILM_WIDTH, FILM_HEIGHT, index, fps, index % (2 * fps) == 0)
 
@@ -234,18 +255,19 @@ private object WebTimelineRecorder : TimelineRecorder {
 
     override suspend fun record(frames: Int, draw: (Int, Canvas) -> Unit, progress: (Int) -> Unit): TimelineVideo {
         check(able()) { "No encoder" }
-        val (codec, hardware) = choice!!
-        // Most of the work is painting. The graphics card does it many times faster. The processor is there for a browser without one,
-        // and it paints every second picture: the film is as long, only less smooth, and nobody waits twice the time.
+        require(frames in 1..TimelineLength.LONG.seconds * FPS && frames % TimelineLength.PICTURES == 0)
+        // The paint stage and encoder capability are independent. Use a rate actually
+        // qualified for this browser, even when only 30 fps could be opened.
         val stage = TimelineStage.open(FILM_WIDTH, FILM_HEIGHT)
-        val step = if (stage == null) TimelineLength.PICTURES else 1; val fps = FPS / step; val count = frames / step
-        val session = try { openEncoder(codec, FILM_WIDTH, FILM_HEIGHT, fps, FILM_BITRATE, hardware) } catch (e: Throwable) { stage?.close(); throw e }
+        val choice = checkNotNull(timelineEncodeChoice(stage != null, fast, slow))
+        val step = choice.step; val fps = choice.fps; val count = frames / step
+        val session = try { openEncoder(choice.codec, FILM_WIDTH, FILM_HEIGHT, fps, FILM_BITRATE, choice.hardware) } catch (e: Throwable) { stage?.close(); throw e }
         try {
             val picture by lazy { ImageBitmap(FILM_WIDTH, FILM_HEIGHT) }
             val canvas by lazy { Canvas(picture) }
             try { for (n in 0 until count) {
                 currentCoroutineContext().ensureActive()
-                if (stage != null) stage.paint({ draw(n, it) }) { submit(session, it, n, fps) }
+                if (stage != null) stage.paint({ draw(n * step, it) }) { submit(session, it, n, fps) }
                 else { draw(n * step, canvas); submit(session, picture, n, fps) }
                 while (waiting(session) > 4 && errorOf(session) == null) { currentCoroutineContext().ensureActive(); nextPiece(session).await<JsAny?>() }
                 if (n % 2 == 1) turn().await<JsAny?>()
@@ -255,10 +277,11 @@ private object WebTimelineRecorder : TimelineRecorder {
             currentCoroutineContext().ensureActive()
             check(errorOf(session) == null) { "Encoder: ${errorOf(session)}" }
             // An encoder may drop pictures to keep up. Such a film would be shorter than promised, so it is not handed over.
-            val samples = List(pieces(session)) { Mp4Sample(pieceSize(session, it), pieceShown(session, it), pieceKey(session, it)) }
-            check(samples.size == count && samples.map { it.shown }.toSet().size == count) { "The encoder lost pictures" }
+            val samples = encodedSamples(session)
+            val avcC = description(session)?.toByteArray()
+            check(validMp4Samples(samples, count, avcC)) { "The encoder lost or misplaced pictures" }
             val colour = colourOf(session).takeIf { it >= 0 }?.let { Mp4Colour(it % 100, it / 100 % 100, it / 10_000 % 100, it >= 1_000_000) }
-            val head = Mp4Header.build(FILM_WIDTH, FILM_HEIGHT, fps, samples, checkNotNull(description(session)).toByteArray(), colour)
+            val head = Mp4Header.build(FILM_WIDTH, FILM_HEIGHT, fps, samples, checkNotNull(avcC), colour)
             progress(100)
             return WebTimelineVideo(join(session, head.toInt8Array()))
         } finally { closeEncoder(session); forget(session) }

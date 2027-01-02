@@ -28,6 +28,12 @@ data class TimelineCountryHit(val key: String, val certain: Boolean)
 interface TimelineAtlas {
     val version: String
     fun country(lat: Double, lon: Double): TimelineCountryHit?
+    /**
+     * A point lookup (even a "certain" one) does not certify a complete segment
+     * against simplified, possibly incomplete borders. Unknown must fail closed.
+     */
+    fun certifiesCountryAvoidance(aLat: Double, aLon: Double, bLat: Double, bLon: Double, hidden: Set<String>): Boolean =
+        hidden.isEmpty()
     /** Land mass under a position: equal numbers mean the same shore. Null at sea. */
     fun shore(lat: Double, lon: Double): Int?
     /** Open water, exactly under the position. */

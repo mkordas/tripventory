@@ -3,6 +3,18 @@ package io.tripventory.compose.timelinefilm
 /** One picture as the encoder gave it, in the order of decoding. Times are in frames. */
 internal class Mp4Sample(val size: Int, val shown: Int, val key: Boolean)
 
+/** One encoded sample for every exact display-frame index, even if decode order differs. */
+internal fun validMp4Samples(samples: List<Mp4Sample>, expectedCount: Int, avcC: ByteArray?): Boolean {
+    if (expectedCount <= 0 || samples.size != expectedCount || !samples.first().key ||
+        avcC == null || avcC.size <= 6) return false
+    val seen = BooleanArray(expectedCount)
+    for (sample in samples) {
+        if (sample.size <= 0 || sample.shown !in seen.indices || seen[sample.shown]) return false
+        seen[sample.shown] = true
+    }
+    return true
+}
+
 /** Colour numbers of ITU-T H.273, as the encoder reports them. */
 internal class Mp4Colour(val primaries: Int, val transfer: Int, val matrix: Int, val full: Boolean) {
     companion object { val BT709 = Mp4Colour(1, 1, 1, false) }
@@ -14,7 +26,7 @@ internal class Mp4Colour(val primaries: Int, val transfer: Int, val matrix: Int,
  */
 internal object Mp4Header {
     fun build(width: Int, height: Int, fps: Int, samples: List<Mp4Sample>, avcC: ByteArray, colour: Mp4Colour?): ByteArray {
-        require(samples.isNotEmpty() && samples.first().key && avcC.size > 6)
+        require(validMp4Samples(samples, samples.size, avcC)) { "Invalid MP4 frame coverage" }
         val tick = TIMESCALE / fps
         val length = samples.size * tick
         // Some encoders hand over pictures out of order. Everything then shifts by the longest wait and an edit takes the shift back.

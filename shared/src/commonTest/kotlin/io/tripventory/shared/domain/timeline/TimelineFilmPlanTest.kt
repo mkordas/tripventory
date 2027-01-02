@@ -77,6 +77,87 @@ class TimelineFilmPlanTest {
         }
     }
 
+    @Test fun redactedRoadRetainsOriginalCornerAndRejectsBridgingHiddenZone() {
+        val points = doubleArrayOf(0.0, 0.0, 1.0)
+        val longitudes = doubleArrayOf(0.0, 1.0, 1.0)
+        val times = longArrayOf(at(3, 10, 8), at(3, 10, 10), at(3, 10, 12))
+        val way = TimelineWay(TimelineMode.CAR, points, longitudes, times, 222.0)
+        // Gaussian resampling of the unredacted corner crosses this center,
+        // even though each recorded segment stays outside the screened circle.
+        val zone = TimelineZone(0.0080622498, 0.9848458866, 100.0)
+        assertTrue(TimelineRoutePrivacy.permits(way, listOf(zone), emptySet(), TimelineWorld))
+        val bridge = TimelineWay(TimelineMode.CAR, doubleArrayOf(0.0, 1.0),
+            doubleArrayOf(1.0, 1.0), longArrayOf(times[0], times[2]), 111.0)
+        assertFalse(TimelineRoutePrivacy.permits(bridge, listOf(TimelineZone(0.5, 1.0, 100.0)), emptySet(), TimelineWorld))
+        val trip = TimelineTrip("corner", TimelineMoment(times.first()), TimelineMoment(times.last()), listOf(way),
+            222.0, false, emptyList(), null, emptyList())
+        val plan = assertNotNull(TimelinePlanner.plan(TimelineJourney(2026, listOf(trip), listOf(trip),
+            preserveRouteGeometry = true), TimelineLength.MINUTE))
+        assertEquals(points.indices.map { TimelineVector.of(points[it], longitudes[it]) }, plan.spans.single().points)
+        assertTrue(plan.journey.preserveRouteGeometry)
+    }
+
+    @Test fun routeShapeFailsClosedEvenWithoutGeographicExclusions() {
+        val time = at(3, 10, 8)
+        fun way(lons: DoubleArray, epochs: LongArray = longArrayOf(time, time + 60),
+                mode: TimelineMode = TimelineMode.CAR) =
+            TimelineWay(mode, DoubleArray(lons.size), lons, epochs, 100.0)
+        fun permitted(way: TimelineWay, zones: List<TimelineZone> = emptyList()) =
+            TimelineRoutePrivacy.permits(way, zones, emptySet(), TimelineWorld)
+        fun planning(way: TimelineWay): TimelinePlan? {
+            val trip = TimelineTrip("shape", TimelineMoment(time), TimelineMoment(time + 60), listOf(way),
+                100.0, false, emptyList(), null, emptyList())
+            // This corresponds to a film with a non-geographic hidden filter:
+            // no zones and no hidden countries, but no smoothing is permitted.
+            return TimelinePlanner.plan(TimelineJourney(2026, listOf(trip), listOf(trip),
+                preserveRouteGeometry = true), TimelineLength.MINUTE)
+        }
+        val ambiguous = way(doubleArrayOf(0.0, 180.0))
+        val nearlyAntipodal = way(doubleArrayOf(0.0, 179.9999999))
+        for (invalid in listOf(ambiguous, nearlyAntipodal,
+                way(doubleArrayOf(0.0, 1.0), longArrayOf(time)),
+                way(doubleArrayOf(0.0, 1.0), longArrayOf(time + 60, time)),
+                // The flight renderer would skip the intermediate point.
+                way(doubleArrayOf(0.0, 90.0, 180.0), longArrayOf(time, time + 30, time + 60),
+                    TimelineMode.FLIGHT))) {
+            assertFalse(permitted(invalid))
+            assertNull(planning(invalid))
+        }
+        val dateline = way(doubleArrayOf(179.0, -179.0))
+        assertTrue(permitted(dateline))
+        assertFalse(permitted(dateline, listOf(TimelineZone(0.0, 180.0, 100.0))))
+        val coincident = way(doubleArrayOf(2.0, 2.0), longArrayOf(time, time))
+        assertTrue(permitted(coincident, listOf(TimelineZone(0.0, 1.0, 100.0))))
+        assertFalse(permitted(coincident, listOf(TimelineZone(0.0, 2.0, 100.0))))
+        assertTrue(permitted(way(doubleArrayOf(0.0, 1.0), longArrayOf(time, time))))
+    }
+
+    @Test fun admittedNearAntipodalAndCoincidentFlightArcsStayOnTheCertifiedSphere() {
+        val time = at(3, 10, 8)
+        fun flight(toLon: Double, km: Double): List<TimelineVector> {
+            val way = TimelineWay(TimelineMode.FLIGHT, doubleArrayOf(0.0, 0.0), doubleArrayOf(0.0, toLon),
+                longArrayOf(time, time + 60), km)
+            assertTrue(TimelineRoutePrivacy.permits(way, emptyList(), emptySet(), TimelineWorld))
+            val trip = TimelineTrip("arc", TimelineMoment(time), TimelineMoment(time + 60), listOf(way),
+                km, false, emptyList(), null, emptyList())
+            val plan = assertNotNull(TimelinePlanner.plan(TimelineJourney(2026, listOf(trip), listOf(trip),
+                preserveRouteGeometry = true), TimelineLength.MINUTE))
+            val points = plan.spans.single().points
+            assertEquals(TimelineVector.of(0.0, 0.0), points.first())
+            assertEquals(TimelineVector.of(0.0, toLon), points.last())
+            assertTrue(points.all { p -> p.x.isFinite() && p.y.isFinite() && p.z.isFinite() &&
+                p.length in 0.999999999..1.160000001 && abs(p.z) < 1e-10 })
+            return points
+        }
+        // Only 1.01e-8 radians short of PI: within the permitted minor-arc
+        // range, but on IEEE doubles acos(dot) may round the angle to PI.
+        val lon = 180.0 - (1.01e-8 * 180.0 / kotlin.math.PI)
+        val points = flight(lon, 20_000.0)
+        assertTrue(points[points.size / 2].y > 1.0) // the eastward half-circle, not the opposite side
+        flight(0.0, 0.0)
+        flight(1e-12, 0.0)
+    }
+
     @Test fun everyChangeOfTransportIsSeen() = runTest {
         val plan = assertNotNull(film(journeys(), TimelineLength.LONG))
         assertTrue(plan.carriers.map { it.mode }.containsAll(listOf(TimelineMode.FLIGHT, TimelineMode.TRAIN, TimelineMode.FERRY)), "${plan.carriers}")

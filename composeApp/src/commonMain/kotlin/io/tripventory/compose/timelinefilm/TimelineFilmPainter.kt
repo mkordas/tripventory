@@ -112,7 +112,7 @@ internal class TimelineFilmPainter(
                 val at = eye.project(p)
                 if (at.x !in -3_000f..4_000f || at.y !in -3_000f..5_000f) { on = false; return }
                 // What is closer than a pixel and a half cannot be seen and only costs time.
-                if (on && !end && abs(at.x - x) + abs(at.y - y) < 1.5f) return
+                if (!plan.journey.preserveRouteGeometry && on && !end && abs(at.x - x) + abs(at.y - y) < 1.5f) return
                 if (on) path.lineTo(at.x, at.y) else path.moveTo(at.x, at.y)
                 on = true; x = at.x; y = at.y
             }

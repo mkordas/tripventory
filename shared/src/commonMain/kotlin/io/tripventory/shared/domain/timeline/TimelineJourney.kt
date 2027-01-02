@@ -25,7 +25,11 @@ class TimelineTrip(
 }
 
 /** [all] is what the person can choose from; [trips] are the ones in the film. */
-class TimelineJourney(val year: Int?, val all: List<TimelineTrip>, val trips: List<TimelineTrip>) { val km: Double get() = trips.sumOf { it.km } }
+class TimelineJourney(
+    val year: Int?, val all: List<TimelineTrip>, val trips: List<TimelineTrip>,
+    /** The already screened route cannot be simplified/interpolated into excluded space. */
+    val preserveRouteGeometry: Boolean = false,
+) { val km: Double get() = trips.sumOf { it.km } }
 
 /**
  * Turns one year of recorded movement into journeys. Nothing is invented: the line joins recorded positions, a flight is drawn
@@ -42,6 +46,7 @@ object TimelineJourneys {
 
     private class Track(size: Int) {
         var n = 0; var t = LongArray(size); var lat = DoubleArray(size); var lon = DoubleArray(size)
+        val omittedPrivateEpochs = ArrayList<Long>()
         fun add(epoch: Long, a: Double, b: Double) {
             if (n == t.size) { val m = n * 2 + 16; t = t.copyOf(m); lat = lat.copyOf(m); lon = lon.copyOf(m) }
             t[n] = epoch; lat[n] = a; lon[n] = b; n++
@@ -82,7 +87,11 @@ object TimelineJourneys {
             val same = at != null && t.reachKm < 250 && far.count { (_, other) -> other != null && TimelineGeo.within(at.first, at.second, other.first, other.second, 45_000.0) } >= 3
             if (same) TimelineTrip(t.id, t.start, t.end, t.ways, t.reachKm, true, t.lands, t.town, t.stops) else t
         }
-        return TimelineJourney(year, all, all.filter { it.id !in facts.edits.hiddenTrips })
+        return TimelineJourney(year, all, all.filter { it.id !in facts.edits.hiddenTrips },
+            preserveRouteGeometry = history.zones.any { it.privacy != TimelinePrivacy.HOME } ||
+                facts.edits.hiddenZones.isNotEmpty() || facts.edits.hiddenCountries.isNotEmpty() ||
+                facts.edits.hiddenPlaces.isNotEmpty() || facts.edits.hiddenStays.isNotEmpty() ||
+                facts.edits.hiddenMonths.isNotEmpty() || facts.edits.hiddenTrips.isNotEmpty())
     }
 
     /** Recorded positions, stays and both ends of every ride in one order, without private places and impossible jumps. */
@@ -97,7 +106,10 @@ object TimelineJourneys {
         val out = Track(4096)
         var heldT = 0L; var heldLat = 0.0; var heldLon = 0.0; var held = false
         fun put(t: Long, lat: Double, lon: Double) {
-            if (closed.any { it.holds(lat, lon, 600.0) }) return
+            if (closed.any { it.holds(lat, lon, 600.0) }) {
+                out.omittedPrivateEpochs += t
+                return
+            }
             if (out.n > 0 && TimelineGeo.within(out.lat[out.n - 1], out.lon[out.n - 1], lat, lon, 300.0)) { heldT = t; heldLat = lat; heldLon = lon; held = true; return }
             // The moment of leaving a place matters for the speed of what follows.
             if (held && heldT > out.t[out.n - 1]) out.add(heldT, heldLat, heldLon)
@@ -117,6 +129,7 @@ object TimelineJourneys {
     /** Positions far off the way, with the way going on where it was, are errors of the phone: one of them, or hours that no aircraft could have reached. */
     private fun steady(t: Track): Track {
         val out = Track(t.n + 1)
+        out.omittedPrivateEpochs.addAll(t.omittedPrivateEpochs)
         var i = 0
         while (i < t.n) {
             if (out.n > 0 && i + 1 < t.n) {
@@ -211,7 +224,8 @@ object TimelineJourneys {
         val reach = (a..b).maxOf { fromHome(t.lat[it], t.lon[it]) }
         if (reach < LEAST_KM) return null
         val stays = facts.considered.filter { it.end.epoch > t.t[a] && it.start.epoch < t.t[b] }
-        if (stays.any { facts.concealed(it) } || facts.silentBetween(t.t[a], t.t[b])) return null
+        if (stays.any { facts.concealed(it) } || facts.silentBetween(t.t[a], t.t[b]) ||
+            t.omittedPrivateEpochs.any { it in t.t[a]..t.t[b] }) return null
         val ways = ArrayList<TimelineWay>()
         var at = a
         for (f in flights.filter { it.first >= a && it.last <= b }) {
@@ -221,11 +235,15 @@ object TimelineJourneys {
             at = f.last
         }
         ground(t, at, b, modes, ways)
-        if (ways.isEmpty() || facts.edits.hiddenCountries.isNotEmpty() && ways.any { crosses(it, facts.edits.hiddenCountries, atlas) }) return null
+        if (ways.isEmpty()) return null
         // Both ends stand in the middle of the town, whatever the phone recorded there.
         fun town(zone: TimelineZone) = atlas.towns()?.near(zone.lat, zone.lon)?.let { it.lat to it.lon } ?: (kotlin.math.round(zone.lat * 4) / 4 to kotlin.math.round(zone.lon * 4) / 4)
         leaving?.let(::town)?.let { (la, lo) -> ways[0].lats[0] = la; ways[0].lons[0] = lo }
         coming?.let(::town)?.let { (la, lo) -> ways.last().let { it.lats[it.lats.lastIndex] = la; it.lons[it.lons.lastIndex] = lo } }
+        // Check the actual exported geometry after thinning/flight reconstruction and
+        // coarse home endpoint substitution. Never join across a removed private point.
+        val excludedZones = facts.history.zones.filter { it.privacy != TimelinePrivacy.HOME } + facts.edits.hiddenZones
+        if (ways.any { !TimelineRoutePrivacy.permits(it, excludedZones, facts.edits.hiddenCountries, atlas) }) return null
 
         val open = stays.filter { it.evidence == TimelineEvidence.STRONG && it.privacy == null && fromHome(it.lat, it.lon) > AROUND_KM }
         val proven = facts.allCountries.filter { it.evidence == TimelineEvidence.STRONG && it.key !in facts.history.homeCountries }.mapTo(hashSetOf()) { it.key }
@@ -244,15 +262,6 @@ object TimelineJourneys {
         key == "PRT" && lon < -24 -> REGION + "azores"
         key == "PRT" && lon < -15 -> REGION + "madeira"
         else -> key
-    }
-
-    private fun crosses(way: TimelineWay, hidden: Set<String>, atlas: TimelineAtlas): Boolean {
-        if (way.mode == TimelineMode.FLIGHT) return way.lats.indices.any { atlas.country(way.lats[it], way.lons[it])?.key in hidden }
-        var last = -1
-        return way.lats.indices.any { i ->
-            if (last >= 0 && i < way.lats.lastIndex && TimelineGeo.within(way.lats[last], way.lons[last], way.lats[i], way.lons[i], 15_000.0)) false
-            else { last = i; atlas.country(way.lats[i], way.lons[i])?.key in hidden }
-        }
     }
 
     private class Piece(var mode: TimelineMode?, val at: MutableList<Int>, var km: Double)
