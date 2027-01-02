@@ -429,10 +429,17 @@ class KtorTravelDataApi(
         }
     }
 
-    override suspend fun airportKnowledge(iata: String, requestedLanguage: String?): AirportKnowledgeDto? = call { token ->
+    override suspend fun airportKnowledge(iata: String, requestedLanguage: String?): AirportKnowledgeDto? =
+        readAirportKnowledge(iata, requestedLanguage, includeDetails = false)
+
+    override suspend fun airportBriefingKnowledge(iata: String, requestedLanguage: String?): AirportKnowledgeDto? =
+        readAirportKnowledge(iata, requestedLanguage, includeDetails = true)
+
+    private suspend fun readAirportKnowledge(iata: String, requestedLanguage: String?, includeDetails: Boolean): AirportKnowledgeDto? = call { token ->
         try {
             val response = http.get("$baseUrl/api/v1/airports/${iata.encodeURLPathPart()}/knowledge") {
                 auth(token, requestedLanguage?.takeIf { it.isNotBlank() } ?: languageTag)
+                if (includeDetails) parameter("includeDetails", true)
             }
             if (response.status == HttpStatusCode.NoContent) null else response.body<AirportKnowledgeDto>()
         } catch (error: ClientRequestException) {
@@ -787,6 +794,110 @@ class KtorTravelDataApi(
     override suspend fun deleteEditorialMotionProject(projectId: String) = call { token ->
         http.delete("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}") { auth(token) }
         Unit
+    }
+
+    override fun forLoungeAccount(accountNamespace: String, generation: GoogleLoginGeneration?): TravelDataApi? {
+        val accountBound = forSharingAccount(accountNamespace)
+        return if (accessTokens is GoogleAuthProvider) {
+            if (generation == null || generation.subject != accountNamespace) null
+            else accountBound.forBoardingPassLogin(generation)
+        } else if (accessTokens == null && generation == null) accountBound else null
+    }
+
+    override suspend fun loungeAccess(includeArchived: Boolean): List<io.tripventory.shared.api.UserLoungeAccessDto> = loungeCall { token ->
+        http.get("$baseUrl/api/v1/me/lounge-access") { auth(token); parameter("includeArchived", includeArchived) }.body()
+    }
+
+    override suspend fun createLoungeAccess(request: io.tripventory.shared.api.UserLoungeAccessDto): io.tripventory.shared.api.UserLoungeAccessDto = loungeCall { token ->
+        requireNotNull(request.id)
+        http.post("$baseUrl/api/v1/me/lounge-access") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun updateLoungeAccess(request: io.tripventory.shared.api.UserLoungeAccessDto): io.tripventory.shared.api.UserLoungeAccessDto = loungeCall { token ->
+        val id = requireNotNull(request.id).encodeURLPathPart()
+        requireNotNull(request.version)
+        http.put("$baseUrl/api/v1/me/lounge-access/$id") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun archiveLoungeAccess(id: String) = loungeCall { token ->
+        http.delete("$baseUrl/api/v1/me/lounge-access/${id.encodeURLPathPart()}") { auth(token) }
+        Unit
+    }
+
+    override suspend fun loungeVisits(includeUndone: Boolean): List<io.tripventory.shared.api.UserLoungeVisitDto> = loungeCall { token ->
+        http.get("$baseUrl/api/v1/me/lounge-visits") { auth(token); parameter("includeUndone", includeUndone) }.body()
+    }
+
+    override suspend fun recordLoungeVisit(request: io.tripventory.shared.api.UserLoungeVisitDto): io.tripventory.shared.api.UserLoungeVisitDto = loungeCall { token ->
+        requireNotNull(request.id)
+        http.post("$baseUrl/api/v1/me/lounge-visits") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request.copy(airportId = null, undone = false))
+        }.body()
+    }
+
+    override suspend fun undoLoungeVisit(id: String) = loungeCall { token ->
+        http.delete("$baseUrl/api/v1/me/lounge-visits/${id.encodeURLPathPart()}") { auth(token) }
+        Unit
+    }
+
+    override suspend fun linkedBaggageReceipt(flightId: String): List<io.tripventory.shared.api.LinkedBaggageReceiptDto> = loungeCall { token ->
+        http.get("$baseUrl/api/v1/community/baggage-checks/receipt/${flightId.encodeURLPathPart()}") { auth(token) }.body()
+    }
+
+    override suspend fun submitLinkedBaggage(request: io.tripventory.shared.api.BaggageCheckReportRequestDto): io.tripventory.shared.api.LinkedBaggageReceiptDto = loungeCall { token ->
+        requireNotNull(request.expectedAirportId); requireNotNull(request.expectedFlightVersion); requireNotNull(request.clientMutationId)
+        http.post("$baseUrl/api/v1/community/baggage-checks") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
+    }
+
+    override suspend fun retractLinkedBaggage(id: String) = loungeCall { token ->
+        http.delete("$baseUrl/api/v1/community/baggage-checks/${id.encodeURLPathPart()}") { auth(token) }; Unit
+    }
+
+    override suspend fun briefingModerationQueue(airport: String?): List<io.tripventory.shared.api.BriefingModerationItemDto> = loungeCall { token ->
+        http.get("$baseUrl/api/v1/admin/briefing-moderation") { auth(token); airport?.let { parameter("airport",it) } }.body()
+    }
+
+    override suspend fun moderateBriefingItem(kind: String,id: String,request: io.tripventory.shared.api.BriefingModerationActionDto): io.tripventory.shared.api.BriefingModerationItemDto = loungeCall { token ->
+        require(kind in setOf("BAGGAGE_REPORT","WIFI_REPORT"))
+        http.post("$baseUrl/api/v1/admin/briefing-moderation/${kind.encodeURLPathPart()}/${id.encodeURLPathPart()}") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
+    }
+
+    override suspend fun briefingFlags(): io.tripventory.shared.api.BriefingFeatureFlagsDto = loungeCall { token ->
+        http.get("$baseUrl/api/v1/briefing/flags") { auth(token) }.body()
+    }
+
+    override suspend fun submitWifiReport(request: io.tripventory.shared.api.WifiSpeedReportRequestDto): io.tripventory.shared.api.WifiReportReceiptDto = loungeCall { token ->
+        requireNotNull(request.clientMutationId)
+        requireNotNull(request.measuredAt)
+        requireNotNull(request.expectedAirportId)
+        http.post("$baseUrl/api/v1/community/wifi-reports") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun wifiReportReceipts(airportId: String,networkId: String,beforeId: String?): List<io.tripventory.shared.api.WifiReportReceiptDto> = loungeCall { token ->
+        http.get("$baseUrl/api/v1/community/wifi-reports/receipts") {
+            auth(token); parameter("airportId",airportId); parameter("networkId",networkId); beforeId?.let { parameter("beforeId",it) }
+        }.body()
+    }
+
+    override suspend fun retractWifiReport(id: String) = loungeCall { token ->
+        http.delete("$baseUrl/api/v1/community/wifi-reports/${id.encodeURLPathPart()}") { auth(token) }
+        Unit
+    }
+
+    private suspend fun <T> loungeCall(block: suspend (token: String?) -> T): T {
+        requireNotNull(sharingExpectedAccount) { "Private lounge requests require an account binding" }
+        return sharingCall { token ->
+            if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
+            val result = block(token)
+            if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
+            result
+        }
     }
 
     override suspend fun sharingCircles(): SharingCirclesResponseDto = sharingCall { token ->

@@ -66,6 +66,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-pmi-aena-wifi",
+      "url": "https://www.aena.es/en/palma-de-mallorca/airport-services/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena (free email guest login)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -120,6 +129,23 @@
         "LOUNGE"
       ],
       "status": "PARTIAL"
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "pmi-aena-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport Free Wifi Aena",
+      "ssid": "Airport Free Wifi Aena",
+      "operator": "Aena",
+      "isFree": true,
+      "passwordPolicy": "EMAIL_REQUIRED",
+      "loginStepsEn": "Connect to Airport Free Wifi Aena and log in with email as a guest on the welcome portal.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-pmi-aena-wifi"
+      ]
     }
   ]
 }

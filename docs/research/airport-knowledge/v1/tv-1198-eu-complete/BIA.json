@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "c12265aa-50b8-3ff8-b676-4d3c5d40083e",
+  "iata": "BIA",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Bastia-Poretta International airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bia-official",
+      "url": "https://bastia-aeroport.cci.corsica/",
+      "publisher": "Bastia-Poretta International airport",
+      "locator": "Official BIA airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

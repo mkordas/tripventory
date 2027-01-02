@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1",
+  "airportId": "c5ce7d9e-e55d-3dfb-bfa3-061e67faf61d",
+  "iata": "CRL",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Brussels South Charleroi Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-crl-bus",
+      "airportId": "c5ce7d9e-e55d-3dfb-bfa3-061e67faf61d",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport shuttle bus stop outside terminal",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-crl-flibco-brussels",
+      "origin": "p-crl-bus",
+      "destination": "Brussels Midi (~55 min)",
+      "modes": [
+        "BUS"
+      ],
+      "instructionKey": "crl.bus.flibco"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-crl-flibco-from",
+      "journeyId": "jrn-crl-flibco-brussels",
+      "priceType": "FROM",
+      "amount": "14.99",
+      "currency": "EUR",
+      "unit": "PER_PERSON",
+      "conditions": "Online Flibco fare from EUR 14.99; kids 4-13 from EUR 9.99; infants 0-3 free (1 per adult)"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-crl-official",
+      "url": "https://www.belgiantrain.be/en/products/supplements/airports/charleroi-airport",
+      "publisher": "SNCB-NMBS",
+      "locator": "Official train and bus connection page for Charleroi Airport",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-crl-letec",
+      "url": "https://www.letec.be/View/Connection_with_Brussels_South_Charleroi_Airport/459",
+      "publisher": "TEC (LeTec)",
+      "locator": "Official Line A airport shuttle page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-crl-flibco",
+      "url": "https://www.flibco.com/en/shuttle/bus-brussels-charleroi-airport",
+      "publisher": "Flibco",
+      "locator": "Brussels Midi to Charleroi Airport shuttle page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-crl-flibco-brussels",
+      "fields": [
+        "origin",
+        "destination",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-crl-flibco"
+      ]
+    },
+    {
+      "subjectId": "off-crl-flibco-from",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-crl-flibco"
+      ]
+    }
+  ],
+  "copyEn": {
+    "crl.bus.flibco": "Flibco shuttle buses connect CRL to Brussels Midi in about 55 min (from EUR 14.99 online); SNCB train + LeTec Line A bus also serve the airport."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Flibco/SNCB/LeTec transit links recorded; Wi-Fi SSID, lounge and water refill pending."
+    }
+  ]
+}

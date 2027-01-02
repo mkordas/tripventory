@@ -99,6 +99,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-cph-wifi",
+      "url": "https://www.cph.dk/free-wifi",
+      "publisher": "Copenhagen Airport",
+      "locator": "Free Wi-Fi SSID CPH Airport Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-cph-liq",
+      "url": "https://www.cph.dk/wifi-test",
+      "publisher": "Copenhagen Airport",
+      "locator": "Wi-Fi test & connectivity portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -180,6 +198,24 @@
         "LOUNGE"
       ],
       "status": "PARTIAL"
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "cph-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "CPH Airport Free Wi-Fi",
+      "ssid": "CPH Airport Free Wi-Fi",
+      "operator": "Copenhagen Airports",
+      "isFree": true,
+      "passwordPolicy": "EMAIL_REQUIRED",
+      "loginStepsEn": "Connect to CPH Airport Free Wi-Fi with no password; register with email.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-cph-wifi",
+        "ev-cph-liq"
+      ]
     }
   ]
 }

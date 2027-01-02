@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "7f53672b-6712-35e2-b938-89a9481dbbb0",
+  "iata": "BSL",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "EuroAirport Basel–Mulhouse–Freiburg passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bsl-official",
+      "url": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36759630/master",
+      "publisher": "EuroAirport Basel–Mulhouse–Freiburg",
+      "locator": "Official 2025 passenger statistics reference for BSL/LFSB (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

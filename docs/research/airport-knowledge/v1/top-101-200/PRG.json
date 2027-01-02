@@ -7,6 +7,16 @@
       "id": "unspecified",
       "name": "Václav Havel Airport Prague passenger areas",
       "active": true
+    },
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
     }
   ],
   "places": [
@@ -40,6 +50,25 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-prg-t2-ct",
+      "url": "https://www.prg.aero/en/how-much-liquid-may-i-take-board-aircraft-my-hand-baggage-through-terminal-2",
+      "publisher": "Prague Airport",
+      "locator": "T2 CT liquid rule from 1 Oct 2025: 1 container up to 2 L + 100 ml/1 L bag",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2025-10-01"
+    },
+    {
+      "id": "ev-prg-security",
+      "url": "https://www.prg.aero/en/security-check",
+      "publisher": "Prague Airport",
+      "locator": "Passenger and Cabin Baggage Security Screening; Transporting Liquids, Aerosols, and Gels: Terminal 1 and Terminal 2",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-02",
+      "reviewDue": "2027-04-02"
     }
   ],
   "claims": [
@@ -70,6 +99,54 @@
         "WIFI"
       ],
       "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "departure"
+      ],
+      "topics": [
+        "SECURITY"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official liquid allowances for both terminals and CT-dependent screening instructions verified; other security details not assessed."
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-prg-t1",
+      "terminal": "t1",
+      "queue": "ALL",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "totalLimitMl": 1000,
+      "bagCapacityMl": 1000,
+      "requiresTransparentBag": true,
+      "removeLiquids": true,
+      "notesEn": "Pack small containers in one transparent resealable 1 L bag. Present liquids separately. Follow security staff instructions for electronics.",
+      "evidenceIds": [
+        "ev-prg-security"
+      ]
+    },
+    {
+      "id": "sec-prg-t2-ct",
+      "terminal": "t2",
+      "queue": "ALL",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "bagCapacityMl": 1000,
+      "requiresTransparentBag": true,
+      "additionalContainerLimitMl": 2000,
+      "additionalContainerCount": 1,
+      "notesEn": "Pack small containers in one transparent resealable 1 L bag, plus 1 container up to 2 L (over 100 ml) per person. Liquids and large electronics may remain packed on CT-equipped lanes only; follow security staff instructions.",
+      "validFrom": "2025-10-01",
+      "evidenceIds": [
+        "ev-prg-t2-ct",
+        "ev-prg-security"
+      ]
     }
   ]
 }

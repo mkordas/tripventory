@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1",
+  "airportId": "4307504c-07a9-3a89-93f4-2369d35e7bd2",
+  "iata": "CGN",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Cologne Bonn Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cgn-official",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDK",
+      "publisher": "Eurostat",
+      "locator": "Official 2025 passenger statistics reference for CGN/EDDK (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ],
+  "baggageForumSignals": [
+    {
+      "operatingAirline": "FR",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "YES",
+      "weightReported": "UNKNOWN",
+      "period": "2026-10",
+      "summaryEn": "Community report notes gate sizer checks and charges on CGN-STN departure; anecdotal signal only.",
+      "sourceUrls": [
+        "https://www.reddit.com/r/Ryanair/comments/1xg82vi/"
+      ]
+    }
+  ]
+}

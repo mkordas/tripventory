@@ -40,6 +40,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bgy-sec-2l",
+      "url": "https://www.milanbergamoairport.it/en/security-checks/",
+      "publisher": "Milan Bergamo Airport (SACBO)",
+      "locator": "Containers up to 2 L; liquids and electronics remain inside hand baggage.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -70,6 +79,22 @@
         "WIFI"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-bgy-ct-2l",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "Containers up to 2 L; liquids and electronics remain inside hand baggage.",
+      "evidenceIds": [
+        "ev-bgy-sec-2l"
+      ]
     }
   ]
 }

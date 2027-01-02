@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "79afc520-f9e5-3d9c-823f-99950fad844f",
+  "iata": "FSC",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Figari Sud-Corse Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-fsc-official",
+      "url": "https://figari-aeroport.cci.corsica/",
+      "publisher": "Figari Sud-Corse Airport",
+      "locator": "Official FSC airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

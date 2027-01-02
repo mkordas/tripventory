@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "34b1ca12-0922-3095-b2fc-c5e1467cdb92",
+  "iata": "IBZ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Ibiza Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ibz-official",
+      "url": "https://www.aena.es/en/ibiza.html",
+      "publisher": "Ibiza Airport",
+      "locator": "Official IBZ airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ibz-aena-wifi",
+      "url": "https://www.aena.es/en/ibiza/airport-services/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena (free email guest login)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official Aena free Wi-Fi SSID (Airport Free Wifi Aena, email guest login) verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "ibz-aena-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport Free Wifi Aena",
+      "ssid": "Airport Free Wifi Aena",
+      "operator": "Aena",
+      "isFree": true,
+      "passwordPolicy": "EMAIL_REQUIRED",
+      "loginStepsEn": "Connect to Airport Free Wifi Aena and log in with email as a guest on the welcome portal.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-ibz-aena-wifi"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "1",
+  "airportId": "1b423666-e646-3e41-9247-162b084f618b",
+  "iata": "BVA",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bva-shuttle",
+      "airportId": "1b423666-e646-3e41-9247-162b084f618b",
+      "terminal": "t1",
+      "gateOrLandmark": "Official shuttle bus station serving T1/T2",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-bva-paris-shuttle",
+      "origin": "p-bva-shuttle",
+      "destination": "Paris (Porte Maillot / La Villette / Saint-Denis Université)",
+      "modes": [
+        "BUS"
+      ],
+      "instructionKey": "bva.shuttle.paris"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-bva-paris-online",
+      "journeyId": "jrn-bva-paris-shuttle",
+      "priceType": "FIXED",
+      "amount": "17.90",
+      "currency": "EUR",
+      "unit": "PER_PERSON",
+      "conditions": "Online one-way fare; round-trip EUR 29.90 online (EUR 18 / EUR 35 at bus station)"
+    },
+    {
+      "id": "off-bva-disney-online",
+      "journeyId": "jrn-bva-paris-shuttle",
+      "priceType": "FIXED",
+      "amount": "19.90",
+      "currency": "EUR",
+      "unit": "PER_PERSON",
+      "conditions": "Disneyland Paris shuttle online one-way fare; round-trip EUR 38.90 online"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-bva-official",
+      "url": "https://www.aeroportparisbeauvais.com/en/feedback",
+      "publisher": "Paris-Beauvais Airport",
+      "locator": "Official Paris-Beauvais passenger & shuttle information page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-bva-paris-shuttle",
+      "fields": [
+        "origin",
+        "destination",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-bva-official"
+      ]
+    },
+    {
+      "subjectId": "off-bva-paris-online",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-bva-official"
+      ]
+    },
+    {
+      "subjectId": "off-bva-disney-online",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-bva-official"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bva.shuttle.paris": "Official shuttles connect BVA T1/T2 to Paris Porte Maillot, La Villette and Saint-Denis Université (EUR 17.90 online one-way / EUR 29.90 return; EUR 18/35 on site); wheelchair accessible with 48h advance notice."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official shuttle fares and T1/T2 recorded; Wi-Fi SSID, lounge and water refill pending."
+    }
+  ]
+}

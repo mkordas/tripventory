@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "00f55114-72d8-3816-8c9d-17c4e8cb661f",
+  "iata": "BLQ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Bologna Guglielmo Marconi Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-blq-official",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=IT_LIPE",
+      "publisher": "Eurostat",
+      "locator": "Official 2025 passenger statistics reference for BLQ/LIPE (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-blq-charter-2026",
+      "url": "https://www.bologna-airport.it/System/1520979/Carta-dei-Servizi-2026.pdf",
+      "publisher": "Bologna Airport",
+      "locator": "Service Charter 2026 — new-generation security lines active",
+      "sourceLanguage": "it",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2026-01-01"
+    },
+    {
+      "id": "ev-blq-faq",
+      "url": "https://www.bologna-airport.it/en/do-you-need-help/faq/?idC=62454",
+      "publisher": "Bologna Airport",
+      "locator": "Power bank rules (<=100 Wh cabin OK; >160 Wh banned; checked luggage always prohibited)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "2026 Service Charter new-gen security lines and power bank rules verified; exact liquid limit, Wi-Fi SSID & lounges pending."
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-blq-nextgen",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": null,
+      "notesEn": "New-generation security lines active per 2026 Service Charter (exact liquid ml cap not stated in FAQ excerpt). Power banks <=100 Wh allowed in cabin only; prohibited in checked baggage.",
+      "evidenceIds": [
+        "ev-blq-charter-2026",
+        "ev-blq-faq"
+      ]
+    }
+  ]
+}

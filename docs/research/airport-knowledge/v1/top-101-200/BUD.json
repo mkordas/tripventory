@@ -29,7 +29,18 @@
       "instructionKey": "bud.free_wifi"
     }
   ],
-  "journeys": [],
+  "journeys": [
+    {
+      "id": "jrn-bud-bus-100e-200e",
+      "origin": "Budapest Airport (T2)",
+      "destination": "Budapest city centre / Kőbánya-Kispest",
+      "modes": [
+        "BUS"
+      ],
+      "boardingPoint": "Terminal 2 Arrivals bus bays (100E / 200E)",
+      "instructionKey": "bud.bus"
+    }
+  ],
   "offers": [],
   "evidence": [
     {
@@ -40,6 +51,33 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bud-wifi",
+      "url": "https://www.bud.hu/en/wifi",
+      "publisher": "Budapest Airport",
+      "locator": "Free Wi-Fi in T2A/T2B/Skycourt/Terrace",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bud-bus",
+      "url": "https://www.bud.hu/en/passengers/transport/airport_transfer_and_public_transportation/public-transportation-by-bus",
+      "publisher": "Budapest Airport",
+      "locator": "100E Airport Express & 200E day/night bus",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bud-sec",
+      "url": "https://www.bud.hu/en/passengers/flight_and_travel_information/security_screening",
+      "publisher": "Budapest Airport",
+      "locator": "Standard 100 ml liquid limit",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -51,10 +89,22 @@
       "evidenceIds": [
         "ev-bud-1"
       ]
+    },
+    {
+      "subjectId": "jrn-bud-bus-100e-200e",
+      "fields": [
+        "modes",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-bud-bus"
+      ],
+      "reviewDue": "2027-04-01"
     }
   ],
   "copyEn": {
-    "bud.free_wifi": "Free Wi-Fi is available in passenger areas at BUD."
+    "bud.free_wifi": "Free Wi-Fi is available in passenger areas at BUD.",
+    "bud.bus": "Public bus links include 100E Airport Express and 200E day/night bus."
   },
   "coverage": [
     {
@@ -70,6 +120,52 @@
         "WIFI"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-bud-std-100",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "bagCapacityMl": 1000,
+      "requiresTransparentBag": true,
+      "notesEn": "Standard 100 ml liquid limit applies at security screening.",
+      "evidenceIds": [
+        "ev-bud-sec"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "bud-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Budapest Airport Free Wi-Fi (T2A/T2B/Skycourt/Terrace)",
+      "ssid": null,
+      "operator": "Budapest Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-bud-wifi"
+      ]
+    }
+  ],
+  "baggageForumSignals": [
+    {
+      "operatingAirline": "W6",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "YES",
+      "weightReported": "UNKNOWN",
+      "period": "2026-11",
+      "summaryEn": "Anecdotal community reports note gate sizer enforcement on Wizz Air departures (incl. outerwear volume check on BUD-MXP) and a Fly4free BUD-IST reference; not a guarantee.",
+      "sourceUrls": [
+        "https://www.reddit.com/r/WizzAir/comments/1y6th6u/is_there_actually_a_one_jacket_only_rule_on_wizz/",
+        "https://forum.fly4free.pl/kontrole-bagazu-podrecznego,228,20070&start=1860&view=print"
+      ]
     }
   ]
 }

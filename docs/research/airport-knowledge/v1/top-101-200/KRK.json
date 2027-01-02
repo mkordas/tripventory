@@ -4,8 +4,8 @@
   "iata": "KRK",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "Kraków John Paul II International Airport passenger areas",
+      "id": "t1",
+      "name": "Passenger Terminal (KRK)",
       "active": true
     }
   ],
@@ -13,14 +13,105 @@
     {
       "id": "p-krk-rail",
       "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Airport rail/metro station",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail station connected to terminal",
       "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-krk-water-airside",
+      "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
+      "terminal": "t1",
+      "gateOrLandmark": "Next to toilets in restricted area and central terminal beneath ramp near Relay",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-krk-nap-zone",
+      "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
+      "terminal": "t1",
+      "gateOrLandmark": "Near check-in desks 1-8 (4 armchairs with power & USB)",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-krk-sleep-spots",
+      "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
+      "terminal": "t1",
+      "gateOrLandmark": "Near LOT ticket counter (6 reclining massage armchairs)",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-krk-smoking-nonschengen",
+      "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
+      "terminal": "t1",
+      "gateOrLandmark": "Non-Schengen corridor to Gates 19-24 near Sky Lounge",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-krk-lounge-business",
+      "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
+      "terminal": "t1",
+      "gateOrLandmark": "Business Lounge (airside departures)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-krk-bag-drop-fr",
+      "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
+      "terminal": "t1",
+      "gateOrLandmark": "Express Bag Drop (15 Airware self-service devices for Ryanair)",
+      "flow": "DEPARTURES",
       "securitySide": "LANDSIDE",
       "borderSide": "UNKNOWN"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "id": "svc-krk-water",
+      "placeId": "p-krk-water-airside",
+      "category": "WATER_REFILL",
+      "operator": "Kraków Airport",
+      "instructionKey": "krk.water.v1"
+    },
+    {
+      "id": "svc-krk-nap",
+      "placeId": "p-krk-nap-zone",
+      "category": "REST",
+      "operator": "Kraków Airport",
+      "instructionKey": "krk.nap.v1"
+    },
+    {
+      "id": "svc-krk-sleep-spots",
+      "placeId": "p-krk-sleep-spots",
+      "category": "REST",
+      "operator": "Kraków Airport",
+      "instructionKey": "krk.sleep.v1"
+    },
+    {
+      "id": "svc-krk-smoking",
+      "placeId": "p-krk-smoking-nonschengen",
+      "category": "SMOKING",
+      "operator": "Kraków Airport",
+      "instructionKey": "krk.smoking.v1"
+    },
+    {
+      "id": "svc-krk-lounge",
+      "placeId": "p-krk-lounge-business",
+      "category": "LOUNGE",
+      "operator": "Kraków Airport",
+      "eligibility": "260 PLN walk-up, Priority Pass, LoungeKey, DragonPass, Diners Club, eligible bank/airline status",
+      "instructionKey": "krk.lounge.v1"
+    }
+  ],
   "journeys": [
     {
       "id": "jrn-krk-city-rail",
@@ -37,7 +128,17 @@
       ]
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "id": "off-krk-lounge-walkup",
+      "serviceId": "svc-krk-lounge",
+      "priceType": "FIXED",
+      "amount": "260.00",
+      "currency": "PLN",
+      "unit": "PER_PERSON",
+      "conditions": "Walk-up payment by card or cash"
+    }
+  ],
   "evidence": [
     {
       "id": "ev-krk-1",
@@ -47,6 +148,33 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-krk-services",
+      "url": "https://krakowairport.pl/en/all-services",
+      "publisher": "Kraków Airport",
+      "locator": "Drinking fountains, Nap zone, Sleep Spots, Smoking area (non-Schengen only), Fast Track rules, suspended lockers, Airware Ryanair bag drop",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-krk-lounge-pl",
+      "url": "https://krakowairport.pl/pl/pasazer/podroz/vip-business-services/business-lounge",
+      "publisher": "Kraków Airport",
+      "locator": "Business Lounge accepted cards/programs & 260 PLN walk-up price",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-krk-security-ct",
+      "url": "https://krakowairport.pl/en/passenger/travel/pre-flight-check/security-control",
+      "publisher": "Kraków Airport",
+      "locator": "Security control — CT scanner 2 L liquid & electronics-in-bag policy",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -60,10 +188,65 @@
       "evidenceIds": [
         "ev-krk-1"
       ]
+    },
+    {
+      "subjectId": "svc-krk-water",
+      "fields": [
+        "placeId",
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-krk-services"
+      ]
+    },
+    {
+      "subjectId": "svc-krk-nap",
+      "fields": [
+        "placeId",
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-krk-services"
+      ]
+    },
+    {
+      "subjectId": "svc-krk-smoking",
+      "fields": [
+        "placeId",
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-krk-services"
+      ]
+    },
+    {
+      "subjectId": "svc-krk-lounge",
+      "fields": [
+        "placeId",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-krk-lounge-pl"
+      ]
+    },
+    {
+      "subjectId": "off-krk-lounge-walkup",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-krk-lounge-pl"
+      ]
     }
   ],
   "copyEn": {
-    "krk.rail.city": "Direct rail link connects KRK to the city center."
+    "krk.rail.city": "Direct rail link connects KRK to the city center.",
+    "krk.water.v1": "Free drinking-water bottle refill fountains in the restricted area next to all toilets and beneath the central ramp near Relay.",
+    "krk.nap.v1": "Free nap zone with 4 armchairs and standard/USB charging sockets near check-in desks 1-8.",
+    "krk.sleep.v1": "6 paid/reclining sleep spot massage armchairs near the LOT ticket counter.",
+    "krk.smoking.v1": "Airside smoking area is only available in the Non-Schengen zone (corridor to Gates 19-24 near Sky Lounge).",
+    "krk.lounge.v1": "Kraków Airport Business Lounge accepts walk-up (260 PLN), Priority Pass, LoungeKey, DragonPass, Diners Club, and eligible bank/airline status cards."
   },
   "coverage": [
     {
@@ -77,6 +260,132 @@
         "CITY_RAIL"
       ],
       "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL",
+        "SMOKING",
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure"
+      ],
+      "topics": [
+        "LUGGAGE_LOCKERS"
+      ],
+      "status": "EXPLICIT_NO",
+      "notes": "Service suspended per official services page"
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure"
+      ],
+      "topics": [
+        "SECURITY"
+      ],
+      "status": "VERIFIED",
+      "notes": "Official CT scanner 2 L liquids & electronics-in-bag policy verified."
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "krk-t1-business-lounge",
+      "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
+      "placeId": "p-krk-lounge-business",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "MIXED",
+      "name": "Kraków Airport Business Lounge",
+      "operator": "Kraków Airport",
+      "walkupPriceAmount": "260.00",
+      "walkupPriceCurrency": "PLN",
+      "programs": [
+        {
+          "program": "PRIORITY_PASS",
+          "linkOnly": false,
+          "sourceUrl": "https://krakowairport.pl/pl/pasazer/podroz/vip-business-services/business-lounge",
+          "evidenceId": "ev-krk-lounge-pl"
+        },
+        {
+          "program": "LOUNGE_KEY",
+          "linkOnly": false,
+          "sourceUrl": "https://krakowairport.pl/pl/pasazer/podroz/vip-business-services/business-lounge",
+          "evidenceId": "ev-krk-lounge-pl"
+        },
+        {
+          "program": "DRAGON_PASS",
+          "linkOnly": false,
+          "sourceUrl": "https://krakowairport.pl/pl/pasazer/podroz/vip-business-services/business-lounge",
+          "evidenceId": "ev-krk-lounge-pl"
+        },
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://krakowairport.pl/pl/pasazer/podroz/vip-business-services/business-lounge",
+          "evidenceId": "ev-krk-lounge-pl"
+        }
+      ],
+      "evidenceIds": [
+        "ev-krk-lounge-pl"
+      ]
+    }
+  ],
+  "baggageForumSignals": [
+    {
+      "operatingAirline": "FR",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "UNKNOWN",
+      "weightReported": "UNKNOWN",
+      "period": "HISTORICAL_REF",
+      "summaryEn": "Fly4free public thread exists for tracking hand-luggage checks across low-cost carriers; current 12-month KRK-specific counts require manual thread pagination.",
+      "sourceUrls": [
+        "https://forum.fly4free.pl/kontrole-bagazu-podrecznego,228,20070&start=1620"
+      ]
+    },
+    {
+      "operatingAirline": "FR",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "YES",
+      "weightReported": "UNKNOWN",
+      "period": "2026-07",
+      "summaryEn": "Community thread notes sporadic gate checks on KRK-BVA and morning checks on KRK-BLQ (July 2026); anecdotal signal only, not a policy or guarantee.",
+      "sourceUrls": [
+        "https://forum.fly4free.pl/kontrole-bagazu-podrecznego,228,20070&start=2000&view=print"
+      ]
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-krk-t1-ct",
+      "terminal": "t1",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "CT scanners live at Kraków Airport: liquids up to 2 L and electronic equipment may remain inside hand baggage.",
+      "evidenceIds": [
+        "ev-krk-security-ct"
+      ]
     }
   ]
 }

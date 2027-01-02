@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "c91d6ce6-92c3-3689-9e2b-908de174762e",
+  "iata": "BFS",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Belfast International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bfs-official",
+      "url": "https://en.newsroom.vinci-airports.com/assets/vinci-airports-traffic-as-of-december-31-2025-pdf-fdc6e-46ae7.html?dl=1",
+      "publisher": "Belfast International Airport",
+      "locator": "Official 2025 passenger statistics reference for BFS/EGAA (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

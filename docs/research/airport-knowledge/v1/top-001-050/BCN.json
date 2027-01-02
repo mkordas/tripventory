@@ -167,6 +167,33 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-bcn-bustransit",
+      "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/free-transport-between-terminals.html",
+      "publisher": "Aena",
+      "locator": "Current terminal shuttle: 5 min 08:00–20:00; 7 min 05:00–08:00 and 20:00–00:00; 10 min 00:00–05:00. T1→T2 B/C 10 min; T2→T1 14 min.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bcn-aena-wifi",
+      "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena (free email guest login)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bcn-connecting",
+      "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/connecting-flights.html",
+      "publisher": "Aena",
+      "locator": "Terminal-changing passengers follow Free Bus Shuttle signs after exit and pass through security at departure terminal.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -242,6 +269,63 @@
         "rail_to_city"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "terminalTransfers": [
+    {
+      "fromTerminal": "t1",
+      "toTerminal": "t2",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "boardingPoint": "T1 exit, follow Free Bus Shuttle signs",
+      "frequencyDayMin": 7,
+      "frequencyNightMin": 10,
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 24-hour shuttle: every 5 min (08:00–20:00), 7 min (05:00–08:00 and 20:00–00:00), 10 min (00:00–05:00). Published ride time T1→T2 B/C: 10 min. Allow extra time for baggage and security.",
+      "evidenceIds": [
+        "ev-bcn-bustransit",
+        "ev-bcn-connecting"
+      ],
+      "typicalMinutes": 10,
+      "nightWindowLocal": "00:00–05:00",
+      "requiresRecheckSecurity": true
+    },
+    {
+      "fromTerminal": "t2",
+      "toTerminal": "t1",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "boardingPoint": "T2B or T2C exit, follow Free Bus Shuttle signs",
+      "frequencyDayMin": 7,
+      "frequencyNightMin": 10,
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 24-hour shuttle: every 5 min (08:00–20:00), 7 min (05:00–08:00 and 20:00–00:00), 10 min (00:00–05:00). Published ride time T2→T1: 14 min. Allow extra time for baggage and security.",
+      "evidenceIds": [
+        "ev-bcn-bustransit",
+        "ev-bcn-connecting"
+      ],
+      "typicalMinutes": 14,
+      "nightWindowLocal": "00:00–05:00",
+      "requiresRecheckSecurity": true
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "bcn-aena-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport Free Wifi Aena",
+      "ssid": "Airport Free Wifi Aena",
+      "operator": "Aena",
+      "isFree": true,
+      "passwordPolicy": "EMAIL_REQUIRED",
+      "loginStepsEn": "Connect to Airport Free Wifi Aena and log in with email as a guest on the welcome portal.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-bcn-aena-wifi"
+      ]
     }
   ]
 }

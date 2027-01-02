@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1",
+  "airportId": "65cfa052-9bc6-36e5-bfdd-d5ed98f617ed",
+  "iata": "GDN",
+  "terminals": [
+    {
+      "id": "t2",
+      "name": "Gdańsk Lech Wałęsa Airport Terminal T2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-gdn-lounge",
+      "airportId": "65cfa052-9bc6-36e5-bfdd-d5ed98f617ed",
+      "terminal": "t2",
+      "gateOrLandmark": "Executive Lounge (Business Pass access)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-gdn-fast-track",
+      "airportId": "65cfa052-9bc6-36e5-bfdd-d5ed98f617ed",
+      "terminal": "t2",
+      "gateOrLandmark": "Fast Track security lane (Business Pass 24/7)",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-gdn-lost-found",
+      "airportId": "65cfa052-9bc6-36e5-bfdd-d5ed98f617ed",
+      "terminal": "t2",
+      "gateOrLandmark": "Arrivals hall baggage claims (Welcome Airport Services / Ferier)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-gdn-lounge",
+      "placeId": "p-gdn-lounge",
+      "category": "LOUNGE",
+      "operator": "Gdańsk Lech Wałęsa Airport",
+      "hours": "05:00-21:00 daily (entry up to 3h before departure)",
+      "instructionKey": "gdn.lounge.exec"
+    },
+    {
+      "id": "svc-gdn-fast-track",
+      "placeId": "p-gdn-fast-track",
+      "category": "FAST_TRACK",
+      "operator": "Gdańsk Lech Wałęsa Airport",
+      "hours": "24/7",
+      "instructionKey": "gdn.fasttrack"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-gdn-official",
+      "url": "https://www.airport.gdansk.pl/en",
+      "publisher": "Gdańsk Lech Wałęsa Airport",
+      "locator": "Official GDN airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-gdn-services",
+      "url": "https://www.airport.gdansk.pl/en/passengers/services/services/biuro-prm-passenger-with-reduced-mobility",
+      "publisher": "Gdańsk Lech Wałęsa Airport",
+      "locator": "Commercial zone listing Business Pass (Executive Lounge 05:00-21:00, Fast Track 24/7)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-gdn-lost",
+      "url": "https://www.airport.gdansk.pl/przed-podroza/praktyczne-wskazowki/bagaz/zagubiony-bagaz",
+      "publisher": "Gdańsk Lech Wałęsa Airport",
+      "locator": "Official lost baggage and Lost & Found page",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-gdn-lounge",
+      "fields": [
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-gdn-services"
+      ]
+    },
+    {
+      "subjectId": "svc-gdn-fast-track",
+      "fields": [
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-gdn-services"
+      ]
+    },
+    {
+      "subjectId": "p-gdn-lost-found",
+      "fields": [
+        "gateOrLandmark"
+      ],
+      "evidenceIds": [
+        "ev-gdn-lost"
+      ]
+    }
+  ],
+  "copyEn": {
+    "gdn.lounge.exec": "Executive Lounge operates 05:00-21:00 with entry permitted up to 3 hours before departure; verify eligible cards and walk-up fee on airport.gdansk.pl.",
+    "gdn.fasttrack": "Fast Track security lane operates 24/7 via Business Pass; check current booking rules on airport.gdansk.pl."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t2"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Executive Lounge hours, Fast Track 24/7 and Lost & Found verified from airport.gdansk.pl; Wi-Fi SSID, water refill and city transit fare extraction pending."
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "gdn-t2-executive-lounge",
+      "airportId": "65cfa052-9bc6-36e5-bfdd-d5ed98f617ed",
+      "placeId": "p-gdn-lounge",
+      "terminal": "t2",
+      "zone": "AIRSIDE",
+      "borderZone": "UNKNOWN",
+      "name": "Executive Lounge GDN",
+      "operator": "Gdańsk Lech Wałęsa Airport",
+      "hoursLocal": "05:00-21:00",
+      "stayLimitMinutes": 180,
+      "evidenceIds": [
+        "ev-gdn-services"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5696c756-e0a3-3840-b33f-e85c283c1257",
+  "iata": "MMX",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Malmö Sturup Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mmx-official",
+      "url": "https://data.riksdagen.se/dokument/HEB360",
+      "publisher": "Malmö Sturup Airport",
+      "locator": "Official 2025 passenger statistics reference for MMX/ESMS (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-mmx-swedavia-wifi",
+      "url": "https://www.swedavia.com/malmo/service/wifi/",
+      "publisher": "Swedavia",
+      "locator": "Swedavia Wi-Fi: Select Airport-Guest and open browser",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official Swedavia free Wi-Fi verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "mmx-swedavia-guest",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport-Guest",
+      "ssid": "Airport-Guest",
+      "operator": "Swedavia",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "loginStepsEn": "Select Airport-Guest and open browser",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-mmx-swedavia-wifi"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a963c225-a565-3437-9f31-cf9027b42ef8",
+  "iata": "GOT",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Göteborg Landvetter Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-got-official",
+      "url": "https://www.swedavia.com/landvetter/",
+      "publisher": "Göteborg Landvetter Airport",
+      "locator": "Official GOT airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-got-swedavia-wifi",
+      "url": "https://www.swedavia.com/landvetter/service/wifi/",
+      "publisher": "Swedavia",
+      "locator": "Swedavia Wi-Fi: Free for 3 hours in all public areas",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official Swedavia free Wi-Fi verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "got-swedavia-guest",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport-Guest",
+      "ssid": "Airport-Guest",
+      "operator": "Swedavia",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "loginStepsEn": "Free for 3 hours in all public areas",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-got-swedavia-wifi"
+      ],
+      "timeLimitMinutes": 180
+    }
+  ]
+}

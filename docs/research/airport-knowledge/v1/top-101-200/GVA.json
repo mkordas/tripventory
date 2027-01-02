@@ -57,6 +57,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-gva-wifi",
+      "url": "https://www.gva.ch/en/passengers/travel-preparation/services/free-wifi",
+      "publisher": "Genève Aéroport",
+      "locator": "Free Wi-Fi Free_Wi-fi_GVA (free SMS OTP per Swiss federal law)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -88,6 +97,23 @@
         "CITY_RAIL"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "gva-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Free_Wi-fi_GVA",
+      "ssid": "Free_Wi-fi_GVA",
+      "operator": "Genève Aéroport",
+      "isFree": true,
+      "passwordPolicy": "SMS_OTP",
+      "loginStepsEn": "Select Free_Wi-fi_GVA, enter mobile number in portal, and enter the free SMS verification code (Swiss federal law requirement).",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-gva-wifi"
+      ]
     }
   ]
 }

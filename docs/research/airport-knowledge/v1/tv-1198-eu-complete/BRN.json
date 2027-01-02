@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0c35e8ee-ce58-3d01-a061-3bcc5cd852a4",
+  "iata": "BRN",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Bern Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-brn-official",
+      "url": "https://www.bernairport.ch/de/",
+      "publisher": "Bern Airport",
+      "locator": "Official BRN airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

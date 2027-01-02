@@ -56,6 +56,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bhx-sec-2l",
+      "url": "https://www.birminghamairport.co.uk/at-the-airport/security-and-customs/security-advice/",
+      "publisher": "Birmingham Airport",
+      "locator": "Liquids up to 2 L may remain inside hand baggage.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -109,6 +118,22 @@
         "WATER_REFILL"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-bhx-ct-2l",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "Liquids up to 2 L may remain inside hand baggage.",
+      "evidenceIds": [
+        "ev-bhx-sec-2l"
+      ]
     }
   ]
 }

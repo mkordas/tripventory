@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5522fedb-8f59-3a7d-9ea8-f7ac58130a43",
+  "iata": "GLA",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Glasgow Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-gla-official",
+      "url": "https://www.caa.co.uk/Documents/Download/24007/87fb7670-4e10-4aeb-942d-509238aa25a1/17553/#page=1",
+      "publisher": "UK Civil Aviation Authority",
+      "locator": "Official 2025 passenger statistics reference for GLA/EGPF (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-gla-handbag",
+      "url": "https://www.glasgowairport.com/at-the-airport/airport-security/hand-baggage/",
+      "publisher": "Glasgow Airport",
+      "locator": "CT hand baggage rules (Dec 2026: 100 ml max, no plastic bag, no count limit)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-gla-faq",
+      "url": "https://www.glasgowairport.com/at-the-airport/airport-security/security-faqs/",
+      "publisher": "Glasgow Airport",
+      "locator": "Security FAQs — leave laptops & <=100 ml liquids in bag",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "CT 100 ml stay-in-bag security rules (no clear bag, no container count limit) verified; Wi-Fi SSID, lounges & transit pending."
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-gla-ct-100",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "Leave laptops and liquids <=100 ml inside cabin bag with no clear plastic bag and no limit on number of 100 ml containers (Dec 2026).",
+      "validFrom": "2026-12-16",
+      "evidenceIds": [
+        "ev-gla-handbag",
+        "ev-gla-faq"
+      ]
+    }
+  ]
+}

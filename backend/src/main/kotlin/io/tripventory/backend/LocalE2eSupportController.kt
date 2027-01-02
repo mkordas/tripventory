@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 /** Test support exists only in the local profile and is never registered in production. */
 @RestController
@@ -76,6 +77,14 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM user_saved_countries WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_country_checklist_state WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_traveller_settings WHERE user_id = ?", userId)
+        // TV-1198 Airport Briefing account-scoped state (shared catalogue shards stay intact).
+        jdbc.queryForList("SELECT id FROM user_lounge_access WHERE user_id = ? ORDER BY id FOR UPDATE", UUID::class.java, userId)
+        jdbc.update("DELETE FROM user_lounge_visits WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_lounge_access WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_terminal_alert_prefs WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM baggage_check_reports WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM wifi_speed_reports WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM briefing_moderation_audit WHERE moderator_user_id = ?", userId)
         // Fly Together account-scoped state.
         jdbc.update("DELETE FROM flight_recurring_exclusion WHERE share_id IN (SELECT id FROM flight_recurring_share WHERE sender_user_id = ? OR recipient_user_id = ?)", userId, userId)
         jdbc.update("DELETE FROM flight_recurring_share WHERE sender_user_id = ? OR recipient_user_id = ?", userId, userId)

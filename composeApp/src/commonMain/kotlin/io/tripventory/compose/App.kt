@@ -807,8 +807,11 @@ fun App(
             }
         }
     }
-    val airportsByIata by produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, airportRevision, selectedDestination == AppDestination.FLIGHTS) {
-        if (selectedDestination == AppDestination.FLIGHTS) bestEffort { value = airportCatalogue.all().associateBy { it.iataCode } }
+    // Overview's next-flight guide also resolves its active origin against this public catalogue.
+    val needsAirportIndex = selectedDestination == AppDestination.FLIGHTS ||
+        (showingOverview && state.savedFlights.any { it.status == "PLANNED" })
+    val airportsByIata by produceState(emptyMap<String, AirportSnapshotEntryDto>(), airportCatalogue, airportRevision, needsAirportIndex) {
+        if (needsAirportIndex) bestEffort { value = airportCatalogue.all().associateBy { it.iataCode } }
     }
     val weatherSource = rememberAirportWeatherSource()
 
@@ -886,6 +889,7 @@ fun App(
         LocalOffline provides (disconnected || unreachable),
         io.tripventory.compose.explore.map.LocalOfflineRegionAccount provides accountNamespace.takeUnless { demoRestricted },
         io.tripventory.compose.explore.map.LocalOfflineRegionGeneration provides loginGeneration,
+        io.tripventory.compose.briefing.LocalLoungeLoginGeneration provides loginGeneration,
         LocalDemoPrivateActionsBlocked provides demoRestricted,
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
         io.tripventory.compose.story.LocalStoryScope provides storyScope,

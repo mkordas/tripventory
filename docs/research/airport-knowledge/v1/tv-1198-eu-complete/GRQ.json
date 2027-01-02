@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "c6100485-cb25-3f03-81f5-8d2bc9075330",
+  "iata": "GRQ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Groningen Airport Eelde passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-grq-official",
+      "url": "https://www.cbs.nl/en-gb/figures/detail/37478eng",
+      "publisher": "Groningen Airport Eelde",
+      "locator": "Official 2025 passenger statistics reference for GRQ/EHGG (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

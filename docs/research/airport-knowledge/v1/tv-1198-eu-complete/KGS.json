@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "4dafac3b-7910-38e2-8984-b4b3cdbb7d1d",
+  "iata": "KGS",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Kos International Airport \"Ippokratis\" passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-kgs-official",
+      "url": "https://www.kgs-airport.gr/el/",
+      "publisher": "Kos International Airport \"Ippokratis\"",
+      "locator": "Official KGS airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

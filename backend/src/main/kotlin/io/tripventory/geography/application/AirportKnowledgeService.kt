@@ -1,5 +1,6 @@
 package io.tripventory.geography.application
 
+import io.tripventory.briefing.currentVerifiedDetails
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.AirportFactDto
 import io.tripventory.shared.api.AirportKnowledgeDto
@@ -102,12 +103,47 @@ class AirportKnowledgeCatalogueSource {
 /** The read the HTTP layer depends on; the service implements it and tests substitute a fake. */
 interface AirportKnowledgeReader {
     fun knowledge(identifier: String, today: LocalDate, languageTag: String = "en"): AirportKnowledgeDto
+
+    fun knowledgeWithDetails(
+        identifier: String,
+        today: LocalDate,
+        languageTag: String = "en",
+        includeDetails: Boolean = false,
+    ): AirportKnowledgeDto = knowledge(identifier, today, languageTag)
+
+    fun knowledgeBatch(
+        iataCodes: List<String>,
+        today: LocalDate,
+        languageTag: String = "en",
+        includeDetails: Boolean = false,
+    ): io.tripventory.shared.api.AirportKnowledgeBatchResponseDto {
+        val bounded = iataCodes.map { it.trim().uppercase() }.filter { it.isNotEmpty() }.distinct().take(50)
+        return io.tripventory.shared.api.AirportKnowledgeBatchResponseDto(
+            items = bounded.map { code ->
+                runCatching {
+                    io.tripventory.shared.api.AirportKnowledgeBatchItemDto(
+                        iata = code,
+                        status = "OK",
+                        knowledge = knowledgeWithDetails(code, today, languageTag, includeDetails),
+                    )
+                }.getOrElse {
+                    io.tripventory.shared.api.AirportKnowledgeBatchItemDto(
+                        iata = code,
+                        status = if (it is io.tripventory.common.NotFoundException) "NOT_FOUND" else "ERROR",
+                    )
+                }
+            },
+        )
+    }
 }
 
 @Service
 class AirportKnowledgeService(
     private val airports: AirportCatalogService,
     private val source: AirportKnowledgeCatalogueSource,
+    private val briefingSource: io.tripventory.briefing.AirportBriefingCatalogueSource? = null,
+    private val communityService: io.tripventory.briefing.BriefingCommunityService? = null,
+    private val flags: io.tripventory.briefing.BriefingFeatureFlags? = null,
 ) : AirportKnowledgeReader {
     /** The facts of an airport as of [today]. An airport without recorded facts returns an empty list (all unknown). */
     override fun knowledge(identifier: String, today: LocalDate, languageTag: String): AirportKnowledgeDto {
@@ -116,6 +152,34 @@ class AirportKnowledgeService(
         if (airport.lifecycleStatus != "ACTIVE") return AirportKnowledgeDto(emptyList())
         val facts = source.factsFor(iata, airport.geoEntityId, today).map { it.toDto(today, languageTag) }
         return AirportKnowledgeDto(facts, airport.geoEntityId.toString().takeIf { facts.isNotEmpty() })
+    }
+
+    override fun knowledgeWithDetails(
+        identifier: String,
+        today: LocalDate,
+        languageTag: String,
+        includeDetails: Boolean,
+    ): AirportKnowledgeDto {
+        if (!includeDetails) return knowledge(identifier, today, languageTag)
+        val airport = airports.requireByIataCode(identifier)
+        val iata = requireNotNull(airport.iataCode)
+        if (airport.lifecycleStatus != "ACTIVE") return AirportKnowledgeDto(emptyList())
+        val facts = source.factsFor(iata, airport.geoEntityId, today).map { it.toDto(today, languageTag) }
+        val detailsEnabled = flags?.details ?: true
+        val briefing = if (detailsEnabled) briefingSource?.briefingFor(iata, airport.geoEntityId)?.currentVerifiedDetails(today) else null
+        val baggageAgg = if (flags?.baggageStats == true) communityService?.getBaggageAggregates(iata, expectedAirportId = airport.geoEntityId) else null
+        val wifiAgg = if (flags?.wifiReports == true) communityService?.getWifiAggregates(iata, expectedAirportId = airport.geoEntityId) else null
+        val airportId = airport.geoEntityId.toString().takeIf {
+            facts.isNotEmpty() || briefing != null || !baggageAgg.isNullOrEmpty() || !wifiAgg.isNullOrEmpty()
+        }
+        return AirportKnowledgeDto(
+            facts = facts,
+            airportId = airportId,
+            catalogueVersion = briefingSource?.catalogueVersion().takeIf { briefing != null },
+            briefing = briefing,
+            baggageAggregates = baggageAgg?.takeIf { it.isNotEmpty() },
+            wifiAggregates = wifiAgg?.takeIf { it.isNotEmpty() },
+        )
     }
 }
 

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "744bf05a-9ffb-3186-95d9-8900e879f030",
+  "iata": "PIS",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Poitiers-Biard Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-pis-official",
+      "url": "https://www.poitiers.aeroport.fr/",
+      "publisher": "Poitiers-Biard Airport",
+      "locator": "Official PIS airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9ab52705-7c7a-3c1b-9542-e18b49025271",
+  "iata": "LCJ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Łódź Władysław Reymont Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-lcj-fast-track",
+      "terminal": "t1",
+      "gateOrLandmark": "Departures security / information desk",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.lodz-airport.pl/pl/strefa-pasazera/twoja-podroz/fast-track",
+      "airportId": "9ab52705-7c7a-3c1b-9542-e18b49025271"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-lcj-fast-track",
+      "placeId": "p-lcj-fast-track",
+      "category": "FAST_TRACK",
+      "operator": "Łódź Airport",
+      "booking": "Airport information desk",
+      "instructionKey": "lcj.fast.track"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-lcj-bus-65",
+      "origin": "Łódź Airport",
+      "destination": "Łódź Fabryczna / Kaliska",
+      "modes": [
+        "BUS"
+      ],
+      "boardingPoint": "Terminal bus stop (lines 65A/65B)",
+      "instructionKey": "lcj.bus.65"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lcj-official",
+      "url": "https://www.lodzairport.com/",
+      "publisher": "Łódź Airport",
+      "locator": "Official LCJ airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-lcj-transit",
+      "url": "https://www.lodz-airport.pl/pl/strefa-pasazera/dojazd-do-lotniska",
+      "publisher": "Łódź Airport",
+      "locator": "City buses 65A / 65B to Łódź Fabryczna / Kaliska",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-lcj-fast-track",
+      "url": "https://www.lodz-airport.pl/pl/strefa-pasazera/twoja-podroz/fast-track",
+      "publisher": "Łódź Airport",
+      "locator": "Fast Track booking at airport info desk",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-lcj-guide",
+      "url": "https://www.lodz-airport.pl/pl/440/lotnisko-lodz-lcj-w-praktyce-gniazdka-jedzenie-strefy-ciszy-wi-fi",
+      "publisher": "Łódź Airport",
+      "locator": "Free Wi-Fi, power outlets & quiet zones",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-lcj-fast-track",
+      "fields": [
+        "category",
+        "booking"
+      ],
+      "evidenceIds": [
+        "ev-lcj-fast-track"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "jrn-lcj-bus-65",
+      "fields": [
+        "modes",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-lcj-transit"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "lcj.bus.65": "MPK buses 65A and 65B link the airport with Łódź Fabryczna (~30 min); 65B also serves Łódź Kaliska.",
+    "lcj.fast.track": "Fast Track security pass is bookable at the airport information desk."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "MPK 65A/65B buses, Fast Track info desk booking, and free Wi-Fi/outlets verified; water refill & exact SSID pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "lcj-free-wifi",
+      "terminal": "t1",
+      "zone": "MIXED",
+      "networkLabel": "Łódź Airport Free Wi-Fi",
+      "ssid": null,
+      "ssidNoteEn": "Exact broadcast SSID not stated on the referenced official guide.",
+      "operator": "Łódź Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-lcj-guide"
+      ]
+    }
+  ]
+}

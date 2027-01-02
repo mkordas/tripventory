@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "42e1d7da-a49a-3ef5-b05a-7414ab999fda",
+  "iata": "TFN",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Tenerife Norte-Ciudad de La Laguna Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tfn-official",
+      "url": "https://www.aena.es/en/tenerife-norte-ciudad-de-la-laguna.html",
+      "publisher": "Tenerife Norte-Ciudad de La Laguna Airport",
+      "locator": "Official TFN airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-tfn-aena-wifi",
+      "url": "https://www.aena.es/en/tenerife-norte-ciudad-de-la-laguna/airport-services/wifi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena (free email guest login)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official Aena free Wi-Fi SSID (Airport Free Wifi Aena, email guest login) verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "tfn-aena-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport Free Wifi Aena",
+      "ssid": "Airport Free Wifi Aena",
+      "operator": "Aena",
+      "isFree": true,
+      "passwordPolicy": "EMAIL_REQUIRED",
+      "loginStepsEn": "Connect to Airport Free Wifi Aena and log in with email as a guest on the welcome portal.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-tfn-aena-wifi"
+      ]
+    }
+  ]
+}

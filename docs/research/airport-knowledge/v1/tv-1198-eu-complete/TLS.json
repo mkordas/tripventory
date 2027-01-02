@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e0ad90f0-0013-350e-978a-cfa5330ef8b4",
+  "iata": "TLS",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Toulouse-Blagnac Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tls-croix-du-sud",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.toulouse.aeroport.fr/en/shopping-and-services/croix-du-sud-lounge",
+      "localName": "Croix du Sud Lounge",
+      "airportId": "e0ad90f0-0013-350e-978a-cfa5330ef8b4"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-tls-lounge",
+      "placeId": "p-tls-croix-du-sud",
+      "category": "LOUNGE",
+      "operator": "Toulouse-Blagnac Airport",
+      "instructionKey": "tls.lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tls-official",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=FR_LFBO",
+      "publisher": "Eurostat",
+      "locator": "Official 2025 passenger statistics reference for TLS/LFBO (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-tls-lounge",
+      "url": "https://www.toulouse.aeroport.fr/en/shopping-and-services/croix-du-sud-lounge",
+      "publisher": "Toulouse-Blagnac Airport",
+      "locator": "Croix du Sud Lounge (free Wi-Fi, drinks/snacks)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-tls-faq",
+      "url": "https://www.toulouse.aeroport.fr/en/frequently-asked-questions",
+      "publisher": "Toulouse-Blagnac Airport",
+      "locator": "Lounge FAQ — children under 6 free",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-tls-lounge",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-tls-lounge",
+        "ev-tls-faq"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "tls.lounge": "Croix du Sud Lounge offers free Wi-Fi, drinks, and snacks; children under 6 enter free."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Croix du Sud Lounge (free Wi-Fi, children <6 free) verified; Wi-Fi SSID, security CT status & transit pending."
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "tls-croix-du-sud",
+      "airportId": "e0ad90f0-0013-350e-978a-cfa5330ef8b4",
+      "placeId": "p-tls-croix-du-sud",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "UNKNOWN",
+      "name": "Croix du Sud Lounge",
+      "operator": "Toulouse-Blagnac Airport",
+      "childrenPolicy": "Children under 6 free",
+      "evidenceIds": [
+        "ev-tls-lounge",
+        "ev-tls-faq"
+      ]
+    }
+  ]
+}

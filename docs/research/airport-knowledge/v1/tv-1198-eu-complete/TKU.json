@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0cbe2c3c-7e9b-3f18-895c-1fcf85660bdb",
+  "iata": "TKU",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Turku Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tku-official",
+      "url": "https://www.finavia.fi/en/turku/",
+      "publisher": "Turku Airport",
+      "locator": "Official TKU airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

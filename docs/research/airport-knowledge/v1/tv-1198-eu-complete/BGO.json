@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0bdb3356-f18e-3c0b-a82c-67ecb1847026",
+  "iata": "BGO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Bergen Airport, Flesland passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bgo-water-airside",
+      "terminal": "t1",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "airportId": "0bdb3356-f18e-3c0b-a82c-67ecb1847026"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bgo-water",
+      "placeId": "p-bgo-water-airside",
+      "category": "WATER_REFILL",
+      "operator": "Avinor AS",
+      "instructionKey": "bgo.water.avinor"
+    }
+  ],
+  "journeys": [],
+  "offers": [
+    {
+      "id": "off-bgo-water-free",
+      "serviceId": "svc-bgo-water",
+      "priceType": "FREE",
+      "unit": "PER_USE"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-bgo-official",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENBR",
+      "publisher": "Eurostat",
+      "locator": "Official 2025 passenger statistics reference for BGO/ENBR (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bgo-avinor-ops",
+      "url": "https://www.avinor.no/en/practical-info/travel-with-children/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide guidance: refill an empty bottle at multiple locations in the terminal after security; specific airport fountain locations not stated.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bgo-avinor-wifi",
+      "url": "https://www.avinor.no/en/practical-info/wifi/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide wireless internet: AIRPORT network, 4 hours free, log in again for more time.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bgo-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bgo-avinor-ops"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "bgo.water.avinor": "Avinor provides free drinking water bottle refill at all Avinor airports."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Avinor network-wide 4h free Wi-Fi (SSID: AIRPORT) and free water refill verified; exact fountain locations, security CT status & lounges pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "bgo-avinor-airport",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "AIRPORT (Avinor Free Wi-Fi, 4 h)",
+      "ssid": "AIRPORT",
+      "operator": "Avinor AS",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "timeLimitMinutes": 240,
+      "loginStepsEn": "Select the wireless network \"AIRPORT\" (free for 4 hours at all Avinor airports).",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-bgo-avinor-wifi"
+      ]
+    }
+  ]
+}

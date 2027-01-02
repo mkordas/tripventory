@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f8a6cf73-b4b4-36b4-9907-bf90cf75d757",
+  "iata": "VXO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Växjö Kronoberg Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-vxo-official",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=SE_ESMX",
+      "publisher": "Eurostat",
+      "locator": "Official 2025 passenger statistics for VXO/ESMX (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

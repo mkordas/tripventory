@@ -7,6 +7,11 @@
       "id": "unspecified",
       "name": "Warsaw Chopin Airport passenger areas",
       "active": true
+    },
+    {
+      "id": "tA",
+      "name": "Terminal A (Schengen & Non-Schengen)",
+      "active": true
     }
   ],
   "places": [
@@ -18,9 +23,91 @@
       "flow": "ARRIVALS",
       "securitySide": "LANDSIDE",
       "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-waw-lounge-preludium",
+      "terminal": "tA",
+      "gateOrLandmark": "Schengen departures airside",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://lotnisko-chopina.pl/en/our-services/preludium-executive-lounge/",
+      "localName": "Preludium Executive Lounge",
+      "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339"
+    },
+    {
+      "id": "p-waw-lounge-fantazja",
+      "terminal": "tA",
+      "gateOrLandmark": "Schengen departures airside",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://lotnisko-chopina.pl/en/our-services/fantazja-executive-lounge/",
+      "localName": "Fantazja Executive Lounge",
+      "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339"
+    },
+    {
+      "id": "p-waw-lounge-etiuda",
+      "terminal": "tA",
+      "gateOrLandmark": "Non-Schengen departures airside",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "officialMapUrl": "https://lotnisko-chopina.pl/en/our-services/salon-executive-etiuda/",
+      "localName": "Etiuda Executive Lounge",
+      "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339"
+    },
+    {
+      "id": "p-waw-water-airside",
+      "terminal": "tA",
+      "gateOrLandmark": "Airside drinking water fountains (Schengen & Non-Schengen)",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://lotnisko-chopina.pl/pl/udogodnienia/poidelka-darmowa-woda-pitna/",
+      "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339"
+    },
+    {
+      "id": "p-waw-bus-terminal",
+      "terminal": "tA",
+      "gateOrLandmark": "21-stand bus terminal outside south pier Arrivals",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://lotnisko-chopina.pl/en/to-and-from-the-airport/",
+      "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "id": "svc-waw-lounge-preludium",
+      "placeId": "p-waw-lounge-preludium",
+      "category": "LOUNGE",
+      "operator": "PPL / Chopin Airport",
+      "instructionKey": "waw.lounge.walkup"
+    },
+    {
+      "id": "svc-waw-lounge-fantazja",
+      "placeId": "p-waw-lounge-fantazja",
+      "category": "LOUNGE",
+      "operator": "PPL / Chopin Airport",
+      "instructionKey": "waw.lounge.walkup"
+    },
+    {
+      "id": "svc-waw-lounge-etiuda",
+      "placeId": "p-waw-lounge-etiuda",
+      "category": "LOUNGE",
+      "operator": "PPL / Chopin Airport",
+      "instructionKey": "waw.lounge.walkup"
+    },
+    {
+      "id": "svc-waw-water",
+      "placeId": "p-waw-water-airside",
+      "category": "WATER_REFILL",
+      "operator": "Warsaw Chopin Airport",
+      "instructionKey": "waw.water.free"
+    }
+  ],
   "journeys": [
     {
       "id": "jrn-waw-city-rail",
@@ -35,9 +122,51 @@
           "direction": "WAW to city center"
         }
       ]
+    },
+    {
+      "id": "jrn-waw-bus",
+      "origin": "Warsaw Chopin Airport (south pier bus terminal)",
+      "destination": "Warsaw city & region",
+      "modes": [
+        "BUS"
+      ],
+      "ticketRules": "ZTM minimum 75-minute ticket recommended for Centrum trips",
+      "boardingPoint": "21-stand bus terminal outside Arrivals south pier",
+      "instructionKey": "waw.bus.city"
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "id": "off-svc-waw-lounge-preludium",
+      "serviceId": "svc-waw-lounge-preludium",
+      "priceType": "FROM",
+      "amount": "210.00",
+      "currency": "PLN",
+      "unit": "PER_PERSON"
+    },
+    {
+      "id": "off-svc-waw-lounge-fantazja",
+      "serviceId": "svc-waw-lounge-fantazja",
+      "priceType": "FROM",
+      "amount": "210.00",
+      "currency": "PLN",
+      "unit": "PER_PERSON"
+    },
+    {
+      "id": "off-svc-waw-lounge-etiuda",
+      "serviceId": "svc-waw-lounge-etiuda",
+      "priceType": "FROM",
+      "amount": "210.00",
+      "currency": "PLN",
+      "unit": "PER_PERSON"
+    },
+    {
+      "id": "off-waw-water-free",
+      "serviceId": "svc-waw-water",
+      "priceType": "FREE",
+      "unit": "PER_USE"
+    }
+  ],
   "evidence": [
     {
       "id": "ev-waw-1",
@@ -47,6 +176,70 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-waw-lounges",
+      "url": "https://lotnisko-chopina.pl/en/our-services/executive-lounges/",
+      "publisher": "Warsaw Chopin Airport",
+      "locator": "Executive Lounges directory (walk-up from 210 PLN)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-waw-preludium",
+      "url": "https://lotnisko-chopina.pl/en/our-services/preludium-executive-lounge/",
+      "publisher": "Warsaw Chopin Airport",
+      "locator": "Preludium Executive Lounge (Schengen)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-waw-fantazja",
+      "url": "https://lotnisko-chopina.pl/en/our-services/fantazja-executive-lounge/",
+      "publisher": "Warsaw Chopin Airport",
+      "locator": "Fantazja Executive Lounge (Schengen)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-waw-etiuda",
+      "url": "https://lotnisko-chopina.pl/en/our-services/salon-executive-etiuda/",
+      "publisher": "Warsaw Chopin Airport",
+      "locator": "Etiuda Executive Lounge (Non-Schengen)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-waw-water",
+      "url": "https://lotnisko-chopina.pl/pl/udogodnienia/poidelka-darmowa-woda-pitna/",
+      "publisher": "Warsaw Chopin Airport",
+      "locator": "Free drinking water fountains",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-waw-security-2026",
+      "url": "https://lotnisko-chopina.pl/pl/aktualnosci/modernizacja-stref-kontroli-bezpieczenstwa-mozliwe-utrudnienia/",
+      "publisher": "Warsaw Chopin Airport",
+      "locator": "Security modernization notice (100 ml limit unchanged)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2026-05-01"
+    },
+    {
+      "id": "ev-waw-transport",
+      "url": "https://lotnisko-chopina.pl/en/to-and-from-the-airport/",
+      "publisher": "Warsaw Chopin Airport",
+      "locator": "SKM/KM underground rail & 21-stand bus terminal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -60,10 +253,71 @@
       "evidenceIds": [
         "ev-waw-1"
       ]
+    },
+    {
+      "subjectId": "svc-waw-lounge-preludium",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-waw-lounges",
+        "ev-waw-preludium"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "svc-waw-lounge-fantazja",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-waw-lounges",
+        "ev-waw-fantazja"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "svc-waw-lounge-etiuda",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-waw-lounges",
+        "ev-waw-etiuda"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "svc-waw-water",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-waw-water"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "jrn-waw-bus",
+      "fields": [
+        "modes",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-waw-transport"
+      ],
+      "reviewDue": "2027-04-01"
     }
   ],
   "copyEn": {
-    "waw.rail.city": "Direct rail link connects WAW to the city center."
+    "waw.rail.city": "Direct rail link connects WAW to the city center.",
+    "waw.lounge.walkup": "Executive Lounges (Preludium, Fantazja, Etiuda) accept walk-up access from 210 PLN.",
+    "waw.water.free": "Free drinking water fountains are available airside for refilling empty bottles after security.",
+    "waw.bus.city": "21-stand bus terminal in front of the south pier Arrivals serves city and regional buses; SKM/KM trains reach Warszawa Centrum in ~30 min (min. 75-min ZTM ticket)."
   },
   "coverage": [
     {
@@ -77,6 +331,114 @@
         "CITY_RAIL"
       ],
       "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "tA"
+      ],
+      "scenarios": [
+        "departure",
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official lounges, water fountains, 100 ml security modernization notice, and SKM/KM/bus links verified; Wi-Fi SSID and lounge program matrix pending."
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-waw-std",
+      "terminal": "tA",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "bagCapacityMl": 1000,
+      "requiresTransparentBag": true,
+      "notesEn": "Standard 100 ml liquid limit remains in force during 2026 security zone modernization.",
+      "validFrom": "2026-05-01",
+      "evidenceIds": [
+        "ev-waw-security-2026"
+      ]
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "waw-preludium",
+      "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339",
+      "placeId": "p-waw-lounge-preludium",
+      "terminal": "tA",
+      "zone": "AIRSIDE",
+      "borderZone": "SCHENGEN",
+      "name": "Preludium Executive Lounge",
+      "operator": "Warsaw Chopin Airport",
+      "walkupPriceAmount": "210.00",
+      "walkupPriceCurrency": "PLN",
+      "programs": [
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://lotnisko-chopina.pl/en/our-services/executive-lounges/",
+          "evidenceId": "ev-waw-lounges"
+        }
+      ],
+      "evidenceIds": [
+        "ev-waw-lounges",
+        "ev-waw-preludium"
+      ]
+    },
+    {
+      "branchId": "waw-fantazja",
+      "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339",
+      "placeId": "p-waw-lounge-fantazja",
+      "terminal": "tA",
+      "zone": "AIRSIDE",
+      "borderZone": "SCHENGEN",
+      "name": "Fantazja Executive Lounge",
+      "operator": "Warsaw Chopin Airport",
+      "walkupPriceAmount": "210.00",
+      "walkupPriceCurrency": "PLN",
+      "programs": [
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://lotnisko-chopina.pl/en/our-services/executive-lounges/",
+          "evidenceId": "ev-waw-lounges"
+        }
+      ],
+      "evidenceIds": [
+        "ev-waw-lounges",
+        "ev-waw-fantazja"
+      ]
+    },
+    {
+      "branchId": "waw-etiuda",
+      "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339",
+      "placeId": "p-waw-lounge-etiuda",
+      "terminal": "tA",
+      "zone": "AIRSIDE",
+      "borderZone": "NON_SCHENGEN",
+      "name": "Etiuda Executive Lounge",
+      "operator": "Warsaw Chopin Airport",
+      "walkupPriceAmount": "210.00",
+      "walkupPriceCurrency": "PLN",
+      "programs": [
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://lotnisko-chopina.pl/en/our-services/executive-lounges/",
+          "evidenceId": "ev-waw-lounges"
+        }
+      ],
+      "evidenceIds": [
+        "ev-waw-lounges",
+        "ev-waw-etiuda"
+      ]
     }
   ]
 }

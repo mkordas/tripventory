@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8ce0ad5a-e38a-3b5d-9604-8f3efd870c3f",
+  "iata": "SKG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Thessaloniki Macedonia International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-skg-official",
+      "url": "https://www.skg-airport.gr/en",
+      "publisher": "Thessaloniki Macedonia International Airport",
+      "locator": "Official SKG airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-skg-sec-hcaa",
+      "url": "https://www.skg-airport.gr/en/category-detailed/ctg_id-40/nd_id-422",
+      "publisher": "Fraport Greece / HCAA",
+      "locator": "Security control: max 100 ml per container in 1 L clear bag; remove liquids and large electronics",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official Fraport Greece / HCAA 100 ml security rules verified; Wi-Fi SSID, lounges & transit pending."
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-skg-hcaa-100",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "bagCapacityMl": 1000,
+      "requiresTransparentBag": true,
+      "removeLiquids": true,
+      "removeElectronics": true,
+      "notesEn": "HCAA protocol: liquids up to 100 ml in one clear 1 L bag; remove liquids and large electrical items for screening.",
+      "evidenceIds": [
+        "ev-skg-sec-hcaa"
+      ]
+    }
+  ]
+}

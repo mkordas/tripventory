@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "ae8c4f72-0b65-389e-b6ef-e6d6008c950b",
+  "iata": "VOL",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Nea Anchialos National Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-vol-official",
+      "url": "https://hcaa.gov.gr/en/foreis-leitoyrgias-aerodromion",
+      "publisher": "Hellenic Civil Aviation Authority (HCAA)",
+      "locator": "Official airport operators directory listing Nea Anchialos Airport (HASP)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

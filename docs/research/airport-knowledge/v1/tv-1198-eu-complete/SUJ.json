@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bbfacf6e-30de-3751-a737-af09e2db9ec6",
+  "iata": "SUJ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Satu Mare International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-suj-official",
+      "url": "https://www.aeroportulsatumare.ro/en/",
+      "publisher": "Satu Mare International Airport",
+      "locator": "Official SUJ airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

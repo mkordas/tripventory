@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "572fd9c3-a37a-3f61-8e19-c92b5767d97f",
+  "iata": "ZTH",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Zakynthos International Airport \"Dionysios Solomos\" passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-zth-official",
+      "url": "https://www.zth-airport.gr",
+      "publisher": "Zakynthos International Airport \"Dionysios Solomos\"",
+      "locator": "Official ZTH airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

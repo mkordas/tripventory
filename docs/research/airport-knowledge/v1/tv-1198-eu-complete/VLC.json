@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9d4fb14d-a6ba-34bf-95f5-24325b50e2ce",
+  "iata": "VLC",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Valencia Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-vlc-official",
+      "url": "https://www.aena.es/en/valencia.html",
+      "publisher": "Valencia Airport",
+      "locator": "Official VLC airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-vlc-aena-wifi",
+      "url": "https://www.aena.es/en/valencia/airports-services/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena (free email guest login)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official Aena free Wi-Fi SSID (Airport Free Wifi Aena, email guest login) verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "vlc-aena-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport Free Wifi Aena",
+      "ssid": "Airport Free Wifi Aena",
+      "operator": "Aena",
+      "isFree": true,
+      "passwordPolicy": "EMAIL_REQUIRED",
+      "loginStepsEn": "Connect to Airport Free Wifi Aena and log in with email as a guest on the welcome portal.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-vlc-aena-wifi"
+      ]
+    }
+  ]
+}

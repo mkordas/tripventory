@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f07901e5-70ea-3f97-82cb-0838486134b9",
+  "iata": "PMF",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Parma Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-pmf-official",
+      "url": "https://www.parma-airport.it/en/",
+      "publisher": "Parma International Airport",
+      "locator": "Official PMF airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

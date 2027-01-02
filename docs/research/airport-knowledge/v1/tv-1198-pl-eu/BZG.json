@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e2aa85b5-df4f-3e54-8d90-23c32ea41056",
+  "iata": "BZG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Bydgoszcz Ignacy Jan Paderewski Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bzg-lounge",
+      "terminal": "t1",
+      "level": "1",
+      "gateOrLandmark": "Schengen airside, 1st floor",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://plb.pl/en/business-executive-lounge/",
+      "localName": "Business Executive Lounge",
+      "airportId": "e2aa85b5-df4f-3e54-8d90-23c32ea41056"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bzg-lounge",
+      "placeId": "p-bzg-lounge",
+      "category": "LOUNGE",
+      "operator": "Bydgoszcz Airport",
+      "hours": "Open for LOT flights and 24h pre-booking",
+      "instructionKey": "bzg.lounge"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-bzg-bus80",
+      "origin": "Bydgoszcz Airport",
+      "destination": "Bydgoszcz centre / rail station",
+      "modes": [
+        "BUS"
+      ],
+      "boardingPoint": "Terminal bus stop (line 80)",
+      "instructionKey": "bzg.bus80"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bzg-official",
+      "url": "https://plb.pl/",
+      "publisher": "Bydgoszcz Airport",
+      "locator": "Official BZG airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bzg-bus",
+      "url": "https://plb.pl/en/bus/",
+      "publisher": "Bydgoszcz Airport",
+      "locator": "City bus line 80 (~15 min to centre / rail station)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-bzg-lounge",
+      "url": "https://plb.pl/en/business-executive-lounge/",
+      "publisher": "Bydgoszcz Airport",
+      "locator": "Business Executive Lounge (1st floor Schengen, programs, LOT/24h pre-booking)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-bzg-bus80",
+      "fields": [
+        "modes",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-bzg-bus"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "svc-bzg-lounge",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-bzg-lounge"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "bzg.bus80": "Public bus line 80 links Bydgoszcz Airport with the city centre and main rail station in ~15 min.",
+    "bzg.lounge": "Business Executive Lounge (1st floor Schengen) opens for LOT flights and 24h pre-bookings; accepts Priority Pass, LOT Business, Star Alliance Gold, Miles & More HON/Senator. Historical 2019 terms PDF listed 65 PLN gross (kids <=3 free) — verify current walk-up price."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Bus line 80 (~15 min) and Business Executive Lounge programs verified; current walk-up price, water refill & Wi-Fi SSID pending."
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "bzg-bel",
+      "airportId": "e2aa85b5-df4f-3e54-8d90-23c32ea41056",
+      "placeId": "p-bzg-lounge",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "SCHENGEN",
+      "name": "Business Executive Lounge",
+      "operator": "Bydgoszcz Airport",
+      "programs": [
+        {
+          "program": "PRIORITY_PASS",
+          "linkOnly": false,
+          "sourceUrl": "https://plb.pl/en/business-executive-lounge/",
+          "evidenceId": "ev-bzg-lounge"
+        },
+        {
+          "program": "LOT_BUSINESS",
+          "linkOnly": false,
+          "sourceUrl": "https://plb.pl/en/business-executive-lounge/",
+          "evidenceId": "ev-bzg-lounge"
+        },
+        {
+          "program": "STAR_ALLIANCE_GOLD",
+          "linkOnly": false,
+          "sourceUrl": "https://plb.pl/en/business-executive-lounge/",
+          "evidenceId": "ev-bzg-lounge"
+        },
+        {
+          "program": "MILES_AND_MORE_HON_SEN",
+          "linkOnly": false,
+          "sourceUrl": "https://plb.pl/en/business-executive-lounge/",
+          "evidenceId": "ev-bzg-lounge"
+        }
+      ],
+      "evidenceIds": [
+        "ev-bzg-lounge"
+      ]
+    }
+  ]
+}

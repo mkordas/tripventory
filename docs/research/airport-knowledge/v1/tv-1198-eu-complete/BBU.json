@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "16391d91-5dd0-384b-9faa-b77da307936e",
+  "iata": "BBU",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Bucharest Băneasa Aurel Vlaicu International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bbu-official",
+      "url": "https://bucharestairports.ro/aeroportul-international-bucuresti-baneasa-aurel-vlaicu/",
+      "publisher": "Bucharest National Airports Company (CNAB)",
+      "locator": "Official BBU airport page",
+      "sourceLanguage": "ro",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

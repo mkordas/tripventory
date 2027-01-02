@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1",
+  "airportId": "af081163-e5a9-3f10-ac13-76a4a9f665ff",
+  "iata": "AES",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Ålesund Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-aes-water-airside",
+      "terminal": "t1",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "airportId": "af081163-e5a9-3f10-ac13-76a4a9f665ff"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-aes-water",
+      "placeId": "p-aes-water-airside",
+      "category": "WATER_REFILL",
+      "operator": "Avinor AS",
+      "instructionKey": "aes.water.avinor"
+    }
+  ],
+  "journeys": [],
+  "offers": [
+    {
+      "id": "off-aes-water-free",
+      "serviceId": "svc-aes-water",
+      "priceType": "FREE",
+      "unit": "PER_USE"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-aes-official",
+      "url": "https://www.avinor.no/airport/alesund/",
+      "publisher": "Ålesund Airport",
+      "locator": "Official AES airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-aes-avinor-ops",
+      "url": "https://www.avinor.no/en/practical-info/travel-with-children/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide guidance: refill an empty bottle at multiple locations in the terminal after security; specific airport fountain locations not stated.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-aes-avinor-wifi",
+      "url": "https://www.avinor.no/en/practical-info/wifi/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide wireless internet: AIRPORT network, 4 hours free, log in again for more time.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-aes-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-aes-avinor-ops"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "aes.water.avinor": "Avinor provides free drinking water bottle refill at all Avinor airports."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Avinor network-wide 4h free Wi-Fi (SSID: AIRPORT) and free water refill verified; exact fountain locations, security CT status & lounges pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "aes-avinor-airport",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "AIRPORT (Avinor Free Wi-Fi, 4 h)",
+      "ssid": "AIRPORT",
+      "operator": "Avinor AS",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "timeLimitMinutes": 240,
+      "loginStepsEn": "Select the wireless network \"AIRPORT\" (free for 4 hours at all Avinor airports).",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-aes-avinor-wifi"
+      ]
+    }
+  ]
+}

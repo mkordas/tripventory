@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d101071b-9ca5-3c5b-a93f-7b0f79b1f8c4",
+  "iata": "RDO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Warsaw-Radom Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-rdo-bus-5-14",
+      "origin": "Warszawa-Radom Airport",
+      "destination": "Radom Główny PKP station",
+      "modes": [
+        "BUS"
+      ],
+      "frequency": "30-40 min weekdays / 40 min weekends",
+      "boardingPoint": "Kiss&Fly / terminal bus stands",
+      "instructionKey": "rdo.bus"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-rdo-official",
+      "url": "https://www.lotniskowarszawa-radom.pl/",
+      "publisher": "Warsaw-Radom Airport",
+      "locator": "Official RDO airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-rdo-transport",
+      "url": "https://www.lotniskowarszawa-radom.pl/en/for-the-passenger/transport-and-parking",
+      "publisher": "Warszawa-Radom Airport",
+      "locator": "Direct city buses 5 & 14 from Radom Główny PKP (30-40 min weekdays / 40 min weekends)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-rdo-bus-5-14",
+      "fields": [
+        "modes",
+        "frequency",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-rdo-transport"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "rdo.bus": "Direct city buses 5 and 14 connect Radom Główny PKP station with the terminal (every 30–40 min weekdays, 40 min weekends; ticket machines at Kiss&Fly/bus stands)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "City buses 5 & 14 to Radom Główny PKP verified; water refill, lounge & Wi-Fi SSID pending."
+    }
+  ]
+}

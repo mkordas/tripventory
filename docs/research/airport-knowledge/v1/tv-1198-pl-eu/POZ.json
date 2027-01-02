@@ -1,0 +1,224 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2a843fce-7ef2-369d-91e3-144af510109b",
+  "iata": "POZ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Poznań-Ławica Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-poz-lounge",
+      "airportId": "2a843fce-7ef2-369d-91e3-144af510109b",
+      "terminal": "t1",
+      "gateOrLandmark": "Business Executive Lounge (airside departures)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-poz-fast-track",
+      "airportId": "2a843fce-7ef2-369d-91e3-144af510109b",
+      "terminal": "t1",
+      "gateOrLandmark": "Fast Track security lane",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-poz-wrap",
+      "airportId": "2a843fce-7ef2-369d-91e3-144af510109b",
+      "terminal": "t1",
+      "gateOrLandmark": "Wrap Bag (public departures hall, 24h)",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-poz-lounge",
+      "placeId": "p-poz-lounge",
+      "category": "LOUNGE",
+      "operator": "Poznań-Ławica Airport",
+      "booking": "Online sales via poznanairport.pl / airportpoznan.pl",
+      "instructionKey": "poz.lounge.bel"
+    },
+    {
+      "id": "svc-poz-fast-track",
+      "placeId": "p-poz-fast-track",
+      "category": "FAST_TRACK",
+      "operator": "Poznań-Ławica Airport",
+      "booking": "Online sales via poznanairport.pl",
+      "instructionKey": "poz.fasttrack"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-poz-official",
+      "url": "https://poznanairport.pl/en/",
+      "publisher": "Poznań-Ławica Airport",
+      "locator": "Official POZ airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-poz-bel-pdf",
+      "url": "https://poznanairport.pl/wp-content/uploads/2025/04/BEL_regulamin-2025_WEB.pdf",
+      "publisher": "Poznań-Ławica Airport",
+      "locator": "Business Executive Lounge regulations effective 2025-04-01",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-poz-ft",
+      "url": "https://poznanairport.pl/aktualnosci/biznes/przyspiesz-swoja-podroz-z-usluga-fast-track/",
+      "publisher": "Poznań-Ławica Airport",
+      "locator": "Official notice on online Fast Track and BEL booking",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-poz-shops",
+      "url": "https://poznanairport.pl/dla-pasazerow/sklepy-i-uslugi/",
+      "publisher": "Poznań-Ławica Airport",
+      "locator": "Official shops and services directory (Baltona Duty Free 24/7, Wrap Bag 24h)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-poz-security-ct",
+      "url": "https://poznanairport.pl/aktualnosci/biznes/przebudowa-2025/wprowadzamy-ulatwienia-dla-pasazerow-wieksze-limity-na-przewoz-plynow/",
+      "publisher": "Poznań-Ławica Airport",
+      "locator": "CT scanner 2 L liquids announcement",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-poz-wifi",
+      "url": "https://poznanairport.pl/en/for-passengers/wi-fi/",
+      "publisher": "Poznań-Ławica Airport",
+      "locator": "Free Wi-Fi by Orange (30-min repeatable guest session)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-poz-lounge",
+      "fields": [
+        "placeId",
+        "operator",
+        "booking"
+      ],
+      "evidenceIds": [
+        "ev-poz-bel-pdf",
+        "ev-poz-ft"
+      ]
+    },
+    {
+      "subjectId": "svc-poz-fast-track",
+      "fields": [
+        "placeId",
+        "booking"
+      ],
+      "evidenceIds": [
+        "ev-poz-ft"
+      ]
+    },
+    {
+      "subjectId": "p-poz-wrap",
+      "fields": [
+        "gateOrLandmark"
+      ],
+      "evidenceIds": [
+        "ev-poz-shops"
+      ]
+    }
+  ],
+  "copyEn": {
+    "poz.lounge.bel": "Business Executive Lounge offers hot/cold drinks, snacks, press, Wi-Fi and office equipment; online purchase available per official 2025 terms.",
+    "poz.fasttrack": "Fast Track priority security lane is bookable online on poznanairport.pl."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "CT 2 L security limit, free 30-min Orange Wi-Fi, Business Executive Lounge profile verified; lounge walk-up fee & water refill location pending."
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "poz-t1-bel",
+      "airportId": "2a843fce-7ef2-369d-91e3-144af510109b",
+      "placeId": "p-poz-lounge",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "UNKNOWN",
+      "name": "Business Executive Lounge",
+      "operator": "Poznań-Ławica Airport",
+      "evidenceIds": [
+        "ev-poz-bel-pdf"
+      ]
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-poz-t1-ct",
+      "terminal": "t1",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "Upgraded CT screening allows liquids, gels, and aerosols up to 2 L in hand baggage.",
+      "evidenceIds": [
+        "ev-poz-security-ct"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "poz-orange-free-wifi",
+      "terminal": "t1",
+      "zone": "MIXED",
+      "networkLabel": "Poznań Airport Free Wi-Fi (Orange)",
+      "ssid": null,
+      "ssidNoteEn": "Exact broadcast SSID not published on the official English Wi-Fi page.",
+      "operator": "Orange",
+      "isFree": true,
+      "passwordPolicy": "NONE",
+      "timeLimitMinutes": 30,
+      "loginStepsEn": "Connect to the Orange airport hotspot; 30-minute guest session, repeatable after expiry.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-poz-wifi"
+      ]
+    }
+  ]
+}

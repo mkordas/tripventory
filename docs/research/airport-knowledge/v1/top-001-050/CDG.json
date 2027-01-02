@@ -190,11 +190,11 @@
     {
       "id": "ev-cdg-lounges",
       "url": "https://www.parisaeroport.fr/en/passengers/at-the-airport/lounges-premium-services/cdg",
-      "publisher": "Paris Aéroport",
-      "locator": "Lounges directory",
+      "publisher": "Paris Aéroport (Groupe ADP)",
+      "locator": "CDG lounges directory (16 lounges)",
       "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
-      "reviewDue": "2027-03-24"
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     },
     {
       "id": "ev-cdg-rest",
@@ -204,6 +204,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-cdg-wifi",
+      "url": "https://www.parisaeroport.fr/en/passengers/at-the-airport/services/wifi/cdg",
+      "publisher": "Paris Aéroport (Groupe ADP)",
+      "locator": "Free Wi-Fi SSID WIFI-AIRPORT at CDG",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -304,6 +313,22 @@
         "lounges"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "cdg-wifi-airport",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "WIFI-AIRPORT",
+      "ssid": "WIFI-AIRPORT",
+      "operator": "Groupe ADP",
+      "isFree": true,
+      "passwordPolicy": "NONE",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-cdg-wifi"
+      ]
     }
   ]
 }

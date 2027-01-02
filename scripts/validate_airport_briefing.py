@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 IDENTITIES_TSV = REPO_ROOT / "backend/src/main/resources/catalogue/airport-knowledge-identities.tsv"
+DETAIL_ONLY_IDENTITIES_TSV = REPO_ROOT / "docs/research/airport-knowledge/detail-only-identities.tsv"
 WITHHELD_IDENTITIES_TSV = REPO_ROOT / "docs/research/airport-knowledge/withheld-identities.tsv"
 DEFAULT_RESEARCH_DIR = REPO_ROOT / "docs/research/airport-knowledge/v1"
 
@@ -60,6 +61,20 @@ COVERAGE_STATUSES = {
     "BLOCKED",
     "CONFLICT",
 }
+NON_RECORD_JSON_NAMES = {"pilot-scenarios.json", "scope-manifest.json"}
+TRANSFER_SCENARIOS = {"PRE_CHECKIN", "TRANSIT", "ARRIVAL", "MIXED"}
+TRANSFER_STATUSES = {"ACTIVE", "CLOSED", "NO_PUBLIC_DETAIL", "UNAVAILABLE", "UNKNOWN"}
+SECURITY_DIRECTIONS = {"DEPARTURES", "TRANSIT", "ARRIVALS", "ALL"}
+WIFI_ADS_TYPES = {"NONE", "BANNER", "MANDATORY_VIDEO", "RECURRING", "UNKNOWN"}
+WIFI_PASSWORD_POLICIES = {"NONE", "PUBLIC_SHARED", "PERSONAL_CODE", "SMS_OTP", "EMAIL_REQUIRED", "UNKNOWN"}
+LOUNGE_RATING_WEIGHTS = {
+    "comfort": 0.30,
+    "gastronomy": 0.25,
+    "workConnectivity": 0.15,
+    "hygieneAmenities": 0.15,
+    "serviceSpace": 0.15,
+}
+BAGGAGE_CHECK_RESULTS = {"YES", "NO", "UNKNOWN"}
 
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 IATA_RE = re.compile(r"^[A-Z0-9]{3}$")
@@ -337,6 +352,161 @@ def validate_record(
             if not isinstance(val, list) or not val:
                 errors.append(f"{label}: coverage[{i}].{req} must be a non-empty list")
 
+    security_rules = doc.get("securityRules")
+    if security_rules is not None:
+        if not isinstance(security_rules, list):
+            errors.append(f"{label}: securityRules must be a list")
+        else:
+            for i, rule in enumerate(security_rules):
+                if not isinstance(rule, dict):
+                    errors.append(f"{label}: securityRules[{i}] must be an object")
+                    continue
+                rid = rule.get("id")
+                if not isinstance(rid, str) or not rid.strip():
+                    errors.append(f"{label}: securityRules[{i}] requires non-empty id")
+                direction = rule.get("direction", "ALL")
+                if direction not in SECURITY_DIRECTIONS:
+                    errors.append(f"{label}: securityRules[{i}].direction invalid: {direction!r}")
+                for ml_field in ("containerLimitMl", "totalLimitMl", "bagCapacityMl"):
+                    ml = rule.get(ml_field)
+                    if ml is not None and (isinstance(ml, bool) or not isinstance(ml, int) or ml < 0):
+                        errors.append(f"{label}: securityRules[{i}].{ml_field} must be non-negative int")
+                extra = rule.get("additionalContainerLimitMl")
+                count = rule.get("additionalContainerCount")
+                if extra is not None or count is not None:
+                    if (type(extra) is not int or type(count) is not int or count <= 0
+                            or type(rule.get("containerLimitMl")) is not int or extra <= rule["containerLimitMl"]):
+                        errors.append(f"{label}: securityRules[{i}] additional allowance requires a positive count and a limit greater than the base limit")
+                    if not isinstance(rule.get("notesEn"), str) or not rule["notesEn"].strip():
+                        errors.append(f"{label}: securityRules[{i}] additional allowance requires a source note")
+                eids = rule.get("evidenceIds", [])
+                if not isinstance(eids, list) or any(eid not in evidence_ids for eid in eids):
+                    errors.append(f"{label}: securityRules[{i}].evidenceIds references unknown evidence")
+                parse_iso_date(rule.get("validFrom"), f"{label}: securityRules[{i}].validFrom", errors)
+                parse_iso_date(rule.get("validTo"), f"{label}: securityRules[{i}].validTo", errors)
+
+    terminal_transfers = doc.get("terminalTransfers")
+    if terminal_transfers is not None:
+        if not isinstance(terminal_transfers, list):
+            errors.append(f"{label}: terminalTransfers must be a list")
+        else:
+            for i, tr in enumerate(terminal_transfers):
+                if not isinstance(tr, dict):
+                    errors.append(f"{label}: terminalTransfers[{i}] must be an object")
+                    continue
+                if not tr.get("fromTerminal") or not tr.get("toTerminal"):
+                    errors.append(f"{label}: terminalTransfers[{i}] requires fromTerminal and toTerminal")
+                sc = tr.get("scenario", "TRANSIT")
+                if sc not in TRANSFER_SCENARIOS:
+                    errors.append(f"{label}: terminalTransfers[{i}].scenario invalid: {sc!r}")
+                st = tr.get("status", "UNKNOWN")
+                if st not in TRANSFER_STATUSES:
+                    errors.append(f"{label}: terminalTransfers[{i}].status invalid: {st!r}")
+                for num_field in ("typicalMinutes", "minMinutes", "maxMinutes", "maxWaitMinutes"):
+                    v = tr.get(num_field)
+                    if v is not None and (isinstance(v, bool) or not isinstance(v, int) or v < 0):
+                        errors.append(f"{label}: terminalTransfers[{i}].{num_field} must be non-negative int")
+                eids = tr.get("evidenceIds", [])
+                if not isinstance(eids, list) or any(eid not in evidence_ids for eid in eids):
+                    errors.append(f"{label}: terminalTransfers[{i}].evidenceIds references unknown evidence")
+
+    lounge_profiles = doc.get("loungeProfiles")
+    if lounge_profiles is not None:
+        if not isinstance(lounge_profiles, list):
+            errors.append(f"{label}: loungeProfiles must be a list")
+        else:
+            seen_branches: set[str] = set()
+            for i, lp in enumerate(lounge_profiles):
+                if not isinstance(lp, dict):
+                    errors.append(f"{label}: loungeProfiles[{i}] must be an object")
+                    continue
+                bid = lp.get("branchId")
+                if not isinstance(bid, str) or not bid.strip():
+                    errors.append(f"{label}: loungeProfiles[{i}] requires non-empty branchId")
+                elif bid in seen_branches:
+                    errors.append(f"{label}: duplicate loungeProfiles branchId {bid!r}")
+                else:
+                    seen_branches.add(bid)
+                pid = lp.get("placeId")
+                if pid is not None and pid not in place_ids:
+                    errors.append(f"{label}: loungeProfiles[{i}].placeId {pid!r} not found in places")
+                rating = lp.get("qualityRating")
+                if rating is not None:
+                    if not isinstance(rating, dict):
+                        errors.append(f"{label}: loungeProfiles[{i}].qualityRating must be an object")
+                    else:
+                        dims = rating.get("dimensions", {})
+                        if not isinstance(dims, dict):
+                            errors.append(f"{label}: loungeProfiles[{i}].qualityRating.dimensions must be an object")
+                        else:
+                            weight_sum = 0.0
+                            for dk, dw in LOUNGE_RATING_WEIGHTS.items():
+                                dv = dims.get(dk)
+                                if dv is not None:
+                                    if isinstance(dv, bool) or not isinstance(dv, (int, float)) or not (1.0 <= float(dv) <= 10.0):
+                                        errors.append(f"{label}: loungeProfiles[{i}].qualityRating.{dk} must be in [1.0, 10.0]")
+                                    weight_sum += dw
+                            score = rating.get("score")
+                            if score is not None:
+                                if isinstance(score, bool) or not isinstance(score, (int, float)) or not (1.0 <= float(score) <= 10.0):
+                                    errors.append(f"{label}: loungeProfiles[{i}].qualityRating.score must be in [1.0, 10.0]")
+                                if dims.get("comfort") is None or dims.get("gastronomy") is None or weight_sum < 0.70 - 1e-9:
+                                    errors.append(f"{label}: loungeProfiles[{i}].qualityRating.score requires comfort, gastronomy, and >=70% weight")
+                eids = lp.get("evidenceIds", [])
+                if not isinstance(eids, list) or any(eid not in evidence_ids for eid in eids):
+                    errors.append(f"{label}: loungeProfiles[{i}].evidenceIds references unknown evidence")
+
+    wifi_networks = doc.get("wifiNetworks")
+    if wifi_networks is not None:
+        if not isinstance(wifi_networks, list):
+            errors.append(f"{label}: wifiNetworks must be a list")
+        else:
+            seen_nets: set[str] = set()
+            for i, wn in enumerate(wifi_networks):
+                if not isinstance(wn, dict):
+                    errors.append(f"{label}: wifiNetworks[{i}] must be an object")
+                    continue
+                nid = wn.get("networkId")
+                if not isinstance(nid, str) or not nid.strip():
+                    errors.append(f"{label}: wifiNetworks[{i}] requires non-empty networkId")
+                elif nid in seen_nets:
+                    errors.append(f"{label}: duplicate wifiNetworks networkId {nid!r}")
+                else:
+                    seen_nets.add(nid)
+                if "ssid" in wn and wn["ssid"] is not None and not isinstance(wn["ssid"], str):
+                    errors.append(f"{label}: wifiNetworks[{i}].ssid must be string preserving exact whitespace/case")
+                ads = wn.get("adsType", "UNKNOWN")
+                if ads not in WIFI_ADS_TYPES:
+                    errors.append(f"{label}: wifiNetworks[{i}].adsType invalid: {ads!r}")
+                pw = wn.get("passwordPolicy", "UNKNOWN")
+                if pw not in WIFI_PASSWORD_POLICIES:
+                    errors.append(f"{label}: wifiNetworks[{i}].passwordPolicy invalid: {pw!r}")
+                if pw not in {"PUBLIC_SHARED", "NONE", "UNKNOWN"} and wn.get("publicPassword"):
+                    errors.append(f"{label}: wifiNetworks[{i}] must not publish private password")
+                eids = wn.get("evidenceIds", [])
+                if not isinstance(eids, list) or any(eid not in evidence_ids for eid in eids):
+                    errors.append(f"{label}: wifiNetworks[{i}].evidenceIds references unknown evidence")
+
+    baggage_signals = doc.get("baggageForumSignals")
+    if baggage_signals is not None:
+        if not isinstance(baggage_signals, list):
+            errors.append(f"{label}: baggageForumSignals must be a list")
+        else:
+            for i, bs in enumerate(baggage_signals):
+                if not isinstance(bs, dict):
+                    errors.append(f"{label}: baggageForumSignals[{i}] must be an object")
+                    continue
+                if not bs.get("operatingAirline"):
+                    errors.append(f"{label}: baggageForumSignals[{i}] requires operatingAirline")
+                for res_key in ("dimensionReported", "weightReported"):
+                    rv = bs.get(res_key, "UNKNOWN")
+                    if rv not in BAGGAGE_CHECK_RESULTS:
+                        errors.append(f"{label}: baggageForumSignals[{i}].{res_key} invalid: {rv!r}")
+                if bs.get("author") or bs.get("username") or bs.get("rawPost"):
+                    errors.append(f"{label}: baggageForumSignals[{i}] must not include author, username, or rawPost copy")
+                for url in bs.get("sourceUrls", []):
+                    validate_https_url(url, f"{label}: baggageForumSignals[{i}].sourceUrls", errors)
+
     return errors
 
 
@@ -415,6 +585,29 @@ def print_report(records: dict[str, dict[str, Any]], as_of: dt.date) -> None:
             if due and due <= as_of.isoformat():
                 refresh_due.append((iata, ev["id"], due))
 
+    has_security_rules = 0
+    has_transfers = 0
+    has_lounge_profiles = 0
+    has_rated_lounges = 0
+    has_wifi_networks = 0
+    has_baggage_signals = 0
+
+    for iata in sorted(records):
+        rec = records[iata]
+        if rec.get("securityRules"):
+            has_security_rules += 1
+        if rec.get("terminalTransfers"):
+            has_transfers += 1
+        lps = rec.get("loungeProfiles") or []
+        if lps:
+            has_lounge_profiles += 1
+            if any((lp.get("qualityRating") or {}).get("score") is not None for lp in lps):
+                has_rated_lounges += 1
+        if rec.get("wifiNetworks"):
+            has_wifi_networks += 1
+        if rec.get("baggageForumSignals"):
+            has_baggage_signals += 1
+
     print(f"Airport Briefing Report (as of {as_of.isoformat()})")
     print(f"- Total detailed records: {total}")
     print(f"- Exact water refill location: {has_water_loc}/{total}")
@@ -422,6 +615,11 @@ def print_report(records: dict[str, dict[str, Any]], as_of: dt.date) -> None:
     print(f"- Lounge entries catalogued: {has_lounges}/{total}")
     print(f"- City transit journey options: {has_transit_modes}/{total}")
     print(f"- Overnight scenario checked (VERIFIED/EXPLICIT_NO/PARTIAL): {has_night_variant}/{total}")
+    print(f"- Structured securityRules records: {has_security_rules}/{total}")
+    print(f"- Structured terminalTransfers records: {has_transfers}/{total}")
+    print(f"- Structured loungeProfiles records: {has_lounge_profiles}/{total} (rated: {has_rated_lounges})")
+    print(f"- Structured wifiNetworks records: {has_wifi_networks}/{total}")
+    print(f"- Structured baggageForumSignals records: {has_baggage_signals}/{total}")
     print(f"- Reused evidence entries (>1 claim): {reused_evidence}")
     print(f"- Evidence due for refresh (<= {as_of.isoformat()}): {len(refresh_due)}")
     for iata, eid, due in refresh_due[:20]:
@@ -440,15 +638,20 @@ def main(argv: list[str] | None = None) -> int:
     as_of = dt.date.fromisoformat(args.as_of)
     identities = load_identities()
     withheld = load_identities(WITHHELD_IDENTITIES_TSV)
+    detail_only = load_identities(DETAIL_ONLY_IDENTITIES_TSV) if DETAIL_ONLY_IDENTITIES_TSV.exists() else {}
     if set(identities) & set(withheld) or set(identities.values()) & set(withheld.values()):
         print("FAIL: withheld airport identities overlap runtime identities", file=sys.stderr)
         return 1
+    if set(detail_only) & (set(identities) | set(withheld)) or set(detail_only.values()) & (set(identities.values()) | set(withheld.values())):
+        print("FAIL: detail-only airport identities overlap runtime or withheld identities", file=sys.stderr)
+        return 1
+    allowed_identities = {**identities, **detail_only}
     seen_airports: set[str] = set()
     seen_iatas: set[str] = set()
     all_errors: list[str] = []
     records: dict[str, dict[str, Any]] = {}
 
-    json_files = sorted(p for p in args.dir.rglob("*.json") if p.name != "pilot-scenarios.json")
+    json_files = sorted(p for p in args.dir.rglob("*.json") if p.name not in NON_RECORD_JSON_NAMES)
     for path in json_files:
         try:
             doc = json.loads(path.read_text(encoding="utf-8"))
@@ -456,7 +659,7 @@ def main(argv: list[str] | None = None) -> int:
             all_errors.append(f"{path}: failed to parse JSON: {exc}")
             continue
         expected_iata = path.stem if len(path.stem) == 3 and path.stem.isupper() else None
-        errs = validate_record(doc, expected_iata, identities, seen_airports, seen_iatas, as_of, str(path), withheld)
+        errs = validate_record(doc, expected_iata, allowed_identities, seen_airports, seen_iatas, as_of, str(path), withheld)
         all_errors.extend(errs)
         if isinstance(doc.get("iata"), str):
             records[doc["iata"]] = doc

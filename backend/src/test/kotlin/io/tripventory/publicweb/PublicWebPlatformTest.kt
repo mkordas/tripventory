@@ -437,6 +437,19 @@ class PublicWebPlatformTest {
         val og = OgImageController(catalogue)
         assertEquals(1200, ImageIO.read(ByteArrayInputStream(og.brandFallback().body!!)).width)
         assertEquals(630, ImageIO.read(ByteArrayInputStream(og.dynamicCard("country", "italy").body!!)).height)
+        val rated = assertNotNull(catalogue.airportsBySlug["mxp"])
+        assertNotNull(rated.score)
+        assertTrue(io.tripventory.publicweb.seo.airportOgSubtitle(rated).contains("score breakdown"))
+        for (slug in listOf("prg", "alc")) {
+            val unrated = assertNotNull(catalogue.airportsBySlug[slug])
+            assertNull(unrated.score)
+            val subtitle = io.tripventory.publicweb.seo.airportOgSubtitle(unrated)
+            assertEquals("Airport information and available travel guidance.", subtitle)
+            assertFalse(subtitle.contains("score", ignoreCase = true))
+            val image = ImageIO.read(ByteArrayInputStream(og.dynamicCard("airport", slug).body!!))
+            assertEquals(1200, image.width)
+            assertEquals(630, image.height)
+        }
 
         val api = PublicWebApiController(catalogue)
         val idx = api.countriesIndex().body!!
@@ -536,7 +549,34 @@ class PublicWebPlatformTest {
     @Test
     fun `all scored airports have verified OurAirports metadata with zero placeholder names`() {
         val active = catalogue.airports.filter { it.lifecycle == "ACTIVE" }
-        assertEquals(168, active.size)
+        assertEquals(168, active.count { it.score != null })
+        // Unrated briefing pages are additional physical airports, not new scores.
+        val publishedBriefings = setOf(
+            "ADD", "AEP", "AES", "AGP", "AKL", "ALC", "AMD", "ARN", "AUS", "BER",
+            "BGO", "BGY", "BHX", "BNA", "BNE", "BOO", "BRU", "BSB", "BUD", "BVA",
+            "BWI", "BZG", "CCU", "CGH", "CGQ", "CNF", "CRL", "CTS", "DAC", "DAD",
+            "DAL", "DCA", "DLC", "DME", "DMM", "DPS", "DUB", "DUS", "EDI", "ESB",
+            "FOC", "GDL", "GDN", "GIG", "GMP", "GVA", "HAM", "HEL", "HKT", "HNL",
+            "HOU", "IEG", "ITM", "JNB", "KRK", "KRS", "KTW", "KWE", "KWI", "LCA",
+            "LCJ", "LED", "LHW", "LIM", "LIN", "LPA", "LTN", "LUZ", "LYS", "MAA",
+            "MCT", "MDE", "MDW", "MTY", "NAP", "NCE", "NGB", "NNG", "NYO", "OKA",
+            "OPO", "OTP", "PDX", "PER", "PFO", "POZ", "PRG", "PTY", "PUS", "RDO",
+            "RDU", "RZE", "SAN", "SCL", "SHE", "SHJ", "SJU", "SMF", "STL", "STR",
+            "SUB", "SVG", "SYX", "SZY", "SZZ", "TFS", "THR", "TLS", "TLV", "TNA",
+            "TOS", "TPA", "TRD", "TRF", "TSN", "TYN", "VCP", "VKO", "WAW", "WMI",
+            "WNZ", "WRO", "YUL", "YVR", "YYC", "ZUH",
+        )
+        assertEquals(publishedBriefings, active.filter { it.score == null }.map { it.iata }.toSet())
+        val briefingSource = io.tripventory.briefing.AirportBriefingCatalogueSource()
+        active.filter { it.score == null }.forEach { airport ->
+            val ident = airport.briefingSourceIdent ?: assertNotNull(airport.icao)
+            val exact = briefingSource.briefingFor(airport.iata, io.tripventory.geography.domain.ourAirportsEntityId(ident))
+            assertTrue(exact != null && exact.iata == airport.iata && exact.claims.isNotEmpty())
+        }
+        val lima = assertNotNull(catalogue.airportsBySlug["lim"])
+        assertEquals("SPJC", lima.icao)
+        assertEquals("SPIM", lima.briefingSourceIdent)
+        assertEquals("d1c4000f-c021-3179-8ce2-c1be22dd3623", briefingSource.airportIdFor("LIM").toString())
         val placeholders = active.filter { !it.nameIsVerified || it.name.startsWith("Airport ") }
         assertTrue(placeholders.isEmpty(), "Placeholder airport names found: ${placeholders.map { it.iata to it.name }}")
         val missingMeta = active.filter { it.icao.isNullOrBlank() || it.countryKey.isNullOrBlank() || it.latitude == null || it.longitude == null }

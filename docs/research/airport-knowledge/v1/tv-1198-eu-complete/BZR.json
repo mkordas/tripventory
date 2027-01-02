@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8400ea44-1f56-3c5f-ab96-59f0e4e68bb4",
+  "iata": "BZR",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Béziers Vias airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bzr-official",
+      "url": "https://beziers.aeroport.fr/en/",
+      "publisher": "Béziers Vias airport",
+      "locator": "Official BZR airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9af69819-bc8a-3350-a33f-ea7b3581401b",
+  "iata": "IEG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Zielona Góra-Babimost Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-ieg-bus",
+      "origin": "Zielona Góra-Babimost Airport",
+      "destination": "Zielona Góra PKS station",
+      "modes": [
+        "BUS"
+      ],
+      "frequency": "Matched to scheduled flights",
+      "boardingPoint": "Terminal forecourt",
+      "instructionKey": "ieg.transit"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ieg-official",
+      "url": "https://lotnisko.lubuskie.pl/",
+      "publisher": "Zielona Góra Airport",
+      "locator": "Official IEG airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ieg-bus-sec",
+      "url": "https://lotniska.studentnews.pl/serwis.php?s=1666&pok=38034&id=60584",
+      "publisher": "studentnews.pl (secondary)",
+      "locator": "Airport bus between Zielona Góra PKS and terminal (~50 min, matched to flights)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ieg-wiki",
+      "url": "https://en.wikipedia.org/wiki/Zielona_G%C3%B3ra_Airport",
+      "publisher": "Wikipedia (secondary)",
+      "locator": "No rail station at airport (nearest rail at Babimost)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-ieg-bus",
+      "fields": [
+        "modes",
+        "frequency"
+      ],
+      "evidenceIds": [
+        "ev-ieg-bus-sec",
+        "ev-ieg-wiki"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "ieg.transit": "Secondary sources note flight-matched bus between Zielona Góra PKS and the terminal (~50 min). No rail station is located at the airport (nearest is Babimost)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Secondary-sourced flight-matched bus (~50 min) and absence of on-site rail noted; official carrier timetable, water refill & Wi-Fi SSID pending."
+    }
+  ]
+}

@@ -248,6 +248,8 @@ data class SavedFlightOption(
     val departureSpanEnd: String? = null,
     /** Separate from the marketing brand, used only to estimate the map path. */
     val routeOperatorCode: String? = null,
+    /** Verified operating carrier from the flight record, never the marketing fallback. */
+    val operatingCarrierCode: String? = null,
 ) {
     val isCoarseHistorical: Boolean get() = timePrecision == "MONTH" || timePrecision == "YEAR"
 }

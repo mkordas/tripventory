@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2c17b191-fe97-37ae-b8b4-d8b90bcd4f82",
+  "iata": "PFO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Paphos International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-pfo-smoking-airside",
+      "terminal": "t1",
+      "gateOrLandmark": "After passport control at the Beer Garden",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "officialMapUrl": "https://www.hermesairports.com/prepare-your-journey/airport-facilities/faqs",
+      "airportId": "2c17b191-fe97-37ae-b8b4-d8b90bcd4f82"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-pfo-smoking",
+      "placeId": "p-pfo-smoking-airside",
+      "category": "SMOKING",
+      "operator": "Hermes Airports",
+      "instructionKey": "pfo.smoking.airside"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-pfo-official",
+      "url": "https://www.hermesairports.com/",
+      "publisher": "Paphos International Airport",
+      "locator": "Official PFO airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-pfo-hermes-faq",
+      "url": "https://www.hermesairports.com/prepare-your-journey/airport-facilities/faqs",
+      "publisher": "Hermes Airports",
+      "locator": "FAQs: free Wi-Fi, luggage storage, airside smoking area after passport control",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-pfo-smoking",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-pfo-hermes-faq"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "pfo.smoking.airside": "Smoking area: After passport control at the Beer Garden."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Hermes Airports free Wi-Fi and airside smoking location verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "pfo-hermes-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Hermes Airports Free Wi-Fi",
+      "ssid": null,
+      "operator": "Hermes Airports",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-pfo-hermes-faq"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1",
+  "airportId": "53c09d4b-646d-3b89-b7d5-0a6216cc040c",
+  "iata": "NYO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Stockholm Skavsta Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-nyo-bus",
+      "airportId": "53c09d4b-646d-3b89-b7d5-0a6216cc040c",
+      "terminal": "t1",
+      "gateOrLandmark": "Skavsta flygplats bus stop (General Schybergs Väg)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-nyo-flixbus-sto",
+      "origin": "p-nyo-bus",
+      "destination": "Stockholm (~1h 25m)",
+      "modes": [
+        "BUS"
+      ],
+      "instructionKey": "nyo.bus.flix"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-nyo-flixbus-from",
+      "journeyId": "jrn-nyo-flixbus-sto",
+      "priceType": "FROM",
+      "amount": "194.00",
+      "currency": "SEK",
+      "unit": "PER_PERSON",
+      "conditions": "FlixBus online starting fare; Vy flygbussarna also serves Stockholm Cityterminalen"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-nyo-official",
+      "url": "https://www.flygbussarna.se/en",
+      "publisher": "Vy Flygbussarna",
+      "locator": "Official Stockholm Skavsta airport coach portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-nyo-flix",
+      "url": "https://www.flixbus.se/bussresor/stockholm-stockholm-skavsta-flygplats-nyo",
+      "publisher": "FlixBus",
+      "locator": "Stockholm to Skavsta (NYO) bus route page",
+      "sourceLanguage": "sv",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-nyo-flixbus-sto",
+      "fields": [
+        "origin",
+        "destination",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-nyo-flix"
+      ]
+    },
+    {
+      "subjectId": "off-nyo-flixbus-from",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-nyo-flix"
+      ]
+    }
+  ],
+  "copyEn": {
+    "nyo.bus.flix": "FlixBus connects Stockholm Skavsta (NYO) to Stockholm in about 1h 25m (from SEK 194); Vy flygbussarna also operates airport coaches."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "FlixBus and Vy flygbussarna links recorded; Wi-Fi SSID, lounge and water refill pending."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fbd135d1-7d85-345b-9e3d-4c8aebf45d73",
+  "iata": "WRO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Wrocław Copernicus Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-wro-bus-stop",
+      "airportId": "fbd135d1-7d85-345b-9e3d-4c8aebf45d73",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport bus stop outside terminal (WRO Airport Express and city bus)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-wro-lounge-exec",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside departures hall",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://airport.wroclaw.pl/en/passenger/departure/executive-lounge/",
+      "localName": "Executive Lounge",
+      "airportId": "fbd135d1-7d85-345b-9e3d-4c8aebf45d73"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-wro-lounge",
+      "placeId": "p-wro-lounge-exec",
+      "category": "LOUNGE",
+      "operator": "Wrocław Airport",
+      "instructionKey": "wro.lounge.exec"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-wro-city-bus",
+      "origin": "p-wro-bus-stop",
+      "destination": "Wrocław Dworzec Główny / city centre (~10 km)",
+      "modes": [
+        "BUS"
+      ],
+      "instructionKey": "wro.transit.bus"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-wro-official",
+      "url": "https://airport.wroclaw.pl/",
+      "publisher": "Wrocław Airport",
+      "locator": "Official WRO airport portal",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-wro-city",
+      "url": "https://airport.wroclaw.pl/en/passenger/arrival/how-%20to-get-to-the-city/",
+      "publisher": "Wrocław Airport",
+      "locator": "Official How to get to the city page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-wro-lounge",
+      "url": "https://airport.wroclaw.pl/en/passenger/departure/executive-lounge/",
+      "publisher": "Wrocław Airport",
+      "locator": "Executive Lounge airside departures & accepted programs",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-wro-city-bus",
+      "fields": [
+        "origin",
+        "destination",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-wro-city"
+      ]
+    },
+    {
+      "subjectId": "svc-wro-lounge",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-wro-lounge"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "wro.transit.bus": "Wrocław Copernicus Airport lies about 10 km southwest of the city centre; WRO Airport Express, public buses and taxis serve Dworzec Główny.",
+    "wro.lounge.exec": "Executive Lounge (airside departures) accepts Priority Pass, LoungeKey, Diners Club, SkyTeam Elite Plus, and Citi Handlowy Citigold Lounge Pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Executive Lounge programs & existing transit info verified; water refill, security CT status, and Wi-Fi SSID pending."
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "wro-executive-lounge",
+      "airportId": "fbd135d1-7d85-345b-9e3d-4c8aebf45d73",
+      "placeId": "p-wro-lounge-exec",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "UNKNOWN",
+      "name": "Executive Lounge",
+      "operator": "Wrocław Airport",
+      "programs": [
+        {
+          "program": "PRIORITY_PASS",
+          "linkOnly": false,
+          "sourceUrl": "https://airport.wroclaw.pl/en/passenger/departure/executive-lounge/",
+          "evidenceId": "ev-wro-lounge"
+        },
+        {
+          "program": "LOUNGE_KEY",
+          "linkOnly": false,
+          "sourceUrl": "https://airport.wroclaw.pl/en/passenger/departure/executive-lounge/",
+          "evidenceId": "ev-wro-lounge"
+        },
+        {
+          "program": "DINERS_CLUB",
+          "linkOnly": false,
+          "sourceUrl": "https://airport.wroclaw.pl/en/passenger/departure/executive-lounge/",
+          "evidenceId": "ev-wro-lounge"
+        },
+        {
+          "program": "SKYTEAM_ELITE_PLUS",
+          "linkOnly": false,
+          "sourceUrl": "https://airport.wroclaw.pl/en/passenger/departure/executive-lounge/",
+          "evidenceId": "ev-wro-lounge"
+        },
+        {
+          "program": "CITIGOLD_LOUNGE_PASS",
+          "linkOnly": false,
+          "sourceUrl": "https://airport.wroclaw.pl/en/passenger/departure/executive-lounge/",
+          "evidenceId": "ev-wro-lounge"
+        }
+      ],
+      "evidenceIds": [
+        "ev-wro-lounge"
+      ]
+    }
+  ]
+}

@@ -121,6 +121,25 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-man-sec",
+      "url": "https://www.manchesterairport.co.uk/destinations-and-guides/travel-ideas/speed-through-security-queue/",
+      "publisher": "Manchester Airport",
+      "locator": "Stay-in-bag CT screening, no plastic bag, still max 100 ml",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-man-sec-2026",
+      "url": "https://mediacentre.manchesterairport.co.uk/manchester-airport-provides-its-top-tips-with-more-than-a-million-passengers-expected-for-october-half-term-getaway/",
+      "publisher": "Manchester Airport",
+      "locator": "Oct 2026 notice awaiting CAA lift approval (100 ml max)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2026-10-01"
     }
   ],
   "claims": [
@@ -226,6 +245,24 @@
         "LOUNGE"
       ],
       "status": "PARTIAL"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-man-ct-100",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "Liquids & electronics stay in cabin bag with no plastic bag, BUT max 100 ml per container still applies pending CAA lift approval (Oct 2026).",
+      "validFrom": "2026-10-01",
+      "evidenceIds": [
+        "ev-man-sec",
+        "ev-man-sec-2026"
+      ]
     }
   ]
 }

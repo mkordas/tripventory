@@ -54,6 +54,14 @@
       "flow": "DEPARTURES",
       "securitySide": "AIRSIDE",
       "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-osl-water-airside",
+      "terminal": "main",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6"
     }
   ],
   "services": [
@@ -66,10 +74,10 @@
     },
     {
       "id": "svc-osl-water",
-      "placeId": "p-osl-water",
+      "placeId": "p-osl-water-airside",
       "category": "WATER_REFILL",
-      "operator": "Avinor AS (Oslo Airport)",
-      "instructionKey": "osl.water.v1"
+      "operator": "Avinor AS",
+      "instructionKey": "osl.water.avinor"
     },
     {
       "id": "svc-osl-lounge-intl",
@@ -125,6 +133,12 @@
       "currency": "NOK",
       "unit": "PER_PERSON",
       "conditions": "Up to 3h before departure (NOK 700 for 3-5h; NOK 850 for >5h)."
+    },
+    {
+      "id": "off-osl-water-free",
+      "serviceId": "svc-osl-water",
+      "priceType": "FREE",
+      "unit": "PER_USE"
     }
   ],
   "evidence": [
@@ -172,6 +186,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-osl-avinor-ops",
+      "url": "https://www.avinor.no/en/practical-info/travel-with-children/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide guidance: refill an empty bottle at multiple locations in the terminal after security; specific airport fountain locations not stated.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-osl-avinor-wifi",
+      "url": "https://www.avinor.no/en/practical-info/wifi/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide wireless internet: AIRPORT network, 4 hours free, log in again for more time.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -201,8 +233,10 @@
         "category"
       ],
       "evidenceIds": [
-        "ev-osl-3"
-      ]
+        "ev-osl-3",
+        "ev-osl-avinor-ops"
+      ],
+      "reviewDue": "2027-04-01"
     },
     {
       "subjectId": "svc-osl-lounge-intl",
@@ -252,7 +286,8 @@
     "osl.rail.city": "Direct rail link connects OSL to the city center (~20 min).",
     "osl.water.v1": "Free drinking water bottle refill stations are available at OSL; exact gate locations vary.",
     "osl.lounge.intl": "OSL Lounge International by Gate E2 (05:15-20:30); NOK 495 for up to 3h.",
-    "osl.lounge.dom": "OSL Lounge Domestic by Gate A15; NOK 445 for up to 3h before departure."
+    "osl.lounge.dom": "OSL Lounge Domestic by Gate A15; NOK 445 for up to 3h before departure.",
+    "osl.water.avinor": "Avinor provides free drinking water bottle refill at all Avinor airports."
   },
   "coverage": [
     {
@@ -306,6 +341,24 @@
         "LOUNGE"
       ],
       "status": "PARTIAL"
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "osl-avinor-airport",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "AIRPORT (Avinor Free Wi-Fi, 4 h)",
+      "ssid": "AIRPORT",
+      "operator": "Avinor AS",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "timeLimitMinutes": 240,
+      "loginStepsEn": "Select the wireless network \"AIRPORT\" (free for 4 hours at all Avinor airports).",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-osl-avinor-wifi"
+      ]
     }
   ]
 }

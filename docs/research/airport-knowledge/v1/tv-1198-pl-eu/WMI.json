@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8de21177-78c1-3c38-a8d2-40e1902c79b9",
+  "iata": "WMI",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Warsaw Modlin Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-wmi-bus-km",
+      "airportId": "8de21177-78c1-3c38-a8d2-40e1902c79b9",
+      "terminal": "t1",
+      "gateOrLandmark": "Terminal bus stop (Koleje Mazowieckie airport shuttle to Modlin station)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-wmi-km-train",
+      "origin": "p-wmi-bus-km",
+      "destination": "Warszawa Centrum (via Modlin railway station)",
+      "modes": [
+        "BUS",
+        "RAIL"
+      ],
+      "frequency": "Every 20-30 min shuttle matched to trains (42 daily connections)",
+      "instructionKey": "wmi.rail.km"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-wmi-km-single",
+      "journeyId": "jrn-wmi-km-train",
+      "priceType": "FIXED",
+      "amount": "17.00",
+      "currency": "PLN",
+      "unit": "PER_PERSON",
+      "conditions": "Koleje Mazowieckie Bilet Lotniskowy (shuttle + train + 60 min ZTM zone 1; verify current tariff before travel)"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-wmi-official",
+      "url": "https://www.modlinairport.pl/pasazer/koleje-mazowieckie",
+      "publisher": "Warsaw Modlin Airport",
+      "locator": "Official WMI airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-wmi-wifi",
+      "url": "https://www.modlinairport.pl/pasazer/internet-wifi",
+      "publisher": "Warsaw Modlin Airport",
+      "locator": "Official passenger Wi-Fi page",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-wmi-km-train",
+      "fields": [
+        "origin",
+        "modes",
+        "frequency"
+      ],
+      "evidenceIds": [
+        "ev-wmi-official"
+      ]
+    },
+    {
+      "subjectId": "off-wmi-km-single",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-wmi-official"
+      ]
+    }
+  ],
+  "copyEn": {
+    "wmi.rail.km": "Koleje Mazowieckie shuttle links WMI terminal to Modlin railway station every 20-30 min (combined ticket to Warsaw Centrum listed on modlinairport.pl; verify current fare)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Registered in TV-1198 scope S; detailed topic verification scheduled per official source check."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "wmi-public-wifi",
+      "terminal": "t1",
+      "zone": "MIXED",
+      "networkLabel": "Modlin Airport Wi-Fi",
+      "ssid": null,
+      "operator": "Warsaw Modlin Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-wmi-wifi"
+      ]
+    }
+  ]
+}

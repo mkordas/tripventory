@@ -18,6 +18,16 @@
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ltn-water-airside",
+      "terminal": "all",
+      "gateOrLandmark": "Airside drinking water fountains after security",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.london-luton.co.uk/inside-lla/security",
+      "airportId": "d4cf5694-07ec-3756-a95d-67a8c3685960"
     }
   ],
   "services": [
@@ -34,10 +44,24 @@
       "category": "LOUNGE",
       "operator": "London Luton Airport",
       "instructionKey": "ltn.pay_per_use_lounge"
+    },
+    {
+      "id": "svc-ltn-water",
+      "placeId": "p-ltn-water-airside",
+      "category": "WATER_REFILL",
+      "operator": "London Luton Airport",
+      "instructionKey": "ltn.water.free"
     }
   ],
   "journeys": [],
-  "offers": [],
+  "offers": [
+    {
+      "id": "off-ltn-water-free",
+      "serviceId": "svc-ltn-water",
+      "priceType": "FREE",
+      "unit": "PER_USE"
+    }
+  ],
   "evidence": [
     {
       "id": "ev-ltn-1",
@@ -56,6 +80,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-ltn-sec",
+      "url": "https://www.london-luton.co.uk/inside-lla/security",
+      "publisher": "London Luton Airport",
+      "locator": "CT scanners — leave liquids & electronics in bag, airside water fountains",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ltn-liq",
+      "url": "https://www.london-luton.co.uk/inside-lla/security/what-are-my-liquid-limits",
+      "publisher": "London Luton Airport",
+      "locator": "Liquid limits: no plastic bag, still max 100 ml",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -76,11 +118,23 @@
       "evidenceIds": [
         "ev-ltn-2"
       ]
+    },
+    {
+      "subjectId": "svc-ltn-water",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-ltn-sec"
+      ],
+      "reviewDue": "2027-04-01"
     }
   ],
   "copyEn": {
     "ltn.free_wifi": "Free Wi-Fi is available in passenger areas at LTN.",
-    "ltn.pay_per_use_lounge": "Pay-per-use lounge access is available at LTN."
+    "ltn.pay_per_use_lounge": "Pay-per-use lounge access is available at LTN.",
+    "ltn.water.free": "Free drinking water fountains are available airside after security."
   },
   "coverage": [
     {
@@ -109,6 +163,23 @@
         "LOUNGE"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-ltn-ct-100",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "CT scanners: leave liquids & electronics in bag with no plastic bag, BUT max 100 ml per container still applies.",
+      "evidenceIds": [
+        "ev-ltn-sec",
+        "ev-ltn-liq"
+      ]
     }
   ]
 }

@@ -10,8 +10,8 @@
     },
     {
       "id": "t2",
-      "name": "Terminal 2",
-      "active": true
+      "name": "Terminal 2 (closed to flights)",
+      "active": false
     },
     {
       "id": "t3",
@@ -176,6 +176,33 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-fra-transfer",
+      "url": "https://www.frankfurt-airport.com/en/transport-and-parking/tips-and-information/from-parking-areas-to-terminals.html",
+      "publisher": "Frankfurt Airport (Fraport)",
+      "locator": "SkyLine stations at T1 level 3 and directly outside T3; travel takes about 8 min. T2 Holiday Parking East shuttle is a parking transfer only.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-fra-terminal2-closed",
+      "url": "https://www.frankfurt-airport.com/en/at-the-airport/orientation/airport-map.html",
+      "publisher": "Frankfurt Airport (Fraport)",
+      "locator": "Current airport map: T1 and T3 handle flights; T2 is closed.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-fra-skyline-hours",
+      "url": "https://www.frankfurt-airport.com/en/flights-and-transfer/terminal-3.html",
+      "publisher": "Frankfurt Airport (Fraport)",
+      "locator": "SkyLine operating hours 04:00–23:00; shuttle bus outside these hours.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -261,6 +288,54 @@
         "rail_to_city"
       ],
       "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t2"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "TERMINAL_TRANSFER"
+      ],
+      "status": "EXPLICIT_NO",
+      "notes": "Terminal 2 is closed to flights. Its remaining shuttle to T1 serves Holiday Parking East, not a passenger-terminal connection."
+    }
+  ],
+  "terminalTransfers": [
+    {
+      "fromTerminal": "t1",
+      "toTerminal": "t3",
+      "scenario": "TRANSIT",
+      "mode": "PEOPLE_MOVER",
+      "boardingPoint": "T1 SkyLine station, level 3",
+      "typicalMinutes": 8,
+      "nightWindowLocal": "23:00-04:00 (shuttle bus replacement)",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "SkyLine links T1 and T3 in around 8 minutes from 04:00 to 23:00; a shuttle bus replaces the train overnight. This is a ride time, not an all-in transfer guarantee.",
+      "evidenceIds": [
+        "ev-fra-transfer",
+        "ev-fra-skyline-hours"
+      ]
+    },
+    {
+      "fromTerminal": "t3",
+      "toTerminal": "t1",
+      "scenario": "TRANSIT",
+      "mode": "PEOPLE_MOVER",
+      "boardingPoint": "SkyLine station directly outside the Terminal 3 building",
+      "typicalMinutes": 8,
+      "nightWindowLocal": "23:00-04:00 (shuttle bus replacement)",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "SkyLine links T1 and T3 in around 8 minutes from 04:00 to 23:00; a shuttle bus replaces the train overnight. This is a ride time, not an all-in transfer guarantee.",
+      "evidenceIds": [
+        "ev-fra-transfer",
+        "ev-fra-skyline-hours"
+      ]
     }
   ]
 }

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "adaa8fbd-17bb-38b3-985d-72067e4c5e70",
+  "iata": "NQY",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Cornwall Airport Newquay passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-nqy-official",
+      "url": "https://www.cornwallairportnewquay.com/",
+      "publisher": "Cornwall Airport Newquay",
+      "locator": "Official NQY airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

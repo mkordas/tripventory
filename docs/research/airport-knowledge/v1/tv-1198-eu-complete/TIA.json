@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "88cb3d22-df13-3ef2-9470-e6ababc0115c",
+  "iata": "TIA",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Tirana International Airport Mother Teresa passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tia-official",
+      "url": "https://www.tirana-airport.com/media/documents/1769690922697b572a2d637.pdf#page=1",
+      "publisher": "Tirana International Airport Mother Teresa",
+      "locator": "Official 2025 passenger statistics reference for TIA/LATI (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

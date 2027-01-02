@@ -110,6 +110,7 @@ object PersonalArchiveValidator {
         validateCollections(archive, errors)
         validateWantEpisodes(archive, errors, warnings)
         validateMotionProjects(archive, errors)
+        validateAirportBriefing(archive, errors)
         val memoryIds = mutableSetOf<String>()
         val asOf = runCatching { Instant.parse(archive.exportedAt) }.getOrNull()
         archive.privateMemories.forEachIndexed { index, entry ->
@@ -136,7 +137,11 @@ object PersonalArchiveValidator {
             attractionAchievements = archive.attractionAchievements.size,
             wantEpisodes = archive.wantEpisodes.size,
             motionProjects = archive.motionProjects.size,
-            privateMemories = archive.privateMemories.size
+            privateMemories = archive.privateMemories.size,
+            loungeAccess = archive.airportBriefing?.loungeAccess?.size ?: 0,
+            loungeVisits = archive.airportBriefing?.loungeVisits?.size ?: 0,
+            baggageReports = archive.airportBriefing?.baggageReports?.size ?: 0,
+            wifiReports = archive.airportBriefing?.wifiReports?.size ?: 0
         )
 
         if (archive.account.counts != actualCounts) {
@@ -154,6 +159,93 @@ object PersonalArchiveValidator {
             errors = errors,
             warnings = warnings
         )
+    }
+
+    private fun validateAirportBriefing(archive: PersonalArchiveDto, errors: MutableList<ArchiveValidationIssueDto>) {
+        val briefing = archive.airportBriefing ?: return
+        fun issue(path: String, message: String) {
+            errors += ArchiveValidationIssueDto("INVALID_AIRPORT_BRIEFING", "$.airportBriefing.$path", message)
+        }
+        fun time(value: String?) = value?.let { runCatching { Instant.parse(it) }.getOrNull() }
+        fun period(from: String, to: String): Boolean {
+            val a = time(from) ?: return false
+            val b = time(to) ?: return false
+            return b >= a
+        }
+        val byId = mutableMapOf<String, io.tripventory.shared.api.ArchiveLoungeAccessDto>()
+        briefing.loungeAccess.forEachIndexed { index, row ->
+            val card = row.access
+            val id = card.id
+            if (id.isNullOrBlank() || byId.put(id, row) != null || card.alias.isBlank() || (card.version ?: 0) <= 0 ||
+                card.visitsUsed < 0 || (card.visitsLimit ?: 0) < -1 || !period(row.createdAt, row.updatedAt) ||
+                card.archived != (row.archivedAt != null) || row.archivedAt?.let { time(it) == null || !period(row.createdAt,it) } == true ||
+                (row.replacesArchivedId == null) != (row.replacesArchivedVersion == null)) {
+                issue("loungeAccess[$index]", "Invalid or duplicate lounge card.")
+            }
+        }
+        val predecessors = mutableSetOf<String>()
+        val graph = mutableMapOf<String,String>()
+        briefing.loungeAccess.forEachIndexed { index, row ->
+            val priorId = row.replacesArchivedId ?: return@forEachIndexed
+            val currentId = row.access.id ?: return@forEachIndexed
+            val prior = byId[priorId]
+            val archivedAt = prior?.archivedAt
+            if (currentId == priorId || !predecessors.add(priorId) || archivedAt == null ||
+                (row.replacesArchivedVersion ?: 0) <= 0 || (row.replacesArchivedVersion ?: Int.MAX_VALUE) > (prior?.access?.version ?: 0) ||
+                !period(archivedAt, row.createdAt)) {
+                issue("loungeAccess[$index].replacesArchivedId", "Invalid archived card reference.")
+            }
+            graph[currentId] = priorId
+        }
+        // Each chain can have only one predecessor and one successor. Track visited nodes once, avoiding quadratic scans.
+        val seen = mutableSetOf<String>()
+        graph.keys.forEach { start ->
+            val chain = mutableSetOf<String>()
+            var current: String? = start
+            while (current != null && current !in seen) {
+                if (!chain.add(current)) {
+                    issue("loungeAccess", "Cyclic card replacement history.")
+                    break
+                }
+                current = graph[current]
+            }
+            seen.addAll(chain)
+        }
+        if (byId.any { (id,row) -> row.access.replaced != (id in predecessors) })
+            issue("loungeAccess", "Card replacement status is inconsistent.")
+        val visitIds = mutableSetOf<String>()
+        briefing.loungeVisits.forEachIndexed { index, row ->
+            val visit = row.visit
+            val id = visit.id
+            if (id.isNullOrBlank() || !visitIds.add(id) ||
+                visit.accessId !in byId || visit.airportId.isNullOrBlank() || visit.airportIata.isBlank() || visit.branchId.isBlank() ||
+                visit.guestsCount < 0 || time(visit.visitedAt) == null || time(row.createdAt) == null ||
+                visit.undone != (row.undoneAt != null) || row.undoneAt?.let { !period(row.createdAt,it) } == true) {
+                issue("loungeVisits[$index]", "Invalid lounge visit or unavailable card reference.")
+            }
+        }
+        briefing.alertPreferences?.let { row ->
+            if (time(row.updatedAt) == null || row.preferences.leadMinutesBeforeDeparture !in 30..1440 ||
+                row.preferences.gateReminderBufferMinutes !in 0..120) issue("alertPreferences","Invalid flight alert preferences.")
+        }
+        val baggageIds = mutableSetOf<String>()
+        briefing.baggageReports.forEachIndexed { index,row ->
+            if (row.id.isBlank() || !baggageIds.add(row.id) || row.airportId.isBlank() || row.report.airportIata.isBlank() ||
+                row.report.operatingAirline.isBlank() || row.report.flightSegmentKey.isBlank() ||
+                runCatching { kotlinx.datetime.LocalDate.parse(row.report.localDepartureDate) }.isFailure ||
+                row.version <= 0 || row.moderationStatus.isBlank() || !period(row.createdAt,row.updatedAt) ||
+                (row.linkedFlightId == null) != (row.linkedFlightVersion == null) || row.linkedFlightId?.isBlank() == true || (row.linkedFlightVersion ?: 0)<0 || (row.withdrawnByUser && !row.retracted)) {
+                issue("baggageReports[$index]","Invalid or duplicate baggage report.")
+            }
+        }
+        val wifiIds = mutableSetOf<String>()
+        briefing.wifiReports.forEachIndexed { index,row ->
+            if (row.id.isBlank() || !wifiIds.add(row.id) || row.airportId.isBlank() || row.report.airportIata.isBlank() ||
+                row.report.networkId.isBlank() || time(row.report.measuredAt) == null || row.version <= 0 ||
+                row.moderationStatus.isBlank() || !period(row.createdAt,row.updatedAt) || (row.withdrawnByUser && !row.retracted)) {
+                issue("wifiReports[$index]","Invalid or duplicate Wi-Fi report.")
+            }
+        }
     }
 
     private fun validateFlights(

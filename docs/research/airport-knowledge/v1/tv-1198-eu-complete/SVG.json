@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1",
+  "airportId": "580dcdbf-fe08-39d8-a274-1c010b06dac4",
+  "iata": "SVG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Stavanger Airport, Sola passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-svg-water-airside",
+      "terminal": "t1",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "airportId": "580dcdbf-fe08-39d8-a274-1c010b06dac4"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-svg-water",
+      "placeId": "p-svg-water-airside",
+      "category": "WATER_REFILL",
+      "operator": "Avinor AS",
+      "instructionKey": "svg.water.avinor"
+    }
+  ],
+  "journeys": [],
+  "offers": [
+    {
+      "id": "off-svg-water-free",
+      "serviceId": "svc-svg-water",
+      "priceType": "FREE",
+      "unit": "PER_USE"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-svg-official",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=NO_ENZV",
+      "publisher": "Eurostat",
+      "locator": "Official 2025 passenger statistics reference for SVG/ENZV (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-svg-avinor-ops",
+      "url": "https://www.avinor.no/en/practical-info/travel-with-children/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide guidance: refill an empty bottle at multiple locations in the terminal after security; specific airport fountain locations not stated.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-svg-avinor-wifi",
+      "url": "https://www.avinor.no/en/practical-info/wifi/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide wireless internet: AIRPORT network, 4 hours free, log in again for more time.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-svg-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-svg-avinor-ops"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "svg.water.avinor": "Avinor provides free drinking water bottle refill at all Avinor airports."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Avinor network-wide 4h free Wi-Fi (SSID: AIRPORT) and free water refill verified; exact fountain locations, security CT status & lounges pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "svg-avinor-airport",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "AIRPORT (Avinor Free Wi-Fi, 4 h)",
+      "ssid": "AIRPORT",
+      "operator": "Avinor AS",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "timeLimitMinutes": 240,
+      "loginStepsEn": "Select the wireless network \"AIRPORT\" (free for 4 hours at all Avinor airports).",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-svg-avinor-wifi"
+      ]
+    }
+  ]
+}

@@ -1,64 +1,115 @@
-# Public-domain OurAirports metadata for Tripventory scored airports (pinned commit b025de815aa02d2f0e4de740fb469f73d130e5ce).
+# Public-domain OurAirports metadata for Tripventory scored airports and verified briefing airports (pinned commit b025de815aa02d2f0e4de740fb469f73d130e5ce).
 # SBH uses official widely-recognized name 'Gustaf III Airport' (OurAirports lists 'St. Jean Airport' with Gustaf III in keywords).
-iata	icao	name	country_iso2	latitude	longitude	source
+iata	icao	name	country_iso2	latitude	longitude	source	source_ident
 ACI	EGJA	Alderney Airport	GG	49.70610	-2.21472	ourairports:b025de8
+ADD	HAAB	Addis Ababa Bole International Airport	ET	8.97789	38.799301	ourairports:b025de8
+AEP	SABE	Aeroparque Jorge Newbery	AR	-34.559419	-58.415536	ourairports:b025de8
+AES	ENAL	Ålesund Airport	NO	62.560443	6.110845	ourairports:b025de8
+AGP	LEMG	Málaga-Costa del Sol Airport	ES	36.678234	-4.500208	ourairports:b025de8
+AKL	NZAA	Auckland International Airport	NZ	-37.01199	174.786331	ourairports:b025de8
 AKP	PAKP	Anaktuvuk Pass Airport	US	68.13360	-151.74300	ourairports:b025de8
+ALC	LEAL	Alicante-Elche Miguel Hernández Airport	ES	38.2822	-0.558156	ourairports:b025de8
+AMD	VAAH	Sardar Vallabh Patel International Airport	IN	23.0772	72.634697	ourairports:b025de8
 AMS	EHAM	Amsterdam Airport Schiphol	NL	52.30860	4.76389	ourairports:b025de8
+ARN	ESSA	Stockholm-Arlanda Airport	SE	59.64849	17.928829	ourairports:b025de8
 ATH	LGAV	Athens Eleftherios Venizelos International Airport	GR	37.93640	23.94450	ourairports:b025de8
 ATL	KATL	Hartsfield Jackson Atlanta International Airport	US	33.63670	-84.42810	ourairports:b025de8
 AUH	OMAA	Zayed International Airport	AE	24.44097	54.64924	ourairports:b025de8
+AUS	KAUS	Austin Bergstrom International Airport	US	30.197535	-97.662015	ourairports:b025de8
 AYT	LTAI	Antalya International Airport	TR	36.89870	30.80050	ourairports:b025de8
 BCN	LEBL	Josep Tarradellas Barcelona-El Prat Airport	ES	41.29710	2.07846	ourairports:b025de8
+BER	EDDB	Berlin Brandenburg Airport	DE	52.361738	13.502341	ourairports:b025de8
+BGO	ENBR	Bergen Airport, Flesland	NO	60.2934	5.21814	ourairports:b025de8
+BGY	LIME	Il Caravaggio International Airport	IT	45.669362	9.708851	ourairports:b025de8
+BHX	EGBB	Birmingham Airport	GB	52.453899	-1.74803	ourairports:b025de8
 BKK	VTBS	Suvarnabhumi Airport	TH	13.68110	100.74700	ourairports:b025de8
 BLR	VOBL	Kempegowda International Airport Bengaluru	IN	13.19790	77.70630	ourairports:b025de8
+BNA	KBNA	Nashville International Airport	US	36.1245	-86.6782	ourairports:b025de8
+BNE	YBBN	Brisbane International Airport	AU	-27.384199142456055	153.11700439453125	ourairports:b025de8
 BOG	SKBO	El Dorado International Airport	CO	4.70159	-74.14690	ourairports:b025de8
 BOM	VABB	Chhatrapati Shivaji Maharaj International Airport	IN	19.08870	72.86790	ourairports:b025de8
+BOO	ENBO	Bodø Airport	NO	67.269203	14.3653	ourairports:b025de8
 BOS	KBOS	Boston Logan International Airport	US	42.36197	-71.00790	ourairports:b025de8
 BPX	ZUBD	Qamdo Bangda Airport	CN	30.55360	97.10830	ourairports:b025de8
 BRR	EGPR	Barra Airport	GB	57.02280	-7.44306	ourairports:b025de8
+BRU	EBBR	Brussels Airport	BE	50.901402	4.48444	ourairports:b025de8
+BSB	SBBR	Presidente Juscelino Kubitschek International Airport	BR	-15.869167	-47.920834	ourairports:b025de8
+BUD	LHBP	Budapest Liszt Ferenc International Airport	HU	47.43018	19.262393	ourairports:b025de8
+BVA	LFOB	Beauvais-Tillé airport	FR	49.454399	2.11278	ourairports:b025de8
+BWI	KBWI	Baltimore/Washington International Thurgood Marshall Airport	US	39.1754	-76.668297	ourairports:b025de8
+BZG	EPBY	Ignacy Jan Paderewski Bydgoszcz Airport	PL	53.096802	17.977699	ourairports:b025de8
 CAI	HECA	Cairo International Airport	EG	30.11153	31.39669	ourairports:b025de8
 CAN	ZGGG	Guangzhou Baiyun International Airport	CN	23.39240	113.29900	ourairports:b025de8
 CBB	SLCB	Jorge Wilsterman International Airport	BO	-17.42111	-66.17710	ourairports:b025de8
+CCU	VECC	Netaji Subhash Chandra Bose International Airport	IN	22.654012	88.44765	ourairports:b025de8
 CDG	LFPG	Charles de Gaulle International Airport	FR	49.00896	2.55412	ourairports:b025de8
+CGH	SBSP	Congonhas–Deputado Freitas Nobre Airport	BR	-23.627657	-46.654601	ourairports:b025de8
 CGK	WIII	Soekarno-Hatta International Airport	ID	-6.12557	106.65600	ourairports:b025de8
 CGO	ZHCC	Zhengzhou Xinzheng International Airport	CN	34.52650	113.84916	ourairports:b025de8
+CGQ	ZYCC	Changchun Longjia International Airport	CN	43.996201	125.684998	ourairports:b025de8
 CJU	RKPC	Jeju International Airport	KR	33.51206	126.49255	ourairports:b025de8
 CKG	ZUCK	Chongqing Jiangbei International Airport	CN	29.71225	106.65189	ourairports:b025de8
 CLT	KCLT	Charlotte Douglas International Airport	US	35.21400	-80.94310	ourairports:b025de8
+CNF	SBCF	Tancredo Neves International Airport	BR	-19.63571	-43.966928	ourairports:b025de8
 CPH	EKCH	Copenhagen Kastrup Airport	DK	55.61790	12.65600	ourairports:b025de8
 CPX	TJCP	Benjamin Rivera Noriega Airport	PR	18.31295	-65.30389	ourairports:b025de8
+CRL	EBCI	Brussels South Charleroi Airport	BE	50.461963	4.459562	ourairports:b025de8
 CSX	ZGHA	Changsha Huanghua International Airport	CN	28.18920	113.22000	ourairports:b025de8
+CTS	RJCC	New Chitose Airport	JP	42.774753	141.690414	ourairports:b025de8
 CTU	ZUUU	Chengdu Shuangliu International Airport	CN	30.55826	103.94597	ourairports:b025de8
 CUN	MMUN	Cancún International Airport	MX	21.04082	-86.87347	ourairports:b025de8
 CUZ	SPZO	Alejandro Velasco Astete International Airport	PE	-13.53570	-71.93880	ourairports:b025de8
 CVU	LPCR	Corvo Airport	PT	39.67150	-31.11360	ourairports:b025de8
+DAC	VGHS	Hazrat Shahjalal International Airport	BD	23.843347	90.397783	ourairports:b025de8
+DAD	VVDN	Da Nang International Airport	VN	16.0439	108.198997	ourairports:b025de8
+DAL	KDAL	Dallas Love Field	US	32.844776	-96.847653	ourairports:b025de8
+DCA	KDCA	Ronald Reagan Washington National Airport	US	38.8521	-77.037697	ourairports:b025de8
 DCY	ZUDC	Daocheng Yading Airport	CN	29.31632	100.06032	ourairports:b025de8
 DDR	ZUDR	Shigatse Tingri Airport	CN	28.60457	86.79800	ourairports:b025de8
 DEL	VIDP	Indira Gandhi International Airport	IN	28.55563	77.09519	ourairports:b025de8
 DEN	KDEN	Denver International Airport	US	39.86003	-104.67379	ourairports:b025de8
 DFW	KDFW	Dallas Fort Worth International Airport	US	32.89680	-97.03800	ourairports:b025de8
+DLC	ZYTL	Dalian Zhoushuizi International Airport	CN	38.965719	121.538477	ourairports:b025de8
+DME	UUDD	Domodedovo International Airport	RU	55.408798	37.9063	ourairports:b025de8
 DMK	VTBD	Don Mueang International Airport	TH	13.91260	100.60700	ourairports:b025de8
+DMM	OEDF	King Fahd International Airport	SA	26.4691	49.798209	ourairports:b025de8
 DOH	OTHH	Hamad International Airport	QA	25.27306	51.60806	ourairports:b025de8
 DOP	VNDP	Dolpa Airport	NP	28.98566	82.81870	ourairports:b025de8
+DPS	WADD	Denpasar I Gusti Ngurah Rai International Airport	ID	-8.748409	115.167123	ourairports:b025de8
 DTW	KDTW	Detroit Metropolitan Wayne County Airport	US	42.21377	-83.35379	ourairports:b025de8
+DUB	EIDW	Dublin Airport	IE	53.428713	-6.262121	ourairports:b025de8
+DUS	EDDL	Düsseldorf Airport	DE	51.289501	6.76678	ourairports:b025de8
 DXB	OMDB	Dubai International Airport	AE	25.24979	55.37099	ourairports:b025de8
+EDI	EGPH	Edinburgh Airport	GB	55.950145	-3.372288	ourairports:b025de8
+ESB	LTAC	Esenboğa International Airport	TR	40.128101	32.995098	ourairports:b025de8
 EWR	KEWR	Newark Liberty International Airport	US	40.68940	-74.17055	ourairports:b025de8
 FCO	LIRF	Rome–Fiumicino Leonardo da Vinci International Airport	IT	41.80453	12.25200	ourairports:b025de8
 FLL	KFLL	Fort Lauderdale Hollywood International Airport	US	26.07260	-80.15270	ourairports:b025de8
+FOC	ZSFZ	Fuzhou Changle International Airport	CN	25.929254	119.672524	ourairports:b025de8
 FRA	EDDF	Frankfurt Main Airport	DE	50.02671	8.55835	ourairports:b025de8
 FUK	RJFF	Fukuoka Airport	JP	33.58590	130.45100	ourairports:b025de8
+GDL	MMGL	Guadalajara International Airport	MX	20.523342	-103.310108	ourairports:b025de8
+GDN	EPGD	Gdańsk Lech Wałęsa Airport	PL	54.377602	18.4662	ourairports:b025de8
 GIB	LXGB	Gibraltar Airport	GI	36.15168	-5.34978	ourairports:b025de8
+GIG	SBGL	Rio de Janeiro Galeão – Tom Jobim International Airport	BR	-22.809999	-43.250557	ourairports:b025de8
+GMP	RKSS	Seoul Gimpo International Airport	KR	37.5583	126.791	ourairports:b025de8
 GMQ	ZLGL	Golog Maqên Airport	CN	34.41807	100.30114	ourairports:b025de8
 GOQ	ZLGM	Golmud Airport	CN	36.40060	94.78610	ourairports:b025de8
 GRU	SBGR	São Paulo/Guarulhos–Governor André Franco Montoro International Airport	BR	-23.43127	-46.46995	ourairports:b025de8
+GVA	LSGG	Geneva International Airport	CH	46.238098	6.10895	ourairports:b025de8
 GZG	ZUGZ	Garze Gesar Airport	CN	31.75750	99.55417	ourairports:b025de8
 HAK	ZJHK	Haikou Meilan International Airport	CN	19.93490	110.45900	ourairports:b025de8
+HAM	EDDH	Hamburg Helmut Schmidt Airport	DE	53.630402	9.98823	ourairports:b025de8
 HAN	VVNB	Noi Bai International Airport	VN	21.22120	105.80700	ourairports:b025de8
+HEL	EFHK	Helsinki Vantaa Airport	FI	60.318363	24.963341	ourairports:b025de8
 HGH	ZSHC	Hangzhou Xiaoshan International Airport	CN	30.23609	120.42887	ourairports:b025de8
 HGL	EDXH	Helgoland-Düne Airport	DE	54.18528	7.91583	ourairports:b025de8
 HJB	ZWHJ	Hejing Bayinbuluke Airport	CN	42.97639	83.99554	ourairports:b025de8
 HKG	VHHH	Hong Kong International Airport	HK	22.31184	113.91486	ourairports:b025de8
+HKT	VTSP	Phuket International Airport	TH	8.113257	98.3174	ourairports:b025de8
 HND	RJTT	Tokyo Haneda International Airport	JP	35.54968	139.78696	ourairports:b025de8
+HNL	PHNL	Daniel K. Inouye International Airport	US	21.318387	-157.92567	ourairports:b025de8
+HOU	KHOU	William P. Hobby Airport	US	29.645336	-95.276812	ourairports:b025de8
 HPG	ZHSN	Shennongjia Hongping Airport	CN	31.62600	110.34000	ourairports:b025de8
 HQL	ZWTK	Tashikuergan Hongqilafu Airport	CN	37.66133	75.28888	ourairports:b025de8
 HVG	ENHV	Honningsvåg Airport, Valan	NO	71.00970	25.98360	ourairports:b025de8
@@ -66,15 +117,18 @@ HYD	VOHS	Rajiv Gandhi International Airport	IN	17.23132	78.42986	ourairports:b02
 IAD	KIAD	Washington Dulles International Airport	US	38.94450	-77.45580	ourairports:b025de8
 IAH	KIAH	George Bush Intercontinental Airport	US	29.98440	-95.34140	ourairports:b025de8
 ICN	RKSI	Incheon International Airport	KR	37.46910	126.45100	ourairports:b025de8
+IEG	EPZG	Zielona Góra-Babimost Airport	PL	52.1385	15.7986	ourairports:b025de8
 IKO	PAKO	Nikolski Air Station	US	52.94155	-168.84948	ourairports:b025de8
 IMK	VNST	Simikot Airport	NP	29.97110	81.81890	ourairports:b025de8
 IOR	EIIM	Inishmore Aerodrome	IE	53.10670	-9.65361	ourairports:b025de8
 ISC	EGHE	St. Mary's Airport	GB	49.91338	-6.29189	ourairports:b025de8
 IST	LTFM	Istanbul Airport	TR	41.27487	28.73214	ourairports:b025de8
+ITM	RJOO	Osaka Itami International Airport	JP	34.780853	135.440829	ourairports:b025de8
 IXL	VILH	Leh Kushok Bakula Rimpochee Airport	IN	34.13590	77.54650	ourairports:b025de8
 JED	OEJN	King Abdulaziz International Airport	SA	21.68024	39.15744	ourairports:b025de8
 JFK	KJFK	John F. Kennedy International Airport	US	40.63945	-73.77932	ourairports:b025de8
 JHM	PHJH	Kapalua Airport	US	20.96290	-156.67300	ourairports:b025de8
+JNB	FAOR	O.R. Tambo International Airport	ZA	-26.140081	28.246801	ourairports:b025de8
 JTY	LGPL	Astypalaia Airport	GR	36.57990	26.37580	ourairports:b025de8
 JUI	EDWJ	Juist Airport	DE	53.68142	7.05640	ourairports:b025de8
 JUL	SPJL	Inca Manco Capac International Airport	PE	-15.46769	-70.15653	ourairports:b025de8
@@ -84,25 +138,44 @@ KEB	KEB	Nanwalek Airport	US	59.35210	-151.92500	ourairports:b025de8
 KGT	ZUKD	Kangding Airport	CN	30.14246	101.73872	ourairports:b025de8
 KIX	RJBB	Kansai International Airport	JP	34.42730	135.24400	ourairports:b025de8
 KMG	ZPPP	Kunming Changshui International Airport	CN	25.11031	102.93674	ourairports:b025de8
+KRK	EPKK	Kraków John Paul II International Airport	PL	50.077702	19.7848	ourairports:b025de8
+KRS	ENCN	Kristiansand Airport	NO	58.204201	8.08537	ourairports:b025de8
+KTW	EPKT	Katowice Wojciech Korfanty International Airport	PL	50.476015	19.080705	ourairports:b025de8
 KUL	WMKK	Kuala Lumpur International Airport	MY	2.74558	101.71000	ourairports:b025de8
 KVC	PAVC	King Cove Airport	US	55.11630	-162.26601	ourairports:b025de8
+KWE	ZUGY	Guiyang Longdongbao International Airport	CN	26.541805	106.80402	ourairports:b025de8
+KWI	OKKK	Kuwait International Airport	KW	29.224487	47.969813	ourairports:b025de8
 KWK	PAGG	Kwigillingok Airport	US	59.87650	-163.16900	ourairports:b025de8
 LAS	KLAS	Harry Reid International Airport	US	36.08336	-115.15182	ourairports:b025de8
 LAX	KLAX	Los Angeles International Airport	US	33.94250	-118.40800	ourairports:b025de8
+LCA	LCLK	Larnaca International Airport	CY	34.875099	33.624901	ourairports:b025de8
+LCJ	EPLL	Łódź Władysław Reymont Airport	PL	51.721901	19.3981	ourairports:b025de8
 LDH	YLHI	Lord Howe Island Airport	AU	-31.53820	159.07546	ourairports:b025de8
+LED	ULLI	Pulkovo Airport	RU	59.800301	30.262501	ourairports:b025de8
 LEQ	EGHC	Land's End Airport	GB	50.10280	-5.67056	ourairports:b025de8
 LGA	KLGA	LaGuardia Airport	US	40.77720	-73.87260	ourairports:b025de8
 LGW	EGKK	London Gatwick Airport	GB	51.14874	-0.18574	ourairports:b025de8
 LGZ	ZUSH	Shannan Longzi Airport	CN	28.42242	92.34808	ourairports:b025de8
 LHR	EGLL	London Heathrow Airport	GB	51.47075	-0.45991	ourairports:b025de8
+LHW	ZLLL	Lanzhou Zhongchuan International Airport	CN	36.515202	103.620003	ourairports:b025de8
+LIM	SPJC	Jorge Chávez International Airport	PE	-12.0219	-77.114305	ourairports:b025de8	SPIM
+LIN	LIML	Milano Linate Airport	IT	45.445099	9.27674	ourairports:b025de8
 LIS	LPPT	Lisbon Humberto Delgado Airport	PT	38.78130	-9.13592	ourairports:b025de8
+LPA	GCLP	Gran Canaria Airport	ES	27.9319	-15.3866	ourairports:b025de8
 LPB	SLLP	El Alto International Airport	BO	-16.51027	-68.18942	ourairports:b025de8
+LTN	EGGW	London Luton Airport	GB	51.874699	-0.368333	ourairports:b025de8
 LUA	VNLK	Tenzing-Hillary Airport	NP	27.68677	86.72948	ourairports:b025de8
+LUZ	EPLB	Lublin Airport	PL	51.240157	22.713461	ourairports:b025de8
+LYS	LFLL	Lyon Saint-Exupéry Airport	FR	45.725996	5.090139	ourairports:b025de8
 LZY	ZUNZ	Nyingchi Mainling Airport	CN	29.30330	94.33530	ourairports:b025de8
+MAA	VOMM	Chennai International Airport	IN	12.990005	80.169296	ourairports:b025de8
 MAD	LEMD	Adolfo Suárez Madrid–Barajas Airport	ES	40.49341	-3.57225	ourairports:b025de8
 MAN	EGCC	Manchester Airport	GB	53.34938	-2.27952	ourairports:b025de8
 MAU	NTTP	Maupiti Airport	PF	-16.42650	-152.24400	ourairports:b025de8
 MCO	KMCO	Orlando International Airport	US	28.42940	-81.30900	ourairports:b025de8
+MCT	OOMS	Muscat International Airport	OM	23.600218	58.285268	ourairports:b025de8
+MDE	SKRG	Jose Maria Córdova International Airport	CO	6.16454	-75.4231	ourairports:b025de8
+MDW	KMDW	Chicago Midway International Airport	US	41.785999	-87.752403	ourairports:b025de8
 MEH	ENMH	Mehamn Airport	NO	71.02970	27.82670	ourairports:b025de8
 MEL	YMML	Melbourne Airport	AU	-37.67073	144.83790	ourairports:b025de8
 MEX	MMMX	Mexico City Benito Juárez International Airport	MX	19.43582	-99.07033	ourairports:b025de8
@@ -111,61 +184,114 @@ MNI	TRPG	John A. Osborne Airport	MS	16.79183	-62.19320	ourairports:b025de8
 MNL	RPLL	Ninoy Aquino International Airport	PH	14.50860	121.02000	ourairports:b025de8
 MQN	ENRA	Mo i Rana Airport, Røssvoll	NO	66.36390	14.30140	ourairports:b025de8
 MSP	KMSP	Minneapolis–Saint Paul International Airport / Wold–Chamberlain Field	US	44.88008	-93.22174	ourairports:b025de8
+MTY	MMMY	Monterrey International Airport	MX	25.778521	-100.106989	ourairports:b025de8
 MUC	EDDM	Munich Airport	DE	48.35380	11.78610	ourairports:b025de8
 MXP	LIMC	Milan Malpensa International Airport	IT	45.63060	8.72811	ourairports:b025de8
+NAP	LIRN	Naples International Airport	IT	40.886002	14.2908	ourairports:b025de8
+NCE	LFMN	Nice-Côte d'Azur Airport	FR	43.658401	7.21587	ourairports:b025de8
+NGB	ZSNB	Ningbo Lishe International Airport	CN	29.82670021057129	121.46199798583984	ourairports:b025de8
 NGQ	ZUAL	Ngari Gunsa Airport	CN	32.09794	80.05397	ourairports:b025de8
 NKG	ZSNJ	Nanjing Lukou International Airport	CN	31.73503	118.86595	ourairports:b025de8
 NLH	ZPNL	Ninglang Luguhu Airport	CN	27.54030	100.75930	ourairports:b025de8
+NNG	ZGNN	Nanning Wuxu International Airport	CN	22.598071	108.181922	ourairports:b025de8
 NRT	RJAA	Narita International Airport	JP	35.76858	140.38871	ourairports:b025de8
+NYO	ESKN	Stockholm Skavsta Airport	SE	58.789656	16.911479	ourairports:b025de8
+OKA	ROAH	Naha International Airport	JP	26.192437	127.639804	ourairports:b025de8
 OLH	OLH	Old Harbor Airport	US	57.21810	-153.27000	ourairports:b025de8
+OPO	LPPR	Francisco de Sá Carneiro Airport	PT	41.2481002808	-8.68138980865	ourairports:b025de8
 ORD	KORD	Chicago O'Hare International Airport	US	41.97860	-87.90480	ourairports:b025de8
 ORY	LFPO	Paris-Orly Airport	FR	48.72950	2.35896	ourairports:b025de8
 OSL	ENGM	Oslo Airport, Gardermoen	NO	60.19390	11.10040	ourairports:b025de8
 OSY	ENNM	Namsos Airport	NO	64.47220	11.57860	ourairports:b025de8
+OTP	LROP	Bucharest Henri Coandă International Airport	RO	44.571792	26.103285	ourairports:b025de8
 PDB	4K0	Pedro Bay Airport	US	59.79693	-154.12999	ourairports:b025de8
+PDX	KPDX	Portland International Airport	US	45.588699	-122.598	ourairports:b025de8
 PEK	ZBAA	Beijing Capital International Airport	CN	40.07735	116.59670	ourairports:b025de8
+PER	YPPH	Perth International Airport	AU	-31.94029998779297	115.96700286865234	ourairports:b025de8
+PFO	LCPH	Paphos International Airport	CY	34.717999	32.485699	ourairports:b025de8
 PHL	KPHL	Philadelphia International Airport	US	39.87190	-75.24110	ourairports:b025de8
 PHX	KPHX	Phoenix Sky Harbor International Airport	US	33.43530	-112.00590	ourairports:b025de8
 PKX	ZBAD	Beijing Daxing International Airport	CN	39.50129	116.41397	ourairports:b025de8
 PMI	LEPA	Palma de Mallorca Airport	ES	39.55170	2.73881	ourairports:b025de8
+POZ	EPPO	Poznań-Ławica Airport	PL	52.421598	16.823359	ourairports:b025de8
+PRG	LKPR	Václav Havel Airport Prague	CZ	50.100874	14.259911	ourairports:b025de8
+PTY	MPTO	Tocumen International Airport	PA	9.07136	-79.383499	ourairports:b025de8
+PUS	RKPK	Gimhae International Airport	KR	35.179501	128.938004	ourairports:b025de8
 PVG	ZSPD	Shanghai Pudong International Airport	CN	31.14340	121.80500	ourairports:b025de8
+RDO	EPRA	Warsaw Radom Airport	PL	51.38937	21.214742	ourairports:b025de8
+RDU	KRDU	Raleigh-Durham International Airport	US	35.878659	-78.7873	ourairports:b025de8
 RKZ	ZURK	Xigaze Peace Airport / Shigatse Air Base	CN	29.35088	89.29916	ourairports:b025de8
 RUH	OERK	King Khalid International Airport	SA	24.95760	46.69880	ourairports:b025de8
+RZE	EPRZ	Rzeszów-Jasionka Airport	PL	50.109791	22.024155	ourairports:b025de8
 SAB	TNCS	Juancho E. Yrausquin Airport	BQ	17.64533	-63.22051	ourairports:b025de8
+SAN	KSAN	San Diego International Airport	US	32.733601	-117.190002	ourairports:b025de8
 SAW	LTFJ	Istanbul Sabiha Gökçen International Airport	TR	40.89860	29.30920	ourairports:b025de8
 SBH	TFFJ	Gustaf III Airport	BL	17.90440	-62.84333	ourairports:b025de8
+SCL	SCEL	Comodoro Arturo Merino Benítez International Airport	CL	-33.390252	-70.794697	ourairports:b025de8
 SCM	PACM	Scammon Bay Airport	US	61.84471	-165.57521	ourairports:b025de8
 SDN	ENSD	Sandane Airport, Anda	NO	61.83000	6.10583	ourairports:b025de8
 SEA	KSEA	Seattle–Tacoma International Airport	US	47.44794	-122.31028	ourairports:b025de8
 SFO	KSFO	San Francisco International Airport	US	37.61981	-122.37482	ourairports:b025de8
 SGN	VVTS	Tan Son Nhat International Airport	VN	10.81880	106.65200	ourairports:b025de8
 SHA	ZSSS	Shanghai Hongqiao International Airport	CN	31.19810	121.33426	ourairports:b025de8
+SHE	ZYTX	Shenyang Taoxian International Airport	CN	41.6398	123.483668	ourairports:b025de8
+SHJ	OMSJ	Sharjah International Airport	AE	25.3286	55.5172	ourairports:b025de8
 SIN	WSSS	Singapore Changi Airport	SG	1.35019	103.99400	ourairports:b025de8
+SJU	TJSJ	Luis Munoz Marin International Airport	PR	18.4394	-66.001801	ourairports:b025de8
 SLC	KSLC	Salt Lake City International Airport	US	40.78886	-111.97987	ourairports:b025de8
+SMF	KSMF	Sacramento International Airport	US	38.6954	-121.591003	ourairports:b025de8
 SOG	ENSG	Sogndal Airport, Haukåsen	NO	61.15610	7.13778	ourairports:b025de8
 SOV	PASO	Seldovia Airport	US	59.44298	-151.70523	ourairports:b025de8
 SRV	SRV	Stony River 2 Airport	US	61.78970	-156.58900	ourairports:b025de8
+STL	KSTL	St. Louis Lambert International Airport	US	38.748697	-90.370003	ourairports:b025de8
 STN	EGSS	London Stansted Airport	GB	51.88500	0.23500	ourairports:b025de8
+STR	EDDS	Stuttgart Airport	DE	48.689899	9.22196	ourairports:b025de8
+SUB	WARR	Juanda International Airport	ID	-7.37983	112.787003	ourairports:b025de8
+SVG	ENZV	Stavanger Airport, Sola	NO	58.876701	5.63778	ourairports:b025de8
 SVJ	ENSH	Svolvær Airport, Helle	NO	68.24330	14.66920	ourairports:b025de8
 SVO	UUEE	Sheremetyevo International Airport	RU	55.97749	37.38668	ourairports:b025de8
 SYD	YSSY	Sydney Kingsford Smith International Airport	AU	-33.94610	151.17700	ourairports:b025de8
+SYX	ZJSY	Sanya Phoenix International Airport	CN	18.3029	109.412003	ourairports:b025de8
 SZX	ZGSZ	Shenzhen Bao'an International Airport	CN	22.63947	113.80326	ourairports:b025de8
+SZY	EPSY	Olsztyn-Mazury Airport	PL	53.481899	20.9377	ourairports:b025de8
+SZZ	EPSC	Solidarity Szczecin–Goleniów Airport	PL	53.584702	14.9022	ourairports:b025de8
 TAO	ZSQD	Qingdao Jiaodong International Airport	CN	36.36195	120.08817	ourairports:b025de8
 TEX	KTEX	Telluride Regional Airport	US	37.95380	-107.90800	ourairports:b025de8
+TFS	GCTS	Tenerife Sur Airport	ES	28.0445	-16.5725	ourairports:b025de8
 TFU	ZUTF	Chengdu Tianfu International Airport	CN	30.31252	104.44128	ourairports:b025de8
+THR	OIII	Mehrabad International Airport	IR	35.689175	51.314392	ourairports:b025de8
+TLS	LFBO	Toulouse-Blagnac Airport	FR	43.629101	1.36382	ourairports:b025de8
+TLV	LLBG	Ben Gurion International Airport	IL	32.011398	34.8867	ourairports:b025de8
+TNA	ZSJN	Jinan Yaoqiang International Airport	CN	36.857201	117.216003	ourairports:b025de8
+TOS	ENTC	Tromsø Airport	NO	69.683296	18.9189	ourairports:b025de8
+TPA	KTPA	Tampa International Airport	US	27.9755	-82.533203	ourairports:b025de8
 TPE	RCTP	Taiwan Taoyuan International Airport	TW	25.07770	121.23300	ourairports:b025de8
 TPJ	VNTJ	Taplejung Airport	NP	27.35090	87.69525	ourairports:b025de8
+TRD	ENVA	Trondheim Airport, Værnes	NO	63.457802	10.924	ourairports:b025de8
+TRF	ENTO	Sandefjord Airport, Torp	NO	59.186699	10.2586	ourairports:b025de8
+TSN	ZBTJ	Tianjin Binhai International Airport	CN	39.124401092499994	117.346000671	ourairports:b025de8
+TYN	ZBYN	Taiyuan Wusu International Airport	CN	37.746899	112.627998	ourairports:b025de8
 UAH	NTMU	Ua Huka Airport	PF	-8.93623	-139.55406	ourairports:b025de8
 UAP	NTMP	Ua Pou Airport	PF	-9.34715	-140.07986	ourairports:b025de8
 URC	ZWWW	Ürümqi Tianshan International Airport	CN	43.91358	87.47937	ourairports:b025de8
 VAK	PAVA	Chevak Airport	US	61.54090	-165.60050	ourairports:b025de8
+VCP	SBKP	Viracopos International Airport	BR	-23.007404	-47.134502	ourairports:b025de8
 VEE	PAVE	Venetie Airport	US	67.00870	-146.36600	ourairports:b025de8
 VIE	LOWW	Vienna International Airport	AT	48.11030	16.56970	ourairports:b025de8
+VKO	UUWW	Vnukovo International Airport	RU	55.591499	37.261501	ourairports:b025de8
 WAA	PAIW	Wales Airport	US	65.62259	-168.09500	ourairports:b025de8
+WAW	EPWA	Warsaw Chopin Airport	PL	52.165699	20.9671	ourairports:b025de8
 WBQ	PAWB	Beaver Airport	US	66.36220	-147.40700	ourairports:b025de8
+WMI	EPMO	Warsaw Modlin Airport	PL	52.451099	20.6518	ourairports:b025de8
+WNZ	ZSWZ	Wenzhou Longwan International Airport	CN	27.910572	120.853465	ourairports:b025de8
+WRO	EPWR	Copernicus Wrocław Airport	PL	51.103719	16.882096	ourairports:b025de8
 WUH	ZHHH	Wuhan Tianhe International Airport	CN	30.77480	114.21372	ourairports:b025de8
 XIY	ZLXY	Xi'an Xianyang International Airport	CN	34.44221	108.76238	ourairports:b025de8
 XMN	ZSAM	Xiamen Gaoqi International Airport	CN	24.54389	118.12745	ourairports:b025de8
+YUL	CYUL	Montreal / Pierre Elliott Trudeau International Airport	CA	45.467837	-73.742294	ourairports:b025de8
 YUS	ZLYS	Yushu Batang Airport	CN	32.83639	97.03639	ourairports:b025de8
+YVR	CYVR	Vancouver International Airport	CA	49.193901	-123.183998	ourairports:b025de8
+YYC	CYYC	Calgary International Airport	CA	51.118822	-114.009933	ourairports:b025de8
 YYZ	CYYZ	Toronto Pearson International Airport	CA	43.67594	-79.62942	ourairports:b025de8
 ZRH	LSZH	Zürich Airport	CH	47.45806	8.54806	ourairports:b025de8
+ZUH	ZGSD	Zhuhai Jinwan Airport	CN	22.006399	113.375999	ourairports:b025de8

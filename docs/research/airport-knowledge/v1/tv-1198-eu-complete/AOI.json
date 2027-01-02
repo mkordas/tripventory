@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0abc93a0-d8e2-3759-a0d2-0480e01179b0",
+  "iata": "AOI",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Marche Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-aoi-official",
+      "url": "https://ancona-airport.com/en/",
+      "publisher": "Marche Airport",
+      "locator": "Official AOI airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

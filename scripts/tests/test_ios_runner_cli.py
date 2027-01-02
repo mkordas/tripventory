@@ -47,7 +47,7 @@ class IosRunnerArgumentsTest(unittest.TestCase):
                 self.assertEqual("", calls)
 
     def test_framework_only_accepts_complete_artifact_without_running_xcode_tests(self):
-        for outcome in ("complete", "missing-resources", "stale-binary", "gradle-failed"):
+        for outcome in ("complete", "missing-resources", "stale-binary", "gradle-failed", "explicit-memory-override"):
             with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 scripts = root / "scripts"
@@ -78,6 +78,7 @@ class IosRunnerArgumentsTest(unittest.TestCase):
                     "xcrun": "exit 91\n",  # No simulator action before early cache publication.
                     "gradlew": 'if [[ "$1" == "--stop" ]]; then exit 0; fi\n'
                     'echo "gradle $*" >> "$CALLS"\n'
+                    'echo "launcher ${GRADLE_OPTS-unset}" >> "$CALLS"\n'
                     'if [[ "$OUTCOME" == "gradle-failed" ]]; then exit 7; fi\n'
                     'if [[ "$OUTCOME" != "stale-binary" ]]; then\n'
                     '  mkdir -p composeApp/build/xcode-frameworks/Debug/iphonesimulator27.2/ComposeApp.framework\n'
@@ -102,17 +103,25 @@ class IosRunnerArgumentsTest(unittest.TestCase):
                     "TRIPVENTORY_IOS_REQUIRE_PREBUILT_FRAMEWORK": "false",
                     "OUTCOME": outcome,
                 }
+                # Do not inherit the invoking launcher memory profile; exercise
+                # the actual hosted default and preserve an explicit override.
+                env.pop("GRADLE_OPTS", None)
+                env.pop("TRIPVENTORY_IOS_GRADLE_ARGS", None)
+                complete = outcome in ("complete", "explicit-memory-override")
+                if outcome == "explicit-memory-override":
+                    env["GRADLE_OPTS"] = "-Xmx384m"
+                    env["TRIPVENTORY_IOS_GRADLE_ARGS"] = "--no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g -Pkotlin.daemon.jvmargs=-Xmx1g"
                 for phase in ("--framework-only", "--verify-framework"):
                     result = subprocess.run(
                         ["bash", runner, phase], capture_output=True, text=True, timeout=5, env=env,
                     )
-                    expected = 0 if outcome == "complete" else 7 if outcome == "gradle-failed" and phase == "--framework-only" else 1
+                    expected = 0 if complete else 7 if outcome == "gradle-failed" and phase == "--framework-only" else 1
                     self.assertEqual(expected, result.returncode, result.stderr)
                     self.assertNotIn("Running Tripventory XCUITest", result.stdout)
-                self.assertEqual(outcome == "complete", marker.is_file())
+                self.assertEqual(complete, marker.is_file())
                 if outcome == "stale-binary":
                     self.assertFalse(binary.exists(), "A cached binary must not survive cold fallback")
-                if outcome == "complete":
+                if complete:
                     self.assertEqual("fresh-binary", binary.read_text(encoding="utf-8").strip())
                     self.assertFalse((resources / "stale.txt").exists())
                     self.assertFalse((resources / "old-app.txt").exists())
@@ -126,7 +135,17 @@ class IosRunnerArgumentsTest(unittest.TestCase):
                     corrupt = subprocess.run(["bash", runner, "--verify-framework"],
                                              capture_output=True, text=True, timeout=5, env=env)
                     self.assertEqual(1, corrupt.returncode)
-                self.assertIn(":composeApp:embedAndSignAppleFrameworkForXcode", calls.read_text(encoding="utf-8"))
+                gradle_call, wrapper_opts = calls.read_text(encoding="utf-8").splitlines()
+                self.assertIn(":composeApp:embedAndSignAppleFrameworkForXcode", gradle_call)
+                self.assertIn("-Ptripventory.iosSimOnly=true", gradle_call)
+                self.assertIn("--no-daemon", gradle_call)
+                if outcome == "explicit-memory-override":
+                    self.assertIn("--max-workers=2 -Dorg.gradle.jvmargs=-Xmx5g -Pkotlin.daemon.jvmargs=-Xmx1g", gradle_call)
+                    self.assertEqual("launcher -Xmx384m", wrapper_opts)
+                else:
+                    self.assertIn("--max-workers=1 -Dorg.gradle.jvmargs=-Xmx4g -Pkotlin.daemon.jvmargs=-Xmx768m", gradle_call)
+                    self.assertEqual("launcher -Xmx256m", wrapper_opts)
+                    self.assertNotIn("-Xmx2g", gradle_call)
 
     def test_workflow_saves_only_verified_framework_before_running_full_xcuitest(self):
         workflow = (SCRIPT.parents[1] / ".github/workflows/ci.yml").read_text(encoding="utf-8")

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1",
+  "airportId": "26fec941-60cf-33ff-8470-5bf3c19d3b49",
+  "iata": "SZY",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Olsztyn-Mazury Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-szy-rail-bus",
+      "origin": "Olsztyn-Mazury Airport (Szymany)",
+      "destination": "Olsztyn / Szczytno / Mikołajki",
+      "modes": [
+        "RAIL",
+        "BUS"
+      ],
+      "boardingPoint": "Terminal rail halt & bus bay",
+      "instructionKey": "szy.transit"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-szy-official",
+      "url": "https://mazuryairport.pl/",
+      "publisher": "Olsztyn-Mazury Airport",
+      "locator": "Official SZY airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-szy-bus",
+      "url": "https://mazuryairport.pl/dla-pasazera/dojazd/dla-odlatujacych/autobus/",
+      "publisher": "Olsztyn-Mazury Airport",
+      "locator": "Airport bus links (Markus Travel, FASTER)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-szy-summer",
+      "url": "https://mazuryairport.pl/aktualnosci-strona/planujesz-podroz-przez-port-lotniczy-olsztyn-mazury-w-tym-sezonie-letnim-sprawdz-dostepne-opcje-transportu-z-i-na-lotnisko/",
+      "publisher": "Olsztyn-Mazury Airport",
+      "locator": "Direct rail & bus transport options (8 km Szczytno / 58 km Olsztyn)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-szy-rail-bus",
+      "fields": [
+        "modes",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-szy-bus",
+        "ev-szy-summer"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "szy.transit": "Direct rail station and bus carriers (Markus Travel to Olsztyn/Szczytno, FASTER to Mikołajki); ~8 km from Szczytno and ~58 km from Olsztyn."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Direct rail and Markus Travel/FASTER bus links verified; water refill, security CT status & Wi-Fi SSID pending."
+    }
+  ]
+}

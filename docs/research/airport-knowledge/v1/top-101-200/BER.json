@@ -7,6 +7,16 @@
       "id": "unspecified",
       "name": "Berlin Brandenburg Airport passenger areas",
       "active": true
+    },
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
     }
   ],
   "places": [
@@ -83,6 +93,25 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-01-28"
+    },
+    {
+      "id": "ev-ber-siko-2026",
+      "url": "https://ber.berlin-airport.de/en/am_flughafen/news/2026-05-21-anpassung-siko.html",
+      "publisher": "Flughafen Berlin Brandenburg (BER)",
+      "locator": "May 2026 security rule: 24 CT lanes up to 2 L vs BER Runway central T1 still 100 ml",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2026-05-21"
+    },
+    {
+      "id": "ev-ber-wifi",
+      "url": "https://ber.berlin-airport.de/en/am_flughafen/sgs-poi.html",
+      "publisher": "Flughafen Berlin Brandenburg (BER)",
+      "locator": "Free BER Airport Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -137,6 +166,67 @@
         "LOUNGE"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-ber-ct-2l",
+      "terminal": "all",
+      "queue": "CT_LANES",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "24 CT lanes across T1/T2 allow containers up to 2 L left inside hand baggage (May 2026).",
+      "validFrom": "2026-05-21",
+      "evidenceIds": [
+        "ev-ber-siko-2026"
+      ]
+    },
+    {
+      "id": "sec-ber-runway-100",
+      "terminal": "t1",
+      "queue": "BER_RUNWAY",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "bagCapacityMl": 1000,
+      "requiresTransparentBag": true,
+      "notesEn": "BER Runway central T1 lanes still enforce 100 ml containers (May 2026).",
+      "validFrom": "2026-05-21",
+      "evidenceIds": [
+        "ev-ber-siko-2026"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "ber-airport-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "BER Airport Free Wi-Fi",
+      "ssid": "BER Airport Free Wi-Fi",
+      "operator": "Flughafen Berlin Brandenburg",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-ber-wifi"
+      ]
+    }
+  ],
+  "baggageForumSignals": [
+    {
+      "operatingAirline": "FR",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "YES",
+      "weightReported": "UNKNOWN",
+      "period": "2026-08/2026-10",
+      "summaryEn": "Community report notes occasional gate checks targeting clearly oversized bags; anecdotal signal only.",
+      "sourceUrls": [
+        "https://www.reddit.com/r/Ryanair/comments/1xg82vi/"
+      ]
     }
   ]
 }

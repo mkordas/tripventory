@@ -199,6 +199,70 @@ class AccountArchiveAndErasureIntegrationTest {
     }
 
     @Test
+    fun `airport briefing archive includes owned private history and notes, excludes other owners and erases successors`() {
+        val airportId = requireNotNull(jdbc.queryForObject(
+            "SELECT geo_entity_id FROM airport_detail WHERE current_iata_code IS NOT NULL ORDER BY current_iata_code LIMIT 1", UUID::class.java))
+        val iata = requireNotNull(jdbc.queryForObject("SELECT current_iata_code FROM airport_detail WHERE geo_entity_id=?", String::class.java, airportId))
+        val old = UUID.randomUUID()
+        val replacement = UUID.randomUUID()
+        val otherCard = UUID.randomUUID()
+        val ownFingerprint = "a".repeat(64)
+        jdbc.update("""
+            INSERT INTO user_lounge_access(id,user_id,program,alias,visits_limit,visits_used,active,archived_at,create_request_sha256,version,created_at,updated_at)
+            VALUES (?,?,'PRIORITY_PASS','Own archived card',5,0,false,'2026-01-03T10:00:00Z',?,3,'2026-01-01T10:00:00Z','2026-01-03T10:00:00Z')
+            """.trimIndent(),old,userId,ownFingerprint)
+        jdbc.update("""
+            INSERT INTO user_lounge_access(id,user_id,program,alias,create_request_sha256,replaces_archived_id,replaces_archived_version,created_at,updated_at)
+            VALUES (?,?,'PRIORITY_PASS','Own replacement',?,?,3,'2026-01-04T10:00:00Z','2026-01-04T10:00:00Z')
+            """.trimIndent(),replacement,userId,"b".repeat(64),old)
+        jdbc.update("INSERT INTO user_lounge_access(id,user_id,program,alias,create_request_sha256) VALUES (?,?,'PRIORITY_PASS','Other private card',?)",
+            otherCard,otherUserId,"c".repeat(64))
+        jdbc.update("""
+            INSERT INTO user_lounge_visits(id,user_id,access_id,airport_id,airport_iata,branch_id,visited_at,created_at,undone_at)
+            VALUES (?,?,?,?,?,'fixture','2026-01-02T10:00:00Z','2026-01-02T10:00:00Z','2026-01-03T10:00:00Z')
+            """.trimIndent(),UUID.randomUUID(),userId,old,airportId,iata)
+        jdbc.update("INSERT INTO flight_terminal_alert_prefs(user_id,enabled) VALUES (?,false)",userId)
+        jdbc.update("""
+            INSERT INTO baggage_check_reports(id,user_id,airport_id,airport_iata,operating_airline,local_departure_date,flight_segment_key,retracted)
+            VALUES (?,?,?,?,'FR','2026-01-02','fixture',true)
+            """.trimIndent(),UUID.randomUUID(),userId,airportId,iata)
+        jdbc.update("INSERT INTO wifi_speed_reports(id,user_id,airport_id,airport_iata,network_id,login_notes) VALUES (?,?,?,?,?,?)",
+            UUID.randomUUID(),userId,airportId,iata,"fixture","Own private login note")
+        jdbc.update("INSERT INTO wifi_speed_reports(id,user_id,airport_id,airport_iata,network_id,login_notes) VALUES (?,?,?,?,?,?)",
+            UUID.randomUUID(),otherUserId,airportId,iata,"fixture-other","Other private login note")
+
+        val archive = archiveService.exportArchive(userId)
+        val data = requireNotNull(archive.airportBriefing)
+        assertEquals(2,data.loungeAccess.size)
+        assertTrue(data.loungeAccess.single { it.access.id == old.toString() }.access.replaced)
+        assertEquals(old.toString(),data.loungeAccess.single { it.access.id == replacement.toString() }.replacesArchivedId)
+        assertTrue(data.loungeVisits.single().visit.undone)
+        assertEquals(airportId.toString(),data.loungeVisits.single().visit.airportId)
+        assertEquals(false,data.alertPreferences?.preferences?.enabled)
+        assertTrue(data.baggageReports.single().retracted)
+        assertEquals("Own private login note",data.wifiReports.single().report.loginNotes)
+        assertEquals(2,archive.account.counts.loungeAccess)
+        assertEquals(1,archive.account.counts.loungeVisits)
+        assertEquals(1,archive.account.counts.baggageReports)
+        assertEquals(1,archive.account.counts.wifiReports)
+        val json = archiveService.exportArchiveJson(userId)
+        assertFalse(json.contains("Other private"))
+        assertFalse(json.contains(ownFingerprint))
+        assertTrue(archiveService.validateArchiveJson(json).valid)
+        assertTrue(archiveService.validateArchiveJson(json).warnings.isEmpty())
+        assertTrue(archiveService.validateArchiveZip(archiveService.exportArchiveZip(userId)).valid)
+
+        archiveService.eraseAccount(userId)
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM user_lounge_access WHERE user_id=?",Int::class.java,userId))
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM user_lounge_visits WHERE user_id=?",Int::class.java,userId))
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM flight_terminal_alert_prefs WHERE user_id=?",Int::class.java,userId))
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM baggage_check_reports WHERE user_id=?",Int::class.java,userId))
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM wifi_speed_reports WHERE user_id=?",Int::class.java,userId))
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM user_lounge_access WHERE user_id=?",Int::class.java,otherUserId))
+        assertEquals("Other private login note",archiveService.exportArchive(otherUserId).airportBriefing?.wifiReports?.single()?.report?.loginNotes)
+    }
+
+    @Test
     fun `json and zip archive export round-trip cleanly with gpx tracks and zero validation issues`() {
         seedRichUserData(userId)
 

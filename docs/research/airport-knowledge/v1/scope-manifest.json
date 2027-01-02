@@ -1,0 +1,5696 @@
+{
+  "schemaVersion": "1",
+  "auditDate": "2027-01-01",
+  "rankingSource": "backend/src/main/resources/catalogue/airport-passengers.tsv (TOTAL_PASSENGERS, latest non-pandemic year, descending then IATA)",
+  "carrierListsStatus": "RECONCILED_2027-01-01 (Ryanair: services-api.ryanair.com/views/locate/5/airports/en/active, 210 EU / 14 non-EU MA+JO excluded, 19 exited kept in E; Wizz Air: wizzair.com/en-gb/sitemap/from-city-flights/page-1 + city-to-city-flights/page-1..3, 2,132/2,132 routes, 170 EU / 13 non-EU cities excluded, city-level multi-airport mapping caveat, 7 exited kept in E)",
+  "counts": {
+    "G": 200,
+    "E_baseline": 321,
+    "PL": 15,
+    "W_baseline": 170,
+    "R_baseline": 210,
+    "S_union": 472,
+    "P_usable": 482,
+    "P_withheld": 1,
+    "intersection_E_G": 49,
+    "intersection_W_R": 120,
+    "duplicate_physical_uuids": 0,
+    "missing_G_minus_P": 1,
+    "missing_E_minus_P": 1,
+    "missing_W_minus_P": 0,
+    "missing_R_minus_P": 0
+  },
+  "exclusions": [
+    {
+      "iata": "TXL",
+      "snapshotRank": 117,
+      "passengers": 24227570,
+      "year": 2019,
+      "reason": "Closed 2020-11-08 (replaced by BER)"
+    },
+    {
+      "iata": "HEW",
+      "snapshotRank": 190,
+      "passengers": 13347914,
+      "year": 2000,
+      "reason": "Closed 2001-03-28 (code reused by GA field CN-0238)"
+    }
+  ],
+  "withheld": [
+    {
+      "iata": "KBP",
+      "airportId": "3b619d9c-535b-3ff6-adbb-2ebc0fa73050",
+      "status": "BLOCKED"
+    }
+  ],
+  "missing": {
+    "G_minus_P": [
+      "KBP"
+    ],
+    "E_minus_P": [
+      "KBP"
+    ],
+    "W_minus_P": [],
+    "R_minus_P": [],
+    "PL_minus_P": []
+  },
+  "airports": [
+    {
+      "iata": "AAL",
+      "airportId": "6d75d079-2435-3644-8ac0-b58d4f792f06",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "AAR",
+      "airportId": "a515ed1c-7a70-361b-8c65-f7c71167c5c0",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ABZ",
+      "airportId": "70ed2329-4f45-3652-8412-0424bb26cc42",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ACE",
+      "airportId": "53f73317-fe46-349b-be1f-dc866781d6af",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ADB",
+      "airportId": "1ba6a570-29c8-3384-a56c-c150a45ef207",
+      "sets": [
+        "E",
+        "G"
+      ],
+      "gRank": 199,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ADD",
+      "airportId": "f65a1650-3665-3fb9-b496-766ca2dd0b73",
+      "sets": [
+        "G"
+      ],
+      "gRank": 195,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "AEP",
+      "airportId": "20299a30-a4c4-31c0-98a6-df4e0bc5cd11",
+      "sets": [
+        "G"
+      ],
+      "gRank": 146,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "AES",
+      "airportId": "af081163-e5a9-3f10-ac13-76a4a9f665ff",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "AEY",
+      "airportId": "92c1dcf2-1a10-3440-b893-c7be9eece580",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "AGP",
+      "airportId": "1381632e-63a1-3876-befd-7fcd543d7e09",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 101,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "AHO",
+      "airportId": "e5238086-fdaf-3aa1-b0ef-9322202eca58",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "AJA",
+      "airportId": "912b24a5-7cf5-3f47-88be-597aee57dab7",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "AKL",
+      "airportId": "8a38b162-d927-345d-a419-1e8fd8f40c96",
+      "sets": [
+        "G"
+      ],
+      "gRank": 142,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "ALC",
+      "airportId": "c612337a-8935-374b-a7d1-8d3870b311f9",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 133,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "AMD",
+      "airportId": "e3d929e1-77ae-386e-8760-3a930d9bc1b3",
+      "sets": [
+        "G"
+      ],
+      "gRank": 178,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "AMS",
+      "airportId": "56b5b734-0b43-322a-92f0-374c4750bc73",
+      "sets": [
+        "E",
+        "G",
+        "R"
+      ],
+      "gRank": 17,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "ANR",
+      "airportId": "09020eb8-cddc-316a-b15e-1b831fe490f0",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "AOI",
+      "airportId": "0abc93a0-d8e2-3759-a0d2-0480e01179b0",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "AOK",
+      "airportId": "f658d7d9-fc66-3fe1-920d-fdc405b25a3a",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ARN",
+      "airportId": "0e9fc131-1160-3a4b-93be-8e3d5e948c5e",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 116,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "ARW",
+      "airportId": "9cb2c2e7-55ba-3435-9863-2f630a8b5fc4",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ATH",
+      "airportId": "e79c4fee-3047-307b-bd7f-a87fa4b8a5db",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 69,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "ATL",
+      "airportId": "798e822f-c776-32b5-ab0e-31bf5b472750",
+      "sets": [
+        "G"
+      ],
+      "gRank": 1,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "AUH",
+      "airportId": "07cf4d35-d4a8-32eb-804e-168882435196",
+      "sets": [
+        "G"
+      ],
+      "gRank": 77,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "AUS",
+      "airportId": "9187865a-f7d7-3e7c-a7b4-f577788f176d",
+      "sets": [
+        "G"
+      ],
+      "gRank": 126,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "AXD",
+      "airportId": "4602be82-edb6-343f-af83-29af4543a3df",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "AYT",
+      "airportId": "ccb3259f-909b-3064-b9eb-2d5cdaf46972",
+      "sets": [
+        "E",
+        "G",
+        "W"
+      ],
+      "gRank": 63,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BBU",
+      "airportId": "16391d91-5dd0-384b-9faa-b77da307936e",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BCM",
+      "airportId": "d75e3302-508d-305a-9cea-08b4dfa5bef8",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BCN",
+      "airportId": "45dc28c9-e021-323d-be50-0b22b09dd695",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 26,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BDS",
+      "airportId": "2d2cab5a-ab4d-3c1c-b05a-e1a97e1a413b",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BEG",
+      "airportId": "9393dc61-b373-3a05-9721-6740daa29e02",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BER",
+      "airportId": "c30c2235-87cb-3f8e-8627-bed6b636c406",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 103,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BFS",
+      "airportId": "c91d6ce6-92c3-3689-9e2b-908de174762e",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BGO",
+      "airportId": "0bdb3356-f18e-3c0b-a82c-67ecb1847026",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BGY",
+      "airportId": "8e97b183-22b9-3ef8-961c-c6ebd2d56ed9",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 157,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BHD",
+      "airportId": "d0435141-2753-3970-9360-846fea362745",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BHX",
+      "airportId": "5af94264-69a0-3800-b003-581972c30611",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 185,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BIA",
+      "airportId": "c12265aa-50b8-3ff8-b676-4d3c5d40083e",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BIO",
+      "airportId": "e7939a7f-ca7d-3334-bb51-2fe7e89a0532",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BIQ",
+      "airportId": "ede9749a-bbca-3205-b93d-f678d8dc5047",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BJV",
+      "airportId": "19c06982-5c74-3711-8cd4-918b7fb8766f",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BKK",
+      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+      "sets": [
+        "G"
+      ],
+      "gRank": 22,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BLL",
+      "airportId": "327bfd6c-85f9-3e2c-b23e-2ffbbdefa84d",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BLQ",
+      "airportId": "00f55114-72d8-3816-8c9d-17c4e8cb661f",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BLR",
+      "airportId": "2ac6a110-66d5-3675-ac84-e73ae56fb5ad",
+      "sets": [
+        "G"
+      ],
+      "gRank": 54,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BMA",
+      "airportId": "d8fb23d8-880d-38d2-a249-dbb575053fb6",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BNA",
+      "airportId": "58a55e80-83e9-3815-9509-74477260af55",
+      "sets": [
+        "G"
+      ],
+      "gRank": 106,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BNE",
+      "airportId": "10dabb2f-fcd8-363d-8784-c9829df20f60",
+      "sets": [
+        "G"
+      ],
+      "gRank": 114,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BNX",
+      "airportId": "6925320c-4cdb-3fd2-933e-4acb3038126b",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BOD",
+      "airportId": "8f35a271-1aa2-3ca0-bd01-d432199102da",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BOG",
+      "airportId": "2dcc2856-ea86-3ed5-831b-1a45f80e6895",
+      "sets": [
+        "G"
+      ],
+      "gRank": 52,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BOH",
+      "airportId": "9da0180c-7373-3177-9fd0-9aa20aba7623",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BOJ",
+      "airportId": "2b2c07d8-01b5-3c07-984d-a6e78fe86139",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BOM",
+      "airportId": "9f3ca888-def2-36b3-acb6-5739f1fdd6d2",
+      "sets": [
+        "G"
+      ],
+      "gRank": 28,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BOO",
+      "airportId": "bf2a01f9-9e80-3f0e-ab60-e589dc565d14",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BOS",
+      "airportId": "55155f84-cdef-3838-a4ae-87859b00c662",
+      "sets": [
+        "G"
+      ],
+      "gRank": 56,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BRE",
+      "airportId": "344cb41f-f8f3-3f18-b1ab-e2933282d896",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BRI",
+      "airportId": "26d72d80-4bbd-3fee-bba5-353b595dd93e",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BRN",
+      "airportId": "0c35e8ee-ce58-3d01-a061-3bcc5cd852a4",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BRQ",
+      "airportId": "d7fdb8c2-b07c-3098-9a94-453ea5f9139d",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BRR",
+      "airportId": "5fdb1f3d-4e9b-3c80-b0d9-1bf2d87a999a",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BRS",
+      "airportId": "d48be83a-23d2-36b3-a5de-eaf55788cb2f",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BRU",
+      "airportId": "f99cac0d-9466-324f-9f7f-7d8717845c65",
+      "sets": [
+        "E",
+        "G",
+        "R"
+      ],
+      "gRank": 119,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BSB",
+      "airportId": "f20aad3a-aa9b-39b9-92d2-e132a0af918e",
+      "sets": [
+        "G"
+      ],
+      "gRank": 160,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BSL",
+      "airportId": "7f53672b-6712-35e2-b938-89a9481dbbb0",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BTS",
+      "airportId": "d7ddc52b-1ef2-3c8d-ab0f-ff8a8d03f9cb",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BUD",
+      "airportId": "5b3d070d-2167-3c53-84bb-fcba24c16ade",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 137,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BUS",
+      "airportId": "9b35e1cf-59a5-3db8-a4b5-f78474b672cd",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BVA",
+      "airportId": "1b423666-e646-3e41-9247-162b084f618b",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BVE",
+      "airportId": "a514e346-ff61-327f-8f92-fed92e7fdc97",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BWI",
+      "airportId": "cac4a421-63dc-3d1f-babd-22825262445a",
+      "sets": [
+        "G"
+      ],
+      "gRank": 109,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "BZG",
+      "airportId": "e2aa85b5-df4f-3e54-8d90-23c32ea41056",
+      "sets": [
+        "E",
+        "PL",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "BZR",
+      "airportId": "8400ea44-1f56-3c5f-ab96-59f0e4e68bb4",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CAG",
+      "airportId": "eee2207f-2f55-37e8-8917-fb65b51ff28d",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CAI",
+      "airportId": "dc6a824d-61a6-3c49-a5e7-0305be81a4d0",
+      "sets": [
+        "G"
+      ],
+      "gRank": 86,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CAN",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "sets": [
+        "G"
+      ],
+      "gRank": 9,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CCF",
+      "airportId": "b8bc5842-d99a-3d0e-b7ff-0293d6a016f1",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CCU",
+      "airportId": "f4652c8a-3a79-3869-a5fd-d380da345c5e",
+      "sets": [
+        "G"
+      ],
+      "gRank": 128,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CDG",
+      "airportId": "bb1d9a92-12cd-3822-8adc-1f1f8dae4d5f",
+      "sets": [
+        "E",
+        "G"
+      ],
+      "gRank": 14,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CDT",
+      "airportId": "f3979a2f-2f56-39f4-b413-c3d57ec6d384",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CFU",
+      "airportId": "c06b7f52-5099-3364-bccf-395fdaf44a43",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CGH",
+      "airportId": "8cd444f3-2905-3edb-a3ad-83a0bcd2c057",
+      "sets": [
+        "G"
+      ],
+      "gRank": 115,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CGK",
+      "airportId": "81fb395b-12f6-3c35-ab62-523ac2c6b4f8",
+      "sets": [
+        "G"
+      ],
+      "gRank": 31,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CGN",
+      "airportId": "4307504c-07a9-3a89-93f4-2369d35e7bd2",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CGO",
+      "airportId": "f697fa53-18cd-3c34-8b5b-ffe564a2e872",
+      "sets": [
+        "G"
+      ],
+      "gRank": 93,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CGQ",
+      "airportId": "f444d630-776d-3d96-bb80-dccc61405a25",
+      "sets": [
+        "G"
+      ],
+      "gRank": 148,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CHQ",
+      "airportId": "e8285692-bc54-3400-aecd-0b8cb118d624",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CIA",
+      "airportId": "191ec6f3-ece4-3cf9-8df9-b3fce5b5d0e8",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CIY",
+      "airportId": "34e3f4db-b58f-33fb-b0e4-0b0b6b7f3424",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CJU",
+      "airportId": "f802c282-2029-34a5-8f2d-a06bcc619c38",
+      "sets": [
+        "G"
+      ],
+      "gRank": 89,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CKG",
+      "airportId": "5b64a68a-4bd0-3869-8726-8eff8a381071",
+      "sets": [
+        "G"
+      ],
+      "gRank": 43,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CLJ",
+      "airportId": "21d0f041-8448-359c-86e3-5ab212ec6425",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CLT",
+      "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+      "sets": [
+        "G"
+      ],
+      "gRank": 35,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CND",
+      "airportId": "28a4270f-92f3-344c-a0b7-bd87d387a6af",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CNF",
+      "airportId": "166553aa-7819-3d3d-84e5-e684199d81ad",
+      "sets": [
+        "G"
+      ],
+      "gRank": 193,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CPH",
+      "airportId": "b14faaac-8e51-3974-bff9-d1b8ed85e326",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 78,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CRA",
+      "airportId": "186a9c91-fdcd-3697-afa1-e530773c56b2",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CRL",
+      "airportId": "c5ce7d9e-e55d-3dfb-bfa3-061e67faf61d",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CRV",
+      "airportId": "9e49e779-eada-301c-9865-a5edc328bef8",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CSX",
+      "airportId": "d402516c-a4dc-3625-a35c-50b7b5b44d86",
+      "sets": [
+        "G"
+      ],
+      "gRank": 87,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CTA",
+      "airportId": "fe1aa22f-dab6-3ab9-8a73-3f31f373f339",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CTS",
+      "airportId": "d1e0d3d9-3555-3443-873c-256a64578e33",
+      "sets": [
+        "G"
+      ],
+      "gRank": 105,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CTU",
+      "airportId": "0334337d-1500-3b96-8d84-9db61de88b17",
+      "sets": [
+        "G"
+      ],
+      "gRank": 72,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CUF",
+      "airportId": "7adb5261-be9f-315b-bee6-d7356e785100",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "CUN",
+      "airportId": "d08204bf-8156-3e1c-82b3-f8e45dd0d270",
+      "sets": [
+        "G"
+      ],
+      "gRank": 91,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "CWL",
+      "airportId": "e7520691-57ad-3b28-9eb3-b77145c5dc7e",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "DAC",
+      "airportId": "e83fc7c7-5cd1-39b0-875b-7e82e70fb002",
+      "sets": [
+        "G"
+      ],
+      "gRank": 198,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DAD",
+      "airportId": "ca9ee039-dc18-32ae-a683-efa0e77a360e",
+      "sets": [
+        "G"
+      ],
+      "gRank": 172,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DAL",
+      "airportId": "8f335207-98f9-3a01-b261-eb8ba0591c98",
+      "sets": [
+        "G"
+      ],
+      "gRank": 159,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DBV",
+      "airportId": "682c7c98-e99b-3c35-88d3-9d4cd46a8cbf",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "DCA",
+      "airportId": "e781bfb4-3b42-3708-8368-dda6b42cab43",
+      "sets": [
+        "G"
+      ],
+      "gRank": 111,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DEB",
+      "airportId": "9268eae1-3490-3cbf-ab4f-afa26b040881",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "DEL",
+      "airportId": "91cfb5ac-a67e-3f69-8125-a78fe31cb5ad",
+      "sets": [
+        "G"
+      ],
+      "gRank": 11,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DEN",
+      "airportId": "fae1bc0f-0ff3-3f02-9a66-b859ccd310ed",
+      "sets": [
+        "G"
+      ],
+      "gRank": 10,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DFW",
+      "airportId": "0f8cee12-d4c6-3a4b-9668-44e6d2c422bb",
+      "sets": [
+        "G"
+      ],
+      "gRank": 4,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DLC",
+      "airportId": "51638f5c-db03-32e1-bb11-b40c7c7fa911",
+      "sets": [
+        "G"
+      ],
+      "gRank": 135,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DLE",
+      "airportId": "f358683e-29ca-3585-bbf6-dc0e39906284",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "DLM",
+      "airportId": "1b1fee4d-07a6-3e75-bbfe-268be6fffc14",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "DME",
+      "airportId": "c4a663e1-254c-374e-959a-aacaac6e7c11",
+      "sets": [
+        "G"
+      ],
+      "gRank": 183,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DMK",
+      "airportId": "7d00cc00-771b-32ad-b867-9e0c87d00f39",
+      "sets": [
+        "G"
+      ],
+      "gRank": 81,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DMM",
+      "airportId": "664c8b18-82ca-30ba-b094-a27baabe7010",
+      "sets": [
+        "G"
+      ],
+      "gRank": 184,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DOH",
+      "airportId": "ac3d6f19-d0f7-3702-9000-00ac6055dfea",
+      "sets": [
+        "G"
+      ],
+      "gRank": 33,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DPS",
+      "airportId": "9f7f23b9-74a5-3748-a6f8-72a8f16b4065",
+      "sets": [
+        "G"
+      ],
+      "gRank": 118,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DRS",
+      "airportId": "5de21ec9-60fb-361c-bc62-8528c436e4de",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "DTM",
+      "airportId": "17a5144a-9ee2-3b49-b359-a59a6644327d",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "DTW",
+      "airportId": "8a62296b-b240-3ddc-bb86-9d481642ef28",
+      "sets": [
+        "G"
+      ],
+      "gRank": 73,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DUB",
+      "airportId": "58e62ce9-d947-3260-ae57-aeb992503eab",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "DUS",
+      "airportId": "2666ef25-6101-366d-b4ea-db29ca7b533a",
+      "sets": [
+        "E",
+        "G"
+      ],
+      "gRank": 129,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "DXB",
+      "airportId": "f1b03d3d-fec0-3b5c-9fa0-de21604a0464",
+      "sets": [
+        "G"
+      ],
+      "gRank": 2,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "EDI",
+      "airportId": "ac442ff0-9ae9-3dad-a680-f578ac43fe2e",
+      "sets": [
+        "E",
+        "G",
+        "R"
+      ],
+      "gRank": 155,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "EFL",
+      "airportId": "fdd75cac-90c9-3f00-87d9-d7b9c63e6f12",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "EGC",
+      "airportId": "62cd3083-d8e1-3186-a8ba-97b4b55c625c",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "EIN",
+      "airportId": "709c4dc1-156d-35a2-91c0-6efc797b5886",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "EMA",
+      "airportId": "67196283-c5b5-3f03-b960-2b62c062bada",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ESB",
+      "airportId": "0da9a87c-3fff-3e63-ae8f-8079a74cd740",
+      "sets": [
+        "E",
+        "G",
+        "W"
+      ],
+      "gRank": 181,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "EVN",
+      "airportId": "62f6744b-dd30-38fa-bd5c-bf57598eb1e1",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "EWR",
+      "airportId": "81f12058-5667-3544-b0b8-59510e84c41a",
+      "sets": [
+        "G"
+      ],
+      "gRank": 50,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "EXT",
+      "airportId": "fe649a14-f7cb-3306-a163-d745e4761910",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FAE",
+      "airportId": "ff527020-2033-3885-9734-fd5c9aa505a9",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FAO",
+      "airportId": "fa280918-2157-35a7-b357-b2fdf752d8fb",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FCO",
+      "airportId": "fea1d370-2ea0-37c8-8c35-b53a9ac17133",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 40,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "FDH",
+      "airportId": "5bb2f2e2-2482-36bf-b299-229d9d296c25",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FKB",
+      "airportId": "15fb82b4-fc78-3778-8f20-362446f53f1b",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FLL",
+      "airportId": "a2797328-a6a0-3cd3-b553-a89fa681a68f",
+      "sets": [
+        "G"
+      ],
+      "gRank": 79,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "FLR",
+      "airportId": "d14ac000-7821-3749-84b3-d83168e42cf6",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FMM",
+      "airportId": "a846e273-7deb-3f39-a2f4-ac5dffd98bbf",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FMO",
+      "airportId": "ac1053f9-bbcd-30e6-a9bf-f39cb24367be",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FNC",
+      "airportId": "bfa6d6d7-5831-32fa-8e46-830bc19b0446",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FNI",
+      "airportId": "73c4db0a-701f-3f54-a359-19df56e94830",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FOC",
+      "airportId": "bdf7cd24-f741-3f7c-85d9-2341df4f7104",
+      "sets": [
+        "G"
+      ],
+      "gRank": 164,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "FRA",
+      "airportId": "aa136066-ddfd-305a-b7c4-49398181aa60",
+      "sets": [
+        "E",
+        "G",
+        "W"
+      ],
+      "gRank": 21,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "FRL",
+      "airportId": "539ba1ef-8ebf-3db0-8735-d3a5bae87041",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FSC",
+      "airportId": "79afc520-f9e5-3d9c-823f-99950fad844f",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FUE",
+      "airportId": "d5209fbc-929a-39e2-bef7-7752c0db2cc7",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "FUK",
+      "airportId": "95aa55e2-d08b-326f-855d-2b901f4bafa1",
+      "sets": [
+        "G"
+      ],
+      "gRank": 96,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "GDL",
+      "airportId": "a5685e01-4c7a-3136-853f-117f734e61a0",
+      "sets": [
+        "G"
+      ],
+      "gRank": 143,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "GDN",
+      "airportId": "65cfa052-9bc6-36e5-bfdd-d5ed98f617ed",
+      "sets": [
+        "E",
+        "PL",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "GHV",
+      "airportId": "53cd4c03-209d-3700-bd71-75772e513439",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "GIB",
+      "airportId": "d51a02a8-5a34-309f-8141-e6c5e80e1367",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "GIG",
+      "airportId": "31909c22-0116-3f23-bfc7-a28dba90408e",
+      "sets": [
+        "G"
+      ],
+      "gRank": 145,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "GLA",
+      "airportId": "5522fedb-8f59-3a7d-9ea8-f7ac58130a43",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "GMP",
+      "airportId": "f291e24f-346b-3ab7-a24f-1821aa748956",
+      "sets": [
+        "G"
+      ],
+      "gRank": 122,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "GNB",
+      "airportId": "3f880f02-e2e1-39d6-b86e-3d7cd09f230a",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "GOA",
+      "airportId": "7a3340c1-ae4a-337f-951d-ac256b0492c3",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "GOT",
+      "airportId": "a963c225-a565-3437-9f31-cf9027b42ef8",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "GRO",
+      "airportId": "a2e327d4-f274-33bf-a564-878c26c54015",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "GRQ",
+      "airportId": "c6100485-cb25-3f03-81f5-8d2bc9075330",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "GRU",
+      "airportId": "fd5d2e53-cc2e-3b89-a2c2-8c1b65bd5ccb",
+      "sets": [
+        "G"
+      ],
+      "gRank": 49,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "GRX",
+      "airportId": "69237789-59d8-3279-976d-b891cd77b7a5",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "GRZ",
+      "airportId": "92326c90-603d-319f-be6d-4720d54d902d",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "GVA",
+      "airportId": "2d6b4865-fa49-3dde-988c-5b596920415a",
+      "sets": [
+        "E",
+        "G"
+      ],
+      "gRank": 151,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HAJ",
+      "airportId": "c0d63af1-b08d-3ee6-b844-f84b0dc8fc1e",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "HAK",
+      "airportId": "78192400-cc4d-353f-b2d4-e05cc4934272",
+      "sets": [
+        "G"
+      ],
+      "gRank": 100,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HAM",
+      "airportId": "428168c3-d8eb-3578-a6d6-e108eb54d387",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 174,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HAN",
+      "airportId": "5ba3c672-01e7-305d-ba2c-858b3f108c46",
+      "sets": [
+        "G"
+      ],
+      "gRank": 70,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HAU",
+      "airportId": "0af441a3-1b2d-3021-bc36-bbc6829ed9cf",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "HEL",
+      "airportId": "63b39f92-540c-3de4-8ee6-16744e8898ad",
+      "sets": [
+        "E",
+        "G",
+        "R"
+      ],
+      "gRank": 154,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HER",
+      "airportId": "0b1b6b89-0ead-3487-983a-db972128f778",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "HET",
+      "airportId": "b059f516-ab96-3e73-aad1-e2f52ddbfe3c",
+      "sets": [
+        "G"
+      ],
+      "gRank": 197,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HGH",
+      "airportId": "74e42f5c-8a67-3767-a686-0170920d0bda",
+      "sets": [
+        "G"
+      ],
+      "gRank": 41,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HHN",
+      "airportId": "3b24fbec-06eb-31ba-8419-229d76a879ce",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "HKG",
+      "airportId": "8521421c-b467-3d22-9d8e-8f10c4f6bd9d",
+      "sets": [
+        "G"
+      ],
+      "gRank": 24,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HKT",
+      "airportId": "00d7d5e1-f095-322e-a546-5ac73697ad76",
+      "sets": [
+        "G"
+      ],
+      "gRank": 152,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HND",
+      "airportId": "141fe575-9c1e-3f98-8eb8-19974fbc0901",
+      "sets": [
+        "G"
+      ],
+      "gRank": 3,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HNL",
+      "airportId": "2677fff6-5705-30fc-b01e-18bb5cea3bee",
+      "sets": [
+        "G"
+      ],
+      "gRank": 125,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HOU",
+      "airportId": "8ffd730e-b687-3174-a1d8-25ffea31f48f",
+      "sets": [
+        "G"
+      ],
+      "gRank": 180,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HRB",
+      "airportId": "5e84fdd2-81e4-35e9-b970-da56e05d85fd",
+      "sets": [
+        "G"
+      ],
+      "gRank": 113,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "HYD",
+      "airportId": "f2ff3bae-72d4-361a-80b2-2a3bac18fe56",
+      "sets": [
+        "G"
+      ],
+      "gRank": 84,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "IAD",
+      "airportId": "b70b9a38-3f8b-3f6b-b4a8-90fbbf549f7c",
+      "sets": [
+        "G"
+      ],
+      "gRank": 95,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "IAH",
+      "airportId": "deb7a80e-d267-3460-8bb5-43b0dab92e8c",
+      "sets": [
+        "G"
+      ],
+      "gRank": 47,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "IAS",
+      "airportId": "7589f5b6-ae9f-3eed-a914-ee61c8f272f1",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "IBZ",
+      "airportId": "34b1ca12-0922-3095-b2fc-c5e1467cdb92",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ICN",
+      "airportId": "504d3ffc-2b94-35f9-ad5e-bdaf20ae41ea",
+      "sets": [
+        "G"
+      ],
+      "gRank": 12,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "IEG",
+      "airportId": "9af69819-bc8a-3350-a33f-ea7b3581401b",
+      "sets": [
+        "E",
+        "PL"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "IEV",
+      "airportId": "7a0c458c-668a-38ec-93e0-92536fa61355",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "INI",
+      "airportId": "98268ee2-8f84-3342-b4e1-c7df27a6a13e",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "INN",
+      "airportId": "58396e2b-f100-36e7-ac3f-8efce44bd5f8",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "INV",
+      "airportId": "7d66cf8a-4df1-3376-a21e-8ad4a45ab872",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "IST",
+      "airportId": "f996ae33-2d9e-3edf-a313-ef3f4404ce14",
+      "sets": [
+        "E",
+        "G",
+        "W"
+      ],
+      "gRank": 8,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "ITM",
+      "airportId": "22a9c6c7-7b4a-3efa-8f18-e934e4b8a906",
+      "sets": [
+        "G"
+      ],
+      "gRank": 162,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "JED",
+      "airportId": "cc703cb6-751d-3362-a1fb-db9c7ad77039",
+      "sets": [
+        "G"
+      ],
+      "gRank": 36,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "JFK",
+      "airportId": "b656fd40-3e90-3a07-87fe-16428ca3dcc8",
+      "sets": [
+        "G"
+      ],
+      "gRank": 23,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "JMK",
+      "airportId": "c86120af-20e4-3c68-a2e9-ba354443864a",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "JNB",
+      "airportId": "cd236b4b-3e14-3b3c-8d45-194997ebc73e",
+      "sets": [
+        "G"
+      ],
+      "gRank": 136,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "JSI",
+      "airportId": "d7bd45cc-7a54-3655-891a-79ea74f6859f",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "JTR",
+      "airportId": "da0e71e4-4fd6-32b0-ae4c-983d3c150530",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KBP",
+      "airportId": "3b619d9c-535b-3ff6-adbb-2ebc0fa73050",
+      "sets": [
+        "E",
+        "G"
+      ],
+      "gRank": 170,
+      "status": "WITHHELD",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KEF",
+      "airportId": "f1cda7a4-c18b-349e-aba7-add3559cf6e5",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KGS",
+      "airportId": "4dafac3b-7910-38e2-8984-b4b3cdbb7d1d",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KIR",
+      "airportId": "eacd8789-9390-3bee-bddf-10abcc30f1ae",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KIX",
+      "airportId": "fd953e2c-f6d8-3309-854e-f4f95f5f16db",
+      "sets": [
+        "G"
+      ],
+      "gRank": 68,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "KLU",
+      "airportId": "58a22218-2da8-33a7-be42-543c6c71e43d",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KLX",
+      "airportId": "d73352b7-77d9-3e02-ac34-dfd120118501",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KMG",
+      "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
+      "sets": [
+        "G"
+      ],
+      "gRank": 44,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "KRK",
+      "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
+      "sets": [
+        "E",
+        "G",
+        "PL",
+        "R",
+        "W"
+      ],
+      "gRank": 191,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "KRS",
+      "airportId": "d48b69d0-3b11-3d8c-8fdf-4098b995470f",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KSC",
+      "airportId": "c9ca63fb-0a1a-346d-9f7c-ba42666e8dd8",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KSF",
+      "airportId": "07ff778c-c20b-3e48-880b-c32cc861d8e5",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KTW",
+      "airportId": "88cca1e4-49a9-3dfe-b780-3eb345cbbf00",
+      "sets": [
+        "E",
+        "PL",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KUL",
+      "airportId": "1d9f9bb6-683b-30c2-808d-015e483a98d1",
+      "sets": [
+        "G"
+      ],
+      "gRank": 20,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "KUN",
+      "airportId": "e1447aab-15fd-3124-a6e8-5d94a7a47440",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KUT",
+      "airportId": "53e44e2a-905f-38bb-ac70-b173af766bc8",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "KWE",
+      "airportId": "13263af2-5c60-318b-a982-72a842e95f4b",
+      "sets": [
+        "G"
+      ],
+      "gRank": 123,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "KWI",
+      "airportId": "56d66651-14c9-3e0d-8fec-7dcecfe5f43c",
+      "sets": [
+        "G"
+      ],
+      "gRank": 168,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LAS",
+      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+      "sets": [
+        "G"
+      ],
+      "gRank": 30,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LAX",
+      "airportId": "bbcf1f02-cfaf-3697-a580-cd4cf6d1bc35",
+      "sets": [
+        "G"
+      ],
+      "gRank": 13,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LBA",
+      "airportId": "bd8f7687-a071-3892-bdcb-06855fe9fd6a",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LBC",
+      "airportId": "ffd36932-8704-3a8a-9146-1624355e2f86",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LCA",
+      "airportId": "eb52cd59-cf6e-333c-9f0d-b3e042e53f4f",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LCG",
+      "airportId": "f6b80f71-3dd4-3b82-a112-b6e721ebdb54",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LCJ",
+      "airportId": "9ab52705-7c7a-3c1b-9542-e18b49025271",
+      "sets": [
+        "E",
+        "PL",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LCY",
+      "airportId": "8ca0d075-390d-3cee-9068-25af41b95767",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LDE",
+      "airportId": "774ef7ae-5453-3356-853d-f8f416d5d9b2",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LDY",
+      "airportId": "e7d02df6-53ce-3c9f-9b77-41e36d24f944",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LED",
+      "airportId": "8fcb9a5c-639c-326e-a968-d508b446b831",
+      "sets": [
+        "G"
+      ],
+      "gRank": 131,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LEI",
+      "airportId": "a2f12a83-760d-3d0c-a836-ce38e34d55b4",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LEJ",
+      "airportId": "1a67768c-8243-3c22-a20f-ec8391177a02",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LGA",
+      "airportId": "90e2ffc2-82f7-3110-8cab-59ad313accfe",
+      "sets": [
+        "G"
+      ],
+      "gRank": 74,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LGG",
+      "airportId": "c9ed39cc-f2da-313b-8687-77f70e4f0ca9",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LGW",
+      "airportId": "65ad84e9-f457-32b0-a542-a723d9500e5f",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 58,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LHR",
+      "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
+      "sets": [
+        "E",
+        "G"
+      ],
+      "gRank": 7,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LHW",
+      "airportId": "191c5936-9fb9-3ca0-b23a-7dde652757a5",
+      "sets": [
+        "G"
+      ],
+      "gRank": 150,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LIG",
+      "airportId": "97b0cc23-19ff-3116-8aee-27118ad83efc",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LIL",
+      "airportId": "49bbc07d-7e7a-3957-9abb-299377c00113",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LIM",
+      "airportId": "d1c4000f-c021-3179-8ce2-c1be22dd3623",
+      "sets": [
+        "G"
+      ],
+      "gRank": 107,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LIN",
+      "airportId": "650a4135-d4a9-3b7f-a945-10beb9be1228",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LIS",
+      "airportId": "f99bb888-fbf2-3003-aa8a-c7b339a05cdf",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 65,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LJU",
+      "airportId": "04934039-4f4d-34ed-b513-d7ec5809f938",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LMP",
+      "airportId": "6f2eae9d-13c7-3414-be21-35b4e51a6abe",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LNZ",
+      "airportId": "d14c2634-0441-3c05-a77c-9c98a9bd2d64",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LPA",
+      "airportId": "79cfcd6c-c9da-3b83-9bff-9b5df2db0346",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 165,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LPL",
+      "airportId": "e3fe2791-9925-319f-8448-dd77e84278e3",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LRH",
+      "airportId": "a80d73ef-64e6-3f1b-b37a-800cb55cf279",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LTN",
+      "airportId": "d4cf5694-07ec-3756-a95d-67a8c3685960",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 147,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "LUX",
+      "airportId": "9f201116-81b1-33cd-8f44-3f714fd9c24b",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LUZ",
+      "airportId": "db7204db-3f0d-3afa-9434-e15a99216bd4",
+      "sets": [
+        "E",
+        "PL",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LWN",
+      "airportId": "e7628d3c-755c-35d8-b439-2a85e8a4250d",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LWO",
+      "airportId": "189161be-f496-3779-9d6c-835b3eaaed51",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LXS",
+      "airportId": "4c7116bb-7fe2-3e05-8a3d-c26b06b93967",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "LYS",
+      "airportId": "5cd408ee-89b2-3145-9e7d-fb6b9468b6a8",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "MAA",
+      "airportId": "348ed7bb-0117-36fc-a2ac-5b0ad25bc15b",
+      "sets": [
+        "G"
+      ],
+      "gRank": 120,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MAD",
+      "airportId": "946b1281-df73-38f9-bda8-b5c386129da6",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 18,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MAH",
+      "airportId": "4ccffc7e-2579-3ea7-9b33-8ed296856100",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "MAN",
+      "airportId": "4121a7c5-3e86-36d1-8982-ad3cfe921df1",
+      "sets": [
+        "E",
+        "G",
+        "R"
+      ],
+      "gRank": 80,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MCO",
+      "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+      "sets": [
+        "G"
+      ],
+      "gRank": 25,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MCT",
+      "airportId": "3600268d-a4e0-39a1-9bb7-df129f1c31ea",
+      "sets": [
+        "G"
+      ],
+      "gRank": 194,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MDE",
+      "airportId": "25b7a839-9a4e-3d99-96a2-dbde6c8b0a51",
+      "sets": [
+        "G"
+      ],
+      "gRank": 177,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MDW",
+      "airportId": "da795113-0a03-3dfe-ac8c-e33499fe6373",
+      "sets": [
+        "G"
+      ],
+      "gRank": 139,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MEL",
+      "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
+      "sets": [
+        "G"
+      ],
+      "gRank": 64,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MEX",
+      "airportId": "778ad0ea-a9e3-30c1-9035-6d08f27b197d",
+      "sets": [
+        "G"
+      ],
+      "gRank": 53,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MIA",
+      "airportId": "3458e9d8-d720-3036-92cc-c062ed9fd9c0",
+      "sets": [
+        "G"
+      ],
+      "gRank": 29,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MLA",
+      "airportId": "0ff82cfc-2165-347d-9915-03731493ec7e",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "MME",
+      "airportId": "c8d40a6b-a663-30ec-932b-619cdd1b4893",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "MMX",
+      "airportId": "5696c756-e0a3-3840-b33f-e85c283c1257",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "MNL",
+      "airportId": "f781bd31-2a1f-337f-9bd5-190a2dff36e5",
+      "sets": [
+        "G"
+      ],
+      "gRank": 38,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MPL",
+      "airportId": "0d0fee3f-d27b-3ed7-a57f-a254fe067015",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "MRS",
+      "airportId": "65d66c54-73e4-3c04-97dc-e321cbd93414",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "MSP",
+      "airportId": "3b91f2c8-2e59-34ca-979a-59d2e1031611",
+      "sets": [
+        "G"
+      ],
+      "gRank": 66,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MST",
+      "airportId": "a55627a6-30ae-34c8-83f3-db33c2ff0287",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "MTY",
+      "airportId": "f71dce1d-816f-336a-9450-a02945f8bcec",
+      "sets": [
+        "G"
+      ],
+      "gRank": 167,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MUC",
+      "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
+      "sets": [
+        "E",
+        "G"
+      ],
+      "gRank": 55,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "MXP",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 85,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "NAP",
+      "airportId": "a891bb3c-eade-30f5-856e-d23a04ef7be1",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 189,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "NCE",
+      "airportId": "e216c2d4-7989-3e36-b803-99ab12bd9717",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 171,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "NCL",
+      "airportId": "6d6fd8fa-6106-3787-a5de-8f184afe6243",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "NGB",
+      "airportId": "ef111eea-e334-323c-b15c-1791cf2a7d64",
+      "sets": [
+        "G"
+      ],
+      "gRank": 163,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "NKG",
+      "airportId": "5edf4650-818b-3188-8555-11ce8d89be78",
+      "sets": [
+        "G"
+      ],
+      "gRank": 82,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "NNG",
+      "airportId": "c2303ec1-cda0-3d26-a6cb-227a760b2089",
+      "sets": [
+        "G"
+      ],
+      "gRank": 187,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "NOC",
+      "airportId": "cd539479-84b9-3563-98dd-7624e1bd3e4a",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "NQY",
+      "airportId": "adaa8fbd-17bb-38b3-985d-72067e4c5e70",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "NRN",
+      "airportId": "63d225f5-c29c-356a-ba9b-726fb26fbd8b",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "NRT",
+      "airportId": "ca1d260f-f908-3f62-b480-3022a449f54e",
+      "sets": [
+        "G"
+      ],
+      "gRank": 61,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "NTE",
+      "airportId": "10ed9540-1ebd-3a2f-a9b9-d914811a46be",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "NUE",
+      "airportId": "ac3efc13-e178-3ab3-819d-f3b604ba0560",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "NWI",
+      "airportId": "483071c8-99d0-3dcd-98f6-10a58b1b9942",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "NYO",
+      "airportId": "53c09d4b-646d-3b89-b7d5-0a6216cc040c",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ODS",
+      "airportId": "b8342882-ce94-3061-b86c-51c56d4c816a",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "OHD",
+      "airportId": "f6847ce4-7f63-3b8c-922b-6d3a64a1fa8c",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "OKA",
+      "airportId": "b3d1a908-4782-35fe-b5bc-9d33e1c30085",
+      "sets": [
+        "G"
+      ],
+      "gRank": 121,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "OLB",
+      "airportId": "50a8379c-5119-37a2-b9eb-4abd8ff8bb2a",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "OMR",
+      "airportId": "cd952560-06b0-3386-af52-cb8c5ea32758",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "OPO",
+      "airportId": "9d20b1df-f9d3-32ee-a9fe-4593100447af",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 158,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "ORB",
+      "airportId": "a9fad2dc-cb5b-3bac-b5f4-dddf53c89d80",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ORD",
+      "airportId": "3c0c2bbd-82a5-3699-8f8b-5ca9d1e10c84",
+      "sets": [
+        "G"
+      ],
+      "gRank": 6,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "ORK",
+      "airportId": "522653ce-b1a4-3924-9924-ef935b299c6e",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ORY",
+      "airportId": "14594d36-3a19-36de-91ba-f14d0e2c3705",
+      "sets": [
+        "E",
+        "G"
+      ],
+      "gRank": 67,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "OSI",
+      "airportId": "4fbda870-8efe-32db-b27a-3c5a5d711f5e",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "OSL",
+      "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 98,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "OSR",
+      "airportId": "4ca84d50-98b2-3abb-a8b6-6f2d3dcb934f",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "OST",
+      "airportId": "aae0530e-e416-32e1-9067-76b1adc02b39",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "OTP",
+      "airportId": "cadabc00-cfd0-34f0-b893-ebfb1da7f2df",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 153,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "OUL",
+      "airportId": "bbb96335-ee31-3a6f-bd48-d017c5083221",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "OVD",
+      "airportId": "c80eb92f-6e4e-3cdf-a74a-f6aee4ce88dd",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PAD",
+      "airportId": "d751a791-6628-3314-9f7a-1274939603f3",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PDL",
+      "airportId": "12826ab7-c6f7-332f-8ed4-d40c54ad9d4b",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PDV",
+      "airportId": "53b4e391-c9b8-347d-b44b-d7cd126a4d47",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PDX",
+      "airportId": "52d35f8a-71f3-3679-8df1-f25bbc24a0d7",
+      "sets": [
+        "G"
+      ],
+      "gRank": 144,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PED",
+      "airportId": "c39d676c-1116-3de7-869e-00fa551ce4da",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PEG",
+      "airportId": "48015b79-e867-3eb9-8b09-369b31a65d75",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PEK",
+      "airportId": "4e585f82-55ea-3f88-a88b-046f55925af3",
+      "sets": [
+        "G"
+      ],
+      "gRank": 15,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PER",
+      "airportId": "19b5915f-b89a-3795-9266-73e8cda0110a",
+      "sets": [
+        "G"
+      ],
+      "gRank": 175,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PFO",
+      "airportId": "2c17b191-fe97-37ae-b8b4-d8b90bcd4f82",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PGF",
+      "airportId": "2c297ee2-c0cc-3e5b-b10a-d0da36f78f78",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PHL",
+      "airportId": "dfef8146-d921-3b34-b17a-0fa83999bf5b",
+      "sets": [
+        "G"
+      ],
+      "gRank": 88,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PHX",
+      "airportId": "9aa8d25d-b41d-35d5-86b8-32dd5bf416c3",
+      "sets": [
+        "G"
+      ],
+      "gRank": 39,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PIK",
+      "airportId": "edb3c193-11bc-3d6e-8539-bf00b94acac6",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PIS",
+      "airportId": "744bf05a-9ffb-3186-95d9-8900e879f030",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PKX",
+      "airportId": "966fa273-0794-33f6-b83e-37c00c7bb90a",
+      "sets": [
+        "G"
+      ],
+      "gRank": 34,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PLQ",
+      "airportId": "007fe729-262a-3974-8e19-75fc5ff6cc3c",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PMF",
+      "airportId": "f07901e5-70ea-3f97-82cb-0838486134b9",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PMI",
+      "airportId": "05c1ef61-2c44-3ff5-9838-092882118d14",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 71,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PMO",
+      "airportId": "81f5ed6b-cd1c-3589-b7c5-e24763fb627f",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "POZ",
+      "airportId": "2a843fce-7ef2-369d-91e3-144af510109b",
+      "sets": [
+        "E",
+        "PL",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PRG",
+      "airportId": "06534274-43d3-3793-afcb-cc86d0fc09fa",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 149,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PRN",
+      "airportId": "3944d766-5ca4-34a0-b75e-dbdbea3776f8",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PSA",
+      "airportId": "91f05829-aac8-3819-8d88-ff5275f82b9c",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PSR",
+      "airportId": "93d38631-5120-38b7-a7f2-f720e2877075",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PTY",
+      "airportId": "46f04744-1d5c-3ead-8c33-af3baaf29937",
+      "sets": [
+        "G"
+      ],
+      "gRank": 130,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PUS",
+      "airportId": "6c950ea7-5fb4-3ea2-ab55-ff379e89f2ef",
+      "sets": [
+        "G"
+      ],
+      "gRank": 156,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PUY",
+      "airportId": "4fbf6351-11ab-3440-b089-387a2dcd2a34",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "PVG",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "sets": [
+        "G"
+      ],
+      "gRank": 5,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "PVK",
+      "airportId": "d9607bea-40ca-3749-a793-fc22efa2be46",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "QSR",
+      "airportId": "e40cbe07-c9f5-3f62-a188-548f810f45ea",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RDO",
+      "airportId": "d101071b-9ca5-3c5b-a93f-7b0f79b1f8c4",
+      "sets": [
+        "E",
+        "PL",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RDU",
+      "airportId": "cf01a084-6443-3af6-a4b2-2f07a8881215",
+      "sets": [
+        "G"
+      ],
+      "gRank": 166,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "RDZ",
+      "airportId": "c4721943-1d64-30f8-8549-91cefb939224",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "REG",
+      "airportId": "530937d8-4707-30d0-8bfa-d5c4ca7f9722",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "REU",
+      "airportId": "0a797b7f-d159-3716-ad55-9c6e6e877941",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RHO",
+      "airportId": "46587747-1c97-3c9c-9352-530a89b94220",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RIX",
+      "airportId": "fc995100-0d50-30c6-9249-1b4331f428ac",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RJK",
+      "airportId": "d5ef183b-88cd-3d56-a6c4-59bdae62950e",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RLG",
+      "airportId": "f8a76a3d-cb93-3b42-9de3-7e0f9941674d",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RMI",
+      "airportId": "197ecaae-31d9-3001-90cc-ed4044e350fb",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RMO",
+      "airportId": "4168df38-5e4a-3b2c-bfe9-1246cbe4e1ee",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RMU",
+      "airportId": "5befe201-9aae-3651-b707-f62b403c3c71",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RNS",
+      "airportId": "7ee66bc1-9fac-3e4b-97e0-da46c9173c21",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RTM",
+      "airportId": "fa36477d-1076-3989-a15e-6dce62cb582a",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RUH",
+      "airportId": "b4337896-485b-3518-afb9-9b0dd70b39c6",
+      "sets": [
+        "G"
+      ],
+      "gRank": 62,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "RVN",
+      "airportId": "1f4e6260-878a-375e-a88d-7cecdc6c1fbe",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "RZE",
+      "airportId": "bb5c8342-86c8-393d-b57f-11f04089d096",
+      "sets": [
+        "E",
+        "PL",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SAN",
+      "airportId": "fbf3daa4-9489-362e-bb46-189e0a4c017a",
+      "sets": [
+        "G"
+      ],
+      "gRank": 108,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SAW",
+      "airportId": "dcd1832f-4be7-3a52-80e4-7e92a2966f68",
+      "sets": [
+        "E",
+        "G"
+      ],
+      "gRank": 46,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SBZ",
+      "airportId": "206fe0cc-9555-3e45-b464-917096a187fa",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SCL",
+      "airportId": "8a985c64-4a34-3278-9249-0821110ffc93",
+      "sets": [
+        "G"
+      ],
+      "gRank": 102,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SCN",
+      "airportId": "96b6c97c-f535-3c48-912f-e4b4eebfa30a",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SCQ",
+      "airportId": "d77e95c4-fa42-379b-b50b-d4612000b9f8",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SCV",
+      "airportId": "eab3b662-6133-366b-ac8a-cfe558d5a8a6",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SDR",
+      "airportId": "d54ad014-d0dc-37fa-822d-eef584c90e92",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SEA",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "sets": [
+        "G"
+      ],
+      "gRank": 37,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SEN",
+      "airportId": "b40e0ed2-1bd6-34df-9870-52c1e95c8659",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SFO",
+      "airportId": "cd105a7f-f5c2-37d3-a140-5c4c6ee0a864",
+      "sets": [
+        "G"
+      ],
+      "gRank": 32,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SFT",
+      "airportId": "bb81bcd8-9189-39c4-b28b-3c37480ae7ca",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SGN",
+      "airportId": "030f67b7-eff5-3715-bb1a-7cd14db1033f",
+      "sets": [
+        "G"
+      ],
+      "gRank": 60,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SHA",
+      "airportId": "faaf6497-76c4-337c-8305-31babc64ae39",
+      "sets": [
+        "G"
+      ],
+      "gRank": 42,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SHE",
+      "airportId": "1f3c938f-95d5-36f0-82aa-681dacdc8c64",
+      "sets": [
+        "G"
+      ],
+      "gRank": 110,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SHJ",
+      "airportId": "98246400-943b-35d4-9ed2-bd3b025c05d0",
+      "sets": [
+        "G"
+      ],
+      "gRank": 138,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SIN",
+      "airportId": "891e74ca-bc9d-344f-8898-033b1e356c7d",
+      "sets": [
+        "G"
+      ],
+      "gRank": 16,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SJJ",
+      "airportId": "73b8bdcd-58af-307b-a7bd-fcee814a82d2",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SJU",
+      "airportId": "7cf0537f-a1b8-3440-8897-b70de0cec5df",
+      "sets": [
+        "G"
+      ],
+      "gRank": 186,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SKG",
+      "airportId": "8ce0ad5a-e38a-3b5d-9604-8f3efd870c3f",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SKP",
+      "airportId": "8863856f-c527-3047-be04-b0e048963ff8",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SLC",
+      "airportId": "c1831118-b5d1-3243-a52f-3976d4c8780a",
+      "sets": [
+        "G"
+      ],
+      "gRank": 97,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SMF",
+      "airportId": "e940538a-ba28-3a51-9385-74f2db9da6c1",
+      "sets": [
+        "G"
+      ],
+      "gRank": 182,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SNN",
+      "airportId": "8ebe333f-2b5f-3ea5-a177-c157a05b0d68",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SOF",
+      "airportId": "a72ffc53-f194-3904-a38e-a66047b99f3a",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SOU",
+      "airportId": "da1e3c55-5de9-37b4-bb5b-26de2003a491",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SPC",
+      "airportId": "a4e48493-19a1-3937-8844-063510aea435",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SPU",
+      "airportId": "4b1e7748-0f32-3800-80f0-cd9e6060d3a7",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "STL",
+      "airportId": "2f52aeb1-a5ce-3cf1-bd6e-686d2244950e",
+      "sets": [
+        "G"
+      ],
+      "gRank": 169,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "STN",
+      "airportId": "3bdd9dfc-3791-3887-8cca-8de33e8ef655",
+      "sets": [
+        "E",
+        "G",
+        "R"
+      ],
+      "gRank": 90,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "STR",
+      "airportId": "787e4800-cfe6-3e31-b1e9-2a9a95efc941",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SUB",
+      "airportId": "b13fa82a-c934-3323-ad06-70e24594bf24",
+      "sets": [
+        "G"
+      ],
+      "gRank": 188,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SUF",
+      "airportId": "fdb326d6-3c81-3fef-874c-3d4bc723ea79",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SUJ",
+      "airportId": "bbfacf6e-30de-3751-a737-af09e2db9ec6",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SVG",
+      "airportId": "580dcdbf-fe08-39d8-a274-1c010b06dac4",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SVJ",
+      "airportId": "f8a35c0a-95f7-3db1-ae74-973a50f2c416",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SVO",
+      "airportId": "6a1f9eda-a5df-38b4-b3d8-e519507cd519",
+      "sets": [
+        "G"
+      ],
+      "gRank": 57,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SVQ",
+      "airportId": "185f2a4f-e16c-3bbe-aff1-de35b499b881",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SXB",
+      "airportId": "443d808d-cac0-3319-bee5-c4a42a399e32",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SYD",
+      "airportId": "ee574344-0e31-3777-bc75-373a163e6a3b",
+      "sets": [
+        "G"
+      ],
+      "gRank": 59,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SYX",
+      "airportId": "d3a84468-7ff5-33fc-bc1f-bdacffc78a03",
+      "sets": [
+        "G"
+      ],
+      "gRank": 124,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SZG",
+      "airportId": "2c2b3217-d5e8-37ae-9533-0c0bbb804a44",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SZX",
+      "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
+      "sets": [
+        "G"
+      ],
+      "gRank": 19,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "SZY",
+      "airportId": "26fec941-60cf-33ff-8470-5bf3c19d3b49",
+      "sets": [
+        "E",
+        "PL",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "SZZ",
+      "airportId": "bb23099d-4561-3ef3-9090-07854630ddf3",
+      "sets": [
+        "E",
+        "PL",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TAO",
+      "airportId": "0ca87929-6da7-35a8-98bb-dc1c5848f179",
+      "sets": [
+        "G"
+      ],
+      "gRank": 99,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "TAT",
+      "airportId": "87ec9853-2ab9-3bf7-a15b-5706c8fc0bda",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TBS",
+      "airportId": "267378fb-2f92-3e31-a5e9-583425d95f1b",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TER",
+      "airportId": "19db24e6-c7c5-34a0-888d-0f8c25029803",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TFN",
+      "airportId": "42e1d7da-a49a-3ef5-b05a-7414ab999fda",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TFS",
+      "airportId": "5965e883-7c9a-3913-b6b9-65e1a07d124b",
+      "sets": [
+        "E",
+        "G",
+        "R",
+        "W"
+      ],
+      "gRank": 179,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "TFU",
+      "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
+      "sets": [
+        "G"
+      ],
+      "gRank": 27,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "TGD",
+      "airportId": "8ccefe6e-9928-3c72-8836-8a113776563d",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TGM",
+      "airportId": "5f727b52-40a6-3a18-bd37-6986cf827915",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "THR",
+      "airportId": "1a2baadf-ed75-30a1-bd1b-67baaba398d5",
+      "sets": [
+        "G"
+      ],
+      "gRank": 173,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "TIA",
+      "airportId": "88cb3d22-df13-3ef2-9470-e6ababc0115c",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TIJ",
+      "airportId": "bb5a1c57-732b-3e82-aaf7-3492093721e9",
+      "sets": [
+        "G"
+      ],
+      "gRank": 200,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TIV",
+      "airportId": "50f24356-13e0-3c23-843d-7c0ed26255f6",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TKU",
+      "airportId": "0cbe2c3c-7e9b-3f18-895c-1fcf85660bdb",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TLL",
+      "airportId": "635e7f1e-004b-3b46-9b8f-16be778f5227",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TLS",
+      "airportId": "e0ad90f0-0013-350e-978a-cfa5330ef8b4",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TLV",
+      "airportId": "a446122d-f5ce-3f6b-8f5f-bd24a605e1b6",
+      "sets": [
+        "G"
+      ],
+      "gRank": 140,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "TMP",
+      "airportId": "775ade07-2e5e-3c40-ab0e-d962d4e2acd5",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TNA",
+      "airportId": "5e530982-9b97-3cc6-94c6-1497844303fe",
+      "sets": [
+        "G"
+      ],
+      "gRank": 132,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "TOS",
+      "airportId": "8e529cb3-3753-329e-8cf6-584a5e743072",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TPA",
+      "airportId": "73a8c944-6223-38ae-83ad-7f074972d9a7",
+      "sets": [
+        "G"
+      ],
+      "gRank": 112,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "TPE",
+      "airportId": "44aa2452-c88e-3168-8fb5-e97e75566d5e",
+      "sets": [
+        "G"
+      ],
+      "gRank": 48,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "TPS",
+      "airportId": "d223f17a-925e-38ad-a28f-4d7f24f314d1",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TRD",
+      "airportId": "70afaca2-42be-3915-a0a9-8170f3c135e4",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TRF",
+      "airportId": "7b0f40d0-eda4-3bcb-af42-8b15c814e680",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TRN",
+      "airportId": "3aafe97c-7f1b-3429-922a-3789bace0fad",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TRS",
+      "airportId": "c18b1a46-66ef-3bf7-b302-be96297ce4c2",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TSF",
+      "airportId": "4d1424b9-068b-301a-bb30-6d36d7a8f46a",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TSN",
+      "airportId": "3b56c128-0eda-3fd7-a887-2cae9753ed27",
+      "sets": [
+        "G"
+      ],
+      "gRank": 134,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "TSR",
+      "airportId": "938dfd8a-f85d-35d4-a5d1-46fa9ea60968",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TUF",
+      "airportId": "67e4c985-988e-3b49-9968-752cd093c597",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "TYN",
+      "airportId": "ed8351c9-eb13-3434-9871-ea6a41f4380b",
+      "sets": [
+        "G"
+      ],
+      "gRank": 176,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "TZL",
+      "airportId": "7bdfb733-d160-3699-bded-7c4a3683eb3c",
+      "sets": [
+        "E",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "URC",
+      "airportId": "79c61545-30ec-33bb-b6fb-6c9955a6216c",
+      "sets": [
+        "G"
+      ],
+      "gRank": 94,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "VAR",
+      "airportId": "17b3b28c-05f7-3396-920f-50e08fdb3386",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "VCE",
+      "airportId": "222c49ca-1b70-38e2-958d-d947724ba789",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "VCP",
+      "airportId": "39147160-6aa2-3a9b-bfee-708619cfffb5",
+      "sets": [
+        "G"
+      ],
+      "gRank": 192,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "VGO",
+      "airportId": "a052c4bd-5c6f-3d77-9f10-e0bac1a02d61",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "VIE",
+      "airportId": "452cab88-89cd-36f1-a2e5-99794b53a8e7",
+      "sets": [
+        "E",
+        "G",
+        "R"
+      ],
+      "gRank": 75,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "VIT",
+      "airportId": "dad4f539-aef6-3071-8097-f00fecd842fb",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "VKO",
+      "airportId": "8d1a2d62-c30d-39ab-8f7b-481db8a21598",
+      "sets": [
+        "G"
+      ],
+      "gRank": 161,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "VLC",
+      "airportId": "9d4fb14d-a6ba-34bf-95f5-24325b50e2ce",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "VNO",
+      "airportId": "36374aa6-18a3-39d6-8b01-745aec90404a",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "VOL",
+      "airportId": "ae8c4f72-0b65-389e-b6ef-e6d6008c950b",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "VRN",
+      "airportId": "81fa6ed7-8a82-35e5-92b1-305b90c68a89",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "VST",
+      "airportId": "d4e43d33-af1f-3654-9de3-fe8e4f3e081a",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "VXO",
+      "airportId": "f8a6cf73-b4b4-36b4-9907-bf90cf75d757",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "WAW",
+      "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339",
+      "sets": [
+        "E",
+        "G",
+        "PL",
+        "R",
+        "W"
+      ],
+      "gRank": 117,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "WMI",
+      "airportId": "8de21177-78c1-3c38-a8d2-40e1902c79b9",
+      "sets": [
+        "E",
+        "PL",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false,
+      "note": "Verified seasonal/winter 2026-27 Ryanair hub near Warsaw; distinct from WAW"
+    },
+    {
+      "iata": "WNZ",
+      "airportId": "e7a9c16f-859c-35e7-a7c6-f8840fc1cf06",
+      "sets": [
+        "G"
+      ],
+      "gRank": 196,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "WRO",
+      "airportId": "fbd135d1-7d85-345b-9e3d-4c8aebf45d73",
+      "sets": [
+        "E",
+        "PL",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "WUH",
+      "airportId": "79a39025-4865-367d-8cd6-bcf4e7b67bcd",
+      "sets": [
+        "G"
+      ],
+      "gRank": 83,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "XCR",
+      "airportId": "7d3e8b5e-b52e-37de-9197-e16ade19faff",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "XIY",
+      "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
+      "sets": [
+        "G"
+      ],
+      "gRank": 45,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "XMN",
+      "airportId": "477b531e-056b-3b4b-acc5-9e65f71734d5",
+      "sets": [
+        "G"
+      ],
+      "gRank": 92,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "XRY",
+      "airportId": "3b946dd0-ec12-3ce7-aeaa-7b0241d1dc87",
+      "sets": [
+        "E"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "YUL",
+      "airportId": "418d76eb-cc56-3be8-9f80-b70b4443c4a0",
+      "sets": [
+        "G"
+      ],
+      "gRank": 127,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "YVR",
+      "airportId": "5c008dc2-e754-395f-92ea-18d20679a2cc",
+      "sets": [
+        "G"
+      ],
+      "gRank": 104,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "YYC",
+      "airportId": "20abbc75-6489-3106-adda-cc266d5889db",
+      "sets": [
+        "G"
+      ],
+      "gRank": 141,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "YYZ",
+      "airportId": "fe15833d-c430-3867-b511-172f9060d8d3",
+      "sets": [
+        "G"
+      ],
+      "gRank": 51,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "ZAD",
+      "airportId": "4809b072-a4de-3ef8-8f89-6b8b425e6fc8",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ZAG",
+      "airportId": "cfe4ee21-994f-36fa-b6c2-3cb0bae82305",
+      "sets": [
+        "E",
+        "R"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ZAZ",
+      "airportId": "998a984b-b473-3e72-9dd1-1696537ad75c",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ZRH",
+      "airportId": "3fec2648-f5ff-3912-96c0-5148401049a9",
+      "sets": [
+        "E",
+        "G"
+      ],
+      "gRank": 76,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    },
+    {
+      "iata": "ZTH",
+      "airportId": "572fd9c3-a37a-3f61-8e19-c92b5767d97f",
+      "sets": [
+        "E",
+        "R",
+        "W"
+      ],
+      "gRank": null,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": false
+    },
+    {
+      "iata": "ZUH",
+      "airportId": "a9ac74da-97e9-3bc1-89c4-4dd8a03b46bf",
+      "sets": [
+        "G"
+      ],
+      "gRank": 190,
+      "status": "ACTIVE",
+      "hasBriefingJson": true,
+      "inRuntimeIdentities": true
+    }
+  ]
+}

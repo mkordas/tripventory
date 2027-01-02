@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "cfe4ee21-994f-36fa-b6c2-3cb0bae82305",
+  "iata": "ZAG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Zagreb Franjo Tuđman International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-zag-official",
+      "url": "https://www.zagreb-airport.hr/en",
+      "publisher": "Zagreb Franjo Tuđman International Airport",
+      "locator": "Official ZAG airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-zag-wifi",
+      "url": "https://www.zagreb-airport.hr/en/passengers/at-the-airport/facilities-services/24-7-free-wi-fi/109",
+      "publisher": "Zagreb Airport",
+      "locator": "24/7 free Wi-Fi SSID Zagreb_Airport_Free",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official 24/7 free Wi-Fi (SSID: Zagreb_Airport_Free) verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "zag-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Zagreb_Airport_Free",
+      "ssid": "Zagreb_Airport_Free",
+      "operator": "MZLZ / Zagreb Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "loginStepsEn": "Select Zagreb_Airport_Free, enter required details, accept terms & privacy policy.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-zag-wifi"
+      ]
+    }
+  ]
+}

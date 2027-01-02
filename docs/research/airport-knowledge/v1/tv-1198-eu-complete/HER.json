@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0b1b6b89-0ead-3487-983a-db972128f778",
+  "iata": "HER",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Heraklion International Nikos Kazantzakis Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-her-official",
+      "url": "https://www.heraklion-airport.gr/en/",
+      "publisher": "Heraklion International Nikos Kazantzakis Airport",
+      "locator": "Official HER airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "1",
+  "airportId": "58e62ce9-d947-3260-ae57-aeb992503eab",
+  "iata": "DUB",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Dublin Airport passenger terminal",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-dub-bus",
+      "origin": "Dublin Airport (T1/T2)",
+      "destination": "Dublin city centre",
+      "modes": [
+        "BUS"
+      ],
+      "boardingPoint": "Coach & bus zones outside T1 and T2",
+      "instructionKey": "dub.bus"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dub-official",
+      "url": "https://www.dublinairport.com/",
+      "publisher": "daa (Dublin Airport)",
+      "locator": "Official Dublin Airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-dub-security",
+      "url": "https://www.dublinairport.com/at-the-airport/security",
+      "publisher": "Dublin Airport",
+      "locator": "C3 CT security screening — 2 L liquids, no bag limit, electronics stay in bag",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-dub-security-faq",
+      "url": "https://www.dublinairport.com/at-the-airport/security-faqs",
+      "publisher": "Dublin Airport",
+      "locator": "Security FAQs confirming no clear plastic bag and no container count limit",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-dub-bus",
+      "url": "https://www.dublinairport.com/to-from-the-airport/by-bus/dublin-buses",
+      "publisher": "Dublin Airport",
+      "locator": "Dublin Bus, Aircoach, and Dublin Express services",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-dub-bus",
+      "fields": [
+        "modes",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-dub-bus"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "dub.bus": "City and regional buses are operated by Dublin Bus, Aircoach, and Dublin Express."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "T1/T2, C3 CT 2 L liquid rules (no plastic bag), and bus links (Dublin Bus/Aircoach/Dublin Express) verified; Wi-Fi SSID, lounges & inter-terminal walk time pending."
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-dub-all-c3",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "C3 CT scanners live for all passengers: containers up to 2 L, no container count limit, no clear plastic bag; liquids & electronics stay inside hand luggage.",
+      "evidenceIds": [
+        "ev-dub-security",
+        "ev-dub-security-faq"
+      ]
+    }
+  ]
+}

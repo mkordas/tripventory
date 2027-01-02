@@ -1,5 +1,13 @@
 package io.tripventory.publicweb.web
 
+import io.tripventory.briefing.AirportBriefingCatalogueSource
+import io.tripventory.briefing.currentVerifiedDetails
+import io.tripventory.briefing.verifiedClaimFields
+import io.tripventory.briefing.verifiedClaimSources
+import io.tripventory.geography.domain.ourAirportsEntityId
+import io.tripventory.publicweb.catalogue.PublicAirport
+import java.time.Clock
+import java.time.LocalDate
 import io.tripventory.publicweb.catalogue.PublicCatalogueFacade
 import io.tripventory.publicweb.catalogue.PublicLocale
 import io.tripventory.publicweb.catalogue.PublicWebI18n
@@ -12,6 +20,7 @@ import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.util.concurrent.TimeUnit
 
@@ -22,6 +31,8 @@ class PublicAviationController(
     private val i18n: PublicWebI18n,
     private val canonicalizer: PublicUrlCanonicalizer,
     private val properties: PublicWebProperties,
+    private val briefingSource: AirportBriefingCatalogueSource? = null,
+    private val clock: Clock = Clock.systemUTC(),
 ) {
     @GetMapping("/airports/map", "/pl/airports/map")
     fun mapAlias(): ResponseEntity<Void> =
@@ -56,12 +67,18 @@ class PublicAviationController(
     }
 
     @GetMapping("/airports/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
-    fun airportEn(@PathVariable slug: String): ResponseEntity<String> = renderAirport(PublicLocale.EN, slug)
+    fun airportEn(
+        @PathVariable slug: String,
+        @RequestParam(name = "terminal", defaultValue = "all") terminal: String = "all",
+    ): ResponseEntity<String> = renderAirport(PublicLocale.EN, slug, terminal)
 
     @GetMapping("/pl/airports/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
-    fun airportPl(@PathVariable slug: String): ResponseEntity<String> = renderAirport(PublicLocale.PL, slug)
+    fun airportPl(
+        @PathVariable slug: String,
+        @RequestParam(name = "terminal", defaultValue = "all") terminal: String = "all",
+    ): ResponseEntity<String> = renderAirport(PublicLocale.PL, slug, terminal)
 
-    private fun renderAirport(loc: PublicLocale, slug: String): ResponseEntity<String> {
+    private fun renderAirport(loc: PublicLocale, slug: String, terminalParam: String = "all"): ResponseEntity<String> {
         val a = catalogue.airportsBySlug[slug.lowercase()] ?: return notFound(loc)
         val pfx = loc.pathPrefix
         val canonicalUrl = canonicalizer.canonicalUrl(canonicalizer.localizedPath(loc, "/airports/${a.slug}"))
@@ -106,6 +123,7 @@ class PublicAviationController(
         val scoreHtml = a.score?.let { s ->
             """<div class="score-panel card-surface"><div class="score-big tnum">${"%.1f".format(s.totalOutOf100)}<span>/100</span></div><p class="muted small">${layout.escapeHtml(s.rationaleEn)}</p><p class="micro muted">${layout.escapeHtml(i18n.get(loc, "aviation.score_label"))} (v0.4) — <a href="$pfx/methodology">${layout.escapeHtml(i18n.get(loc, "common.methodology_link"))}</a></p></div>"""
         }.orEmpty()
+        val briefingHtml = renderPublicBriefingSection(loc, a, terminalParam)
         val body = """
         <section class="page-head">
           ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), i18n.get(loc, "nav.aviation") to "$pfx/airports", a.iata to null))}
@@ -115,10 +133,11 @@ class PublicAviationController(
           $metaHtml
         </section>
         $lineageHtml
-        <section class="detail-grid">
-          <div>$scoreHtml</div>
-          <div class="card-surface"><h2>${layout.escapeHtml(i18n.get(loc, "aviation.terminal_heading"))}</h2>$locationHtml$factsHtml</div>
+        <section class="detail-grid airport-detail-grid${if (a.score == null) " airport-detail-grid--unrated" else ""}">
+          ${if (a.score != null) """<div class="airport-score-column">$scoreHtml</div>""" else ""}
+          <div class="card-surface airport-facts-column"><h2>${layout.escapeHtml(i18n.get(loc, "aviation.terminal_heading"))}</h2>$locationHtml$factsHtml</div>
         </section>
+        $briefingHtml
         """.trimIndent()
         return okHtml(
             layout.render(
@@ -133,6 +152,200 @@ class PublicAviationController(
                 body,
             )
         )
+    }
+
+    private fun renderPublicBriefingSection(loc: PublicLocale, airport: PublicAirport, terminalParam: String): String {
+        // Static SEO pages must not attach briefing records to a reused passenger code.
+        if (airport.lifecycle != "ACTIVE" || !airport.nameIsVerified) return ""
+        val ident = (airport.briefingSourceIdent ?: airport.icao)?.takeIf { it.matches(Regex("[A-Z0-9]{4}")) } ?: return ""
+        if (airport.historicalLineage.isNotEmpty() &&
+            airport.historicalLineage.filter { it.lifecycle == "ACTIVE" }.singleOrNull()?.ident != ident) return ""
+        val briefing = briefingSource?.briefingFor(airport.iata, ourAirportsEntityId(ident))
+            ?.currentVerifiedDetails(LocalDate.now(clock)) ?: return ""
+        val slug = airport.slug
+        val pfx = loc.pathPrefix
+        val isPl = loc == PublicLocale.PL
+        val terminals = briefing.terminals.filter { it.active && it.id != "unspecified" }
+        val activeTerm = terminalParam.trim().lowercase().takeIf { key -> key == "all" || terminals.any { it.id.equals(key, true) } } ?: "all"
+        val allLabel = if (isPl) "Wszystkie terminale" else "All terminals"
+        val heading = if (isPl) "Przewodnik po lotnisku" else "Airport Briefing"
+        val flightCta = if (isPl) "Pokaż dla mojego lotu" else "Show for my flight"
+        val resetLabel = if (isPl) "Resetuj filtr" else "Reset filter"
+
+        fun matchesTerm(term: String?): Boolean =
+            activeTerm == "all" || term.equals(activeTerm, ignoreCase = true) || term.equals("all", ignoreCase = true)
+
+        val security = briefing.securityRules.filter { matchesTerm(it.terminal) }
+        val lounges = briefing.loungeProfiles.filter { matchesTerm(it.terminal) }
+        val wifi = briefing.wifiNetworks.filter { matchesTerm(it.terminal) }
+        val transfers = briefing.terminalTransfers.filter { activeTerm == "all" || it.fromTerminal.equals(activeTerm, true) || it.toTerminal.equals(activeTerm, true) }
+        val placesById = briefing.places.associateBy { it.id }
+        fun verifiedPlace(subject: String, field: String, placeId: String?): io.tripventory.shared.api.BriefingPlaceDto? =
+            placeId?.takeIf { field in briefing.verifiedClaimFields(subject) }?.let(placesById::get)
+        fun verifiedTerminal(place: io.tripventory.shared.api.BriefingPlaceDto?): String? =
+            place?.terminal?.takeIf { "terminal" in briefing.verifiedClaimFields(place.id) }
+        val services = briefing.services.filter { svc ->
+            "category" in briefing.verifiedClaimFields(svc.id) &&
+                matchesTerm(verifiedTerminal(verifiedPlace(svc.id, "placeId", svc.placeId)))
+        }
+        val journeys = briefing.journeys.filter { journey ->
+            val fields = briefing.verifiedClaimFields(journey.id)
+            "destination" in fields && "modes" in fields &&
+                matchesTerm(verifiedTerminal(verifiedPlace(journey.id, "origin", journey.origin)))
+        }
+        val totalItems = security.size + lounges.size + wifi.size + transfers.size + services.size + journeys.size
+        if (totalItems == 0 && activeTerm == "all") return ""
+        val sourceLabel = if (isPl) "Źródło" else "Source"
+        fun sourceLinks(ids: List<String>): String = briefing.evidence.filter { it.id in ids }.distinctBy { it.url }
+            .joinToString(" ") { e ->
+                """<a class="small" href="${layout.escapeHtml(e.url)}" rel="noopener noreferrer">${layout.escapeHtml("$sourceLabel: ${e.publisher} (${e.verifiedOn})")}</a>"""
+            }
+
+        val navLinks = buildString {
+            val clsAll = if (activeTerm == "all") "chip-link active" else "chip-link"
+            append("""<a class="$clsAll" href="$pfx/airports/$slug#briefing">${layout.escapeHtml(allLabel)}</a>""")
+            for (t in terminals) {
+                val cls = if (activeTerm.equals(t.id, true)) "chip-link active" else "chip-link"
+                append("""<a class="$cls" href="$pfx/airports/$slug?terminal=${layout.escapeHtml(t.id)}#briefing">${layout.escapeHtml(t.id.uppercase())}</a>""")
+            }
+            if (activeTerm != "all") {
+                append("""<a class="chip-link" href="$pfx/airports/$slug#briefing">${layout.escapeHtml(resetLabel)}</a>""")
+            }
+        }
+
+        val sections = buildString {
+            if (totalItems == 0) append("""<p class="muted">${if (isPl) "Brak zweryfikowanych informacji dla tego terminala." else "No verified details for this terminal."}</p>""")
+            if (security.isNotEmpty()) {
+                append("""<details open><summary><strong>${if (isPl) "Kontrola i płyny" else "Security & liquids"} (${security.size})</strong></summary><div class="list-rows">""")
+                for (r in security) {
+                    val lim = r.containerLimitMl?.let { if (it >= 1000 && it % 1000 == 0) "${it / 1000} L" else "$it ml" } ?: (if (isPl) "Nie ustalono" else "Unknown")
+                    val conditional = !r.notesEn.isNullOrBlank()
+                    val limitLabel = when {
+                        r.queue.equals("ALL", true) || r.additionalContainerLimitMl != null -> if (isPl) "Na pojemnik: $lim" else "Per container: $lim"
+                        conditional -> if (isPl) "Limit warunkowy: $lim" else "Conditional limit: $lim"
+                        else -> lim
+                    }
+                    val extra = r.additionalContainerLimitMl
+                    val extraCount = r.additionalContainerCount
+                    val extraLabel = if (extra != null && extraCount != null) {
+                        val size = if (extra % 1000 == 0) "${extra / 1000} L" else "$extra ml"
+                        if (isPl) "Limit warunkowy: $size ($extraCount dodatkowy pojemnik na osobę)"
+                        else "Conditional limit: $size ($extraCount additional container per person)"
+                    } else null
+                    val bagLabel = r.bagCapacityMl?.let { size ->
+                        val volume = if (size % 1000 == 0) "${size / 1000} L" else "$size ml"
+                        if (r.requiresTransparentBag == true) {
+                            if (isPl) "Przezroczysta torebka: $volume" else "Transparent bag: $volume"
+                        } else if (isPl) "Pojemność torebki: $volume" else "Bag capacity: $volume"
+                    }
+                    val additional = listOfNotNull(extraLabel, bagLabel).joinToString(" · ").takeIf { it.isNotEmpty() }
+                        ?.let { "<span class=\"small muted\">${layout.escapeHtml(it)}</span>" }.orEmpty()
+                    val note = r.notesEn?.takeIf { it.isNotBlank() }?.let { "<span class=\"small muted\">${if (isPl) "Uwaga źródłowa (po angielsku)" else "Source note (English)"}: ${layout.escapeHtml(it)}</span>" }.orEmpty()
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(r.terminal.uppercase())}</strong> · ${layout.escapeHtml(r.queue)}$note <span class="muted small">${sourceLinks(r.evidenceIds)}</span></span><span class="tnum">${layout.escapeHtml(limitLabel)}$additional</span></div>""")
+                }
+                append("</div></details>")
+            }
+            if (lounges.isNotEmpty()) {
+                append("""<details open><summary><strong>${if (isPl) "Saloniki" else "Lounges"} (${lounges.size})</strong></summary><div class="list-rows">""")
+                for (l in lounges) {
+                    val zone = "${l.terminal.uppercase()} · ${l.zone} · ${l.borderZone}"
+                    val hrs = l.hoursLocal ?: (if (isPl) "Godziny nieustalone" else "Hours unknown")
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(l.name)}</strong> <span class="muted small">(${layout.escapeHtml(zone)})</span> <span class="muted small">${sourceLinks(l.evidenceIds)}</span></span><span class="small tnum">${layout.escapeHtml(hrs)}</span></div>""")
+                }
+                append("</div></details>")
+            }
+            if (wifi.isNotEmpty()) {
+                append("""<details open><summary><strong>Wi-Fi (${wifi.size})</strong></summary><div class="list-rows">""")
+                for (w in wifi) {
+                    val ssidLabel = w.ssid ?: w.networkLabel ?: (if (isPl) "Nazwa nieustalona" else "Network name unknown")
+                    val login = when (w.passwordPolicy) {
+                        "NONE" -> if (isPl) "Bez hasła" else "No password required"
+                        "PUBLIC_SHARED" -> if (isPl) "Publiczne hasło" else "Shared public password"
+                        "PERSONAL_CODE" -> if (isPl) "Kod indywidualny" else "Personal code"
+                        "SMS_OTP" -> if (isPl) "Weryfikacja SMS" else "SMS verification"
+                        "EMAIL_REQUIRED" -> if (isPl) "Wymagany e-mail" else "Email required"
+                        else -> if (isPl) "Logowanie nieustalone" else "Sign-in unknown"
+                    }
+                    val cost = when (w.isFree) {
+                        true -> if (isPl) "Bezpłatne" else "Free"
+                        false -> if (isPl) "Płatne" else "Paid"
+                        null -> if (isPl) "Cena nieustalona" else "Cost unknown"
+                    }
+                    val pass = w.publicPassword?.takeIf { w.passwordPolicy == "PUBLIC_SHARED" && it.isNotBlank() }
+                    val ads = when (w.adsType) {
+                        "NONE" -> if (isPl) "Bez reklam" else "No ads"
+                        "BANNER" -> if (isPl) "Banery" else "Banner ads"
+                        "MANDATORY_VIDEO" -> if (isPl) "Obowiązkowy film" else "Mandatory video"
+                        "RECURRING" -> if (isPl) "Powtarzające się reklamy" else "Repeated ads"
+                        else -> if (isPl) "Reklamy nieustalone" else "Advertising unknown"
+                    }
+                    val conditions = listOfNotNull(cost, login, pass, ads).joinToString(" · ")
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(ssidLabel)}</strong> <span class="muted small">${sourceLinks(w.evidenceIds)}</span></span><span class="small muted">${layout.escapeHtml(conditions)}</span></div>""")
+                }
+                append("</div></details>")
+            }
+            if (transfers.isNotEmpty()) {
+                append("""<details><summary><strong>${if (isPl) "Przejścia między terminalami" else "Terminal transfers"} (${transfers.size})</strong></summary><div class="list-rows">""")
+                for (tr in transfers) {
+                    val status = when (tr.status) {
+                        "ACTIVE" -> if (isPl) "Działa" else "Operating"
+                        "SUSPENDED" -> if (isPl) "Wstrzymane" else "Suspended"
+                        else -> if (isPl) "Status nieustalony" else "Status unknown"
+                    }
+                    val freq = if (tr.status == "ACTIVE") {
+                        listOfNotNull(
+                            tr.frequencyDayMin?.let { if (isPl) "W dzień co $it min" else "Daytime every $it min" },
+                            tr.frequencyNightMin?.let { if (isPl) "W nocy co $it min" else "Nighttime every $it min" },
+                            tr.nightWindowLocal,
+                            tr.boardingPoint,
+                            tr.freeOfCharge?.let { if (it) (if (isPl) "Bezpłatne" else "Free") else (if (isPl) "Płatne" else "Paid") },
+                            tr.requiresRecheckSecurity?.let { if (it) (if (isPl) "Ponowna kontrola bezpieczeństwa" else "Security recheck required") else (if (isPl) "Bez ponownej kontroli bezpieczeństwa" else "No security recheck") },
+                        ).joinToString(" · ").ifBlank { status }
+                    } else status
+                    val note = tr.notesEn?.takeIf { it.isNotBlank() }?.let {
+                        " <span class=\"muted small\">${layout.escapeHtml(if (isPl) "Uwaga źródłowa (po angielsku): $it" else "Source note (English): $it")}</span>"
+                    }.orEmpty()
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(tr.fromTerminal.uppercase())} → ${layout.escapeHtml(tr.toTerminal.uppercase())}</strong> · ${layout.escapeHtml(tr.mode)}$note <span class="muted small">${sourceLinks(tr.evidenceIds)}</span></span><span class="small tnum">${layout.escapeHtml(freq)}</span></div>""")
+                }
+                append("</div></details>")
+            }
+            if (services.isNotEmpty()) {
+                append("""<details><summary><strong>${if (isPl) "Usługi i udogodnienia" else "Services & amenities"} (${services.size})</strong></summary><div class="list-rows">""")
+                for (s in services) {
+                    val p = verifiedPlace(s.id, "placeId", s.placeId)
+                    val placeFields = p?.let { briefing.verifiedClaimFields(it.id) }.orEmpty()
+                    val locText = listOfNotNull(
+                        verifiedTerminal(p)?.uppercase(),
+                        p?.securitySide?.takeIf { "securitySide" in placeFields && it != "UNKNOWN" },
+                        p?.gateOrLandmark?.takeIf { "gateOrLandmark" in placeFields },
+                    ).joinToString(" · ")
+                    val ids = briefing.verifiedClaimSources(s.id, setOf("category", "placeId")) +
+                        p?.let { briefing.verifiedClaimSources(it.id, setOf("terminal", "securitySide", "gateOrLandmark")) }.orEmpty()
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(s.category.replace('_', ' '))}</strong> <span class="muted small">${sourceLinks(ids)}</span></span><span class="small muted">${layout.escapeHtml(locText)}</span></div>""")
+                }
+                append("</div></details>")
+            }
+            if (journeys.isNotEmpty()) {
+                append("""<details><summary><strong>${if (isPl) "Dojazd do miasta" else "City transit"} (${journeys.size})</strong></summary><div class="list-rows">""")
+                for (j in journeys) {
+                    val modes = j.modes.joinToString(" + ")
+                    val freq = j.frequency?.takeIf { "frequency" in briefing.verifiedClaimFields(j.id) }.orEmpty()
+                    val origin = verifiedPlace(j.id, "origin", j.origin)
+                    val ids = briefing.verifiedClaimSources(j.id, setOf("destination", "modes", "frequency", "origin")) +
+                        origin?.let { briefing.verifiedClaimSources(it.id, setOf("terminal")) }.orEmpty()
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(j.destination)}</strong> <span class="muted small">(${layout.escapeHtml(modes)}) ${sourceLinks(ids)}</span></span><span class="small muted">${layout.escapeHtml(freq)}</span></div>""")
+                }
+                append("</div></details>")
+            }
+        }
+
+        return """
+        <section id="briefing" class="story-section card-surface">
+          <div class="card-top"><h2>${layout.escapeHtml(heading)} ($totalItems)</h2><a class="chip-link" href="/app/">${layout.escapeHtml(flightCta)} →</a></div>
+          <div class="chip-grid">$navLinks</div>
+          $sections
+        </section>
+        """.trimIndent()
     }
 
     @GetMapping("/airlines", produces = [MediaType.TEXT_HTML_VALUE])

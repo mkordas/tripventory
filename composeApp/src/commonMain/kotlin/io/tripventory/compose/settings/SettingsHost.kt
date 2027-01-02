@@ -900,6 +900,9 @@ private fun SettingsGroupDetail(
                         }
                     },
                 )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                io.tripventory.compose.briefing.LoungeAccessSettings(api, accountNamespace)
+                io.tripventory.compose.briefing.BriefingOwnerModerationSettings(api,accountNamespace)
             }
 
             SettingsGroup.PRIVACY -> {

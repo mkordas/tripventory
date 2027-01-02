@@ -121,6 +121,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-mad-connect",
+      "url": "https://www.aena.es/en/adolfo-suarez-madrid-barajas/airport-services/connecting-flights.html",
+      "publisher": "Aena",
+      "locator": "Free 24h shuttle bus T1-T2-T4 and internal APM train T4-T4S",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-mad-aena-wifi",
+      "url": "https://www.aena.es/en/adolfo-suarez-madrid-barajas/airport-services/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena (free email guest login)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -175,6 +193,121 @@
         "rail_to_city"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "terminalTransfers": [
+    {
+      "fromTerminal": "t1",
+      "toTerminal": "t4",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 24h Aena shuttle bus links Terminals 1, 2, and 4.",
+      "evidenceIds": [
+        "ev-mad-connect"
+      ]
+    },
+    {
+      "fromTerminal": "t4",
+      "toTerminal": "t1",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 24h Aena shuttle bus links Terminals 1, 2, and 4.",
+      "evidenceIds": [
+        "ev-mad-connect"
+      ]
+    },
+    {
+      "fromTerminal": "t2",
+      "toTerminal": "t4",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 24h Aena shuttle bus links Terminals 1, 2, and 4.",
+      "evidenceIds": [
+        "ev-mad-connect"
+      ]
+    },
+    {
+      "fromTerminal": "t4",
+      "toTerminal": "t2",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 24h Aena shuttle bus links Terminals 1, 2, and 4.",
+      "evidenceIds": [
+        "ev-mad-connect"
+      ]
+    },
+    {
+      "fromTerminal": "t1",
+      "toTerminal": "t2",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 24h Aena shuttle bus links Terminals 1, 2, and 4.",
+      "evidenceIds": [
+        "ev-mad-connect"
+      ]
+    },
+    {
+      "fromTerminal": "t2",
+      "toTerminal": "t1",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Free 24h Aena shuttle bus links Terminals 1, 2, and 4.",
+      "evidenceIds": [
+        "ev-mad-connect"
+      ]
+    },
+    {
+      "fromTerminal": "t4",
+      "toTerminal": "t4s",
+      "scenario": "TRANSIT",
+      "mode": "PEOPLE_MOVER",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Internal automated people mover (APM) train connects T4 and satellite T4S.",
+      "evidenceIds": [
+        "ev-mad-connect"
+      ]
+    },
+    {
+      "fromTerminal": "t4s",
+      "toTerminal": "t4",
+      "scenario": "TRANSIT",
+      "mode": "PEOPLE_MOVER",
+      "freeOfCharge": true,
+      "status": "ACTIVE",
+      "notesEn": "Internal automated people mover (APM) train connects T4 and satellite T4S.",
+      "evidenceIds": [
+        "ev-mad-connect"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "mad-aena-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport Free Wifi Aena",
+      "ssid": "Airport Free Wifi Aena",
+      "operator": "Aena",
+      "isFree": true,
+      "passwordPolicy": "EMAIL_REQUIRED",
+      "loginStepsEn": "Connect to Airport Free Wifi Aena and log in with email as a guest on the welcome portal.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-mad-aena-wifi"
+      ]
     }
   ]
 }

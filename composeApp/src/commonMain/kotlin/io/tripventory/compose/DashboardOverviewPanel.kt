@@ -32,6 +32,10 @@ internal fun dashboardOverviewPanelVisible(state: DashboardUiState, disconnected
     } == true
 }
 
+/** Include the actual eligible guide even on a healthy dashboard; no empty item otherwise. */
+internal fun overviewDashboardItemVisible(state: DashboardUiState, disconnected: Boolean, hasNextFlight: Boolean): Boolean =
+    dashboardOverviewPanelVisible(state, disconnected) || hasNextFlight
+
 /** Route-level lazy item shared by the first-atlas and returning-traveller layouts. */
 internal fun androidx.compose.foundation.lazy.LazyListScope.overviewDashboardItem(
     dashboardState: DashboardUiState,
@@ -49,8 +53,10 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.overviewDashboardIte
     onStartTextStory: () -> Unit,
     needsConsentPrompt: () -> Boolean,
     disconnected: Boolean,
+    hasNextFlight: Boolean = false,
+    nextFlightSlot: @Composable () -> Unit = {},
 ) {
-    if (dashboardOverviewPanelVisible(dashboardState, disconnected)) item {
+    if (overviewDashboardItemVisible(dashboardState, disconnected, hasNextFlight)) item {
         DashboardOverviewPanel(
             dashboardState = dashboardState,
             strings = strings,
@@ -67,6 +73,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.overviewDashboardIte
             onStartVoiceStory = if (offersVoiceEntry) onStartVoiceStory else null,
             onStartTextStory = onStartTextStory,
             viewportHeight = viewportHeight,
+            nextFlightSlot = nextFlightSlot,
             onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
             telemetryConsentSlot = {
                 if (funnelTelemetry.capability.enabled && needsConsentPrompt()) {
@@ -100,6 +107,7 @@ internal fun DashboardOverviewPanel(
     onStartVoiceStory: (() -> Unit)? = null,
     onStartTextStory: (() -> Unit)? = null,
     viewportHeight: androidx.compose.ui.unit.Dp = 844.dp,
+    nextFlightSlot: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val disconnected = OfflineMode.disconnected.collectAsState().value
@@ -107,6 +115,7 @@ internal fun DashboardOverviewPanel(
         modifier = modifier.fillMaxWidth().testTag("dashboard-overview"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        nextFlightSlot()
         if (disconnected && dashboardState.summary == null) {
             Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column

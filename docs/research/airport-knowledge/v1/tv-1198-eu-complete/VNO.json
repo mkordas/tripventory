@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "36374aa6-18a3-39d6-8b01-745aec90404a",
+  "iata": "VNO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Vilnius International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-vno-official",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=LT_EYVI",
+      "publisher": "Eurostat",
+      "locator": "Official 2025 passenger statistics reference for VNO/EYVI (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-vno-wifi",
+      "url": "https://vilnius-airport.lt/en/faq/",
+      "publisher": "LTOU Vilnius Airport",
+      "locator": "Free Wi-Fi SSID Invest Lithuania Free WiFi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2026-02-24"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official free Wi-Fi (SSID: Invest Lithuania Free WiFi, Feb 2026) verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "vno-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Invest Lithuania Free WiFi",
+      "ssid": "Invest Lithuania Free WiFi",
+      "operator": "LTOU / Vilnius Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-vno-wifi"
+      ]
+    }
+  ]
+}

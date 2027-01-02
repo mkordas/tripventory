@@ -1,0 +1,262 @@
+{
+  "schemaVersion": "1",
+  "airportId": "88cca1e4-49a9-3dfe-b780-3eb345cbbf00",
+  "iata": "KTW",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Katowice Wojciech Korfanty Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ktw-rail",
+      "airportId": "88cca1e4-49a9-3dfe-b780-3eb345cbbf00",
+      "terminal": "t1",
+      "gateOrLandmark": "Pyrzowice Lotnisko railway station (adjacent to airport)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ktw-car-rental",
+      "airportId": "88cca1e4-49a9-3dfe-b780-3eb345cbbf00",
+      "terminal": "t1",
+      "gateOrLandmark": "Terminal C car rental desks",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ktw-fast-track",
+      "airportId": "88cca1e4-49a9-3dfe-b780-3eb345cbbf00",
+      "terminal": "t1",
+      "gateOrLandmark": "Terminal B security Fast Track",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ktw-lounge-business",
+      "terminal": "t1",
+      "gateOrLandmark": "Terminal B airside departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.katowice-airport.com/en/for-passengers/vip-business-services/business-lounge",
+      "localName": "Katowice Airport Business Lounge",
+      "airportId": "88cca1e4-49a9-3dfe-b780-3eb345cbbf00"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ktw-fast-track",
+      "placeId": "p-ktw-fast-track",
+      "category": "FAST_TRACK",
+      "operator": "Katowice Airport (GTL SA)",
+      "instructionKey": "ktw.fasttrack.tb"
+    },
+    {
+      "id": "svc-ktw-lounge",
+      "placeId": "p-ktw-lounge-business",
+      "category": "LOUNGE",
+      "operator": "Katowice Airport",
+      "exceptions": "Priority Pass and LoungeKey NOT accepted as of 2026-01-01",
+      "instructionKey": "ktw.lounge.2026"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ktw-bus-metropolia",
+      "origin": "Katowice Airport (Pyrzowice)",
+      "destination": "Katowice & Silesian Metropolis",
+      "modes": [
+        "BUS"
+      ],
+      "frequency": "M14 every 60 min; AP and M19 metropolitan lines",
+      "boardingPoint": "Airport bus stands outside passenger terminals",
+      "instructionKey": "ktw.bus.metropolia"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ktw-official",
+      "url": "https://www.katowice-airport.com/",
+      "publisher": "Katowice Airport",
+      "locator": "Official KTW airport portal",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ktw-news-182",
+      "url": "https://www.katowice-airport.com/en/our-airport/news/182",
+      "publisher": "Katowice Airport (GTL SA)",
+      "locator": "Investment Program 2024-2028 confirming Pyrzowice Lotnisko railway station",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ktw-rentacar",
+      "url": "https://www.katowice-airport.com/en/for-passengers/directions/rent-a-car",
+      "publisher": "Katowice Airport",
+      "locator": "Car rental desks in Terminal C",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ktw-term-b",
+      "url": "https://blog.katowice-airport.com/terminal-pasazerski-b-2019-06-26/",
+      "publisher": "Katowice Airport",
+      "locator": "Terminal B redevelopment and Fast Track lane note",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ktw-lounge-2026",
+      "url": "https://www.katowice-airport.com/en/for-passengers/vip-business-services/business-lounge",
+      "publisher": "Katowice Airport",
+      "locator": "Business Lounge policy — PP/LK discontinued from 1 Jan 2026",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2026-01-01"
+    },
+    {
+      "id": "ev-ktw-lounge-book",
+      "url": "https://www.katowice-airport.com/en/for-passengers/vip-business-services/business-lounge/book",
+      "publisher": "Katowice Airport",
+      "locator": "Business Lounge booking terms (max stay 2 h / 120 min)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ktw-bus-m14",
+      "url": "https://www.katowice-airport.com/en/our-airport/news/134",
+      "publisher": "Katowice Airport",
+      "locator": "Official airport bus line M14 (every 60 min)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-ktw-bus-ap-m19",
+      "url": "https://www.katowice-airport.com/uk/nashi-aeroport/novyny/130",
+      "publisher": "Katowice Airport",
+      "locator": "Airport bus lines AP and M19",
+      "sourceLanguage": "uk",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "p-ktw-rail",
+      "fields": [
+        "gateOrLandmark"
+      ],
+      "evidenceIds": [
+        "ev-ktw-news-182"
+      ]
+    },
+    {
+      "subjectId": "p-ktw-car-rental",
+      "fields": [
+        "gateOrLandmark"
+      ],
+      "evidenceIds": [
+        "ev-ktw-rentacar"
+      ]
+    },
+    {
+      "subjectId": "svc-ktw-fast-track",
+      "fields": [
+        "placeId",
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ktw-term-b"
+      ]
+    },
+    {
+      "subjectId": "svc-ktw-lounge",
+      "fields": [
+        "category",
+        "exceptions"
+      ],
+      "evidenceIds": [
+        "ev-ktw-lounge-2026",
+        "ev-ktw-lounge-book"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "jrn-ktw-bus-metropolia",
+      "fields": [
+        "modes",
+        "frequency"
+      ],
+      "evidenceIds": [
+        "ev-ktw-bus-m14",
+        "ev-ktw-bus-ap-m19"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "ktw.fasttrack.tb": "Fast Track security screening is provided in Terminal B; check current eligibility and fees on katowice-airport.com.",
+    "ktw.lounge.2026": "From 1 January 2026, Priority Pass and LoungeKey are no longer accepted at Katowice Business Lounge or Fast Track. Paid Business Lounge stays are capped at 2 hours.",
+    "ktw.bus.metropolia": "Official airport bus lines include M14 (every 60 min), AP, and M19 serving the Silesian Metropolis."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Terminal B Fast Track, Terminal C car rental, Pyrzowice Lotnisko station, 2026 PP/LK removal at Business Lounge (120 min limit), and M14/AP/M19 buses verified; water refill & Wi-Fi SSID pending."
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "ktw-business-lounge",
+      "airportId": "88cca1e4-49a9-3dfe-b780-3eb345cbbf00",
+      "placeId": "p-ktw-lounge-business",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "UNKNOWN",
+      "name": "Katowice Airport Business Lounge",
+      "operator": "Katowice Airport",
+      "stayLimitMinutes": 120,
+      "programs": [
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://www.katowice-airport.com/en/for-passengers/vip-business-services/business-lounge/book",
+          "evidenceId": "ev-ktw-lounge-book"
+        }
+      ],
+      "evidenceIds": [
+        "ev-ktw-lounge-2026",
+        "ev-ktw-lounge-book"
+      ]
+    }
+  ]
+}

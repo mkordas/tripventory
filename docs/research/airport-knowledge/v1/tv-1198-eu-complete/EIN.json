@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "709c4dc1-156d-35a2-91c0-6efc797b5886",
+  "iata": "EIN",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Eindhoven Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ein-official",
+      "url": "https://www.cbs.nl/en-gb/figures/detail/37478eng",
+      "publisher": "Eindhoven Airport",
+      "locator": "Official 2025 passenger statistics reference for EIN/EHEH (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

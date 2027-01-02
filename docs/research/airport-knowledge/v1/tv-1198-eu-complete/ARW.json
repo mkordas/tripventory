@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9cb2c2e7-55ba-3435-9863-2f630a8b5fc4",
+  "iata": "ARW",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Arad International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-arw-official",
+      "url": "https://aeroportularad.ro/en/aeroportul-arad-en/",
+      "publisher": "Arad International Airport",
+      "locator": "Official ARW airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package io.tripventory.geography.imports
 
+import io.tripventory.geography.domain.ourAirportsEntityId
 import io.tripventory.imports.domain.Rfc4180Parser
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
@@ -52,7 +53,7 @@ class OurAirportsImportService(
             val iataCandidate = CsvRowValue(row, "iata_code").uppercase().takeIf {
                 !type.equals("closed", true) && !formerCivil && it.matches(Regex("[A-Z0-9]{3}"))
             }
-            val airportId = UUID.nameUUIDFromBytes("OURAIRPORTS:$ident".toByteArray(StandardCharsets.UTF_8))
+            val airportId = ourAirportsEntityId(ident)
             val duplicate = iataCandidate?.let { code ->
                 jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM airport_detail WHERE current_iata_code = ? AND geo_entity_id <> ?)", Boolean::class.java, code, airportId) ?: false
             } ?: false

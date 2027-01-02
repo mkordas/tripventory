@@ -487,6 +487,13 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
      */
     fun eraseAllUserData(userId: UUID): Map<String, Int> {
         val counts = linkedMapOf<String, Int>()
+        jdbc.queryForList("SELECT id FROM user_lounge_access WHERE user_id = ? ORDER BY id FOR UPDATE", UUID::class.java, userId)
+        counts["user_lounge_visits"] = jdbc.update("DELETE FROM user_lounge_visits WHERE user_id = ?", userId)
+        counts["user_lounge_access"] = jdbc.update("DELETE FROM user_lounge_access WHERE user_id = ?", userId)
+        counts["flight_terminal_alert_prefs"] = jdbc.update("DELETE FROM flight_terminal_alert_prefs WHERE user_id = ?", userId)
+        counts["baggage_check_reports"] = jdbc.update("DELETE FROM baggage_check_reports WHERE user_id = ?", userId)
+        counts["wifi_speed_reports"] = jdbc.update("DELETE FROM wifi_speed_reports WHERE user_id = ?", userId)
+        counts["briefing_moderation_audit"] = jdbc.update("DELETE FROM briefing_moderation_audit WHERE moderator_user_id = ?", userId)
         counts["discovery_prompt_dismissal"] = jdbc.update("DELETE FROM discovery_prompt_dismissal WHERE user_id = ?", userId)
         counts["flight_quality_issue"] = jdbc.update("DELETE FROM flight_quality_issue WHERE user_id = ?", userId)
         counts["flight_country_stay_override"] = jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)

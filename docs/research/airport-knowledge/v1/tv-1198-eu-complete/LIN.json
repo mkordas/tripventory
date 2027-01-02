@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1",
+  "airportId": "650a4135-d4a9-3b7f-a945-10beb9be1228",
+  "iata": "LIN",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Milano Linate Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-lin-m4",
+      "airportId": "650a4135-d4a9-3b7f-a945-10beb9be1228",
+      "terminal": "t1",
+      "gateOrLandmark": "Linate Aeroporto Metro M4 station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-lin-m4",
+      "origin": "p-lin-m4",
+      "destination": "Milan city centre (~8 km via Metro M4)",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "lin.transit.m4"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lin-official",
+      "url": "https://www.milanolinate-airport.com/en/assistance/baggage-rules",
+      "publisher": "SEA Milan Airports",
+      "locator": "Official LIN baggage and security liquids rules",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-lin-metro",
+      "url": "https://milanairports.com/sites/default/files/downloads/ANNUAL-FINANCIAL-REPORT-AS-OF-DECEMBER-31-2024.pdf",
+      "publisher": "SEA Milan Airports",
+      "locator": "2024 Annual Financial Report (8 km from city, Metro M4 since July 2023)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-lin-m4",
+      "fields": [
+        "origin",
+        "destination",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-lin-metro"
+      ]
+    }
+  ],
+  "copyEn": {
+    "lin.transit.m4": "Milan Metro Line M4 connects Linate Airport directly to central Milan (~8 km), opened in July 2023."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "SEA 2 L liquids rule and Metro M4 verified; fares, lounge details and water refill pending."
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-lin-liquids",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "removeLiquids": false,
+      "notesEn": "SEA confirms liquids up to 2 L may remain inside hand luggage at Milan Linate; check current exceptions before travel.",
+      "evidenceIds": [
+        "ev-lin-official"
+      ]
+    }
+  ]
+}

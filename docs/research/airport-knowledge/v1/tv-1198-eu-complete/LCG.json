@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f6b80f71-3dd4-3b82-a112-b6e721ebdb54",
+  "iata": "LCG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "A Coruña Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lcg-official",
+      "url": "https://www.aena.es/en/a-coruna.html",
+      "publisher": "A Coruña Airport",
+      "locator": "Official LCG airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1",
+  "airportId": "70afaca2-42be-3915-a0a9-8170f3c135e4",
+  "iata": "TRD",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Trondheim Airport, Værnes passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-trd-water-airside",
+      "terminal": "t1",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "airportId": "70afaca2-42be-3915-a0a9-8170f3c135e4"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-trd-water",
+      "placeId": "p-trd-water-airside",
+      "category": "WATER_REFILL",
+      "operator": "Avinor AS",
+      "instructionKey": "trd.water.avinor"
+    }
+  ],
+  "journeys": [],
+  "offers": [
+    {
+      "id": "off-trd-water-free",
+      "serviceId": "svc-trd-water",
+      "priceType": "FREE",
+      "unit": "PER_USE"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-trd-official",
+      "url": "https://avinor.no/en/airport/trondheim-airport/",
+      "publisher": "Trondheim Airport, Værnes",
+      "locator": "Official TRD airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-trd-avinor-ops",
+      "url": "https://www.avinor.no/en/practical-info/travel-with-children/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide guidance: refill an empty bottle at multiple locations in the terminal after security; specific airport fountain locations not stated.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-trd-avinor-wifi",
+      "url": "https://www.avinor.no/en/practical-info/wifi/",
+      "publisher": "Avinor AS",
+      "locator": "Operator-wide wireless internet: AIRPORT network, 4 hours free, log in again for more time.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-trd-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-trd-avinor-ops"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "trd.water.avinor": "Avinor provides free drinking water bottle refill at all Avinor airports."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Avinor network-wide 4h free Wi-Fi (SSID: AIRPORT) and free water refill verified; exact fountain locations, security CT status & lounges pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "trd-avinor-airport",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "AIRPORT (Avinor Free Wi-Fi, 4 h)",
+      "ssid": "AIRPORT",
+      "operator": "Avinor AS",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "timeLimitMinutes": 240,
+      "loginStepsEn": "Select the wireless network \"AIRPORT\" (free for 4 hours at all Avinor airports).",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-trd-avinor-wifi"
+      ]
+    }
+  ]
+}

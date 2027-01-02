@@ -41,6 +41,50 @@
       "flow": "DEPARTURES",
       "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mxp-t1-pergolesi",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "terminal": "t1",
+      "concourse": "B",
+      "level": "1F",
+      "gateOrLandmark": "Boarding Area B (non-Schengen)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-mxp-t1-montale",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "terminal": "t1",
+      "concourse": "B",
+      "level": "1F",
+      "gateOrLandmark": "Boarding Area B (non-Schengen, after passport control)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-mxp-t1-monteverdi",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "terminal": "t1",
+      "concourse": "A",
+      "level": "1F",
+      "gateOrLandmark": "Boarding Area A (Schengen)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mxp-t2-merini",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "terminal": "t2",
+      "concourse": "Main",
+      "level": "Departures",
+      "gateOrLandmark": "Terminal 2 airside departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
     }
   ],
   "services": [
@@ -99,6 +143,51 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-mxp-security",
+      "url": "https://www.milanomalpensa-airport.com/en/assistance/check-in-security",
+      "publisher": "SEA Milan Airports",
+      "locator": "CHECKING LIQUIDS: T1 up to 2L in bag; T2 up to 100ml separated",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-01-31"
+    },
+    {
+      "id": "ev-mxp-shuttle",
+      "url": "https://www.milanomalpensa-airport.com/en/from-to/connections-with-terminals",
+      "publisher": "SEA Milan Airports",
+      "locator": "Free T1-T2 shuttle (~15 min day, ~30 min night)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-01-31"
+    },
+    {
+      "id": "ev-mxp-pergolesi",
+      "url": "https://www.milanomalpensa-airport.com/en/airport/vip-lounge/pergolesi-lounge",
+      "publisher": "SEA Milan Airports",
+      "locator": "Pergolesi Classic Lounge T1 Boarding Area B non-Schengen; hours & children 0-2 free",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-mxp-lounges-dir",
+      "url": "https://www.milanomalpensa-airport.com/en/airport/vip-lounge",
+      "publisher": "SEA Milan Airports",
+      "locator": "VIP lounges directory (Montale, Gae Aulenti, Monteverdi, Alda Merini)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-mxp-pp-pergolesi",
+      "url": "https://www.prioritypass.com/en-GB/lounges/italy/milan-malpensa/milp-pergolesi-classic-lounge",
+      "publisher": "Priority Pass (link-only reference)",
+      "locator": "Pergolesi Classic Lounge T1 public listing (verify cardholder eligibility directly)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -179,6 +268,194 @@
         "LOUNGE"
       ],
       "status": "PARTIAL"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-mxp-t1-std",
+      "terminal": "t1",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "totalLimitMl": null,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "SEA confirms individual containers up to 2 L may stay inside hand luggage at MXP T1.",
+      "evidenceIds": [
+        "ev-mxp-security"
+      ],
+      "validFrom": "2025-08-05"
+    },
+    {
+      "id": "sec-mxp-t2-std",
+      "terminal": "t2",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 100,
+      "totalLimitMl": 1000,
+      "requiresTransparentBag": true,
+      "removeLiquids": true,
+      "removeElectronics": true,
+      "notesEn": "SEA confirms containers up to 100 ml in a transparent plastic bag separated from hand luggage at MXP T2.",
+      "evidenceIds": [
+        "ev-mxp-security"
+      ],
+      "validFrom": "2025-08-05"
+    }
+  ],
+  "terminalTransfers": [
+    {
+      "fromTerminal": "t1",
+      "toTerminal": "t2",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "boardingPoint": "Terminal 1 in front of Sheraton Hotel",
+      "frequencyDayMin": 15,
+      "frequencyNightMin": 30,
+      "nightWindowLocal": "02:30-04:00",
+      "maxWaitMinutes": 30,
+      "freeOfCharge": true,
+      "requiresRecheckSecurity": true,
+      "status": "ACTIVE",
+      "notesEn": "Free SEA shuttle approx. every 15 min daytime, 30 min at night (02:30-04:00 from T1). Travel duration not stated on official page.",
+      "evidenceIds": [
+        "ev-mxp-shuttle"
+      ]
+    },
+    {
+      "fromTerminal": "t2",
+      "toTerminal": "t1",
+      "scenario": "PRE_CHECKIN",
+      "mode": "SHUTTLE_BUS",
+      "boardingPoint": "Terminal 2 near Train Station",
+      "frequencyDayMin": 15,
+      "frequencyNightMin": 30,
+      "nightWindowLocal": "00:00-04:00",
+      "maxWaitMinutes": 30,
+      "freeOfCharge": true,
+      "requiresRecheckSecurity": true,
+      "status": "ACTIVE",
+      "notesEn": "Free SEA shuttle approx. every 15 min daytime, 30 min at night (00:00-04:00 from T2). Travel duration not stated on official page.",
+      "evidenceIds": [
+        "ev-mxp-shuttle"
+      ]
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "mxp-t1-pergolesi-classic",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "placeId": "p-mxp-t1-pergolesi",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "NON_SCHENGEN",
+      "name": "Pergolesi Classic Lounge",
+      "operator": "SEA Milan Airports",
+      "hoursLocal": "06:00-22:00",
+      "childrenPolicy": "0-2 years free",
+      "programs": [
+        {
+          "program": "PRIORITY_PASS",
+          "linkOnly": true,
+          "sourceUrl": "https://www.prioritypass.com/en-GB/lounges/italy/milan-malpensa/milp-pergolesi-classic-lounge",
+          "evidenceId": "ev-mxp-pp-pergolesi"
+        },
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://www.milanomalpensa-airport.com/en/airport/vip-lounge/pergolesi-lounge",
+          "evidenceId": "ev-mxp-pergolesi"
+        }
+      ],
+      "evidenceIds": [
+        "ev-mxp-pergolesi",
+        "ev-mxp-pp-pergolesi"
+      ]
+    },
+    {
+      "branchId": "mxp-t1-montale-exclusive",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "placeId": "p-mxp-t1-montale",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "NON_SCHENGEN",
+      "name": "Montale Exclusive Lounge",
+      "operator": "SEA Milan Airports",
+      "seats": 220,
+      "areaSqm": 1240,
+      "programs": [
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://www.milanomalpensa-airport.com/en/airport/vip-lounge",
+          "evidenceId": "ev-mxp-lounges-dir"
+        }
+      ],
+      "evidenceIds": [
+        "ev-mxp-lounges-dir"
+      ]
+    },
+    {
+      "branchId": "mxp-t1-monteverdi-classic",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "placeId": "p-mxp-t1-monteverdi",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "SCHENGEN",
+      "name": "Monteverdi Classic Lounge",
+      "operator": "SEA Milan Airports",
+      "hoursLocal": "06:00-21:30",
+      "programs": [
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://www.milanomalpensa-airport.com/en/airport/vip-lounge/pergolesi-lounge",
+          "evidenceId": "ev-mxp-pergolesi"
+        }
+      ],
+      "evidenceIds": [
+        "ev-mxp-pergolesi"
+      ]
+    },
+    {
+      "branchId": "mxp-t2-alda-merini",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "placeId": "p-mxp-t2-merini",
+      "terminal": "t2",
+      "zone": "AIRSIDE",
+      "borderZone": "UNKNOWN",
+      "name": "Alda Merini Classic Lounge",
+      "operator": "SEA Milan Airports",
+      "hoursLocal": "05:00-22:00",
+      "programs": [
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://www.milanomalpensa-airport.com/en/airport/vip-lounge/merini-lounge",
+          "evidenceId": "ev-mxp-3"
+        }
+      ],
+      "evidenceIds": [
+        "ev-mxp-3"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "mxp-public-free",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Malpensa Free Wi-Fi",
+      "ssid": null,
+      "ssidNoteEn": "Official SEA page advertises 'Malpensa Free Wi-Fi'; exact broadcast SSID requires on-site confirmation.",
+      "operator": "SEA Milan Airports",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-mxp-1"
+      ]
     }
   ]
 }

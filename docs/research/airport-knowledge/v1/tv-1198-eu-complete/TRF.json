@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1",
+  "airportId": "7b0f40d0-eda4-3bcb-af42-8b15c814e680",
+  "iata": "TRF",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Sandefjord Airport, Torp passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-trf-shuttle",
+      "airportId": "7b0f40d0-eda4-3bcb-af42-8b15c814e680",
+      "terminal": "t1",
+      "gateOrLandmark": "Shuttle bus stop S174 outside terminal to Torp station (4 min)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-trf-vy-oslo",
+      "origin": "p-trf-shuttle",
+      "destination": "Oslo S (~119 km north via Torp station, R11 train)",
+      "modes": [
+        "BUS",
+        "RAIL"
+      ],
+      "ticketRules": "Shuttle bus S174 requires a separate ticket from the Vy R11 train ticket",
+      "instructionKey": "trf.rail.vy"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-trf-official",
+      "url": "https://www.vy.no/en/train/torp-oslo",
+      "publisher": "Vy",
+      "locator": "Official Torp airport rail and shuttle connection page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-trf-vy-oslo",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-trf-official"
+      ]
+    }
+  ],
+  "copyEn": {
+    "trf.rail.vy": "Vy R11 train + S174 shuttle bus connect TRF to Oslo S in about 1h 45m (~119 km); buy the shuttle bus ticket separately as it is not included in the train fare."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Vy train/shuttle transfer verified; exact fare, Wi-Fi SSID and water refill pending."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5f727b52-40a6-3a18-bd37-6986cf827915",
+  "iata": "TGM",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Târgu Mureş Transilvania International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tgm-official",
+      "url": "https://www.aeroportultransilvania.ro/en/",
+      "publisher": "Târgu Mureş Transilvania International Airport",
+      "locator": "Official TGM airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

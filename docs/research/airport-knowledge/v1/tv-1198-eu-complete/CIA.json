@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1",
+  "airportId": "191ec6f3-ece4-3cf9-8df9-b3fce5b5d0e8",
+  "iata": "CIA",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Ciampino–G. B. Pastine International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cia-official",
+      "url": "https://www.adr.it/wi-fi1",
+      "publisher": "Aeroporti di Roma",
+      "locator": "Official ADR Wi-Fi service page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-cia-lounge",
+      "url": "https://www.adr.it/web/aeroporti-di-roma-en/business-lounge",
+      "publisher": "Aeroporti di Roma",
+      "locator": "Official ADR CIA business lounge page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-cia-bus",
+      "url": "https://www.adr.it/web/aeroporti-di-roma-en/pax-cia-bus",
+      "publisher": "Aeroporti di Roma",
+      "locator": "Official ADR CIA bus transfer page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-cia-train",
+      "url": "https://www.adr.it/web/aeroporti-di-roma-en/pax-cia-train",
+      "publisher": "Aeroporti di Roma",
+      "locator": "Official ADR CIA train connection page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "ADR official Wi-Fi SSID and lounge/bus/train URLs recorded; exact fares and water refill locations pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "cia-airport-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Airport Free Wi-Fi",
+      "ssid": "Airport Free Wi-Fi",
+      "operator": "Aeroporti di Roma",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "loginStepsEn": "Select the Free Wi-Fi profile on the captive portal; streaming supported.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-cia-official"
+      ]
+    }
+  ]
+}

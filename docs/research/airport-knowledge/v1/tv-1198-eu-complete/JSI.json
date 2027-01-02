@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d7bd45cc-7a54-3655-891a-79ea74f6859f",
+  "iata": "JSI",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Skiathos Island National Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-jsi-official",
+      "url": "https://www.jsi-airport.gr/",
+      "publisher": "Fraport Greece (Skiathos Airport)",
+      "locator": "Official JSI airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

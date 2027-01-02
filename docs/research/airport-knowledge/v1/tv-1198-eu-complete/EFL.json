@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fdd75cac-90c9-3f00-87d9-d7b9c63e6f12",
+  "iata": "EFL",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Kefalonia International Airport \"Anna Pollatou\" passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-efl-official",
+      "url": "https://www.efl-airport.gr/",
+      "publisher": "Kefalonia International Airport \"Anna Pollatou\"",
+      "locator": "Official EFL airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

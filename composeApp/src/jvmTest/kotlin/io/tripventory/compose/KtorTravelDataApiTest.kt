@@ -380,11 +380,40 @@ class KtorTravelDataApiTest {
     }
 
     @Test
+    fun `detailed airport knowledge opts in and preserves exact identity and absent responses`() = runBlocking {
+        val engine = MockEngine { request ->
+            assertEquals("true", request.url.parameters["includeDetails"])
+            assertEquals(listOf("pl"), request.headers.getAll(HttpHeaders.AcceptLanguage))
+            when (request.url.encodedPath) {
+                "/api/v1/airports/SIN/knowledge" -> respond(
+                    content = """{"facts":[],"airportId":"fixture-airport","briefing":{"airportId":"fixture-airport","iata":"SIN"}}""",
+                    status = HttpStatusCode.OK, headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+                "/api/v1/airports/NOC/knowledge" -> respond("", HttpStatusCode.NoContent)
+                else -> respond("", HttpStatusCode.NotFound)
+            }
+        }
+        val client = testClient(engine)
+        try {
+            val api = KtorTravelDataApi(client, "https://api.tripventory.test", languageTag = "pl")
+            val knowledge = requireNotNull(api.airportBriefingKnowledge("SIN"))
+            assertEquals("SIN", airportBriefingForIdentity(knowledge, "fixture-airport", "SIN")?.iata)
+            assertNull(airportBriefingForIdentity(knowledge, "new-physical-airport", "SIN"))
+            assertNull(airportBriefingForIdentity(knowledge.copy(airportId = null), "fixture-airport", "SIN"))
+            assertNull(airportBriefingForIdentity(knowledge.copy(briefing = knowledge.briefing?.copy(airportId = "other")), "fixture-airport", "SIN"))
+            assertNull(airportBriefingForIdentity(knowledge, "fixture-airport", "KRK"))
+            assertNull(api.airportBriefingKnowledge("NOC"))
+            assertNull(api.airportBriefingKnowledge("ZZZ"))
+        } finally { client.close() }
+    }
+
+    @Test
     fun `airportKnowledge decodes facts empty payload and defensive 204 or 404`() = runBlocking {
         val engine = MockEngine { request ->
             when (request.url.encodedPath) {
                 "/api/v1/airports/SIN/knowledge" -> {
                     assertEquals(listOf("pl"), request.headers.getAll(HttpHeaders.AcceptLanguage))
+                    assertNull(request.url.parameters["includeDetails"])
                     respond(
                         content = """{"airportId":"891e74ca-bc9d-344f-8898-033b1e356c7d","facts":[{"code":"SIGNATURE_AMENITY","value":"changi.jewel","localizedText":"Wodospad w terminalu","sourceUrls":["https://example.test/sin"],"verifiedOn":"2026-12-20","stale":false}]}""",
                         status = HttpStatusCode.OK,
@@ -530,6 +559,76 @@ class KtorTravelDataApiTest {
         } finally {
             client.close()
         }
+    }
+
+    @Test
+    fun `private lounge requests require account scope and repeated create uses the same operation`() = runBlocking {
+        val bodies = mutableListOf<String>()
+        val paths = mutableListOf<String>()
+        val cardId = "bbc44281-edad-48e1-9c07-590d80a95257"
+        val client = testClient(MockEngine { request ->
+            paths += "${request.method.value} ${request.url.encodedPath}"
+            if (request.method.value == "POST") {
+                bodies += (request.body as io.ktor.http.content.TextContent).text
+                if (bodies.size == 1) return@MockEngine respond("", HttpStatusCode.ServiceUnavailable)
+                return@MockEngine respond(
+                    """{"id":"$cardId","program":"PRIORITY_PASS","alias":"Fixture","version":1}""",
+                    HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+            }
+            if (request.method.value == "DELETE") return@MockEngine respond("", HttpStatusCode.NoContent)
+            assertEquals("true", request.url.parameters["includeArchived"])
+            respond("""[{"id":"$cardId","program":"PRIORITY_PASS","alias":"Fixture","version":1}]""",
+                HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+        })
+        try {
+            val api = KtorTravelDataApi(client, "https://api.tripventory.test")
+            assertFailsWith<IllegalArgumentException> { api.loungeAccess() }
+            assertFailsWith<kotlinx.coroutines.CancellationException> { api.forSharingAccount("different-owner").loungeAccess() }
+            assertTrue(paths.isEmpty())
+            val bound = api.forSharingAccount("local")
+            val change = io.tripventory.compose.briefing.LoungeChange.Create(
+                io.tripventory.shared.api.UserLoungeAccessDto(id = cardId, program = "PRIORITY_PASS", alias = "Fixture"))
+            assertFailsWith<ApiCallException> { change.apply(bound) }
+            change.apply(bound)
+            assertEquals(2, bodies.size)
+            assertEquals(bodies[0], bodies[1])
+            assertTrue(bodies.all { it.contains(cardId) })
+            assertEquals(cardId, bound.loungeAccess(includeArchived = true).single().id)
+            bound.archiveLoungeAccess(cardId)
+            assertEquals(listOf("POST /api/v1/me/lounge-access", "POST /api/v1/me/lounge-access",
+                "GET /api/v1/me/lounge-access", "DELETE /api/v1/me/lounge-access/$cardId"), paths)
+        } finally { client.close() }
+    }
+
+    @Test
+    fun wifiMeasurementIsAccountBoundAndRetriesExactIntent() = runBlocking {
+        val id = "10000000-0000-4000-8000-000000000001"
+        val airport = "10000000-0000-4000-8000-000000000002"
+        val bodies = mutableListOf<String>()
+        val paths = mutableListOf<String>()
+        val client = testClient(MockEngine { req ->
+            paths += "${req.method.value} ${req.url.encodedPath}"
+            if (req.method.value == "DELETE") respond("",HttpStatusCode.NoContent)
+            else {
+                bodies += (req.body as io.ktor.http.content.TextContent).text
+                if (bodies.size == 1) respond("",HttpStatusCode.ServiceUnavailable)
+                else respond("""{"id":"$id","airportId":"$airport","networkId":"fixture","retracted":false}""",HttpStatusCode.OK,headersOf(HttpHeaders.ContentType,"application/json"))
+            }
+        })
+        try {
+            val api = KtorTravelDataApi(client,"https://api.tripventory.test")
+            val req = io.tripventory.shared.api.WifiSpeedReportRequestDto("ALC","fixture",downloadMbps=10.0,manualOverride=true,
+                measuredAt="2027-01-02T10:00:00Z",clientMutationId=id,expectedAirportId=airport)
+            assertFailsWith<IllegalArgumentException>{api.submitWifiReport(req)}
+            assertFailsWith<kotlinx.coroutines.CancellationException>{api.forSharingAccount("other").submitWifiReport(req)}
+            assertTrue(paths.isEmpty())
+            val bound = api.forSharingAccount("local")
+            assertFailsWith<ApiCallException>{bound.submitWifiReport(req)}
+            assertEquals(id,bound.submitWifiReport(req).id)
+            assertEquals(bodies[0],bodies[1]); assertTrue(bodies[0].contains(airport))
+            bound.retractWifiReport(id)
+            assertEquals(listOf("POST /api/v1/community/wifi-reports","POST /api/v1/community/wifi-reports","DELETE /api/v1/community/wifi-reports/$id"),paths)
+        } finally { client.close() }
     }
 
     private fun testClient(engine: MockEngine) = HttpClient(engine) {

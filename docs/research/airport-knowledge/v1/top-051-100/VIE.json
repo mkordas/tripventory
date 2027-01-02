@@ -154,6 +154,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-vie-sec-2l",
+      "url": "https://viennaairport.com/en/passengers/airport/security_control",
+      "publisher": "Vienna Airport",
+      "locator": "New CT scanners (July 2026): liquids up to 2000 ml and electronics stay inside hand baggage.",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -268,6 +277,22 @@
         "LOUNGE"
       ],
       "status": "PARTIAL"
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-vie-ct-2l",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "New CT scanners (July 2026): liquids up to 2000 ml and electronics stay inside hand baggage.",
+      "evidenceIds": [
+        "ev-vie-sec-2l"
+      ]
     }
   ]
 }

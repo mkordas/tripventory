@@ -31,11 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -487,10 +482,15 @@ internal fun AppRouteHost(
             val overviewVisible = isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory
             val showFirstAtlasFirst = overviewVisible &&
                 io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+            val overviewNextFlight = io.tripventory.compose.briefing.rememberOverviewGuideFlight(
+                controller, state.savedFlights, accountNamespace,
+                enabled = overviewVisible && !isFirstRunOverview, disconnected = disconnected,
+                allowed = briefingAccessAllowed, availability = flightHistoryAvailability, blocked = briefingMutations,
+            )
             val overviewAirportRankingVisible = !isFirstRunOverview && !showFirstAtlasFirst
             val inviteCount = rememberInviteCount(flightShareApi, accountNamespace, isOverviewPage)
             val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
-                (if (dashboardOverviewPanelVisible(dashboardState, disconnected)) 1 else 0) +
+                (if (overviewDashboardItemVisible(dashboardState, disconnected, overviewNextFlight != null)) 1 else 0) +
                 (if (!isFirstRunOverview) 1 else 0) +
                 (if (inviteCount > 0) 1 else 0) +
                 (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0) +
@@ -603,6 +603,10 @@ internal fun AppRouteHost(
                   onStartTextStory = { if (storyScope?.current() != false) navigate(AppRoute.TravelStory()) },
                   needsConsentPrompt = { funnelConsentState.needsOnboardingPrompt },
                   disconnected = disconnected,
+                  hasNextFlight = overviewNextFlight != null,
+                  nextFlightSlot = { overviewNextFlight?.let {
+                      io.tripventory.compose.briefing.OverviewGuideSlot(it, controller, airportsByIata, activeTravelDataApi, strings, accountNamespace, navigate)
+                  } },
               )
           }
           if (showFirstAtlasFirst) emitDashboardPanel()
@@ -969,12 +973,7 @@ internal fun AppRouteHost(
                     overviewWidgetsVisible, uriHandler, strings)
             }}}}}
                             if (chrome.showFloatingCapture && !isFirstRunOverview) {
-                                FloatingActionButton(
-                                    onClick = { showQuickCapture = true },
-                                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
-                                ) {
-                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                                }
+                                GlobalCaptureButton({ showQuickCapture = true }, strings, Modifier.align(Alignment.BottomEnd).padding(20.dp))
                             }
             }
                         }

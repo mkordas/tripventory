@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "1",
+  "airportId": "db7204db-3f0d-3afa-9434-e15a99216bd4",
+  "iata": "LUZ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Lublin Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-luz-lounge-schengen",
+      "terminal": "t1",
+      "gateOrLandmark": "Schengen airside with patio",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+      "localName": "Business Executive Lounge (Schengen)",
+      "airportId": "db7204db-3f0d-3afa-9434-e15a99216bd4"
+    },
+    {
+      "id": "p-luz-lounge-nonschengen",
+      "terminal": "t1",
+      "gateOrLandmark": "Non-Schengen airside with apron view",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "officialMapUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+      "localName": "Business Executive Lounge (Non-Schengen)",
+      "airportId": "db7204db-3f0d-3afa-9434-e15a99216bd4"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-luz-lounge-s",
+      "placeId": "p-luz-lounge-schengen",
+      "category": "LOUNGE",
+      "operator": "Lublin Airport",
+      "instructionKey": "luz.lounge"
+    },
+    {
+      "id": "svc-luz-lounge-ns",
+      "placeId": "p-luz-lounge-nonschengen",
+      "category": "LOUNGE",
+      "operator": "Lublin Airport",
+      "instructionKey": "luz.lounge"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-luz-rail-bus",
+      "origin": "Lublin Airport",
+      "destination": "Lublin city centre",
+      "modes": [
+        "RAIL",
+        "BUS"
+      ],
+      "boardingPoint": "Terminal rail halt & bus stops",
+      "instructionKey": "luz.transit"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-svc-luz-lounge-s",
+      "serviceId": "svc-luz-lounge-s",
+      "priceType": "FIXED",
+      "amount": "130.00",
+      "currency": "PLN",
+      "unit": "PER_PERSON",
+      "conditions": "Children <=2 free"
+    },
+    {
+      "id": "off-svc-luz-lounge-ns",
+      "serviceId": "svc-luz-lounge-ns",
+      "priceType": "FIXED",
+      "amount": "130.00",
+      "currency": "PLN",
+      "unit": "PER_PERSON",
+      "conditions": "Children <=2 free"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-luz-official",
+      "url": "https://www.airport.lublin.pl/",
+      "publisher": "Lublin Airport",
+      "locator": "Official LUZ airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-luz-lounge",
+      "url": "https://www.airport.lublin.pl/business-executive-lounge/",
+      "publisher": "Lublin Airport",
+      "locator": "Business Executive Lounges (Schengen & Non-Schengen, 130 PLN, programs)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-luz-map",
+      "url": "https://www.airport.lublin.pl/przed-podroza/mapa-terminalu/",
+      "publisher": "Lublin Airport",
+      "locator": "Terminal map & integrated rail link (~15 min to centre)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-luz-bus",
+      "url": "https://www.airport.lublin.pl/en/autobus/",
+      "publisher": "Lublin Airport",
+      "locator": "Airport bus connections",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-luz-lounge-s",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-luz-lounge"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "svc-luz-lounge-ns",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-luz-lounge"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "jrn-luz-rail-bus",
+      "fields": [
+        "modes",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-luz-map",
+        "ev-luz-bus"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "luz.lounge": "Business Executive Lounges (Schengen patio & Non-Schengen apron view): 130 PLN walk-up, children <=2 free; Priority Pass, DragonPass, Diners Club, LOT Business, Star Alliance Gold.",
+    "luz.transit": "Direct airport rail station reaches Lublin centre in ~15 min; dedicated bus connections also serve the terminal."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Both Business Executive Lounges (130 PLN, programs), rail (~15 min), and bus links verified; water refill & Wi-Fi SSID pending."
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "luz-bel-schengen",
+      "airportId": "db7204db-3f0d-3afa-9434-e15a99216bd4",
+      "placeId": "p-luz-lounge-schengen",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "SCHENGEN",
+      "name": "Business Executive Lounge (Schengen)",
+      "operator": "Lublin Airport",
+      "walkupPriceAmount": "130.00",
+      "walkupPriceCurrency": "PLN",
+      "childrenPolicy": "Children <=2 free",
+      "programs": [
+        {
+          "program": "PRIORITY_PASS",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        },
+        {
+          "program": "DRAGON_PASS",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        },
+        {
+          "program": "DINERS_CLUB",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        },
+        {
+          "program": "LOT_BUSINESS",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        },
+        {
+          "program": "STAR_ALLIANCE_GOLD",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        },
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        }
+      ],
+      "evidenceIds": [
+        "ev-luz-lounge"
+      ]
+    },
+    {
+      "branchId": "luz-bel-nonschengen",
+      "airportId": "db7204db-3f0d-3afa-9434-e15a99216bd4",
+      "placeId": "p-luz-lounge-nonschengen",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "NON_SCHENGEN",
+      "name": "Business Executive Lounge (Non-Schengen)",
+      "operator": "Lublin Airport",
+      "walkupPriceAmount": "130.00",
+      "walkupPriceCurrency": "PLN",
+      "childrenPolicy": "Children <=2 free",
+      "programs": [
+        {
+          "program": "PRIORITY_PASS",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        },
+        {
+          "program": "DRAGON_PASS",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        },
+        {
+          "program": "DINERS_CLUB",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        },
+        {
+          "program": "LOT_BUSINESS",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        },
+        {
+          "program": "STAR_ALLIANCE_GOLD",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        },
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://www.airport.lublin.pl/business-executive-lounge/",
+          "evidenceId": "ev-luz-lounge"
+        }
+      ],
+      "evidenceIds": [
+        "ev-luz-lounge"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9e49e779-eada-301c-9865-a5edc328bef8",
+  "iata": "CRV",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Crotone Sant'Anna Pythagoras Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-crv-official",
+      "url": "https://sacal.it/en/crotone-airport/",
+      "publisher": "SACAL S.p.A.",
+      "locator": "Official Crotone Sant'Anna Airport portal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Added during TV-1198 live Ryanair API / Wizz Air sitemap reconciliation (2027-01-01); detailed topic extraction pending."
+    }
+  ]
+}

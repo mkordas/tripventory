@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bb5c8342-86c8-393d-b57f-11f04089d096",
+  "iata": "RZE",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Rzeszów-Jasionka Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-rze-business-lounge",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.rzeszowairport.pl/en/passenger/vip-business/business-lounge",
+      "localName": "Business Lounge",
+      "airportId": "bb5c8342-86c8-393d-b57f-11f04089d096"
+    },
+    {
+      "id": "p-rze-vip-lounge",
+      "terminal": "t1",
+      "gateOrLandmark": "VIP Lounge / dedicated entrance",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.rzeszowairport.pl/en/passenger/vip-business/vip-lounge",
+      "localName": "VIP Lounge",
+      "airportId": "bb5c8342-86c8-393d-b57f-11f04089d096"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-rze-business",
+      "placeId": "p-rze-business-lounge",
+      "category": "LOUNGE",
+      "operator": "Rzeszów-Jasionka Airport",
+      "instructionKey": "rze.business.lounge"
+    },
+    {
+      "id": "svc-rze-vip",
+      "placeId": "p-rze-vip-lounge",
+      "category": "LOUNGE",
+      "operator": "Rzeszów-Jasionka Airport",
+      "instructionKey": "rze.vip.lounge"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-rze-pka-mpk",
+      "origin": "Rzeszów-Jasionka (Jasionka Lotnisko PKA)",
+      "destination": "Rzeszów city",
+      "modes": [
+        "RAIL",
+        "BUS"
+      ],
+      "boardingPoint": "Jasionka Lotnisko rail halt (west of terminal) & MPK bus stop",
+      "instructionKey": "rze.transit.note"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-rze-vip-basic",
+      "serviceId": "svc-rze-vip",
+      "priceType": "FROM",
+      "amount": "200.00",
+      "currency": "PLN",
+      "unit": "PER_HOUR",
+      "conditions": "Net price per hour (Basic); Premium 400 PLN net/h; children 0-3 free"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-rze-official",
+      "url": "https://www.rzeszowairport.pl/",
+      "publisher": "Rzeszów-Jasionka Airport",
+      "locator": "Official RZE airport portal (TV-1198 Wave 1 scope registration)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-rze-business",
+      "url": "https://www.rzeszowairport.pl/en/passenger/vip-business/business-lounge",
+      "publisher": "Rzeszów-Jasionka Airport",
+      "locator": "Business Lounge (max stay 4 h, buffet, free unlimited Wi-Fi, LOT business)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-rze-vip",
+      "url": "https://www.rzeszowairport.pl/en/passenger/vip-business/vip-lounge",
+      "publisher": "Rzeszów-Jasionka Airport",
+      "locator": "VIP Lounge overview",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-rze-vip-pdf",
+      "url": "https://www.rzeszowairport.pl/downloads/files/vip_cennik__pl.pdf",
+      "publisher": "Rzeszów-Jasionka Airport",
+      "locator": "VIP price list PDF (Premium 400 PLN net/h, Basic 200 PLN net/h, Fast Track 100 PLN net)",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-rze-rail-wiki",
+      "url": "https://pl.wikipedia.org/wiki/Port_lotniczy_Rzesz%C3%B3w-Jasionka",
+      "publisher": "Wikipedia (secondary)",
+      "locator": "Jasionka Lotnisko PKA station west of terminal & MPK Rzeszów buses",
+      "sourceLanguage": "pl",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-rze-business",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-rze-business"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "svc-rze-vip",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-rze-vip",
+        "ev-rze-vip-pdf"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "jrn-rze-pka-mpk",
+      "fields": [
+        "modes",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-rze-rail-wiki"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "rze.business.lounge": "Business Lounge offers a max 4-hour stay with buffet and free unlimited Wi-Fi (LOT Business / invitation).",
+    "rze.vip.lounge": "VIP Lounge published net rates (PDF): Premium 400 PLN/h, Basic 200 PLN/h, VIP Fast Track 100 PLN (children 0–3 free).",
+    "rze.transit.note": "Secondary source notes Jasionka Lotnisko PKA rail station west of the terminal and MPK Rzeszów city buses."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Business Lounge (4 h), VIP Lounge net pricing PDF, and secondary-sourced PKA rail/MPK bus access recorded; water refill & security CT status pending."
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "rze-business-lounge",
+      "airportId": "bb5c8342-86c8-393d-b57f-11f04089d096",
+      "placeId": "p-rze-business-lounge",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "UNKNOWN",
+      "name": "Business Lounge",
+      "operator": "Rzeszów-Jasionka Airport",
+      "stayLimitMinutes": 240,
+      "programs": [
+        {
+          "program": "LOT_BUSINESS",
+          "linkOnly": false,
+          "sourceUrl": "https://www.rzeszowairport.pl/en/passenger/vip-business/business-lounge",
+          "evidenceId": "ev-rze-business"
+        }
+      ],
+      "evidenceIds": [
+        "ev-rze-business"
+      ]
+    },
+    {
+      "branchId": "rze-vip-lounge",
+      "airportId": "bb5c8342-86c8-393d-b57f-11f04089d096",
+      "placeId": "p-rze-vip-lounge",
+      "terminal": "t1",
+      "zone": "UNKNOWN",
+      "borderZone": "UNKNOWN",
+      "name": "VIP Lounge",
+      "operator": "Rzeszów-Jasionka Airport",
+      "walkupPriceAmount": "200.00",
+      "walkupPriceCurrency": "PLN",
+      "childrenPolicy": "Children 0–3 free",
+      "programs": [
+        {
+          "program": "PAY_PER_USE",
+          "linkOnly": false,
+          "sourceUrl": "https://www.rzeszowairport.pl/downloads/files/vip_cennik__pl.pdf",
+          "evidenceId": "ev-rze-vip-pdf"
+        }
+      ],
+      "evidenceIds": [
+        "ev-rze-vip",
+        "ev-rze-vip-pdf"
+      ]
+    }
+  ]
+}

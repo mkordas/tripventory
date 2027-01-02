@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fa280918-2157-35a7-b357-b2fdf752d8fb",
+  "iata": "FAO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Faro - Gago Coutinho International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-fao-official",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=PT_LPFR",
+      "publisher": "Eurostat",
+      "locator": "Official 2025 passenger statistics reference for FAO/LPFR (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-fao-vinci-wifi",
+      "url": "https://www.faroairport.pt/en/fao/services-shopping/essential-services/free-wi-fi",
+      "publisher": "ANA / VINCI Airports",
+      "locator": "Free unlimited _VINCI Airports WiFi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "Official ANA/VINCI free unlimited Wi-Fi (_VINCI Airports WiFi) verified; security CT status, lounges & transit pending."
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "fao-vinci-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "_VINCI Airports WiFi",
+      "ssid": "_VINCI Airports WiFi",
+      "operator": "ANA / VINCI Airports",
+      "isFree": true,
+      "passwordPolicy": "NONE",
+      "loginStepsEn": "Select _VINCI Airports WiFi and open browser for free unlimited access.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-fao-vinci-wifi"
+      ]
+    }
+  ]
+}

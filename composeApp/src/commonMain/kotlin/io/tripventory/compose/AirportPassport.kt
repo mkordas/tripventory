@@ -160,6 +160,7 @@ internal fun AirportPassport(
     knowledge: AirportKnowledgeDto? = null,
     crownJewelReason: String? = null,
     onOpenUrl: (String) -> Unit = {},
+    wifiAction: (@Composable (io.tripventory.shared.api.WifiNetworkDto) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val airport = profile.airport
@@ -215,6 +216,12 @@ internal fun AirportPassport(
                 // Let the chart and its criteria share one full-width card on large displays.
                 // This avoids a tall, narrow sidebar with an otherwise empty primary column.
                 if (wideRated) AirportPassportScore(scoreData)
+                if (airport.lifecycleStatus == "ACTIVE") {
+                    AirportBriefingDetailsBlock(airportBriefingForIdentity(knowledge, airport.geoEntityId, airport.iataCode), onOpenUrl = onOpenUrl, wifiAction = wifiAction)
+                    io.tripventory.compose.briefing.AirportCommunitySummary(
+                        io.tripventory.compose.briefing.airportCommunityForIdentity(knowledge, airport.geoEntityId, airport.iataCode),
+                    )
+                }
                 profile.runways?.let { AirportRunwayMap(airport.geoEntityId, it) }
                 Surface(
                     modifier = Modifier.fillMaxWidth().testTag("airport-drawers"),

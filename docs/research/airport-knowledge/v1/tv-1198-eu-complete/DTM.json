@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1",
+  "airportId": "17a5144a-9ee2-3b49-b359-a59a6644327d",
+  "iata": "DTM",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Dortmund Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dtm-official",
+      "url": "https://www.dortmund-airport.com/",
+      "publisher": "Dortmund Airport",
+      "locator": "Official DTM airport portal (OurAirports b025de8 home_link)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ]
+}

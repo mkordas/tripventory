@@ -7,6 +7,11 @@
       "id": "unspecified",
       "name": "Helsinki Vantaa Airport passenger areas",
       "active": true
+    },
+    {
+      "id": "t1",
+      "name": "Single Terminal (HEL)",
+      "active": true
     }
   ],
   "places": [
@@ -18,6 +23,28 @@
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-hel-aspire-13",
+      "terminal": "t1",
+      "gateOrLandmark": "Gate 13 (Schengen airside)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.finavia.fi/en/airports/helsinki-airport/lounges/aspire-lounge",
+      "localName": "Aspire Lounge (Gate 13)",
+      "airportId": "63b39f92-540c-3de4-8ee6-16744e8898ad"
+    },
+    {
+      "id": "p-hel-aspire-27",
+      "terminal": "t1",
+      "gateOrLandmark": "Gate 27 (Schengen airside)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.finavia.fi/en/airports/helsinki-airport/lounges/aspire-lounge-0",
+      "localName": "Aspire Lounge (Gate 27)",
+      "airportId": "63b39f92-540c-3de4-8ee6-16744e8898ad"
     }
   ],
   "services": [
@@ -27,6 +54,20 @@
       "category": "WIFI",
       "operator": "Finavia",
       "instructionKey": "hel.free_wifi"
+    },
+    {
+      "id": "svc-hel-aspire-13",
+      "placeId": "p-hel-aspire-13",
+      "category": "LOUNGE",
+      "operator": "Aspire / Finavia",
+      "instructionKey": "hel.aspire"
+    },
+    {
+      "id": "svc-hel-aspire-27",
+      "placeId": "p-hel-aspire-27",
+      "category": "LOUNGE",
+      "operator": "Aspire / Finavia",
+      "instructionKey": "hel.aspire"
     }
   ],
   "journeys": [],
@@ -40,6 +81,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-hel-aspire-13",
+      "url": "https://www.finavia.fi/en/airports/helsinki-airport/lounges/aspire-lounge",
+      "publisher": "Finavia",
+      "locator": "Aspire Lounge Gate 13",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-hel-aspire-27",
+      "url": "https://www.finavia.fi/en/airports/helsinki-airport/lounges/aspire-lounge-0",
+      "publisher": "Finavia",
+      "locator": "Aspire Lounge Gate 27",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -51,10 +110,33 @@
       "evidenceIds": [
         "ev-hel-1"
       ]
+    },
+    {
+      "subjectId": "svc-hel-aspire-13",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-hel-aspire-13"
+      ],
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "subjectId": "svc-hel-aspire-27",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-hel-aspire-27"
+      ],
+      "reviewDue": "2027-04-01"
     }
   ],
   "copyEn": {
-    "hel.free_wifi": "Free Wi-Fi is available in passenger areas at HEL."
+    "hel.free_wifi": "Free Wi-Fi is available in passenger areas at HEL.",
+    "hel.aspire": "Aspire Lounges operate at Gate 13 and Gate 27 (Schengen airside)."
   },
   "coverage": [
     {
@@ -70,6 +152,34 @@
         "WIFI"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "hel-aspire-13",
+      "airportId": "63b39f92-540c-3de4-8ee6-16744e8898ad",
+      "placeId": "p-hel-aspire-13",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "SCHENGEN",
+      "name": "Aspire Lounge (Gate 13)",
+      "operator": "Aspire",
+      "evidenceIds": [
+        "ev-hel-aspire-13"
+      ]
+    },
+    {
+      "branchId": "hel-aspire-27",
+      "airportId": "63b39f92-540c-3de4-8ee6-16744e8898ad",
+      "placeId": "p-hel-aspire-27",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "SCHENGEN",
+      "name": "Aspire Lounge (Gate 27)",
+      "operator": "Aspire",
+      "evidenceIds": [
+        "ev-hel-aspire-27"
+      ]
     }
   ]
 }

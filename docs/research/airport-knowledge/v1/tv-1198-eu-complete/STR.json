@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1",
+  "airportId": "787e4800-cfe6-3e31-b1e9-2a9a95efc941",
+  "iata": "STR",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Stuttgart Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-str-rail-bus",
+      "origin": "Stuttgart Airport (Flughafen/Messe)",
+      "destination": "Stuttgart city & region",
+      "modes": [
+        "RAIL",
+        "BUS"
+      ],
+      "frequency": "RELEX X60/X10 hourly (30 min weekday peak)",
+      "boardingPoint": "Flughafen/Messe underground rail station & bus terminal",
+      "instructionKey": "str.transit"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-str-official",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=DE_EDDS",
+      "publisher": "Eurostat",
+      "locator": "Official 2025 passenger statistics reference for STR/EDDS (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-str-guide",
+      "url": "https://assets.stuttgart-airport.com/images/public/var/assets/flughafen-stuttgart/media-library/publication/pdf/airport-guide/20250714-Airport-Guide-Flughafen-Stuttgart.pdf",
+      "publisher": "Flughafen Stuttgart",
+      "locator": "Airport Guide PDF (Jul 2025): S2/S3/U6 (~25-30 min) & RELEX X60/X10",
+      "sourceLanguage": "de",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01",
+      "validFrom": "2025-07-14"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-str-rail-bus",
+      "fields": [
+        "modes",
+        "frequency"
+      ],
+      "evidenceIds": [
+        "ev-str-guide"
+      ],
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "copyEn": {
+    "str.transit": "S-Bahn S2/S3 and Stadtbahn U6 reach Stuttgart in ~25–30 min; RELEX express buses X60/X10 operate hourly (every 30 min at weekday peak)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "PARTIAL",
+      "notes": "S2/S3/U6 (~25-30 min) and RELEX X60/X10 express bus links verified; Wi-Fi SSID, security CT status & lounges pending."
+    }
+  ]
+}

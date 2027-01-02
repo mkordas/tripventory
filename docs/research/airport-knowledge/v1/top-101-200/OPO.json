@@ -7,6 +7,11 @@
       "id": "unspecified",
       "name": "Francisco de Sá Carneiro Airport passenger areas",
       "active": true
+    },
+    {
+      "id": "t1",
+      "name": "Passenger Terminal (OPO)",
+      "active": true
     }
   ],
   "places": [
@@ -18,6 +23,18 @@
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-opo-ana-lounge",
+      "terminal": "t1",
+      "level": "3",
+      "gateOrLandmark": "Floor 3 airside departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "officialMapUrl": "https://www.portoairport.pt/en/opo/services-shopping/premium-services/ana-lounge",
+      "localName": "ANA Lounge",
+      "airportId": "9d20b1df-f9d3-32ee-a9fe-4593100447af"
     }
   ],
   "services": [
@@ -27,6 +44,14 @@
       "category": "WIFI",
       "operator": "ANA Aeroportos (Porto)",
       "instructionKey": "opo.free_wifi"
+    },
+    {
+      "id": "svc-opo-ana-lounge",
+      "placeId": "p-opo-ana-lounge",
+      "category": "LOUNGE",
+      "operator": "ANA / VINCI Airports",
+      "hours": "04:00-21:00",
+      "instructionKey": "opo.ana.lounge"
     }
   ],
   "journeys": [],
@@ -40,6 +65,24 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-29",
       "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-opo-lounge",
+      "url": "https://www.portoairport.pt/en/opo/services-shopping/premium-services/ana-lounge",
+      "publisher": "ANA / VINCI Airports",
+      "locator": "ANA Lounge Floor 3 (04:00-21:00)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-opo-vinci-wifi",
+      "url": "https://www.portoairport.pt/en/opo/services-shopping/essential-services/free-wi-fi",
+      "publisher": "ANA / VINCI Airports",
+      "locator": "Free unlimited _VINCI Airports WiFi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
@@ -51,10 +94,22 @@
       "evidenceIds": [
         "ev-opo-1"
       ]
+    },
+    {
+      "subjectId": "svc-opo-ana-lounge",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-opo-lounge"
+      ],
+      "reviewDue": "2027-04-01"
     }
   ],
   "copyEn": {
-    "opo.free_wifi": "Free Wi-Fi is available in passenger areas at OPO."
+    "opo.free_wifi": "Free Wi-Fi is available in passenger areas at OPO.",
+    "opo.ana.lounge": "ANA Lounge (Floor 3 airside) operates 04:00–21:00."
   },
   "coverage": [
     {
@@ -70,6 +125,39 @@
         "WIFI"
       ],
       "status": "VERIFIED"
+    }
+  ],
+  "loungeProfiles": [
+    {
+      "branchId": "opo-ana-lounge",
+      "airportId": "9d20b1df-f9d3-32ee-a9fe-4593100447af",
+      "placeId": "p-opo-ana-lounge",
+      "terminal": "t1",
+      "zone": "AIRSIDE",
+      "borderZone": "UNKNOWN",
+      "name": "ANA Lounge",
+      "operator": "ANA / VINCI Airports",
+      "hoursLocal": "04:00-21:00",
+      "evidenceIds": [
+        "ev-opo-lounge"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "opo-vinci-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "_VINCI Airports WiFi",
+      "ssid": "_VINCI Airports WiFi",
+      "operator": "ANA / VINCI Airports",
+      "isFree": true,
+      "passwordPolicy": "NONE",
+      "loginStepsEn": "Select _VINCI Airports WiFi and open browser for free unlimited access.",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-opo-vinci-wifi"
+      ]
     }
   ]
 }

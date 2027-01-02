@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1",
+  "airportId": "21d0f041-8448-359c-86e3-5ab212ec6425",
+  "iata": "CLJ",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Avram Iancu Cluj International Airport passenger terminal",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-clj-official",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&unit=PAS&schedule=TOTAL&tra_meas=PAS_CRD&tra_cov=TOTAL&time=2025&rep_airp=RO_LRCL",
+      "publisher": "Eurostat",
+      "locator": "Official 2025 passenger statistics reference for CLJ/LRCL (airport-passengers.tsv)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SECURITY",
+        "WATER_REFILL",
+        "WIFI",
+        "LOUNGE",
+        "CITY_TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "notes": "Registered in TV-1198 E/W/R scope completion; detailed topic extraction pending official source review."
+    }
+  ],
+  "baggageForumSignals": [
+    {
+      "operatingAirline": "W6",
+      "stage": "GATE",
+      "bagType": "PERSONAL_ITEM",
+      "dimensionReported": "YES",
+      "weightReported": "UNKNOWN",
+      "period": "2026-11",
+      "summaryEn": "Anecdotal community report notes strict gate enforcement incl. winter jacket volume on Wizz Air departure; not a policy statement.",
+      "sourceUrls": [
+        "https://www.reddit.com/r/WizzAir/comments/1y6th6u/is_there_actually_a_one_jacket_only_rule_on_wizz/"
+      ]
+    }
+  ]
+}

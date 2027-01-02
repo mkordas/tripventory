@@ -3,10 +3,26 @@
   "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
   "iata": "LHR",
   "terminals": [
-    { "id": "t2", "name": "Terminal 2", "active": true },
-    { "id": "t3", "name": "Terminal 3", "active": true },
-    { "id": "t4", "name": "Terminal 4", "active": true },
-    { "id": "t5", "name": "Terminal 5", "active": true }
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4",
+      "active": true
+    },
+    {
+      "id": "t5",
+      "name": "Terminal 5",
+      "active": true
+    }
   ],
   "places": [
     {
@@ -133,7 +149,9 @@
       "id": "jrn-hex-t23-paddington",
       "origin": "p-t23-rail-station",
       "destination": "London Paddington",
-      "modes": ["RAIL"],
+      "modes": [
+        "RAIL"
+      ],
       "legs": [
         {
           "line": "Heathrow Express",
@@ -153,7 +171,9 @@
       "id": "jrn-hex-t5-paddington",
       "origin": "p-t5-rail-station",
       "destination": "London Paddington",
-      "modes": ["RAIL"],
+      "modes": [
+        "RAIL"
+      ],
       "legs": [
         {
           "line": "Heathrow Express",
@@ -173,7 +193,9 @@
       "id": "jrn-hex-t4-paddington",
       "origin": "p-t4-rail-station",
       "destination": "London Paddington",
-      "modes": ["RAIL"],
+      "modes": [
+        "RAIL"
+      ],
       "legs": [
         {
           "line": "Free transfer train",
@@ -198,7 +220,9 @@
       "id": "jrn-elizabeth-t23-central",
       "origin": "p-t23-rail-station",
       "destination": "Central London (Zone 1 / Paddington)",
-      "modes": ["RAIL"],
+      "modes": [
+        "RAIL"
+      ],
       "legs": [
         {
           "line": "Elizabeth line",
@@ -218,7 +242,9 @@
       "id": "jrn-elizabeth-t4-central",
       "origin": "p-t4-rail-station",
       "destination": "Central London (Zone 1 / Paddington)",
-      "modes": ["RAIL"],
+      "modes": [
+        "RAIL"
+      ],
       "legs": [
         {
           "line": "Elizabeth line",
@@ -237,7 +263,9 @@
       "id": "jrn-elizabeth-t5-central",
       "origin": "p-t5-rail-station",
       "destination": "Central London (Zone 1 / Paddington)",
-      "modes": ["RAIL"],
+      "modes": [
+        "RAIL"
+      ],
       "legs": [
         {
           "line": "Elizabeth line",
@@ -324,64 +352,155 @@
       "id": "ev-lhr-works",
       "url": "https://www.heathrow.com/",
       "publisher": "Heathrow Airport Limited",
-      "locator": "Planned engineering works notice (25-30 Dec 2026)",
+      "locator": "Past planned engineering works window (25-30 Dec 2026); re-checked 2027-01-01",
       "sourceLanguage": "en",
-      "verifiedOn": "2026-12-24",
+      "verifiedOn": "2027-01-01",
       "validFrom": "2026-12-25",
       "validTo": "2026-12-30",
-      "reviewDue": "2026-12-31"
+      "reviewDue": "2027-01-31"
+    },
+    {
+      "id": "ev-lhr-liquids",
+      "url": "https://www.heathrow.com/at-the-airport/security-and-baggage/hand-baggage-and-liquids",
+      "publisher": "Heathrow Airport",
+      "locator": "Hand baggage & liquids up to 2 L in T2, T3, T4, T5",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-lhr-wifi",
+      "url": "https://www.heathrow.com/at-the-airport/airport-services/internet-and-wifi",
+      "publisher": "Heathrow Airport",
+      "locator": "Free Wi-Fi (Friendly WiFi certified)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
+    },
+    {
+      "id": "ev-lhr-charging",
+      "url": "https://www.heathrow.com/at-the-airport/airport-services/phone-and-laptop-charging",
+      "publisher": "Heathrow Airport",
+      "locator": "Free Power Pole charging stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2027-01-01",
+      "reviewDue": "2027-04-01"
     }
   ],
   "claims": [
     {
       "subjectId": "svc-water-all",
-      "fields": ["placeId", "eligibility"],
-      "evidenceIds": ["ev-lhr-facilities"]
+      "fields": [
+        "placeId",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-lhr-facilities"
+      ]
     },
     {
       "subjectId": "svc-shower-t2-ppl",
-      "fields": ["placeId", "operator", "eligibility"],
-      "evidenceIds": ["ev-lhr-facilities"]
+      "fields": [
+        "placeId",
+        "operator",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-lhr-facilities"
+      ]
     },
     {
       "subjectId": "svc-shower-t3-regus",
-      "fields": ["placeId", "operator", "eligibility"],
-      "evidenceIds": ["ev-lhr-facilities"]
+      "fields": [
+        "placeId",
+        "operator",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-lhr-facilities"
+      ]
     },
     {
       "subjectId": "jrn-hex-t23-paddington",
-      "fields": ["legs", "frequency", "lastService", "ticketRules"],
-      "evidenceIds": ["ev-lhr-hex", "ev-lhr-works"]
+      "fields": [
+        "legs",
+        "frequency",
+        "lastService",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-lhr-hex",
+        "ev-lhr-works"
+      ]
     },
     {
       "subjectId": "jrn-hex-t5-paddington",
-      "fields": ["legs", "frequency", "lastService"],
-      "evidenceIds": ["ev-lhr-hex", "ev-lhr-works"]
+      "fields": [
+        "legs",
+        "frequency",
+        "lastService"
+      ],
+      "evidenceIds": [
+        "ev-lhr-hex",
+        "ev-lhr-works"
+      ]
     },
     {
       "subjectId": "jrn-hex-t4-paddington",
-      "fields": ["legs", "frequency", "ticketRules"],
-      "evidenceIds": ["ev-lhr-hex", "ev-lhr-works"]
+      "fields": [
+        "legs",
+        "frequency",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-lhr-hex",
+        "ev-lhr-works"
+      ]
     },
     {
       "subjectId": "off-hex-single-walkup",
-      "fields": ["amount", "currency", "conditions"],
-      "evidenceIds": ["ev-lhr-hex"]
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-lhr-hex"
+      ]
     },
     {
       "subjectId": "off-hex-advance-30d",
-      "fields": ["amount", "currency", "conditions"],
-      "evidenceIds": ["ev-lhr-hex"]
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-lhr-hex"
+      ]
     },
     {
       "subjectId": "jrn-elizabeth-t23-central",
-      "fields": ["frequency", "calendar", "lastService"],
-      "evidenceIds": ["ev-lhr-elizabeth", "ev-lhr-works"]
+      "fields": [
+        "frequency",
+        "calendar",
+        "lastService"
+      ],
+      "evidenceIds": [
+        "ev-lhr-elizabeth",
+        "ev-lhr-works"
+      ]
     },
     {
       "subjectId": "off-elizabeth-zone1",
-      "fields": ["amount", "currency", "conditions"],
-      "evidenceIds": ["ev-lhr-elizabeth"]
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-lhr-elizabeth"
+      ]
     }
   ],
   "copyEn": {
@@ -394,9 +513,102 @@
     "lhr.rail.elizabeth": "Elizabeth line serves T2&3 (6 tph), T4 (4 tph) and T5 (2 tph) to Zone 1 from £13.90. No service 25-30 Dec 2026."
   },
   "coverage": [
-    { "terminals": ["t2", "t3", "t4", "t5"], "scenarios": ["city_arrival"], "topics": ["rail_to_city"], "status": "VERIFIED", "note": "Includes 25-30 Dec 2026 engineering closure notice." },
-    { "terminals": ["t2", "t3", "t4", "t5"], "scenarios": ["transit", "city_arrival"], "topics": ["water_refill", "shower"], "status": "VERIFIED" },
-    { "terminals": ["t2", "t3", "t4", "t5"], "scenarios": ["overnight"], "topics": ["rail_to_city"], "status": "PARTIAL", "note": "First/last trains verified; night bus/Piccadilly Night Tube schedules not yet extracted." },
-    { "terminals": ["t2", "t3", "t4", "t5"], "scenarios": ["transit"], "topics": ["terminal_transfer"], "status": "NO_PUBLIC_DETAIL", "note": "Interactive selector page did not expose static route times without form submission." }
+    {
+      "terminals": [
+        "t2",
+        "t3",
+        "t4",
+        "t5"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "VERIFIED",
+      "note": "Includes 25-30 Dec 2026 engineering closure notice."
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3",
+        "t4",
+        "t5"
+      ],
+      "scenarios": [
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "water_refill",
+        "shower"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3",
+        "t4",
+        "t5"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "First/last trains verified; night bus/Piccadilly Night Tube schedules not yet extracted."
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3",
+        "t4",
+        "t5"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Interactive selector page did not expose static route times without form submission."
+    }
+  ],
+  "securityRules": [
+    {
+      "id": "sec-lhr-t2-t5-ct",
+      "terminal": "all",
+      "queue": "STANDARD",
+      "direction": "DEPARTURES",
+      "containerLimitMl": 2000,
+      "requiresTransparentBag": false,
+      "removeLiquids": false,
+      "removeElectronics": false,
+      "notesEn": "Heathrow permits liquids in containers up to 2 L left inside hand baggage across Terminals 2, 3, 4, and 5.",
+      "evidenceIds": [
+        "ev-lhr-liquids"
+      ]
+    }
+  ],
+  "wifiNetworks": [
+    {
+      "networkId": "lhr-free-wifi",
+      "terminal": "all",
+      "zone": "MIXED",
+      "networkLabel": "Heathrow Free Wi-Fi (Friendly WiFi certified)",
+      "ssid": null,
+      "operator": "Heathrow Airport",
+      "isFree": true,
+      "passwordPolicy": "UNKNOWN",
+      "adsType": "UNKNOWN",
+      "evidenceIds": [
+        "ev-lhr-wifi"
+      ]
+    }
   ]
 }
