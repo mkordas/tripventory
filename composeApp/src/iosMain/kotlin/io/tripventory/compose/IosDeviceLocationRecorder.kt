@@ -28,11 +28,17 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
     // All Core Location callbacks run on the manager's initialization runloop.
     // Initial/passive callbacks are harmless until an explicit trip starts.
     private val session = IosTripRecordingSession(
-        requestAlways = { manager.requestAlwaysAuthorization() },
-        startUpdates = { manager.startUpdatingLocation() },
+        requestWhenInUse = { manager.requestWhenInUseAuthorization() },
+        startUpdates = {
+            // Core Location can continue an explicitly foreground-started
+            // session with When In Use access and the visible background indicator.
+            manager.allowsBackgroundLocationUpdates = true
+            manager.startUpdatingLocation()
+        },
         stopUpdates = {
             startedAtIso8601 = ""
             manager.stopUpdatingLocation()
+            manager.allowsBackgroundLocationUpdates = false
         },
     )
 
@@ -51,13 +57,12 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
         manager.delegate = delegate
         manager.desiredAccuracy = kCLLocationAccuracyBest
         manager.distanceFilter = 10.0
-        manager.allowsBackgroundLocationUpdates = true
         manager.pausesLocationUpdatesAutomatically = false
         manager.showsBackgroundLocationIndicator = true
     }
 
     override fun start(languageTag: String, onSample: (DeviceLocationSample) -> Unit, onError: (DeviceLocationError) -> Unit) {
-        session.begin(onSample, onError)
+        if (!session.begin(onSample, onError)) return
         startedAtIso8601 = Clock.System.now().minus(30.seconds).toString().toIso8601Seconds()
         handleAuthorizationChanged()
     }

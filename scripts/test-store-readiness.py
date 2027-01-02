@@ -87,6 +87,19 @@ def main() -> None:
     require("Around Me" in when_in_use and "Travel Mode" in when_in_use and "start recording" in when_in_use, "English when-in-use location prompt is incomplete")
     require("Travel Mode" in always and "never leave your device" in always, "English always location prompt is incomplete")
 
+    require("screen is locked" in when_in_use, "Explain locked-screen recording in the initial location prompt")
+    with (ROOT / "iosApp/Tripventory/Info-Debug.plist").open("rb") as debug_file:
+        debug = plistlib.load(debug_file)
+    for config in (info, debug):
+        require("location" in config.get("UIBackgroundModes", []), "Route recording requires background location support")
+        require(config["NSLocationWhenInUseUsageDescription"] == when_in_use and
+                config["NSLocationAlwaysAndWhenInUseUsageDescription"] == always,
+                "Debug and release location prompts must match")
+        require(config["NSPhotoLibraryAddUsageDescription"] == info["NSPhotoLibraryAddUsageDescription"] and
+                "NSPhotoLibraryUsageDescription" not in config, "Debug and release require the same add-only Photos purpose")
+    require("$(PRODUCT_BUNDLE_IDENTIFIER).motion.*" in debug.get("BGTaskSchedulerPermittedIdentifiers", []),
+            "Debug native movie diagnostics require their background task identifier")
+
     locale_files = sorted((ROOT / "iosApp/Tripventory").glob("*.lproj/InfoPlist.strings"))
     require([path.parent.stem for path in locale_files] == ["de", "es", "fr", "it", "pl", "pt"], "iOS locale set changed unexpectedly")
     for path in locale_files:

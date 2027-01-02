@@ -1,4 +1,4 @@
-"NSLocationWhenInUseUsageDescription" = "Tripventory usa la tua posizione attuale una sola volta per Vicino a me. Se attivi la modalità viaggio, rileva anche i luoghi visitati nelle vicinanze senza inviare campioni GPS non elaborati. Registra un tragitto solo quando avvii la registrazione.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "Tripventory continua la registrazione di un viaggio avviato esplicitamente o rileva le visite localmente quando attivi la modalità viaggio. I campioni non elaborati delle visite automatiche non lasciano mai il tuo dispositivo.";
+"NSLocationWhenInUseUsageDescription" = "Tripventory registra il percorso solo quando avvii la registrazione, anche a schermo bloccato. Vicino a me usa la posizione una sola volta. La modalità viaggio facoltativa rileva i luoghi visitati senza inviare dati GPS grezzi.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Quando attivi la modalità viaggio, Tripventory rileva le visite in locale in background. I dati grezzi delle visite automatiche non lasciano mai il dispositivo.";
 
 "NSPhotoLibraryAddUsageDescription" = "Salva un video di viaggio solo quando scegli di aggiungerlo a Foto.";

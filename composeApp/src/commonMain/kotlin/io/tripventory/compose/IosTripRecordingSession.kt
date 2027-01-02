@@ -9,26 +9,29 @@ internal enum class IosTripAuthorization { ALWAYS, WHEN_IN_USE, NOT_DETERMINED, 
  * delegate callback from arming GPS after launch, denial, stop or disposal.
  */
 internal class IosTripRecordingSession(
-    private val requestAlways: () -> Unit,
+    private val requestWhenInUse: () -> Unit,
     private val startUpdates: () -> Unit,
     private val stopUpdates: () -> Unit,
 ) {
     private var onSample: ((DeviceLocationSample) -> Unit)? = null
     private var onError: ((DeviceLocationError) -> Unit)? = null
-    private var requestedAlways = false
+    private var requestedWhenInUse = false
     var isCollecting = false
         private set
 
-    fun begin(sample: (DeviceLocationSample) -> Unit, error: (DeviceLocationError) -> Unit) {
-        if (onSample != null) stop()
+    fun begin(sample: (DeviceLocationSample) -> Unit, error: (DeviceLocationError) -> Unit): Boolean {
+        // A duplicate explicit Start must not replace the live callbacks or
+        // reset the current recording. Stop is the only way to retire them.
+        if (onSample != null) return false
         onSample = sample
         onError = error
+        return true
     }
 
     fun authorizationChanged(status: IosTripAuthorization) {
         if (onSample == null) return
         when {
-            status == IosTripAuthorization.ALWAYS -> {
+            status == IosTripAuthorization.ALWAYS || status == IosTripAuthorization.WHEN_IN_USE -> {
                 if (!isCollecting) {
                     isCollecting = true
                     startUpdates()
@@ -37,11 +40,12 @@ internal class IosTripRecordingSession(
             status == IosTripAuthorization.DENIED -> failAuthorization(DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED)
             isCollecting || status == IosTripAuthorization.RESTRICTED ->
                 failAuthorization(DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED)
-            // Core Location manages the two-step Always prompt. Never request it
-            // again from its own callback; another explicit recording can retry.
-            !requestedAlways -> {
-                requestedAlways = true
-                requestAlways()
+            // Explicit foreground started trip uses When In Use with the
+            // background indicator. No Always request is necessary for it.
+            // Never duplicate the prompt from a passive authorization callback.
+            !requestedWhenInUse -> {
+                requestedWhenInUse = true
+                requestWhenInUse()
             }
         }
     }
@@ -59,14 +63,17 @@ internal class IosTripRecordingSession(
         // or sample callback must not re-arm recording or emit a sample.
         onSample = null
         onError = null
-        requestedAlways = false
+        requestedWhenInUse = false
         isCollecting = false
         stopUpdates()
     }
 
     private fun failAuthorization(error: DeviceLocationError) {
         val callback = onError
+        // Only an initial refusal may clean up a newly created, empty route.
+        // Losing access after sampling began must preserve that route.
+        val failure = if (isCollecting) DeviceLocationError.LOCATION_PERMISSION_REVOKED else error
         stop()
-        callback?.invoke(error)
+        callback?.invoke(failure)
     }
 }

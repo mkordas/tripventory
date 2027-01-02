@@ -30,21 +30,36 @@ class IosTripRecordingSessionTest {
     }
 
     @Test
-    fun explicitRecordingRequestsAlwaysOnceAndOnlyDeliversAfterAlways() = with(Fixture()) {
+    fun explicitRecordingRequestsWhenInUseOnceAndDeliversAfterFirstGrant() = with(Fixture()) {
         begin()
         session.authorizationChanged(IosTripAuthorization.NOT_DETERMINED)
-        session.authorizationChanged(IosTripAuthorization.WHEN_IN_USE)
-        session.authorizationChanged(IosTripAuthorization.WHEN_IN_USE)
+        session.authorizationChanged(IosTripAuthorization.NOT_DETERMINED)
         session.deliver(sample)
         assertEquals(1, requests)
         assertEquals(0, starts)
         assertTrue(samples.isEmpty())
-        session.authorizationChanged(IosTripAuthorization.ALWAYS)
+        session.authorizationChanged(IosTripAuthorization.WHEN_IN_USE)
+        session.authorizationChanged(IosTripAuthorization.WHEN_IN_USE)
         session.authorizationChanged(IosTripAuthorization.ALWAYS)
         assertEquals(1, starts)
         assertTrue(session.isCollecting)
         session.deliver(sample)
         assertEquals(listOf(sample), samples)
+    }
+
+    @Test
+    fun alreadyGrantedWhenInUseStartsWithoutRequestAndDuplicateStartDoesNotReplaceCallbacks() = with(Fixture()) {
+        assertTrue(begin())
+        session.authorizationChanged(IosTripAuthorization.WHEN_IN_USE)
+        var duplicate = false
+        assertFalse(session.begin({ duplicate = true }, { duplicate = true }))
+        session.authorizationChanged(IosTripAuthorization.WHEN_IN_USE)
+        session.deliver(sample)
+        assertEquals(0, requests)
+        assertEquals(1, starts)
+        assertEquals(0, stops)
+        assertEquals(listOf(sample), samples)
+        assertFalse(duplicate)
     }
 
     @Test
@@ -65,7 +80,7 @@ class IosTripRecordingSessionTest {
     @Test
     fun denialEndsPendingSessionAndOnlyExplicitRetryCanStart() = with(Fixture()) {
         begin()
-        session.authorizationChanged(IosTripAuthorization.WHEN_IN_USE)
+        session.authorizationChanged(IosTripAuthorization.NOT_DETERMINED)
         session.authorizationChanged(IosTripAuthorization.DENIED)
         session.authorizationChanged(IosTripAuthorization.ALWAYS)
         assertEquals(1, stops)
@@ -77,18 +92,38 @@ class IosTripRecordingSessionTest {
     }
 
     @Test
-    fun downgradeWhileRecordingStopsRatherThanReprompting() = with(Fixture()) {
+    fun downgradeToWhenInUseDoesNotInterruptExplicitSession() = with(Fixture()) {
         begin()
         session.authorizationChanged(IosTripAuthorization.ALWAYS)
         session.authorizationChanged(IosTripAuthorization.WHEN_IN_USE)
         session.authorizationChanged(IosTripAuthorization.ALWAYS)
         session.deliver(sample)
         assertEquals(1, starts)
-        assertEquals(1, stops)
+        assertEquals(0, stops)
         assertEquals(0, requests)
-        assertFalse(session.isCollecting)
-        assertTrue(samples.isEmpty())
-        assertEquals(listOf(DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED), errors)
+        assertTrue(session.isCollecting)
+        assertEquals(listOf(sample), samples)
+        assertTrue(errors.isEmpty())
+    }
+
+    @Test
+    fun revokedPermissionPreservesCaptureAndLateGrantsCannotRestart() {
+        for (status in listOf(IosTripAuthorization.DENIED, IosTripAuthorization.RESTRICTED, IosTripAuthorization.NOT_DETERMINED)) {
+            with(Fixture()) {
+                begin()
+                session.authorizationChanged(IosTripAuthorization.WHEN_IN_USE)
+                session.deliver(sample)
+                session.authorizationChanged(status)
+                session.authorizationChanged(IosTripAuthorization.ALWAYS)
+                session.deliver(sample)
+                assertEquals(1, starts)
+                assertEquals(1, stops)
+                assertEquals(0, requests)
+                assertFalse(session.isCollecting)
+                assertEquals(listOf(sample), samples)
+                assertEquals(listOf(DeviceLocationError.LOCATION_PERMISSION_REVOKED), errors)
+            }
+        }
     }
 
     @Test
