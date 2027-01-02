@@ -1,4 +1,10 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:main-collection-paint": {
+      "owner": "dot-p0-20270102-0859",
+      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
+      "leaseUntil": "2027-01-02T09:13:53.381Z"
+    }
+  }
 }
