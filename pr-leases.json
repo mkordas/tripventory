@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1247": {
+      "owner": "dot-native-back-0322",
+      "expectedHead": "45559301ec52945dfa1cb65a8c16715c0d4c9c8d",
+      "baseHead": "c625a64528cc44327d70b7169ee06bf91284c439",
+      "leaseUntil": "2027-01-02T02:30:18.714Z"
+    }
+  }
 }
