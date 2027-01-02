@@ -25,6 +25,10 @@ on:
         description: Diagnose dedicated WIF claim matches only (no cloud exchange, draws or uploads)
         type: boolean
         default: false
+      recover_first_edition:
+        description: Recover only the exact already public 20270102 edition (original failed run 53321970121); no redraw or uploads
+        type: boolean
+        default: false
       bucket_verified:
         description: Confirm actual bucket project, region, Standard, IAM/PAP, CORS, retention and billing were verified externally
         type: boolean
@@ -39,7 +43,7 @@ concurrency:
 
 jobs:
   oidc-diagnosis:
-    if: inputs.diagnose_only && inputs.hosting == 'gcs' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    if: ${{ !inputs.recover_first_edition && inputs.diagnose_only && inputs.hosting == 'gcs' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -63,7 +67,7 @@ jobs:
         run: python3 scripts/map-tiles/check_oidc_claims.py
 
   publication-preflight:
-    if: ${{ !inputs.diagnose_only && inputs.publish && inputs.hosting == 'gcs' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
+    if: ${{ !inputs.recover_first_edition && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'gcs' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -97,7 +101,7 @@ jobs:
 
   draw:
     needs: publication-preflight
-    if: always() && !cancelled() && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'gcs' && needs.publication-preflight.result == 'success' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    if: always() && !cancelled() && !inputs.recover_first_edition && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'gcs' && needs.publication-preflight.result == 'success' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -158,7 +162,7 @@ jobs:
           retention-days: 7
 
   draw-dry:
-    if: ${{ !inputs.diagnose_only && !inputs.publish && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
+    if: ${{ !inputs.recover_first_edition && !inputs.diagnose_only && !inputs.publish && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -190,7 +194,7 @@ jobs:
           retention-days: 7
 
   github-release-preflight:
-    if: ${{ !inputs.diagnose_only && inputs.publish && inputs.hosting == 'github-release' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
+    if: ${{ !inputs.recover_first_edition && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'github-release' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -213,7 +217,7 @@ jobs:
 
   draw-github:
     needs: github-release-preflight
-    if: always() && !cancelled() && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'github-release' && needs.github-release-preflight.result == 'success' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    if: always() && !cancelled() && !inputs.recover_first_edition && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'github-release' && needs.github-release-preflight.result == 'success' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -256,7 +260,7 @@ jobs:
 
   index-github:
     needs: draw-github
-    if: ${{ !cancelled() && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'github-release' && needs.draw-github.result == 'success' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && !inputs.recover_first_edition && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'github-release' && needs.draw-github.result == 'success' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -298,7 +302,7 @@ jobs:
 
   index:
     needs: [draw, draw-dry]
-    if: ${{ always() && !cancelled() && !inputs.diagnose_only && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' && ((inputs.publish && inputs.hosting == 'gcs' && needs.draw.result == 'success') || (!inputs.publish && needs.draw-dry.result == 'success')) }}
+    if: ${{ always() && !cancelled() && !inputs.recover_first_edition && !inputs.diagnose_only && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' && ((inputs.publish && inputs.hosting == 'gcs' && needs.draw.result == 'success') || (!inputs.publish && needs.draw-dry.result == 'success')) }}
     environment: map-tiles
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -346,6 +350,58 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: ${{ inputs.publish && 'offline_countries' || format('map-tiles-dry-run-{0}-{1}', inputs.build, steps.dry-fingerprint.outputs.value) }}
+          path: offline_countries.json
+          overwrite: true
+          if-no-files-found: error
+
+  recover-github:
+    if: ${{ inputs.recover_first_edition && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
+    environment: map-tiles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    timeout-minutes: 30
+    env:
+      BUILD: ${{ inputs.build }}
+      COUNTRIES: ${{ inputs.countries }}
+      PUBLISH: ${{ inputs.publish }}
+      HOSTING: ${{ inputs.hosting }}
+      BUCKET_VERIFIED: ${{ inputs.bucket_verified }}
+      DIAGNOSE_ONLY: ${{ inputs.diagnose_only }}
+      RECOVER_FIRST_EDITION: ${{ inputs.recover_first_edition }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Admit only the pinned original failed publication run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/map-tiles/publish_release.py recovery-source --build "$BUILD"
+      - uses: actions/download-artifact@v6
+        with:
+          github-token: ${{ github.token }}
+          repository: mkordas/tripventory
+          run-id: 53321970121
+          artifact-ids: 18476282888,18478621362,18479285623,18476588690,18478850520,18476776684,18478826837,18479111144
+          path: ${{ runner.temp }}/github-index
+          merge-multiple: false
+      - name: Verify original public packs and repair release classification only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/map-tiles/publish_release.py recover --build "$BUILD" --folder "$RUNNER_TEMP/github-index" --verified "$RUNNER_TEMP/verified" > offline_countries.json
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json
+          index = json.load(open("offline_countries.json"))
+          packs = index["countries"]
+          assert len(packs) == 254 and index["hosting"] == "github-release-proxy" and index["approvedBucket"] is None
+          print(f"Verified existing GitHub prerelease: {len(packs)} countries, {sum(x['packBytes'] for x in packs.values())/1e9:.3f} GB. Separate reviewed activation index PR required.")
+          PY
+      - uses: actions/upload-artifact@v5
+        with:
+          name: offline_countries
           path: offline_countries.json
           overwrite: true
           if-no-files-found: error
