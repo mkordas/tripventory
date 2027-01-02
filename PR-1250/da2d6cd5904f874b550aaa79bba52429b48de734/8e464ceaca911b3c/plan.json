@@ -1,7 +1,7 @@
 {
   "pr": 1250,
-  "head": "c1daaaceb96d2d917556a05c6fcdc9f7e805d60c",
-  "revision": "c1daaaceb96d2d917556a05c6fcdc9f7e805d60c",
+  "head": "da2d6cd5904f874b550aaa79bba52429b48de734",
+  "revision": "da2d6cd5904f874b550aaa79bba52429b48de734",
   "spec": "autopilot-trips-desktop, autopilot-trips-mobile, autopilot-live-desktop, autopilot-live-mobile, autopilot-live-3d-desktop, autopilot-live-3d-mobile, autopilot-flight-desktop, autopilot-flight-mobile, autopilot-segments-desktop, autopilot-segments-mobile, autopilot-export-desktop, autopilot-export-mobile, autopilot-recap-desktop, autopilot-recap-mobile, autopilot-together-guest-desktop, autopilot-together-revoked-desktop, autopilot-settings-desktop, autopilot-settings-mobile",
   "views": [
     "autopilot-trips-desktop",
@@ -44,5 +44,5 @@
     "autopilot-settings-desktop": "desktop",
     "autopilot-settings-mobile": "mobile"
   },
-  "key": "0f18798195736422"
+  "key": "8e464ceaca911b3c"
 }
