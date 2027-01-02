@@ -468,7 +468,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertTrue(firstCursor.isNotBlank())
         parks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
-        assertThat(page.locator("#collection-picker")).containsText("National Parks & Nature Reserves")
+        val selected = page.locator("#collection-picker")
+        assertThat(selected).containsText("National Parks & Nature Reserves")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
         assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest"))).hasCount(1)
@@ -586,6 +587,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.waitForCondition { observed.size >= 2 }
         assertEquals(listOf(firstCursor to 400, null to 200), observed)
         assertTrue(rejectedUrl != null, "A real cursor request must have been rejected")
+        assertThat(selected).containsText("National Parks & Nature Reserves")
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previous).isDisabled()
@@ -606,6 +608,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val returned = responses[3]
         assertTrue(matches(returned.request(), null))
         assertEquals(200, returned.status())
+        assertEquals(30, JsonParser.parseString(returned.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previous).isDisabled()
