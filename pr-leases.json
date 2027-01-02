@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1065": {
+      "owner": "dot-1065-receipt-paint-ci",
+      "expectedHead": "0c870b52adccf5884933dbd33998a9e8150ae55e",
+      "baseHead": "c625a64528cc44327d70b7169ee06bf91284c439",
+      "leaseUntil": "2027-01-02T04:05:56.646Z"
+    }
+  }
 }
