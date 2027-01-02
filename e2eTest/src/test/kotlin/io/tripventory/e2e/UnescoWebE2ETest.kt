@@ -174,7 +174,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val worldIcons = page.locator("#world-set-toggle-unesco-sights")
         worldIcons.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(iconRows).hasCount(30)
-        assertThat(page.locator("[id^=related-unesco-438-world-unesco-sights-]")).containsText("UNESCO")
+        // The Great Wall is its UNESCO record, so its own row says so and links to no second record.
+        val greatWall = iconRows.filter(Locator.FilterOptions().setHasText("Great Wall"))
+        assertThat(greatWall).hasCount(1)
+        assertThat(greatWall).containsText("UNESCO · Cultural")
+        assertThat(page.locator("[id^=related-unesco-438-world-unesco-sights-]")).hasCount(0)
         assertThat(page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")).containsText("UNESCO · 2")
         for (name in listOf("Taj Mahal", "Matterhorn", "Eiffel Tower")) {
             val row = iconRows.filter(Locator.FilterOptions().setHasText(name))
@@ -413,6 +417,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val firstPark = memberIdentity(rows.first())
         val nextMembers = page.locator("#collection-more-members")
         val previousMembers = page.locator("#collection-previous-members")
+        // A page change scrolls the list, and the reported bounds can stay behind the painted page.
+        // Click only where the filled pager button is really painted, never on the rarity filter above it.
+        fun clickPager(button: Locator) {
+            val box = button.requirePaintedShelfAction(labelColor = 0xDCE4FC, fillColor = 0x293553, scrollTowardShelf = -1.0)
+            page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+        }
         var rejectedPath: String? = null
         var restarted = false
         page.onResponse { response ->
@@ -431,7 +441,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
-        nextMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        clickPager(nextMembers)
         // Observe the actual successful restart response for the rejected collection,
         // not just the request being issued while the old rows are still painted.
         page.waitForCondition { restarted }
@@ -442,11 +452,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(nextMembers).isEnabled()
         // The rejected request is deliberate; do not hide any other browser errors.
         consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
-        nextMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        clickPager(nextMembers)
         assertThat(rows).hasCount(2)
         assertThat(rows.first()).not().hasAttribute("id", firstPark)
         assertThat(nextMembers).isDisabled()
-        previousMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        clickPager(previousMembers)
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previousMembers).isDisabled()

@@ -60,5 +60,6 @@ class ExploreMapTileSmokeTest {
                 Thread.sleep(2)
             }
         }
+        assertTrue(mapImages.used <= before, "A closed map still holds ${mapImages.used - before} bytes of pictures")
     }
 }
