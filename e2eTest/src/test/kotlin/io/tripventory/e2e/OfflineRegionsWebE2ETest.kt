@@ -145,7 +145,37 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
             context.setOffline(false)
         }
 
-        openList()
+        // Reconnection removes the 32px offline banner asynchronously. In the
+        // failed trace the semantic button stayed at its old position while the
+        // actual painted action moved up; no deletion dialog was ever opened.
+        val offlineBanner = page.locator("#offline-mode")
+        assertThat(offlineBanner).hasCount(0)
+        assertThat(openList).containsText("Offline maps")
+        val target = openList.seatPaintedControl { image ->
+            val w = image.width; val h = image.height
+            if (w < 100 || h < 40) false else {
+                fun primary(x: Int, y: Int): Boolean {
+                    val rgb = image.getRGB(x, y)
+                    return kotlin.math.abs((rgb shr 16 and 255) - 135) <= 8 &&
+                        kotlin.math.abs((rgb shr 8 and 255) - 156) <= 8 &&
+                        kotlin.math.abs((rgb and 255) - 243) <= 8
+                }
+                // The actual download icon is left of the primary label; a
+                // blank old rectangle or an incidental icon cannot admit input.
+                val icon = (h / 4 until h * 3 / 4).map { y ->
+                    (0 until w / 4).count { x -> primary(x, y) }
+                }
+                val label = (h / 4 until h * 3 / 4).map { y ->
+                    (w / 4 until w * 9 / 10).count { x -> primary(x, y) }
+                }
+                icon.count { it >= 2 } >= 3 && icon.sum() >= 8 &&
+                    label.count { it >= 2 } >= 7 && label.sum() >= maxOf(24, w * h / 125)
+            }
+        }
+        check(offlineBanner.count() == 0) { "Offline banner moved after seating the maps action" }
+        page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
+            Mouse.ClickOptions().setDelay(100.0))
+        assertThat(page.locator("#offline-regions")).isVisible()
         act("remove")
         assertThat(page.locator("#offline-region-save-$HERE")).isVisible()
         closeList()
