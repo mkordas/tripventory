@@ -64,15 +64,29 @@ The owner decided on 2027-01-01 that every place exists once in the app and that
 
 The full OP-08 catalogue edition is delivered in one change, with a guarded one-way identity cutover. It does not silently rewrite history or choose between competing user records. On 2027-01-02 the owner requested the entire edition together and stated that production has no users; activation still verifies the actual database, rather than treating that statement as evidence that old references do not exist.
 
-- V1289 is additive schema preparation only. The first catalogue transaction locks and rechecks the affected data, requires the reviewed catalogue ownership, and fails closed if any obsolete identifier has a user, opaque or otherwise unreviewed reference.
+- V1293 is additive schema preparation only. The first catalogue transaction locks and rechecks the affected data, requires the reviewed catalogue ownership, and fails closed if any obsolete identifier has a user, opaque or otherwise unreviewed reference.
 - It rebuilds only the approved public catalogue rows, retaining the UNESCO UUID. Existing visits, wishes, receipts, confirmations and personal collection data on the kept IDs are unchanged. If old user evidence exists, stop; a separate reversible and verified history-preserving migration is required instead of deduplication, deletion or guessing.
 - The retired identity stays as a permanent `MERGED` alias. Old client requests resolve through the existing canonical resolver; the epoch receipt prevents accidental reruns. A fresh database can activate in its ordinary initial import.
 
 ### Existing-database activation
 
-For an existing catalogue, the deployment operator must arrange a controlled cold cutover: back up and verify restore readiness, stop or drain all incompatible application revisions and background writers, then admit exactly one activation using `TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_APPROVED=true`. The application transaction performs its final checks under the database lock and records the edition only after all imports succeed. On any failure, the activation transaction rolls back without moving user history. Do not retry by weakening the guard or deleting old records.
+On 2027-01-02 the owner chose to run the cutover as a step of the deployment workflow. Start `hourly.yml` on `main` with `identity_cutover=activate`. It does this in order:
 
-A traffic switch alone does not prove old writers are drained. After verified activation, remove the temporary approval setting and confirm a normal restart, canonical alias reads and unchanged history. Do not roll back to a binary that can recreate retired catalogue rows or write old identifiers. A physical rollback of identities is not part of this deployment.
+1. Checks that one revision has all traffic and that no instance is kept running. Otherwise nothing changes.
+2. Closes the service to the public, scales it to zero and waits until a running request can no longer write.
+3. Starts the new version with approval. Before Flyway runs, `CatalogueCutoverBackup` copies the whole database inside the same server (`<database>_before_unesco_primary`) and compares the rows of every table. PostgreSQL refuses the copy while anyone else is connected.
+4. Runs the guarded cutover in one transaction.
+5. Starts the same version without approval. It only starts on a completed cutover, so this is the proof. Then the service is marked with the label `identity-cutover` and opened.
+
+If a step fails or the run is cancelled, the workflow opens the service again. It uses the new version if the cutover was complete, and the previous one if not. Do not retry by weakening the guard or deleting old records.
+
+The guard refuses any visit, wish, achievement or collection entry on one of the old ids, also a closed one. It also refuses private binary content that it cannot read: a connected mailbox and a story draft, which expires after seven days. The workflow prints the table name if it may read the log. A local database of a developer needs `TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_APPROVED=true` once, or a fresh volume.
+
+Rehearsed on 2027-01-02 with a database that the live release created, plus 30,000 synthetic places, on a quarter of one processor: copy and cutover took 107 seconds of the 240 that the startup probe allows. Before the cutover the previous version started again after a refusal. The copy, put back by renaming, also worked with the previous version.
+
+Until the label is there, every ordinary deployment of this version stops before it changes the service or the database. The migration has the highest number, so that an older version still starts after it. A lower number would make Flyway refuse the older version.
+
+The copy holds private data and is for this cutover only. Remove it within seven days with `identity_cutover=drop-backup`. To go back while it exists: close and stop the service, rename both databases, and start the previous image. Writes made since the cutover are lost, so this needs the owner's decision. Do not roll back to a binary that can recreate retired catalogue rows or write old identifiers on the new database.
 
 The exact fresh/legacy PostGIS integration tests, concurrent/rollback behavior, native/web CI and current visual evidence are release prerequisites; no production migration is claimed until these and operational verification actually pass.
 

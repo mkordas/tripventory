@@ -162,6 +162,32 @@ class ReplacedPlaceMergeIntegrationTest {
 
     @Test
     @Transactional
+    fun `a reviewed achievement succession moves to the kept place and an unknown one blocks`() {
+        val slug = "galapagos-santa-cruz"
+        val oldIslands = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$slug")
+        val islands = CuratedSightCatalogLoader.currentId(oldIslands)
+        fun edges(place: UUID) = jdbc.queryForList(
+            "SELECT previous_slug FROM attraction_achievement_successor WHERE previous_parent_id = ? AND successor_parent_id = ? ORDER BY 1",
+            String::class.java, place, place)
+        val reviewed = listOf("giant-tortoise", "sea-lion-snorkel", "tortuga-bay")
+        assertEquals(reviewed, edges(islands))
+        jdbc.update("DELETE FROM catalogue_identity_cutover")
+        jdbc.update("UPDATE geo_entity SET lifecycle_status = 'ACTIVE', canonical_entity_id = NULL WHERE id = ?", oldIslands)
+        jdbc.update("UPDATE geo_entity_external_id SET geo_entity_id = ? WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = ?", oldIslands, slug)
+        jdbc.update("UPDATE attraction_achievement_successor SET previous_parent_id = ?, successor_parent_id = ? WHERE previous_parent_id = ?", oldIslands, oldIslands, islands)
+        start()
+        assertEquals(reviewed, edges(islands))
+        assertEquals(emptyList<String>(), edges(oldIslands))
+
+        jdbc.update("DELETE FROM catalogue_identity_cutover")
+        jdbc.update("INSERT INTO attraction_achievement_successor VALUES (?, 'unknown-one', ?, 'unknown-two')", oldIslands, oldIslands)
+        val error = assertThrows(IllegalStateException::class.java) { curatedSync.syncCatalog() }
+        assertTrue(error.message.orEmpty().contains("unreviewed old achievement succession"))
+        assertEquals(listOf("unknown-one"), edges(oldIslands))
+    }
+
+    @Test
+    @Transactional
     fun `new opaque reference table blocks before catalogue rows change`() {
         splitAgain()
         jdbc.execute("CREATE TABLE cutover_future_reference (payload jsonb)")

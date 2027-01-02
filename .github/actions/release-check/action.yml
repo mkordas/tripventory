@@ -17,7 +17,7 @@ runs:
     - name: Lint release workflows and shell scripts
       shell: bash
       run: |
-        "$RUNNER_TEMP/tripventory-actionlint" .github/workflows/release.yml .github/workflows/pr-checks.yml
+        "$RUNNER_TEMP/tripventory-actionlint" .github/workflows/release.yml .github/workflows/hourly.yml .github/workflows/pr-checks.yml
         bash -n scripts/release-plan.sh
         bash -n scripts/test-release-plan.sh
         shellcheck scripts/release-plan.sh scripts/test-release-plan.sh
@@ -25,7 +25,7 @@ runs:
       shell: bash
       run: |
         bash scripts/test-release-plan.sh
-        (cd deploy/test && python3 -m unittest -v test_revision.py test_release_existing.py)
+        (cd deploy/test && python3 -m unittest -v test_revision.py test_release_existing.py test_identity_cutover.py)
     - name: Validate native store readiness contract
       shell: bash
       run: python3 scripts/test-store-readiness.py

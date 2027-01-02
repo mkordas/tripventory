@@ -2,6 +2,7 @@ package io.tripventory.sights.infrastructure.jdbc
 
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogLoader
+import io.tripventory.sights.application.reviewedAchievementSuccessors
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
@@ -29,13 +30,14 @@ class JdbcReplacedPlaceMerge(
     /** Must run inside the same transaction as all public catalogue imports and [complete]. */
     fun prepare(): Activation? {
         check(TransactionSynchronizationManager.isActualTransactionActive()) { "Catalogue cutover requires an active transaction" }
-        jdbc.execute("SET LOCAL lock_timeout = '5s'")
-        jdbc.execute("SET LOCAL statement_timeout = '30s'")
         jdbc.execute("SELECT pg_advisory_xact_lock(1289001)")
         if (count("SELECT count(*) FROM catalogue_identity_cutover WHERE edition = ?", EDITION) == 1L) {
             verifyActivated()
             return null
         }
+        // Only the one cutover is bounded, never an ordinary start that waits for another instance.
+        jdbc.execute("SET LOCAL lock_timeout = '5s'")
+        jdbc.execute("SET LOCAL statement_timeout = '60s'")
         val old = pairs.map { it.old }.toTypedArray()
         val kept = pairs.map { it.kept }.toTypedArray()
         fun existing(): Boolean = count("SELECT count(*) FROM geo_entity WHERE id = ANY(?::uuid[]) OR id = ANY(?::uuid[])", old, kept) > 0L ||
@@ -154,6 +156,17 @@ class JdbcReplacedPlaceMerge(
                 "Catalogue cutover blocked: unreviewed old territory edge"
             }
         }
+        // The successions of the old parent are reviewed catalogue edges. The importer writes them again for the kept one.
+        val reviewedSuccessions = reviewedAchievementSuccessors().map { it.take(4) }.toSet()
+        for (pair in pairs) {
+            val edges = jdbc.query(
+                """SELECT previous_parent_id = ?, previous_slug, successor_parent_id = ?, successor_slug FROM attraction_achievement_successor
+                    WHERE previous_parent_id = ? OR successor_parent_id = ?""".trimIndent(),
+                { rs, _ -> if (rs.getBoolean(1) && rs.getBoolean(3)) listOf(pair.slug, rs.getString(2), pair.slug, rs.getString(4)) else null },
+                pair.old, pair.old, pair.old, pair.old,
+            )
+            check(edges.all { it in reviewedSuccessions }) { "Catalogue cutover blocked: unreviewed old achievement succession" }
+        }
         requireZero("unexpected standalone old sight", "SELECT count(*) FROM standalone_sight WHERE geo_entity_id = ANY(?::uuid[])", old)
 
         // Also include identifiers of public rows that will actually be removed; a new
@@ -171,16 +184,16 @@ class JdbcReplacedPlaceMerge(
         // Scan complete row JSON, not a brittle list of known history tables: UUIDs,
         // arrays, JSON and text, including compact UUID spellings and closed rows.
         // Exclude only explicitly checked public catalogue columns.
+        val identifiers = obsolete.joinToString("|") { it.toString().replace("-", "") }
         val deadline = System.nanoTime() + 120_000_000_000L
         for (table in tables) {
             check(System.nanoTime() < deadline) { "Catalogue identity reference scan exceeded its budget" }
+            // The text of a row is made once: a country outline is megabytes long.
             requireZero("reference in ${table.name}", """
-                SELECT count(*) FROM ${table.sqlName} t
-                 WHERE EXISTS (
-                    SELECT 1 FROM unnest(?::uuid[]) ids(id)
-                    WHERE strpos(replace(lower((to_jsonb(t) - ?::text[])::text), '-', ''), replace(ids.id::text, '-', '')) > 0
-                 )
-            """, obsolete.toTypedArray(), (PUBLIC_COLUMNS[table.name] ?: emptyList()).toTypedArray())
+                SELECT count(*) FROM (
+                    SELECT replace(lower((to_jsonb(t) - ?::text[])::text), '-', '') AS content FROM ${table.sqlName} t OFFSET 0
+                ) rows WHERE content ~ ?
+            """, (PUBLIC_COLUMNS[table.name] ?: emptyList()).toTypedArray(), identifiers)
         }
 
         val editions = jdbc.query(
@@ -199,6 +212,8 @@ class JdbcReplacedPlaceMerge(
         )
         jdbc.update("""DELETE FROM geo_entity_relationship WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT'
             AND (parent_geo_entity_id = ANY(?::uuid[]) OR child_geo_entity_id = ANY(?::uuid[]))""", old, old)
+        jdbc.update("DELETE FROM attraction_achievement_successor WHERE previous_parent_id = ANY(?::uuid[])", old)
+        jdbc.execute("SET LOCAL statement_timeout TO DEFAULT")
         return Activation(editions)
     }
 
@@ -290,6 +305,7 @@ class JdbcReplacedPlaceMerge(
             "sight_score" to listOf("geo_entity_id"),
             "attraction_achievement" to listOf("parent_geo_entity_id"),
             "attraction_achievement_text" to listOf("parent_geo_entity_id"),
+            "attraction_achievement_successor" to listOf("previous_parent_id", "successor_parent_id"),
             "collection" to listOf("id"),
             "collection_member" to listOf("id", "geo_entity_id", "collection_id"),
         )

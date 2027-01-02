@@ -362,7 +362,7 @@ def load_bundled_catalogue():
         "WORLD_ISLANDS": [r["slug"].strip() for r in read_tsv(CAT / "sets/islands.tsv")],
         "WORLD_NATIONAL_PARKS": [r["slug"].strip() for r in read_tsv(CAT / "sets/national-parks.tsv")],
         "WORLD_PEAKS_VOLCANOES": [r["slug"].strip() for r in read_tsv(CAT / "sets/peaks-volcanoes.tsv")],
-        # Three sets since V1289; the ladder fixtures still draw from their fixed joint order.
+        # Three sets since V1293; the ladder fixtures still draw from their fixed joint order.
         "WORLD_WATERFALLS_CAVES_DESERTS": [r["slug"].strip() for name in ("waterfalls", "caves", "deserts") for r in read_tsv(CAT / f"sets/{name}.tsv")],
     }
     slug_meta = {}
