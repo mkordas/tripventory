@@ -242,8 +242,10 @@ internal fun CountryMapPicker(
             val canvasWidth = if (full) maxWidth else mapWidth
             val canvasHeight = if (full) maxHeight else mapHeight
             val pad = with(density) { Offset((canvasWidth.toPx() - widthPx) / 2, (canvasHeight.toPx() - heightPx) / 2) }
-            val cachedAtlas = remember(mapRings, widthPx, heightPx) {
-                buildProjectedAtlas(mapRings, widthPx, heightPx)
+            // The whole world cannot show every point of the coasts, and drawing them all stalls slow devices.
+            val detailed = zoom >= 2f
+            val cachedAtlas = remember(mapRings, widthPx, heightPx, detailed, density) {
+                buildProjectedAtlas(mapRings, widthPx, heightPx, minStep = if (detailed) 0f else density.density)
             }
             val network = remember(flightRoutes, widthPx, heightPx, density) {
                 AtlasNetwork(flightRoutes.takeIf { overview }, widthPx, heightPx, density.density)
@@ -721,7 +723,7 @@ internal data class ProjectedAtlas(
     val rings: List<ProjectedRing>
 )
 
-internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float, lonOffsetDegrees: Double = 0.0): ProjectedAtlas {
+internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Float, lonOffsetDegrees: Double = 0.0, minStep: Float = 0f): ProjectedAtlas {
     val globePath = Path().apply {
         var lat = 90
         while (lat >= -90) {
@@ -757,6 +759,10 @@ internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Floa
         val path = Path()
         var hasPoint = false
         var previousX = 0f
+        var previousY = 0f
+        // A small island keeps at least about eight points, so it does not vanish.
+        val sparse = (ring.coordinates.size / 16).coerceAtLeast(1) * 2
+        var skipped = 0
         var index = 0
         while (index < ring.coordinates.size) {
             val lon = ring.coordinates[index].toDouble()
@@ -767,12 +773,18 @@ internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Floa
             // The two ends of the South Pole are one continuous map edge.
             // Splitting there closes both halves diagonally back to the coast.
             val polarEdge = lat == -90.0 && index >= 2 && ring.coordinates[index - 1] == -90f
+            index += 2
+            skipped += 2
+            if (hasPoint && skipped < sparse && lat != -90.0 && kotlin.math.abs(x - previousX) < minStep &&
+                kotlin.math.abs(y - previousY) < minStep
+            ) continue
+            skipped = 0
             if (!hasPoint || (!polarEdge && kotlin.math.abs(x - previousX) > w * 0.45f)) {
                 path.moveTo(x, y)
             } else path.lineTo(x, y)
             hasPoint = true
             previousX = x
-            index += 2
+            previousY = y
         }
         if (hasPoint) {
             path.close()

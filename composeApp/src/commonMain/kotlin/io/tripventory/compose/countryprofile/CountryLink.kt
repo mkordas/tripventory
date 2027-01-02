@@ -46,6 +46,7 @@ import io.tripventory.compose.CountryFlag
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextCountryProfile
 import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.countryFramingBounds
 import io.tripventory.shared.api.CountryItemDto
 import kotlin.math.cos
 import kotlin.math.max
@@ -165,15 +166,16 @@ internal fun CountryMiniSilhouette(
     val rings = remember(mapKey) {
         WorldMapData.rings.filter { it.countryKey.equals(mapKey, ignoreCase = true) }
     }
+    val frame = remember(rings) { countryFramingBounds(rings) }
     Canvas(modifier = modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF101522))) {
-        if (rings.isEmpty()) {
+        if (frame == null) {
             drawCircle(color = accent.copy(alpha = 0.35f), radius = size.minDimension * 0.25f)
             return@Canvas
         }
-        val minLon = rings.minOf { it.minLon }
-        val maxLon = rings.maxOf { it.maxLon }
-        val minLat = rings.minOf { it.minLat }
-        val maxLat = rings.maxOf { it.maxLat }
+        val minLon = frame.west
+        val maxLon = frame.east
+        val minLat = frame.south
+        val maxLat = frame.north
         val midLatRad = ((minLat + maxLat) * 0.5) * kotlin.math.PI / 180.0
         val cosLat = max(0.25, cos(midLatRad)).toFloat()
         val spanLon = max(0.05f, (maxLon - minLon) * cosLat)
@@ -191,9 +193,10 @@ internal fun CountryMiniSilhouette(
             val coords = ring.coordinates
             if (coords.size < 6) continue
             val path = Path()
+            val longitudeShift = frame.longitudeShift(ring)
             var i = 0
             while (i + 1 < coords.size) {
-                val lon = coords[i]
+                val lon = coords[i] + longitudeShift
                 val lat = coords[i + 1]
                 val x = offX + (lon - minLon) * cosLat * scale
                 val y = offY + (maxLat - lat) * scale

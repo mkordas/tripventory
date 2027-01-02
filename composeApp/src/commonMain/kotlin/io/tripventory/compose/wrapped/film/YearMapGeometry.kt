@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.framingRings
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.shared.domain.wrapped.YearMapFilmData
 import kotlin.math.PI
@@ -229,16 +230,15 @@ internal class YearMapGeometry(rings: List<WorldMapRing>, film: YearMapFilmData)
         val first = largest(rings)
         val midLon = (first.minLon + first.maxLon) / 2
         val midLat = (first.minLat + first.maxLat) / 2
-        val reach = first.spanDegrees * 1.1f + 2f
+        val framed = framingRings(rings).toHashSet()
         val body = Path()
         for (ring in rings) {
             val c = ring.coordinates
             if (c.size < 6) continue
-            val near = abs((ring.minLon + ring.maxLon) / 2 - midLon) < reach && abs((ring.minLat + ring.maxLat) / 2 - midLat) < reach
             for (part in cut(c)) {
                 val points = part.map { (lon, lat) -> YearMapProjection.point(lon, lat) }
                 for (detail in YearMapDetail.entries) trace(part, points, detail.step, levels[detail.ordinal])
-                if (near) { points.forEachIndexed { i, p -> if (i == 0) body.moveTo(p.x, p.y) else body.lineTo(p.x, p.y) }; body.close() }
+                if (ring in framed) { points.forEachIndexed { i, p -> if (i == 0) body.moveTo(p.x, p.y) else body.lineTo(p.x, p.y) }; body.close() }
                 if (ring === first) trace(part, points, 0f, coast)
             }
         }

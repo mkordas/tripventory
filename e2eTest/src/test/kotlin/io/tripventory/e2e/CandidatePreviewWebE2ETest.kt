@@ -253,7 +253,21 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     fun `official sites can be compared and filtered by exact score in normal Explore`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        val filters = page.locator("#explore-filter-toggle")
+        assertThat(filters).containsText("Filters")
+        val pressFilters = filters.prepareSeatedPaintedPress(allowStableNotice = true) { image ->
+            val w = image.width
+            val h = image.height
+            val rows = (h / 4 until h * 3 / 4).map { y ->
+                (w / 4 until w * 3 / 4).count { x ->
+                    val rgb = image.getRGB(x, y)
+                    minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145
+                }
+            }
+            hasOverviewDisclosureOutline(image) && rows.count { it >= 5 } >= 7 &&
+                rows.sum() >= 100 && rows.none { it > w * 2 / 5 }
+        }
+        pressFilters()
         page.locator("#editorial-sights-loading").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val tools = page.locator("#canonical-score-tools")
         tools.waitFor()

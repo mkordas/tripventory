@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextCountryProfile
 import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.countryFramingBounds
 import io.tripventory.shared.countryprofile.CountryProfileDto
 import kotlin.math.cos
 import kotlin.math.max
@@ -80,6 +81,9 @@ internal fun CountryProfileCartography(
         if (compareKey.isNullOrBlank()) emptyList()
         else allRings.filter { it.countryKey.equals(compareKey, ignoreCase = true) }
     }
+
+    val targetFrame = remember(targetRings) { countryFramingBounds(targetRings) }
+    val compareFrame = remember(compareRings) { countryFramingBounds(compareRings) }
 
     Box(
         modifier = modifier
@@ -156,7 +160,7 @@ internal fun CountryProfileCartography(
                 }
 
                 val activeAccent = if (profile.visited) Color(0xFF48B591) else Color(0xFF879CF3)
-                if (lens == CountryMapLens.WORLD || targetRings.isEmpty()) {
+                if (lens == CountryMapLens.WORLD || targetFrame == null) {
                     // World equirectangular context with active country highlighted
                     val pad = 12.dp.toPx()
                     val w = size.width - pad * 2f
@@ -180,17 +184,12 @@ internal fun CountryProfileCartography(
                         }
                     }
                 } else {
-                    // Country focus framing with antimeridian safety and coastal halo
-                    val minLon = targetRings.minOf { it.minLon }
-                    val maxLon = targetRings.maxOf { it.maxLon }
-                    val minLat = targetRings.minOf { it.minLat }
-                    val maxLat = targetRings.maxOf { it.maxLat }
-                    val wrapsAntimeridian = (maxLon - minLon) > 240f
+                    // Fit the true shortest circular longitude arc, not a fixed 150°–210° window.
+                    val minLat = targetFrame.south
+                    val maxLat = targetFrame.north
                     val midLatRad = ((minLat + maxLat) * 0.5) * kotlin.math.PI / 180.0
                     val cosLat = max(0.25, cos(midLatRad)).toFloat()
-                    val normMinLon = if (wrapsAntimeridian) 150f else minLon
-                    val normMaxLon = if (wrapsAntimeridian) 210f else maxLon
-                    val shapeLon = (normMaxLon - normMinLon) * cosLat
+                    val shapeLon = (targetFrame.east - targetFrame.west) * cosLat
                     val shapeLat = maxLat - minLat
                     // The minimum span stops tiny islands from filling the frame with a coarse outline.
                     val spanLon = max(0.08f, shapeLon)
@@ -203,16 +202,17 @@ internal fun CountryProfileCartography(
                     val offY = (size.height - shapeLat * scale) * 0.5f + panY
 
                     // Optional equal-area neighbour / compare silhouette
-                    if (compareRings.isNotEmpty()) {
+                    if (compareFrame != null) {
                         for (ring in compareRings) {
                             val coords = ring.coordinates
                             if (coords.size < 6) continue
-                            val cMinLon = compareRings.minOf { it.minLon }
-                            val cMaxLat = compareRings.maxOf { it.maxLat }
+                            val cMinLon = compareFrame.west
+                            val cMaxLat = compareFrame.north
+                            val longitudeShift = compareFrame.longitudeShift(ring)
                             val path = Path()
                             var i = 0
                             while (i + 1 < coords.size) {
-                                val x = offX + (coords[i] - cMinLon) * cosLat * scale
+                                val x = offX + (coords[i] + longitudeShift - cMinLon) * cosLat * scale
                                 val y = offY + (cMaxLat - coords[i + 1]) * scale
                                 if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                                 i += 2
@@ -228,11 +228,11 @@ internal fun CountryProfileCartography(
                         val coords = ring.coordinates
                         if (coords.size < 6) continue
                         val path = Path()
+                        val longitudeShift = targetFrame.longitudeShift(ring)
                         var i = 0
                         while (i + 1 < coords.size) {
-                            val rawLon = coords[i]
-                            val lon = if (wrapsAntimeridian && rawLon < 0f) rawLon + 360f else rawLon
-                            val x = offX + (lon - normMinLon) * cosLat * scale
+                            val lon = coords[i] + longitudeShift
+                            val x = offX + (lon - targetFrame.west) * cosLat * scale
                             val y = offY + (maxLat - coords[i + 1]) * scale
                             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                             i += 2

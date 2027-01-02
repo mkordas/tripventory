@@ -28,3 +28,24 @@ internal fun unwrapLongitudes(points: List<GeoCoordinate>): List<UnwrappedPoint>
 /** The copies of the world (in whole turns of 360°) that a route spanning [minLongitude]..[maxLongitude] touches. */
 internal fun worldCopiesFor(minLongitude: Double, maxLongitude: Double): List<Int> =
     (-1..1).filter { k -> maxLongitude >= -180.0 + 360.0 * k && minLongitude <= 180.0 + 360.0 * k }
+
+/**
+ * Shortest arc of longitudes covering every interval, as (west, east) with east possibly above 180 so a group that
+ * straddles the antimeridian (Fiji, Chukotka) stays compact. Found by cutting the circle at its widest empty gap.
+ */
+internal fun minimalMapLongitudeArc(intervals: List<Pair<Double, Double>>): Pair<Double, Double> {
+    if (intervals.isEmpty()) return 0.0 to 0.0
+    val merged = ArrayList<Pair<Double, Double>>()
+    for (iv in intervals.sortedBy { it.first }) {
+        val last = merged.lastOrNull()
+        if (last != null && iv.first <= last.second) merged[merged.lastIndex] = last.first to maxOf(last.second, iv.second) else merged += iv
+    }
+    var bestGap = merged.first().first + 360.0 - merged.last().second
+    var cut = -1
+    for (i in 0 until merged.lastIndex) {
+        val gap = merged[i + 1].first - merged[i].second
+        if (gap > bestGap) { bestGap = gap; cut = i }
+    }
+    if (cut < 0) return merged.first().first to merged.last().second
+    return merged[cut + 1].first to merged[cut].second + 360.0
+}
