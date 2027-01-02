@@ -119,6 +119,8 @@ class FlightPresentationTest {
             AppRoute.Trash,
             AppRoute.SharedSnapshot("tvs_AbC-123_def456GHI789jkl"),
             AppRoute.LiveOdyssey("AbC-123_def456GHI789jklMNO0pqrstuv"),
+            AppRoute.Timeline(),
+            AppRoute.Timeline(places = true),
             AppRoute.FlightDetail("0a1b2c3d-4e5f"),
             AppRoute.RoadTripDetail("0a1b2c3d-4e5f")
         ).forEach { assertEquals(it, AppRoutes.parse(AppRoutes.toHash(it))) }

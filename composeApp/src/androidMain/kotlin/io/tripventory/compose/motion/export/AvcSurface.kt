@@ -74,14 +74,14 @@ internal class AvcSurface(private val input: Surface) : AutoCloseable {
         check(glGetError() == GL_NO_ERROR)
     }
 
-    fun submit(bitmap: Bitmap, index: Int) {
+    fun submit(bitmap: Bitmap, index: Int, fps: Int) {
         if (uploaded != bitmap.generationId) {
             GLUtils.texSubImage2D(GL_TEXTURE_2D, 0, 0, 0, bitmap)
             uploaded = bitmap.generationId
         }
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4)
         check(glGetError() == GL_NO_ERROR)
-        check(EGLExt.eglPresentationTimeANDROID(display, window, motionPtsUs(index) * 1000L))
+        check(EGLExt.eglPresentationTimeANDROID(display, window, motionPtsUs(index, fps) * 1000L))
         check(eglSwapBuffers(display, window))
     }
 

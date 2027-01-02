@@ -6,10 +6,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
@@ -24,20 +22,11 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import io.tripventory.compose.UiTextYearMap
 import io.tripventory.compose.globe.GlobeFlag
 import io.tripventory.compose.globe.drawGlobeFlag
@@ -68,7 +57,7 @@ internal class YearMapPainter(
         (Offset(0f, H) - year.pivot).getDistance()) * 1.05f) / year.radius
     /** Paper with the year cut out of it, far larger than the picture, so it still covers when it is small. */
     private val paper = Path().apply { fillType = PathFillType.EvenOdd; addRect(Rect(-W, -H, 2 * W, 2 * H)); addPath(year.path) }
-    private val texts = HashMap<String, TextLayoutResult>()
+    private val type = FilmType(measurer, fonts)
     private val starts = timeline.moments.mapTo(hashSetOf()) { it.settledMicros }
     /** In a quick row each country flashes once with its name, so the eye finds it. */
     private val called = timeline.moments.filter { timeline.brisk || it.again }.groupBy({ it.country.key }, { it.settledMicros - 120_000 })
@@ -101,25 +90,13 @@ internal class YearMapPainter(
     // region Map
 
     private fun DrawScope.drawMap(camera: YearMapCamera, micros: Long, cover: Float) {
-        drawRect(Brush.verticalGradient(listOf(lerp(P.inkLight, P.windowTop, cover), lerp(P.ocean, P.windowTop, cover), lerp(P.ink, P.windowBottom, cover)), 0f, H), size = PICTURE)
         val matrix = camera.matrix()
         // Light lies over the region that the film is about: where the camera looks, and over the countries of the year on the whole world.
         val lit = lerp(Offset(540f, camera.focusY.toFloat()), yearCenter?.let(matrix::map) ?: Offset(540f, camera.focusY.toFloat()), worldly(camera))
         val pixel = (1 / camera.scale).toFloat()
-        val close = ((camera.scale - script.world.scale) / 900).coerceIn(0.0, 1.0).toFloat()
-        val view = visible(matrix)
-        val world = geometry.world(camera.scale, view)
-        withTransform({ transform(matrix) }) {
-            drawPath(geometry.graticule, P.graticule.copy(alpha = 0.10f), style = Stroke(1.6f * pixel))
-            // Relief: a shadow away from the light, a lit coast towards it.
-            translate((2.5f + 7 * close) * pixel, (3.5f + 10 * close) * pixel) { for (tile in world) drawPath(tile.path, Color.Black.copy(alpha = 0.34f)) }
-            for (tile in world) drawPath(tile.outline, P.coast.copy(alpha = 0.75f), style = Stroke((1.4f + 3.2f * close) * pixel, join = StrokeJoin.Round))
-            for (tile in world) drawPath(tile.path, lerp(P.land, P.windowLand, cover))
-            for (tile in world) drawPath(tile.outline, P.ink.copy(alpha = 0.42f + 0.15f * close), style = Stroke((0.7f + 0.7f * close) * pixel, join = StrokeJoin.Round))
-        }
-        // It falls on the land and the sea alike, so a coast does not drown where the picture is brightest. Only its own circle is painted.
-        val glow = Rect(lit, LIGHT).intersect(Rect(Offset.Zero, PICTURE))
-        if (!glow.isEmpty) drawRect(Brush.radialGradient(0f to P.light.copy(alpha = 0.31f), 0.35f to P.light.copy(alpha = 0.155f), 1f to Color.Transparent, center = lit, radius = LIGHT), glow.topLeft, glow.size)
+        val close = FilmGround.closeness(camera.scale, script.world.scale)
+        val view = FilmGround.visible(matrix)
+        with(FilmGround) { drawGround(geometry, camera.scale, matrix, view, close, cover, lit) }
         withTransform({ transform(matrix) }) {
             // From afar a soft light lifts the smaller countries of the year off the quiet land around them; a large one needs none.
             for (land in geometry.order) {
@@ -254,11 +231,6 @@ internal class YearMapPainter(
 
     private val milestoneStart get() = timeline.overviewMicros + 1_000_000L
 
-    private fun visible(matrix: Matrix): Rect {
-        val back = Matrix(matrix.values.copyOf()).apply { invert() }
-        return back.map(Rect(-20f, -20f, W + 20f, H + 20f))
-    }
-
     private fun color(status: YearMapStatus) = when (status) {
         YearMapStatus.NEW -> P.fresh
         YearMapStatus.RETURN -> P.returning
@@ -269,18 +241,7 @@ internal class YearMapPainter(
     // endregion
     // region Paper
 
-    private fun DrawScope.drawPaper(opened: Float, alpha: Float) {
-        // The point inside the widest stroke stays in place while everything around it leaves the picture.
-        withTransform({ scale(opened, opened, year.pivot) }) {
-            val near = (1 - (opened - 1) / 2.5f).coerceIn(0f, 1f)
-            if (near > 0f) clipPath(year.path) {
-                // The thickness of the paper: a soft shadow along the edge that faces the light.
-                for (i in 1..7) translate(1.6f * i, 2.2f * i) { drawPath(paper, Color.Black.copy(alpha = 0.085f * near * alpha)) }
-            }
-            drawPath(paper, Brush.verticalGradient(listOf(P.inkLight, P.ink, P.ink), 0f, H), alpha)
-            if (near > 0f) drawPath(year.path, P.returningEdge.copy(alpha = 0.34f * near * alpha), style = Stroke(2f))
-        }
-    }
+    private fun DrawScope.drawPaper(opened: Float, alpha: Float) = with(FilmGround) { drawCutPaper(year, paper, opened, alpha) }
 
     /**
      * The coast that leaves the year: the outline of the first country of the film, drawn over the paper as well. It is the same
@@ -313,8 +274,7 @@ internal class YearMapPainter(
         // Quiet ground for the words, top and bottom; the map stays clean between them.
 // In a quick row coloured countries of the same region may lie right behind the words, so the ground reaches below the month.
         val (deep, reach) = if (timeline.brisk) 0.80f to TOP_SHADE + 60f else 0.58f to TOP_SHADE
-        drawRect(Brush.verticalGradient(0f to P.ink.copy(alpha = 0.94f * open), deep to P.ink.copy(alpha = 0.74f * open), 1f to Color.Transparent, startY = 0f, endY = reach), size = Size(W, reach))
-        drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.19f to P.ink.copy(alpha = 0.74f * open), 1f to P.ink.copy(alpha = 0.97f * open), startY = BOTTOM_SHADE, endY = H), Offset(0f, BOTTOM_SHADE), Size(W, H - BOTTOM_SHADE))
+        with(FilmGround) { drawWordShade(open, deep, reach, BOTTOM_SHADE) }
         drawFigure(micros, open * closing, soft(finale))
         for (moment in timeline.moments) {
             // In a quick row a name changes in the same frame as the figure; two names never lie over each other.
@@ -359,15 +319,7 @@ internal class YearMapPainter(
         country.month?.let { center(text(words.month(it), 48f, FontWeight.Medium, if (timeline.brisk) P.type else P.quietType, WIDTH), 504f, alpha) }
     }
 
-    /** Long names of territories take two lines instead of shrinking until nobody can read them. */
-    private fun DrawScope.name(value: String, alpha: Float) {
-        val one = fitted(value, NAME_SIZES, WIDTH)
-        if (one.layoutInput.style.fontSize.value >= NAME_SIZES.last() * 0.9f || ' ' !in value) { center(one, 436f, alpha); return }
-        val cuts = value.indices.filter { value[it] == ' ' }
-        val cut = cuts.minBy { kotlin.math.abs(it - value.length / 2) }
-        center(fitted(value.substring(0, cut), listOf(64f, 56f, 48f), WIDTH), 388f, alpha)
-        center(fitted(value.substring(cut + 1), listOf(64f, 56f, 48f), WIDTH), 452f, alpha)
-    }
+    private fun DrawScope.name(value: String, alpha: Float) = with(type) { name(value, alpha) }
 
     /** One true highlight while the whole pattern shows: a round number of countries, or the month with the most first visits. */
     private fun DrawScope.drawDiscovery(micros: Long) {
@@ -468,53 +420,26 @@ internal class YearMapPainter(
             center(figure(f.shown, SIDE, ink(f)), FIGURE, alpha, x)
             center(text(f.label, LABEL, FontWeight.Medium, quiet(f), WIDTH), FIGURE + 60f, alpha, x)
         }
-        val name = measured("sign") { measurer.measure(TravelFilmPainter.WORDMARK, TextStyle(color = P.type, fontSize = 44.sp, fontWeight = FontWeight.Black, fontFamily = fonts.display, letterSpacing = (-0.03f).em), softWrap = false, density = UNIT) }
-        val start = 540f - (62f + 16f + name.size.width) / 2
-        mark?.let { drawImage(it, dstOffset = IntOffset(start.toInt(), 1440), dstSize = IntSize(62, 59), alpha = alpha, filterQuality = FilterQuality.High) }
-        put(name, start + 78f, 1486f, alpha)
+        with(type) { signature(mark, alpha) }
     }
 
     // endregion
     // region Type
 
-    private fun measured(key: String, make: () -> TextLayoutResult): TextLayoutResult = texts.getOrPut(key, make)
-
-    private fun text(value: String, size: Float, weight: FontWeight, color: Color, width: Float): TextLayoutResult = texts.getOrPut("$value|$size|${weight.weight}|${color.value}") {
-        measurer.measure(value, TextStyle(color = color, fontSize = size.sp, fontWeight = weight, fontFamily = fonts.text, letterSpacing = (-0.01f).em),
-            TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = width.toInt()), density = UNIT)
-    }
-
-    /** Figures of one width, so a running number does not shake. */
-    private fun figure(value: String, size: Float, color: Color): TextLayoutResult = texts.getOrPut("#$value|$size|${color.value}") {
-        measurer.measure(value, TextStyle(color = color, fontSize = size.sp, fontWeight = FontWeight.Black, fontFamily = fonts.display, letterSpacing = (-0.03f).em,
-            fontFeatureSettings = "tnum"), softWrap = false, maxLines = 1, density = UNIT)
-    }
-
-    /** The largest listed size at which the whole [value] fits on one line; long names of countries become smaller, never cut. */
-    private fun fitted(value: String, sizes: List<Float>, width: Float): TextLayoutResult = texts.getOrPut("~$value|$width") {
-        fun at(size: Float) = measurer.measure(value, TextStyle(color = P.type, fontSize = size.sp, fontWeight = FontWeight.ExtraBold, fontFamily = fonts.text, letterSpacing = (-0.03f).em),
-            softWrap = false, maxLines = 1, density = UNIT)
-        sizes.map(::at).firstOrNull { it.size.width <= width } ?: at(sizes.last()).let { at(sizes.last() * width / it.size.width * 0.99f) }
-    }
-
-    private fun DrawScope.center(text: TextLayoutResult, y: Float, alpha: Float, x: Float = 540f) = put(text, x - text.size.width / 2f, y, alpha)
-
-    /** [y] is the baseline. */
-    private fun DrawScope.put(text: TextLayoutResult, x: Float, y: Float, alpha: Float) {
-        if (alpha > 0f) drawText(text, topLeft = Offset(x, y - text.firstBaseline), alpha = alpha.coerceAtMost(1f))
-    }
+    private fun text(value: String, size: Float, weight: FontWeight, color: Color, width: Float): TextLayoutResult = type.text(value, size, weight, color, width)
+    private fun figure(value: String, size: Float, color: Color): TextLayoutResult = type.figure(value, size, color)
+    private fun fitted(value: String, sizes: List<Float>, width: Float): TextLayoutResult = type.fitted(value, sizes, width)
+    private fun DrawScope.center(text: TextLayoutResult, y: Float, alpha: Float, x: Float = 540f) = with(type) { center(text, y, alpha, x) }
+    private fun DrawScope.put(text: TextLayoutResult, x: Float, y: Float, alpha: Float) = with(type) { put(text, x, y, alpha) }
 
     // endregion
 
     companion object {
-        const val W = 1080f
-        const val H = 1920f
-        /** The scaled scope still reports the size of the output, so full rectangles name their own. */
-        private val PICTURE = Size(W, H)
+        const val W = FilmGround.W
+        const val H = FilmGround.H
         private const val WIDTH = 832f
         private const val TOP_SHADE = 595f
         private const val BOTTOM_SHADE = 1018f
-        private const val LIGHT = 820f
         /** The figures stay this wide, so the buttons of Reels on the right leave them free. */
         private const val ROOM = 760f
         private const val GAP = 50f
@@ -524,8 +449,6 @@ internal class YearMapPainter(
         private const val ROW = 1392f
         private const val SIDE = 136f
         private const val LABEL = 46f
-        private val NAME_SIZES = listOf(128f, 110f, 94f, 78f)
-        private val UNIT = Density(1f, 1f)
         private val P = YearMapPalette
 
         private fun ramp(micros: Long, start: Long, length: Long): Float = ((micros - start).toFloat() / length).coerceIn(0f, 1f)

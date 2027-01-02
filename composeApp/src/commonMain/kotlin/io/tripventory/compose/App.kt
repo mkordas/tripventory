@@ -172,10 +172,11 @@ fun App(
     var publicShare by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot) }
     // A Live Odyssey link (#/live/<token>, TV-1053) is public in the same way; its token stays in the fragment.
     var publicLive by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.LiveOdyssey) }
+    val timeline = io.tripventory.compose.timelinefilm.rememberTimelineVisit()
     LaunchedEffect(Unit) {
         while (true) {
             delay(250)
-            val route = AppRoutes.parse(platformRouteHash())
+            val route = AppRoutes.parse(platformRouteHash().also(timeline::follow))
             val parsed = route as? AppRoute.SharedSnapshot
             if (parsed != publicShare) publicShare = parsed
             val live = route as? AppRoute.LiveOdyssey
@@ -362,6 +363,25 @@ fun App(
             }
         }
     }
+    fun canStartAuth() = googleAuthProvider != null && !googleAuthBusy && !googleAuthRestoring && !accountCleanupWarning &&
+        !cleanupGuard.blocked() && googleAccount == null && googleAuthProvider.currentAccountOrNull() == null
+    val signIn: () -> Unit = signIn@{
+        if (googleAuthProvider == null || !canStartAuth()) return@signIn
+        googleAuthBusy = true
+        googleAuthError = null
+        scope.launch {
+            try {
+                cancellableRunCatching { googleAuthProvider.signIn(activeLanguageTag) }
+                    .onSuccess { if (!cleanupGuard.blocked() && googleAuthProvider.currentAccountOrNull() == it) googleAccount = it }
+                    .onFailure { googleAuthError = latestStrings.text(UiText.AUTH_FAILED) }
+            } finally { googleAuthBusy = false }
+        }
+    }
+    // Google Timeline is open to guests. Its film never needs the account; only an import the person asks for does.
+    if (io.tripventory.compose.timelinefilm.timelineGate(
+            timeline, uiStrings, googleAccount?.takeUnless { it.isDemo || accountCleanupWarning }?.subject,
+            signedIn = !accountCleanupWarning && (googleAuthProvider == null || googleAccount?.isDemo == false),
+            baseStoryApi, baseTravelDataApi, baseFlightApi, googleAuthError, signIn.takeIf { canStartAuth() })) return
     if (accountCleanupWarning && googleAuthProvider == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
             TripventoryTheme {
@@ -383,8 +403,6 @@ fun App(
     }
     val demoSessionWithoutGeneration = googleAccount?.isDemo == true && loginGeneration?.subject != googleAccount?.subject
     if (googleAuthProvider != null && (googleAccount == null || accountCleanupWarning || demoSessionWithoutGeneration)) {
-        fun canStartAuth() = !googleAuthBusy && !googleAuthRestoring && !accountCleanupWarning &&
-            !cleanupGuard.blocked() && googleAccount == null && googleAuthProvider.currentAccountOrNull() == null
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
             val demoEntry = googleAuthProvider as? DemoCodeEntry
             TripventoryTheme {
@@ -400,18 +418,7 @@ fun App(
                     busy = googleAuthBusy,
                     blocked = !canStartAuth(),
                     error = googleAuthError,
-                    onSignIn = signIn@{
-                        if (!canStartAuth()) return@signIn
-                        googleAuthBusy = true
-                        googleAuthError = null
-                        scope.launch {
-                            try {
-                                cancellableRunCatching { googleAuthProvider.signIn(activeLanguageTag) }
-                                    .onSuccess { if (!cleanupGuard.blocked() && googleAuthProvider.currentAccountOrNull() == it) googleAccount = it }
-                                    .onFailure { googleAuthError = latestStrings.text(UiText.AUTH_FAILED) }
-                            } finally { googleAuthBusy = false }
-                        }
-                    },
+                    onSignIn = signIn,
                     onDemo = if (demoEntry?.demoAvailable == true && !accountCleanupWarning) (enterDemo@{
                         if (!canStartAuth() || !demoEntry.demoAvailable) return@enterDemo
                         googleAuthBusy = true

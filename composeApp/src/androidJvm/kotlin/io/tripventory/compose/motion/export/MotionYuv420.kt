@@ -35,4 +35,4 @@ internal class MotionYuv420(private val width: Int) {
     }
 }
 
-internal fun motionPtsUs(frame: Int): Long = frame * 1_000_000L / 60
+internal fun motionPtsUs(frame: Int, fps: Int = 60): Long = frame * 1_000_000L / fps

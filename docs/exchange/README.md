@@ -14,7 +14,7 @@ Open **Past Trips → Travel files**. Choosing a file sends it to the signed-in 
 | GeoJSON | Point, MultiPoint, LineString and MultiLineString features | WGS84 points in longitude, latitude order |
 | KML / KMZ | Placemark points and LineString endpoints | Point placemarks, optionally compressed |
 | iCalendar | Current non-recurring VEVENT locations and local dates; latest UID/SEQUENCE, cancelled events omitted | Known visit days and duration ranges, exclusive DTEND |
-| Google Timeline | JSON visits from semanticSegments, timelineObjects or on-device lists, endpoints for raw locations | — |
+| Google Timeline | JSON visits from semanticSegments, timelineObjects or on-device lists, endpoints for raw locations. A `.json` file over 8 MiB opens the [Google Timeline page](../implementation/timeline-film.md), which reads it on the device | — |
 | Polarsteps | JSON steps with location coordinates | — |
 | Garmin FIT / TCX | First and last recorded positions | — |
 

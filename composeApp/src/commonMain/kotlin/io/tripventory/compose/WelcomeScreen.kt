@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -151,6 +152,10 @@ internal fun WelcomeScreen(
                                 Text(strings.text(UiText.DEMO_ENTER), textAlign = TextAlign.Center)
                             }
                         }
+                    }
+                    TextButton(onClick = { io.tripventory.compose.timelinefilm.openTimeline() },
+                        modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().heightIn(min = 48.dp).testTag("timeline-entry-guest")) {
+                        Text(strings.text("timeline.ui.entry_guest"), textAlign = TextAlign.Center)
                     }
                     notice()
                     error?.let { Text(it, color = colors.error, textAlign = align) }
