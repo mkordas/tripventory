@@ -34,6 +34,9 @@ class TimelineFacts(val history: TimelineHistory, private val atlas: TimelineAtl
         return (edits.from == null || month >= edits.from) && (edits.to == null || month <= edits.to)
     }
 
+    private fun silent(from: TimelineMoment, to: TimelineMoment) = edits.hiddenMonths.isNotEmpty() &&
+        ((from.month ?: TimelineMoment.monthAt(from.epoch))..(to.month ?: TimelineMoment.monthAt(to.epoch))).any { it in edits.hiddenMonths }
+
     /** What a position can prove about one place. Being near a point of a World Heritage property is a hint, never a visit. */
     private fun judge(stay: TimelineStay, hit: TimelinePlaceHit, all: List<TimelinePlaceHit>): Pair<TimelineEvidence, TimelineReason> {
         val rival = all.filter { it.place.kind == hit.place.kind && it.place.id != hit.place.id }.minOfOrNull { it.meters }
@@ -95,7 +98,7 @@ class TimelineFacts(val history: TimelineHistory, private val atlas: TimelineAtl
             TimelineCountry(key, if (strong) TimelineEvidence.STRONG else TimelineEvidence.REVIEW, if (proof.isNotEmpty()) proof else stays, key in history.homeCountries)
         }.sortedWith(compareBy({ it.first.start.epoch }, { it.key }))
 
-    private fun hidden(stay: TimelineStay) = stay.id in edits.hiddenStays || located[stay.id]?.first in edits.hiddenCountries || edits.hiddenZones.any { it.holds(stay.lat, stay.lon) } ||
+    private fun hidden(stay: TimelineStay) = stay.id in edits.hiddenStays || located[stay.id]?.first in edits.hiddenCountries || edits.hiddenZones.any { it.holds(stay.lat, stay.lon) } || silent(stay.start, stay.end) ||
         // Hiding a place hides the stay that would point to it.
         edits.hiddenPlaces.isNotEmpty() && hits(stay).any { it.place.id in edits.hiddenPlaces && it.place.kind != TimelinePlaceKind.ISLAND && it.place.kind != TimelinePlaceKind.CITY }
 
@@ -155,7 +158,7 @@ class TimelineFacts(val history: TimelineHistory, private val atlas: TimelineAtl
 
     /** Rides between two places that may be shown, with the icon the person chose. */
     val legs: List<TimelineLeg> = if (edits.countriesOnly) emptyList() else history.legs.filter { l ->
-        inRange(l.start) && answer(l.id) != false && !private(l.fromLat, l.fromLon) && !private(l.toLat, l.toLon) &&
+        inRange(l.start) && !silent(l.start, l.end) && answer(l.id) != false && !private(l.fromLat, l.fromLon) && !private(l.toLat, l.toLon) &&
             (chapter == null || l.start.epoch >= chapter.start.epoch - TimelineMoment.DAY && l.end.epoch <= chapter.end.epoch + TimelineMoment.DAY) &&
             listOf(atlas.country(l.fromLat, l.fromLon)?.key, atlas.country(l.toLat, l.toLon)?.key).none { it != null && it in edits.hiddenCountries } &&
             // The way to where the person is now says where that is.

@@ -28,6 +28,7 @@ import io.tripventory.compose.globe.drawGlobeFlag
 import io.tripventory.compose.globe.isoFlagEmoji
 import io.tripventory.compose.wrapped.YearMapPalette
 import io.tripventory.compose.wrapped.film.FilmGround
+import io.tripventory.compose.wrapped.film.FilmPanes
 import io.tripventory.compose.wrapped.film.FilmType
 import io.tripventory.compose.wrapped.film.TravelFilmFonts
 import io.tripventory.compose.wrapped.film.YearMapCamera
@@ -65,6 +66,8 @@ internal class TimelineFilmPainter(
     private val icons = TimelineIcons()
     private val photos = TimelinePhotoLayer(plan, photo)
     private val scope = CanvasDrawScope()
+    private val kept = FilmPanes()
+    private var panes: FilmPanes? = null
     /** One year in full, or the first over the last when the history spans several. */
     private val several = plan.years?.let { it.first != it.last } == true
     private val cut = YearMapDigits.cut(plan.years?.let { if (several) it.first % 100 * 100 + it.last % 100 else it.first } ?: 0, 42f, 396f, 996f, 34f)
@@ -76,6 +79,9 @@ internal class TimelineFilmPainter(
 
     fun draw(canvas: Canvas, target: Size, frame: Int, reduced: Boolean = false) =
         scope.draw(Density(1f, 1f), LayoutDirection.Ltr, canvas, target) { picture(frame, reduced) }
+
+    /** The same picture in full size for a film, where most of the light is painted only once. */
+    fun film(canvas: Canvas, frame: Int) { panes = kept; try { draw(canvas, PICTURE, frame) } finally { panes = null } }
 
     fun cover(frame: Int): ImageBitmap = ImageBitmap(W.toInt(), H.toInt()).also { draw(Canvas(it), Size(W, H), frame) }
 
@@ -115,7 +121,7 @@ internal class TimelineFilmPainter(
         val close = FilmGround.closeness(camera.scale, script.world.scale)
         val view = FilmGround.visible(matrix)
         val lit = Offset(540f, camera.focusY.toFloat())
-        with(FilmGround) { drawGround(geometry, camera.scale, matrix, view, close, cover, lit) }
+        with(FilmGround) { drawGround(geometry, camera.scale, matrix, view, close, cover, lit, panes) }
         withTransform({ transform(matrix) }) {
             for (land in geometry.order) if (land.bounds.overlaps(view)) country(land, camera.scale, pixel, close, frame, cover)
         }
@@ -283,7 +289,7 @@ internal class TimelineFilmPainter(
     private fun DrawScope.words(frame: Int, shot: TimelineShot, room: Float) {
         val open = min(ramp(frame, intro - 8, 9), 1 - ramp(frame, script.closeFrame, 9))
         if (open <= 0f) return
-        with(FilmGround) { drawWordShade(open, .86f, 595f, 1018f) }
+        with(FilmGround) { drawWordShade(open, .86f, 595f, 1018f, panes) }
         val closing = open * (1 - ramp(frame, script.closeFrame, 5))
         figures(frame, closing * room, if (shot.role == TimelineShotRole.FINALE) soft(ramp(frame, finale, 13)) else 0f)
         // A name is there from the first frames of its picture to the last ones, so it keeps its full time.

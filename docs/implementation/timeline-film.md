@@ -39,6 +39,8 @@ Home, work and weekly places come from labels or from habit. They are never appr
 | iOS | yes | AVFoundation | yes |
 | Desktop | host command | ffmpeg, see [local export](../architecture/MOTION_LOCAL_EXPORT.md) | no |
 
+In the browser a graphics card paints the film. Without one, or with an imitated one, the processor does it at about two pictures a second. Both ways hand BT.709 in limited range to the encoder. Light that stays still is painted once (`FilmPanes`).
+
 The demo is an invented history and can never be imported.
 
 ## Import

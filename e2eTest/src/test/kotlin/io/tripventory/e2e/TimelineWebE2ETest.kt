@@ -90,8 +90,8 @@ class TimelineWebE2ETest : WebE2ESupport() {
         noneOfTheFileLeft()
     }
 
+    /** Takes about seven minutes on a runner without a graphics card, so the full scheduled run has it and the one of a pull request has not. */
     @Test
-    @Tag("smoke")
     fun `the browser writes a real MP4 or says before the file that it cannot`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/timeline")
         page.locator("#timeline-ability").waitFor()
@@ -99,12 +99,15 @@ class TimelineWebE2ETest : WebE2ESupport() {
         page.locator("#timeline-preview").waitFor()
         if (page.locator("#timeline-save").count() == 0) { page.locator("#timeline-unable").waitFor(); return@withFailureArtifact }
         tap("timeline-short")
-        val film = page.waitForDownload(Page.WaitForDownloadOptions().setTimeout(600_000.0)) { tap("timeline-save") }
+        val film = page.waitForDownload(Page.WaitForDownloadOptions().setTimeout(900_000.0)) { tap("timeline-save") }
         assertEquals("tripventory-2026-24s.mp4", film.suggestedFilename())
         val bytes = Files.readAllBytes(film.path())
         assertEquals("ftyp", bytes.copyOfRange(4, 8).decodeToString())
         val text = String(bytes, Charsets.ISO_8859_1)
         // The index stands before the pictures, so a player can begin at once, and there is no sound and no place in the file.
         assertTrue(text.indexOf("moov") in 1 until text.indexOf("mdat")); assertTrue("avc1" in text); assertFalse("soun" in text); assertFalse("©xyz" in text)
+        // BT.709 in limited range, whether the graphics card or the processor painted it. Players show anything else washed out.
+        val colour = text.indexOf("nclx") + 4
+        assertTrue(colour > 4); assertEquals(listOf(0, 1, 0, 1, 0, 1, 0), bytes.slice(colour until colour + 7).map { it.toInt() and 255 })
     }
 }

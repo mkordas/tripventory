@@ -33,6 +33,8 @@ data class TimelineEdits(
     val pinned: List<String> = emptyList(), val dropped: Set<String> = emptySet(),
     val hiddenCountries: Set<String> = emptySet(), val hiddenPlaces: Set<String> = emptySet(), val hiddenStays: Set<String> = emptySet(),
     val hiddenZones: List<TimelineZone> = emptyList(),
+    /** Months as year * 12 + month0 of which the film says nothing. */
+    val hiddenMonths: Set<Int> = emptySet(),
     val countriesOnly: Boolean = false, val returns: Boolean = true, val transport: Boolean = true,
     /** Photos the person placed, by their number in this session. */
     val photos: Map<String, TimelinePhotoPlace> = emptyMap(),

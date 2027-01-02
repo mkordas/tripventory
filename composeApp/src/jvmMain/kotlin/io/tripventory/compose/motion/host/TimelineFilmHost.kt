@@ -97,7 +97,7 @@ internal class TimelineFrames(history: TimelineHistory, edits: TimelineEdits, la
         )
 
         fun render(n: Int): ByteArray {
-            painter.draw(surface.canvas.asComposeCanvas(), Size(width.toFloat(), height.toFloat()), n)
+            if (width == FILM_WIDTH) painter.film(surface.canvas.asComposeCanvas(), n) else painter.draw(surface.canvas.asComposeCanvas(), Size(width.toFloat(), height.toFloat()), n)
             return surface.makeImageSnapshot().use { image -> checkNotNull(image.peekPixels()?.buffer?.bytes) { "No pixels" } }
         }
     }

@@ -204,6 +204,8 @@ private fun TimelineScrub(desk: TimelineDesk, facts: TimelineFacts, ui: Timeline
             TextButton(onClick = { desk.edit { it.copy(from = month, to = it.to?.takeIf { end -> end >= month }, chapter = null) } }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("timeline-start-here")) { Text(t("start_here")) }
             TextButton(onClick = { desk.edit { it.copy(to = month, from = it.from?.takeIf { start -> start <= month }, chapter = null) } }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("timeline-end-here")) { Text(t("end_here")) }
         }
+        val silent = month in facts.edits.hiddenMonths
+        TextButton(onClick = { desk.edit { it.copy(hiddenMonths = if (silent) it.hiddenMonths - month else it.hiddenMonths + month) } }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-hide-month")) { Text(t(if (silent) "show_month" else "hide_month")) }
         TextButton(onClick = { onList(stay) }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-scrub-list")) { Text(t("scrub_list")) }
         StudioNote(t("scrub_note"), "timeline-scrub-note")
     }

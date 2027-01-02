@@ -96,18 +96,25 @@ private external fun hasEncoder(): Boolean
 }""")
 private external fun openEncoder(codec: String, width: Int, height: Int, fps: Int, bitrate: Int, hardware: String): JsAny
 
-/** The browser copies the picture at once, so Skia may paint the next one over it. */
-@JsFun("""(s, wasm, at, width, height, format, index, fps, key) => {
-  if (s.error) throw new Error(s.error);
-  const frame = new VideoFrame(new Uint8Array(wasm._.memory.buffer, at >>> 0, width * height * 4), {
-    format, codedWidth: width, codedHeight: height, timestamp: Math.round(index * 1e6 / fps), duration: Math.round(1e6 / fps),
-    colorSpace: { primaries: 'bt709', transfer: 'iec61966-2-1', matrix: 'rgb', fullRange: true }
-  });
-  try { s.encoder.encode(frame, { keyFrame: key }); } finally { frame.close(); }
+/** The picture in the memory of Skia as the planes of a video, in the same colours as [TimelineStage] gives. */
+@JsFun("""(s, wasm, at, width, height, blueFirst) => {
+  const from = new Uint8Array(wasm._.memory.buffer, at >>> 0, width * height * 4), size = width * height;
+  const out = s.planes || (s.planes = new Uint8Array(size * 3 / 2)), red = blueFirst ? 2 : 0, blue = 2 - red;
+  for (let y = 0; y < height; y += 2) for (let x = 0; x < width; x += 2) {
+    let r = 0, g = 0, b = 0;
+    for (let k = 0; k < 4; k++) {
+      const p = (y + (k >> 1)) * width + x + (k & 1), i = p * 4, pr = from[i + red], pg = from[i + 1], pb = from[i + blue];
+      out[p] = 16 + ((11966 * pr + 40254 * pg + 4064 * pb + 32768) >> 16); r += pr; g += pg; b += pb;
+    }
+    const c = size + (y * width >> 2) + (x >> 1);
+    out[c] = 128 + ((-6596 * r - 22189 * g + 28785 * b + 131072) >> 18);
+    out[c + (size >> 2)] = 128 + ((28785 * r - 26145 * g - 2640 * b + 131072) >> 18);
+  }
+  return out;
 }""")
-private external fun encode(session: JsAny, wasm: JsAny, at: Int, width: Int, height: Int, format: String, index: Int, fps: Int, key: Boolean)
+private external fun planesOf(session: JsAny, wasm: JsAny, at: Int, width: Int, height: Int, blueFirst: Boolean): JsAny
 
-/** Planes of a picture that is already in the colours of a video, so no browser chooses a range of its own. */
+/** Planes of a picture that is already in the colours of a video, so no browser chooses a range of its own. It copies them at once. */
 @JsFun("""(s, planes, width, height, index, fps, key) => {
   if (s.error) throw new Error(s.error);
   const frame = new VideoFrame(planes, { format: 'I420', codedWidth: width, codedHeight: height, timestamp: Math.round(index * 1e6 / fps), duration: Math.round(1e6 / fps),
@@ -215,11 +222,13 @@ private object WebTimelineRecorder : TimelineRecorder {
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Throwable) { false } finally { closeEncoder(session) }
     }
 
+    private fun submit(session: JsAny, planes: JsAny, index: Int) = encodePlanes(session, planes, FILM_WIDTH, FILM_HEIGHT, index, FPS, index % (2 * FPS) == 0)
+
     private fun submit(session: JsAny, picture: ImageBitmap, index: Int) {
         val pixels = checkNotNull(picture.asSkiaBitmap().peekPixels()) { "No pixels" }
         try {
             check(pixels.rowBytes == FILM_WIDTH * 4)
-            encode(session, loadedWasm, pixels.addr, FILM_WIDTH, FILM_HEIGHT, if (pixels.info.colorType == ColorType.BGRA_8888) "BGRX" else "RGBX", index, FPS, index % (2 * FPS) == 0)
+            submit(session, planesOf(session, loadedWasm, pixels.addr, FILM_WIDTH, FILM_HEIGHT, pixels.info.colorType == ColorType.BGRA_8888), index)
         } finally { pixels.close() }
     }
 
@@ -234,7 +243,7 @@ private object WebTimelineRecorder : TimelineRecorder {
             val canvas by lazy { Canvas(picture) }
             try { for (n in 0 until frames) {
                 currentCoroutineContext().ensureActive()
-                if (stage != null) stage.paint({ draw(n, it) }) { encodePlanes(session, it, FILM_WIDTH, FILM_HEIGHT, n, FPS, n % (2 * FPS) == 0) }
+                if (stage != null) stage.paint({ draw(n, it) }) { submit(session, it, n) }
                 else { draw(n, canvas); submit(session, picture, n) }
                 while (waiting(session) > 4 && errorOf(session) == null) { currentCoroutineContext().ensureActive(); nextPiece(session).await<JsAny?>() }
                 if (n % 2 == 1) turn().await<JsAny?>()

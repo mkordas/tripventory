@@ -48,8 +48,10 @@ internal object FilmGround {
     fun closeness(scale: Double, world: Double): Float = ((scale - world) / 900).coerceIn(0.0, 1.0).toFloat()
 
     /** Sea, graticule, land and light. [cover] is 1 where the map is seen through the figures of the opening. */
-    fun DrawScope.drawGround(geometry: YearMapGeometry, scale: Double, matrix: Matrix, view: Rect, close: Float, cover: Float, lit: Offset) {
-        drawRect(Brush.verticalGradient(listOf(lerp(P.inkLight, P.windowTop, cover), lerp(P.ocean, P.windowTop, cover), lerp(P.ink, P.windowBottom, cover)), 0f, H), size = PICTURE)
+    fun DrawScope.drawGround(geometry: YearMapGeometry, scale: Double, matrix: Matrix, view: Rect, close: Float, cover: Float, lit: Offset, panes: FilmPanes? = null) {
+        pane(panes, "sea", cover, Rect(Offset.Zero, PICTURE)) {
+            drawRect(Brush.verticalGradient(listOf(lerp(P.inkLight, P.windowTop, cover), lerp(P.ocean, P.windowTop, cover), lerp(P.ink, P.windowBottom, cover)), 0f, H), size = PICTURE)
+        }
         val pixel = (1 / scale).toFloat()
         val world = geometry.world(scale, view)
         withTransform({ transform(matrix) }) {
@@ -62,7 +64,7 @@ internal object FilmGround {
         }
         // It falls on the land and the sea alike, so a coast does not drown where the picture is brightest. Only its own circle is painted.
         val glow = Rect(lit, LIGHT).intersect(Rect(Offset.Zero, PICTURE))
-        if (!glow.isEmpty) drawRect(Brush.radialGradient(0f to P.light.copy(alpha = 0.31f), 0.35f to P.light.copy(alpha = 0.155f), 1f to Color.Transparent, center = lit, radius = LIGHT), glow.topLeft, glow.size)
+        if (!glow.isEmpty) pane(panes, "glow", lit, glow) { drawRect(Brush.radialGradient(0f to P.light.copy(alpha = 0.31f), 0.35f to P.light.copy(alpha = 0.155f), 1f to Color.Transparent, center = lit, radius = LIGHT), glow.topLeft, glow.size) }
     }
 
     /** Paper with [cut] out of it. The point inside the widest stroke stays in place while everything around it leaves the picture. */
@@ -79,9 +81,9 @@ internal object FilmGround {
     }
 
     /** Quiet ground for the words, top and bottom; the map stays clean between them. */
-    fun DrawScope.drawWordShade(open: Float, deep: Float, reach: Float, bottom: Float) {
-        drawRect(Brush.verticalGradient(0f to P.ink.copy(alpha = 0.94f * open), deep to P.ink.copy(alpha = 0.74f * open), 1f to Color.Transparent, startY = 0f, endY = reach), size = Size(W, reach))
-        drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.19f to P.ink.copy(alpha = 0.74f * open), 1f to P.ink.copy(alpha = 0.97f * open), startY = bottom, endY = H), Offset(0f, bottom), Size(W, H - bottom))
+    fun DrawScope.drawWordShade(open: Float, deep: Float, reach: Float, bottom: Float, panes: FilmPanes? = null) {
+        pane(panes, "top", open to reach, Rect(0f, 0f, W, reach)) { drawRect(Brush.verticalGradient(0f to P.ink.copy(alpha = 0.94f * open), deep to P.ink.copy(alpha = 0.74f * open), 1f to Color.Transparent, startY = 0f, endY = reach), size = Size(W, reach)) }
+        pane(panes, "bottom", open to bottom, Rect(0f, bottom, W, H)) { drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.19f to P.ink.copy(alpha = 0.74f * open), 1f to P.ink.copy(alpha = 0.97f * open), startY = bottom, endY = H), Offset(0f, bottom), Size(W, H - bottom)) }
     }
 }
 

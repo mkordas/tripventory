@@ -304,8 +304,7 @@ private fun TimelineSave(film: TimelineFilm, mark: ImageBitmap?, ability: Timeli
             try {
                 val own = film.apart()
                 val painter = TimelineFilmPainter(own.script, own.words, own::firstMonth, measurer, fonts, mark, own.photo)
-                val size = Size(FILM_WIDTH.toFloat(), FILM_HEIGHT.toFloat())
-                val made = maker.record(own.plan.frames, { n, canvas -> painter.draw(canvas, size, n) }) { percent = it }
+                val made = maker.record(own.plan.frames, { n, canvas -> painter.film(canvas, n) }) { percent = it }
                 video = mine to made
                 said = "ready"
                 making = null

@@ -12,22 +12,19 @@ import org.jetbrains.skia.SurfaceOrigin
 
 /**
  * A canvas of its own beside the one of the page. A graphics card smooths every edge with samples, which leaves almost nothing
- * to the processor. Where the browser only imitates a card, samples would be the slowest part, so Skia smooths the edges itself.
- * Null without WebGL 2.
+ * to the processor. Null without a real card: where the browser only imitates one, Skia is faster on the processor.
  */
 @JsFun("""(GL, width, height) => {
   try {
     if (typeof OffscreenCanvas !== 'function') return null;
-    const open = (real) => {
-      const canvas = new OffscreenCanvas(width, height);
-      const handle = GL.createContext(canvas, { alpha: false, depth: false, stencil: true, antialias: real, premultipliedAlpha: true, preserveDrawingBuffer: false,
-        powerPreference: 'high-performance', failIfMajorPerformanceCaveat: real, majorVersion: 2, minorVersion: 0, enableExtensionsByDefault: true });
-      return handle ? { canvas, handle } : null;
-    };
-    const made = open(true) || open(false);
-    if (!made) return null;
-    const { canvas, handle } = made;
+    const canvas = new OffscreenCanvas(width, height);
+    const handle = GL.createContext(canvas, { alpha: false, depth: false, stencil: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false,
+      powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true, majorVersion: 2, minorVersion: 0, enableExtensionsByDefault: true });
+    if (!handle) return null;
     const gl = GL.contexts[handle].GLctx;
+    // Some browsers hand out an imitated card in spite of the refusal above. Its name tells; it is read here and goes nowhere.
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) { GL.deleteContext(handle); return null; }
     return { GL, canvas, handle, gl, samples: gl.getParameter(gl.SAMPLES), stencil: gl.getParameter(gl.STENCIL_BITS), page: 0 };
   } catch (e) { return null; }
 }""")
@@ -58,7 +55,7 @@ private external fun openStage(gl: JsAny, width: Int, height: Int): JsAny?
       if (p.y < size.y) { int x = p.x * 4; bytes = vec4(luma(x, p.y), luma(x + 1, p.y), luma(x + 2, p.y), luma(x + 3, p.y)); return; }
       int row = p.y - size.y, half_ = size.x / 2; bool red = row >= size.y / 4; if (red) row -= size.y / 4;
       int first = p.x * 4, line = row * 2; if (first >= half_) { first -= half_; line += 1; }
-      for (int i = 0; i < 4; i++) bytes[i] = chroma((first + i) * 2, line * 2, red);
+      bytes = vec4(chroma(first * 2, line * 2, red), chroma(first * 2 + 2, line * 2, red), chroma(first * 2 + 4, line * 2, red), chroma(first * 2 + 6, line * 2, red));
     }`));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;

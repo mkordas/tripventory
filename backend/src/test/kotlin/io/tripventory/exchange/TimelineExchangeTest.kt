@@ -34,11 +34,11 @@ class TimelineExchangeTest {
             TimelineImportVisit("c", "2", "ISL", null, null, null, null, emptyList()),
         ), { mapOf("g3169070" to "Rome", "u91" to "Historic Centre of Rome").getValue(it) }, { "Iceland" }, { "Trip ${it.size}" })
         val asked = mutableListOf<ExternalIds>()
-        val journeys = readExchange("tripventory-timeline.json", text.toByteArray(), lookup = { ids -> asked += ids; ids["geonames"]?.let { "geo-$it" } })
+        val journeys = readExchange("tripventory-timeline.json", text.toByteArray(), lookup = { ids -> asked += ids; ids.values.singleOrNull()?.let { "geo-$it" } })
         assertEquals(listOf("Trip 2", "Trip 1"), journeys.map { it.title })
         assertEquals(listOf(mapOf("geonames" to "3169070"), mapOf("unesco_whc" to "91")), asked.filter { it.isNotEmpty() })
         val (rome, centre) = journeys.first().visits
-        assertEquals("geo-3169070", rome.geoEntityId)
+        assertEquals("geo-3169070", rome.geoEntityId); assertEquals("geo-91", centre.geoEntityId)
         assertEquals("2026-04-18" to "2026-04-20", rome.time.startsOn to rome.time.endsOn)
         assertEquals("2026-04-19", centre.time.startsOn)
         val iceland = journeys.last().visits.single()

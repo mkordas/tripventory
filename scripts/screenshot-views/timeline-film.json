@@ -6,7 +6,6 @@
   ],
   "paths": [
     "composeApp/src/**/timelinefilm/**",
-    "shared/src/commonMain/**/domain/timeline/**",
     "e2eTest/src/**/TimelineWebE2ETest.kt"
   ]
 }

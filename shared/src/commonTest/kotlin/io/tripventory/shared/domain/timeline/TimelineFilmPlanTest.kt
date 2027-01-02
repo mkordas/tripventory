@@ -117,6 +117,19 @@ class TimelineFilmPlanTest {
         assertEquals(TimelineImport.possibleFlights(facts.history, null, null), TimelineImport.possibleFlights(bus.history, null, null))
     }
 
+    @Test fun aHiddenMonthLeavesTheFilmAndNotTheList() = runTest {
+        val all = journeys()
+        val may = all.chapters.first { "CCC" in it.countries }.start.month!!
+        val facts = all.with(TimelineEdits(hiddenMonths = setOf(may)))
+        val plan = TimelinePlanner.plan(facts)
+        check(plan)
+        assertEquals(setOf("BBB"), plan.countries.toSet() - "AAA")
+        assertTrue(facts.legs.none { it.start.month == may }); assertTrue(plan.scenes.none { it.month == may }); assertTrue(plan.hooks.none { "CCC" in it.countries || "DDD" in it.countries })
+        assertEquals(all.allCountries.map { it.key }, facts.allCountries.map { it.key })
+        assertNotEquals(TimelinePlanner.plan(all).revision, plan.revision)
+        assertEquals(TimelinePlanner.plan(all).revision, TimelinePlanner.plan(all.with(TimelineEdits())).revision)
+    }
+
     @Test fun inTheSweepACountryArrivesWithItsOwnMonth() = runTest {
         // Only the names are pinned down by scenes, so dropping every scene sends the later countries to the sweep.
         val all = journeys()
