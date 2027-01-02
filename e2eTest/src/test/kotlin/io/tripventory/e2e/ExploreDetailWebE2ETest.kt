@@ -123,9 +123,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // A transient suggestion and the settled map result share a tag prefix.
         // On desktop, wait until the result is in the pane beside the rendered map.
         // The result semantics can materialize below that pane during search relayout.
-        val result = page.catalogueExploreResult("Colosseum")
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
-        val open = result.exploreOpenButton(expectedSightId)
+        val (expectedSightId, open) = page.catalogueExploreResult("Colosseum")
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {
             val viewport = map.boundingBox() ?: return@waitForCondition false

@@ -1979,20 +1979,20 @@ abstract class WebE2ESupport {
         locator("""[id="explore-place-open-$placeId"]""")
 
     /** Prefer a live catalogue attraction over a ranked editorial-only row with the same label. */
-    protected fun Page.catalogueExploreResult(matchingText: String): Locator {
+    protected fun Page.catalogueExploreResult(matchingText: String): Pair<String, Locator> {
+        // Artwork readiness changes the row tag. Its open button keeps the catalogue UUID.
         val rows = locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText(matchingText))
-        // A transient suggestion can appear before the catalogue row. Read IDs from
-        // one DOM snapshot and retain the UUID instead of a changing row index.
-        val pattern = Regex("^explore-result-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+        val buttons = rows.locator("[id^='explore-place-open-']")
+        val pattern = Regex("^explore-place-open-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
         var resultId: String? = null
         waitForCondition {
-            val ids = rows.evaluateAll("rows => rows.map(row => row.id)") as List<*>
+            val ids = buttons.evaluateAll("buttons => buttons.map(button => button.id)") as List<*>
             resultId = ids.filterIsInstance<String>().firstOrNull(pattern::matches)
             resultId != null
         }
-        return locator("#explore-place-list #${checkNotNull(resultId)}")
-            .filter(Locator.FilterOptions().setHasText(matchingText)).also { it.waitFor() }
+        val id = checkNotNull(resultId).removePrefix("explore-place-open-")
+        return id to rows.exploreOpenButton(id).also { it.waitFor() }
     }
 
     companion object {

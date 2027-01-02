@@ -40,9 +40,7 @@ class HelicopterTripWebE2ETest : WebE2ESupport() {
     fun `Chopok search opens the year round destination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Chopok")
-        val row = page.catalogueExploreResult("Chopok")
-        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-")
-        val open = row.exploreOpenButton(id)
+        val (id, open) = page.catalogueExploreResult("Chopok")
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {
             val pane = map.boundingBox() ?: return@waitForCondition false
