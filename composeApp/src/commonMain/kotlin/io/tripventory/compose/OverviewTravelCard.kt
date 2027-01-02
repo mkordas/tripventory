@@ -120,10 +120,12 @@ internal fun OverviewTravelCard(
     onYearSelected: (Int?) -> Unit,
     historyFlights: List<io.tripventory.shared.domain.SavedFlightOption>,
     onOpenAtlasFlight: (String) -> Unit,
+    onMappa: (PrivateHistoryProjection<OverviewStatsDto>?) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenFlights: () -> Unit,
     onOpenTrips: () -> Unit,
     refreshKey: Any? = null,
+    lifetimeStatsRefreshKey: Any? = refreshKey,
     airportCatalogueRefreshPending: Boolean = false,
     /** Bumped whenever the user changes the country definition in the settings, so the map, figures and lists follow at once. */
     countryPrefsVersion: Int = 0,
@@ -196,7 +198,13 @@ internal fun OverviewTravelCard(
         progressRevision.currentFor(revocations, countryScope) && countryReadCurrent(progressRevision) }
 
     var reload by remember { mutableIntStateOf(0) }
-    var freshAtlasStats by remember(accountNamespace, year, savedCustom, through, refreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
+    val isLifetimeStats = year == null && requestedThrough == null && custom == null
+    val statsRefreshKey = if (isLifetimeStats) lifetimeStatsRefreshKey else refreshKey
+    var freshAtlasStats by remember(overviewApi, accountNamespace, readCache, owner, year, savedCustom, requestedThrough, statsRefreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
+    var mappaProjection by remember(overviewApi, accountNamespace, readCache, owner, year, savedCustom, requestedThrough, statsRefreshKey, reload, countryPrefsVersion) {
+        mutableStateOf<PrivateHistoryProjection<OverviewStatsDto>?>(null)
+    }
+    var atlasReadSettled by remember(overviewApi, accountNamespace, readCache, owner, year, savedCustom, requestedThrough, statsRefreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
     var selectedId by remember(accountNamespace, year, savedCustom) { mutableStateOf<String?>(null) }
     var selectionRevision by remember { mutableIntStateOf(0) }
     var marking by remember { mutableStateOf(false) }
@@ -244,7 +252,7 @@ internal fun OverviewTravelCard(
         if (countryPrefsVersion > 0 && countryReadCurrent(progressRevision))
             readCache.load(countryScope, CountryProgressDto.serializer())?.let { progress = it }
     }
-    LaunchedEffect(overviewApi, accountNamespace, readCache, year, savedCustom, requestedThrough, refreshKey, reload, countryPrefsVersion, disconnected) {
+    LaunchedEffect(overviewApi, accountNamespace, readCache, year, savedCustom, requestedThrough, statsRefreshKey, reload, countryPrefsVersion, disconnected, owner) {
         val target = requestedThrough
         val identity = OverviewReadIdentity.Stats((target?.let { OverviewPeriod.Through(it) } ?: selectedPeriod).analyticsPeriod())
         val periodKey = identity.key
@@ -258,16 +266,23 @@ internal fun OverviewTravelCard(
             through = target
         }
         freshAtlasStats = false
+        mappaProjection = null
         if (disconnected) {
             through = target
             if (cached != null) { stats = cached; statsStamp = cachedStamp }
             else stats = stats?.takeIf { identity.matches(it) && stampCurrent(statsStamp, periodKey) }
+            atlasReadSettled = true
             return@LaunchedEffect
         }
         if (overviewApi == null || !ownerCurrent()) return@LaunchedEffect
         val attempt = readCache.beginOverviewRead(identity)
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        val response = cancellableRunCatching { overviewApi.overviewStats(year, zone, target, from, to) }
+        val mappaStamp = readCache.privateReadRevocations.value
+        val response = if (isLifetimeStats) {
+            kotlinx.coroutines.withTimeoutOrNull(io.tripventory.compose.mappamundi.LIFETIME_ATLAS_READ_TIMEOUT_MILLIS) {
+                cancellableRunCatching { overviewApi.overviewStats(year, zone, target, from, to) }
+            } ?: Result.failure(kotlinx.io.IOException("Lifetime atlas read timed out"))
+        } else cancellableRunCatching { overviewApi.overviewStats(year, zone, target, from, to) }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (!ownerCurrent() || !readCache.currentOverviewRead(attempt)) return@LaunchedEffect
         through = target
@@ -279,8 +294,17 @@ internal fun OverviewTravelCard(
             stats = fresh
             freshAtlasStats = true
             if (fresh.availableYears.isNotEmpty()) { years = fresh.availableYears; yearsStamp = statsStamp; yearsSource = periodKey }
-            if (grant == OverviewReadGrant.Ordinary)
+            if (grant == OverviewReadGrant.Ordinary) {
                 readCache.persistOwnedOverview(attempt, fresh, ::ownerCurrent) { observe -> receiptScope.launch { observe() } }
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                if (isLifetimeStats && fresh.countries.all { it.mappa != null } && ownerCurrent() && readCache.currentOverviewRead(attempt)) {
+                    val projection = PrivateHistoryProjection(readCache, mappaStamp, fresh)
+                    if (projection.visible(readCache, io.tripventory.compose.mappamundi.mappaPrivateScopes) != null) {
+                        readCache.save(OfflineReadCache.KEY_MAPPA_LIFETIME, OverviewStatsDto.serializer(), fresh)
+                        mappaProjection = projection
+                    }
+                }
+            }
         } else {
             val error = response.exceptionOrNull()
             if (isAuthoritativeDenial(error)) {
@@ -292,6 +316,7 @@ internal fun OverviewTravelCard(
                 else stats = stats?.takeIf { identity.matches(it) && stampCurrent(statsStamp, periodKey) }
             }
         }
+        atlasReadSettled = true
     }
     LaunchedEffect(logbook, accountNamespace, refreshKey, disconnected, overviewScope in denials, owner) {
         if (disconnected || overviewScope in denials || !ownerCurrent()) return@LaunchedEffect
@@ -593,6 +618,12 @@ internal fun OverviewTravelCard(
                         Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
                     )
                     timeline()
+                    io.tripventory.compose.mappamundi.MappaEntry(
+                        enabled = custom != null || io.tripventory.compose.mappamundi.lifetimeMappaEntryEnabled(year, requestedThrough, atlasReadSettled)
+                    ) {
+                        onMappa(mappaProjection?.takeIf { isLifetimeStats && through == null && freshAtlasStats && ownerCurrent() &&
+                            it.visible(readCache, io.tripventory.compose.mappamundi.mappaPrivateScopes) != null })
+                    }
                 }
             }
         }
@@ -672,7 +703,7 @@ internal fun OverviewTravelCard(
     }
 }
 
-private fun statsKey(year: Int?, through: Int? = null, custom: OverviewPeriod? = null) = when {
+internal fun statsKey(year: Int?, through: Int? = null, custom: OverviewPeriod? = null) = when {
     through != null -> "overview_stats_v3_through_$through"
     custom != null -> "overview_stats_v3_${custom.encode()}"
     else -> "overview_stats_v3_${year ?: "all"}"

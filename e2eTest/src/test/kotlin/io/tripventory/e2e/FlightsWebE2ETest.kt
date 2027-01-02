@@ -792,8 +792,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.setViewportSize(1440, 1000)
             openSeededFlight("SCHEDULED")
             val arrival = page.locator("#flight-detail-select-scheduled-arrival")
-            arrival.scrollComposeInMainList(verticalInset = 100.0)
-            val bounds = checkNotNull(arrival.boundingBox())
+            arrival.scrollComposeInMainList(verticalInset = 100.0, minimumStableMillis = 350L)
+            val bounds = arrival.requireStablePaintedBounds(verticalInset = 100.0, allowSettledNotice = true)
             val y = bounds.y + bounds.height / 2.0
             page.evaluate("() => navigator.clipboard.writeText('unchanged before selection')")
             page.mouse().move(bounds.x + bounds.width - 1, y)
@@ -1401,9 +1401,15 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(response.ok(), "The real timed history request must succeed")
         assertTrue(response.text().contains(id), "The real timed history must contain the exact synthetic flight")
         page.locator("#flight-history-header").waitFor()
+        page.waitForReadyFlightHistory()
         val row = page.locator("#flight-item-$id")
         revealBelow(row, frame = false)
-        row.clickComposeInMainList()
+        val inset = bottomNavigationInset()
+        row.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
+        val target = row.requireStablePaintedBounds(browserBottomInset = inset, verticalInset = 0.0,
+            allowStableNotice = true, reframeOnShift = true, paintReady = ::hasPaintedFlightListCard)
+        check(row.isEnabled()) { "The exact flight row must be enabled" }
+        page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/flights/$id") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText("VJ1363", Page.GetByTextOptions().setExact(true)).waitFor()
@@ -3052,38 +3058,90 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        // The responsive layout can still expose wide semantic bounds shortly
-        // after resize. Wait for the actual phone column and fixed navigation
-        // before framing the complete passport, then require stable bounds.
-        page.waitForCondition {
-            val listBounds = page.locator("#main-scroll-list").boundingBox()
-            val navBounds = page.locator("#main-bottom-navigation").boundingBox()
-            val headerBounds = header.boundingBox()
-            val visitBounds = visits.boundingBox()
-            val stripBounds = strip.boundingBox()
-            listBounds != null && navBounds != null && headerBounds != null &&
-                visitBounds != null && stripBounds != null && right.count() == 0 &&
-                listBounds.width <= 390.0 && navBounds.y >= listBounds.y + listBounds.height - 1.0 &&
-                visitBounds.y >= headerBounds.y + headerBounds.height - 1 &&
-                stripBounds.y >= visitBounds.y + visitBounds.height - 1
+        // Browser viewport changes before Compose replaces its desktop semantics.
+        // Observe the actual phone list, dock and passport in one display frame;
+        // never admit a stable-looking rectangle from the retired desktop layout.
+        val phoneNodes = page.locator(
+            "#airport-passport, #main-scroll-list, #main-bottom-navigation, #airport-passport-header, " +
+                "#airport-passport-visits, #airport-passport-strip, #airport-passport-right",
+        )
+        fun phoneLayout(): List<Double>? {
+            val raw = phoneNodes.evaluateAll("""nodes => new Promise(resolve => requestAnimationFrame(() => {
+                const ids = ['airport-passport', 'main-scroll-list', 'main-bottom-navigation',
+                    'airport-passport-header', 'airport-passport-visits', 'airport-passport-strip'];
+                const boxes = ids.map(id => {
+                    const one = nodes.filter(n => n.id === id && n.isConnected && n.getClientRects().length &&
+                        getComputedStyle(n).visibility === 'visible');
+                    return one.length === 1 ? one[0].getBoundingClientRect() : null;
+                });
+                if (innerWidth !== 390 || innerHeight !== 844 ||
+                    nodes.some(n => n.id === 'airport-passport-right' && n.isConnected) ||
+                    boxes.some(b => !b || b.width <= 0 || b.height <= 0 ||
+                        b.x < -1 || b.right > innerWidth + 1)) {
+                    resolve([]);
+                    return;
+                }
+                const pane = boxes[1], nav = boxes[2];
+                if (pane.y < -1 || pane.bottom > innerHeight + 1 ||
+                    nav.y < 0 || nav.bottom > innerHeight + 1 || nav.width < innerWidth - 2) {
+                    resolve([]);
+                    return;
+                }
+                resolve(boxes.flatMap(b => [b.x, b.y, b.width, b.height]));
+            }))""") as? List<*> ?: return null
+            return raw.map { (it as? Number)?.toDouble()?.takeIf(Double::isFinite) ?: return null }
+                .takeIf { it.size == 24 }
         }
-        passport.scrollComposeInMainList(verticalInset = 4.0, minimumStableMillis = 350L)
-        val phonePassport = checkNotNull(passport.boundingBox())
-        val phoneList = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-        val phoneNav = checkNotNull(page.locator("#main-bottom-navigation").boundingBox())
-        assertTrue(phonePassport.y >= phoneList.y &&
-            phonePassport.y + phonePassport.height <= minOf(phoneList.y + phoneList.height, phoneNav.y),
-            "The complete phone passport must fit the scroll viewport: passport=$phonePassport, list=$phoneList, nav=$phoneNav")
+        var phoneDockTop = 0.0
         page.waitForCondition {
-            val headerBounds = header.boundingBox()
-            val visitBounds = visits.boundingBox()
-            val stripBounds = strip.boundingBox()
-            headerBounds != null && visitBounds != null && stripBounds != null &&
-                headerBounds.y >= 0 && stripBounds.y + stripBounds.height <= 844.0 - 88 &&
-                right.count() == 0 && headerBounds.height / 844.0 <= 0.30 &&
-                visitBounds.y >= headerBounds.y + headerBounds.height - 1 &&
-                stripBounds.y >= visitBounds.y + visitBounds.height - 1 &&
+            val layout = phoneLayout() ?: return@waitForCondition false
+            phoneDockTop = layout[9]
+            true
+        }
+        // Leave room for rounding on both edges and use the ACTUAL fixed dock, not
+        // the old desktop list height. Real gutter wheel only if scrolling is needed.
+        passport.scrollComposeInMainList(
+            verticalInset = 4.0,
+            browserBottomInset = 844.0 - phoneDockTop,
+            minimumStableMillis = 350L,
+            gutterOnly = true,
+        )
+        var priorPhoneLayout: List<Double>? = null
+        var stablePhoneSince = 0L
+        page.waitForCondition {
+            val frame = phoneLayout() ?: run {
+                priorPhoneLayout = null
+                return@waitForCondition false
+            }
+            data class Bounds(val x: Double, val y: Double, val width: Double, val height: Double) {
+                val bottom get() = y + height
+            }
+            fun bounds(i: Int) = Bounds(frame[i], frame[i + 1], frame[i + 2], frame[i + 3])
+            val phonePassport = bounds(0)
+            val phoneList = bounds(4)
+            val phoneNav = bounds(8)
+            val headerBounds = bounds(12)
+            val visitBounds = bounds(16)
+            val stripBounds = bounds(20)
+            // Preserve the full passport above the actual dock and the original
+            // compact single-column header/visits/weather geometry requirements.
+            val complete = phonePassport.y >= phoneList.y &&
+                phonePassport.bottom <= minOf(phoneList.bottom, phoneNav.y) &&
+                headerBounds.y >= 0 && stripBounds.bottom <= 844.0 - 88 &&
+                headerBounds.height / 844.0 <= 0.30 &&
+                visitBounds.y >= headerBounds.bottom - 1 &&
+                stripBounds.y >= visitBounds.bottom - 1 &&
                 kotlin.math.abs(headerBounds.x - stripBounds.x) <= 2
+            if (!complete) {
+                priorPhoneLayout = null
+                return@waitForCondition false
+            }
+            val previous = priorPhoneLayout
+            if (previous == null || frame.indices.any { kotlin.math.abs(frame[it] - previous[it]) >= 1.0 }) {
+                stablePhoneSince = System.nanoTime()
+            }
+            priorPhoneLayout = frame
+            System.nanoTime() - stablePhoneSince >= 350_000_000L
         }
         captureEvidence("airport-card-phone")
 
@@ -3187,4 +3245,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
             filteredFlights.filter(Locator.FilterOptions().setHasText("LO3002"))
         ).hasCount(0)
     }
+}
+
+/** A filled primary Save button has a broad solid interior; card chrome and labels do not. */
+internal fun isManualSaveButtonPaint(image: java.awt.image.BufferedImage): Boolean {
+    if (image.width < 40 || image.height < 30) return false
+    var matched = 0
+    var total = 0
+    for (y in image.height / 4 until image.height * 3 / 4 step 2) {
+        for (x in image.width / 5 until image.width * 4 / 5 step 2) {
+            val rgb = image.getRGB(x, y)
+            val red = (rgb ushr 16) and 255
+            val green = (rgb ushr 8) and 255
+            val blue = rgb and 255
+            if (kotlin.math.abs(red - 135) <= 8 && kotlin.math.abs(green - 156) <= 8 &&
+                kotlin.math.abs(blue - 243) <= 8) matched++
+            total++
+        }
+    }
+    return total > 0 && matched * 100 >= total * 60
 }

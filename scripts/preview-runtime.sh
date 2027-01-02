@@ -311,6 +311,7 @@ env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 \
   "--spring.web.resources.static-locations=file:$bundle/web/" \
   --spring.web.resources.cache.cachecontrol.no-store=true \
   "--tripventory.local.preview-static-root=file:$bundle/web/" \
+  --tripventory.local.preview-app-root=true \
   --server.compression.enabled=true --server.compression.min-response-size=1024 \
   --server.compression.mime-types=application/wasm,application/javascript,text/javascript,text/html,text/css,text/plain,application/json,application/xml,text/xml,image/svg+xml \
   --tripventory.local.demo-data.enabled="$fresh" --tripventory.local.demo-data.preview=true \
@@ -333,13 +334,13 @@ runtime_stage="scoped app shell and static assets"
 # Read the entire response before inspecting it: grep -q in a pipe can stop
 # curl early under pipefail. Never dump a returned HTML body into CI logs.
 root_html="$(mktemp "$state/root-html.XXXXXX")"
-if ! curl -fsS "$url/" -o "$root_html" || ! grep -q 'composeApp.js' "$root_html"; then
+if ! curl -fsS --max-time 10 "$url/" -o "$root_html" || ! grep -q 'composeApp.js' "$root_html"; then
   echo "Preview smoke failed: scoped root did not serve the Compose application." >&2
   exit 1
 fi
 rm -f -- "$root_html"
 root_html=""
-if ! curl -fsS -o /dev/null "$url/composeApp.js"; then
+if ! curl -fsS --max-time 10 -o /dev/null "$url/composeApp.js"; then
   echo "Preview smoke failed: scoped Compose JavaScript is unavailable." >&2
   exit 1
 fi

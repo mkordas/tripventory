@@ -471,6 +471,7 @@ if $PREVIEW; then
   # Only the GitHub-authenticated private forwarded port may reach the local demo.
   PREVIEW_ARGS=(--server.address=127.0.0.1 --server.forward-headers-strategy=framework
     "--spring.web.resources.static-locations=file:$WEB_DIST_DIR/"
+    --tripventory.local.preview-app-root=true
     --spring.web.resources.cache.cachecontrol.no-store=true)
 fi
 if $PREVIEW_LITE; then

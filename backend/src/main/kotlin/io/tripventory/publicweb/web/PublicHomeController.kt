@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Condition
 import org.springframework.context.annotation.ConditionContext
 import org.springframework.context.annotation.Conditional
 import org.springframework.core.type.AnnotatedTypeMetadata
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.CacheControl
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -29,14 +30,12 @@ class PublicHomeOutsideLocalPreview : Condition {
 }
 
 @RestController
-@Conditional(PublicHomeOutsideLocalPreview::class)
 class PublicHomeController(
     private val catalogue: PublicCatalogueFacade,
     private val layout: PublicHtmlLayout,
     private val i18n: PublicWebI18n,
     private val properties: PublicWebProperties,
 ) {
-    @GetMapping("/", produces = [MediaType.TEXT_HTML_VALUE])
     fun homeEn(): ResponseEntity<String> = renderHome(PublicLocale.EN)
 
     @GetMapping("/pl", "/pl/", produces = [MediaType.TEXT_HTML_VALUE])
@@ -210,4 +209,14 @@ class PublicHomeController(
             .cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePublic())
             .body(html)
     }
+}
+
+/** The explicit private static-app preview reserves its scoped root for Boot's welcome page.
+ * Public SSR remains the default, and the localized public home is independent of this entry point. */
+@RestController
+@Conditional(PublicHomeOutsideLocalPreview::class)
+@ConditionalOnProperty(name = ["tripventory.local.preview-app-root"], havingValue = "false", matchIfMissing = true)
+class PublicRootController(private val home: PublicHomeController) {
+    @GetMapping("/", produces = [MediaType.TEXT_HTML_VALUE])
+    fun homeEn(): ResponseEntity<String> = home.homeEn()
 }

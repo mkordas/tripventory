@@ -87,6 +87,9 @@ internal class AppSessionController(
     private var timedHistoryKnown = cachedFlightsOrNull() != null
     private var dateOnlyHistoryKnown = cachedDateOnlyFlightsOrNull() != null
     private val historyLoadMutex = Mutex()
+    // First complete load is startup hydration, even with cached/partial rows.
+    private val historyBaselineEstablished = MutableStateFlow(false)
+    private val _mappaHistoryRevision = MutableStateFlow(0L)
     private var lateDateReceipt: Job? = null
     private data class HistorySourceRead(val job: Job, val abort: () -> Unit)
     private var timedHistorySource: HistorySourceRead? = null
@@ -117,6 +120,7 @@ internal class AppSessionController(
 
     val state: StateFlow<AddFlightState> = _state.asStateFlow()
     val flightHistoryAvailability: State<FlightHistoryAvailability> = _flightHistoryAvailability
+    val mappaHistoryRevision: StateFlow<Long> = _mappaHistoryRevision.asStateFlow()
     val briefingAccessAllowed = _briefingAccessAllowed.asStateFlow()
     val briefingMutations = _briefingMutations.asStateFlow()
     fun canReadFlightBriefing(flightId: String): Boolean =
@@ -221,6 +225,7 @@ internal class AppSessionController(
         close() // discard work launched under the previous session
         controllerClosed = false
         val session = recapSessionGeneration
+        historyBaselineEstablished.value = false
         briefingHistoryResolved = false
         briefingPendingHydrated = false
         briefingHistoryDenied = briefingHistoryWasDenied(readCache)
@@ -273,8 +278,18 @@ internal class AppSessionController(
     }
 
     fun dispatch(event: AddFlightEvent) {
-        _state.update { AddFlightReducer.reduce(it, event) }
+        if (controllerClosed) return
+        publishFlightState { AddFlightReducer.reduce(it, event) }
     }
+
+    private fun publishFlightState(transform: (AddFlightState) -> AddFlightState): Boolean {
+        var changed = false
+        _state.update { current -> transform(current).also { changed = it.savedFlights != current.savedFlights } }
+        if (changed) markCommittedHistoryMutation()
+        return changed
+    }
+
+    private fun markCommittedHistoryMutation() { _mappaHistoryRevision.update { it + 1L } }
 
     fun dismissMessages() {
         _state.value = _state.value.copy(noticeMessage = null, errorMessage = null)
@@ -295,6 +310,13 @@ internal class AppSessionController(
 
     fun launchLoads(loads: List<AppLoad>) {
         launchForSession(cancelOnClose = true) { runLoads(loads) }
+    }
+
+    /** Only certified mutations invalidate the atlas before the next history response. */
+    fun launchLoadsAfterHistoryMutation(loads: List<AppLoad>) {
+        if (controllerClosed) return
+        markCommittedHistoryMutation()
+        launchLoads(loads)
     }
 
     fun selectRecapYear(year: Int?) {
@@ -485,7 +507,7 @@ internal class AppSessionController(
             updateBriefingAccess()
             setBriefingHistoryDenied(readCache, true)
             timedHistoryKnown = false
-            _state.update { AddFlightReducer.reduce(it, FlightsLoaded(it.savedFlights.filter { row -> row.dateOnly })) }
+            publishFlightState { AddFlightReducer.reduce(it, FlightsLoaded(it.savedFlights.filter { row -> row.dateOnly })) }
             _flightHistoryAvailability.value = cachedHistoryAvailability()
             if (!readCache.resolvePrivateRead(
                     timedKey, timedAttempt, false, listOf(timedKey, OfflineReadCache.KEY_FLIGHT_BRIEFINGS),
@@ -506,7 +528,13 @@ internal class AppSessionController(
         if (freshTimedRows != null && !timedRecovery && !readCache.privateReadDenied(timedKey) &&
             _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING && _state.value.savedFlights.isEmpty()) {
             timedHistoryKnown = true
-            _state.update { current -> AddFlightReducer.reduce(current, FlightsLoaded(freshTimedRows.map { it.toSavedOption() })) }
+            val publishTimed: (AddFlightState) -> AddFlightState = { current ->
+                AddFlightReducer.reduce(current, FlightsLoaded(freshTimedRows.map { it.toSavedOption() }))
+            }
+            // Startup hydration establishes the baseline. A later successful retry, however,
+            // changes already-observed history at this early publication, not at final hydration.
+            if (historyBaselineEstablished.value) publishFlightState(publishTimed)
+            else _state.update(publishTimed)
         }
         // Retire the previous generation before opening a new date-only attempt.
         lateDateReceipt?.cancel()
@@ -524,7 +552,7 @@ internal class AppSessionController(
             updateBriefingAccess()
             setBriefingHistoryDenied(readCache, true)
             dateOnlyHistoryKnown = false
-            _state.update { AddFlightReducer.reduce(it, FlightsLoaded(it.savedFlights.filterNot { row -> row.dateOnly })) }
+            publishFlightState { AddFlightReducer.reduce(it, FlightsLoaded(it.savedFlights.filterNot { row -> row.dateOnly })) }
             _flightHistoryAvailability.value = cachedHistoryAvailability()
             if (!readCache.resolvePrivateRead(
                     dateKey, dateAttempt, false, listOf(dateKey, OfflineReadCache.KEY_FLIGHT_BRIEFINGS),
@@ -558,14 +586,18 @@ internal class AppSessionController(
         // A superseded persistence attempt must not establish a known total.
         timedHistoryKnown = timedHistoryKnown || timed.isSuccess
         dateOnlyHistoryKnown = dateOnlyHistoryKnown || dates.isSuccess
+        var historyChanged = false
         _state.update { current ->
             val timedRows = timed.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filterNot { it.dateOnly }.takeUnless { readCache.privateReadDenied(timedKey) }.orEmpty()
             val dateRows = dates.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filter { it.dateOnly }.takeUnless { readCache.privateReadDenied(dateKey) }.orEmpty()
             val rows = if (dateRows.isEmpty()) timedRows else (timedRows + dateRows).sortedByDescending {
                 (it.actualDepartureLocal ?: it.scheduledDepartureLocal).orEmpty().take(10)
             }
+            historyChanged = rows != current.savedFlights
             AddFlightReducer.reduce(current, FlightsLoaded(rows))
         }
+        if (historyBaselineEstablished.value && historyChanged) markCommittedHistoryMutation()
+        historyBaselineEstablished.value = true
         if (timed.isSuccess && dates.isSuccess) {
             val granted = !readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE) ||
                 readCache.grantFlightBriefingHistory(
@@ -695,9 +727,12 @@ internal class AppSessionController(
                 .onSuccess { saved ->
                     if (!sessionActive(session)) return@onSuccess
                     val savedFlight = saved.toSavedOption()
-                    _state.value = AddFlightReducer.reduce(_state.value, FlightSaved(savedFlight)).copy(
-                        noticeMessage = strings().text(UiTextAviation.FLIGHT_ADDED, savedFlight.flightNumber)
-                    )
+                    val changed = publishFlightState { current ->
+                        AddFlightReducer.reduce(current, FlightSaved(savedFlight)).copy(
+                            noticeMessage = strings().text(UiTextAviation.FLIGHT_ADDED, savedFlight.flightNumber),
+                        )
+                    }
+                    if (!changed) markCommittedHistoryMutation()
                     runLoads(reloadsAfterFlightChange())
                 }
                 .onFailure { error ->
@@ -773,6 +808,7 @@ internal class AppSessionController(
                     .onSuccess {
                         if (!sessionActive(session)) return@onSuccess
                         _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CORRECTION_SAVED), errorMessage = null)
+                        markCommittedHistoryMutation()
                         runLoads(reloadsAfterFlightChange())
                     }
                     .onFailure { error ->
@@ -809,7 +845,9 @@ internal class AppSessionController(
                 runCatching { flightApi.correctFlight(flight.id, request) }
                     .onSuccess {
                         if (!sessionActive(session)) return@onSuccess
+                        markCommittedHistoryMutation()
                         runLoads(reloadsAfterFlightChange())
+                        if (!sessionActive(session)) return@onSuccess
                         _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CANCELLED), errorMessage = null)
                     }
                     .onFailure { error ->
