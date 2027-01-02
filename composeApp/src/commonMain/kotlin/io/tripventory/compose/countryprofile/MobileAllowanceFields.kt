@@ -16,7 +16,14 @@ import kotlinx.datetime.LocalDate
 internal fun MobileAllowanceFields(state: MobileState, today: LocalDate, key: String, day: LocalDate) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
-    StepDateField(day.toString(), { state.arrival = runCatching { LocalDate.parse(it) }.getOrNull() },
+    StepDateField(day.toString(), {
+        val next = runCatching { LocalDate.parse(it) }.getOrNull()
+        if (next != day) {
+            state.firstReady = false
+            state.resetFollowing(0)
+            state.arrival = next
+        }
+    },
         strings.text("cp.net.start"), "cp-mobile-start", allowFuture = true, todayOverride = today)
     val line = state.line
     var edit by remember(line) { mutableStateOf(state.through.isNotEmpty()) }
@@ -47,13 +54,22 @@ internal fun MobileAllowanceFields(state: MobileState, today: LocalDate, key: St
     Text(strings.text("cp.net.days"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(1, 3, 5, 7, 10, 15, 30).forEach { n ->
-            FilterChip(state.days == n, { state.days = n }, label = { Text(n.toString()) })
+            FilterChip(state.days == n, {
+                if (state.days != n) {
+                    state.firstReady = false
+                    state.resetFollowing(0)
+                    state.days = n
+                }
+            }, label = { Text(n.toString()) })
         }
     }
     Text(strings.text("cp.net.usage"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(1, 3, 5, 10, 20).forEach { gb ->
-            FilterChip(state.planned == gb, { state.planned = gb }, label = { Text("$gb GB") },
+            FilterChip(state.planned == gb, {
+                if (state.planned != gb) state.firstReady = false
+                state.planned = gb
+            }, label = { Text("$gb GB") },
                 modifier = Modifier.testTag("cp-mobile-gb-$gb"))
         }
     }

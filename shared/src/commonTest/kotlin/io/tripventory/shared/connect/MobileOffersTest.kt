@@ -23,6 +23,22 @@ class MobileOffersTest {
         assertTrue(selection.destinationLinks(listOf(link, link.copy(url = "https://airalo.example/other")), 1, false).isEmpty())
     }
 
+    @Test fun exactValidityAcrossMidHourFlightsAndReturnVisits() {
+        val dayPass = offer.copy(days = 1)
+        val start = 10L * 3600 + 2400
+        val stop = DataRequest("UGA", 2, 1, arrivalSecond = start, departureSecond = start + 86400)
+        fun compare(vararg stops: DataRequest) = compareMobilePlans(stops.toList(), listOf(dayPass), 1, false, false)
+        assertTrue(compare(stop).gaps.isEmpty())
+        assertEquals(1, compare(stop.copy(departureSecond = start + 86401)).gaps.size)
+        val first = stop.copy(departureSecond = start + 3000)
+        val second = stop.copy(key = "RWA", arrivalSecond = start + 8000)
+        assertEquals(1, compare(second, first).installations)
+        assertTrue(compare(second, first).gaps.isEmpty())
+        assertEquals(1, compare(first, second.copy(departureSecond = start + 86401)).gaps.size)
+        assertEquals(1, compare(DataRequest("UGA", 1, 1, localDay = kotlinx.datetime.LocalDate(2027, 2, 13)),
+            DataRequest("RWA", 1, 1, localDay = kotlinx.datetime.LocalDate(2027, 2, 20))).gaps.size)
+    }
+
     @Test fun regionalPlanOnlyWhenValid() {
         fun compare(now: Long, product: MobileOffer = offer) =
             compareMobilePlans(request, listOf(product), now, hotspot = true, fewest = false)

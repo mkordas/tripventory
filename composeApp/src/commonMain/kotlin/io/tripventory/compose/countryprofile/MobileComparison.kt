@@ -142,7 +142,7 @@ internal fun MobileComparison(
     }
     val chosen = purchases.map { it.second }
     val gaps = plan.gaps.map { gap ->
-        val date = requests.find { it.startHour == gap.start && it.key == gap.key }?.localDay
+        val date = requests.find { it.arrivalSecond == gap.startSecond && it.key == gap.key }?.localDay
         (names[gap.key] ?: gap.key) + (date?.let { " · " + strings.date(it.toString()) } ?: "")
     }
     if (route.size > 1 && chosen.isNotEmpty()) {
@@ -176,7 +176,7 @@ internal fun MobileComparison(
             HorizontalDivider()
             Text(strings.text("cp.net.ad") + " · " + seller, style = MaterialTheme.typography.labelLarge)
             Text(covered.joinToString(" → ") { stop ->
-                val date = if (offer.repeatable) requests.find { it.key == stop.key && it.startHour == stop.start }?.localDay else null
+                val date = if (offer.repeatable) requests.find { it.key == stop.key && it.arrivalSecond == stop.startSecond }?.localDay else null
                 (names[stop.key] ?: stop.key) + (date?.let { " · " + strings.date(it.toString()) } ?: "")
             })
             if (isLink) Text(strings.text("cp.net.linkOnly"), style = MaterialTheme.typography.bodyMedium)
@@ -265,26 +265,41 @@ internal fun MobileRouteEditor(state: MobileState, directory: TravellerDirectory
         run {
             Text("${index + 1}. ${names[stop.key] ?: stop.key} · ${stop.gb} GB",
                 modifier = Modifier.testTag("cp-mobile-stop-$index"))
+            FilterChip(stop.covered, {
+                extra = extra.toMutableList().apply { set(position, stop.copy(covered = !stop.covered)) }
+            }, label = { Text(strings.text("cp.net.done")) }, modifier = Modifier.testTag("cp-mobile-ready-$index"))
             io.tripventory.compose.StepDateField(stop.localDay?.toString().orEmpty(), { value ->
                 val day = runCatching { LocalDate.parse(value) }.getOrNull()
-                extra = extra.toMutableList().apply {
-                    set(index - 1, stop.copy(localDay = day, startHour = day?.toEpochDays()?.toLong()?.times(24), endHour = null))
+                if (day != stop.localDay) {
+                    extra = extra.toMutableList().apply {
+                        set(position, stop.copy(localDay = day, startHour = day?.toEpochDays()?.times(24L),
+                            endHour = null, arrivalSecond = null, departureSecond = null, covered = false))
+                    }
+                    state.resetFollowing(index)
                 }
             }, strings.text("cp.net.start"), "cp-mobile-date-$index", allowFuture = true)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(1, 3, 5, 7, 10, 15, 30).forEach { n ->
                     FilterChip(stop.days == n, {
-                        extra = extra.toMutableList().apply { set(index - 1, stop.copy(days = n, endHour = null)) }
+                        if (n != stop.days) {
+                            extra = extra.toMutableList().apply {
+                                set(position, stop.copy(days = n, endHour = null, departureSecond = null, covered = false))
+                            }
+                            state.resetFollowing(index)
+                        }
                     }, label = { Text(n.toString()) })
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(1, 3, 5, 10, 20).forEach { gb ->
                     FilterChip(stop.gb == gb, {
-                        extra = extra.toMutableList().apply { set(index - 1, stop.copy(gb = gb)) }
+                        if (gb != stop.gb) extra = extra.toMutableList().apply { set(position, stop.copy(gb = gb, covered = false)) }
                     }, label = { Text("$gb GB") })
                 }
-                TextButton({ extra = extra.toMutableList().apply { removeAt(index - 1) } }) {
+                TextButton({
+                    extra = extra.toMutableList().apply { removeAt(position) }
+                    state.resetFollowing(position)
+                }) {
                     Text(strings.text("cp.net.remove"))
                 }
             }

@@ -91,6 +91,13 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-mobile-matched")).containsText("1/2")
         assertThat(page.locator("#cp-mobile-gaps")).containsText("Japan")
         assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Saba")
+        tapMobile("-ready-1")
+        assertThat(page.locator("#cp-mobile-matched")).containsText("2/2")
+        assertThat(page.locator("#cp-mobile-link-MOBIMATTER-JPN")).hasCount(0)
+        assertThat(page.locator("#cp-mobile-gaps")).hasCount(0)
+        tapMobile("-ready-1")
+        assertThat(page.locator("#cp-mobile-matched")).containsText("1/2")
+        assertThat(page.locator("#cp-mobile-link-MOBIMATTER-JPN")).containsText("Japan")
         check(reads.get() == 1)
         tapMobile("-link-MOBIMATTER-JPN")
         page.waitForCondition { heldVerification != null }

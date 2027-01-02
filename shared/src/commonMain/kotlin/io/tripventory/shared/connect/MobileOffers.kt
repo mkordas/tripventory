@@ -52,6 +52,7 @@ data class MobileOffer(
 
 data class DataRequest(val key: String, val days: Int, val gb: Int, val startHour: Long? = null, val covered: Boolean = false,
     val localDay: LocalDate? = null, val endHour: Long? = null,
+    val arrivalSecond: Long? = null, val departureSecond: Long? = null,
 ) {
     init { require(key.isNotBlank() && days in 1..365 && gb in 1..1000) }
 }
@@ -68,15 +69,27 @@ fun Selection.destinationLinks(offers: List<MobileOffer>, now: Long, hotspot: Bo
     return missing.flatMap { key -> eligible[key].orEmpty().distinctBy { it.partner } }
 }
 
+/** Use a single clock for ranking and allowance allocation. Never round a 24h stay up to 25h. */
+private fun List<DataRequest>.timed(firstSecond: Long): List<DataRequest> {
+    var cursor = firstSecond
+    return map { request ->
+        val start = request.arrivalSecond ?: request.startHour?.times(3600L)
+            ?: request.localDay?.let { it.toEpochDays() * 86400L } ?: cursor
+        val end = request.departureSecond ?: request.endHour?.times(3600L) ?: (start + request.days * 86400L)
+        cursor = end
+        request.copy(startHour = start.floorDiv(3600L), endHour = (end + 3599L).floorDiv(3600L),
+            arrivalSecond = start, departureSecond = end)
+    }
+}
+
 /** Undated manual stops follow the preceding interval, always conditional on activation at the first stop. */
 fun compareMobilePlans(
     requests: List<DataRequest>, offers: List<MobileOffer>, now: Long, hotspot: Boolean, fewest: Boolean,
 ): Selection {
-    var offset = 0L
-    val stops = requests.map { request ->
-        val start = request.startHour ?: offset
-        offset = request.endHour ?: (start + request.days * 24L)
-        DataStop(request.key, start, offset, request.gb * 1000, covered = request.covered)
+    val stops = requests.timed(0L).map { request ->
+        DataStop(request.key, requireNotNull(request.startHour), requireNotNull(request.endHour),
+            request.gb * 1000, covered = request.covered, startSecond = requireNotNull(request.arrivalSecond),
+            endSecond = requireNotNull(request.departureSecond))
     }
     return selectPlans(stops, offers.mapNotNull { it.asPlan(now) }, now, esim = true,
         requireHotspot = hotspot, preferInstallations = fewest)
@@ -85,14 +98,11 @@ fun compareMobilePlans(
 /** Charge one balance in chronological order. Keep protected visits on the original time axis. */
 fun RoamingRules.evaluateRoute(route: List<DataRequest>, template: Visit, today: LocalDate): List<DataRequest> {
     var balance = template.allowance?.remainingMb
-    var start = template.day.toEpochDays() * 24
-    return route.mapIndexed { index, request ->
-        val hour = request.startHour ?: request.localDay?.let { it.toEpochDays() * 24L } ?: start
-        start = request.endHour ?: (hour + request.days * 24L)
-        val day = request.localDay ?: LocalDate.fromEpochDays((hour / 24).toInt())
-        request.copy(startHour = hour, localDay = day,
+    return route.timed(template.day.toEpochDays() * 86400L).mapIndexed { index, request ->
+        val day = request.localDay ?: LocalDate.fromEpochDays(requireNotNull(request.arrivalSecond).floorDiv(86400L).toInt())
+        request.copy(localDay = day,
             covered = request.covered || (index == 0 && template.alreadyConnected) || request.key == template.line)
-    }.sortedBy { it.startHour }.map { request ->
+    }.sortedBy { it.arrivalSecond }.map { request ->
         if (request.covered) return@map request
         val visit = template.copy(destination = request.key, day = requireNotNull(request.localDay),
             plannedMb = request.gb * 1000L, allowance = template.allowance?.copy(remainingMb = balance))

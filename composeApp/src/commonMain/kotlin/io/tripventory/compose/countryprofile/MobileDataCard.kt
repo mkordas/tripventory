@@ -64,10 +64,24 @@ internal class MobileState(val cache: OfflineReadCache?, val api: TravelDataApi?
     var days by mutableStateOf(3)
     val stops = mutableStateOf(listOf<DataRequest>())
     var esim by mutableStateOf<Boolean?>(null)
+    var firstReady by mutableStateOf(false)
+
+    // A changed interval moves subsequent undated stops until the next fixed date.
+    fun resetFollowing(from: Int) {
+        val updated = stops.value.toMutableList()
+        for (i in from until updated.size) {
+            val stop = updated[i]
+            if (stop.localDay != null || stop.startHour != null) break
+            updated[i] = stop.copy(covered = false)
+        }
+        stops.value = updated
+    }
 
     fun choose(key: String?) {
         if (key == null || key != line) {
             alternative = false
+            firstReady = false
+            stops.value = stops.value.map { it.copy(covered = false) }
             validFrom = null
             destination = null
             through = ""
@@ -146,7 +160,7 @@ internal fun MobileDataCard(
     val today = date ?: return
     val pageFocus = androidx.compose.ui.platform.LocalFocusManager.current
     val initial = itinerary.firstOrNull()
-    val visit = state.visit(mapKey, today, item?.completed == true).let { it.copy(day = state.arrival ?: initial?.stop?.localDay ?: landed ?: today) }
+    val visit = state.visit(mapKey, today, item?.completed ?: state.firstReady).let { it.copy(day = state.arrival ?: initial?.stop?.localDay ?: landed ?: today) }
     val advice = state.rules.forStay(visit, today, state.days)
     val domestic = mapKey == "POL" && visit.line == "POL" && !advice.onboard
     val color = if (domestic || advice.verdict == Verdict.INCLUDED) TripventorySemanticColors.success
@@ -258,6 +272,11 @@ internal fun MobileDataCard(
                     if (state.line == "POL" && state.esim == true && state.api != null) {
                         MobileComparison(state.api, state, mapKey, directory, advice, visit, today, initial?.stop, editTrip)
                     }
+                }
+                if (item == null && !state.onboard && state.line != null && !domestic) {
+                    FilterChip(state.firstReady, { state.firstReady = !state.firstReady },
+                        label = { Text("$name · " + strings.text("cp.net.done")) },
+                        modifier = Modifier.testTag("cp-mobile-done"))
                 }
                 if (item != null && toggle != null) {
                     FilterChip(item.completed, { toggle(item.key, !item.completed) },

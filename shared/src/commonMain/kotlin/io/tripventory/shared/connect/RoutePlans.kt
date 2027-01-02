@@ -1,11 +1,12 @@
 package io.tripventory.shared.connect
 
-/** UTC hours, end exclusive. A stop represents one indivisible data requirement. */
+/** UTC hour bounds with optional exact flight times. End is exclusive. */
 data class DataStop(
     val key: String, val start: Long, val end: Long, val mb: Int,
     val covered: Boolean = false, val cancelled: Boolean = false, val transitOnly: Boolean = false,
+    val startSecond: Long = start * 3600L, val endSecond: Long = end * 3600L,
 ) {
-    init { require(key.isNotBlank() && end > start && mb >= 0) }
+    init { require(key.isNotBlank() && end > start && mb >= 0 && endSecond > startSecond) }
 }
 
 /** Only verified first-use plans with a single shared pool and no unresolved limits. */
@@ -43,13 +44,13 @@ fun selectPlans(
     requireHotspot: Boolean = false, preferInstallations: Boolean = false,
 ): Selection {
     val stops = route.filterNot { it.cancelled || it.transitOnly || it.covered || it.mb == 0 }
-        .sortedWith(compareBy(DataStop::start, DataStop::end, DataStop::key, DataStop::mb))
+        .sortedWith(compareBy(DataStop::startSecond, DataStop::endSecond, DataStop::key, DataStop::mb))
     val needs = stops.groupBy { it.key }
     val keys = needs.keys
     val candidates = catalogue.asSequence().filter { esim && (!requireHotspot || it.hotspot) }
         .mapNotNull { it.current(now) }.filter { plan ->
             plan.verifiedKeys.any { key ->
-                needs[key].orEmpty().any { it.mb <= plan.mb && it.end - it.start in 1L..plan.hours.toLong() }
+                needs[key].orEmpty().any { it.mb <= plan.mb && it.endSecond - it.startSecond in 1L..(plan.hours * 3600L) }
             }
         }
         .distinct().groupBy { it.sku }.values.mapNotNull { it.singleOrNull() }.sortedBy { it.sku }
@@ -79,7 +80,7 @@ fun selectPlans(
     val bySku = mutableMapOf<String, Plan>()
     val byKey = eligible.flatMap { plan -> plan.verifiedKeys.filter(keys::contains).map { it to plan } }
         .groupBy({ it.first }, { it.second })
-    data class Use(val start: Long, val remaining: Int)
+    data class Use(val startSecond: Long, val remaining: Int)
     val used = mutableMapOf<String, Use>()
     val picks = mutableListOf<String?>()
     val winners = mutableMapOf<String?, Selection>()
@@ -115,8 +116,8 @@ fun selectPlans(
             for (purchase in options) {
                 if (budget <= 0) break
                 val old = used[purchase]
-                val pool = old ?: Use(stop.start, plan.mb)
-                if (stop.mb > pool.remaining || stop.end - pool.start !in 1L..plan.hours.toLong()) continue
+                val pool = old ?: Use(stop.startSecond, plan.mb)
+                if (stop.mb > pool.remaining || stop.endSecond - pool.startSecond !in 1L..(plan.hours * 3600L)) continue
                 bySku[purchase] = plan
                 used[purchase] = pool.copy(remaining = pool.remaining - stop.mb)
                 picks.add(purchase)

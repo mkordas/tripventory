@@ -31,11 +31,36 @@ class MobileItineraryTest {
         assertTrue(roadDataStops(stops + stop(6, "RWA", 20, 21).copy(departureOn = null), directory, today).isEmpty())
     }
 
+    @Test fun changingDatesResetsOnlyDependentReadinessAndSwitchingSimResetsAll() {
+        val state = MobileState(null)
+        state.choose("POL")
+        state.firstReady = true
+        val relative = DataRequest("UGA", 2, 1, covered = true)
+        val fixed = relative.copy(key = "RWA", localDay = kotlinx.datetime.LocalDate(2027, 2, 15))
+        state.stops.value = listOf(relative, fixed, relative)
+        state.resetFollowing(0)
+        assertEquals(listOf(false, true, true), state.stops.value.map { it.covered })
+        state.choose("ITA")
+        assertTrue(!state.firstReady)
+        assertTrue(state.stops.value.none { it.covered })
+    }
+
     @Test fun airportChangeNeedsTheActualAdjacentFlight() {
         val next = leg("HND", "ICN", "KOR", 72, 90)
         val first = leg("KRK", "NRT", "JPN", 10, 65).copy(groundTransfer = true, nextId = next.flight.id)
         assertEquals(listOf(first, next), listOf(first, next).connectedJourney())
         assertEquals(1, listOf(first.copy(nextId = "MISSING"), next).connectedJourney().size)
+    }
+
+    @Test fun departureUsesTheActualOffsetAndFallsBackToScheduledLocalTime() {
+        val flight = leg("NRT", "KRK", "POL", 10, 25).flight.copy(
+            scheduledDepartureLocal = "2027-01-03T02:15", scheduledDepartureOffset = "+09:00")
+        assertEquals("2027-01-02T17:15:00Z", flight.mobileDeparture().toString())
+        val timed = flight.copy(scheduledDepartureInstant = "2027-01-02T17:30:00Z")
+        assertEquals("2027-01-02T17:30:00Z", timed.mobileDeparture().toString())
+        val delayed = timed.copy(actualDepartureLocal = "2027-01-03T03:45", actualDepartureOffset = "+09:00")
+        assertEquals("2027-01-02T18:45:00Z", delayed.mobileDeparture().toString())
+        assertEquals(null, delayed.copy(actualDepartureLocal = "invalid").mobileDeparture())
     }
 
     @Test fun actualOffsetWinsAcrossTheDateLine() {

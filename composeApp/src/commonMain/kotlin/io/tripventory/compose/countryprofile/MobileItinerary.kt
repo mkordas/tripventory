@@ -23,14 +23,32 @@ internal fun shortMobileTransit(arrival: Instant, departure: Instant): Boolean =
 internal fun Instant.mobileDay(zone: String): LocalDate? =
     io.tripventory.compose.platformDateInZone(toEpochMilliseconds(), zone)?.let { LocalDate.parse(it) }
 
-internal fun SavedFlightOption.mobileArrival(): Instant? {
-    val actual = actualArrivalLocal
-    if (actual == null && scheduledArrivalInstant != null) return Instant.parse(requireNotNull(scheduledArrivalInstant))
-    val local = LocalDateTime.parse(actual ?: scheduledArrivalLocal ?: return null)
-    val offset = if (actual != null) actualArrivalOffset else scheduledArrivalOffset
-    return if (!offset.isNullOrBlank()) local.toInstant(UtcOffset.parse(offset))
-        else local.toInstant(TimeZone.of(actualArrivalZone ?: arrivalZone))
+private fun flightTime(
+    actualLocal: String?, actualOffset: String?, actualZone: String?,
+    scheduledInstant: String?, scheduledLocal: String?, scheduledOffset: String?, scheduledZone: String,
+): Instant? {
+    if (actualLocal == null && scheduledInstant != null) {
+        val instant = runCatching { Instant.parse(scheduledInstant) }.getOrNull()
+        if (instant != null) return instant
+    }
+    val raw = actualLocal ?: scheduledLocal ?: return null
+    val offset = if (actualLocal != null) actualOffset else scheduledOffset
+    val zone = if (actualLocal != null) actualZone ?: scheduledZone else scheduledZone
+    return runCatching {
+        val local = LocalDateTime.parse(raw)
+        if (!offset.isNullOrBlank()) local.toInstant(UtcOffset.parse(offset)) else local.toInstant(TimeZone.of(zone))
+    }.getOrNull()
 }
+
+internal fun SavedFlightOption.mobileArrival() = flightTime(
+    actualArrivalLocal, actualArrivalOffset, actualArrivalZone,
+    scheduledArrivalInstant, scheduledArrivalLocal, scheduledArrivalOffset, arrivalZone,
+)
+
+internal fun SavedFlightOption.mobileDeparture() = flightTime(
+    actualDepartureLocal, actualDepartureOffset, actualDepartureZone,
+    scheduledDepartureInstant, scheduledDepartureLocal, scheduledDepartureOffset, departureZone,
+)
 
 /** Require an unambiguous country. A nearby coastline is not evidence of island coverage. */
 @Composable
@@ -42,8 +60,9 @@ internal fun mobileItinerary(directory: TravellerDirectory): List<MobileLeg> {
         produceState(emptyList<MobileLeg>()) {
             val airports = cancellableRunCatching { sources.airports.all() }.getOrNull() ?: return@produceState
             val legs = sources.planned.filterNot { it.dateOnly || it.status in setOf("CANCELLED", "CANCELED") }
-                .sortedBy { it.scheduledDepartureInstant?.let { raw -> runCatching { Instant.parse(raw) }.getOrNull() } }
-            value = legs.mapIndexedNotNull { i, flight ->
+                .map { it to it.mobileDeparture() }
+                .sortedBy { it.second }
+            value = legs.mapIndexedNotNull { i, (flight, _) ->
                 val code = flight.actualDestinationIata ?: flight.scheduledDestinationIata ?: flight.destinationIata
                 val airport = plannedTripAirport(airports, code) ?: return@mapIndexedNotNull null
                 val country = directory.countries.singleOrNull { airport.countryName in it.countryNames }
@@ -52,19 +71,22 @@ internal fun mobileItinerary(directory: TravellerDirectory): List<MobileLeg> {
                     val zone = flight.actualArrivalZone ?: flight.arrivalZone
                     val arrival = flight.mobileArrival() ?: return@runCatching null
                     if (arrival < Clock.System.now()) return@runCatching null
-                    val following = legs.getOrNull(i + 1)
+                    val following = legs.getOrNull(i + 1)?.first
                     // Different airports in the same country are a stay, never a sterile connection.
                     val next = following?.takeIf {
                         it.originIata == code || plannedTripAirport(airports, it.originIata)?.countryName == airport.countryName
                     }
-                    val departure = next?.scheduledDepartureInstant?.let { Instant.parse(it) }
-                    if (departure != null && departure <= arrival) return@runCatching null
+                    val departure = if (next != null) legs[i + 1].second else null
+                    if (next != null && departure == null) return@runCatching null
+                    if (departure != null && departure.epochSeconds <= arrival.epochSeconds) return@runCatching null
                     val transit = departure != null && next?.originIata == code && shortMobileTransit(arrival, departure)
                     val first = arrival.mobileDay(zone) ?: return@runCatching null
                     val days = departure?.let { first.daysUntil(requireNotNull(it.mobileDay(zone))) + 1 } ?: 3
                     val hour = arrival.epochSeconds / 3600
                     MobileLeg(flight, DataRequest(country.key, days, 1, hour, localDay = first,
-                        endHour = departure?.let { (it.epochSeconds + 3599) / 3600 }), airport.cityName, transit, following?.id, next != null && next.originIata != code)
+                        endHour = departure?.let { (it.epochSeconds + 3599) / 3600 },
+                        arrivalSecond = arrival.epochSeconds, departureSecond = departure?.epochSeconds),
+                        airport.cityName, transit, following?.id, next != null && next.originIata != code)
                 }.getOrNull()
             }
         }.value
