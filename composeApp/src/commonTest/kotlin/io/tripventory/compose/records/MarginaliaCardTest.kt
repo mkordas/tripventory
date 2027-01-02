@@ -258,7 +258,7 @@ class MarginaliaCardTest {
                 reader.read(Any(), null, cache.privateReadRevocations.value, { true }, { true }) {
                     calls++
                     Json.decodeFromString(MarginaliaSummaryDto.serializer(),
-                        "{"availability":"EMPTY","asOf":"2025-01-01","facts":[],"coverage":{"eligibleFlights":0,"resolvedFlights":0,"timedFlights":0,"airports":0,"airportsWithCountry":0,"airportsWithIsland":0,"airportsWithCityAndContinent":0}}")
+                        """{"availability":"EMPTY","asOf":"2025-01-01","facts":[],"coverage":{"eligibleFlights":0,"resolvedFlights":0,"timedFlights":0,"airports":0,"airportsWithCountry":0,"airportsWithIsland":0,"airportsWithCityAndContinent":0}}""")
                 }
             }
             testScheduler.runCurrent()
