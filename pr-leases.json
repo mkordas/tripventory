@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1300": {
+      "owner": "dot-c1300-ready-evidence",
+      "expectedHead": "591b0e755f51d7aaa62a8986839cdb894fe0177f",
+      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
+      "leaseUntil": "2027-01-02T10:14:44.743Z"
+    }
+  }
 }
