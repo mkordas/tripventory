@@ -340,12 +340,15 @@ fun RoadTripPanel(
             delay(220)
             val searches = listOf("CITY", "ATTRACTION").map { type ->
                 async {
-                    cancellableRunCatching {
+                    // Offline answers come straight from the saved copy instead of waiting for requests to fail.
+                    val online = if (OfflineMode.disconnected.value) null else cancellableRunCatching {
                         if (type == "CITY") api.searchCities(trimmed) else travelDataApi.searchPlaces(trimmed, type)
-                    }.getOrNull() ?: placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed, type, language = strings.language.code)
+                    }.getOrNull()
+                    online ?: placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed, type, language = strings.language.code)
                 }
             }
-            val airports = searchTripAirports(trimmed, airportDirectory, airportCatalogue)
+            val directory = airportDirectory.takeUnless { OfflineMode.disconnected.value }
+            val airports = searchTripAirports(trimmed, directory, airportCatalogue)
             val groups = searches.map { it.await() }
             if (cityQuery.trim() != trimmed) return@launch
             val matches = tripPlaceMatches(trimmed, groups.filterNotNull(), airports)

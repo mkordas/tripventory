@@ -33,6 +33,20 @@ internal object TerritoryNames {
     fun nameFor(mapKey: String, language: UiLanguage): String =
         packFor(language.code)[mapKey] ?: packFor(DEFAULT_LANGUAGE_CODE)[mapKey] ?: mapKey
 
+    private var keysByEnglishName: Map<String, String>? = null
+
+    /**
+     * Translates an English territory name from saved or server data ("Vatican City" -> "Watykan").
+     * Anything that is not a known territory name comes back unchanged.
+     */
+    fun localize(englishName: String, language: UiLanguage): String {
+        if (language.code == DEFAULT_LANGUAGE_CODE) return englishName
+        val keys = keysByEnglishName ?: packFor(DEFAULT_LANGUAGE_CODE)
+            .entries.associate { (key, name) -> name to key }
+            .also { if (it.isNotEmpty()) keysByEnglishName = it }
+        return keys[englishName]?.let { packFor(language.code)[it] } ?: englishName
+    }
+
     private fun packFor(code: String): Map<String, String> {
         loadedPacks[code]?.let { return it }
         val bytes = readBundledResourceBytesSyncOrNull(resourcePath(code)) ?: return emptyMap()

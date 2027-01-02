@@ -666,7 +666,8 @@ internal fun OverviewDiscovery(
                         OfflineOrStaleNotice(offline = unescoError != null && unescoError !is ApiCallException, lastUpdated = lastUpdated)
                     }
                     if (unescoLoading && unescoCache == null) LoadingState(tag = "explore-unesco-loading")
-                    unescoError?.let { error ->
+                    // Offline with a saved copy, the dated notice above says enough.
+                    unescoError?.takeUnless { unescoCache != null && OfflineMode.disconnected.value }?.let { error ->
                         RetryState(
                             error = userFacingError(error, strings.text(UiTextWorld.EXPLORE_SET_UNESCO_TITLE) + ": " + strings.text(UiText.GENERIC_ERROR)),
                             onRetry = { setsReload++ },

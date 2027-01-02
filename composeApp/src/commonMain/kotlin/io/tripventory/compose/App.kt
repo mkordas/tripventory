@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import io.tripventory.compose.countryprofile.OfflineFxRefresh
+import io.tripventory.compose.explore.OfflineUnescoRefresh
 import io.tripventory.compose.autovisit.AutoVisitAuthProvider
 import io.tripventory.compose.autovisit.AutoVisitRuntime
 import io.tripventory.compose.autovisit.AutoVisitSessionEffects
@@ -809,7 +810,10 @@ fun App(
         if (!disconnected && needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
 
-    if (controllerStarted && !previewScoped) OfflineFxRefresh(baseTravelDataApi, readCache, accountNamespace, disconnected)
+    if (controllerStarted && !previewScoped) {
+        OfflineFxRefresh(baseTravelDataApi, readCache, accountNamespace, disconnected)
+        OfflineUnescoRefresh(baseTravelDataApi, readCache, accountNamespace, strings.language.code, disconnected)
+    }
 
     LaunchedEffect(selectedDestination, controller, disconnected, controllerStarted) {
         if (!controllerStarted) return@LaunchedEffect

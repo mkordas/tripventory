@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.map.TerritoryNames
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
@@ -136,7 +137,10 @@ internal fun TripPlaceOption(
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TripPlaceBadge(place.entityType)
             Column(Modifier.weight(1f)) {
-                Text("+ " + listOfNotNull(place.name, place.countryName?.takeUnless { it.equals(place.name, true) }).joinToString(" · "),
+                // City-states share the country's name, so both follow the bundled territory translation.
+                val country = place.countryName?.let { TerritoryNames.localize(it, strings.language) }
+                val name = if (place.name == place.countryName) country ?: place.name else place.name
+                Text("+ " + listOfNotNull(name, country?.takeUnless { it.equals(name, true) }).joinToString(" · "),
                     style = MaterialTheme.typography.titleSmall)
                 Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
