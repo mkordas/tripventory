@@ -245,6 +245,8 @@ object UiTextAviation {
     const val MF_NO_CATALOGUE = "manual_flight.no_catalogue"
     const val MF_ORIGIN = "manual_flight.origin"
     const val MF_DESTINATION = "manual_flight.destination"
+    const val MF_REVERSE_ROUTE = "manual_flight.reverse_route"
+    const val MF_RETURN_FLIGHT = "manual_flight.return_flight"
     const val MF_FLIGHT_NUMBER = "manual_flight.flight_number"
     const val MF_DEPARTURE_DATE = "manual_flight.departure_date"
     const val MF_DEPARTURE_TIME = "manual_flight.departure_time"

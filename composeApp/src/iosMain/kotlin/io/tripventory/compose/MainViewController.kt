@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.window.ComposeUIViewController
 import io.tripventory.compose.motion.MobileVectorPlaybackSmokeHost
+import io.tripventory.compose.mappamundi.MappaNativeSmokeHost
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.runBlocking
 import platform.Foundation.NSBundle
@@ -52,4 +53,9 @@ fun NativeTravelFilmExportSmokeViewController(): UIViewController = ComposeUIVie
 
 fun NativeWrappedExportSmokeViewController(): UIViewController = ComposeUIViewController {
     io.tripventory.compose.motion.export.NativeMotionProductSmokeHost(wrapped = true)
+}
+
+/** Debug/simulator smoke entry point for TV-386 200% shared Mappa layout. */
+fun MappaNativeSmokeViewController(): UIViewController = ComposeUIViewController {
+    MappaNativeSmokeHost()
 }
