@@ -196,6 +196,7 @@ internal fun FlightImportHub(
                 accountNamespace = accountNamespace,
                 airports = airports,
                 onFlightChanged = onFlightChanged,
+                discoveryNavigation = discoveryNavigation,
                 pendingImport = pendingImport?.takeIf { it.kind == ImportSourceKind.ICS },
                 onPendingImportConsumed = { pendingImport = null },
                 recovery = recovery,
@@ -214,6 +215,7 @@ private fun IcsFlightImportCard(
     accountNamespace: String,
     airports: Map<String, AirportSnapshotEntryDto>,
     onFlightChanged: (() -> Unit)?,
+    discoveryNavigation: io.tripventory.compose.DiscoveryNavigation? = null,
     pendingImport: PendingImportText? = null,
     onPendingImportConsumed: () -> Unit = {},
     recovery: ImportCommitRecovery,
@@ -238,8 +240,6 @@ private fun IcsFlightImportCard(
     var expandedRawRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
     var passengerApproval by remember(accountNamespace) { mutableStateOf<IcsPassengerApproval?>(null) }
     var passengerName by remember(accountNamespace) { mutableStateOf("") }
-    var worldReveal by remember(accountNamespace) { mutableStateOf<io.tripventory.shared.api.ImportRevealDto?>(null) }
-    var showWorldReveal by remember(accountNamespace) { mutableStateOf(false) }
 
     fun hasPassengerApproval() = passengerApproval?.matches(preview, passengerName) == true
 
@@ -255,7 +255,7 @@ private fun IcsFlightImportCard(
         reloadBatch = null
         if (preview?.batchId != updated.batchId) {
             expandedRawRows = emptySet()
-            worldReveal = null
+            ConfirmedChangeRevealSession.dismiss()
         }
         if (updated.status == "COMMITTED" || filterCsvRows(updated.rows, filter).isEmpty()) filter = CsvRowFilter.ALL
         preview = updated
@@ -314,7 +314,7 @@ private fun IcsFlightImportCard(
         val sourceRevision = draftRevision
         reloadBatch = null
         preview = null
-        worldReveal = null
+        ConfirmedChangeRevealSession.dismiss()
         focus.clearFocus(force = true)
         funnelSession.start(retry)
         passengerApproval = null
@@ -407,19 +407,16 @@ private fun IcsFlightImportCard(
         busy = true; importError = null; retryAction = null
         scope.launch {
             cancellableRunCatching {
-                recovery.execute(ImportSourceKind.ICS, attempt.batchId) { attempt.send(api::commitFlightIcs) }
-            }.onSuccess { committed ->
+                recovery.commitIcsResult(api, attempt.batchId, attempt.request)
+            }.onSuccess { outcome ->
                 currentCoroutineContext().ensureActive()
+                val committed = outcome.preview
                 funnelSession.commitResult(committed)
                 applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                 onFlightChanged?.invoke()
-                if (committed.rows.any { it.state == "COMMITTED" }) {
-                    cancellableRunCatching { api.importReveal(committed.batchId) }.getOrNull()?.let { reveal ->
-                        if (committed.rows.none { it.state == "COMMITTED" && isDateOnlyCsvRow(it) }) return@let
-                        worldReveal = reveal
-                        showWorldReveal = true
-                    }
-                }
+                presentConfirmedChange(
+                    accountNamespace, outcome.change, api, readCache, discoveryNavigation,
+                )
             }.onFailure {
                 passengerApproval = null
                 funnelSession.commitAmbiguous()
@@ -428,13 +425,6 @@ private fun IcsFlightImportCard(
             }
             busy = false
         }
-    }
-
-    if (showWorldReveal && worldReveal != null) {
-        WorldRevealModal(
-            reveal = worldReveal!!,
-            onDismiss = { showWorldReveal = false }
-        )
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -448,7 +438,7 @@ private fun IcsFlightImportCard(
                         reloadBatch = null
                         preview = null; icsText = ""; message = null; importError = null; retryAction = null
                         passengerApproval = null; passengerName = ""; filter = CsvRowFilter.ALL
-                        worldReveal = null; showWorldReveal = false
+                        ConfirmedChangeRevealSession.dismiss()
                         readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "")
                     },
                     enabled = !busy && recovery.pending == null,
@@ -489,11 +479,11 @@ private fun IcsFlightImportCard(
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-            if (worldReveal != null) {
+            if (BatchReviewSession.snapshot(accountNamespace) != null) {
                 OutlinedButton(
-                    onClick = { showWorldReveal = true },
+                    onClick = { discoveryNavigation?.openAchievements?.invoke() },
                     modifier = Modifier.testTag("flight-ics-open-reveal")
-                ) { Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_VIEW_BUTTON)) }
+                ) { Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_NEXT_DISCOVERIES)) }
             }
             if (busy) {
                 LoadingState(tag = "flight-ics-loading")

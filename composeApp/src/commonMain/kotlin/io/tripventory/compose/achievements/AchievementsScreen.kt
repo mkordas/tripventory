@@ -104,13 +104,16 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     story: io.tripventory.shared.domain.wrapped.WrappedStoryLaunch? = null,
     onStoryClosed: () -> Unit = {},
     filmOwnerCurrent: () -> Boolean = { true },
+    highlightKeys: List<String>? = null,
+    onOpenCollections: () -> Unit = {},
+    onOpenEntity: (String) -> Unit = {},
 ) {
     // All screen state AND its coroutine scope belong to the same account. Disposing this key
     // cancels pending Wrapped loads, even if the new account happens to have identical inputs.
     AccountScopedAchievements(accountNamespace) {
         AccountAchievementsScreen(api, readCache, accountNamespace, airportCatalogue, aircraftTypeApi,
             journey, worldmark, onWrappedVisibilityChanged, onWrappedOpenedByUser, placeCatalogue, exportController, exploreStore,
-            story, onStoryClosed, filmOwnerCurrent)
+            story, onStoryClosed, filmOwnerCurrent, highlightKeys, onOpenCollections, onOpenEntity)
     }
 }
 
@@ -133,6 +136,9 @@ private fun AccountAchievementsScreen(
     story: io.tripventory.shared.domain.wrapped.WrappedStoryLaunch?,
     onStoryClosed: () -> Unit,
     filmOwnerCurrent: () -> Boolean,
+    highlightKeys: List<String>?,
+    onOpenCollections: () -> Unit,
+    onOpenEntity: (String) -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -180,7 +186,14 @@ private fun AccountAchievementsScreen(
                 failed = false
                 refreshFailed = false
                 val seen = readCache.load(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()))?.toSet()
+                val session = io.tripventory.compose.imports.BatchReviewSession.snapshot(accountNamespace)
+                val batchUnlocks = session?.keys.orEmpty().mapNotNull { key ->
+                    io.tripventory.compose.imports.ConfirmedChangeRevealLogic.parseKey(key)
+                        ?.takeIf { it.kind == io.tripventory.shared.api.DiscoveryKind.TROPHY_TIER }
+                        ?.let { "${it.refId}:${it.tier}" }
+                }.toSet()
                 toasts = AchievementsLogic.newHighUnlocks(seen, dto.families)
+                    .filter { toast -> toast.key !in batchUnlocks }
                 // Remember what was shown so a trophy is announced once; the first load only seeds the baseline.
                 readCache.save(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()), AchievementsLogic.unlockedKeys(dto.families).sorted())
                 data = dto
@@ -278,7 +291,82 @@ private fun AccountAchievementsScreen(
                     }
                 }
                 var selectedFamilyId by remember(accountNamespace) { mutableStateOf<String?>(null) }
+                val session = io.tripventory.compose.imports.BatchReviewSession.snapshot(accountNamespace)
+                val requestedKeys = highlightKeys ?: session?.keys
+                val currentCabinet = session?.overflow == true ||
+                    (requestedKeys != null && requestedKeys.size > io.tripventory.compose.imports.BATCH_REVIEW_KEY_LIMIT)
+                val placeIds = requestedKeys.orEmpty().mapNotNull { key ->
+                    io.tripventory.compose.imports.ConfirmedChangeRevealLogic.parseKey(key)
+                        ?.takeIf { it.kind == io.tripventory.shared.api.DiscoveryKind.NEW_ENTITY }
+                        ?.refId
+                }
+                var placeLookup by remember(accountNamespace, requestedKeys) {
+                    mutableStateOf(io.tripventory.compose.imports.BatchPlaceLookup())
+                }
+                androidx.compose.runtime.LaunchedEffect(api, accountNamespace, requestedKeys, dto) {
+                    if (placeIds.isNotEmpty() && !currentCabinet) {
+                        placeLookup = io.tripventory.compose.imports.lookupBatchPlaces(api, placeIds)
+                    }
+                }
+                val highlights = if (session != null || highlightKeys != null) {
+                    if (currentCabinet) emptyList() else {
+                        io.tripventory.compose.imports.ConfirmedChangeRevealLogic.revalidate(
+                            keys = requestedKeys.orEmpty(),
+                            families = dto.families,
+                            completedSetIds = io.tripventory.compose.imports.completedSetIds(dto),
+                            collectedEntityIds = io.tripventory.compose.imports.collectedEntityIdsForReview(
+                                cabinetIds = io.tripventory.compose.imports.collectedEntityIds(dto),
+                                pendingPlaceIds = placeIds.toSet(),
+                                lookup = placeLookup,
+                            ),
+                            firstStampStillValid = dto.totalTp.total > 0 || dto.families.any { family ->
+                                family.tiers.any { it.unlocked }
+                            },
+                        )
+                    }
+                } else {
+                    emptyList()
+                }
+                fun openHighlight(highlight: io.tripventory.compose.imports.CabinetHighlight) {
+                    when (highlight.kind) {
+                        io.tripventory.shared.api.DiscoveryKind.TROPHY_TIER ->
+                            selectedFamilyId = highlight.refId
+                        io.tripventory.shared.api.DiscoveryKind.FIRST_ITEM -> {
+                            val familyId = io.tripventory.compose.imports.ConfirmedChangeRevealLogic
+                                .firstStampFamilyId(dto.families)
+                            if (familyId != null) {
+                                selectedFamilyId = familyId
+                            } else {
+                                io.tripventory.compose.imports.ConfirmedChangeRevealLogic
+                                    .firstStampFallbackHighlight(highlights)
+                                    ?.let(::openHighlight)
+                            }
+                        }
+                        io.tripventory.shared.api.DiscoveryKind.SET_COMPLETED -> onOpenCollections()
+                        io.tripventory.shared.api.DiscoveryKind.NEW_ENTITY -> onOpenEntity(highlight.refId)
+                    }
+                }
+                androidx.compose.runtime.LaunchedEffect(accountNamespace, dto, highlights) {
+                    io.tripventory.compose.imports.BatchReviewSession.consumeFamily(accountNamespace)?.let { familyId ->
+                        val known = dto.families.any { it.familyId == familyId }
+                        if (known) {
+                            selectedFamilyId = familyId
+                        } else if (familyId == io.tripventory.shared.domain.reveal.ConfirmedChangeDiff.FIRST_STAMP_REF_ID) {
+                            highlights.firstOrNull { it.kind == io.tripventory.shared.api.DiscoveryKind.FIRST_ITEM && it.present }
+                                ?.let(::openHighlight)
+                        }
+                    }
+                }
                 OfflineOrStaleNotice(offline = refreshFailed, lastUpdated = null)
+                if (session != null || highlightKeys != null) {
+                    BatchReviewHighlights(
+                        highlights = highlights,
+                        currentCabinet = currentCabinet || requestedKeys.isNullOrEmpty(),
+                        dto = dto,
+                        placeNames = placeLookup.names,
+                        onWhy = { highlight -> openHighlight(highlight) },
+                    )
+                }
                 TpBanner(dto, preparingWrapped, openWrapped) { selectedFamilyId = it }
                 if (wrappedFailed) RetryState(UserFacingError(strings.text(UiTextWrapped.OPEN_FAILED)), onRetry = openWrapped)
                 if (dto.families.isEmpty()) { if (fetched && !refreshFailed) EmptyState(Modifier.testTag("achievements-empty")) } else TrophyCabinet(

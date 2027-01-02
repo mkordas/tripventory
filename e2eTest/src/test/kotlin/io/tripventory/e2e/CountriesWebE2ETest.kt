@@ -293,6 +293,10 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         val commit = page.locator("#flight-csv-commit")
         assertThat(commit).containsText("Import reviewed rows (1)")
         commit.clickComposeInMainList()
+        page.locator("#world-reveal-modal").waitFor()
+        page.locator("#world-reveal-close").clickComposeInMainList()
+        page.locator("#world-reveal-modal").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.getByText("Flight data check", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 

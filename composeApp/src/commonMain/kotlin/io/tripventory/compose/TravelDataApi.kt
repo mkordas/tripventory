@@ -279,6 +279,13 @@ class KtorTravelDataApi(
         http.post("$baseUrl/api/v1/imports/flights/csv/$batchId/commit") { auth(token) }.body()
     }
 
+    override suspend fun commitFlightCsvResult(batchId: String): io.tripventory.shared.api.ConfirmedChangeDto = call { token ->
+        http.post("$baseUrl/api/v1/imports/flights/csv/$batchId/commit") {
+            auth(token)
+            parameter("view", "result")
+        }.body()
+    }
+
     override suspend fun previewFlightIcs(icsText: String): CsvImportPreviewDto = call { token ->
         http.post("$baseUrl/api/v1/imports/flights/ics/preview") {
             auth(token); contentType(ContentType.Application.Json); setBody(IcsPreviewRequestDto(icsText))
@@ -308,6 +315,13 @@ class KtorTravelDataApi(
     override suspend fun commitFlightIcs(batchId: String, request: IcsCommitRequestDto): CsvImportPreviewDto = call { token ->
         http.post("$baseUrl/api/v1/imports/flights/ics/$batchId/commit") {
             auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun commitFlightIcsResult(batchId: String, request: IcsCommitRequestDto): io.tripventory.shared.api.ConfirmedChangeDto = call { token ->
+        http.post("$baseUrl/api/v1/imports/flights/ics/$batchId/commit") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+            parameter("view", "result")
         }.body()
     }
 

@@ -38,4 +38,7 @@ object UiTextAchievements {
     const val DETAIL_TIER_COUNT = "achievements.detail_tier_count"
     const val UNIT_KM = "achievements.unit_km"
     fun familyHow(familyId: String) = "achievement.family.$familyId.how"
+    const val BATCH_HIGHLIGHTS = "achievements.batch_highlights"
+    const val BATCH_CURRENT = "achievements.batch_current"
+    const val BATCH_WITHDRAWN = "achievements.batch_withdrawn"
 }

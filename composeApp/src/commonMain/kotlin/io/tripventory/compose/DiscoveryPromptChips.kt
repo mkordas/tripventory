@@ -66,7 +66,10 @@ class DiscoveryNavigation(
     val addPastTrip: () -> Unit,
     val openEntity: (String) -> Unit,
     /** Opens the road trips screen with the airports of the trip between them as its first stops (TV-289). */
-    val addAirportTrip: (List<PlaceDto>) -> Unit = {}
+    val addAirportTrip: (List<PlaceDto>) -> Unit = {},
+    val openAchievements: () -> Unit = {},
+    val openAtlas: () -> Unit = {},
+    val openCollections: () -> Unit = {},
 )
 
 /**

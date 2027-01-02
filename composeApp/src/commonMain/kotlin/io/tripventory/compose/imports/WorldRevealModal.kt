@@ -34,12 +34,16 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.UiTextImportCleanup
 import io.tripventory.compose.accent
+import io.tripventory.shared.api.ConfirmedChangeDto
+import io.tripventory.shared.api.DiscoveryDto
 import io.tripventory.shared.api.ImportRevealDto
+import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.api.RevealAircraftDto
 import io.tripventory.shared.api.RevealAirportDto
 import io.tripventory.shared.api.RevealCountryDto
@@ -57,6 +61,33 @@ import io.tripventory.shared.domain.RarityTier
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WorldRevealModal(
+    reveal: ImportRevealDto,
+    onDismiss: () -> Unit,
+    repeatVisitsNote: Int? = null,
+    onExploreMap: (() -> Unit)? = null,
+    onTellAnotherStory: (() -> Unit)? = null,
+    subtitleOverride: String? = null,
+    emptyOverride: String? = null
+) {
+    WorldRevealStoryModal(reveal, onDismiss, repeatVisitsNote, onExploreMap, onTellAnotherStory, subtitleOverride, emptyOverride)
+}
+
+/** Both CSV and ICS import hosts share this confirmed-change branch (TV-332). */
+@Composable
+internal fun WorldRevealModal(
+    change: ConfirmedChangeDto,
+    api: TravelDataApi,
+    readCache: OfflineReadCache,
+    onDismiss: () -> Unit,
+    onNext: (ConfirmedChangeNextAction) -> Unit,
+    onWhy: (DiscoveryDto) -> Unit,
+) {
+    ConfirmedChangeRevealModal(change, api, readCache, onDismiss, onNext, onWhy)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WorldRevealStoryModal(
     reveal: ImportRevealDto,
     onDismiss: () -> Unit,
     repeatVisitsNote: Int? = null,
