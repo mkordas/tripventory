@@ -23,6 +23,8 @@ import io.tripventory.shared.domain.parseInstantMillis
 internal class FlightPulseSession(val history: List<SavedFlightOption>, val api: FlightApi? = null,
     private val timeSource: kotlin.time.TimeSource = kotlin.time.TimeSource.Monotonic,
 ) {
+    // Keep the display preference across narrow/wide recomposition and fullscreen.
+    var radarUtc by mutableStateOf(false)
     var saved by mutableStateOf(0)
     var accessEpoch by mutableStateOf(0)
         private set

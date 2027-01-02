@@ -321,19 +321,19 @@ internal fun PulseRotation(
                     Text(label("no_route"), style = type.bodyMedium, color = colors.onSurfaceVariant)
                 else if (map.routes.isNotEmpty()) RadarMap(map, focused, allLegs, flight.aircraftTypeCode,
                     !offline && !session.failed(flight.id) && !session.pending(flight.id) && assigned && !data.assignmentChanged && (radar?.decisionVersion == 0 || radar?.decisionVersion == 1 && radar.active != null),
-                    now, zone, own, start, assignment, inbound != null,
+                    now, if (session.radarUtc) "UTC" else zone, own, start, assignment, inbound != null,
                     chosen)
                 chosen?.departure?.let { departure ->
                     val localZone = zone.takeIf { it != "UTC" && !pulseTime(departure, it).endsWith(" UTC") }
-                    var utc by remember(chosen, localZone) { mutableStateOf(localZone == null) }
+                    val utc = session.radarUtc || localZone == null
                     val fix = chosen.position?.reportedAt
                     fun stamp(value: Long) = if (utc) pulseTime(value, "UTC").removeSuffix(" UTC") + "\u00a0UTC" else time(value)
                     Column(Modifier.fillMaxWidth().testTag("radar-times")) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (localZone != null) {
-                                FilterChip(selected = !utc, onClick = { utc = false }, label = { Text(localZone) },
+                                FilterChip(selected = !utc, onClick = { session.radarUtc = false }, label = { Text(localZone) },
                                     modifier = Modifier.heightIn(min = 48.dp).testTag("radar-local"))
-                                FilterChip(selected = utc, onClick = { utc = true }, label = { Text("UTC") },
+                                FilterChip(selected = utc, onClick = { session.radarUtc = true }, label = { Text("UTC") },
                                     modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("radar-utc"))
                             }
                         }

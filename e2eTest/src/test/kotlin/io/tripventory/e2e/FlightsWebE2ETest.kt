@@ -37,6 +37,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.onRequest { if (it.url().endsWith("/detail-times")) refreshes++ }
         page.route("**/api/v1/flights/pulse") { route ->
             reads++
+            expectedNotFoundResourceUrls += route.request().url()
             route.fulfill(Route.FulfillOptions().setStatus(if (restored) 200 else 404)
                 .setContentType("application/json").setBody(if (restored) """{"flights":[]}""" else "{}"))
         }
@@ -65,6 +66,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         var reads = 0
         page.route("**/api/v1/flights/pulse") { route ->
             reads++
+            expectedNotFoundResourceUrls += route.request().url()
             route.fulfill(Route.FulfillOptions().setStatus(404).setBody("{}"))
         }
         openSeededFlight()
@@ -295,12 +297,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val utc = page.locator("#radar-utc")
         val local = page.locator("#radar-local")
         assertThat(local).containsText("Europe/Warsaw")
-        fun compact(view: String) {
+        fun compact(view: String, expectedTime: String) {
             if (!evidenceRequested(view)) return
             val viewport = requireNotNull(page.viewportSize())
             val main = page.locator("#main-scroll-list")
             page.setViewportSize(360, 800)
             page.waitForCondition { (main.boundingBox()?.width ?: Double.MAX_VALUE) <= 361.0 }
+            assertThat(times).containsText(expectedTime)
             times.scrollComposeIntoView(bottomInset = 56.0)
             captureEvidence(view)
             page.setViewportSize(1024, 900)
@@ -311,13 +314,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             globe.waitFor()
         }
         captureResponsiveEvidence("flight-radar-wide", "flight-radar-phone", times, phoneBottomInset = 56.0)
-        compact("flight-radar-compact")
+        compact("flight-radar-compact", localFix)
         utc.clickComposeInMainList()
         val utcFix = baseline.plusSeconds(10).atZone(java.time.ZoneOffset.UTC)
             .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
         assertThat(times).containsText(utcFix)
         captureResponsiveEvidence("flight-radar-utc-wide", "flight-radar-utc-phone", times, phoneBottomInset = 56.0)
-        compact("flight-radar-utc-compact")
+        compact("flight-radar-utc-compact", utcFix)
         page.locator("#radar-expand").clickComposeInMainList()
         val full = page.locator("#flight-route-globe")
         full.waitFor()
@@ -336,6 +339,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(full).hasCount(0)
         globe.waitFor()
         assertThat(times).containsText(utcFix)
+        assertThat(page.locator("#radar-position")).containsText(utcFix.takeLast(5) + " UTC")
         local.clickComposeInMainList()
         assertThat(times).containsText(localFix)
         page.context().setOffline(true)

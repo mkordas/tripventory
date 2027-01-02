@@ -160,8 +160,9 @@ internal fun RadarMap(
     }
     val fix = flying?.position
     fun age(stamp: Long) = if (at - stamp < 60000) strings.text("cp.time.now") else strings.text("flight.radar_age", (at - stamp) / 60000L)
-    fun local(stamp: Long) = pulseTime(stamp, zone).let {
-        if (it.take(10) == pulseTime(at, zone).take(10)) it.substringAfter(' ') else it
+    fun local(stamp: Long) = pulseTime(stamp, zone).let { value ->
+        val formatted = if (zone == "UTC") value.removeSuffix(" UTC") + " UTC" else value
+        if (formatted.take(10) == pulseTime(at, zone).take(10)) formatted.substringAfter(' ') else formatted
     }
     val occurrence = selectedLeg?.number ?: label("own")
     // The same designator can fly the same pair twice. Both references come
