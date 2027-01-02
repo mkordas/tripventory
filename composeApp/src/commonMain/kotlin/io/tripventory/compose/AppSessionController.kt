@@ -629,7 +629,8 @@ internal class AppSessionController(
         // Do not discard a valid selection or restart an already-current search.
         val current = _state.value
         if (value == current.originInput && (originSearchJob?.isActive == true ||
-                flightSearchJob?.isActive == true || current.originOptions.isNotEmpty() || current.selectedOrigin != null)) return
+                flightSearchJob?.isActive == true || current.originOptions.isNotEmpty() || current.selectedOrigin != null ||
+                (FlightNumberInput.isFlightNumber(value) && current.phase in setOf(FlightSearchPhase.RESULTS, FlightSearchPhase.EMPTY)))) return
         flightSearchJob?.cancel(); dispatch(OriginInputChanged(value)); searchAirports(value, true)
     }
 
@@ -647,20 +648,41 @@ internal class AppSessionController(
     }
 
     fun onDepartureDateChanged(value: String) {
+        val current = _state.value
+        // The date picker/IME may reconcile an unchanged value. Do not cancel a
+        // by-number lookup already in flight, or clear its completed results.
+        if (value == current.departureDate && FlightNumberInput.isFlightNumber(current.originInput) &&
+            (flightSearchJob?.isActive == true || current.phase in setOf(FlightSearchPhase.RESULTS, FlightSearchPhase.EMPTY))) return
         flightSearchJob?.cancel(); dispatch(DepartureDateChanged(value))
         if (FlightNumberInput.isFlightNumber(_state.value.originInput)) searchByNumber()
     }
 
     fun searchByNumber() {
         flightSearchJob?.cancel()
-        val number = _state.value.originInput
-        if (_state.value.departureDate.isBlank()) return // the number is looked up as soon as a date is chosen
+        val current = _state.value
+        if (current.departureDate.isBlank()) return // look up the number when a date is chosen
+        val request = FlightNumberSearchRequest(FlightNumberInput.normalize(current.originInput), current.departureDate)
+        val session = recapSessionGeneration
+        fun stillCurrent(): Boolean {
+            val state = _state.value
+            return sessionActive(session) && FlightNumberInput.isFlightNumber(state.originInput) &&
+                FlightNumberInput.normalize(state.originInput) == request.flightNumber && state.departureDate == request.departureDate
+        }
         dispatch(SearchStarted)
         flightSearchJob = launchForSession(cancelOnClose = true) {
             delay(300)
-            runCatching { flightApi.searchFlightsByNumber(FlightNumberSearchRequest(FlightNumberInput.normalize(number), _state.value.departureDate)) }
-                .onSuccess { found -> if (_state.value.originInput == number) dispatch(SearchCompleted(found.map { it.toOption(strings()) })) }
-                .onFailure { if (it !is CancellationException) dispatch(SearchFailed(strings().text(UiText.GENERIC_ERROR))) }
+            if (!stillCurrent()) return@launchForSession
+            runCatching {
+                val found = flightApi.searchFlightsByNumber(request)
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                found.map { it.toOption(strings()) }
+            }.onSuccess { found -> if (stillCurrent()) dispatch(SearchCompleted(found)) }
+                .onFailure { error ->
+                    // A noncooperative transport can throw after cancellation. The
+                    // criteria may have returned to the same number/date/session.
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    if (error !is CancellationException && stillCurrent()) dispatch(SearchFailed(strings().text(UiText.GENERIC_ERROR)))
+                }
         }
     }
 

@@ -112,7 +112,7 @@ internal fun hasPaintedFlightListCard(image: java.awt.image.BufferedImage): Bool
     }
 }
 
-/** Narrow German Filter is an actual outlined button with a centered primary label. */
+/** Narrow German Filter is an actual outlined button with its centered theme label. */
 internal fun hasPaintedFlightFilterToggle(image: java.awt.image.BufferedImage): Boolean {
     val w = image.width
     val h = image.height
@@ -120,9 +120,11 @@ internal fun hasPaintedFlightFilterToggle(image: java.awt.image.BufferedImage): 
     val ink = buildList {
         for (y in h / 4 until h * 3 / 4) for (x in w / 5 until w * 4 / 5) {
             val rgb = image.getRGB(x, y)
-            if (listOf(0, 8, 16).all { shift ->
-                kotlin.math.abs(((rgb shr shift) and 255) - ((0x879CF3 shr shift) and 255)) <= 16
-            }) add(x to y)
+            // The dark-theme outlined label may be onSurfaceVariant (the actual
+            // captured Filter is #C2C9DA) or primary; retain the exact shape gate.
+            if (listOf(0xC2C9DA, 0x879CF3).any { color -> listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((color shr shift) and 255)) <= 16
+                } }) add(x to y)
         }
     }
     if (ink.size < maxOf(24, w * h / 150) || ink.groupBy { it.second }.count { it.value.size >= 2 } < 6) return false

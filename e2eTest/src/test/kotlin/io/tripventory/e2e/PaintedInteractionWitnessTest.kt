@@ -45,6 +45,13 @@ class PaintedInteractionWitnessTest {
             g.drawString("Filter", (81 - g.fontMetrics.stringWidth("Filter")) / 2, 25)
         }
         assertTrue(hasPaintedFlightFilterToggle(filter))
+        val neutralFilter = image(81, 40, 0x101522)
+        neutralFilter.createGraphics().useGraphics { g ->
+            g.color = Color(0x343D52); g.drawRoundRect(0, 0, 80, 39, 20, 20)
+            g.color = Color(0xC2C9DA); g.font = java.awt.Font("SansSerif", java.awt.Font.BOLD, 14)
+            g.drawString("Filter", (81 - g.fontMetrics.stringWidth("Filter")) / 2, 25)
+        }
+        assertTrue(hasPaintedFlightFilterToggle(neutralFilter))
         val filterBlank = image(81, 40, 0x101522)
         filterBlank.createGraphics().useGraphics { g ->
             g.drawImage(filter, 0, 0, null)
