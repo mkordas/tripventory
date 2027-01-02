@@ -314,7 +314,8 @@ class ExperienceCatalogue private constructor(
                     signatureKey != null || proTipKey != null || viewpointKey != null || variantLabel != null
                 require(hasAnyField) { "$where: profile row for '$placeKey' has no populated fields" }
 
-                val sources = parseSources(cols[10], where)
+                // A profile without a source is an editorial estimate and claims no verification link.
+                val sources = if (cols[10].isEmpty()) emptyList() else parseSources(cols[10], where)
                 val verifiedOn = parseVerifiedOn(cols[11], today, where)
 
                 out[storageKey] = ExperienceProfileRecord(

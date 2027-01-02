@@ -359,8 +359,13 @@ class EntityDetailApiIntegrationTest {
                     it.path("factState").asString() == "PRESENT"
             })
         }
+        // Neighbours have their own estimated profile but never inherit a related sight's conditions.
         for (slug in listOf(parent, "jungfrau", "jungfraujoch")) {
-            assertEquals(204, guide(slug).statusCode(), slug)
+            val response = guide(slug)
+            assertEquals(200, response.statusCode(), slug)
+            val plan = mapper.readTree(response.body())
+            assertEquals(id(slug), plan.path("attractionId").asString())
+            assertTrue(plan.path("factors").values().none(), slug)
         }
         fun wow(slug: String) = card(slug).path("publishedScore").path("score").path("wow").asInt()
         assertEquals(900, wow("jungfraujoch"))

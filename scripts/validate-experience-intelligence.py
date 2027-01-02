@@ -690,7 +690,8 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                         local_copy_places.add(pk)
                 if not any((best, avoid, tod, dur, rel, det, sig, tip, view, label)):
                     raise ExperienceError(f"{where}: empty profile row '{pk}'")
-                check_sources(src, where)
+                if src:  # blank means an editorial estimate
+                    check_sources(src, where)
                 verified = check_date(ver, today, where)
                 expiring.append({"key": storage_key, "factor": "PROFILE", "expires": add_months(verified, 12).isoformat()})
                 if verified >= subtract_months(today, 12):
