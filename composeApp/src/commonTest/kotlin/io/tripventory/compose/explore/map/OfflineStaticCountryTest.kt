@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
 
 /** Real wire protocol with synthetic bytes; no providers. */
 internal class VerifiedRangeFixture(
-    val key: String, val edition: String, val tiles: List<ByteArray>, runs: String, levels: String,
+    val key: String, val edition: String, val tiles: List<ByteArray>, val runs: String, val levels: String,
 ) {
     private val payload = """{"key":"$key","edition":"$edition","runs":$runs,"sizes":[${tiles.joinToString(",") { it.size.toString() }}],"hashes":[${tiles.joinToString(",") { "\""+contentSha256Hex(it)+"\"" }}]}""".encodeToByteArray()
     val head = "TVP1".encodeToByteArray() + ByteArray(4) { (payload.size ushr (24 - 8 * it)).toByte() } + payload
@@ -32,9 +32,9 @@ internal class VerifiedRangeFixture(
     fun slice(range: String): ByteArray = bounds(range).let { (a,b) -> file.copyOfRange(a,b+1) }
 }
 
-class OfflineStaticCountryTest {
+internal fun verifiedOfflineRangeFixture(): VerifiedRangeFixture {
     /** Four distinct, complete 512×512 solid-color lossy WebP fixtures (q50). No map/provider data. */
-    private val tiles = listOf(
+    val tiles = listOf(
         "UklGRggCAABXRUJQVlA4IPwBAABQOgCdASoAAgACPtFosVMoJiSioAgBABoJaW7hd2EbQAnsA99snIe+2TkPfbJyHvtk5D32ych77ZOQ99sn" +
             "Ie+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk" +
             "5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99s" +
@@ -68,9 +68,16 @@ class OfflineStaticCountryTest {
             "32ych77ZOQ99snIe+2TkPfbHAAD+/7ge///6En//4mz//xNnwiv6T1tzCacWszjZczjZczjZczjZczjZczjZczjZarjMOBNgXllgWKBOQC8s" +
             "uwFO0CAH5lgWaBAEBlgWaBAEBlgWaBAEBlgWaBAEBlgWaBAEBlgWaBAEBlgWaBAEBlgWaBAAAA==",
     ).map { kotlin.io.encoding.Base64.decode(it) }
-    private val runs = "[[3,2,4,6],[4,5,9,9]]"
-    private val levels = "[[3,3,${tiles.take(3).sumOf { it.size }}],[4,1,${tiles.last().size}]]"
-    private val fixture = VerifiedRangeFixture("POL", "20261231", tiles, runs, levels)
+    val runs = "[[3,2,4,6],[4,5,9,9]]"
+    val levels = "[[3,3,${tiles.take(3).sumOf { it.size }}],[4,1,${tiles.last().size}]]"
+    return VerifiedRangeFixture("POL", "20261231", tiles, runs, levels)
+}
+
+class OfflineStaticCountryTest {
+    private val fixture = verifiedOfflineRangeFixture()
+    private val tiles get() = fixture.tiles
+    private val runs get() = fixture.runs
+    private val levels get() = fixture.levels
     private val head get() = fixture.head
     private fun offset(index: Int): Long = head.size.toLong() + tiles.take(index).sumOf { it.size }
 

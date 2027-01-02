@@ -42,6 +42,9 @@ internal enum class OfflineRegionFailure {
 
     /** An automatic download stopped because the device left Wi-Fi. It continues by itself. */
     WAITING_FOR_WIFI,
+
+    /** Own relay asks us to wait. Keep all bytes; resume explicitly after its cooldown. */
+    RELAY_PAUSED,
     STORAGE_FULL,
 
     /** The terms or the provider do not allow it. */
@@ -317,8 +320,10 @@ internal class OfflineRegions(
         return trips.map { it.key }.filter { key ->
             key in packs && key !in declined && regionOf(key)?.finished != true && key != running?.key &&
                 waiting.none { it.key == key } &&
-                // Trying again would end the same way until the user makes room.
-                failures[key].let { it != OfflineRegionFailure.STORAGE_FULL && it != OfflineRegionFailure.NOT_PERMITTED }
+                // Storage/permission failures require intervention. A relay pause
+                // also requires explicit resume; periodic trip checks must not hammer it.
+                failures[key].let { it != OfflineRegionFailure.STORAGE_FULL && it != OfflineRegionFailure.NOT_PERMITTED &&
+                    it != OfflineRegionFailure.RELAY_PAUSED }
         }
     }
 
@@ -480,7 +485,7 @@ internal class OfflineRegions(
         queue.close()
         var stop: OfflineRegionFailure? = null
         coroutineScope {
-            // Verified GCS Range reads must recheck the transport/epoch after each transfer.
+            // Verified published Range reads must recheck the transport/epoch after each transfer.
             // Synthetic fixtures may still exercise the legacy concurrent worker path.
             repeat(if (head.hashes.isEmpty()) WORKERS else 1) {
                 launch {
@@ -559,6 +564,7 @@ internal class OfflineRegions(
                     denied += source.id
                     return Read.Failed(OfflineRegionFailure.NOT_PERMITTED)
                 }
+                TileFetchResult.RelayPaused -> return Read.Failed(OfflineRegionFailure.RELAY_PAUSED)
                 TileFetchResult.Transient -> Unit
             }
             if (attempt < ATTEMPTS - 1) delay(RETRY_MS shl attempt)

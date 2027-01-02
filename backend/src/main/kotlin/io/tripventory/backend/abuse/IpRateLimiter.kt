@@ -14,6 +14,8 @@ enum class AbuseLimitScope(val storageKey: String, val advisoryLockId: Int) {
     FLIGHT_SHARE_PUBLIC("flight_share_public", 9),
     FLIGHT_SHARE_CODE("flight_share_code", 8),
     PUBLIC_WEB_API("public_web_api", 7),
+    OFFLINE_MAP_IP("offline_map_ip", 17),
+    OFFLINE_MAP_GLOBAL("offline_map_global", 18),
 }
 
 /**

@@ -55,6 +55,18 @@ dependencies {
     testImplementation(libs.testcontainers.postgresql)
 }
 
+// Relay uses the exact activated client index; no duplicated manifest can drift.
+tasks.named<org.gradle.language.jvm.tasks.ProcessResources>("processResources") {
+    from(rootProject.layout.projectDirectory.file("composeApp/src/commonMain/composeResources/files/map/offline_countries.json")) {
+        into("offline-maps/current")
+    }
+    // Generated from the same canonical outline keys as the release pack generator.
+    from(rootProject.layout.projectDirectory.file("scripts/map-tiles/relay_country_keys.txt")) {
+        into("offline-maps/current")
+        rename { "country-keys.txt" }
+    }
+}
+
 tasks.register("writeLocalDemoClasspath") {
     group = "application"
     description = "Writes a Java @argfile with the runtime classpath so scripts/run-local-demo.sh can launch without packaging a fat bootJar."
