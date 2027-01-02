@@ -97,11 +97,16 @@ rm -rf "$PRODUCTS_DIR/Tripventory.app" \
   "$PRODUCTS_DIR/TripventoryUITests-Runner.app" \
   "$DERIVED_DATA/Build/Products"/*.xctestrun
 
-# On memory/CPU-constrained CI runners (3 vCPU, 7 GB RAM), avoid spawning an extra Gradle daemon
-# that we immediately stop afterwards, and cap JVM heaps to prevent macOS swap thrashing.
+# Kotlin/Native framework linking runs in the Gradle build JVM. The 2 GiB
+# limit exhausted that heap during ObjC export while the other JVMs were
+# provisioned as if compiling JVM targets. Give the linker headroom, using
+# one worker to avoid overlapping memory-intensive tasks. On the constrained
+# hosted Mac, total default JVM heap caps fall from 6 GiB to 5 GiB:
+# wrapper 256 MiB, Gradle 4 GiB, optional Kotlin/JVM daemon 768 MiB.
+# The framework is still built before Xcode or the simulator is started.
 if [[ "${CI:-}" == "true" ]]; then
-  export GRADLE_OPTS="${GRADLE_OPTS:--Xmx2g}"
-  export TRIPVENTORY_IOS_GRADLE_ARGS="${TRIPVENTORY_IOS_GRADLE_ARGS:---no-daemon --max-workers=3 -Dorg.gradle.jvmargs=-Xmx2g -Pkotlin.daemon.jvmargs=-Xmx2g}"
+  export GRADLE_OPTS="${GRADLE_OPTS:--Xmx256m}"
+  export TRIPVENTORY_IOS_GRADLE_ARGS="${TRIPVENTORY_IOS_GRADLE_ARGS:---no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx4g -Pkotlin.daemon.jvmargs=-Xmx768m}"
 fi
 
 USE_PREBUILT_FRAMEWORK=false
@@ -125,6 +130,12 @@ if [[ "$USE_PREBUILT_FRAMEWORK" != "true" ]]; then
     rm -rf "$FRAMEWORK_ROOT" "$COMPOSE_RESOURCES_CACHE"
   fi
   printf 'Building ComposeApp.framework for iphonesimulator%s with Gradle...\n' "$XCODE_VERSION"
+  if [[ "${CI:-}" == "true" ]]; then
+    host_memory="$(sysctl -n hw.memsize 2>/dev/null || true)"
+    if [[ "$host_memory" =~ ^[0-9]+$ ]]; then
+      printf 'iOS framework runner memory: %s bytes.\n' "$host_memory"
+    fi
+  fi
   mkdir -p "$PRODUCTS_DIR/Tripventory.app"
   GRADLE_EXTRA_ARGS=()
   if [[ -n "${TRIPVENTORY_IOS_GRADLE_ARGS:-}" ]]; then
