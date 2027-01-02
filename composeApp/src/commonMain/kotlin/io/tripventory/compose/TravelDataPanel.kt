@@ -686,7 +686,7 @@ internal fun CollectionsCard(
 /** Match the filled pill search treatment in Explore; the input remains a real accessible text field. */
 /** Local-only Compose geometry for physical browser test input. The bridge never records text or account state. */
 @Composable
-private fun collectionActionLayout(tag: String): Modifier {
+internal fun collectionActionLayout(tag: String): Modifier {
     if (!platformIsDevEnvironment()) return Modifier
     val density = LocalDensity.current.density
     DisposableEffect(tag) {

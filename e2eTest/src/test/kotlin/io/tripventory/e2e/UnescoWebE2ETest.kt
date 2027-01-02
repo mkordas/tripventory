@@ -753,6 +753,108 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(rows).hasCount(0)
     }
 
+    /** The semantic mirror can report the old collection row after a shelf expands. The renderer's
+     * local-only measured coordinates identify this exact pill; the screenshot proves it is painted. */
+    private fun clickTimingPill(target: Locator, bottomInset: Double, requireHorizontalScroll: Boolean = false) {
+        val tag = requireNotNull(target.getAttribute("id"))
+        val list = page.locator("#main-scroll-list")
+        val viewport = requireNotNull(page.viewportSize())
+        fun frame(id: String): PaintBounds? {
+            val values = (page.evaluate("""id => {
+                const value = window.__tripventoryCollectionActionLayout?.[id];
+                return location.hash === '#/explore/collections' && value?.route === location.hash ? value.rect : null;
+            }""", id) as? List<*>)?.map { (it as Number).toDouble() } ?: return null
+            if (values.size != 4 || values.any { !it.isFinite() } || values[2] <= 0 || values[3] <= 0) return null
+            return PaintBounds(values[0], values[1], values[2], values[3])
+        }
+        fun inside(a: PaintBounds, b: PaintBounds) = a.x >= b.x - 1 && a.y >= b.y - 1 &&
+            a.x + a.width <= b.x + b.width + 1 && a.y + a.height <= b.y + b.height + 1
+        fun same(a: PaintBounds, b: PaintBounds) = listOf(a.x-b.x, a.y-b.y, a.width-b.width, a.height-b.height)
+            .all { kotlin.math.abs(it) < 1.0 }
+        fun painted(candidate: PaintBounds): Boolean {
+            val image = javax.imageio.ImageIO.read(page.screenshot(Page.ScreenshotOptions()
+                .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0)).inputStream()) ?: return false
+            val x = candidate.x.toInt(); val y = candidate.y.toInt(); val w = candidate.width.toInt(); val h = candidate.height.toInt()
+            if (x < 0 || y < 0 || w < 46 || h < 46 || x+w > image.width || y+h > image.height) return false
+            val selected = target.getAttribute("aria-selected") == "true"
+            val fill = if (selected) 0x343F5F else 0x171E2D // source: ChoicePill / TripventoryDarkColors
+            fun near(rgb: Int, expected: Int, tolerance: Int) = listOf(0,8,16).all { shift ->
+                kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= tolerance
+            }
+            var background = 0; var ink = 0; var count = 0
+            for (yy in h/4 until h*3/4) for (xx in w/8 until w*7/8) {
+                val rgb = image.getRGB(x+xx,y+yy)
+                if (near(rgb, fill, 24)) background++
+                if (near(rgb, if (selected) 0xE8EBF5 else 0xC2C9DA, 32)) ink++
+                count++
+            }
+            return count > 0 && background * 100 >= count * 30 && ink >= 8
+        }
+        fun admitted(): PaintBounds? {
+            val b = frame(tag) ?: return null
+            val strip = frame("collection-timing-strip") ?: return null
+            val pane = list.boundingBox() ?: return null
+            val top = maxOf(0.0, pane.y); val bottom = minOf(viewport.height - bottomInset, pane.y + pane.height)
+            if (b.width < 47.0 || b.height < 47.0 || b.y < top || b.y + b.height > bottom || b.x < pane.x || b.x+b.width > minOf(viewport.width.toDouble(), pane.x+pane.width) || !inside(b,strip)) return null
+            if (!tag.endsWith("-all") && !inside(b, frame("collection-timing-months") ?: return null)) return null
+            if (!target.isEnabled() || !painted(b)) return null
+            return frame(tag)?.takeIf { same(b,it) }
+        }
+        val deadline = System.nanoTime() + java.time.Duration.ofSeconds(30).toNanos()
+        var scrolledHorizontally = false
+        repeat(10) {
+            if (System.nanoTime() >= deadline) error("Seasonal pill $tag did not settle")
+            val candidate = admitted()
+            if (candidate != null) {
+                val x = candidate.x+candidate.width/2; val y = candidate.y+candidate.height/2
+                page.mouse().move(x,y)
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val hovered = admitted()
+                if (System.nanoTime() < deadline && hovered != null && same(candidate, hovered)) {
+                    check(!requireHorizontalScroll || scrolledHorizontally) { "Expected the narrow rail to require horizontal input for $tag" }
+                    page.mouse().down(); page.mouse().up()
+                    return
+                }
+            }
+            val pane = requireNotNull(list.boundingBox())
+            val top = maxOf(0.0,pane.y); val bottom = minOf(viewport.height-bottomInset,pane.y+pane.height)
+            val actual = frame(tag)
+            val rail = if (tag.endsWith("-all")) null else frame("collection-timing-months")
+            val before = page.screenshot(Page.ScreenshotOptions().setTimeout(2500.0))
+            val delta = actual?.let { ((it.y+it.height/2)-(top+bottom)/2).coerceIn(-pane.height*0.55,pane.height*0.55) } ?: pane.height*0.3
+            val horizontal = if (actual != null && rail != null && actual.y >= top && actual.y+actual.height <= bottom &&
+                (actual.x < rail.x || actual.x+actual.width > rail.x+rail.width))
+                ((actual.x+actual.width/2)-(rail.x+rail.width/2)).coerceIn(-rail.width,rail.width) else 0.0
+            if (kotlin.math.abs(horizontal) >= 1.0 && rail != null) {
+                // The rail itself is measured by Compose, including its clipping bounds; no stale DOM wheel target.
+                val beforeRelativeX = checkNotNull(actual).x - rail.x
+                page.mouse().move(rail.x+rail.width/2,rail.y+rail.height/2)
+                page.mouse().wheel(horizontal,0.0)
+                val remaining = (deadline-System.nanoTime())/1_000_000.0
+                check(remaining>0)
+                page.waitForCondition({
+                    val shifted = frame(tag) ?: return@waitForCondition false
+                    val currentRail = frame("collection-timing-months") ?: return@waitForCondition false
+                    val movement = beforeRelativeX - (shifted.x-currentRail.x)
+                    kotlin.math.abs(movement) >= 1.0 && movement * horizontal > 0.0
+                }, Page.WaitForConditionOptions().setTimeout(remaining))
+                // Count a horizontal gesture only after measured relative motion, not any changed image.
+                scrolledHorizontally = true
+            } else if (kotlin.math.abs(delta) >= 20.0) {
+                page.mouse().move(pane.x+12,(top+bottom)/2)
+                page.mouse().wheel(0.0,delta)
+            } else {
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                return@repeat
+            }
+            val remaining = (deadline-System.nanoTime())/1_000_000.0
+            check(remaining>0)
+            page.waitForCondition({ !page.screenshot(Page.ScreenshotOptions().setTimeout(minOf(2500.0,remaining))).contentEquals(before) },
+                Page.WaitForConditionOptions().setTimeout(remaining))
+        }
+        error("Seasonal pill $tag was not proven painted in its measured row; refusing input")
+    }
+
     @Test
     @Tag("smoke")
     fun `collection seasonal timing updates from real selected months and fits phone navigation`() = withFailureArtifact {
@@ -791,11 +893,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // The rail was at the very bottom of the canvas during the failed capture.
         // Frame it with clearance before sending a single physical click to each pill.
         // The exact selected-month, result-content and keyboard assertions remain unchanged.
-        all.clickComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
+        clickTimingPill(all, 160.0)
         assertThat(all).hasAttribute("aria-selected", "true")
         assertThat(peak).hasCount(0)
         assertThat(avoid).hasCount(0)
-        april.clickComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
+        clickTimingPill(april, 160.0)
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(peak).containsText("Colosseum")
         assertThat(peak).containsText("Eiffel Tower")
@@ -813,7 +915,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         page.keyboard().press("Space")
         assertThat(page.locator("#collection-timing-month-6")).hasAttribute("aria-selected", "true")
-        april.clickComposeInMainList(minimumStableMillis = 350L)
+        clickTimingPill(april, 16.0)
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(peak).containsText("Colosseum")
         assertThat(peak).containsText("Eiffel Tower")
@@ -829,25 +931,16 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(strip).isVisible()
         val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
         val bottomInset = requireNotNull(page.viewportSize()).height - nav.y + 8.0
-        all.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        clickTimingPill(all, bottomInset)
         assertThat(all).hasAttribute("aria-selected", "true")
         assertThat(peak).hasCount(0)
         assertThat(avoid).hasCount(0)
 
         // July lies outside the initial phone-width horizontal month list. Scroll
         // the actual row and tap its real canvas coordinate, not a DOM override.
-        val months = page.locator("#collection-timing-months")
-        months.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
-        val monthBounds = checkNotNull(months.boundingBox())
-        page.mouse().move(monthBounds.x + monthBounds.width / 2.0, monthBounds.y + monthBounds.height / 2.0)
-        page.mouse().wheel(monthBounds.width, 0.0)
         val july = page.locator("#collection-timing-month-7")
-        page.waitForCondition {
-            val rowBounds = months.boundingBox() ?: return@waitForCondition false
-            val pill = july.boundingBox() ?: return@waitForCondition false
-            pill.width >= 47.0 && pill.x >= rowBounds.x && pill.x + pill.width <= rowBounds.x + rowBounds.width
-        }
-        july.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        // The helper uses actual measured rail and pill rectangles for its horizontal wheel and one click.
+        clickTimingPill(july, bottomInset, requireHorizontalScroll = true)
         assertThat(july).hasAttribute("aria-selected", "true")
         assertThat(avoid).containsText("Colosseum")
         assertThat(avoid).not().containsText("Eiffel Tower")
