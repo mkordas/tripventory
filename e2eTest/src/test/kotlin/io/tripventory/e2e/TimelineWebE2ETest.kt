@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.LocatorAssertions
@@ -19,6 +20,15 @@ import java.util.regex.Pattern
 class TimelineWebE2ETest : WebE2ESupport() {
     private val sent = mutableListOf<String>()
     private fun tap(tag: String) = page.locator("#$tag").clickCompose(requireWholeBounds = true, minimumStableMillis = 250)
+
+    /** What lies below the window is not in the page until it is scrolled near. The pointer already rests on the scrolled column. */
+    private fun reveal(target: Locator): Locator {
+        repeat(30) {
+            if (target.count() > 0 && target.first().isVisible) return target
+            page.mouse().wheel(0.0, 240.0); page.waitForTimeout(250.0)
+        }
+        return target.also { it.first().waitFor() }
+    }
 
     private fun open() {
         page.onRequest { if (it.method() != "GET") sent += "${it.method()} ${URI.create(it.url()).path} ${it.postData().orEmpty()}" }
@@ -42,7 +52,7 @@ class TimelineWebE2ETest : WebE2ESupport() {
         val origin = webBaseUrl.trimEnd('/')
         page.route("$origin/") { route ->
             val response = route.fetch()
-            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(response.text().replace("""name="google-signin-client_id" content="""""", """name="google-signin-client_id" content="SYNTH-TIMELINE"""")))
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(response.text().replace("""name="google-signin-client_id" content=""""", """name="google-signin-client_id" content="SYNTH-TIMELINE"""")))
         }
         page.route("$origin/api/v1/auth/sessions/demo") { route ->
             route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("""{"enabled":false,"accountId":null,"sessionBinding":null,"importEnabled":false}"""))
@@ -59,7 +69,7 @@ class TimelineWebE2ETest : WebE2ESupport() {
         captureEvidence("timeline-film-phone", stable = true)
         tap("timeline-short"); tap("timeline-story")
         tap("timeline-import")
-        page.locator("#timeline-sign-in").waitFor()
+        reveal(page.locator("#timeline-sign-in"))
         assertEquals(0, page.locator("#timeline-compare").count())
         noneOfTheFileLeft()
         assertFalse(page.url().contains("2026")); assertEquals("{}", page.evaluate("() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k, v]) => /timeline|Rome|41\\.89/i.test(k + v))))"))
@@ -71,19 +81,19 @@ class TimelineWebE2ETest : WebE2ESupport() {
         open()
         captureEvidence("timeline-film-wide", stable = true)
         tap("timeline-import"); tap("timeline-mode-chosen")
-        val rome = page.locator("[id^='timeline-visit-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Rome"))
-        assertEquals(2, rome.count())
+        val rome = page.locator("[id^='timeline-visit-']").filter(Locator.FilterOptions().setHasText("Rome"))
+        assertThat(reveal(rome)).hasCount(2)
         rome.first().clickCompose(requireWholeBounds = true, minimumStableMillis = 250)
         noneOfTheFileLeft()
         assertFalse(sent.any { "/stories/commit" in it || "/stories/timeline/commit" in it })
-        tap("timeline-compare")
+        reveal(page.locator("#timeline-compare")); tap("timeline-compare")
         val add = page.locator("#timeline-add-visits")
-        add.waitFor()
+        reveal(add)
         captureEvidence("timeline-import-wide", stable = true)
         assertFalse(sent.any { "/stories/commit" in it || "/stories/timeline/commit" in it }, "Comparing saves nothing")
         val saved = page.waitForResponse({ it.request().method() == "POST" && URI.create(it.url()).path == "/api/v1/stories/timeline/commit" }) { tap("timeline-add-visits") }
         assertTrue(saved.ok(), saved.text())
-        page.locator("#timeline-import-undo").waitFor()
+        reveal(page.locator("#timeline-import-undo"))
         assertFalse(""""flights":[{""" in saved.request().postData().orEmpty())
         val undone = page.waitForResponse({ it.request().method() == "POST" && Regex("/api/v1/stories/timeline/receipts/[^/]+/undo").matches(URI.create(it.url()).path) }) { tap("timeline-import-undo") }
         assertTrue(undone.ok(), undone.text())
