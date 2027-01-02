@@ -4,7 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -16,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.shared.offline.OfflineReadCache
@@ -117,20 +122,38 @@ internal fun rememberOfflineReadCache(accountNamespace: String): OfflineReadCach
     }
 }
 
+/** Warnings take a row above the page. They stay until solved or dismissed. */
 @Composable
 internal fun OfflineCopyNotice(status: OfflineCopyStatus, modifier: Modifier = Modifier) {
     val messageKey = status.messageKey ?: return
+    if (messageKey == UiText.OFFLINE_COPY_PENDING) return
     // Keep a stable owner separate from ErrorBanner's own message and dismiss semantics.
     Box(modifier.testTag("offline-copy-notice").semantics { liveRegion = LiveRegionMode.Polite }) {
-        if (messageKey == UiText.OFFLINE_COPY_PENDING) {
-            Text(LocalUiStrings.current.text(messageKey),
+        ErrorBanner(
+            error = UserFacingError(LocalUiStrings.current.text(messageKey)),
+            onDismiss = status::dismiss
+        )
+    }
+}
+
+/**
+ * Saving comes and goes by itself soon after a page opens, so it floats over the page. In a row of its own it moved every
+ * control down and up again, and a tap made at that moment missed. It takes no taps: they reach the page under it.
+ */
+@Composable
+internal fun OfflineCopyPending(status: OfflineCopyStatus, modifier: Modifier = Modifier) {
+    if (status.messageKey != UiText.OFFLINE_COPY_PENDING) return
+    Box(
+        modifier.testTag("offline-copy-notice").semantics { liveRegion = LiveRegionMode.Polite }
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        // Selectable text would take the tap.
+        DisableSelection {
+            Text(LocalUiStrings.current.text(UiText.OFFLINE_COPY_PENDING),
                 modifier = Modifier.testTag("offline-copy-pending"),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            ErrorBanner(
-                error = UserFacingError(LocalUiStrings.current.text(messageKey)),
-                onDismiss = status::dismiss
-            )
         }
     }
 }

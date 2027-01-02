@@ -976,6 +976,7 @@ internal fun AppRouteHost(
                                     Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
                                 }
                             }
+                            OfflineCopyPending(offlineCopyStatus, Modifier.align(Alignment.BottomCenter).padding(12.dp))
             }
                         }
                         if (chrome.showCaptureDock && (!isFirstRunOverview || hasSyncConflicts)) {
