@@ -23,6 +23,22 @@ private const val CURATED_MACHU_PICCHU_RESULT = ":is([id='explore-result-sight:m
 class ExploreDetailWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `catalogue locator retains canonical identity when artwork inserts a ghost row`() {
+        val id = "a1a0a188-efdc-6a1d-2abe-b9980c45fb1c"
+        val fixture = context.newPage()
+        try {
+            fixture.setContent("""<div id="explore-place-list"><div id="explore-result-$id">Colosseum<button id="explore-place-open-$id">Open</button></div></div>""")
+            val row = fixture.catalogueExploreResult("Colosseum")
+            fixture.evaluate("""id => { const ghost=document.createElement('div'); ghost.id='explore-result-'+id+'-art-ready-ghost'; ghost.textContent='Colosseum'; document.getElementById('explore-place-list').prepend(ghost); }""", id)
+            assertEquals("explore-result-$id", row.getAttribute("id"))
+            assertThat(row.exploreOpenButton(id)).isVisible()
+        } finally {
+            fixture.close()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `definitive authorization failure on reconnect clears private entity snapshot`() = withFailureArtifact {
         val placeId = "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"
         val visit = httpClient.send(
