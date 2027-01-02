@@ -29,6 +29,52 @@ UPLOAD = f"https://uploads.github.com/repos/{REPO}"
 DOWNLOAD = f"https://github.com/{REPO}/releases/download"
 MAX_JSON = 4_000_000
 SHARDS = 8
+
+# One-time recovery of the already public, byte-immutable first world edition.
+# The exact successful shard receipts and failed finalizer are pinned; no arbitrary
+# run, edition, asset mutation, tag movement or generator rerun is admitted.
+RECOVERY_EDITION = "20270102"
+RECOVERY_RUN = 53321970121
+RECOVERY_SHA = "a9056ca6a2491efaf91afc6d64b4cd9396f723d2"
+RECOVERY_REPO_ID = 1483510976
+RECOVERY_WORKFLOW_ID = 476303521
+RECOVERY_ARTIFACTS = {
+    "github-index-0": (18476282888, 17726, "sha256:85fbf2de1ccdfcbd0f13eb50948bd94e971f290ac36f650c3ea339357a4378b2"),
+    "github-index-1": (18478621362, 17640, "sha256:e0b742ba3bf1911d4776d7721051751e1fcca4e36e9a05b2223d31e962a1e3f3"),
+    "github-index-2": (18479285623, 17999, "sha256:9d2d42e86d5bb91704fbd167261116015bf5a6752ca59f916c8cfa50b15a9789"),
+    "github-index-3": (18476588690, 17640, "sha256:49aa18f2bcaabdecda90fe94766b9f7424c3e1d3b9a7d66052f65911f63e18a8"),
+    "github-index-4": (18478850520, 17993, "sha256:4a9cc450198c28dfc765887a4de1baa1e8a88d28d11e0cb70bdd6c21496e84fb"),
+    "github-index-5": (18476776684, 17883, "sha256:6ff8709dcfae499949a51d716f50dd0b92acd010ae49db393d68189e44c8a661"),
+    "github-index-6": (18478826837, 17533, "sha256:c082db288ec3fda017ad407ec08ac7ef0d76dd0d5fd732dd7a2e5f2f23e754c5"),
+    "github-index-7": (18479111144, 17549, "sha256:c8488b02058f9d2dd1cca7f4a47863afd495b113407e4f474546e93b94dd1d52"),
+}
+RECOVERY_RECEIPTS = {
+    "github-index-0": "6d269539d31f6fe2c317b6ba5f24af6cdcad06885198997cf91fdc1f76562ab8",
+    "github-index-1": "a89fdf035d45f48bc7cb312408244140c49cc0d43ae6e0924beee892deae482f",
+    "github-index-2": "b7ddd6bbf2321be5dd96cd72132b90a5ab90836397ae4283e7737ab80a6c8bb3",
+    "github-index-3": "3a8eef40c6681fb905e5aa1bb4b5e8e589923bdbf7f3c24f88bc8a14b6af5a1e",
+    "github-index-4": "ef59eebabd53b6abf908dd9b0b7de637c8b6cc0d89aaa37d504311147fd49324",
+    "github-index-5": "3355598f8fe9cc204541ccd101300c4ed2583ef507ecdc80ca743849315e2871",
+    "github-index-6": "2cbbd635a553c2af34cb6598f8453679e1265301a44c95c38f4aca5977e65c05",
+    "github-index-7": "1f1f6fe8d12e51df722bdb43f64b8e885b80560e2aeebf2e05d386eb82c2115a",
+}
+RECOVERY_JOBS = {
+    "draw": (165132588699, "skipped"),
+    "draw-dry": (165132588473, "skipped"),
+    "draw-github (0)": (165132805033, "success"),
+    "draw-github (1)": (165132805074, "success"),
+    "draw-github (2)": (165132805094, "success"),
+    "draw-github (3)": (165132805215, "success"),
+    "draw-github (4)": (165132805050, "success"),
+    "draw-github (5)": (165132805039, "success"),
+    "draw-github (6)": (165132805111, "success"),
+    "draw-github (7)": (165132805186, "success"),
+    "github-release-preflight": (165132586544, "success"),
+    "index": (165132589223, "skipped"),
+    "index-github": (165159828954, "failure"),
+    "oidc-diagnosis": (165132588189, "skipped"),
+    "publication-preflight": (165132588653, "skipped"),
+}
 # Eight independent shards, at most 8 new uploads/minute each in any rolling
 # minute (64 total). GitHub documents a general 80/min content-creation limit.
 # Existing exact asset reuse incurs no delay. Fail safely on lower live limits.
@@ -211,22 +257,23 @@ def prove_dry_run(api, edition, sha, fingerprint):
     raise PublicationError("Successful compatible-main fresh MCO SGP dry run required")
 
 
-def check_release(release, edition, sha):
+def check_release(release, edition, sha, allow_stable=False):
     require(isinstance(release, dict) and type(release.get("id")) is int and release["id"] > 0
             and release.get("tag_name") == tag(edition) and release.get("name") == title(edition)
-            and release.get("target_commitish") == sha and release.get("prerelease") is False
+            and release.get("target_commitish") == sha
+            and (release.get("prerelease") is True or (allow_stable and release.get("prerelease") is False))
             and type(release.get("draft")) is bool, "Unexpected release identity or state")
     return release
 
 
-def find_release(api, edition, sha):
+def find_release(api, edition, sha, allow_stable=False):
     # Authenticated list includes draft releases; fail on ambiguity before creating.
     public = api.call(f"/releases/tags/{tag(edition)}", missing=True)
     if public is not None:
-        return check_release(public, edition, sha)
+        return check_release(public, edition, sha, allow_stable)
     matches = [r for r in pages(api, "/releases", limit=30) if r.get("tag_name") == tag(edition)]
     require(len(matches) <= 1, "Ambiguous map release")
-    return check_release(matches[0], edition, sha) if matches else None
+    return check_release(matches[0], edition, sha, allow_stable) if matches else None
 
 
 def check_tag(api, edition, sha, required=False, new=False):
@@ -291,7 +338,7 @@ def preflight(api, edition, sha, fingerprint, today=None):
     if release is None:
         release = check_release(api.call("/releases", "POST", {
             "tag_name": tag(edition), "target_commitish": sha, "name": title(edition),
-            "draft": True, "prerelease": False, "make_latest": "false",
+            "draft": True, "prerelease": True, "make_latest": "false",
             "body": (f"Tripventory offline map edition {edition}. Map images rendered from OpenStreetMap data "
                      "via the Protomaps daily build. © OpenStreetMap contributors. Open Database License (ODbL): "
                      "https://www.openstreetmap.org/copyright ; "
@@ -410,7 +457,66 @@ def anonymous_range(edition, key, start, end, total, digest, request=open_reques
         return data
 
 
-def finalize(api, shards, verified, edition, sha, request=open_request):
+def prove_recovery_source(api, edition, current_sha):
+    require(edition == RECOVERY_EDITION and re.fullmatch(r"[a-f0-9]{40}", current_sha or "")
+            and current_sha != RECOVERY_SHA, "Unsupported one-time map recovery source")
+    run = api.call(f"/actions/runs/{RECOVERY_RUN}")
+    require(run.get("id") == RECOVERY_RUN and run.get("workflow_id") == RECOVERY_WORKFLOW_ID
+            and run.get("path") == WORKFLOW and run.get("event") == "workflow_dispatch"
+            and run.get("head_branch") == "main" and run.get("head_sha") == RECOVERY_SHA
+            and run.get("status") == "completed" and run.get("conclusion") == "failure"
+            and run.get("run_attempt") == 1
+            and run.get("repository", {}).get("id") == RECOVERY_REPO_ID
+            and run.get("head_repository", {}).get("id") == RECOVERY_REPO_ID,
+            "Original exact failed publication run differs")
+    relation = api.call(f"/compare/{RECOVERY_SHA}...{current_sha}")
+    require(relation.get("status") == "ahead" and relation.get("merge_base_commit", {}).get("sha") == RECOVERY_SHA,
+            "Original publication source is not an ancestor of current main")
+    jobs = list(pages(api, f"/actions/runs/{RECOVERY_RUN}/jobs", "jobs", limit=2))
+    require(len(jobs) == len(RECOVERY_JOBS) and
+            {j.get("name"): (j.get("id"), j.get("conclusion")) for j in jobs} == RECOVERY_JOBS
+            and all(j.get("status") == "completed" and j.get("head_sha") == RECOVERY_SHA for j in jobs),
+            "Original publication job identities or results differ")
+    artifacts = list(pages(api, f"/actions/runs/{RECOVERY_RUN}/artifacts", "artifacts", limit=2))
+    require(len(artifacts) == len(RECOVERY_ARTIFACTS) and
+            {a.get("name"): (a.get("id"), a.get("size_in_bytes"), a.get("digest")) for a in artifacts} == RECOVERY_ARTIFACTS
+            and all(a.get("expired") is False and a.get("workflow_run") == {
+                "id": RECOVERY_RUN, "repository_id": RECOVERY_REPO_ID,
+                "head_repository_id": RECOVERY_REPO_ID, "head_branch": "main", "head_sha": RECOVERY_SHA
+            } for a in artifacts), "Original immutable shard artifacts differ or expired")
+
+
+def receipt_digest(folder):
+    digest = hashlib.sha256()
+    require(folder.is_dir() and not folder.is_symlink(), "Invalid recovery receipt folder")
+    for file in sorted(folder.iterdir()):
+        require(file.is_file() and not file.is_symlink() and file.suffix == ".json"
+                and file.stat().st_size <= MAX_JSON, "Invalid recovery receipt file")
+        name, content = file.name.encode(), file.read_bytes()
+        digest.update(len(name).to_bytes(4, "big"))
+        digest.update(name)
+        digest.update(len(content).to_bytes(8, "big"))
+        digest.update(content)
+    return digest.hexdigest()
+
+
+def prove_recovery_receipts(shards):
+    require({p.name for p in shards.iterdir()} == set(RECOVERY_RECEIPTS)
+            and all(receipt_digest(shards/name) == digest for name, digest in RECOVERY_RECEIPTS.items()),
+            "Original downloaded shard receipt bytes differ")
+
+
+def require_recovery_leadership(api, edition, release):
+    latest = api.call("/releases/latest", missing=True)
+    if release["prerelease"]:
+        require(latest is None or latest.get("tag_name") != tag(edition), "Map release must not become latest")
+    else:
+        require(latest is not None and latest.get("id") == release["id"]
+                and latest.get("tag_name") == tag(edition) and latest.get("prerelease") is False,
+                "Stable map is not the exact current latest release; refuse metadata mutation")
+
+
+def finalize(api, shards, verified, edition, sha, request=open_request, *, recovery=False):
     identity(edition)
     expected = set(pack.supported_keys())
     require(len(expected) == 254, "Country inventory mismatch")
@@ -426,10 +532,16 @@ def finalize(api, shards, verified, edition, sha, request=open_request):
         entries.update(part)
     require(set(entries) == expected and sum(e["packBytes"] for e in entries.values()) <= pack.MAX_EDITION_BYTES,
             "Whole-world receipt or edition budget mismatch")
-    release = find_release(api, edition, sha)
+    require(not recovery or (edition == RECOVERY_EDITION and sha == RECOVERY_SHA),
+            "Unsupported one-time map recovery identity")
+    release = find_release(api, edition, sha, allow_stable=recovery)
     require(release is not None, "Map release missing")
+    require(not recovery or not release["draft"], "Recovery cannot publish a draft")
     check_tag(api, edition, sha, required=not release["draft"])
-    check_not_latest(api, edition)
+    if recovery:
+        require_recovery_leadership(api, edition, release)
+    else:
+        check_not_latest(api, edition)
     assets = get_assets(api, release["id"], expected)
     require(set(assets) == expected, "Release must contain exactly 254 verified packs")
     for key, entry in entries.items():
@@ -438,16 +550,20 @@ def finalize(api, shards, verified, edition, sha, request=open_request):
         count, digest = entry.get("firstTileBytes"), entry.get("firstTileSha256")
         require(type(count) is int and 0 < count <= min(pack.MAX_TILE, entry["packBytes"]-entry["head"])
                 and isinstance(digest, str) and pack.SHA.fullmatch(digest), "Invalid first tile receipt")
-    latest_release = find_release(api, edition, sha)
+    latest_release = find_release(api, edition, sha, allow_stable=recovery)
     require(latest_release == release or (latest_release is not None and latest_release["id"] == release["id"]
-            and latest_release["draft"] == release["draft"]), "Release state changed before publication")
+            and latest_release["draft"] == release["draft"] and latest_release["prerelease"] == release["prerelease"]),
+            "Release state changed before publication")
     require(get_assets(api, release["id"], expected) == assets, "Release assets changed before publication")
     if release["draft"]:
         release = check_release(api.call(f"/releases/{release['id']}", "PATCH",
-            {"draft": False, "prerelease": False, "make_latest": "false"}), edition, sha)
+            {"draft": False, "prerelease": True, "make_latest": "false"}), edition, sha)
         require(not release["draft"], "Map release did not publish")
     check_tag(api, edition, sha, required=True)
-    check_not_latest(api, edition)
+    if recovery:
+        require_recovery_leadership(api, edition, release)
+    else:
+        check_not_latest(api, edition)
     confirmed = get_assets(api, release["id"], expected)
     require(confirmed == assets, "Published assets changed")
     # Anonymous access is checked only after full draft admission. On failure the
@@ -465,6 +581,22 @@ def finalize(api, shards, verified, edition, sha, request=open_request):
         anonymous_range(edition, key, head, head+entry["firstTileBytes"]-1, total, entry["firstTileSha256"], request)
     require(get_assets(api, release["id"], expected) == assets, "Release assets changed during public verification")
     check_tag(api, edition, sha, required=True)
+    if recovery:
+        # Public bytes and every immutable receipt are proven before the ONLY
+        # permitted recovery mutation. Re-read identity/assets/leadership immediately.
+        current = find_release(api, edition, sha, allow_stable=True)
+        require(current is not None and current["id"] == release["id"] and not current["draft"]
+                and current["prerelease"] == release["prerelease"], "Recovery release state changed")
+        require_recovery_leadership(api, edition, current)
+        if not current["prerelease"]:
+            updated = check_release(api.call(f"/releases/{release['id']}", "PATCH",
+                {"prerelease": True, "make_latest": "false"}), edition, sha)
+            require(updated["id"] == release["id"] and not updated["draft"], "Recovery changed release identity")
+        current = find_release(api, edition, sha)
+        require(current is not None and current["id"] == release["id"] and not current["draft"],
+                "Recovered public prerelease differs")
+        require(get_assets(api, release["id"], expected) == assets, "Recovered assets changed")
+        check_tag(api, edition, sha, required=True)
     check_not_latest(api, edition)
     verified.mkdir(parents=True, exist_ok=False)
     for key, entry in entries.items():
@@ -477,7 +609,7 @@ def finalize(api, shards, verified, edition, sha, request=open_request):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["fingerprint", "preflight", "upload", "finalize"])
+    parser.add_argument("action", choices=["fingerprint", "preflight", "upload", "finalize", "recovery-source", "recover"])
     parser.add_argument("--build", required=True)
     parser.add_argument("--folder", type=pathlib.Path)
     parser.add_argument("--shard")
@@ -496,7 +628,21 @@ def main():
             return 0
         sha, token = workflow_context(os.environ)
         api = Github(token)
-        if args.action == "preflight":
+        recovery = args.action in ("recovery-source", "recover")
+        require(os.environ.get("RECOVER_FIRST_EDITION", "false") == ("true" if recovery else "false"),
+                "Recovery requires explicit separate workflow admission")
+        if recovery:
+            require(os.environ.get("BUCKET_VERIFIED") == "false" and args.shard is None
+                    and os.environ.get("DIAGNOSE_ONLY") == "false", "Conflicting recovery inputs")
+            prove_recovery_source(api, args.build, sha)
+            if args.action == "recovery-source":
+                require(args.folder is None and args.verified is None, "Unexpected recovery source input")
+                print("Verified exact original failed run and immutable artifacts")
+            else:
+                require(args.folder is not None and args.verified is not None, "Missing recovery receipts")
+                prove_recovery_receipts(args.folder)
+                print(finalize(api, args.folder, args.verified, args.build, RECOVERY_SHA, recovery=True))
+        elif args.action == "preflight":
             require(args.folder is None and args.shard is None and args.verified is None, "Unexpected preflight input")
             preflight(api, args.build, sha, source_fingerprint(sha))
             print("Approved map draft and exact dry-run admission verified")

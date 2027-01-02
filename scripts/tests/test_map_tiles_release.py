@@ -30,7 +30,7 @@ class FakeGithub:
         self.mutations = []
         self.dry = True
         self.ancestor = True
-        self.latest = "phone-9657"
+        self.latest = None
         self.tag_sha = None
         self.downloads = 0
         self.redirect_keys = {}
@@ -43,14 +43,19 @@ class FakeGithub:
         if method == "POST" and path == "/releases":
             self.mutations.append(("create", body.copy()))
             assert self.release is None
-            assert body["draft"] is True and body["make_latest"] == "false"
+            assert body["draft"] is True and body["prerelease"] is True and body["make_latest"] == "false"
             self.release = dict(body, id=42)
             return self.release.copy()
         if method == "PATCH" and path == "/releases/42":
-            self.mutations.append(("publish", body.copy()))
-            assert body == {"draft": False, "prerelease": False, "make_latest": "false"}
+            if "draft" in body:
+                self.mutations.append(("publish", body.copy()))
+                assert body == {"draft": False, "prerelease": True, "make_latest": "false"}
+                self.tag_sha = self.release["target_commitish"]
+            else:
+                self.mutations.append(("classify", body.copy()))
+                assert body == {"prerelease": True, "make_latest": "false"}
+                assert not self.release["draft"] and not self.release["prerelease"]
             self.release.update(body)
-            self.tag_sha = self.release["target_commitish"]
             return self.release.copy()
         assert method == "GET", (method, path)
         if path == "/actions/workflows/map-tiles.yml/runs":
@@ -69,7 +74,12 @@ class FakeGithub:
         if path == f"/git/ref/tags/{release.tag(EDITION)}":
             return {"ref": f"refs/tags/{release.tag(EDITION)}", "object": {"type": "commit", "sha": self.tag_sha}} if self.tag_sha else None
         if path == "/releases/latest":
-            return {"tag_name": self.latest}
+            if self.latest is not None:
+                return {"tag_name": self.latest, "id": 99, "prerelease": False}
+            if self.release and not self.release["draft"] and not self.release["prerelease"]:
+                # GitHub returns the only stable release even with make_latest=false.
+                return self.release.copy()
+            return None
         if path == "/releases/42/assets":
             return slice_([dict(v, download_count=self.downloads) for v in self.assets.values()])
         if path.startswith("/releases/assets/"):
@@ -227,8 +237,8 @@ class ReleasePublicationTest(unittest.TestCase):
         self.assertEqual(255,len(self.api.mutations)) # one draft, 254 create-only packs
         output = json.loads(release.finalize(self.api,receipts,self.folder/"verified",EDITION,SHA,self.api.public))
         self.assertFalse(self.api.release["draft"])
-        self.assertEqual("phone-9657",self.api.latest)
-        self.assertEqual(("publish",{"draft":False,"prerelease":False,"make_latest":"false"}),self.api.mutations[-1])
+        self.assertIsNone(self.api.call("/releases/latest", missing=True))
+        self.assertEqual(("publish",{"draft":False,"prerelease":True,"make_latest":"false"}),self.api.mutations[-1])
         self.assertEqual(508,self.api.downloads)
         self.assertEqual("github-release-proxy",output["hosting"])
         self.assertIsNone(output["approvedBucket"])
@@ -245,6 +255,115 @@ class ReleasePublicationTest(unittest.TestCase):
         result = release.finalize(self.api,receipts,self.folder/"verified-again",EDITION,SHA,self.api.public)
         self.assertEqual(output,json.loads(result))
         self.assertEqual(256,len(self.api.mutations))
+
+    def make_legacy_public(self):
+        receipts = self.all_shards()
+        self.api.release.update(draft=False, prerelease=False)
+        self.api.tag_sha = SHA
+        self.assertEqual(self.api.release["id"], self.api.call("/releases/latest")["id"])
+        self.enterContext(patch.object(release, "RECOVERY_EDITION", EDITION))
+        self.enterContext(patch.object(release, "RECOVERY_SHA", SHA))
+        return receipts
+
+    def test_sole_stable_release_recovery_classifies_only_after_all_public_ranges_and_never_reuploads(self):
+        receipts = self.make_legacy_public()
+        prior_assets = self.api.assets.copy()
+        count = len(self.api.mutations)
+        call = self.api.call
+        def observed(suffix, method="GET", body=None, missing=False):
+            if method == "PATCH":
+                self.assertEqual(508, self.api.downloads)
+                self.assertEqual(prior_assets, self.api.assets)
+                self.assertEqual(SHA, self.api.tag_sha)
+            return call(suffix, method, body, missing)
+        with patch.object(self.api, "call", observed):
+            output = release.finalize(self.api, receipts, self.folder/"recovered", EDITION, SHA, self.api.public, recovery=True)
+        self.assertEqual(count+1, len(self.api.mutations))
+        self.assertEqual(("classify", {"prerelease": True, "make_latest": "false"}), self.api.mutations[-1])
+        self.assertIsNone(self.api.call("/releases/latest", missing=True))
+        self.assertEqual(prior_assets, self.api.assets)
+        self.assertEqual(output, release.finalize(self.api, receipts, self.folder/"again", EDITION, SHA, self.api.public, recovery=True))
+        self.assertEqual(count+1, len(self.api.mutations))
+
+    def test_recovery_rejects_wrong_draft_tag_latest_asset_receipt_and_public_bytes_without_mutation(self):
+        receipts = self.make_legacy_public()
+        count = len(self.api.mutations)
+        for target, key, bad in ((self.api.release, "draft", True),
+                                 (self.api.release, "target_commitish", PRIOR),
+                                 (self.api.release, "name", "Unexpected title")):
+            old = target[key]; target[key] = bad
+            with self.assertRaises(release.PublicationError):
+                release.finalize(self.api, receipts, self.folder/"recovered", EDITION, SHA, self.api.public, recovery=True)
+            target[key] = old
+        self.api.tag_sha = PRIOR
+        with self.assertRaisesRegex(release.PublicationError, "Reserved"):
+            release.finalize(self.api, receipts, self.folder/"recovered", EDITION, SHA, self.api.public, recovery=True)
+        self.api.tag_sha = SHA
+        self.api.latest = "real-stable"
+        with self.assertRaisesRegex(release.PublicationError, "latest"):
+            release.finalize(self.api, receipts, self.folder/"recovered", EDITION, SHA, self.api.public, recovery=True)
+        self.api.latest = None
+        key=release.shard_keys("0/8")[0]; item=self.api.assets[key]
+        old=item["digest"]; item["digest"]="sha256:"+"0"*64
+        with self.assertRaisesRegex(release.PublicationError, "immutable pack"):
+            release.finalize(self.api, receipts, self.folder/"recovered", EDITION, SHA, self.api.public, recovery=True)
+        item["digest"]=old
+        file=receipts/"github-index-0"/f"{key}.json"; original=file.read_text()
+        wrong=json.loads(original); wrong["githubAsset"]["assetId"]+=1; file.write_text(json.dumps(wrong))
+        with self.assertRaisesRegex(release.PublicationError, "receipt"):
+            release.finalize(self.api, receipts, self.folder/"recovered", EDITION, SHA, self.api.public, recovery=True)
+        file.write_text(original)
+        def invalid(*args):
+            response=self.api.public(*args); response.status=200; return response
+        with self.assertRaisesRegex(release.PublicationError, "Range206"):
+            release.finalize(self.api, receipts, self.folder/"recovered", EDITION, SHA, invalid, recovery=True)
+        self.assertEqual(count,len(self.api.mutations))
+        self.assertFalse((self.folder/"recovered").exists())
+        with self.assertRaisesRegex(release.PublicationError, "Unexpected release"):
+            release.finalize(self.api, receipts, self.folder/"ordinary", EDITION, SHA, self.api.public)
+
+    def test_recovery_receipt_bytes_are_pinned_independently_of_download_action(self):
+        receipts=self.all_shards()
+        pins={f"github-index-{i}":release.receipt_digest(receipts/f"github-index-{i}") for i in range(8)}
+        with patch.object(release,"RECOVERY_RECEIPTS",pins):
+            release.prove_recovery_receipts(receipts)
+            file=next((receipts/"github-index-0").glob("*.json"))
+            file.write_bytes(file.read_bytes()+b" ")
+            with self.assertRaisesRegex(release.PublicationError,"receipt bytes differ"):
+                release.prove_recovery_receipts(receipts)
+
+    def test_one_shot_source_admits_only_exact_original_run_jobs_and_unexpired_artifacts(self):
+        run = {"id":release.RECOVERY_RUN, "workflow_id":release.RECOVERY_WORKFLOW_ID,
+               "path":release.WORKFLOW, "event":"workflow_dispatch", "head_branch":"main",
+               "head_sha":release.RECOVERY_SHA,"status":"completed","conclusion":"failure","run_attempt":1,
+               "repository":{"id":release.RECOVERY_REPO_ID},"head_repository":{"id":release.RECOVERY_REPO_ID}}
+        jobs=[{"name":n,"id":i,"conclusion":c,"status":"completed","head_sha":release.RECOVERY_SHA}
+              for n,(i,c) in release.RECOVERY_JOBS.items()]
+        prior={"id":release.RECOVERY_RUN,"repository_id":release.RECOVERY_REPO_ID,"head_repository_id":release.RECOVERY_REPO_ID,
+               "head_branch":"main","head_sha":release.RECOVERY_SHA}
+        artifacts=[{"name":n,"id":i,"size_in_bytes":z,"digest":d,"expired":False,"workflow_run":prior.copy()}
+                   for n,(i,z,d) in release.RECOVERY_ARTIFACTS.items()]
+        relation={"status":"ahead","merge_base_commit":{"sha":release.RECOVERY_SHA}}
+        def api(suffix, method="GET", body=None, missing=False):
+            self.assertEqual("GET",method)
+            path=suffix.partition("?")[0]
+            return {f"/actions/runs/{release.RECOVERY_RUN}":run,
+                    f"/actions/runs/{release.RECOVERY_RUN}/jobs":{"jobs":jobs},
+                    f"/actions/runs/{release.RECOVERY_RUN}/artifacts":{"artifacts":artifacts},
+                    f"/compare/{release.RECOVERY_SHA}...{SHA}":relation}[path]
+        with patch.object(self.api,"call",api):
+            release.prove_recovery_source(self.api, release.RECOVERY_EDITION, SHA)
+            for target,key,bad in ((run,"id",1),(run,"path","other.yml"),(run,"event","push"),(run,"head_branch","other"),
+               (run,"head_sha",PRIOR),(run,"conclusion","success"),(run,"run_attempt",2),(run,"repository",{"id":0}),
+               (relation,"status","diverged"),(jobs[0],"conclusion","cancelled"),(jobs[0],"id",1),
+               (artifacts[0],"expired",True),(artifacts[0],"digest","sha256:"+"0"*64),(artifacts[0],"id",1),
+               (artifacts[0],"workflow_run",dict(prior,head_sha=PRIOR))):
+                old=target[key]; target[key]=bad
+                with self.subTest(key=key), self.assertRaises(release.PublicationError):
+                    release.prove_recovery_source(self.api, release.RECOVERY_EDITION, SHA)
+                target[key]=old
+            with self.assertRaises(release.PublicationError):
+                release.prove_recovery_source(self.api, EDITION, SHA)
 
     def test_missing_extra_mismatch_and_budget_never_publish(self):
         receipts=self.all_shards()
@@ -456,7 +575,7 @@ class WorkflowIsolationTest(unittest.TestCase):
         text=(ROOT/".github/workflows/map-tiles.yml").read_text()
         import re
         jobs=dict(re.findall(r"^  ([a-z-]+):\n(.*?)(?=^  [a-z-]+:\n|\Z)",text.split("jobs:\n",1)[1],re.M|re.S))
-        for name in ("draw-dry","github-release-preflight","draw-github","index-github"):
+        for name in ("draw-dry","github-release-preflight","draw-github","index-github","recover-github"):
             self.assertNotIn("google-github-actions",jobs[name])
             self.assertNotIn("id-token: write",jobs[name])
         self.assertNotIn("contents: write",jobs["draw-dry"])
@@ -473,13 +592,22 @@ class WorkflowIsolationTest(unittest.TestCase):
         self.assertIn("bucket_verified",text)
         # Restart-safe replacement applies exclusively to tiny JSON receipts/indexes.
         uploads=re.findall(r"- uses: actions/upload-artifact@v5\n(.*?)(?=^      - |^  [a-z-]+:|\Z)",text,re.M | re.S)
-        self.assertEqual(5,len(uploads))
+        self.assertEqual(6,len(uploads))
         for block in uploads:
             self.assertIn("overwrite: true",block)
             self.assertRegex(block,r"path: (?:.*packs/\*\.json|offline_countries\.json)")
             self.assertNotRegex(block,r"path: .*\.pack(?:\s|$)")
         self.assertIn("if-no-files-found: error",jobs["index-github"])
         self.assertIn("if-no-files-found: error",jobs["index"])
+        self.assertIn("actions: read",jobs["recover-github"])
+        self.assertIn("run-id: 53321970121",jobs["recover-github"])
+        self.assertIn("artifact-ids: "+",".join(str(release.RECOVERY_ARTIFACTS[f"github-index-{i}"][0]) for i in range(8)),jobs["recover-github"])
+        self.assertNotIn("draw.sh",jobs["recover-github"])
+        self.assertNotIn("publish.py",jobs["recover-github"])
+        for name, job in jobs.items():
+            if name != "recover-github":
+                self.assertIn("!inputs.recover_first_edition",job)
+
 
 
 if __name__ == "__main__":
