@@ -24,6 +24,7 @@ class AbuseLimitFilter(
         val path = request.servletPath
         val method = request.method
         return when {
+            path.startsWith("/api/v1/offline-maps/countries/") && method == "GET" -> false
             path == LIVE_PATH && (method == "GET" || method == "HEAD") -> false
             path.startsWith("/api/v1/public/snapshots/") && (method == "GET" || method == "HEAD") -> false
             isFlightPage(path) && (method == "GET" || method == "HEAD") -> false
@@ -73,8 +74,20 @@ class AbuseLimitFilter(
         )
         val retryAfter = limiter.tryConsume(scope, identityHash, limits)
         if (retryAfter != null) {
-            writeTooManyRequests(response, request, retryAfter)
+            if (scope == AbuseLimitScope.OFFLINE_MAP_IP) writeOfflineMapBusy(response, retryAfter)
+            else writeTooManyRequests(response, request, retryAfter)
             return
+        }
+        // A public binary relay must also have a deployment-wide ceiling, not only per-IP limits.
+        if (scope == AbuseLimitScope.OFFLINE_MAP_IP) {
+            val globalKey = TokenBucketIpLimiter.hashClientIdentity(
+                AbuseLimitScope.OFFLINE_MAP_GLOBAL.storageKey, "offline-map-global", properties.hashKey,
+            )
+            limiter.tryConsume(AbuseLimitScope.OFFLINE_MAP_GLOBAL, globalKey,
+                AbuseLimitProperties.IpBucketLimits(capacity = 60, refillPerMinute = 60))?.let {
+                writeOfflineMapBusy(response, it)
+                return
+            }
         }
         // A distributed attempt stream must not bypass the deployment-wide demo-code budget.
         // Never derive this bucket from the supplied code or store any credential material.
@@ -120,6 +133,8 @@ class AbuseLimitFilter(
         when {
             path == io.tripventory.identity.demo.DemoSessions.BASE -> AbuseLimitScope.DEMO_IP to properties.authSessions
             path == LIVE_PATH -> AbuseLimitScope.LIVE_IP to properties.publicSnapshots
+            path.startsWith("/api/v1/offline-maps/countries/") ->
+                AbuseLimitScope.OFFLINE_MAP_IP to AbuseLimitProperties.IpBucketLimits(capacity = 30, refillPerMinute = 30)
             path.startsWith("/api/v1/public/snapshots/") -> AbuseLimitScope.PUBLIC_SNAPSHOTS to properties.publicSnapshots
             isFlightPage(path) || path.startsWith("/api/v1/public/flights/") ->
                 AbuseLimitScope.FLIGHT_SHARE_PUBLIC to properties.publicSnapshots
@@ -131,6 +146,13 @@ class AbuseLimitFilter(
                 AbuseLimitScope.CONNECT_ENDPOINTS to properties.connectEndpoints
             else -> AbuseLimitScope.AUTH_SESSIONS to properties.authSessions
         }
+
+    // Only owner-controlled relay saturation is retryable. Upstream GitHub 429 remains a terminal denial.
+    private fun writeOfflineMapBusy(response: HttpServletResponse, retryAfter: Long) {
+        response.status = HttpServletResponse.SC_SERVICE_UNAVAILABLE
+        response.setHeader(HttpHeaders.RETRY_AFTER, retryAfter.coerceIn(1L, 60L).toString())
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store")
+    }
 
     private fun writeTooManyRequests(response: HttpServletResponse, request: HttpServletRequest, retryAfter: Long) {
         val entity = problems.tooManyRequests(retryAfter, request, reason = null)
