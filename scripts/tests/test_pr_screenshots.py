@@ -114,6 +114,15 @@ class ScreenshotSelectionTest(unittest.TestCase):
         owners = screens.scenario_owners(path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e")
         self.assertEqual(4, len({owners[name] for name in names}))
 
+    def test_aircraft_evidence_has_literal_scenarios_for_all_fourteen_views(self):
+        names = {name for name, _ in screens.VIEWS["aircraft"]}
+        self.assertEqual(len(names), 14)
+        selected, unknown = screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/AircraftWebE2ETest.kt"])
+        self.assertEqual(set(selected), names)
+        self.assertFalse(unknown)
+        owners = screens.scenario_owners(path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e")
+        self.assertEqual(5, len({owners[name] for name in names}))
+
     def test_auto_flight_route_map_keeps_flight_detail_evidence(self):
         path = "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightZoomedRouteMap.kt"
         names, unknown = screens.select("auto", [path])

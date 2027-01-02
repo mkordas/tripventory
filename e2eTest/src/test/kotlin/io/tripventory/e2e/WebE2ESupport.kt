@@ -519,11 +519,13 @@ abstract class WebE2ESupport {
         horizontalFraction: Double = 0.5,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
+        timeout: Duration = Duration.ofSeconds(15),
     ) {
-        require(minimumStableMillis >= 0L)
+        require(minimumStableMillis >= 0L && !timeout.isZero && !timeout.isNegative)
         require(horizontalFraction in 0.0..1.0) { "Invalid horizontal click fraction: $horizontalFraction" }
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0)
-        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
+        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset,
+            minimumStableMillis = minimumStableMillis, timeout = timeout)
         check(isEnabled()) { "Compose target is disabled: $this" }
         page().mouse().click(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
@@ -1847,10 +1849,11 @@ abstract class WebE2ESupport {
      * A moved frame may reseat the pointer, but the caller never retries the press.
      */
     protected fun Locator.seatPaintedControl(
+        allowStableNotice: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean,
     ): PaintBounds {
         fun painted() = requireStablePaintedBounds(
-            verticalInset = 8.0, reframeOnShift = true, paintReady = paintReady,
+            verticalInset = 8.0, reframeOnShift = true, allowStableNotice = allowStableNotice, paintReady = paintReady,
         )
         repeat(3) {
             check(isEnabled()) { "Compose target is disabled: $this" }
@@ -1930,6 +1933,7 @@ abstract class WebE2ESupport {
         seasonalOptionLayoutWitness: Boolean = false,
         allowStableNotice: Boolean = false,
         reframeOnShift: Boolean = false,
+        fullCssFrames: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         require(minimumStableMillis >= 0L)
@@ -1993,11 +1997,38 @@ abstract class WebE2ESupport {
                 }
                 return@waitForCondition false
             }
-            val frame = page().paintFrame(deadline, target)
+            // On the observed desktop trace the full frame completed in 2820ms
+            // while the clipped RPC exhausted its 2500ms cap. For that caller,
+            // use the complete CSS viewport then crop; still require three equal
+            // real target frames and the original absolute 30s admission ceiling.
+            val frame = if (fullCssFrames) {
+                val budget = remainingPaintRpcMillis(deadline, 6000.0)
+                val bytes = budget?.let {
+                    try {
+                        page().screenshot(Page.ScreenshotOptions().setTimeout(it)
+                            .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS))
+                    } catch (_: com.microsoft.playwright.TimeoutError) { null }
+                }
+                val image = bytes?.let { javax.imageio.ImageIO.read(it.inputStream()) }
+                if (image == null || image.width != viewport.width || image.height != viewport.height) null
+                else completeCssViewportCrop(image, target.x, target.y, target.width, target.height)?.let {
+                    java.io.ByteArrayOutputStream().apply { javax.imageio.ImageIO.write(it, "png", this) }.toByteArray()
+                }
+            } else page().paintFrame(deadline, target)
             val (currentTarget, currentList, currentNotice) = pair.paintLayout(containerId, deadline, allowSettledNotice || allowStableNotice, nationalParksLayoutWitness, seasonalOptionLayoutWitness) ?: run {
                 reset(); return@waitForCondition false
             }
             if (frame == null || !same(target, currentTarget) || !same(pane, currentList) || !sameNotice(notice, currentNotice)) {
+                reset(); return@waitForCondition false
+            }
+            val currentViewport = checkNotNull(page().viewportSize())
+            if (currentViewport.width != viewport.width || currentViewport.height != viewport.height ||
+                currentTarget.x < maxOf(0.0, currentList.x) ||
+                currentTarget.x + currentTarget.width > minOf(currentViewport.width.toDouble(), currentList.x + currentList.width) ||
+                currentTarget.y < maxOf(0.0, currentList.y + verticalInset) ||
+                currentTarget.y + currentTarget.height > minOf(currentList.y + currentList.height - verticalInset, currentViewport.height - browserBottomInset) ||
+                currentTarget.height < minimumTargetHeight ||
+                (currentNotice != null && overlaps(currentNotice, currentTarget))) {
                 reset(); return@waitForCondition false
             }
             val matches = same(previousTarget, target) && same(previousList, pane) && sameNotice(previousNotice, notice) && previousFrame?.contentEquals(frame) == true
@@ -2074,7 +2105,10 @@ abstract class WebE2ESupport {
         // speculative click. The test-specific direction follows the actual
         // shelf's order; successful matching controls never scroll again.
         for (attempt in 0 until 12) {
-            val rect = settleInMainList(browserBottomInset = browserBottomInset, minimumStableMillis = 350L)
+            val settled = settleInMainList(browserBottomInset = browserBottomInset, minimumStableMillis = 350L)
+            val rect = com.microsoft.playwright.options.BoundingBox().apply {
+                x = settled.x; y = settled.y; width = settled.width; height = settled.height
+            }
             val paneBefore = list.boundingBox() ?: continue
             // A late layout can move a previously framed target outside the
             // browser image. Capture the full real viewport, never an unchecked

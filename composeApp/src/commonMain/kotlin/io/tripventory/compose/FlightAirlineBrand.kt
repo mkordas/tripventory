@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -68,14 +69,15 @@ private data class LoadedAirlineArtwork(val sha: String, val vector: ImageVector
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDate?, label: String) {
-    val metadata by produceState<Map<String, AirlineArtworkMark>?>(null, carrier.code, date) {
-        value = FlightAirlineArtwork.load()
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val metadata by produceState<Map<String, AirlineArtworkMark>?>(null, carrier.code, date, disconnected) {
+        if (!disconnected && !OfflineMode.disconnected.value) value = FlightAirlineArtwork.load()
     }
     val raster = airlineRasterFor(carrier, date)
     val mark = raster?.sha?.let { metadata?.get(it) }
-    val loaded by produceState<LoadedAirlineArtwork?>(null, raster?.sha, mark) {
-        value = null
-        if (mark != null) {
+    val loaded by produceState<LoadedAirlineArtwork?>(null, raster?.sha, mark, disconnected) {
+        if (value?.sha != raster?.sha || value?.let { it.vector == null && it.bitmap == null } == true) value = null
+        if (mark != null && value == null && !disconnected && !OfflineMode.disconnected.value) {
             suspend fun <T> safely(load: suspend () -> T): T? = try {
                 load()
             } catch (cancelled: CancellationException) {
@@ -86,10 +88,10 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
             // The archive is not bundled. Exactly one primary format is loaded.
             if (mark.format == AirlineMarkFormat.V) {
                 val vector = safely { parseAirlineVector(readBundledResourceBytes(mark.path).decodeToString()) }
-                value = LoadedAirlineArtwork(mark.sha, vector, null, false)
+                if (vector != null && !OfflineMode.disconnected.value) value = LoadedAirlineArtwork(mark.sha, vector, null, false)
             } else {
                 val bitmap = safely { readBundledResourceBytes(mark.path).decodeToImageBitmap() }
-                value = LoadedAirlineArtwork(mark.sha, null, bitmap, mark.format == AirlineMarkFormat.H)
+                if (bitmap != null && !OfflineMode.disconnected.value) value = LoadedAirlineArtwork(mark.sha, null, bitmap, mark.format == AirlineMarkFormat.H)
             }
         }
     }
