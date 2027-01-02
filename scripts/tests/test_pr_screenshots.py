@@ -282,11 +282,14 @@ class ScreenshotSelectionTest(unittest.TestCase):
 
     def test_flight_import_changes_select_recovery_scenarios(self):
         prefix = "composeApp/src/commonMain/kotlin/io/tripventory/compose/"
-        for changed in ("CsvFlightImportCard.kt", "imports/FlightImportHubScreen.kt",
-                        "imports/ImportCommitGuard.kt"):
+        recovery = [name for name, _ in screens.VIEWS["flight-recovery"]]
+        reveal = [name for name, _ in screens.VIEWS["confirmed-change-reveal"]]
+        for changed in ("CsvFlightImportCard.kt", "imports/FlightImportHubScreen.kt"):
             with self.subTest(changed=changed):
                 self.assertEqual(screens.select("auto", [prefix + changed]),
-                                 ([name for name, _ in screens.VIEWS["flight-recovery"]], []))
+                                 (reveal + recovery, []))
+        self.assertEqual(screens.select("auto", [prefix + "imports/ImportCommitGuard.kt"]),
+                         (recovery, []))
 
     def test_road_discovery_requires_the_handoff_and_real_gpx_checkpoints(self):
         names = ["flight-open-jaw-prompt-wide", "flight-open-jaw-draft-phone", "road-gpx-preview-phone", "road-gpx-cancel-phone"]
