@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:p0-main-bounds": {
-      "owner": "dot-p0-viewport-contract-1403",
-      "expectedHead": "0e9043bb7c3655b412f185e34a0496704cced3d5",
-      "baseHead": "0e9043bb7c3655b412f185e34a0496704cced3d5",
-      "leaseUntil": "2027-01-02T13:17:59.904Z"
-    }
-  }
+  "leases": {}
 }
