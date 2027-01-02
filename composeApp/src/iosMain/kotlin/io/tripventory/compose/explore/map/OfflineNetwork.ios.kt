@@ -48,3 +48,5 @@ internal actual fun offlineMapInForeground(): Boolean =
     UIApplication.sharedApplication.applicationState == UIApplicationState.UIApplicationStateActive
 
 internal actual val offlineTripsByDefault: Boolean = true
+
+internal actual fun offlineMapRelayOriginAllowed(): Boolean = true

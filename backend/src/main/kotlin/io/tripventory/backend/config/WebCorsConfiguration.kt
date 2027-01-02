@@ -27,6 +27,15 @@ class ProductionWebCorsConfiguration(
     @Bean
     fun corsConfigurationSource(): CorsConfigurationSource {
         val source = UrlBasedCorsConfigurationSource()
+        // The map relay is read-only, public, cookie-free and restricted to the canonical Web origin.
+        source.registerCorsConfiguration("/api/v1/offline-maps/countries/**", CorsConfiguration().apply {
+            this.allowedOrigins = listOf("https://tripventory.app")
+            allowedMethods = listOf("GET", "OPTIONS")
+            allowedHeaders = listOf("Range", "Accept")
+            exposedHeaders = listOf("Content-Range", "Content-Length", "Accept-Ranges", "Retry-After")
+            allowCredentials = false
+            maxAge = 1800
+        })
         if (allowedOrigins.isEmpty()) return source
 
         val config = CorsConfiguration().apply {
