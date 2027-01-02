@@ -43,7 +43,6 @@ import io.tripventory.compose.accent
 import io.tripventory.shared.api.ConfirmedChangeDto
 import io.tripventory.shared.api.DiscoveryDto
 import io.tripventory.shared.api.ImportRevealDto
-import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.api.RevealAircraftDto
 import io.tripventory.shared.api.RevealAirportDto
 import io.tripventory.shared.api.RevealCountryDto
@@ -77,12 +76,12 @@ fun WorldRevealModal(
 internal fun WorldRevealModal(
     change: ConfirmedChangeDto,
     api: TravelDataApi,
-    readCache: OfflineReadCache,
     onDismiss: () -> Unit,
     onNext: (ConfirmedChangeNextAction) -> Unit,
     onWhy: (DiscoveryDto) -> Unit,
+    onDenied: suspend () -> Unit = { onDismiss() },
 ) {
-    ConfirmedChangeRevealModal(change, api, readCache, onDismiss, onNext, onWhy)
+    ConfirmedChangeRevealModal(change, api, onDismiss, onNext, onWhy, onDenied)
 }
 
 @OptIn(ExperimentalLayoutApi::class)

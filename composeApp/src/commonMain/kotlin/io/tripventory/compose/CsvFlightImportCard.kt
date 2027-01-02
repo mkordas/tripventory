@@ -103,6 +103,7 @@ internal fun CsvFlightImportCard(
     recovery: ImportCommitRecovery,
     funnelTelemetry: FunnelTelemetryController? = null,
 ) {
+    val revealSession = io.tripventory.compose.imports.LocalConfirmedChangeRevealSession.current
     val strings = LocalUiStrings.current
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -161,7 +162,7 @@ internal fun CsvFlightImportCard(
         reloadBatch = null
         if (preview?.batchId != updated.batchId) {
             expandedRawRows = emptySet()
-            io.tripventory.compose.imports.ConfirmedChangeRevealSession.dismiss()
+            revealSession?.dismiss()
         }
         if (updated.status == "COMMITTED" || filterCsvRows(updated.rows, filter).isEmpty()) filter = CsvRowFilter.ALL
         preview = updated
@@ -220,7 +221,7 @@ internal fun CsvFlightImportCard(
         val sourceRevision = draftRevision
         reloadBatch = null
         preview = null
-        io.tripventory.compose.imports.ConfirmedChangeRevealSession.dismiss()
+        revealSession?.dismiss()
         focus.clearFocus(force = true)
         funnelSession.start(retry)
         busy = true
@@ -323,12 +324,13 @@ internal fun CsvFlightImportCard(
             }
                 .onSuccess { outcome ->
                     currentCoroutineContext().ensureActive()
+                    if (revealSession?.current() == false) return@onSuccess
                     val committed = outcome.preview
                     funnelSession.commitResult(committed)
                     applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                     onFlightChanged?.invoke()
                     refreshQualityCount()
-                    io.tripventory.compose.imports.presentConfirmedChange(
+                    revealSession?.show(
                         accountNamespace, outcome.change, api, readCache, discoveryNavigation,
                     )
                 }
@@ -383,7 +385,7 @@ internal fun CsvFlightImportCard(
                         message = null
                         importError = null
                         retryAction = null
-                        io.tripventory.compose.imports.ConfirmedChangeRevealSession.dismiss()
+                        revealSession?.dismiss()
                         readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
                     },
                     enabled = !busy && recovery.pending == null,
@@ -480,7 +482,7 @@ internal fun CsvFlightImportCard(
             }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-            if (io.tripventory.compose.imports.BatchReviewSession.snapshot(accountNamespace) != null) {
+            if (revealSession?.batch?.snapshot(accountNamespace) != null) {
                 OutlinedButton(
                     onClick = { discoveryNavigation?.openAchievements?.invoke() },
                     modifier = Modifier.testTag("flight-csv-open-reveal")

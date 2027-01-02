@@ -23,6 +23,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,21 +48,24 @@ import io.tripventory.shared.api.ConfirmedChangeDto
 import io.tripventory.shared.api.DiscoveryAttribution
 import io.tripventory.shared.api.DiscoveryDto
 import io.tripventory.shared.api.DiscoveryKind
-import io.tripventory.shared.offline.OfflineReadCache
 
 /** Shared import-host reveal for a TV-331 `ConfirmedChangeDto`. Story reconstruction still uses [WorldRevealModal]. */
 @Composable
 internal fun ConfirmedChangeRevealModal(
     change: ConfirmedChangeDto,
     api: TravelDataApi,
-    readCache: OfflineReadCache,
     onDismiss: () -> Unit,
     onNext: (ConfirmedChangeNextAction) -> Unit,
     onWhy: (DiscoveryDto) -> Unit,
+    onDenied: suspend () -> Unit = { onDismiss() },
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
+    var explaining by remember(change, api) { mutableStateOf(false) }
+    var explanationKey by remember(change, api) { mutableStateOf<String?>(null) }
     var labels by remember(change) { mutableStateOf<Map<String, DiscoveryLabel>>(emptyMap()) }
+    var reviewStatuses by remember(change, api) { mutableStateOf<Map<String, io.tripventory.shared.api.DiscoveryReviewStatus>>(emptyMap()) }
     var achievements by remember(change) { mutableStateOf<AchievementsDto?>(null) }
     var tpExpanded by remember(change) { mutableStateOf(false) }
     val next = ConfirmedChangeRevealLogic.nextAction(change)
@@ -68,18 +73,42 @@ internal fun ConfirmedChangeRevealModal(
     val announcement = announcementText(strings, change, firstStamp)
 
     LaunchedEffect(change, api) {
-        labels = loadDiscoveryLabels(
+        reviewStatuses = emptyMap()
+        labels = emptyMap()
+        achievements = null
+        explanationKey = null
+        val result = cancellableRunCatching { api.revalidateConfirmedChange(ConfirmedChangeRevealLogic.sessionKeys(change)) }
+        if (result.isFailure) {
+            if (io.tripventory.compose.isAuthoritativeDenial(requireNotNull(result.exceptionOrNull()))) onDenied()
+            return@LaunchedEffect
+        }
+        reviewStatuses = result.getOrThrow().statuses
+        val confirmed = change.discoveries.filter { reviewStatuses[it.key] == io.tripventory.shared.api.DiscoveryReviewStatus.PRESENT }
+        val details = cancellableRunCatching { loadDiscoveryLabels(
             api = api,
-            change = change,
+            change = change.copy(discoveries = confirmed),
             firstStamp = strings.text(UiTextImportCleanup.WORLD_REVEAL_FIRST_STAMP),
             setFallback = strings.text(UiTextImportCleanup.WORLD_REVEAL_KIND_SET),
             trophyFallback = strings.text(UiTextImportCleanup.WORLD_REVEAL_KIND_TROPHY),
             placeFallback = strings.text(UiTextImportCleanup.WORLD_REVEAL_KIND_PLACE),
             titleForFamily = { key -> strings.text(key).takeIf { it != key } ?: strings.text(UiTextImportCleanup.WORLD_REVEAL_KIND_TROPHY) },
             titleForSet = { nameKey, name -> nameKey?.let { strings.text(it).takeIf { resolved -> resolved != it } } ?: name },
-        )
-        achievements = cancellableRunCatching { api.achievements() }.getOrNull()
-        coordinateSeenUnlocks(readCache, change)
+        ) }
+        val deniedLabel = details.exceptionOrNull() as? DiscoveryLabelDenied
+        if (deniedLabel != null) {
+            if (deniedLabel.kind == DiscoveryKind.TROPHY_TIER) {
+                onDenied()
+                return@LaunchedEffect
+            }
+            reviewStatuses = reviewStatuses + deniedLabel.keys.associateWith { io.tripventory.shared.api.DiscoveryReviewStatus.UNKNOWN }
+        }
+        labels = details.getOrDefault(emptyMap())
+        val cabinet = cancellableRunCatching { api.achievements() }
+        if (cabinet.exceptionOrNull()?.let { io.tripventory.compose.isAuthoritativeDenial(it) } == true) {
+            onDenied()
+            return@LaunchedEffect
+        }
+        achievements = cabinet.getOrNull()
     }
 
     Dialog(
@@ -164,9 +193,37 @@ internal fun ConfirmedChangeRevealModal(
                                     discovery = discovery,
                                     label = labels[discovery.key],
                                     strings = strings,
+                                    canExplain = !explaining && reviewStatuses[discovery.key] == io.tripventory.shared.api.DiscoveryReviewStatus.PRESENT,
+                                    explanation = if (explanationKey == discovery.key &&
+                                        reviewStatuses[discovery.key] == io.tripventory.shared.api.DiscoveryReviewStatus.PRESENT) when (discovery.kind) {
+                                            DiscoveryKind.FIRST_ITEM -> strings.text(io.tripventory.compose.UiTextAchievements.BATCH_FIRST_WHY)
+                                            DiscoveryKind.SET_COMPLETED -> strings.text(io.tripventory.compose.UiTextAchievements.BATCH_SET_WHY)
+                                            else -> null
+                                        } else null,
                                     onWhy = {
-                                        focus.clearFocus(force = true)
-                                        onWhy(discovery)
+                                        if (!explaining) {
+                                            explaining = true
+                                            scope.launch {
+                                                try {
+                                                    val result = cancellableRunCatching { api.revalidateConfirmedChange(listOf(discovery.key)) }
+                                                    if (result.exceptionOrNull()?.let { io.tripventory.compose.isAuthoritativeDenial(it) } == true) {
+                                                        onDenied()
+                                                        return@launch
+                                                    }
+                                                    val status = result.getOrNull()?.statuses?.get(discovery.key)
+                                                        ?: io.tripventory.shared.api.DiscoveryReviewStatus.UNKNOWN
+                                                    reviewStatuses = reviewStatuses + (discovery.key to status)
+                                                    if (status == io.tripventory.shared.api.DiscoveryReviewStatus.PRESENT) {
+                                                        if (discovery.kind == DiscoveryKind.FIRST_ITEM || discovery.kind == DiscoveryKind.SET_COMPLETED) {
+                                                            explanationKey = discovery.key
+                                                        } else {
+                                                            focus.clearFocus(force = true)
+                                                            onWhy(discovery)
+                                                        }
+                                                    }
+                                                } finally { explaining = false }
+                                            }
+                                        }
                                     },
                                 )
                             }
@@ -250,6 +307,8 @@ private fun DiscoveryRow(
     discovery: DiscoveryDto,
     label: DiscoveryLabel?,
     strings: UiStrings,
+    canExplain: Boolean,
+    explanation: String?,
     onWhy: () -> Unit,
 ) {
     Surface(
@@ -273,9 +332,12 @@ private fun DiscoveryRow(
                 if (!detail.isNullOrBlank()) {
                     Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                if (explanation != null) Text(explanation, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("world-reveal-explanation-${discovery.key}"))
             }
             TextButton(
-                onClick = onWhy,
+                enabled = canExplain,
+                onClick = { if (canExplain) onWhy() },
                 modifier = Modifier.heightIn(min = 48.dp).testTag("world-reveal-why-${discovery.key}"),
             ) { Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_WHY)) }
         }

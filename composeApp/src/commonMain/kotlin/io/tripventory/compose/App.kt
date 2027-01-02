@@ -880,7 +880,25 @@ fun App(
             }
         }
     }
+    val revealSession = remember(googleAuthProvider, loginGeneration, accountNamespace, demoRestricted) {
+        if (demoRestricted) null
+        else if (googleAuthProvider != null) {
+            loginGeneration?.takeIf { it.subject == accountNamespace }?.let { generation ->
+                io.tripventory.compose.imports.ConfirmedChangeRevealSession(
+                    accountNamespace,
+                    { googleAuthProvider.loginGeneration?.value === generation &&
+                        googleAuthProvider.currentAccountOrNull()?.subject == accountNamespace },
+                    { it.forBoardingPassLogin(generation) },
+                    ownerCache = readCache,
+                )
+            }
+        } else if (accountNamespace == "local" || previewAccountNamespace(platformApiBaseUrl()) == accountNamespace) {
+            io.tripventory.compose.imports.ConfirmedChangeRevealSession(accountNamespace, { true }, { it }, ownerCache = readCache)
+        } else null
+    }
+    DisposableEffect(revealSession) { onDispose { revealSession?.retire() } }
     CompositionLocalProvider(
+        io.tripventory.compose.imports.LocalConfirmedChangeRevealSession provides revealSession,
         LocalAutoVisitEngine provides autoVisit,
         LocalOverviewReceiptScope provides scope,
         LocalOffline provides (disconnected || unreachable),

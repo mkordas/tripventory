@@ -98,6 +98,8 @@ object ConfirmedChangeDiff {
             discoveries = ordered.take(MAX_DISCOVERIES),
             totalDiscoveries = total,
             attribution = DiscoveryAttribution.AVAILABLE,
+            trophyToastSuppressionKeys = (after.unlockedTrophyTiers - before.unlockedTrophyTiers)
+                .map { "${it.refId}:${it.tier}" }.distinct().sorted(),
         )
     }
 

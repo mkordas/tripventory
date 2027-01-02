@@ -1,6 +1,5 @@
 package io.tripventory.compose.imports
 
-import io.tripventory.shared.api.AchievementFamilyDto
 import io.tripventory.shared.api.ConfirmedChangeDto
 import io.tripventory.shared.api.DiscoveryAttribution
 import io.tripventory.shared.api.DiscoveryDto
@@ -22,6 +21,7 @@ internal data class CabinetHighlight(
     val refId: String,
     val tier: String?,
     val present: Boolean,
+    val status: io.tripventory.shared.api.DiscoveryReviewStatus = if (present) io.tripventory.shared.api.DiscoveryReviewStatus.PRESENT else io.tripventory.shared.api.DiscoveryReviewStatus.ABSENT,
 )
 
 internal object ConfirmedChangeRevealLogic {
@@ -48,41 +48,21 @@ internal object ConfirmedChangeRevealLogic {
     fun overflow(change: ConfirmedChangeDto): Boolean =
         change.attribution == DiscoveryAttribution.AVAILABLE && change.totalDiscoveries > BATCH_REVIEW_KEY_LIMIT
 
-    fun trophyUnlockKeys(change: ConfirmedChangeDto): Set<String> =
-        change.discoveries.mapNotNull { discovery ->
-            if (discovery.kind != DiscoveryKind.TROPHY_TIER) return@mapNotNull null
-            val tier = discovery.tier ?: return@mapNotNull null
-            "${discovery.refId}:$tier"
-        }.toSet()
-
-    fun revalidate(
-        keys: List<String>,
-        families: List<AchievementFamilyDto>,
-        completedSetIds: Set<String>,
-        collectedEntityIds: Set<String>,
-        firstStampStillValid: Boolean,
-    ): List<CabinetHighlight> {
-        val seen = linkedSetOf<String>()
-        return keys.mapNotNull { key ->
-            if (!seen.add(key)) return@mapNotNull null
-            val parsed = parseKey(key) ?: return@mapNotNull CabinetHighlight(key, DiscoveryKind.NEW_ENTITY, key, null, false)
-            val present = when (parsed.kind) {
-                DiscoveryKind.FIRST_ITEM -> firstStampStillValid
-                DiscoveryKind.TROPHY_TIER -> trophyPresent(families, parsed.refId, parsed.tier)
-                DiscoveryKind.SET_COMPLETED -> parsed.refId in completedSetIds
-                DiscoveryKind.NEW_ENTITY -> parsed.refId in collectedEntityIds
-            }
-            CabinetHighlight(key, parsed.kind, parsed.refId, parsed.tier, present)
-        }
+    fun trophyUnlockKeys(change: ConfirmedChangeDto): Set<String> {
+        if (change.attribution != DiscoveryAttribution.AVAILABLE) return emptySet()
+        return (change.trophyToastSuppressionKeys + change.discoveries.mapNotNull { discovery ->
+            if (discovery.kind != DiscoveryKind.TROPHY_TIER) null
+            else discovery.tier?.let { "${discovery.refId}:$it" }
+        }).toSet()
     }
 
-    fun firstStampFamilyId(families: List<AchievementFamilyDto>): String? =
-        families.firstOrNull { it.familyId == ConfirmedChangeDiff.FIRST_STAMP_REF_ID }?.familyId
-
-    fun firstStampFallbackHighlight(highlights: List<CabinetHighlight>): CabinetHighlight? =
-        highlights.firstOrNull { it.present && it.kind == DiscoveryKind.TROPHY_TIER }
-            ?: highlights.firstOrNull { it.present && it.kind == DiscoveryKind.SET_COMPLETED }
-            ?: highlights.firstOrNull { it.present && it.kind == DiscoveryKind.NEW_ENTITY }
+    fun authoritativeHighlights(keys: List<String>, statuses: Map<String, io.tripventory.shared.api.DiscoveryReviewStatus>): List<CabinetHighlight> =
+        keys.distinct().take(BATCH_REVIEW_KEY_LIMIT).mapNotNull { key ->
+            val item = parseKey(key) ?: return@mapNotNull null
+            val status = statuses[key] ?: io.tripventory.shared.api.DiscoveryReviewStatus.UNKNOWN
+            CabinetHighlight(key, item.kind, item.refId, item.tier,
+                status == io.tripventory.shared.api.DiscoveryReviewStatus.PRESENT, status)
+        }
 
     fun parseKey(key: String): DiscoveryDto? {
         val parts = key.split(':')
@@ -93,11 +73,5 @@ internal object ConfirmedChangeRevealLogic {
         if (kind == DiscoveryKind.TROPHY_TIER && (tier == null || RarityTier.entries.none { it.name == tier })) return null
         if (kind != DiscoveryKind.TROPHY_TIER && tier != null) return null
         return DiscoveryDto(key = key, kind = kind, refId = refId, tier = tier)
-    }
-
-    private fun trophyPresent(families: List<AchievementFamilyDto>, familyId: String, tierName: String?): Boolean {
-        val family = families.firstOrNull { it.familyId == familyId && it.resolved } ?: return false
-        val tier = family.tiers.firstOrNull { it.tier.name == tierName } ?: return false
-        return tier.unlocked
     }
 }

@@ -27,3 +27,16 @@ class ImportRevealController(
         @RequestHeader(value = HttpHeaders.ACCEPT_LANGUAGE, required = false, defaultValue = "en") acceptLanguage: String
     ): ImportRevealDto = revealService.reveal(currentUser.requireUserId(), batchId, acceptLanguage)
 }
+
+
+/** Current-owner read only; all proof is recomputed on the authoritative server. */
+@RestController
+@RequestMapping("/api/v1/imports/flights/confirmed-change")
+class ConfirmedChangeReviewController(
+    private val capture: io.tripventory.imports.application.ConfirmedChangeCapture,
+    private val currentUser: CurrentUserProvider,
+) {
+    @org.springframework.web.bind.annotation.PostMapping("/revalidate")
+    fun revalidate(@org.springframework.web.bind.annotation.RequestBody request: io.tripventory.shared.api.ConfirmedChangeReviewRequest):
+        io.tripventory.shared.api.ConfirmedChangeReviewDto = capture.revalidate(currentUser.requireUserId(), request.keys)
+}

@@ -221,6 +221,7 @@ private fun IcsFlightImportCard(
     recovery: ImportCommitRecovery,
     funnelTelemetry: FunnelTelemetryController? = null,
 ) {
+    val revealSession = io.tripventory.compose.imports.LocalConfirmedChangeRevealSession.current
     val strings = LocalUiStrings.current
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -255,7 +256,7 @@ private fun IcsFlightImportCard(
         reloadBatch = null
         if (preview?.batchId != updated.batchId) {
             expandedRawRows = emptySet()
-            ConfirmedChangeRevealSession.dismiss()
+            revealSession?.dismiss()
         }
         if (updated.status == "COMMITTED" || filterCsvRows(updated.rows, filter).isEmpty()) filter = CsvRowFilter.ALL
         preview = updated
@@ -314,7 +315,7 @@ private fun IcsFlightImportCard(
         val sourceRevision = draftRevision
         reloadBatch = null
         preview = null
-        ConfirmedChangeRevealSession.dismiss()
+        revealSession?.dismiss()
         focus.clearFocus(force = true)
         funnelSession.start(retry)
         passengerApproval = null
@@ -410,11 +411,12 @@ private fun IcsFlightImportCard(
                 recovery.commitIcsResult(api, attempt.batchId, attempt.request)
             }.onSuccess { outcome ->
                 currentCoroutineContext().ensureActive()
+                if (revealSession?.current() == false) return@onSuccess
                 val committed = outcome.preview
                 funnelSession.commitResult(committed)
                 applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                 onFlightChanged?.invoke()
-                presentConfirmedChange(
+                revealSession?.show(
                     accountNamespace, outcome.change, api, readCache, discoveryNavigation,
                 )
             }.onFailure {
@@ -438,7 +440,7 @@ private fun IcsFlightImportCard(
                         reloadBatch = null
                         preview = null; icsText = ""; message = null; importError = null; retryAction = null
                         passengerApproval = null; passengerName = ""; filter = CsvRowFilter.ALL
-                        ConfirmedChangeRevealSession.dismiss()
+                        revealSession?.dismiss()
                         readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "")
                     },
                     enabled = !busy && recovery.pending == null,
@@ -479,7 +481,7 @@ private fun IcsFlightImportCard(
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-            if (BatchReviewSession.snapshot(accountNamespace) != null) {
+            if (revealSession?.batch?.snapshot(accountNamespace) != null) {
                 OutlinedButton(
                     onClick = { discoveryNavigation?.openAchievements?.invoke() },
                     modifier = Modifier.testTag("flight-ics-open-reveal")

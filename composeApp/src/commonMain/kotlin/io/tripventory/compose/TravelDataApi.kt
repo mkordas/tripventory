@@ -137,6 +137,13 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/countries") { auth(token) }.body()
     }
 
+    override suspend fun revalidateConfirmedChange(keys: List<String>): io.tripventory.shared.api.ConfirmedChangeReviewDto = call { token ->
+        http.post("$baseUrl/api/v1/imports/flights/confirmed-change/revalidate") {
+            auth(token); contentType(ContentType.Application.Json)
+            setBody(io.tripventory.shared.api.ConfirmedChangeReviewRequest(keys))
+        }.body()
+    }
+
     override suspend fun achievements(): AchievementsDto? = call { token ->
         http.get("$baseUrl/api/v1/achievements") { auth(token) }.body<AchievementsDto>()
     }

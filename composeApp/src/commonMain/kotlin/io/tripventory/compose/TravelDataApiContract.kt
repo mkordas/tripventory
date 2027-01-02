@@ -130,6 +130,9 @@ interface TravelDataApi {
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
     suspend fun resetFlightCsvReview(batchId: String): CsvImportPreviewDto
     suspend fun commitFlightCsv(batchId: String): CsvImportPreviewDto
+    /** Authoritative current-generation review; unsupported transports never fabricate presence. */
+    suspend fun revalidateConfirmedChange(keys: List<String>): io.tripventory.shared.api.ConfirmedChangeReviewDto =
+        throw UnsupportedOperationException("Confirmed-change review unavailable")
     /** Commit result with attributable discoveries (`?view=result`, TV-331/TV-332). */
     suspend fun commitFlightCsvResult(batchId: String): io.tripventory.shared.api.ConfirmedChangeDto =
         throw UnsupportedOperationException("Confirmed-change commit not configured")

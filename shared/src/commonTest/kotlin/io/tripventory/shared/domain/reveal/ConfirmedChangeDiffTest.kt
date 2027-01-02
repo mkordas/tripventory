@@ -157,6 +157,19 @@ class ConfirmedChangeDiffTest {
             result.discoveries.map { it.key },
         )
         assertTrue(result.discoveries.none { it.kind == DiscoveryKind.TROPHY_TIER && it.refId == ConfirmedChangeDiff.FIRST_STAMP_REF_ID })
+        assertEquals(listOf("FIRST_STAMP:COMMON", "other:COMMON"), result.trophyToastSuppressionKeys)
+    }
+
+    @Test
+    fun `overflow retains all exact trophy suppression keys including omitted First Stamp`() {
+        val trophies = (1..110).map { ConfirmedChangeFixtures.trophy("family-$it", RarityTier.COMMON) }.toSet() +
+            ConfirmedChangeFixtures.trophy(ConfirmedChangeDiff.FIRST_STAMP_REF_ID, RarityTier.COMMON)
+        val dto = ConfirmedChangeDiff.diff(ConfirmedChangeFixtures.emptyState(),
+            ConfirmedChangeFixtures.withEligible(unlockedTrophyTiers = trophies, eligibleItemCount = 1))
+        assertEquals(100, dto.discoveries.size)
+        assertEquals(111, dto.trophyToastSuppressionKeys.size)
+        assertTrue("FIRST_STAMP:COMMON" in dto.trophyToastSuppressionKeys)
+        assertTrue("family-110:COMMON" in dto.trophyToastSuppressionKeys)
     }
 
     @Test

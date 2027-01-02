@@ -31,6 +31,9 @@ internal fun BatchReviewHighlights(
     currentCabinet: Boolean,
     dto: AchievementsDto,
     placeNames: Map<String, String> = emptyMap(),
+    labels: Map<String, io.tripventory.compose.imports.DiscoveryLabel> = emptyMap(),
+    explanationKey: String? = null,
+    explaining: Boolean = false,
     onWhy: (CabinetHighlight) -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -62,21 +65,36 @@ internal fun BatchReviewHighlights(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                highlightTitle(highlight, dto, strings, placeNames),
+                                labels[highlight.key]?.title?.takeIf { highlight.present }
+                                    ?: highlightTitle(highlight, dto, strings, placeNames),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                             )
-                            if (!highlight.present) {
+                            if (highlight.status == io.tripventory.shared.api.DiscoveryReviewStatus.ABSENT) {
                                 Text(
                                     strings.text(UiTextAchievements.BATCH_WITHDRAWN),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                            } else if (highlight.status == io.tripventory.shared.api.DiscoveryReviewStatus.UNKNOWN) {
+                                Text(strings.text(UiTextAchievements.BATCH_UNKNOWN),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (highlight.present && explanationKey == highlight.key) {
+                                val explanation = when (highlight.kind) {
+                                    DiscoveryKind.FIRST_ITEM -> UiTextAchievements.BATCH_FIRST_WHY
+                                    DiscoveryKind.SET_COMPLETED -> UiTextAchievements.BATCH_SET_WHY
+                                    else -> null
+                                }
+                                explanation?.let { Text(strings.text(it), style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.testTag("achievements-batch-explanation-${highlight.key}")) }
                             }
                         }
                         if (highlight.present) {
                             TextButton(
-                                onClick = { onWhy(highlight) },
+                                enabled = !explaining,
+                                onClick = { if (!explaining) onWhy(highlight) },
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("achievements-batch-why-${highlight.key}"),
                             ) { Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_WHY)) }
                         }

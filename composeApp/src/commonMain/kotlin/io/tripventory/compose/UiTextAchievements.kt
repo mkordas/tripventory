@@ -41,4 +41,7 @@ object UiTextAchievements {
     const val BATCH_HIGHLIGHTS = "achievements.batch_highlights"
     const val BATCH_CURRENT = "achievements.batch_current"
     const val BATCH_WITHDRAWN = "achievements.batch_withdrawn"
+    const val BATCH_UNKNOWN = "achievements.batch_unknown"
+    const val BATCH_FIRST_WHY = "achievements.batch_first_why"
+    const val BATCH_SET_WHY = "achievements.batch_set_why"
 }
