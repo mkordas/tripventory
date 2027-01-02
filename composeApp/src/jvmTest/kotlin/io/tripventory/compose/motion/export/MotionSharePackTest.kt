@@ -20,6 +20,26 @@ import kotlin.test.*
 class MotionSharePackTest {
     @BeforeTest fun backend() = registerSkikoComposeImplementation()
     @AfterTest fun clear() = clearSkikoComposeImplementation()
+    @Test fun phoneSampleMatchesBothNativeProfilesWithoutProducingAnUnusedPoster() {
+        for (profile in MotionOutputProfile.allNative) {
+            val request = MotionSample.request(profile)
+            assertEquals(600, request.outputFrames)
+            assertEquals(60, profile.fps)
+            val source = MotionShareFrames(request, MotionSample.snapshot,
+                TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr),
+                FontFamily.Default, 300, false, fullFrame = true)
+            val bitmap = ImageBitmap(profile.width, profile.height)
+            val pixels = IntArray(profile.width)
+            for (index in listOf(0, 157, 300, 599)) {
+                assertNull(source.render(index, bitmap, captureCover = false))
+                bitmap.readPixels(pixels, startY = profile.height / 2, height = 1)
+                assertTrue(pixels.all { it ushr 24 == 255 })
+            }
+            assertFailsWith<IllegalArgumentException> { source.render(600, bitmap) }
+            assertFailsWith<IllegalArgumentException> { MotionSample.request(profile.copy(fps = 30)) }
+        }
+    }
+
     @Test fun fullFramePolishPreviewFillsTheCanvasAndHeldFramesMatchRandomAccess() {
         for (format in MotionFormat.entries) {
             val facts = snapshot.copy(locale = "pl", facts = listOf(distance))
