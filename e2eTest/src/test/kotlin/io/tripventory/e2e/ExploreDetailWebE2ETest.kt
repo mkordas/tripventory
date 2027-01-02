@@ -30,9 +30,9 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
                 <div id="explore-result-sight:editorial">$name</div>
                 <div id="explore-result-$uuid">$name<button id="explore-place-open-$uuid">Open</button></div>
                 </main>""")
-            val (row, id) = page.catalogueExploreResult(name)
+            val (id, button) = page.catalogueExploreAction(name)
             assertEquals(uuid, id)
-            val button = row.exploreOpenButton(id)
+            val row = page.locator(catalogueExploreResultSelector(id))
             // Simulate the asynchronous Compose replacement after resolving the original locator.
             row.evaluate("""node => {
                 const ready = node.cloneNode(true)
@@ -42,7 +42,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             }""")
             button.click()
             assertThat(row).hasAttribute("data-opened", "yes")
-            assertEquals(uuid, page.catalogueExploreResult(name).second)
+            assertEquals(uuid, page.catalogueExploreAction(name).first)
         }
     }
 
