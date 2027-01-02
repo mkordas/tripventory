@@ -90,15 +90,63 @@ class DerivedCountryVisitsIntegrationTest {
                 this[16] = (9100129800L + index).toString()
             }.joinToString("\t")
         }.joinToString("\n"))
-        for (zip in listOf(countriesZip, namesZip)) {
+        fun writeArchive(zip: java.nio.file.Path, entry: String, rows: List<String>) {
             java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(zip)).use {
-                it.putNextEntry(java.util.zip.ZipEntry("fixture.txt"))
+                it.putNextEntry(java.util.zip.ZipEntry(entry))
+                it.write(rows.joinToString("\n", postfix = "\n").toByteArray(Charsets.UTF_8))
                 it.closeEntry()
             }
         }
+        // The importer deliberately accepts only the exact GeoNames data entry names.
+        // Supply valid political feature and alternate-name records for both retired IDs.
+        val controlGeoNamesId = 9100129950L
+        val controlAlternateNameId = 9100129951L
+        val controlCity = MutableList(19) { "" }.apply {
+            this[0] = controlGeoNamesId.toString()
+            this[1] = "Synthetic GeoNames Control"
+            this[4] = "50.0"
+            this[5] = "19.0"
+            this[6] = "P"
+            this[7] = "PPL"
+            this[8] = "PL"
+        }.joinToString("\t")
+        writeArchive(countriesZip, "allCountries.txt", retired.mapIndexed { index, (iso2, _, name) ->
+            MutableList(19) { "" }.apply {
+                this[0] = (9100129800L + index).toString()
+                this[1] = name
+                this[4] = "0.0"
+                this[5] = "0.0"
+                this[6] = "A"
+                this[7] = "PCLI"
+                this[8] = iso2
+            }.joinToString("\t")
+        } + controlCity)
+        writeArchive(namesZip, "alternateNamesV2.txt", retired.mapIndexed { index, (_, _, name) ->
+            listOf((9100129900L + index).toString(), (9100129800L + index).toString(),
+                "en", name, "1", "", "", "1", "", "").joinToString("\t")
+        } + listOf(controlAlternateNameId.toString(), controlGeoNamesId.toString(), "en",
+            "Synthetic GeoNames Alias", "1", "", "", "", "", "").joinToString("\t"))
         val importer = io.tripventory.geography.imports.GeoNamesImportService(jdbc)
-        fun importRetired() = importer.importFiles(countriesZip, namesZip, countryInfo)
-        assertEquals(0, importRetired().countriesImported)
+        fun assertNoRetiredImport() {
+            val result = importer.importFiles(countriesZip, namesZip, countryInfo)
+            assertEquals(0, result.countriesImported)
+            // A real positive control forces both archive readers to consume their data.
+            assertEquals(1, result.populatedPlacesImported)
+            assertEquals(1, result.languageNamesProcessed)
+            assertEquals(1, jdbc.queryForObject(
+                """SELECT count(*) FROM geo_entity_name n JOIN geo_entity_external_id e ON e.geo_entity_id = n.geo_entity_id
+                   WHERE e.source_code = 'GEONAMES' AND e.external_id = ? AND n.source_code = 'GEONAMES_ALT'
+                     AND n.source_external_id = ? AND n.name = 'Synthetic GeoNames Alias'""".trimIndent(),
+                Int::class.java, controlGeoNamesId.toString(), controlAlternateNameId.toString(),
+            ))
+            for (index in retired.indices) {
+                assertEquals(0, jdbc.queryForObject(
+                    "SELECT count(*) FROM geo_entity_name WHERE source_code = 'GEONAMES_ALT' AND source_external_id = ?",
+                    Int::class.java, (9100129900L + index).toString(),
+                ))
+            }
+        }
+        assertNoRetiredImport()
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM territorial_unit_detail WHERE iso_3166_1_alpha2 IN ('AN','CS')", Int::class.java))
 
         countries.setManualMarking(userId, true)
@@ -121,7 +169,7 @@ class DerivedCountryVisitsIntegrationTest {
                 connection, org.springframework.core.io.ClassPathResource("db/migration/V1298_1__drop_dissolved_countries_from_counting.sql"),
             )
         })
-        assertEquals(0, importRetired().countriesImported)
+        assertNoRetiredImport()
         for ((index, item) in retired.withIndex()) {
             val id = ids.getValue(item.first)
             assertEquals(id, jdbc.queryForObject("SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'GEONAMES' AND external_id = ?", UUID::class.java, (9100129800L + index).toString()))
