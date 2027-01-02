@@ -124,8 +124,18 @@ def ask(mode, image, run, sleep, read):
         end_check(describe(run), run, sleep)
 
 
+def kept(image, run):
+    """The way back needs this image, and a check while the service is open shows that this identity can find it."""
+    try:
+        run("artifacts", "docker", "images", "describe", image, "--format=value(image_summary.digest)", output=True)
+    except subprocess.CalledProcessError:
+        raise ValueError("The image of the previous version is not found in the registry. The service was open all the time") from None
+
+
 def check(image, run=gcloud, sleep=time.sleep, read=fetch):
-    closable(describe(run))
+    service = describe(run)
+    closable(service)
+    kept(container(service)["image"], run)
     report = ask("check", image, run, sleep, read)
     for name in ("neon", "missing", "databaseMb", "usedMb", "limitMb", "otherSessions", "blockers"):
         print(f"  {name}: {json.dumps(report[name])}", flush=True)
@@ -223,6 +233,9 @@ def recover(run=gcloud, sleep=time.sleep):
         return activated(service)
     if not previous:
         # The cutover is complete, or never started, or the previous version is back already.
+        if setting(service, BACKUP):
+            # Only an interrupted drop-backup leaves it here.
+            attempt(run, sleep, f"--remove-env-vars={BACKUP}")
         if not is_open(service):
             reopen(run, sleep)
         print(f"The {'version after the cutover' if activated(service) else 'previous version'} is open")
@@ -280,10 +293,7 @@ def restore_backup(run=gcloud, sleep=time.sleep, read=fetch):
     before, image = setting(service, BEFORE), container(service)["image"]
     if not activated(service) or not before or setting(service, PREVIOUS) or not is_open(service) or not newest_has_traffic(service):
         raise ValueError("There is no finished cutover with a copy to go back to")
-    try:
-        run("artifacts", "docker", "images", "describe", before, "--format=value(image_summary.digest)", output=True)
-    except subprocess.CalledProcessError:
-        raise ValueError("The image of the previous version is not there. The service was open all the time") from None
+    kept(before, run)
     missing = ask("check-restore", image, run, sleep, read)["missing"]
     if missing:
         raise ValueError("The copy cannot come back: " + ", ".join(missing) + ". The service was open all the time")

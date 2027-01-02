@@ -75,6 +75,7 @@ On 2027-01-02 the owner chose to run the cutover as a step of the deployment wor
 `check` leaves the service open. A revision without traffic asks the real server and is removed again. It fails in these cases:
 
 - The server is not Neon.
+- The registry does not show the image of the running version, which the way back needs.
 - The service does not own the database, or may not read every table.
 - Copying a database, or exchanging two names in one transaction, does not work. This is tried on empty databases.
 - The database has settings of its own, which a copy does not take along.

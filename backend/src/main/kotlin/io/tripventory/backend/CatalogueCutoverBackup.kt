@@ -244,11 +244,12 @@ internal class DatabaseCopy(url: String, private val user: String, private val p
 
     private fun count(admin: Connection, condition: String): Long = sessions(admin, "1", condition)
 
-    /** [action] stands in the select list, so it runs only for the sessions of this database and never before the filter. */
+    /** [action] stands in the select list, so it runs only for the sessions of this database and never before the filter.
+     * A start that still makes the copy is connected to another database, so it is known by its name. */
     private fun sessions(admin: Connection, action: String, condition: String): Long =
         admin.prepareStatement(
             """SELECT $action FROM pg_stat_activity
-                WHERE datname = ? AND usename = current_user AND backend_type = 'client backend' AND pid <> pg_backend_pid() AND ($condition)"""
+                WHERE (datname = ? OR application_name = '$SESSION') AND usename = current_user AND backend_type = 'client backend' AND pid <> pg_backend_pid() AND ($condition)"""
         ).use { query ->
             query.setString(1, source.database)
             query.executeQuery().use { result -> generateSequence { if (result.next()) 1L else null }.sum() }
@@ -272,7 +273,8 @@ internal class DatabaseCopy(url: String, private val user: String, private val p
     }
 
     private fun Connection.number(sql: String): Long = rows(sql).single().single().toLong()
-    private fun connect(database: String): Connection = DriverManager.getConnection(source.to(database), user, password)
+    private fun connect(database: String): Connection =
+        DriverManager.getConnection(source.to(database), user, password).apply { run("SET application_name = '$SESSION'") }
     private fun Connection.run(sql: String) = createStatement().use { it.execute(sql) }
     private fun quote(name: String) = "\"${name.replace("\"", "\"\"")}\""
 
@@ -281,6 +283,7 @@ internal class DatabaseCopy(url: String, private val user: String, private val p
         const val SUFFIX = "_before_unesco_primary"
         const val ASIDE = "_after_unesco_primary"
         const val ATTEMPTS = 6
+        const val SESSION = "catalogue-cutover"
         const val TABLES = "c.relkind = 'r' AND n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname !~ '^pg_(toast|temp)'"
         const val OBJECT_IN_USE = "55006"
         const val LOG = "catalogue-cutover:"

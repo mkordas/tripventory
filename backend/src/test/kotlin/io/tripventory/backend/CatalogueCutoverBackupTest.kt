@@ -123,6 +123,20 @@ class CatalogueCutoverBackupTest {
     }
 
     @Test
+    fun `a start that still makes the copy is not proof that nothing will be committed`() {
+        open(JdbcAddress.of(url).to("postgres")).use { copying ->
+            copying.run("SET application_name = 'catalogue-cutover'")
+            copying.autoCommit = false
+            copying.run("SELECT 1")
+            assertThrows(IllegalStateException::class.java) { copy(1).requirePending() }
+            copying.commit()
+            copying.autoCommit = true
+            copy(1).requirePending()
+            assertThrows(java.sql.SQLException::class.java) { copying.number("SELECT 1") }
+        }
+    }
+
+    @Test
     fun `the direct server is used instead of its pooler and the options stay`() {
         val address = JdbcAddress.of("jdbc:postgresql://ep-a-pooler.eu.example.test/trips?sslmode=require")
         assertEquals("trips", address.database)

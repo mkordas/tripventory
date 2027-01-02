@@ -288,6 +288,20 @@ class CutoverTest(unittest.TestCase):
         cloud.apply([f"--update-env-vars={c.BACKUP}=check-restore,{c.PREVIOUS}=new"])
         with self.assertRaises(ValueError):
             c.ordinary(cloud)
+        cloud = self.finished()
+        cloud.apply([f"--update-env-vars={c.BACKUP}=drop"])
+        with self.assertRaises(ValueError):
+            c.ordinary(cloud)
+        self.assertTrue(c.recover(cloud, lambda _: None))
+        c.ordinary(cloud)
+        self.assertTrue(cloud.open() and cloud.serving == "new")
+
+    def test_the_check_needs_the_image_of_the_previous_version(self):
+        cloud = Cloud()
+        cloud.images = {"new"}
+        with self.assertRaises(ValueError):
+            c.check("new", cloud, lambda _: None, lambda _: GOOD)
+        self.assertEqual([], cloud.changes)
 
     def test_nothing_changes_when_closing_would_not_stop_every_writer_or_an_earlier_run_is_open(self):
         busy = service(annotations={"run.googleapis.com/minScale": "1"})
