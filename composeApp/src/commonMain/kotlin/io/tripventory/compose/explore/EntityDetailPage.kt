@@ -962,6 +962,7 @@ internal fun EntityDetailPage(
                                     strings.integer(published.rankedCount.toLong()),
                                 ),
                                 style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.testTag("entity-score-rank"),
                             )
                         }
                         val detailInterests = exploreStore?.personalInterests?.collectAsState()?.value.orEmpty()
