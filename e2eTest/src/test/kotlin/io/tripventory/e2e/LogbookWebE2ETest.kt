@@ -217,8 +217,10 @@ class LogbookWebE2ETest : WebE2ESupport() {
         val openLogbook = page.locator("#open-logbook")
         openLogbook.scrollComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 700L)
         assertThat(openLogbook).isEnabled()
-        val logbookTarget = openLogbook.requireStablePaintedBounds(browserBottomInset = 156.0)
+        val logbookTarget = openLogbook.requireStablePaintedBounds(browserBottomInset = 156.0,
+            minimumTargetHeight = 47.0, minimumStableMillis = 700L)
         page.touchscreen().tap(logbookTarget.x + logbookTarget.width / 2.0, logbookTarget.y + logbookTarget.height / 2.0)
+        page.waitForCondition { page.url().endsWith("#/trips?view=logbook") }
         assertThat(page.locator("#logbook-title")).isVisible()
         val rows = page.locator("[id='logbook-entry']")
         assertThat(rows).hasCount(2)

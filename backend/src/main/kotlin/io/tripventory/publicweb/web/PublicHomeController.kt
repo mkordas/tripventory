@@ -6,6 +6,7 @@ import io.tripventory.publicweb.catalogue.PublicLocale
 import io.tripventory.publicweb.catalogue.PublicWebI18n
 import io.tripventory.publicweb.config.PublicWebProperties
 import io.tripventory.publicweb.seo.JsonLdBuilder
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.CacheControl
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -21,7 +22,6 @@ class PublicHomeController(
     private val properties: PublicWebProperties,
     private val founder: FounderHtml? = null,
 ) {
-    @GetMapping("/", produces = [MediaType.TEXT_HTML_VALUE])
     fun homeEn(): ResponseEntity<String> = renderHome(PublicLocale.EN)
 
     @GetMapping("/pl", "/pl/", produces = [MediaType.TEXT_HTML_VALUE])
@@ -201,4 +201,13 @@ class PublicHomeController(
             hasFounderContent = introduction != null,
         )
     }
+}
+
+/** The explicit private static-app preview reserves its scoped root for Boot's welcome page.
+ * Public SSR remains the default, and the localized public home is independent of this entry point. */
+@RestController
+@ConditionalOnProperty(name = ["tripventory.local.preview-app-root"], havingValue = "false", matchIfMissing = true)
+class PublicRootController(private val home: PublicHomeController) {
+    @GetMapping("/", produces = [MediaType.TEXT_HTML_VALUE])
+    fun homeEn(): ResponseEntity<String> = home.homeEn()
 }

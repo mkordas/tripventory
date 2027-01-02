@@ -65,7 +65,7 @@ internal fun AppDestination.route(): AppRoute = when (this) {
 }
 
 internal fun AppRoute.destination(): AppDestination = when (this) {
-    AppRoute.Overview -> AppDestination.OVERVIEW
+    AppRoute.Overview, AppRoute.MappaMundi -> AppDestination.OVERVIEW
     AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail, is AppRoute.FlightJourney -> AppDestination.FLIGHTS
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail, is AppRoute.JourneyDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Explore -> when (section?.lowercase()) {
@@ -130,7 +130,8 @@ internal fun resolveAppChromeLayout(
     val isSettings = route is AppRoute.Settings
     val isLogbook = route == AppRoute.Logbook
     val inFlightJourney = route is AppRoute.FlightJourney
-    val isStoryTaskRoute = route.isFocusedPage()
+    // Mappa Mundi contributes its own page in the main list, not StoryFocusedHost.
+    val isStoryTaskRoute = route == AppRoute.MappaMundi || route.isFocusedPage()
     val selectedDestination = route.destination()
     val isExploreMapPhone = !expandedLayout &&
         selectedDestination == AppDestination.EXPLORE &&
