@@ -160,15 +160,16 @@ internal fun FlightHistoryHeader(
             }
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val width = maxWidth
             val fontScale = LocalDensity.current.fontScale
-            if (maxWidth >= 720.dp * fontScale.coerceAtLeast(1f)) {
+            if (width >= 720.dp * fontScale.coerceAtLeast(1f)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     summary(Modifier.weight(1f), true)
                     actions(true)
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (flightHistoryControlsInline(maxWidth.value, fontScale)) {
+                    if (flightHistoryControlsInline(width.value, fontScale)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             summary(Modifier.weight(1f), false)
