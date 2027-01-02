@@ -69,15 +69,15 @@ private fun DocumentRow(outcome: EntryOutcome, unknown: Boolean) {
                     drawLine(ink, Offset(6.dp.toPx(), globe.y), Offset(21.dp.toPx(), globe.y), line)
                     drawLine(ink, Offset(8.dp.toPx(), 29.dp.toPx()), Offset(19.dp.toPx(), 29.dp.toPx()), 2.dp.toPx())
                 }
-                if (!stackStamp) EntryStamp(outcome)
+                if (!stackStamp) EntryStamp(outcome, tilted = true)
             }
-            if (stackStamp) EntryStamp(outcome)
+            if (stackStamp) EntryStamp(outcome, tilted = false)
         }
     }
 }
 
 @Composable
-private fun EntryStamp(outcome: EntryOutcome) {
+private fun EntryStamp(outcome: EntryOutcome, tilted: Boolean) {
     val colors = MaterialTheme.colorScheme
     when (outcome) {
         EntryOutcome.ID_ONLY_OR_PASSPORT, EntryOutcome.PASSPORT_VISA_FREE -> Unit
@@ -86,7 +86,7 @@ private fun EntryStamp(outcome: EntryOutcome) {
         EntryOutcome.VISA_ON_ARRIVAL, EntryOutcome.EMBASSY_VISA_REQUIRED, EntryOutcome.PASSPORT_E_VISA,
         EntryOutcome.UNKNOWN, EntryOutcome.UNSUPPORTED_CITIZENSHIP -> Text(
             "VISA",
-            modifier = Modifier.testTag("cp-entry-document-stamp").rotate(-10f).border(1.5.dp, colors.tertiary, RoundedCornerShape(4.dp))
+            modifier = Modifier.testTag("cp-entry-document-stamp").then(if (tilted) Modifier.rotate(-10f) else Modifier).border(1.5.dp, colors.tertiary, RoundedCornerShape(4.dp))
                 .padding(horizontal = 4.dp, vertical = 2.dp),
             color = colors.tertiary, style = MaterialTheme.typography.labelSmall,
         )

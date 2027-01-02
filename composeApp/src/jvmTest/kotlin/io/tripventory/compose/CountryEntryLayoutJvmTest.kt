@@ -26,6 +26,7 @@ import io.tripventory.shared.countryprofile.EntryOutcome
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -53,18 +54,43 @@ class CountryEntryLayoutJvmTest {
                 val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
                 val documents = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "cp-entry-documents" }
                 val parts = nodes.filter { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("cp-entry-document-") == true }
-                assertTrue(parts.size >= 2)
+                val expectedTags = when (outcome) {
+                    EntryOutcome.UNKNOWN -> setOf("cp-entry-document-id", "cp-entry-document-passport", "cp-entry-document-stamp")
+                    EntryOutcome.PASSPORT_E_VISA -> setOf("cp-entry-document-passport", "cp-entry-document-stamp")
+                    else -> setOf("cp-entry-document-id", "cp-entry-document-passport")
+                }
+                assertEquals(expectedTags, parts.map { it.config[SemanticsProperties.TestTag] }.toSet(), outcome.name)
+                assertEquals(expectedTags.size, parts.size, outcome.name)
                 for (part in parts) {
                     val bounds = part.boundsInRoot
                     val parent = documents.boundsInRoot
                     assertTrue(bounds.width > 0 && bounds.height > 0 &&
                         bounds.left >= parent.left && bounds.right <= 140f && bounds.bottom <= 220f,
                         "$outcome document must remain visible: $bounds")
-                    val layouts = mutableListOf<TextLayoutResult>()
-                    if (part.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true) {
-                        assertTrue(layouts.none { it.hasVisualOverflow })
+                    if (part.config[SemanticsProperties.TestTag] == "cp-entry-document-stamp") {
+                        val layouts = mutableListOf<TextLayoutResult>()
+                        assertTrue(part.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true,
+                            "$outcome stamp must expose its rendered text")
+                        val layout = layouts.single()
+                        val value = layout.layoutInput.text.text
+                        assertEquals("VISA", value, outcome.name)
+                        assertCompleteVisibleText(part, layout, outcome.name)
                     }
                 }
+                val allText = nodes.filter { it.config.getOrNull(SemanticsProperties.Text) != null }
+                val expectedText = when (outcome) {
+                    EntryOutcome.UNKNOWN -> setOf("VISA", "?")
+                    EntryOutcome.PASSPORT_E_VISA -> setOf("VISA")
+                    else -> setOf("/")
+                }
+                val actualText = allText.flatMap { node ->
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    assertTrue(node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true,
+                        "$outcome text must expose its layout")
+                    layouts.forEach { assertCompleteVisibleText(node, it, outcome.name) }
+                    layouts.map { it.layoutInput.text.text }
+                }
+                assertEquals(expectedText, actualText.toSet(), outcome.name)
             } finally { scene.close() }
         }
     }
@@ -101,6 +127,30 @@ class CountryEntryLayoutJvmTest {
                 }
             }
         } finally { scene.close() }
+    }
+
+    private fun assertCompleteVisibleText(node: SemanticsNode, layout: TextLayoutResult, context: String) {
+        val bounds = node.boundsInRoot
+        val value = layout.layoutInput.text.text
+        // Skia sometimes reports the paragraph constraint as overflow even
+        // when the actual glyph lines fit. Check complete laid-out text against
+        // both the raster and visible node dimensions, with one pixel of rounding.
+        val width = minOf(bounds.width, layout.size.width.toFloat())
+        val height = minOf(bounds.height, layout.size.height.toFloat())
+        val complete = layout.lineCount > 0 &&
+            layout.getLineEnd(layout.lineCount - 1) == value.length &&
+            !layout.multiParagraph.didExceedMaxLines &&
+            (0 until layout.lineCount).all { line ->
+                !layout.isLineEllipsized(line) && layout.getLineLeft(line) >= -1f &&
+                    layout.getLineTop(line) >= -1f && layout.getLineRight(line) <= width + 1f &&
+                    layout.getLineBottom(line) <= height + 1f
+            }
+        assertTrue(complete && bounds.left >= 0f && bounds.top >= 0f &&
+            bounds.right <= 140f && bounds.bottom <= 220f &&
+            bounds.width >= node.size.width - 1 && bounds.height >= node.size.height - 1,
+            "$context clipped '$value': bounds=$bounds, layout=${layout.size}, " +
+                "lines=${(0 until layout.lineCount).map { line -> listOf(layout.getLineLeft(line),
+                    layout.getLineTop(line), layout.getLineRight(line), layout.getLineBottom(line)) }}")
     }
 
     private fun SemanticsNode.subtree(): Sequence<SemanticsNode> = sequence {
