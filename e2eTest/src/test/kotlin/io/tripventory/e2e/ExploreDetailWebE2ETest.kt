@@ -123,8 +123,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // A transient suggestion and the settled map result share a tag prefix.
         // On desktop, wait until the result is in the pane beside the rendered map.
         // The result semantics can materialize below that pane during search relayout.
-        val result = page.catalogueExploreResult("Colosseum")
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
+        val (result, expectedSightId) = page.catalogueExploreResult("Colosseum")
         val open = result.exploreOpenButton(expectedSightId)
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {
@@ -1786,8 +1785,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        val borderRow = page.catalogueExploreResult("Matterhorn")
-        val borderId = checkNotNull(borderRow.getAttribute("id")).removePrefix("explore-result-")
+        val (borderRow, borderId) = page.catalogueExploreResult("Matterhorn")
         val borderOpen = borderRow.exploreOpenButton(borderId)
         borderOpen.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(page).hasURL("$webBaseUrl/#/explore/$borderId")
@@ -1877,8 +1875,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         // Wait for the settled catalogue card rather than a transient search result.
-        val result = page.catalogueExploreResult("Matterhorn")
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
+        val (result, expectedSightId) = page.catalogueExploreResult("Matterhorn")
         val open = result.exploreOpenButton(expectedSightId)
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {
