@@ -83,7 +83,16 @@ class TimelineAnalysisTest {
     }
 
     @Test fun theOrderOfTheFilesChangesNothing() = runTest {
-        fun a() = TimelineSynthetic().apply { routine(); visit(at(3, 10, 12), 1000, 45.0, 15.0); trail(at(3, 11, 12), 60, 45.0 to 15.0, 45.1 to 15.1) }
+        fun a() = TimelineSynthetic().apply {
+            routine()
+            // A recorded home departure after the private work routine is
+            // essential; otherwise a conservative route correctly refuses
+            // to bridge from the old home observation past an omitted point.
+            visit(at(3, 10, 7), 60, home.first, home.second, "INFERRED_HOME")
+            visit(at(3, 10, 12), 1000, 45.0, 15.0)
+            trail(at(3, 11, 12), 60, 45.0 to 15.0, 45.1 to 15.1)
+            visit(at(3, 11, 20), 600, home.first, home.second, "INFERRED_HOME")
+        }
         fun b() = TimelineSynthetic(0).apply { visit(at(3, 10, 13), 900, 45.001, 15.0); visit(at(3, 20, 12), 1000, 45.0, 25.0); trail(at(3, 11, 12), 60, 45.0 to 15.0, 45.1 to 15.1) }
         val ab = history(a(), b()); val ba = history(b(), a())
         fun seen(h: TimelineHistory) = h.stays.map { listOf(it.id, it.start.epoch, it.end.epoch, it.country, it.evidence, it.reasons) }

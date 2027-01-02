@@ -233,13 +233,19 @@ class TimelineScreenTest {
             click("timeline-customise"); assertTrue("Włochy" in spoken())
             click("timeline-country-ITA"); gone("timeline-making")
             assertEquals("cancelled", recorder.log.last())
-            assertFalse("Włochy" in spoken(), spoken()); assertFalse("Rzym" in spoken())
-            shot("3-customise")
-            click("timeline-undo"); frames(10)
+            // The production atlas cannot certify whole-country avoidance from
+            // simplified polygons. It must refuse the entire export, not show
+            // a partial line that may disclose the selected hidden country.
+            until("timeline-empty")
+            assertTrue("bezpiecznie" in text("timeline-empty"))
+            for (tag in listOf("timeline-preview", "timeline-save", "timeline-share", "timeline-publish")) assertNull(find(tag))
+            assertFalse(recorder.log.any { it.startsWith("save ") || it.startsWith("share ") })
+            click("timeline-undo"); until("timeline-preview")
             assertTrue("Włochy" in spoken())
             // A single journey can be left out and comes back with the same tap.
             val italy = tags("timeline-trip-").first { "Włochy" in text(it) }
             click(italy); frames(10); assertFalse("Rzym" in spoken() && "Kwiecień" in spoken(), spoken())
+            assertNotNull(find("timeline-save")); shot("3-customise")
             click(italy); frames(10); assertTrue("Kwiecień: Włochy" in spoken(), spoken())
         }
     }
@@ -252,8 +258,14 @@ class TimelineScreenTest {
             assertTrue("cancelled" in recorder.log)
             assertEquals(1, recorder.log.count { it == "release" })
             assertFalse(recorder.log.any { it.startsWith("save ") || it.startsWith("share ") })
+            until("timeline-empty")
+            for (tag in listOf("timeline-preview", "timeline-save", "timeline-share", "timeline-publish")) assertNull(find(tag))
+            // Explicitly undo the exclusion, then start a genuinely fresh film.
+            // The late encoder must never be reused or handed off.
             recorder.finish = null
-            click("timeline-save"); frames(20)
+            click("timeline-undo"); until("timeline-save")
+            click("timeline-save"); until("timeline-result")
+            assertEquals(2, recorder.log.count { it.startsWith("start ") })
             assertEquals(1, recorder.log.count { it.startsWith("save ") })
         }
     }
@@ -451,8 +463,19 @@ class TimelineScreenTest {
     }.text().encodeToByteArray())
 
     private fun second() = Memory(io.tripventory.shared.domain.timeline.TimelineSynthetic(60).apply {
-        val at = io.tripventory.shared.domain.timeline.TimelineSynthetic.at(2026, 12, 12, 12)
-        visit(at, 60 * 40, 59.9139, 10.7522); visit(at + 3 * 86_400, 60 * 40, 60.3913, 5.3221); visit(at + 9 * 86_400, 600, 59.9139, 10.7522)
+        fun day(d: Int, h: Int) = io.tripventory.shared.domain.timeline.TimelineSynthetic.at(2026, 12, d, h)
+        val home = 51.77 to 19.46
+        val oslo = 59.9139 to 10.7522
+        // This phone adds a complete journey in the gap between the first
+        // phone's Thu/Fri work observations, not simultaneous home and Norway.
+        visit(day(12, 5), 90, home.first, home.second, "INFERRED_HOME")
+        move(day(12, 8), 160, "FLYING", 51.72 to 19.40, 60.19 to 11.10)
+        visit(day(12, 12), 60 * 40, oslo.first, oslo.second)
+        move(day(14, 8), 300, "IN_TRAIN", oslo, 60.3913 to 5.3221)
+        visit(day(14, 14), 60 * 20, 60.3913, 5.3221)
+        move(day(15, 13), 160, "FLYING", 60.29 to 5.22, 51.72 to 19.40)
+        visit(day(15, 17), 600, home.first, home.second, "INFERRED_HOME")
+        visit(day(21, 12), 600, home.first, home.second, "INFERRED_HOME")
     }.text().encodeToByteArray())
 
     @Test fun aBrokenFileSaysSoAndLeavesNothing() = screen(Recorder(), choices = listOf(Memory("{\"semanticSegments\": [{\"startTime\":".encodeToByteArray()), Memory("{\"a\":1}".encodeToByteArray()), null, history)) {

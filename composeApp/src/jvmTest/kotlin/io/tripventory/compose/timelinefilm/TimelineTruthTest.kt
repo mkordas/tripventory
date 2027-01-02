@@ -4,6 +4,7 @@ import io.tripventory.shared.domain.timeline.*
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -86,6 +87,14 @@ class TimelineTruthTest {
             t += 9 * DAY
         }
         visit(t + 30 * DAY, 600, home.first, home.second); visit(t + 33 * DAY, 600, home.first, home.second)
+    }
+
+    @Test fun simplifiedRealAtlasDoesNotCertifyHiddenCountryAvoidance() = runBlocking {
+        // No exclusion can be certified trivially; when a country is hidden,
+        // even a known endpoint or an apparently safe segment is insufficient.
+        assertTrue(atlas.certifiesCountryAvoidance(45.0, 5.0, 45.0, 25.0, emptySet()))
+        assertFalse(atlas.certifiesCountryAvoidance(45.0, 5.0, 45.0, 25.0, setOf("ITA")))
+        assertFalse(atlas.certifiesCountryAvoidance(45.0, 5.0, 45.0, 5.0, setOf("ITA")))
     }
 
     @Test fun theExampleShowsFarAndNearWaysAndEveryKindOfRide() = runBlocking {

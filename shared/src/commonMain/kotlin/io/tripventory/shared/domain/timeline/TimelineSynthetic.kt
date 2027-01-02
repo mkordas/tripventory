@@ -76,7 +76,10 @@ class TimelineSynthetic(private val offsetMinutes: Int = 60) {
 /** The public example: one invented year, with what the film can do in it. */
 object TimelineDemo {
     private val home = 51.7700 to 19.4600
-    private val work = 51.7480 to 19.4050
+    // A public example must still have a real private work routine, but that
+    // routine must not cover the exported airport arcs. The old synthetic work
+    // point was within the buffered Łódź–Innsbruck arc and correctly hid it.
+    private val work = 51.8300 to 19.4600
 
     fun export(): TimelineSynthetic = TimelineSynthetic(60).apply {
         fun day(m: Int, d: Int, h: Int = 10, min: Int = 0) = TimelineSynthetic.at(2026, m, d, h, min, offset)
@@ -131,6 +134,9 @@ object TimelineDemo {
         memory(day(8, 8), day(8, 17))
         // September: far away, by air and by road.
         offset = 120
+        // The distant airport lies outside the home radius. Real recorded home
+        // boundaries separate this trip from the preceding private work routine.
+        visit(day(9, 12, 3), 120, home.first, home.second, "INFERRED_HOME")
         fly(9, 12, 8, 690, 52.17 to 20.97, -22.48 to 17.47)
         stay(9, 12, 21, 38, -22.5597 to 17.0832)
         move(day(9, 14, 12), 270, "IN_PASSENGER_VEHICLE", -22.5597 to 17.0832, -22.6792 to 14.5266); trail(day(9, 14, 12), 270, -22.5597 to 17.0832, -22.6792 to 14.5266, .12)
@@ -139,6 +145,7 @@ object TimelineDemo {
         stay(9, 17, 14, 64, -33.9249 to 18.4241)
         fly(9, 20, 8, 590, -33.97 to 18.60, 25.27 to 51.61)
         fly(9, 20, 20, 340, 25.27 to 51.61, 52.17 to 20.97)
+        visit(day(9, 21, 6), 600, home.first, home.second, "INFERRED_HOME")
         // October: back in Rome.
         offset = 120
         fly(10, 16, 8, 150, 51.72 to 19.40, 41.80 to 12.25)

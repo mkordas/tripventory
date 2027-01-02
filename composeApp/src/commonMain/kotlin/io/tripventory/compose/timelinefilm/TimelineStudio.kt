@@ -154,7 +154,9 @@ internal fun TimelineStudio(
 
         @Composable
         fun Player() {
-            if (film == null) StudioNote(strings.text("timeline.ui.problem_empty"), "timeline-empty", warning = true)
+            if (film == null) StudioNote(strings.text(
+                if (edits.hiddenCountries.isNotEmpty()) "timeline.ui.privacy_empty" else "timeline.ui.problem_empty"
+            ), "timeline-empty", warning = true)
             else androidx.compose.runtime.key(film) { TimelinePlayer(film, mark, width, wide) }
         }
 

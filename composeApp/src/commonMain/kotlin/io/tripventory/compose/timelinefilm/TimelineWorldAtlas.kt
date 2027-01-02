@@ -6,16 +6,12 @@ import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.shared.domain.timeline.TimelineAtlas
 import io.tripventory.shared.domain.timeline.TimelineCountryHit
-import io.tripventory.shared.domain.timeline.TimelineGeo
 import io.tripventory.shared.domain.timeline.TimelinePlace
 import io.tripventory.shared.domain.timeline.TimelinePlaceHit
 import io.tripventory.shared.domain.timeline.TimelinePlaceIndex
 import io.tripventory.shared.domain.timeline.TimelinePlaceKind
 import io.tripventory.shared.domain.timeline.TimelineTowns
-import io.tripventory.shared.domain.timeline.TimelineVector
 import kotlin.math.PI
-import kotlin.math.asin
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
@@ -64,17 +60,6 @@ internal class TimelineWorldAtlas(rings: List<WorldMapRing>, private val index: 
         // Small islands are missing from the outlines. There a catalogue place within its reach tells the country.
         val listed = TimelinePlaceKind.entries.flatMap { index.near(lat, lon, it) }.filter { it.place.countries.size == 1 }.map { it.place.countries.single() }.distinct()
         return listed.firstOrNull()?.let { TimelineCountryHit(it, listed.size == 1) }
-    }
-
-    /** Asks the outlines all along the shortest way, closer together than any country is wide. */
-    override fun certifiesCountryAvoidance(aLat: Double, aLon: Double, bLat: Double, bLon: Double, hidden: Set<String>): Boolean {
-        if (hidden.isEmpty()) return true
-        val a = TimelineVector.of(aLat, aLon); val b = TimelineVector.of(bLat, bLon)
-        val steps = (TimelineGeo.meters(aLat, aLon, bLat, bLon) / 1_000).toInt() + 1
-        return (0..steps).all { i ->
-            val p = if (i == 0) a else if (i == steps) b else (a * (1 - i / steps.toDouble()) + b * (i / steps.toDouble())).unit()
-            country(asin(p.z.coerceIn(-1.0, 1.0)) * 180 / PI, atan2(p.y, p.x) * 180 / PI)?.key !in hidden
-        }
     }
 
     override fun shore(lat: Double, lon: Double): Int? {

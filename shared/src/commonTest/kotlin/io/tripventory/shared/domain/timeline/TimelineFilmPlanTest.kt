@@ -6,7 +6,6 @@ import io.tripventory.shared.domain.timeline.TimelineWorld.facts
 import io.tripventory.shared.domain.timeline.TimelineWorld.film
 import io.tripventory.shared.domain.timeline.TimelineWorld.home
 import io.tripventory.shared.domain.timeline.TimelineWorld.routine
-import io.tripventory.shared.domain.timeline.TimelineWorld.work
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -96,6 +95,36 @@ class TimelineFilmPlanTest {
             preserveRouteGeometry = true), TimelineLength.MINUTE))
         assertEquals(points.indices.map { TimelineVector.of(points[it], longitudes[it]) }, plan.spans.single().points)
         assertTrue(plan.journey.preserveRouteGeometry)
+    }
+
+    @Test fun aPrivateWorkCircleCannotBeCrossedByThePublicExampleArc() {
+        val time = at(2, 20, 7)
+        val route = TimelineWay(TimelineMode.FLIGHT, doubleArrayOf(51.77, 47.26),
+            doubleArrayOf(19.47, 11.35), longArrayOf(time, time + 105 * 60), 900.0)
+        val originalWork = TimelineZone(51.748, 19.405, 800.0, TimelinePrivacy.WORK)
+        val ordinaryWork = TimelineZone(51.83, 19.46, 800.0, TimelinePrivacy.WORK)
+        assertFalse(TimelineRoutePrivacy.permits(route, listOf(originalWork), emptySet(), TimelineWorld))
+        assertTrue(TimelineRoutePrivacy.permits(route, listOf(ordinaryWork), emptySet(), TimelineWorld))
+    }
+
+    @Test fun anOmittedWorkPointRejectsOnlyItsJourneyAndNeverBridgesTheGap() = runTest {
+        suspend fun example(privatePoint: Boolean) = facts {
+            routine()
+            move(at(3, 10, 8), 90, "FLYING", home, 45.3 to 15.3)
+            visit(at(3, 10, 12), 1400, 45.0, 15.0)
+            if (privatePoint) position(at(3, 11, 8), TimelineWorld.work.first, TimelineWorld.work.second)
+            move(at(3, 11, 16), 120, "FLYING", 45.3 to 15.3, home)
+            move(at(5, 10, 8), 90, "FLYING", home, 45.3 to 25.3)
+            visit(at(5, 10, 12), 1400, 45.0, 25.0)
+            move(at(5, 11, 16), 120, "FLYING", 45.3 to 25.3, home)
+            back()
+        }
+        val safe = assertNotNull(film(example(false)))
+        val screened = assertNotNull(film(example(true)))
+        assertTrue("BBB" in safe.names() && "CCC" in safe.names())
+        assertFalse("BBB" in screened.names())
+        assertTrue("CCC" in screened.names())
+        assertTrue(screened.km < safe.km)
     }
 
     @Test fun routeShapeFailsClosedEvenWithoutGeographicExclusions() {
@@ -203,14 +232,33 @@ class TimelineFilmPlanTest {
         assertEquals(plan.revision, film(facts.with(TimelineEdits()))?.revision)
     }
 
-    /** The app finds the place of work by itself. It is not drawn as a stop, but a journey straight from there is still a journey. */
-    @Test fun aJourneyThatBeginsAtWorkStaysUnlessThePlaceIsHiddenByHand() = runTest {
-        val facts = facts { routine(); visit(at(3, 10, 6), 120, work.first, work.second, "INFERRED_WORK"); move(at(3, 10, 8), 90, "FLYING", work, 45.3 to 15.3); visit(at(3, 10, 12), 1000, 45.0, 15.0); move(at(3, 11, 8), 90, "FLYING", 45.3 to 15.3, work); back() }
+    @Test fun aJourneyWithAnUncertifiedInferredWorkBoundaryCannotBeDrawn() = runTest {
+        val work = TimelineWorld.work
+        val facts = facts {
+            routine()
+            visit(at(3, 10, 6), 120, work.first, work.second, "INFERRED_WORK")
+            move(at(3, 10, 8), 90, "FLYING", work, 45.3 to 15.3)
+            visit(at(3, 10, 12), 1000, 45.0, 15.0)
+            move(at(3, 11, 8), 90, "FLYING", 45.3 to 15.3, work)
+            back()
+        }
         assertTrue(facts.history.zones.any { it.privacy == TimelinePrivacy.WORK })
         val journey = TimelineJourneys.find(facts, TimelineWorld)
-        assertEquals(1, journey.trips.size); assertFalse(journey.preserveRouteGeometry)
+        assertTrue(journey.trips.isEmpty() && journey.preserveRouteGeometry)
         val hidden = TimelineJourneys.find(facts.with(TimelineEdits(hiddenZones = listOf(TimelineZone(45.0, 15.0, 2_000.0)))), TimelineWorld)
         assertTrue(hidden.trips.isEmpty() && hidden.preserveRouteGeometry)
+    }
+
+    @Test fun aFlightBetweenSafeAirportsStillCannotDrawAcrossAHiddenCountry() {
+        val hidden = setOf("BBB")
+        val time = at(3, 10, 8)
+        val flight = TimelineWay(TimelineMode.FLIGHT, doubleArrayOf(45.0, 45.0),
+            doubleArrayOf(5.0, 25.0), longArrayOf(time, time + 90 * 60), 1_500.0)
+        // Endpoint clearance is genuine, but says nothing about the visible arc.
+        assertTrue(TimelineWorld.certifiesCountryAvoidance(45.0, 5.0, 45.0, 5.0, hidden))
+        assertTrue(TimelineWorld.certifiesCountryAvoidance(45.0, 25.0, 45.0, 25.0, hidden))
+        assertFalse(TimelineRoutePrivacy.permits(flight, emptyList(), hidden, TimelineWorld))
+        assertTrue(TimelineRoutePrivacy.permits(flight, emptyList(), emptySet(), TimelineWorld))
     }
 
     @Test fun hoursOfFalsePositionsFarAwayAreNoJourney() = runTest {
