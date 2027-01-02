@@ -84,14 +84,22 @@ internal object OfflineTileSources {
             id = "tripventory-countries",
             edition = catalogue?.edition ?: "unpublished",
             credits = listOf(OsmCredit),
-            terms = if (catalogue == null || !catalogue.isPinned) OfflineRegionTerms.Prohibited("TV-834: no edition is published yet")
-            else OfflineRegionTerms.Permitted(
-                reviewedAt = Instant.parse("2026-12-31T00:00:00Z"),
-                expiresAt = Instant.parse("2036-12-31T00:00:00Z"),
-                maxAge = 365.days, // roads change slowly; a yearly download keeps the map honest
-                catalogue = catalogue,
-                reader = { key, from, length -> reader.read(key, from, length) },
-            ),
+            terms = when {
+                catalogue == null || !catalogue.isPinned ->
+                    OfflineRegionTerms.Prohibited("TV-834: no reviewed edition is published yet")
+                catalogue.usesRelay && !offlineMapRelayOriginAllowed() ->
+                    OfflineRegionTerms.Prohibited("TV-834: the release relay is available only at the production origin")
+                else -> OfflineRegionTerms.Permitted(
+                    reviewedAt = Instant.parse(if (catalogue.usesRelay) "2027-01-02T00:00:00Z" else "2026-12-31T00:00:00Z"),
+                    expiresAt = Instant.parse("2036-12-31T00:00:00Z"),
+                    maxAge = 365.days, // roads change slowly; a yearly download keeps the map honest
+                    catalogue = catalogue,
+                    reader = { key, from, length -> reader.read(key, from, length) },
+                    // Larger verified ranges reduce ordinary relay throttling. The
+                    // existing 3 MiB absolute range cap and tile-boundary rules still apply.
+                    batchBytes = if (catalogue.usesRelay) OFFLINE_PACK_MAX_RANGE_BYTES else 1024 * 1024,
+                )
+            },
         )
     }
 }
