@@ -52,14 +52,7 @@ class ExploreMapTileSmokeTest {
                 }
             }
         } finally {
-            scene.close()
-            // Loads that were under way end now and give their memory back, as they do in the app.
-            val end = System.nanoTime() + 10_000_000_000L
-            while (mapImages.used > before && System.nanoTime() < end) {
-                thread.run()
-                Thread.sleep(2)
-            }
+            thread.close(scene, before)
         }
-        assertTrue(mapImages.used <= before, "A closed map still holds ${mapImages.used - before} bytes of pictures")
     }
 }

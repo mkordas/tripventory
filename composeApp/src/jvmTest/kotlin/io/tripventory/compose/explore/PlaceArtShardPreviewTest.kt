@@ -35,6 +35,7 @@ import io.tripventory.compose.explore.map.OneThread
 import io.tripventory.compose.explore.map.MapNodeLayer
 import io.tripventory.compose.explore.map.MapNodeMetadata
 import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.explore.map.mapImages
 import io.tripventory.shared.api.AttractionAchievementDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.art.PlaceArtAuthoring
@@ -311,6 +312,7 @@ class PlaceArtShardPreviewTest {
                 )
         }
         val thread = OneThread()
+        val before = mapImages.used
         val scene = ImageComposeScene(size.width, size.height, Density(2f), coroutineContext = thread) {
             TripventoryTheme {
                 CompositionLocalProvider(
@@ -366,8 +368,7 @@ class PlaceArtShardPreviewTest {
                 assertTrue(scene.semanticsOwners.any { showsFjord(it.unmergedRootSemanticsNode) }, "Milford Sound label")
             }
         } finally {
-            scene.close()
-            client.close()
+            try { thread.close(scene, before) } finally { client.close() }
         }
     }
 

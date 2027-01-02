@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
@@ -26,11 +27,13 @@ class AtlasBasemapRenderTest {
     private fun render(
         name: String, lat: Double, lon: Double, zoom: Double, language: String = "pl",
         width: Int = 412, height: Int = 780, density: Float = 2f, countries: Set<String> = emptySet(), visited: Set<String> = emptySet(),
+        expected: (PixelMap) -> Boolean = { true },
     ): androidx.compose.ui.graphics.ImageBitmap {
         val camera = MapCameraState(GeoPoint(lat, lon), zoom)
         val pixels = IntSize((width * density).toInt(), (height * density).toInt())
         camera.updateViewport(pixels, density)
         val thread = OneThread()
+        val before = mapImages.used
         val scene = ImageComposeScene(pixels.width, pixels.height, Density(density), coroutineContext = thread) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalUiStrings provides UiStrings(UiLanguages.fromTag(language))) {
@@ -41,20 +44,24 @@ class AtlasBasemapRenderTest {
         try {
             var time = 0L
             var calm = 0
-            var last: ByteArray? = null
-            // Tiles are read in the background: render until nothing new has appeared for a while.
-            while (calm < 20 && time < 600) {
+            var last: Int? = null
+            var shown = false
+            // Tiles are read in the background: render until what is expected shows and nothing new has appeared for a while.
+            // A busy machine can take longer than that while to read the first tile.
+            while ((calm < 20 || !shown) && time < 600) {
                 thread.run()
-                val bytes = scene.render(time++ * 16_000_000L).toComposeImageBitmap().toPixelMap().buffer.contentHashCode().toString().encodeToByteArray()
-                calm = if (last.contentEquals(bytes)) calm + 1 else 0
-                last = bytes
+                val pixels = scene.render(time++ * 16_000_000L).toComposeImageBitmap().toPixelMap()
+                val hash = pixels.buffer.contentHashCode()
+                calm = if (last == hash) calm + 1 else 0
+                last = hash
+                if (calm >= 20) shown = expected(pixels)
                 Thread.sleep(25)
             }
             val image = scene.render(time * 16_000_000L)
             File("build/atlas").apply { mkdirs() }.resolve("$name.png").writeBytes(checkNotNull(image.encodeToData()).bytes)
             return image.toComposeImageBitmap()
         } finally {
-            scene.close()
+            thread.close(scene, before)
         }
     }
 
@@ -76,11 +83,12 @@ class AtlasBasemapRenderTest {
     @Test
     fun wideViews() {
         render("desktop", 30.0, 40.0, 2.6, width = 1400, height = 860, density = 1f, language = "en", countries = setOf("IND", "EGY"), visited = setOf(sight("nile"), sight("ganges")))
-        val sea = render("atlantic", 30.0, -45.0, 5.0, width = 500, height = 400, density = 1f).toPixelMap()
-        val colour = sea[250, 300]
-        assertTrue(colour.blue > colour.red, "The ocean is blue: ${Integer.toHexString(colour.toArgb())}")
-        val delta = render("nile-delta", 30.6, 31.2, 5.0, width = 500, height = 400, density = 1f).toPixelMap()
-        assertTrue((150 until 350 step 4).any { x -> (120 until 280 step 4).any { y -> delta[x, y].let { it.red > 0.7f && it.red > it.blue + 0.2f } } }, "The delta shines gold")
+        fun blue(sea: PixelMap) = sea[250, 300].let { it.blue > it.red }
+        val sea = render("atlantic", 30.0, -45.0, 5.0, width = 500, height = 400, density = 1f, expected = ::blue).toPixelMap()
+        assertTrue(blue(sea), "The ocean is blue: ${Integer.toHexString(sea[250, 300].toArgb())}")
+        fun gold(delta: PixelMap) =
+            (150 until 350 step 4).any { x -> (120 until 280 step 4).any { y -> delta[x, y].let { it.red > 0.7f && it.red > it.blue + 0.2f } } }
+        assertTrue(gold(render("nile-delta", 30.6, 31.2, 5.0, width = 500, height = 400, density = 1f, expected = ::gold).toPixelMap()), "The delta shines gold")
     }
 
     /** The equator is an edge of four kinds of tiles and runs through Lake Victoria. */
