@@ -146,6 +146,65 @@ class AviationCollectionWebE2ETest : WebE2ESupport() {
     }
     @Test
     @Tag("smoke")
+    fun `aviation preview fits phone and opens the canonical aircraft collection`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        val preview = page.locator("#explore-aviation-collections")
+        val open = preview.locator("#explore-aviation-open")
+        assertThat(preview).containsText("Aviation collections")
+        assertThat(open).hasText("Open collection")
+        captureResponsiveEvidence("aviation-explore-preview-wide", "aviation-explore-preview-phone", preview, phoneBottomInset = 92.0)
+        open.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page.locator("#flights-collection-screen #collection-tab-aircraft")).isVisible()
+        page.waitForCondition { page.url().substringAfter('#').startsWith("/flights/collection") }
+    }
+
+    /** Test-only earned-tier presentation fixture derived from the genuine achievements API;
+     * it is not a claim that one synthetic flight earned an Epic trophy on the server. */
+    @Test
+    @Tag("smoke")
+    fun `aviation rarity vault opens collected airports regardless of achievement tier`() = withFailureArtifact {
+        seedManualFlight("LO3902", "KRK", "SAB", "2025-06-14T08:15", "2025-06-14T10:45")
+        page.route("**/api/v1/achievements") { route ->
+            if (route.request().method() != "GET") { route.resume(); return@route }
+            val response = route.fetch()
+            check(response.ok())
+            val payload = JsonParser.parseString(response.text()).asJsonObject
+            val family = payload.getAsJsonArray("families").map { it.asJsonObject }.single { it.get("familyId").asString == "airport_atlas" }
+            val tier = family.getAsJsonArray("tiers").map { it.asJsonObject }.single { it.get("tier").asString == "EPIC" }
+            family.addProperty("resolved", true)
+            family.addProperty("highest", "EPIC")
+            family.addProperty("collected", tier.get("threshold").asInt)
+            family.getAsJsonArray("tiers").map { it.asJsonObject }.forEach { level ->
+                level.addProperty("unlocked", level.get("threshold").asInt <= tier.get("threshold").asInt)
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(payload.toString()))
+        }
+        page.navigate("$webBaseUrl/#/achievements")
+        page.locator("#achievements-page #achievements-tp").waitFor()
+        val toggle = page.locator("#achievement-vault-toggle")
+        toggle.clickComposeInMainList(minimumStableMillis = 350L)
+        val airportVault = page.locator("#rarity-vault #vault-domain-airports #vault-entry-airport_atlas")
+        assertThat(airportVault).isVisible()
+        assertThat(airportVault).hasAttribute("role", "button")
+        captureResponsiveEvidence("aviation-vault-fixture-wide", "aviation-vault-fixture-phone", airportVault, phoneBottomInset = 92.0)
+        airportVault.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page.locator("#airport-collection-section")).isVisible()
+        // The Epic achievement denotes 150 airports, not Epic rarity on every visited airport.
+        val section = page.locator("#airport-collection-section")
+        val directory = section.locator("[id^='airport-directory-row-']")
+        val krk = directory.filter(Locator.FilterOptions().setHasText("KRK"))
+        val sab = directory.filter(Locator.FilterOptions().setHasText("SAB"))
+        krk.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(krk).hasCount(1)
+        assertThat(sab).hasCount(1)
+        assertThat(krk).containsText("✓")
+        assertThat(sab).containsText("✓")
+        assertThat(directory.filter(Locator.FilterOptions().setHasText("FRA"))).hasCount(0)
+        assertThat(section.getByText("EPIC ×", Locator.GetByTextOptions().setExact(true))).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `world reveal fixture opens the actual airport profile on desktop`() =
         withFailureArtifact { exerciseRevealRoute(aircraft = false, phone = false) {
             captureEvidence("aviation-reveal-fixture-airport-wide", stable = true)

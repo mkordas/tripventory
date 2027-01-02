@@ -50,7 +50,7 @@ internal fun RarityVaultSection(
                     val clickModifier = when {
                         target != null && journal != null -> Modifier.clickable(role = Role.Button) {
                             focus.clearFocus(force = true)
-                            journal.open(target, entry.tier.name)
+                            journal.openCollected(target)
                         }
                         onSelectFamily != null -> Modifier.clickable(role = Role.Button) {
                             focus.clearFocus(force = true)

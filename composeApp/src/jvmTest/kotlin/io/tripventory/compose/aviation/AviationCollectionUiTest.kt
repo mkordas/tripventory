@@ -50,6 +50,26 @@ class AviationCollectionUiTest {
         assertTrue(journal.goals.isEmpty() && !journal.goalOnly)
     }
 
+    @Test
+    fun vaultNavigationResetsItemFiltersWithoutConflatingTrophyAndItemRarity() {
+        var route: io.tripventory.shared.domain.AppRoute? = null
+        val journal = CollectionJournal { route = it }
+        journal.ownership = AircraftOwnershipFilter.MISSING
+        journal.tier = "EPIC"
+        journal.query = "B78"
+        journal.maker = "Boeing"
+        journal.goalOnly = true
+        journal.limit = 40
+        journal.openCollected("airports")
+        assertEquals(io.tripventory.shared.domain.AppRoute.FlightsCollection("airports"), route)
+        assertEquals(AircraftOwnershipFilter.COLLECTED, journal.ownership)
+        assertEquals(null, journal.tier)
+        assertEquals("", journal.query)
+        assertEquals(null, journal.maker)
+        assertTrue(!journal.goalOnly)
+        assertEquals(12, journal.limit)
+    }
+
     private val enStrings = UiStrings(UiLanguages.fromTag("en"))
     private val plStrings = UiStrings(UiLanguages.fromTag("pl"))
     private val renderDir: File? = System.getenv("AVIATION_RENDER_DIR")?.takeIf { it.isNotBlank() }?.let {

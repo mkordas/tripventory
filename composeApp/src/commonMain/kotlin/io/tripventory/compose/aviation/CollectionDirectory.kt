@@ -11,6 +11,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.map.FlightRouteMapPanel
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.flight.*
+import io.tripventory.shared.offline.airports.displayRarity
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -28,7 +29,7 @@ internal fun AirportDirectory(state: AviationCollectionState, onOpen: (String) -
                 AircraftOwnershipFilter.COLLECTED -> visited
                 AircraftOwnershipFilter.MISSING -> !visited && !a.isVaulted && a.lifecycleStatus == "ACTIVE"
             }
-            wanted && (tier == null || tier == a.rarityTier) &&
+            wanted && (tier == null || tier == a.displayRarity().tier?.name) &&
                 (search.isBlank() || listOfNotNull(a.iataCode, a.icaoCode, a.name, a.cityName, a.countryName)
                     .any { it.contains(search.trim(), true) })
         }.sortedBy { it.iataCode }
@@ -41,7 +42,7 @@ internal fun AirportDirectory(state: AviationCollectionState, onOpen: (String) -
         }
     }
     rows.take(limit).forEach { a ->
-        TextButton(onClick = { onOpen(a.geoEntityId) }, modifier = Modifier.fillMaxWidth()) {
+        TextButton(onClick = { onOpen(a.geoEntityId) }, modifier = Modifier.fillMaxWidth().testTag("airport-directory-row-${a.geoEntityId}")) {
             Text(a.iataCode, fontWeight = FontWeight.Bold)
             Text(a.name, Modifier.weight(1f).padding(start = 12.dp), color = MaterialTheme.colorScheme.onSurface)
             if (a.geoEntityId in state.visitedAirportIds) Text("✓")

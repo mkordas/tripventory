@@ -47,6 +47,17 @@ internal class CollectionJournal(
     val limitState = mutableStateOf(12)
     var limit by limitState
 
+    /** A trophy tier measures achievement progress, not the rarity of individual collected items. */
+    fun openCollected(section: String) {
+        ownership = AircraftOwnershipFilter.COLLECTED
+        query = ""
+        maker = null
+        scope = null
+        goalOnly = false
+        limit = 12
+        open(section)
+    }
+
     fun open(section: String, rarity: String? = null) {
         category = section
         album = null

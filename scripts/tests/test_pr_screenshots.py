@@ -58,14 +58,17 @@ class ScreenshotSelectionTest(unittest.TestCase):
 
     def test_aviation_collection_earned_and_reveal_have_literal_owners(self):
         names = [name for name, _ in screens.VIEWS["aviation-collection"]]
-        self.assertEqual(len(names), 24)
+        self.assertEqual(len(names), 28)
+        self.assertTrue({"aviation-explore-preview-wide", "aviation-explore-preview-phone",
+                         "aviation-vault-fixture-wide", "aviation-vault-fixture-phone"} <= set(names))
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
         owners = screens.scenario_owners(root)
         self.assertTrue(set(names) <= owners.keys())
-        self.assertEqual(len(set(owners[name] for name in names)), 6)
+        self.assertEqual(len(set(owners[name] for name in names)), 8)
         for affected, group in (
             ("composeApp/src/commonMain/kotlin/io/tripventory/compose/PlaceRouteHost.kt", "explore"),
             ("composeApp/src/commonMain/kotlin/io/tripventory/compose/imports/WorldRevealModal.kt", "aviation-collection"),
+            ("composeApp/src/commonMain/kotlin/io/tripventory/compose/achievements/RarityVaultSection.kt", "aviation-collection"),
         ):
             selected, unmapped = screens.select("auto", [affected])
             self.assertFalse(unmapped)
