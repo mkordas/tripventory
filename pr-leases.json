@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1299": {
+      "owner": "dot-a1603-timeline-privacy",
+      "expectedHead": "cd9316e916018eed5eb8ef71406e69fe1ff1c11e",
+      "baseHead": "0e9043bb7c3655b412f185e34a0496704cced3d5",
+      "leaseUntil": "2027-01-02T15:07:23.161Z"
+    }
+  }
 }
