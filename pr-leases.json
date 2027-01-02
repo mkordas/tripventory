@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1298": {
+      "owner": "dot-unesco-1298-1049",
+      "expectedHead": "ad9022cb70e0be759be28ec5336adbb2c033ac11",
+      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
+      "leaseUntil": "2027-01-02T09:59:00Z"
+    }
+  }
 }
