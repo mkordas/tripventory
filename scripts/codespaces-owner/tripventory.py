@@ -609,6 +609,7 @@ def start_pair(state,credentials,rows,public_only=False):
                    '--tripventory.flight.wingbits.enabled=false']
         else:
             args+=['--spring.web.resources.static-locations=file:'+str(private)+'/',
+                   '--tripventory.local.preview-app-root=true',
                    '--server.forward-headers-strategy=framework','--spring.web.resources.cache.cachecontrol.no-store=true',
                    '--server.tomcat.accesslog.enabled=true','--server.tomcat.accesslog.directory='+str(STATE),
                    '--server.tomcat.accesslog.prefix=activity','--server.tomcat.accesslog.suffix=.txt',

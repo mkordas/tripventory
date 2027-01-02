@@ -740,9 +740,9 @@ internal fun sourceDisplayLabel(url: String): String {
 }
 
 @Composable
-internal fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: UiStrings) {
+internal fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: UiStrings, tag: String = "experience-factor-grid") {
     if (factors.isEmpty()) return
-    BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-factor-grid")) {
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag(tag)) {
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
         val columns = when {
             factors.size == 1 -> 1

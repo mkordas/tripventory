@@ -30,9 +30,12 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#overview-stats")).isVisible()
         assertThat(page.locator("#global-quick-capture")).hasCount(1)
         assertThat(page.locator("#global-action-dock")).hasCount(0)
-        // The capture action is independent of an offline-copy receipt. Its stable
-        // painted hit area must be valid even when a persistent warning is visible.
-        page.locator("#global-header #global-quick-capture").clickPaintedControl("global-header", allowStableNotice = true)
+        // A storage notice may persist independently of capture. Keep it visible,
+        // but require the actual header target and notice geometry to settle together.
+        val capture = page.locator("#global-header #global-quick-capture")
+        val box = capture.requireStablePaintedBounds(verticalInset = 0.0,
+            containerId = "global-header", allowSettledNotice = true)
+        page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
         assertThat(page.locator("#quick-capture-sheet")).isVisible()
     }
 

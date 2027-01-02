@@ -94,6 +94,24 @@ class ExperienceCatalogueTest {
     }
 
     @Test
+    fun `editorial factors cannot carry verification or leak into sourced variants`() {
+        val profiles = ExperienceCatalogue.EXTENDED_PROFILE_HEADER + "\n" +
+            "curated:alpha\t4-5\t7-8\tOPENING\t60-90\tCONSISTENT\tWORLD_JOURNEY\tsig.a\t\t\thttps://example.org/a\t2026-12-01\tstandard\tSTANDARD_ENTRY\n"
+        val packs = ExperienceCatalogue.SHIPPED_LOCALES.associateWith { mapOf("sig.a" to "Signature") }
+        val header = ExperienceCatalogue.VARIANT_FACTOR_HEADER + "\n"
+        val row = "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\t\t"
+        for (tail in listOf("2026-12-01\t\t\t", "\t\t\tstandard", "\tPRESENT\t\t")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                ExperienceCatalogue.parse(listOf(shard(profiles = profiles, factors = header + row + tail + "\n", localePacks = packs)), { true }, today)
+            }
+        }
+        val parsed = ExperienceCatalogue.parse(listOf(shard(profiles = profiles,
+            factors = header + row + "\t\t\t\n", localePacks = packs)), { true }, today)
+        assertNull(parsed.factorsOf("curated:alpha").single().verifiedOn)
+        assertTrue(parsed.factorsOf("curated:alpha", "standard").isEmpty())
+    }
+
+    @Test
     fun `shipped anchors expose independently scoped Eiffel Skocjan and Matterhorn variants`() {
         val source = ExperienceCatalogueSource()
         val today = LocalDate.now(ZoneOffset.UTC)

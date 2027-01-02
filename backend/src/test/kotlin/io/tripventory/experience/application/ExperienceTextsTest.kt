@@ -62,13 +62,24 @@ class ExperienceTextsTest {
     @Test
     fun `travel advice goes stale instead of staying current forever`() {
         val advisories = TravelAdvisories.parse(
-            "place_key\tlevel\tsource\tchecked_on\nunesco:1\tDO_NOT_TRAVEL\thttps://example.org\t2026-01-01\n",
+            "# strict-alert-status-v2\nplace_key\tlevel\tsource\tchecked_on\n" +
+                "unesco:1\tDO_NOT_TRAVEL\thttps://www.gov.uk/foreign-travel-advice/syria\t2026-01-01\n" +
+                "unesco:2\tNO_WARNING\thttps://www.gov.uk/foreign-travel-advice/spain\t2026-01-01\n",
         )
         val fresh = requireNotNull(advisories.of("unesco:1", LocalDate.of(2026, 2, 15)))
         assertEquals(TravelAdvisoryLevel.DO_NOT_TRAVEL, fresh.level)
         assertTrue(!fresh.stale)
         assertTrue(requireNotNull(advisories.of("unesco:1", LocalDate.of(2026, 2, 16))).stale)
-        assertNull(advisories.of("unesco:2", LocalDate.of(2026, 1, 1)))
+        assertEquals(TravelAdvisoryLevel.NO_WARNING, advisories.of("unesco:2", LocalDate.of(2026, 2, 15))?.level)
+        assertNull(advisories.of("unesco:2", LocalDate.of(2026, 2, 16)))
+        assertNull(advisories.of("unesco:2", LocalDate.of(2025, 12, 31)))
+        val legacy = TravelAdvisories.parse(
+            "place_key\tlevel\tsource\tchecked_on\n" +
+                "unesco:1\tDO_NOT_TRAVEL\thttps://www.gov.uk/foreign-travel-advice/syria\t2026-01-01\n" +
+                "unesco:2\tNO_WARNING\thttps://www.gov.uk/foreign-travel-advice/spain\t2026-01-01\n",
+        )
+        assertNull(legacy.of("unesco:2", LocalDate.of(2026, 1, 1)))
+        assertTrue(requireNotNull(legacy.of("unesco:1", LocalDate.of(2026, 1, 1))).stale)
         assertNotNull(TravelAdvisories.parse(requireNotNull(resource("catalogue/travel-advisory.tsv"))))
     }
 }

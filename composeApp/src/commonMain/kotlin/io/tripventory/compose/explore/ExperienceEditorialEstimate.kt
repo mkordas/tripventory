@@ -31,7 +31,7 @@ internal fun ExperienceEditorialEstimate(estimate: EstimatedExperienceProfileDto
             ExperienceCalloutRow(StatIcons.Info, strings.text(UiTextExperience.PRO_TIP), it,
                 TripventorySemanticColors.achievement, "place-experience-estimate-tip")
         }
-        ExperienceFactorGrid(estimate.factors, strings)
+        ExperienceFactorGrid(estimate.factors, strings, tag = "experience-editorial-factor-grid")
         estimate.duration?.let { DurationTelemetryTile(it, tag = "place-experience-estimate-timing") }
         if (estimate.bestMonths.isNotEmpty()) Text(strings.text(UiTextExperience.BEST_MONTHS) + ": " + formatMonthRanges(estimate.bestMonths, strings))
         if (estimate.avoidMonths.isNotEmpty()) Text(strings.text(UiTextExperience.AVOID_MONTHS) + ": " + formatMonthRanges(estimate.avoidMonths, strings))

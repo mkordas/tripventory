@@ -566,9 +566,20 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val opened = page.locator("#experience-unvisited")
         assertThat(opened).hasCount(0)
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
-            // Compose scroll can remain animated after three consecutive frames on either viewport.
-            // Wait for continuous geometric stability, then deliver exactly one real click.
-            toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+            // On desktop the restored scroll can briefly expose the semantic calendar
+            // row while the real canvas is still painting the map above it. Require
+            // the actual calendar icon and title over three stable painted frames.
+            if (phone) {
+                toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+            } else {
+                assertThat(toggle).containsText("WOW Calendar")
+                assertThat(toggle).isEnabled()
+                val box = toggle.requireStablePaintedBounds(browserBottomInset = bottomInset,
+                    minimumTargetHeight = 47.5, reframeOnShift = true,
+                    paintReady = ::hasPaintedWowCalendarToggle)
+                // The icon/title are real clickable content of the same Surface.
+                page.mouse().click(box.x + 60.0, box.y + box.height / 2.0)
+            }
             assertThat(opened).isVisible()
         }
         assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
@@ -578,12 +589,45 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val march = page.locator("#experience-month-3")
         val april = page.locator("#experience-month-4")
         assertThat(april).containsText(java.util.regex.Pattern.compile("[0-9]"))
-        march.clickComposeInMainList(browserBottomInset = bottomInset)
+        if (phone) march.clickComposeInMainList(browserBottomInset = bottomInset)
+        else clickPaintedCalendarMonth(march, bottomInset)
         assertThat(march).hasAttribute("aria-selected", "true")
-        april.clickComposeInMainList(browserBottomInset = bottomInset)
+        if (phone) april.clickComposeInMainList(browserBottomInset = bottomInset)
+        else clickPaintedCalendarMonth(april, bottomInset)
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(march).not().hasAttribute("aria-selected", "true")
         frameEvidence(calendar, phone)
+    }
+
+    private fun hasPaintedWowCalendarToggle(image: java.awt.image.BufferedImage): Boolean {
+        if (image.width < 160 || image.height < 47) return false
+        fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 12
+        }
+        val ys = 7 until image.height - 7
+        // The icon has the theme primary tint, followed by the on-surface title.
+        // Do not require the hovered background: both hovered and unhovered
+        // surfaces are valid, unlike a map crop or neighboring outline card.
+        val iconInk = ys.sumOf { y -> (10 until 32).count { x -> near(image.getRGB(x, y), 0x8EA2F3) } }
+        val titleInk = ys.sumOf { y -> (35 until 155).count { x -> near(image.getRGB(x, y), 0xE8EBF5) } }
+        return iconInk >= 20 && titleInk >= 80
+    }
+
+    private fun clickPaintedCalendarMonth(month: Locator, bottomInset: Double) {
+        month.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L, gutterOnly = true)
+        // If the semantics mirror is displaced while the canvas remains still, a real gutter
+        // scroll refreshes it. Never scroll after a click or retry an already delivered selection.
+        val initial = checkNotNull(month.boundingBox())
+        val crop = javax.imageio.ImageIO.read(page.screenshot(Page.ScreenshotOptions()
+            .setClip(initial.x, initial.y, initial.width, initial.height)).inputStream())
+        if (!hasPaintedCalendarMonthTile(crop)) {
+            month.advancePaintedList(96.0)
+            month.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L, gutterOnly = true)
+        }
+        val target = month.requireStablePaintedBounds(browserBottomInset = bottomInset, verticalInset = 0.0,
+            reframeOnShift = true, allowStableNotice = true, paintReady = ::hasPaintedCalendarMonthTile)
+        check(month.isEnabled()) { "Calendar month must be enabled before the real click" }
+        page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
     }
 
     private fun openVerifiedHours(phone: Boolean = false) {

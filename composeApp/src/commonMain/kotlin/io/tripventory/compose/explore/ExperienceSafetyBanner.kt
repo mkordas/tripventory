@@ -29,13 +29,13 @@ import io.tripventory.shared.api.TravelAdvisoryDto
 import io.tripventory.shared.api.TravelAdvisoryLevel
 
 private fun TravelAdvisoryLevel.accent(): Color = when (this) {
-    TravelAdvisoryLevel.NO_WARNING -> Color(0xFF14A38B)
+    TravelAdvisoryLevel.NO_WARNING -> Color(0xFF64748B)
     TravelAdvisoryLevel.PARTS_OF_COUNTRY -> Color(0xFFD9A400)
     TravelAdvisoryLevel.ESSENTIAL_ONLY -> Color(0xFFF2800A)
     TravelAdvisoryLevel.DO_NOT_TRAVEL -> Color(0xFFE53935)
 }
 
-/** Current safety of a sight according to a dated official-advice snapshot; warnings come before everything else. */
+/** Dated official-advice evidence, never a current safety guarantee. */
 @Composable
 internal fun ExperienceSafetyBanner(advisory: TravelAdvisoryDto, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
@@ -53,13 +53,17 @@ internal fun ExperienceSafetyBanner(advisory: TravelAdvisoryDto, modifier: Modif
                 Icon(StatIcons.Shield, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
                 Text(strings.text(UiTextExperience.SAFETY_TITLE), style = MaterialTheme.typography.labelLarge, color = accent)
             }
+            // An old/unqualified snapshot is not a current source claim. Keep
+            // its caution styling and link, but lead with the qualification.
             Text(
-                strings.text(UiTextExperience.safetyKey(advisory.level)),
+                strings.text(if (advisory.stale) UiTextExperience.SAFETY_OUTDATED else UiTextExperience.safetyKey(advisory.level)),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (warning) FontWeight.SemiBold else FontWeight.Normal,
             )
             if (advisory.stale) {
-                Text(strings.text(UiTextExperience.SAFETY_OUTDATED), style = MaterialTheme.typography.bodySmall, color = accent)
+                UiTextExperience.recordedSafetyKey(advisory.level)?.let {
+                    Text(strings.text(it), style = MaterialTheme.typography.bodySmall, color = accent)
+                }
             }
             Text(
                 strings.text(UiTextExperience.SAFETY_CHECKED, advisory.checkedOn),

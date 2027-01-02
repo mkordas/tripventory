@@ -112,6 +112,9 @@ internal fun ChoicePill(
                 }
                 Text(
                     label,
+                    // Use the full segment at large type so rounding an intrinsic
+                    // glyph width cannot clip the last fraction of a pixel.
+                    modifier = if (segmented && !compactText) Modifier.fillMaxWidth() else Modifier,
                     style = MaterialTheme.typography.labelMedium,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     fontWeight = if (chosen && !stableSelectionLayout) FontWeight.Bold else FontWeight.Medium,
