@@ -1,6 +1,9 @@
 {
   "checkpoints": [
     ["timeline-film-phone", "mobile"],
+    ["timeline-film-playing-phone", "mobile"],
+    ["timeline-import-guest-phone", "mobile"],
+    ["timeline-import-phone", "mobile"],
     ["timeline-film-wide", "desktop"],
     ["timeline-import-wide", "desktop"]
   ],

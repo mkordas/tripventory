@@ -41,6 +41,27 @@ class TimelineWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#timeline-preview")).hasAccessibleName(Pattern.compile("2026[\\s\\S]*Italy"), LocatorAssertions.HasAccessibleNameOptions().setTimeout(60_000.0))
     }
 
+    /** Require complete actual viewport bounds, not a partly visible save or play control. */
+    private fun wholeControl(tag: String) {
+        val control = page.locator("#$tag")
+        page.waitForCondition {
+            val b = control.boundingBox() ?: return@waitForCondition false
+            val viewport = checkNotNull(page.viewportSize())
+            val paneLocator = page.locator("#main-scroll-list")
+            val navigationLocator = page.locator("#main-bottom-navigation")
+            if (paneLocator.count() > 1 || navigationLocator.count() > 1) return@waitForCondition false
+            val pane = if (paneLocator.count() == 1) paneLocator.boundingBox() else null
+            val navigation = if (navigationLocator.count() == 1) navigationLocator.boundingBox() else null
+            val fixedNavTop = navigation?.takeIf { it.width > 0 && it.height > 0 &&
+                it.x < b.x + b.width && it.x + it.width > b.x }?.y ?: viewport.height.toDouble()
+            val visibleTop = maxOf(0.0, pane?.y ?: 0.0)
+            val visibleBottom = minOf(viewport.height.toDouble(), fixedNavTop,
+                pane?.let { it.y + it.height } ?: viewport.height.toDouble())
+            b.width >= 44.0 && b.height >= 44.0 && b.x >= 0.0 && b.y >= visibleTop &&
+                b.x + b.width <= viewport.width && b.y + b.height <= visibleBottom
+        }
+    }
+
     private fun noneOfTheFileLeft() {
         for (piece in listOf("latLng", "placeId", "semanticType", "41.89", "51.77", "Timeline.json")) assertFalse(sent.any { piece in it }, "$piece left the device: $sent")
     }
@@ -66,10 +87,24 @@ class TimelineWebE2ETest : WebE2ESupport() {
             )))
         }
         open()
+        wholeControl("timeline-play")
+        // Unsupported devices honestly show the warning instead of a disabled export action.
+        if (page.locator("#timeline-save").count() > 0) wholeControl("timeline-save")
+        else assertThat(page.locator("#timeline-unable")).isVisible()
         captureEvidence("timeline-film-phone", stable = true)
+        tap("timeline-play")
+        page.locator("#timeline-pause").waitFor()
+        page.waitForCondition {
+            Regex("^[0-9]+:[0-9]{2}").find(page.locator("#timeline-counter").innerText())?.value?.let { it != "0:00" } == true
+        }
+        tap("timeline-pause")
+        page.locator("#timeline-play").waitFor()
+        captureEvidence("timeline-film-playing-phone", stable = true)
         tap("timeline-short"); tap("timeline-story")
         tap("timeline-import")
-        reveal(page.locator("#timeline-sign-in"))
+        reveal(page.locator("#timeline-sign-in")).scrollComposeIntoView(minimumStableMillis = 250)
+        wholeControl("timeline-sign-in")
+        captureEvidence("timeline-import-guest-phone", stable = true)
         assertEquals(0, page.locator("#timeline-compare").count())
         noneOfTheFileLeft()
         assertFalse(page.url().contains("2026")); assertEquals("{}", page.evaluate("() => JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k, v]) => /timeline|Rome|41\\.89/i.test(k + v))))"))
@@ -79,6 +114,9 @@ class TimelineWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `chosen visits are added once and one tap takes them back`() = withFailureArtifact {
         open()
+        wholeControl("timeline-play")
+        if (page.locator("#timeline-save").count() > 0) wholeControl("timeline-save")
+        else assertThat(page.locator("#timeline-unable")).isVisible()
         captureEvidence("timeline-film-wide", stable = true)
         tap("timeline-import"); tap("timeline-mode-chosen")
         val rome = page.locator("[id^='timeline-visit-']").filter(Locator.FilterOptions().setHasText("Rome"))
@@ -98,6 +136,24 @@ class TimelineWebE2ETest : WebE2ESupport() {
         val undone = page.waitForResponse({ it.request().method() == "POST" && Regex("/api/v1/stories/timeline/receipts/[^/]+/undo").matches(URI.create(it.url()).path) }) { tap("timeline-import-undo") }
         assertTrue(undone.ok(), undone.text())
         noneOfTheFileLeft()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone review shows a chosen visit before any account change`() = withFailureArtifact {
+        open()
+        tap("timeline-import"); tap("timeline-mode-chosen")
+        val rome = page.locator("[id^='timeline-visit-']").filter(Locator.FilterOptions().setHasText("Rome"))
+        assertThat(reveal(rome)).hasCount(2)
+        rome.first().clickCompose(requireWholeBounds = true, minimumStableMillis = 250)
+        reveal(page.locator("#timeline-compare")); tap("timeline-compare")
+        reveal(page.locator("#timeline-add-visits")).scrollComposeIntoView(minimumStableMillis = 250)
+        wholeControl("timeline-add-visits")
+        assertThat(page.locator("#timeline-add-visits")).containsText("Add 1 visit")
+        assertFalse(sent.any { "/stories/commit" in it || "/stories/timeline/commit" in it })
+        noneOfTheFileLeft()
+        captureEvidence("timeline-import-phone", stable = true)
     }
 
     /** Takes about seven minutes on a runner without a graphics card, so the full scheduled run has it and the one of a pull request has not. */

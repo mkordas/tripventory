@@ -1,7 +1,6 @@
 package io.tripventory.compose.timelinefilm
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -14,15 +13,11 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -40,7 +35,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
@@ -160,7 +154,11 @@ internal fun TimelineStudio(
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wide = maxWidth >= 760.dp
-        val room = if (windowHeight > 0.dp) (windowHeight - (if (wide) 260.dp else 340.dp)).coerceAtLeast(if (wide) 420.dp else 320.dp) else 540.dp
+        // Leave space for the full transport on desktop and the duration switch and
+        // primary save action on a phone. Small windows and larger text still scroll.
+        val room = if (windowHeight > 0.dp)
+            (windowHeight - (if (wide) 360.dp else 430.dp)).coerceAtLeast(if (wide) 340.dp else 260.dp)
+        else 540.dp
         val width = minOf(if (wide) 420.dp else 360.dp, room * 9f / 16f, if (wide) maxWidth * .42f else maxWidth)
 
         @Composable
@@ -273,10 +271,6 @@ private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androi
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) { with(painter) { picture(if (opened) frame else poster, reduced) } }
-        if (!opened) Box(Modifier.align(BiasAlignment(0f, .86f)).size(56.dp).background(Color.Black.copy(alpha = .55f), CircleShape)
-            .border(1.dp, Color.White.copy(alpha = .35f), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
-        }
     }
     StudioTransport(
         tag = "timeline", playing = playing, frame = { frame }, lastFrame = last,
