@@ -34,6 +34,12 @@ class ProjectionTest(unittest.TestCase):
                     self.assertIn(kind, "nomp")
         self.assertEqual(count, manifest["rows"])
 
+    def test_selectable_markets(self):
+        actual = (target / "markets.tsv").read_text().splitlines()
+        official = {row.split("\t")[0] for row in (target / "official.tsv").read_text().splitlines()}
+        self.assertEqual(actual, sorted(set(manifest["coverage"]) | official))
+        self.assertFalse(set(manifest["omitted"]) & set(actual))
+
     def test_markets(self):
         if 2027 not in manifest["years"]:
             self.skipTest("2027 outside rolling horizon")

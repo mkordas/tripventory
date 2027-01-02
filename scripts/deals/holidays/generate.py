@@ -60,8 +60,11 @@ def generate(first):
         assert action in ("replace", "add") and source and len(days.split(",")) >= (7 if action == "replace" else 1)
         for day in days.split(","):
             date.fromisoformat(year + day)
+    country_count = len(files) - 1
+    markets = set(series) | {line.split("\t")[0] for line in files["official.tsv"].splitlines()}
+    files["markets.tsv"] = "\n".join(sorted(markets)) + "\n"
     manifest = dict(version=1, first=first, years=list(years), source="holidays-0.111",
-                    countries=len(files)-1, series=len(series), omitted=omitted,
+                    countries=country_count, series=len(series), omitted=omitted,
                     rows=sum(sum(s["counts"][1:-1]) for s in series.values()),
                     sha256={k: hashlib.sha256(v.encode()).hexdigest() for k,v in files.items()},
                     coverage=series)

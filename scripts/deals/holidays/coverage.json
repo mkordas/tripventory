@@ -272,7 +272,8 @@
   "ZA.tsv": "1a7cf41bd1ce32c40893edf20a141c308a414e4a69d5dc47b2da11f48d0ace29",
   "ZM.tsv": "06525a7b90b0d7e848421ec113a0d64462727bc5d4afc427e2d82ee836645598",
   "ZW.tsv": "04cee2a18a370b9135dba67f081d0bc087ec4461feed9683c9e3a11c4e186936",
-  "official.tsv": "94e09d1e3f7f57df653ffb2311d976d1c9d24edb3f346372bb9a69525d322ab5"
+  "official.tsv": "94e09d1e3f7f57df653ffb2311d976d1c9d24edb3f346372bb9a69525d322ab5",
+  "markets.tsv": "5ac975b49387b7e11030d8df11dacf0a6e0f85504d21ccefd91866a2a8efd6df"
  },
  "coverage": {
   "AD": {
