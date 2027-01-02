@@ -298,21 +298,31 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         change.scrollComposeIntoView(bottomInset = 32.0)
         change.clickCompose(requireWholeBounds = true)
         page.setViewportSize(360, 800)
+        // A focused phone country detail deliberately has no bottom navigation.
+        // Keep the original conservative 104px browser clearance and also prove
+        // the entire control fits the actual scroll viewport, not a missing dock.
+        assertThat(page.locator("#main-bottom-navigation")).hasCount(0)
+        fun framePassportControl(control: com.microsoft.playwright.Locator) {
+            control.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 250L)
+            val viewport = checkNotNull(page.viewportSize())
+            val pane = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            val bounds = checkNotNull(control.boundingBox())
+            check(bounds.width > 0 && bounds.height > 0 &&
+                bounds.x >= maxOf(0.0, pane.x) &&
+                bounds.x + bounds.width <= minOf(viewport.width.toDouble(), pane.x + pane.width) &&
+                bounds.y >= maxOf(0.0, pane.y + 8.0) &&
+                bounds.y + bounds.height <= minOf(viewport.height - 104.0, pane.y + pane.height - 8.0)) {
+                "Passport control is clipped in the focused phone detail: $control"
+            }
+        }
         val search = page.locator("#cp-passport-search")
-        search.scrollComposeIntoView(bottomInset = 104.0, minimumStableMillis = 250L)
-        val searchBounds = checkNotNull(search.boundingBox())
-        val viewport = checkNotNull(page.viewportSize())
-        val nav = checkNotNull(page.locator("#main-bottom-navigation").boundingBox())
-        check(searchBounds.x >= 0 && searchBounds.x + searchBounds.width <= viewport.width
-            && searchBounds.y >= 0 && searchBounds.y + searchBounds.height <= nav.y)
+        framePassportControl(search)
         page.fillCompose("Search", "Germany", testTagOverride = "cp-passport-search", inMainList = true)
         val german = page.locator("#cp-passport-DE")
         german.scrollComposeIntoView(bottomInset = 104.0, minimumStableMillis = 250L)
         german.clickCompose(requireWholeBounds = true)
         val savePassport = page.locator("#cp-passport-save")
-        savePassport.scrollComposeIntoView(bottomInset = 104.0, minimumStableMillis = 250L)
-        val saveBounds = checkNotNull(savePassport.boundingBox())
-        check(saveBounds.y >= 0 && saveBounds.y + saveBounds.height <= checkNotNull(page.locator("#main-bottom-navigation").boundingBox()).y)
+        framePassportControl(savePassport)
         captureEvidence("country-profile-passport-confirm-360")
         // Exercise the real control's failure and retry UI; only the first
         // request is rejected synthetically, the retry reaches PostGIS.
@@ -324,7 +334,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
             } else route.resume()
         }
         val denied = page.waitForResponse({ it.request().method() == "PUT" && it.url().endsWith("/api/v1/settings/traveller/passport") && it.status() == 409 }) {
-            savePassport.clickCompose(requireWholeBounds = true)
+            savePassport.clickComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 250L)
         }
         check(denied.status() == 409)
         assertThat(page.locator("#cp-passport-error")).containsText("Try again")
@@ -333,8 +343,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val response = page.waitForResponse({
             it.request().method() == "PUT" && it.url().endsWith("/api/v1/settings/traveller/passport")
         }) {
-            savePassport.scrollComposeIntoView(bottomInset = 104.0, minimumStableMillis = 250L)
-            savePassport.clickCompose(requireWholeBounds = true)
+            framePassportControl(savePassport)
+            savePassport.clickComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 250L)
         }
         check(response.status() == 200)
         val actual = page.request().get(response.url().removeSuffix("/passport"), fixtureRequestOptions())

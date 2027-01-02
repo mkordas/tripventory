@@ -37,6 +37,7 @@ Deletion answer: the account API provides synchronous hard erasure of user-owned
 - User ID: collected, linked to identity, not used for tracking, app functionality, required for a signed-in account.
 - Name, email and other user content: collected when supplied, linked to identity, not used for tracking, app functionality. Reconcile the complete [Apple privacy data categories](https://developer.apple.com/app-store/app-privacy-details/) and SDK manifests before submission.
 - No tracking, no tracking domains, and no advertising or first-party analytics declaration.
+- The Debug MP4 writer reads only the local volume’s available capacity before writing a video. It rejects insufficient space locally and never stores, displays or transmits the measured capacity. The shared app manifest declares disk space reason E174.1 for this check. Review the Release archive separately because the Swift writer is excluded from Release.
 - Required-reason API: language selection uses supported `NSLocale.preferredLanguages`, not the system-written `AppleLanguages` defaults key. The app-owned manifest does not declare a defaults reason for language selection. The document picker reads only the size of an explicitly selected file to reject oversized imports; review the archive and SDK manifests for any required-reason file metadata API usage against the current Apple list before submission.
 - Export compliance: `ITSAppUsesNonExemptEncryption=false` for standard platform networking and Google Sign-In; this draft does not provide legal/export advice.
 
