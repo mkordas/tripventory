@@ -55,8 +55,8 @@ internal expect fun rememberTimelineRecorder(): TimelineRecorder?
 
 internal const val FILM_WIDTH = 1080
 internal const val FILM_HEIGHT = 1920
-/** Enough for sharp type on a moving map; a minute stays near 60 MB. */
-internal const val FILM_BITRATE = 8_000_000
+/** Enough for sharp type on a moving map; a minute stays near 90 MB. */
+internal const val FILM_BITRATE = 12_000_000
 
 /** The gesture, not a later callback, owns the original session and history. */
 @Composable

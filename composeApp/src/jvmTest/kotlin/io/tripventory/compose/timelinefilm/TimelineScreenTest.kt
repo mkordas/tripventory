@@ -204,7 +204,7 @@ class TimelineScreenTest {
             // The film says nothing about home and work.
             assertFalse("Łódź" in spoken(), spoken())
             click("timeline-save"); until("timeline-result")
-            assertEquals(listOf("start 1800", "save tripventory-2026-60s.mp4"), recorder.log)
+            assertEquals(listOf("start 3600", "save tripventory-2026-60s.mp4"), recorder.log)
             click("timeline-share"); frames(10)
             // The same film is not made twice.
             assertEquals("share tripventory-2026-60s.mp4", recorder.log.last()); assertEquals(1, recorder.log.count { it.startsWith("start") })
@@ -212,7 +212,7 @@ class TimelineScreenTest {
             assertEquals("release", recorder.log.last())
             assertTrue("zmienił" in text("timeline-result"), text("timeline-result"))
             click("timeline-save"); frames(20)
-            assertEquals(listOf("start 2700", "save tripventory-2026-90s.mp4"), recorder.log.takeLast(2))
+            assertEquals(listOf("start 5400", "save tripventory-2026-90s.mp4"), recorder.log.takeLast(2))
             assertEquals(1, history.reads)
         }
     }

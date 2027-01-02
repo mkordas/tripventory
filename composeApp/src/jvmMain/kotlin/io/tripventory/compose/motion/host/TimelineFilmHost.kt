@@ -53,7 +53,7 @@ internal class TimelineFilmHost(private val encoder: MotionLocalEncoder) {
     fun export(file: File?, edits: TimelineEdits, language: UiLanguage, outDir: File, explicitlyAuthorized: Boolean, cancelled: () -> Boolean = { false }, onProgress: (Int, Int) -> Unit = { _, _ -> }): MotionHostResult {
         if (!explicitlyAuthorized) return MotionHostResult.Refused(MotionHostRefusal.NOT_AUTHORIZED)
         val history = try { runBlocking { read(file) } } catch (e: TimelineReadException) { return MotionHostResult.Refused(MotionHostRefusal.INVALID_SCRIPT, e.problem.name) }
-        val profile = MotionOutputProfile.travelFilm("1080p", FILM_WIDTH, TimelineLength.FPS)
+        val profile = MotionOutputProfile.travelFilm("1080p", FILM_WIDTH, TimelineLength.RATE)
         val plan = runBlocking { plan(history, if (edits.from == null) edits.ofYear(TimelineJourneys.latest(history)) else edits) } ?: return MotionHostResult.Refused(MotionHostRefusal.INVALID_SCRIPT, "no journey to show")
         return TimelineFrames(plan, language).use { source ->
             FilmFiles.encode(encoder, source, profile, outDir, "tripventory-timeline-${plan.year}-${plan.seconds}s", plan.revision, cancelled, onProgress)
@@ -80,7 +80,7 @@ internal class TimelineFrames(val plan: TimelinePlan, language: UiLanguage, priv
     private val canvases = ThreadLocal.withInitial { Worker() }
     private val ahead = HashMap<Int, Future<ByteArray>>()
 
-    override val frameCount get() = plan.frames
+    override val frameCount get() = plan.pictures
 
     override fun frame(n: Int, into: ByteArray) {
         for (k in n until minOf(n + workers + 1, frameCount)) if (k !in ahead) ahead[k] = pool.submit(Callable { canvases.get().render(k) })
@@ -99,7 +99,7 @@ internal class TimelineFrames(val plan: TimelinePlan, language: UiLanguage, priv
         )
 
         fun render(n: Int): ByteArray {
-            if (width == FILM_WIDTH) painter.film(surface.canvas.asComposeCanvas(), n) else painter.draw(surface.canvas.asComposeCanvas(), Size(width.toFloat(), height.toFloat()), n)
+            if (width == FILM_WIDTH) painter.film(surface.canvas.asComposeCanvas(), n) else painter.draw(surface.canvas.asComposeCanvas(), Size(width.toFloat(), height.toFloat()), n / TimelineLength.PICTURES)
             return surface.makeImageSnapshot().use { image -> checkNotNull(image.peekPixels()?.buffer?.bytes) { "No pixels" } }
         }
     }

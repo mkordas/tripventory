@@ -1,9 +1,9 @@
 package io.tripventory.shared.domain.timeline
 
-/** The only two lengths, at 30 frames a second. A year with few journeys gives a shorter film instead of an empty one. */
+/** The only two lengths, planned in thirtieths of a second and drawn twice as often, so movement is smooth. A year with few journeys gives a shorter film instead of an empty one. */
 enum class TimelineLength(val seconds: Int) { MINUTE(60), LONG(90);
     val frames: Int get() = seconds * FPS
-    companion object { const val FPS = 30 }
+    companion object { const val FPS = 30; const val PICTURES = 2; const val RATE = FPS * PICTURES }
 }
 
 /**

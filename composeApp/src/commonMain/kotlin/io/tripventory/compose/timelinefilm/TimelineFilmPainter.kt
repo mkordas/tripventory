@@ -1,14 +1,12 @@
 package io.tripventory.compose.timelinefilm
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -25,6 +23,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import io.tripventory.compose.wrapped.YearMapPalette
 import io.tripventory.compose.wrapped.film.FilmType
 import io.tripventory.compose.wrapped.film.TravelFilmFonts
+import io.tripventory.shared.domain.timeline.TimelineLength
 import io.tripventory.shared.domain.timeline.TimelineMode
 import io.tripventory.shared.domain.timeline.TimelinePlan
 import io.tripventory.shared.domain.timeline.TimelineTitle
@@ -34,6 +33,7 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
@@ -55,40 +55,27 @@ internal class TimelineFilmPainter(
     private val type = FilmType(measurer, fonts)
     private val scope = CanvasDrawScope()
     private val last = plan.run - 1.0
-    private val layer = Paint()
 
     fun draw(canvas: Canvas, target: Size, frame: Int, reduced: Boolean = false) =
-        scope.draw(Density(1f, 1f), LayoutDirection.Ltr, canvas, target) { picture(frame, reduced) }
+        scope.draw(Density(1f, 1f), LayoutDirection.Ltr, canvas, target) { picture(frame.toDouble(), reduced) }
 
-    /** The picture of a film in full size. Where the eye flies, the shutter stays open for half a frame, so nothing flickers. */
-    fun film(canvas: Canvas, frame: Int) {
-        val f = frame - TimelinePlan.HOOK - TimelinePlan.REWIND
-        val moved = if (f in 1 until plan.run) (plan.look(f.toDouble()) - plan.look(f - 1.0)).length * TimelineEye.FOCAL / plan.height(f.toDouble()) else 0.0
-        if (moved < 16) { draw(canvas, PICTURE, frame); return }
-        val n = min(5, (moved / 16).toInt() + 2)
-        scope.draw(Density(1f, 1f), LayoutDirection.Ltr, canvas, PICTURE) {
-            for (k in 0 until n) {
-                layer.alpha = 1f / (k + 1)
-                canvas.saveLayer(WHOLE, layer); ground(f - .25 + .5 * k / (n - 1)); canvas.restore()
-            }
-            hud(f)
-        }
-    }
+    /** Picture [shot] of a film in full size. There are enough of them for a calm eye, so each one stays sharp. */
+    fun film(canvas: Canvas, shot: Int) = scope.draw(Density(1f, 1f), LayoutDirection.Ltr, canvas, PICTURE) { picture(shot / TimelineLength.PICTURES.toDouble(), false) }
 
     fun cover(frame: Int): ImageBitmap = ImageBitmap(FILM_WIDTH, FILM_HEIGHT).also { draw(Canvas(it), PICTURE, frame) }
 
     /** 1080 × 1350 with the words and figures set again for it, not a crop that cuts them. */
     fun portrait(frame: Int): ImageBitmap = ImageBitmap(FILM_WIDTH, 1350).also { image ->
-        scope.draw(Density(1f, 1f), LayoutDirection.Ltr, Canvas(image), Size(W, 1350f)) { translate(0f, -210f) { picture(frame, true) } }
+        scope.draw(Density(1f, 1f), LayoutDirection.Ltr, Canvas(image), Size(W, 1350f)) { translate(0f, -210f) { picture(frame.toDouble(), true) } }
     }
 
     /** [reduced] stands still where the film would fly: for people who asked their device for less movement. */
-    fun DrawScope.picture(frame: Int, reduced: Boolean) {
+    fun DrawScope.picture(frame: Double, reduced: Boolean) {
         scale(size.width / W, size.width / W, Offset.Zero) {
             val f = frame - TimelinePlan.HOOK - TimelinePlan.REWIND
             when {
                 f < 0 -> opening(frame, reduced)
-                frame < plan.finale -> { ground(f.toDouble(), reduced); hud(f) }
+                frame < plan.finale -> { ground(f, reduced); hud(f) }
                 frame < plan.end -> if (plan.moon) moon(frame - plan.finale) else laps(frame - plan.finale, reduced)
                 else -> closing(frame - plan.end, reduced)
             }
@@ -148,24 +135,62 @@ internal class TimelineFilmPainter(
         drawCircle(Color(0xFFFFFAEC).copy(alpha = alpha), 7.5f * size, at)
     }
 
+    /** Where the way goes on the screen, seen over the length of a vehicle. */
     private fun way(f: Double): Offset {
         val (i, u) = plan.at(f); val s = plan.spans[i]; val eye = eye(f, false)
-        val r = if (s.plane) .06 else (.012 / max(s.length, 1e-9)).coerceIn(.02, .5)
-        val d = eye.project(s.at(min(1.0, u + r))) - eye.project(s.at(max(0.0, u - r)))
-        return d / max(d.getDistance(), 1e-6f)
+        val r = if (s.plane) .06 else (70 * plan.height(f) / TimelineEye.FOCAL / max(s.length, 1e-9)).coerceIn(.004, .5)
+        return eye.project(s.at(min(1.0, u + r))) - eye.project(s.at(max(0.0, u - r)))
     }
 
-    private fun DrawScope.ride(f: Int, eye: TimelineEye) {
-        val tip = plan.tip(f.toDouble())
+    /** Which way every ride points and how well it is seen, frame by frame. */
+    internal class Ride(run: Int) { val heading = DoubleArray(run); val seen = DoubleArray(run) }
+
+    /**
+     * A vehicle keeps to the main direction of its road instead of following each bend. Where the road turns back, it goes
+     * and comes again facing the other way, and the light runs on alone: a car spinning on the spot is worse than none.
+     */
+    internal val rides: Ride by lazy {
+        val out = Ride(plan.run)
+        for (c in plan.carriers) {
+            val n = c.to - c.from; if (c.mode == null || n < 1) continue
+            val ways = List(n) { i -> way((c.from + i).toDouble()).let { d -> d.getDistance().let { if (it < 1f) Offset.Zero else d / it } } }
+            val sigma = if (c.mode == TimelineMode.FLIGHT) 3.0 else min(16.0, max(8.0, n * .24)); val reach = (sigma * 2.5).toInt()
+            val soft = (n * .2).coerceIn(1.5, 5.0)
+            val angle = DoubleArray(n); val sure = DoubleArray(n)
+            for (i in 0 until n) {
+                var sum = Offset.Zero; var all = 0.0
+                for (j in max(0, i - reach)..min(n - 1, i + reach)) { val w = exp(-(i - j) * (i - j) / (2 * sigma * sigma)); sum += ways[j] * w.toFloat(); all += w }
+                val a = atan2(sum.y.toDouble(), sum.x.toDouble())
+                angle[i] = if (i == 0) a else angle[i - 1] + (a - angle[i - 1]).let { it - 2 * PI * floor((it + PI) / (2 * PI)) }
+                sure[i] = sum.getDistance() / all
+            }
+            val clear = DoubleArray(n) { i ->
+                val turn = (max(0, i - 1)..min(n - 1, i + 1)).maxOf { abs(angle[min(n - 1, it + 1)] - angle[max(0, it - 1)]) / 2 }
+                if (c.mode == TimelineMode.FLIGHT) 1.0 else ease((sure[i] - .08) / .16) * (1 - ease((turn - TURN) / TURN))
+            }
+            var k = 0
+            while (k < n) { var e = k; while (e < n && clear[e] > .2) e++; if (e - k < SHORTEST && c.mode != TimelineMode.FLIGHT) clear.fill(0.0, k, e); k = e + 1 }
+            for (i in 0 until n) {
+                var sum = 0.0; var all = 0.0
+                for (j in -4..4) { val w = exp(-j * j / 6.0); sum += w * clear[(i + j).coerceIn(0, n - 1)]; all += w }
+                out.heading[c.from + i] = angle[i]
+                out.seen[c.from + i] = min(clear[i] * .5 + .5, 1.0) * sum / all * min(ease((i + 1) / soft), ease((n - i) / soft)) * if (clear[i] < .05) 0.0 else 1.0
+            }
+        }
+        out
+    }
+
+    private fun DrawScope.ride(f: Double, eye: TimelineEye) {
+        val tip = plan.tip(f)
         if (!eye.sees(tip)) return
-        val at = eye.project(tip); val carrier = plan.carrier(f.toDouble()); val mode = carrier.mode
-        light(at, 1.35f, .55f)
-        if (mode == null) { light(at, 1.2f, 1f); return }
-        // A vehicle turns within a few frames and never flips because of a noisy position.
-        var turn = Offset.Zero
-        for (k in -5..5) if (f + k in 0 until plan.run) turn += way((f + k).toDouble()) * exp(-k * k / 10f)
-        val a = way(max(0, f - 4).toDouble()); val b = way(min(plan.run - 1, f + 4).toDouble())
-        with(board) { drawRide(mode, carrier.km, at, atan2(turn.y.toDouble(), turn.x.toDouble()), ((a.x * b.y - a.y * b.x) * 1.1).coerceIn(-.5, .5), min(1f, f / 6f), 1 + .3f * exp(-(f - carrier.from) / 2f)) }
+        val at = eye.project(tip); val carrier = plan.carrier(f); val mode = carrier.mode
+        if (mode == null) { light(at, .8f, .8f); return }
+        fun between(of: DoubleArray, f: Double): Double { val x = f.coerceIn(carrier.from.toDouble(), carrier.to - 1.0); val k = x.toInt(); return of[k] + (of[min(k + 1, carrier.to - 1)] - of[k]) * (x - k) }
+        val seen = between(rides.seen, f).toFloat()
+        light(at, .8f + .55f * seen, .8f - .25f * seen)
+        // Only an aircraft leans into its turn. Everything else stands on the ground.
+        val lean = if (mode == TimelineMode.FLIGHT) ((between(rides.heading, f + 3) - between(rides.heading, f - 3)) * .8).coerceIn(-.3, .3) else 0.0
+        if (seen > .01f) with(board) { drawRide(mode, carrier.km, at, between(rides.heading, f), lean, seen, .9f + .1f * seen) }
     }
 
     // endregion
@@ -176,22 +201,22 @@ internal class TimelineFilmPainter(
         drawRect(Brush.verticalGradient(0f to Color.Transparent, .55f to P.ink.copy(alpha = .72f * alpha), 1f to P.ink.copy(alpha = .95f * alpha), startY = 1_120f, endY = H), Offset(0f, 1_120f), Size(W, H - 1_120f))
     }
 
-    private fun DrawScope.hud(f: Int) {
-        val eye = eye(f.toDouble(), false)
+    private fun DrawScope.hud(f: Double) {
+        val eye = eye(f, false)
         shade()
         ride(f, eye)
         var held = Float.NaN
         for (label in plan.labels) {
-            if (f !in label.from..label.to || !eye.sees(label.at * 1.001)) continue
-            val at = eye.project(label.at); val alpha = min(1f, (f - label.from + 1) / 4f) * min(1f, (label.to - f + 1) / 7f)
+            if (f < label.from || f > label.to || !eye.sees(label.at * 1.001)) continue
+            val at = eye.project(label.at); val alpha = (min(1.0, (f - label.from + 1) / 4) * min(1.0, (label.to - f + 1) / 7)).toFloat()
             if (at.x !in 40f..1_020f || at.y !in 520f..1_220f || abs(at.y - held) < 56f) continue
             held = at.y
             drawCircle(P.type.copy(alpha = alpha), 6f, at)
             with(type) { text(words.place(label.town), 46f, FontWeight.Bold, P.type, 600f).let { shadowed(it.size.width.toFloat(), at, alpha) { x, y, a, c -> put(text(words.place(label.town), 46f, FontWeight.Bold, c, 600f), x, y, a) } } }
         }
-        with(type) { center(text(words.month(plan.month(f.toDouble())), 46f, FontWeight.Bold, P.returningEdge, FilmType.WIDTH), 300f, .95f) }
-        for (t in plan.titles) if (f in t.from - 1..t.to + 1) title(t, min(ease((f - t.from + 1) / 3f), if (t.to < plan.run) 1 - ease((f - t.to + 3) / 3f) else 1f))
-        number(plan.kilometres(f.toDouble()), 1_400f, 1f)
+        with(type) { center(text(words.month(plan.month(f)), 46f, FontWeight.Bold, P.returningEdge, FilmType.WIDTH), 300f, .95f) }
+        for (t in plan.titles) if (f >= t.from - 1 && f <= t.to + 1) title(t, min(ease((f - t.from + 1) / 3), if (t.to < plan.run) 1 - ease((f - t.to + 3) / 3) else 1.0).toFloat())
+        number(plan.kilometres(f), 1_400f, 1f)
     }
 
     private inline fun shadowed(width: Float, at: Offset, alpha: Float, put: (Float, Float, Float, Color) -> Unit) {
@@ -231,22 +256,22 @@ internal class TimelineFilmPainter(
 
     private fun turned(f: Double) = TimelineVector.of(20 + 5 * sin(f / 70), 12 + f * .42)
 
-    private fun DrawScope.opening(frame: Int, reduced: Boolean) {
+    private fun DrawScope.opening(frame: Double, reduced: Boolean) {
         val z = if (reduced) 0.0 else ease((frame - TimelinePlan.HOOK + 6) / (TimelinePlan.REWIND + 4.0))
-        val eye = TimelineEye(turned(if (reduced) 0.0 else frame.toDouble()) * (1 - z) + start * z, WIDE, 0.0)
+        val eye = TimelineEye(turned(if (reduced) 0.0 else frame) * (1 - z) + start * z, WIDE, 0.0)
         with(globe) { drawSky(eye); drawEarth(eye) }
         if (frame < TimelinePlan.HOOK || reduced) line(eye, last, 1f, 1f, false)
         else {
             // The whole year runs back to its first day.
-            val back = (1 - Math01.pow(ease((frame - TimelinePlan.HOOK) / TimelinePlan.REWIND.toDouble()), .8)) * plan.run
+            val back = (1 - Math01.pow(ease((frame - TimelinePlan.HOOK) / TimelinePlan.REWIND), .8)) * plan.run
             line(eye, back, 1f, 1f, false)
             plan.tip(back).let { if (eye.sees(it)) light(eye.project(it), 1f, 1f) }
         }
         shade()
-        val out = if (reduced) 1f else 1 - ease((frame - TimelinePlan.HOOK + 4) / 10f)
+        val out = if (reduced) 1f else 1 - ease((frame - TimelinePlan.HOOK + 4) / 10).toFloat()
         with(type) {
             center(fitted(words.text("timeline.film.year", plan.year), TITLE, FilmType.WIDTH), 390f, out)
-            center(text(words.text("timeline.film.line"), 92f, FontWeight.ExtraBold, P.milestone, FilmType.WIDTH), 500f, out * if (reduced) 1f else ease((frame - 16) / 8f))
+            center(text(words.text("timeline.film.line"), 92f, FontWeight.ExtraBold, P.milestone, FilmType.WIDTH), 500f, out * if (reduced) 1f else ease((frame - 16) / 8).toFloat())
         }
     }
 
@@ -267,7 +292,7 @@ internal class TimelineFilmPainter(
         return tip?.let { it to it - before }
     }
 
-    private fun DrawScope.laps(f: Int, reduced: Boolean) {
+    private fun DrawScope.laps(f: Double, reduced: Boolean) {
         val z = if (reduced) 1.0 else ease(f / 18.0)
         val eye = TimelineEye(plan.look(last) * (1 - z) + TimelineVector.of(22.0, 20 + f * .3) * z, plan.height(last) * (1 - z) + 4.3 * z, 0.0)
         val share = if (reduced) 1.0 else ease((f - 10) / 62.0)
@@ -277,7 +302,7 @@ internal class TimelineFilmPainter(
         line(eye, last, (1 - .45 * z).toFloat(), 1f, false)
         if (share > 0) winding(eye, share, true)?.let { (at, way) -> if (share < .995) with(board) { drawRide(TimelineMode.FLIGHT, 9_500.0, at, atan2(way.y.toDouble(), way.x.toDouble()), 0.0, 1f, .72f) } }
         shade(.9f)
-        val said = if (reduced) 1f else ease((f - 8) / 8f) * (1 - ease((f - TimelinePlan.FINALE + 6) / 6f))
+        val said = if (reduced) 1f else (ease((f - 8) / 8) * (1 - ease((f - TimelinePlan.FINALE + 6) / 6))).toFloat()
         with(type) {
             center(figure(words.times(share * plan.laps), 150f, P.milestone), 400f, said)
             center(text(words.text("timeline.film.around"), 62f, FontWeight.ExtraBold, P.type, FilmType.WIDTH), 488f, said)
@@ -286,7 +311,7 @@ internal class TimelineFilmPainter(
     }
 
     /** Only for a year that really was as long as the way to the Moon. */
-    private fun DrawScope.moon(f: Int) {
+    private fun DrawScope.moon(f: Double) {
         val z = ease(f / 26.0)
         val eye = TimelineEye(plan.look(last) * (1 - z) + TimelineVector.of(22.0, 20 + f * .3) * z, exp(ln(plan.height(last)) * (1 - z) + ln(24.0) * z), 0.0, (540 - 230 * z).toFloat(), (TimelineEye.MIDDLE + 260 * z).toFloat())
         with(globe) { drawSky(eye); drawEarth(eye) }
@@ -303,7 +328,7 @@ internal class TimelineFilmPainter(
             light(tip, 1f, 1f)
         }
         shade(.9f)
-        val said = ease((f - 14) / 8f) * (1 - ease((f - TimelinePlan.FINALE + 6) / 6f))
+        val said = (ease((f - 14) / 8) * (1 - ease((f - TimelinePlan.FINALE + 6) / 6))).toFloat()
         with(type) {
             center(figure(words.times(share * plan.km / TimelinePlan.MOON), 150f, P.milestone), 400f, said)
             center(text(words.text("timeline.film.moon"), 62f, FontWeight.ExtraBold, P.type, FilmType.WIDTH), 488f, said)
@@ -311,7 +336,7 @@ internal class TimelineFilmPainter(
         number(plan.km, 1_400f, 1f)
     }
 
-    private fun DrawScope.closing(f: Int, reduced: Boolean) {
+    private fun DrawScope.closing(f: Double, reduced: Boolean) {
         val z = if (reduced) 1.0 else ease(f / 20.0); val from = if (plan.moon) 24.0 else 4.3
         val eye = TimelineEye(TimelineVector.of(22.0, 20 + (TimelinePlan.FINALE + f) * .3), exp(ln(from) * (1 - z) + ln(WIDE) * z), 0.0,
             if (plan.moon) (310 + 230 * z).toFloat() else 540f, if (plan.moon) (TimelineEye.MIDDLE + 260 * (1 - z)).toFloat() else TimelineEye.MIDDLE)
@@ -319,8 +344,8 @@ internal class TimelineFilmPainter(
         line(eye, last, (.55 + .45 * z).toFloat(), 1f, false)
         if (z < 1 && !plan.moon) winding(eye, 1.0, true, (1 - z).toFloat())
         shade()
-        val out = if (reduced) 1f else 1 - ease((f - TimelinePlan.END + 8) / 8f)
-        fun come(at: Int) = out * if (reduced) 1f else ease((f - at) / 10f)
+        val out = if (reduced) 1f else 1 - ease((f - TimelinePlan.END + 8) / 8).toFloat()
+        fun come(at: Int) = out * if (reduced) 1f else ease((f - at) / 10).toFloat()
         with(type) {
             center(fitted(words.text("timeline.film.year", plan.year).trimEnd('.'), TITLE, FilmType.WIDTH), 410f, come(6))
             number(plan.km, 1_330f, out, 160f)
@@ -337,8 +362,10 @@ internal class TimelineFilmPainter(
         private const val W = FilmType.W
         private const val H = FilmType.H
         private const val WIDE = 3.6
+        /** The fastest turn of a vehicle that is still shown, in radians for a frame of the plan, and its shortest appearance. */
+        internal const val TURN = .1
+        private const val SHORTEST = 8
         private val PICTURE = Size(W, H)
-        private val WHOLE = Rect(0f, 0f, W, H)
         private val P = YearMapPalette
         private val OLD = Color(0xFF9EB0FC)
         private val TITLE = listOf(112f, 100f, 88f, 76f)
@@ -351,7 +378,6 @@ internal class TimelineFilmPainter(
             TimelineMode.SKI -> Color(0xFFECF4FF)
             else -> YearMapPalette.milestone
         }
-        private fun ease(x: Float): Float { val t = x.coerceIn(0f, 1f); return t * t * (3 - 2 * t) }
         private fun ease(x: Double): Double { val t = x.coerceIn(0.0, 1.0); return t * t * (3 - 2 * t) }
     }
 }

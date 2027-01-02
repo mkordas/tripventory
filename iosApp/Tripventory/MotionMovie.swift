@@ -105,7 +105,7 @@ final class MotionMovie {
         let capacity = try file.deletingLastPathComponent().resourceValues(forKeys: [.volumeAvailableCapacityKey])
         guard (capacity.volumeAvailableCapacity ?? 0) >= 1024 * 1024 * 1024 else { throw Failure.storage }
         let w = Int(source.width), h = Int(source.height), fps = Int(source.fps), count = Int(source.count)
-        guard Self.validProfile(width: w, height: h, fps: fps), count > 0, count <= fps * 60 else {
+        guard Self.validProfile(width: w, height: h, fps: fps), count > 0, count <= fps * 90 else {
             throw Failure.unsupported
         }
         let writer = try AVAssetWriter(outputURL: file, fileType: .mp4)

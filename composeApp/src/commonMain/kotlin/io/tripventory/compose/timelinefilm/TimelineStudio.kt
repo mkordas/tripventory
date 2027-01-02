@@ -201,13 +201,13 @@ internal fun TimelineStudio(
 private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androidx.compose.ui.unit.Dp, wide: Boolean) {
     val strings = LocalUiStrings.current
     val plan = film.plan
-    val last = plan.frames - 1
+    val last = plan.pictures - 1
     val fonts = timelineFonts()
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val painter = remember(film, measurer, fonts.text, fonts.display, fonts.flags, mark) { film.painter(measurer, fonts, mark) }
     val reduced = remember { platformPrefersReducedMotion() }
     // The finished line stands until the first play.
-    val poster = TimelinePlan.HOOK - 12
+    val poster = (TimelinePlan.HOOK - 12) * TimelineLength.PICTURES
     var frame by remember { mutableIntStateOf(0) }
     var opened by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(false) }
@@ -225,7 +225,7 @@ private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androi
         while (playing && lifecycle.canAdvance(handled)) {
             val now = withFrameNanos { it }
             if (before != 0L) {
-                val (next, rest) = MotionPreviewClock.advanceAdaptive(frame, plan.frames, now - before, leftover, TimelineLength.FPS)
+                val (next, rest) = MotionPreviewClock.advanceAdaptive(frame, plan.pictures, now - before, leftover, TimelineLength.RATE)
                 leftover = rest
                 frame = next
                 if (next >= last) { playing = false; opened = false }
@@ -236,8 +236,8 @@ private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androi
     fun seek(to: Int) { opened = true; playing = false; frame = to.coerceIn(0, last) }
     fun toggle() { if (!playing && (!opened || frame >= last)) frame = 0; opened = true; playing = !playing }
     fun clock(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
-    val second by rememberFilmValue(plan) { frame / TimelineLength.FPS }
-    val title by rememberFilmValue(plan) { plan.titles.indexOfLast { frame - TimelinePlan.HOOK - TimelinePlan.REWIND >= it.from }.takeIf { frame < plan.finale } ?: -1 }
+    val second by rememberFilmValue(plan) { frame / TimelineLength.RATE }
+    val title by rememberFilmValue(plan) { (frame / TimelineLength.PICTURES).let { now -> plan.titles.indexOfLast { now - TimelinePlan.HOOK - TimelinePlan.REWIND >= it.from }.takeIf { now < plan.finale } } ?: -1 }
     val position = remember(title, film) { plan.titles.getOrNull(title)?.let { t -> (t.lands.map(film.words::land) + listOfNotNull(t.town?.let(film.words::place))).joinToString(" · ") } ?: "${plan.year}" }
     var focused by remember { mutableStateOf(false) }
     val corners = MaterialTheme.shapes.large
@@ -249,8 +249,8 @@ private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androi
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (event.key) {
                     Key.Spacebar -> toggle()
-                    Key.DirectionRight -> seek(frame + 15)
-                    Key.DirectionLeft -> seek(frame - 15)
+                    Key.DirectionRight -> seek(frame + TimelineLength.RATE / 2)
+                    Key.DirectionLeft -> seek(frame - TimelineLength.RATE / 2)
                     Key.MoveHome -> seek(0)
                     Key.MoveEnd -> seek(last)
                     else -> return@onKeyEvent false
@@ -262,7 +262,7 @@ private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androi
             .border(if (focused) 2.dp else 1.dp, if (focused) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = .08f), corners),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.fillMaxSize()) { with(painter) { picture(if (opened) frame else poster, reduced) } }
+        Canvas(Modifier.fillMaxSize()) { with(painter) { picture((if (opened) frame else poster) / TimelineLength.PICTURES.toDouble(), reduced) } }
     }
     StudioTransport(
         tag = "timeline", playing = playing, frame = { frame }, lastFrame = last,
@@ -334,7 +334,7 @@ private fun TimelineSave(film: TimelineFilm, mark: ImageBitmap?, ability: Timeli
             try {
                 val output = if (cached != null) cached.video else {
                     val painter = film.painter(measurer, fonts, mark)
-                    val made = maker.record(film.plan.frames, { n, canvas -> painter.film(canvas, n) }) { if (valid()) percent = it }
+                    val made = maker.record(film.plan.pictures, { n, canvas -> painter.film(canvas, n) }) { if (valid()) percent = it }
                     unclaimed = made
                     currentCoroutineContext().ensureActive()
                     if (!valid()) return@launch
@@ -383,6 +383,6 @@ private fun TimelineSave(film: TimelineFilm, mark: ImageBitmap?, ability: Timeli
             val megabytes = video?.takeIf(::matches)?.video?.bytes?.let { " " + (it / 1_048_576.0).let { v -> "${(v * 10).toInt() / 10.0} MB" } } ?: ""
             Text(strings.text("timeline.ui.$key") + if (key == "ready" || key == "saved") megabytes else "", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("timeline-result").semantics { liveRegion = LiveRegionMode.Polite })
         }
-        Text("MP4 · 1080 × 1920 · 30 fps · ${film.plan.seconds} s", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("timeline-profile"))
+        Text("MP4 · 1080 × 1920 · ${film.plan.seconds} s", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("timeline-profile"))
     }
 }

@@ -31,7 +31,7 @@ import platform.Foundation.create
 private class TimelineMovieFrames(override val count: Int, private val draw: (Int, Canvas) -> Unit) : IosMovieFrameSource {
     override val width = FILM_WIDTH
     override val height = FILM_HEIGHT
-    override val fps = TimelineLength.FPS
+    override val fps = TimelineLength.RATE
     private val bitmap = ImageBitmap(width, height)
     private val canvas = Canvas(bitmap)
     private val pixels = IntArray(width * height)
@@ -72,7 +72,7 @@ private class IosTimelineVideo(private val host: IosMotionNativeHost, private va
 
 /** AVFoundation writes the film and reads every picture of it back before it is handed over, as for the other films. */
 private class IosTimelineRecorder(private val host: IosMotionNativeHost, private val root: String) : TimelineRecorder {
-    override suspend fun able(): Boolean = withContext(Dispatchers.Default) { host.supportsVideo(FILM_WIDTH, FILM_HEIGHT, TimelineLength.FPS) }
+    override suspend fun able(): Boolean = withContext(Dispatchers.Default) { host.supportsVideo(FILM_WIDTH, FILM_HEIGHT, TimelineLength.RATE) }
 
     override suspend fun record(frames: Int, draw: (Int, Canvas) -> Unit, progress: (Int) -> Unit): TimelineVideo {
         // The phone paints one film at a time, whichever part of the app asked for it.

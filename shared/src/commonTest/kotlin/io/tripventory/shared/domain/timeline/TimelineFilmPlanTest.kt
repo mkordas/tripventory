@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -61,6 +62,19 @@ class TimelineFilmPlanTest {
         assertEquals(minute.revision, assertNotNull(film(journeys())).revision)
         assertNotEquals(minute.revision, assertNotNull(film(facts.with(TimelineEdits(countriesOnly = true)))).revision)
         assertFalse(minute.moon); assertTrue(minute.laps in .1..1.0)
+    }
+
+    /** Nobody can follow a vehicle that changes in a blink, so the light goes alone then, and the eye never darts about. */
+    @Test fun ridesAreLongEnoughAndTheEyeIsCalm() = runTest {
+        for (length in TimelineLength.entries) {
+            val plan = assertNotNull(film(journeys(), length))
+            assertEquals(0, plan.carriers.first().from); assertEquals(plan.run, plan.carriers.last().to)
+            assertTrue(plan.carriers.zipWithNext().all { (a, b) -> a.to == b.from })
+            for (c in plan.carriers) if (c.mode != null && c.mode != TimelineMode.FLIGHT) assertTrue(c.to - c.from >= 18, "$c")
+            fun step(f: Int) = (plan.look(f + 1.0) - plan.look(f.toDouble())).length / plan.height(f.toDouble())
+            for (f in 1 until plan.run - 2) { assertTrue(step(f) < .06, "$f ${step(f)}"); assertTrue(abs(step(f) - step(f - 1)) < .012, "$f") }
+            for (s in plan.spans) { assertEquals(0.0, s.eased(0.0)); assertEquals(1.0, s.eased(1.0), 1e-9) }
+        }
     }
 
     @Test fun everyChangeOfTransportIsSeen() = runTest {

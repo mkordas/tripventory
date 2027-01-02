@@ -1,16 +1,12 @@
 package io.tripventory.compose.timelinefilm
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.VertexMode
-import androidx.compose.ui.graphics.Vertices
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import io.tripventory.compose.resources.readBundledResourceBytes
@@ -22,7 +18,6 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.pow
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** A small solid model: points, their normals, their paint and triangles. Written by `scripts/craft/export-mesh.py`. */
@@ -35,8 +30,7 @@ internal class TimelineModels private constructor(private val models: Map<String
     inner class Board {
         private val sheets = List(3) { ImageBitmap(SHEET, SHEET) }
         private var turn = 0
-        private val clear = Paint().apply { blendMode = BlendMode.Clear }
-        private val ink = Paint().apply { isAntiAlias = true }
+        private val raster = TimelineRaster(SHEET)
 
         /** [heading] is the way on the screen, 0 to the right and a quarter turn down. */
         fun DrawScope.drawRide(mode: TimelineMode, km: Double, at: Offset, heading: Double, bank: Double, alpha: Float, pop: Float) {
@@ -46,51 +40,49 @@ internal class TimelineModels private constructor(private val models: Map<String
             val person = name == "walk" || name == "ski" || name == "bike"
             val sheet = sheets[turn].also { turn = (turn + 1) % sheets.size }
             val side = size * ROOM
-            val scale = SHEET / side
-            val canvas = Canvas(sheet)
-            canvas.drawRect(0f, 0f, SHEET.toFloat(), SHEET.toFloat(), clear)
-            canvas.drawVertices(solid(model, heading, bank, if (person) 34.0 else 50.0, size * scale), BlendMode.Dst, ink)
+            solid(raster, model, heading, bank, if (person) 34.0 else 50.0, size / side, if (mode == TimelineMode.FLIGHT) .22 else .08)
+            sheet.replacePixels(raster.picture())
             val lift = if (mode == TimelineMode.FLIGHT) 0f else size * .1f; val fall = if (mode == TimelineMode.FLIGHT) 20f else 3f
-            fun put(x: Float, y: Float, alpha: Float, tint: ColorFilter?) = drawImage(sheet, IntOffset.Zero, IntSize(SHEET, SHEET), IntOffset((x - side / 2).roundToInt(), (y - side / 2).roundToInt()), IntSize(side.roundToInt(), side.roundToInt()), alpha, colorFilter = tint, filterQuality = FilterQuality.Medium)
+            // Between whole pixels too, or a slow ride would tremble.
+            fun put(x: Float, y: Float, alpha: Float, tint: ColorFilter?) = withTransform({ translate(x - side / 2, y - side / 2); scale(side / SHEET, side / SHEET, Offset.Zero) }) { drawImage(sheet, IntOffset.Zero, IntSize(SHEET, SHEET), alpha = alpha, colorFilter = tint, filterQuality = FilterQuality.Medium) }
             for (i in 1..3) put(at.x + fall * .9f + i, at.y + fall + 2f * i - lift, .15f * alpha, SHADE)
             put(at.x, at.y - lift, alpha, null)
         }
     }
 
-    /** Turns, lights and sorts the model. Everything faces the same light, whichever way it goes. */
-    private fun solid(m: TimelineModel, heading: Double, bank: Double, elevation: Double, px: Float): Vertices {
+    /** Turns and lights the model. Everything faces the same light, whichever way it goes. [share] is its length in the sheet. */
+    private fun solid(raster: TimelineRaster, m: TimelineModel, heading: Double, bank: Double, elevation: Double, share: Float, deep: Double) {
         val e = elevation * PI / 180; val se = sin(e); val ce = cos(e)
         var gx = cos(heading); var gy = -sin(heading) / se
         hypot(gx, gy).let { gx /= it; gy /= it }
         // Axes of the model on the ground of the picture: right, ahead and up, leaning into the turn.
         val cb = cos(bank); val sb = sin(bank)
         val rx = gy * cb; val ry = -gx * cb; val rz = -sb; val ux = gy * sb; val uy = -gx * sb
-        val n = m.paints.size
-        val depth = FloatArray(n); val xs = FloatArray(n); val ys = FloatArray(n); val colors = ArrayList<Color>(n)
+        val n = m.paints.size; val middle = raster.size / 2; val px = raster.size * share
+        val depth = FloatArray(n); val xs = FloatArray(n); val ys = FloatArray(n); val colors = FloatArray(n * 3)
         for (i in 0 until n) {
             val x = m.at[i * 3]; val y = m.at[i * 3 + 1]; val z = m.at[i * 3 + 2]
             val wx = x * rx + y * gx + z * ux; val wy = x * ry + y * gy + z * uy; val wz = x * rz + z * cb
-            val d = -wy * ce + wz * se; val near = 1 / (1 - d * .22)
-            depth[i] = d.toFloat(); xs[i] = (SHEET / 2 + wx * near * px).toFloat(); ys[i] = (SHEET / 2 - (wy * se + wz * ce) * near * px).toFloat()
+            val d = -wy * ce + wz * se; val near = 1 / (1 - d * deep)
+            depth[i] = (d * near).toFloat(); xs[i] = (middle + wx * near * px).toFloat(); ys[i] = (middle - (wy * se + wz * ce) * near * px).toFloat()
             val a = m.normals[i * 3]; val b = m.normals[i * 3 + 1]; val c = m.normals[i * 3 + 2]
             val nx = a * rx + b * gx + c * ux; val my = a * ry + b * gy + c * uy; val mz = a * rz + c * cb
             val ny = my * se + mz * ce; val nz = -my * ce + mz * se
             val base = PAINT[m.paints[i]]
-            if (m.paints[i] == LAMP) { colors += base; continue }
-            val lit = .56 + .56 * max(0.0, nx * -.452 + ny * .623 + nz * .643)
-            val shine = max(0.0, nx * -.249 + ny * .344 + nz * .906).pow(28) * .45
-            val rim = (1 - kotlin.math.abs(nz)).coerceIn(0.0, 1.0).pow(3) * .28
-            colors += Color((base.red * lit + shine + .47 * rim).coerceIn(0.0, 1.0).toFloat(), (base.green * lit + shine * .98 + .59 * rim).coerceIn(0.0, 1.0).toFloat(), (base.blue * lit + shine * .94 + rim).coerceIn(0.0, 1.0).toFloat())
+            val lamp = m.paints[i] == LAMP
+            val lit = if (lamp) 1.0 else .56 + .56 * max(0.0, nx * -.452 + ny * .623 + nz * .643)
+            val shine = if (lamp) 0.0 else max(0.0, nx * -.249 + ny * .344 + nz * .906).pow(28) * .45
+            val rim = if (lamp) 0.0 else (1 - kotlin.math.abs(nz)).coerceIn(0.0, 1.0).pow(3) * .28
+            colors[i * 3] = (base.red * lit + shine + .47 * rim).coerceIn(0.0, 1.0).toFloat()
+            colors[i * 3 + 1] = (base.green * lit + shine * .98 + .59 * rim).coerceIn(0.0, 1.0).toFloat()
+            colors[i * 3 + 2] = (base.blue * lit + shine * .94 + rim).coerceIn(0.0, 1.0).toFloat()
         }
-        val f = m.faces
-        val order = (0 until f.size / 3).filter { k -> val a = f[k * 3]; val b = f[k * 3 + 1]; val c = f[k * 3 + 2]; (xs[b] - xs[a]) * (ys[c] - ys[a]) - (xs[c] - xs[a]) * (ys[b] - ys[a]) < 0 }
-            .sortedBy { k -> depth[f[k * 3]] + depth[f[k * 3 + 1]] + depth[f[k * 3 + 2]] }
-        val positions = List(n) { Offset(xs[it], ys[it]) }
-        return Vertices(VertexMode.Triangles, positions, positions, colors, ArrayList<Int>(order.size * 3).apply { for (k in order) { add(f[k * 3]); add(f[k * 3 + 1]); add(f[k * 3 + 2]) } })
+        raster.clear()
+        for (k in 0 until m.faces.size / 3) raster.triangle(xs, ys, depth, colors, m.faces[k * 3], m.faces[k * 3 + 1], m.faces[k * 3 + 2])
     }
 
     companion object {
-        private const val SHEET = 720
+        private const val SHEET = 380
         private const val ROOM = 1.7f
         private const val LAMP = 11
         private val SHADE = ColorFilter.tint(YearMapPalette.ink)

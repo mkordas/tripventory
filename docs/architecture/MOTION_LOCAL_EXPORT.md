@@ -25,7 +25,7 @@ Motion Doctor runs static and full layout checks in the actual device renderer o
 
 ## Google Timeline film (personal, direct owner request of 2027-01-01)
 
-A person, signed in or not, can turn a Google Timeline file into a silent 1080 × 1920, 30 fps MP4 of at most 60 or 90 seconds (1800 or 2700 frames) on their own device: WebCodecs in a browser, MediaCodec on Android, AVFoundation on iOS. The server receives neither the file nor a picture, and there is no render service. [Google Timeline film](../implementation/timeline-film.md) describes the rules, the evidence for each claim and the limits.
+A person, signed in or not, can turn a Google Timeline file into a silent 1080 × 1920, 60 fps MP4 of at most 60 or 90 seconds (3600 or 5400 frames; 30 fps in a browser without a graphics card) on their own device: WebCodecs in a browser, MediaCodec on Android, AVFoundation on iOS. The server receives neither the file nor a picture, and there is no render service. [Google Timeline film](../implementation/timeline-film.md) describes the rules, the evidence for each claim and the limits.
 
 The desktop host draws the same film for tests, without an account:
 

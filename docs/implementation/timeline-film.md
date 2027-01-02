@@ -33,9 +33,9 @@ Home, work and weekly places come from labels or from habit. Work and weekly pla
 One year is one glowing line on a globe with a running count of kilometres. It opens with the finished line, runs back to January, follows every journey and ends with how far that was: laps around the Earth, or the Moon when the line really is 384,400 km long.
 
 - `TimelineJourneys` cuts the year into journeys: from leaving the surroundings of home until coming back. A journey over New Year belongs to the year that holds its middle. One that touches anything hidden is left out as a whole, because a gap would point at the hidden place.
-- `TimelinePlanner` shares out the time. Frequent places near home take a fifth of a second and have no name. Nearby journeys take about half a second. Far and rare ones get the rest and a closer view.
-- Every change of transport changes the colour and the model. Google does not name the aircraft, so its model follows the length of the flight and the page says so.
-- 60 s are 1800 frames and 90 s are 2700 frames at 30 per second, 1080 × 1920, H.264 `yuv420p`, silent, with the index at the front and no place in the file. A year with few journeys makes a shorter film, and the page says so first.
+- `TimelinePlanner` shares out the time. Frequent places near home take a fifth of a second and have no name. Nearby journeys take about a second, and the eye stays still over them. Far and rare ones get the rest and a closer view.
+- Every change of transport changes the colour of the line. The model changes too when it stays for at least .6 s, because nobody can follow a shorter ride; frequent places have the light alone. A vehicle on the ground never leans, and its heading is smoothed over about half a second. Google does not name the aircraft, so its model follows the length of the flight and the page says so.
+- The plan counts thirtieths of a second and the film has two pictures for each: 60 s are 3600 and 90 s are 5400 pictures at 60 per second, 1080 × 1920, H.264 `yuv420p`, silent, with the index at the front and no place in the file. A year with few journeys makes a shorter film, and the page says so first.
 
 The preview, covers and the file draw the same frame of the same plan, and `revision` names it. A film on screen or saved for an older revision is withdrawn when a decision changes it.
 
@@ -46,7 +46,7 @@ The preview, covers and the file draw the same frame of the same plan, and `revi
 | iOS | yes | AVFoundation |
 | Desktop | host command | ffmpeg, see [local export](../architecture/MOTION_LOCAL_EXPORT.md) |
 
-In the browser a graphics card paints the film. Without one, or with an imitated one, the processor does it at about two pictures a second. Both ways hand BT.709 in limited range to the encoder.
+In the browser a graphics card paints the film. Without one, or with an imitated one, the processor does it at about two pictures a second, and the film then has 30 pictures a second instead of 60. Both ways hand BT.709 in limited range to the encoder.
 
 The demo is an invented history and can never be imported.
 
@@ -60,4 +60,4 @@ Visits already in the account are left alone. Dates that disagree are shown and 
 
 `files/timeline/places.tsv` and the seven `names-*.tsv` are an index of catalogue places, made by `scripts/timeline/places-index.py` from the sources in [Data sources](../legal/DATA_SOURCES.md). Borders are the outlines of the existing maps. `towns.tsv` comes from the same script and only gives names in the film: the larger town stands for its surroundings.
 
-`files/timeline/craft.bin` holds the 3D models, built by `scripts/craft/export-mesh.py` from the aircraft dimensions in `render-craft.py`. They are our own geometry without airline marks.
+`files/timeline/craft.bin` holds the 3D models, built by `scripts/craft/export-mesh.py` from the aircraft dimensions in `render-craft.py`. They are our own geometry without airline marks. `TimelineRaster` draws them with a depth for every point, so no part shows through another.
