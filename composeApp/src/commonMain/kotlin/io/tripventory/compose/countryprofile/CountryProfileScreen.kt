@@ -106,7 +106,9 @@ internal fun CountryProfileScreen(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
 
-    var profile by remember(countryKey) { mutableStateOf<CountryProfileDto?>(null) }
+    val mobile = remember(api, accountNamespace, countryKey, readCache) { MobileState(readCache, api) }
+    LoadRoamingRules(mobile, readCache)
+    var profile by remember(api, accountNamespace, countryKey) { mutableStateOf<CountryProfileDto?>(null) }
     var traveller by remember(api, legacyCurrency) { mutableStateOf(TravellerSettingsDto().migrateLegacyCurrency(legacyCurrency)) }
     var fxHint by remember(countryKey) { mutableStateOf<MentalFxHint?>(null) }
     var loading by remember(countryKey) { mutableStateOf(true) }
@@ -116,7 +118,7 @@ internal fun CountryProfileScreen(
     }
     var reloadNonce by remember { mutableStateOf(0) }
 
-    LaunchedEffect(api, countryKey, reloadNonce, strings.language.code, legacyCurrency) {
+    LaunchedEffect(api, accountNamespace, countryKey, reloadNonce, strings.language.code, legacyCurrency) {
         loading = true
         errorMsg = null
         fxHint = null
@@ -288,7 +290,7 @@ internal fun CountryProfileScreen(
 
                         if (landing) {
                             Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.TopCenter) {
-                                CountryLandingView(p, traveller, fxHint)
+                                CountryLandingView(p, traveller, fxHint, mobile, toggleCheck)
                             }
                         } else if (isWide) {
                             // Desktop editorial spread: 43% map & identity / 57% narrative
@@ -338,6 +340,7 @@ internal fun CountryProfileScreen(
                                 ) {
                                     SectionTabsRow(activeSection, selectSection)
                                     CountryBodyContent(
+                                        mobile = mobile,
                                         profile = p,
                                         section = activeSection,
                                         traveller = traveller,
@@ -388,6 +391,7 @@ internal fun CountryProfileScreen(
                                 )
                                 SectionTabsRow(activeSection, selectSection)
                                 CountryBodyContent(
+                                    mobile = mobile,
                                     profile = p,
                                     section = activeSection,
                                     traveller = traveller,
@@ -565,6 +569,7 @@ private fun SectionTabsRow(active: String, onSelect: (String) -> Unit) {
 
 @Composable
 private fun CountryBodyContent(
+    mobile: MobileState,
     profile: CountryProfileDto,
     section: String,
     traveller: TravellerSettingsDto,
@@ -579,7 +584,7 @@ private fun CountryBodyContent(
         // Real visits replace the summary; it stays only while they are unavailable (offline).
         "my-story" -> if (collector != null) collector.story() else CountryStorySection(profile)
         else -> {
-            CountryEssentialsSection(profile, traveller, fxHint, onToggleChecklist)
+            CountryEssentialsSection(profile, traveller, fxHint, onToggleChecklist, mobile)
             collector?.places?.invoke()
         }
     }
@@ -590,6 +595,8 @@ private fun CountryLandingView(
     profile: CountryProfileDto,
     traveller: TravellerSettingsDto,
     fxHint: MentalFxHint?,
+    mobile: MobileState,
+    toggleCheck: (String, Boolean) -> Unit,
 ) {
     val strings = LocalUiStrings.current
     Surface(
@@ -605,7 +612,7 @@ private fun CountryLandingView(
                 color = Color(0xFF879CF3),
             )
             if (profile.dataVersion == "offline") Text(strings.text("cp.guide.offline"))
-            CountryEssentialsSection(profile, traveller, fxHint, { _, _ -> }, arrival = true)
+            CountryEssentialsSection(profile, traveller, fxHint, toggleCheck, mobile, arrival = true)
             EmergencyNumbersSummary(profile.essentials.emergency)
         }
     }

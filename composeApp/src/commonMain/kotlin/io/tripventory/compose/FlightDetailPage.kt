@@ -96,6 +96,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import io.tripventory.compose.countryprofile.ArrivalMobileData
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -289,7 +290,10 @@ internal fun FlightDetailPage(
                                 CachedFlightBriefingCard(flight, briefingReadCache, strings, airports)
                             }
                         }
-                        FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, compactDesktop = heroWide)
+                        if (flight.status == "PLANNED" && !briefingBlockedByPendingCorrection) {
+                            io.tripventory.compose.countryprofile.PlannedMobileData(flight, briefingReadCache)
+                        }
+                        FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, briefingReadCache, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, strings, airports)
                         if (flight.dateOnly && (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank())) {
                             FlightAircraftCard(flight, strings, names)
@@ -814,7 +818,7 @@ private fun FlightWeatherCard(origin: String, destination: String, airports: Map
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, strings: UiStrings, stayRevision: Int, onStayChanged: () -> Unit, compactDesktop: Boolean = false) {
+private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, strings: UiStrings, stayRevision: Int, onStayChanged: () -> Unit, cache: io.tripventory.shared.offline.OfflineReadCache?, compactDesktop: Boolean = false) {
     val scope = rememberCoroutineScope()
     var landing by remember(flight.id, flight.rowVersion) { mutableStateOf<FlightLandingDto?>(null) }
     var loading by remember(flight.id, flight.rowVersion) { mutableStateOf(true) }
@@ -874,6 +878,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
             if (stay.counted && stay.overrideMode != "TRANSIT") OutlinedButton(onClick = { change("TRANSIT") }, modifier = Modifier.testTag("flight-stay-override-transit")) { Text(strings.text(UiTextAviation.FLIGHTD_OVERRIDE_TRANSIT)) }
             if (stay.overrideMode != null) TextButton(onClick = { change("AUTO") }, modifier = Modifier.testTag("flight-stay-override-auto")) { Text(strings.text(UiTextAviation.FLIGHTD_OVERRIDE_AUTO)) }
         }
+        ArrivalMobileData(flight, stay, country, cache, api)
     }
 }
 

@@ -76,6 +76,7 @@ internal fun CountryEssentialsSection(
     travellerSettings: TravellerSettingsDto,
     fxHint: MentalFxHint?,
     onToggleChecklist: (String, Boolean) -> Unit,
+    mobile: MobileState,
     modifier: Modifier = Modifier,
     arrival: Boolean = false,
 ) {
@@ -89,7 +90,7 @@ internal fun CountryEssentialsSection(
         CountryEssentialsEvaluators.evaluatePower(ess.power, travellerSettings.plugProfile)
     }
     val openSettings = io.tripventory.compose.explore.LocalOpenPersonalFitSettings.current
-    val directory = travellerDirectory()
+    val directory = travellerDirectory(mobile.cache)
     val home = directory.countries.find { it.key == travellerSettings.homeCountryKey }
     val differentVoltage = home?.low != null && home.high != null &&
         ((ess.power.voltageMax ?: Int.MAX_VALUE) < home.low || (ess.power.voltageMin ?: 0) > home.high)
@@ -419,6 +420,17 @@ internal fun CountryEssentialsSection(
             }
         } }
 
+        val legs = if (arrival) emptyList() else mobileItinerary(directory)
+            .connectedJourney { it.stop.key == profile.mapKey }
+        val selectedMobile = if (legs.isEmpty()) mobile else plannedMobileState(legs, mobile.cache)
+        val localZone = directory.countries.find { it.key == profile.mapKey }?.zone
+        MobileDataCard(
+            profile.mapKey, profile.name, selectedMobile, directory,
+            itinerary = legs, zone = legs.firstOrNull()?.flight?.let { it.actualArrivalZone ?: it.arrivalZone }
+                ?: localZone ?: io.tripventory.compose.platformTimeZoneId(),
+            item = profile.checklist.find { it.key == "mobile-data" }, toggle = onToggleChecklist,
+        )
+
         // Pocket-reference FX card
         val localCurr = ess.currencies.firstOrNull()
         if (localCurr != null) {
@@ -467,6 +479,7 @@ internal fun CountryEssentialsSection(
                                     text = when (item.key) {
                                         "entry-docs" -> strings.text("cp.check.entry")
                                         "power-adapter" -> strings.text("cp.check.power")
+                                        "mobile-data" -> strings.text("cp.net.trip")
                                         "offline-pack" -> strings.text("cp.check.offline")
                                         else -> item.title
                                     },
@@ -478,6 +491,7 @@ internal fun CountryEssentialsSection(
                                     text = when (item.key) {
                                         "entry-docs" -> entryTitle
                                         "power-adapter" -> strings.text("cp.check.power.hint")
+                                        "mobile-data" -> strings.text("cp.net.check")
                                         "offline-pack" -> strings.text("cp.check.offline.hint")
                                         else -> item.actionHint
                                     },

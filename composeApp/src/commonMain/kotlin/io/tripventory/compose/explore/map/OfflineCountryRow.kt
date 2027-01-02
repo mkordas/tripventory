@@ -118,6 +118,12 @@ private fun CountryLine(
             }
         }
     }
+    // A map can work without a data plan. Keep this local and independent of the download controls.
+    if (note != null && region?.state == OfflineRegionState.READY && problem == null) {
+        Text(strings.text("cp.net.map"), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 56.dp, bottom = 4.dp).testTag("offline-trip-data-$key"))
+    }
     // Below the row, so a long message has the whole width next to the buttons.
     if (problem != null) Text(
         strings.text(problem),

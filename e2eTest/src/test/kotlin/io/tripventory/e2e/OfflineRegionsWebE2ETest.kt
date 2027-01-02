@@ -303,6 +303,7 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
         page.locator("#offline-trips-automatic").press()
         assertThat(trip).containsText("available until", READY)
         assertThat(page.locator("#offline-trip-status-DEU")).containsText("available until")
+        assertThat(page.locator("#offline-trip-data-SGP")).containsText("Check data roaming")
         captureEvidence("offline-regions-trips-phone")
 
         page.fillCompose("Find a country", "norw", testTagOverride = "offline-regions-search")

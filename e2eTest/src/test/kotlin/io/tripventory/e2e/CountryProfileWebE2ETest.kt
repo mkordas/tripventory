@@ -13,11 +13,339 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
+    fun `Polish compact phone keeps Como warning separate from Italian roaming`() = withFailureArtifact {
+        page.setViewportSize(360, 800)
+        page.clock().setFixedTime("2027-01-01T12:00:00Z")
+        page.navigate("$webBaseUrl/#/settings/language")
+        page.locator("#settings-language-pl").tapCompose(bottomInset = 72.0, minimumStableMillis = 300L)
+        page.navigate("$webBaseUrl/#/country/ITA")
+        val data = page.locator("#cp-mobile")
+        assertThat(data).containsText("Internet mobilny", com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(30_000.0))
+        data.tapCompose(bottomInset = 96.0, minimumStableMillis = 350L)
+        page.locator("#cp-mobile-pl").tapCompose(bottomInset = 32.0, minimumStableMillis = 350L)
+        val details = page.locator("#cp-mobile-details")
+        assertThat(details).containsText("Zwykle w pakiecie")
+        assertThat(details).containsText("W okolicy Como")
+        assertThat(page.locator("#cp-mobile-compare")).hasCount(0)
+        captureEvidence("country-profile-mobile-como-pl-360", stable = true)
+    }
+
+    private val revoked = java.util.concurrent.atomic.AtomicBoolean()
+    private val reads = java.util.concurrent.atomic.AtomicInteger()
+    private var heldVerification: (() -> Unit)? = null
+
+    private fun openSabaOffers(seller: String = "AIRALO", compare: Boolean = false, japanLink: Boolean = false,
+        holdVerification: Boolean = false,
+    ) {
+        page.clock().setFixedTime("2027-01-01T12:00:00Z")
+        page.route("**/api/v1/countries/mobile-offers*") { route ->
+            reads.incrementAndGet()
+            if (revoked.get()) {
+                route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("[]"))
+                return@route
+            }
+            val until = java.time.Instant.parse("2027-01-02T00:00:00Z").epochSecond
+            fun offer(key: String, partner: String) = """
+                {"partner":"$partner","sku":"TEST-$key","destinations":["$key"],
+                 "url":"https://supplier.example/TEST-$key?lang=pl&sig=A%2FB","gb":3,"days":7,"hotspot":true,
+                 "priceMinor":1234,"currency":"PLN","decimals":2,"priceUntil":$until,
+                 "linkUntil":$until,"coverageUntil":$until,"availableUntil":$until}
+            """.trimIndent()
+            val response = Route.FulfillOptions().setContentType("application/json")
+                .setBody(listOfNotNull(offer("BONAIRE", "MOBIMATTER"),
+                    if (japanLink && reads.get() > 1) null else offer("SABA", seller),
+                    if (japanLink) """{"partner":"MOBIMATTER","sku":"TEST-JPN","destinations":["JPN"],
+                        "url":"https://supplier.example/TEST-JPN","gb":null,"days":null,"hotspot":null,
+                        "priceMinor":null,"currency":null,"decimals":null,"priceUntil":0,
+                        "linkUntil":$until,"coverageUntil":$until,"availableUntil":$until}""" else null,
+                    if (compare) offer("SABA", "MOBIMATTER").replace("1234,", "1399,") else null)
+                    .joinToString(prefix = "[", postfix = "]"))
+            if (holdVerification && route.request().url().contains("verify=true")) {
+                check(heldVerification == null) { "Concurrent verification requests" }
+                heldVerification = { route.fulfill(response) }
+            } else route.fulfill(response)
+        }
+        page.navigate("$webBaseUrl/#/country/SABA")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `a destination link does not count as a second matched package`() = withFailureArtifact {
+        val targets = mutableListOf<String>()
+        context.route("https://supplier.example/**") { route ->
+            targets.add(route.request().url())
+            route.fulfill(Route.FulfillOptions().setContentType("text/plain").setBody("Local test destination"))
+        }
+        openSabaOffers(japanLink = true, holdVerification = true)
+        tapMobile("")
+        tapMobile("-pl")
+        tapMobile("-esim-yes")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Airalo")
+        tapMobile("-route")
+        page.locator("#cp-mobile-add").scrollComposeIntoView(bottomInset = 96.0)
+        page.fillCompose("Add destination", "Japan", testTagOverride = "cp-mobile-add")
+        tapMobile("-add-JPN")
+        assertThat(page.locator("#cp-mobile-link-MOBIMATTER-JPN")).containsText("Japan")
+        assertThat(page.locator("#cp-mobile-matched")).containsText("1/2")
+        assertThat(page.locator("#cp-mobile-gaps")).containsText("Japan")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Saba")
+        tapMobile("-ready-1")
+        assertThat(page.locator("#cp-mobile-matched")).containsText("2/2")
+        assertThat(page.locator("#cp-mobile-link-MOBIMATTER-JPN")).hasCount(0)
+        assertThat(page.locator("#cp-mobile-gaps")).hasCount(0)
+        tapMobile("-ready-1")
+        assertThat(page.locator("#cp-mobile-matched")).containsText("1/2")
+        assertThat(page.locator("#cp-mobile-link-MOBIMATTER-JPN")).containsText("Japan")
+        check(reads.get() == 1)
+        tapMobile("-link-MOBIMATTER-JPN")
+        page.waitForCondition { heldVerification != null }
+        try {
+            assertThat(page.locator("#cp-mobile-open-AIRALO")).isDisabled()
+            assertThat(page.locator("#cp-mobile-link-MOBIMATTER-JPN")).isDisabled()
+            check(reads.get() == 2 && targets.isEmpty())
+        } finally {
+            heldVerification?.invoke()
+            heldVerification = null
+        }
+        page.waitForCondition { targets.isNotEmpty() }
+        check(targets == listOf("https://supplier.example/TEST-JPN"))
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).hasCount(0)
+        assertThat(page.locator("#cp-mobile-gaps")).containsText("Saba")
+        assertThat(page.locator("#cp-mobile-link-MOBIMATTER-JPN")).containsText("Japan")
+        check(reads.get() == 2)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Saba compares two approved sellers in PLN without a second fetch`() = withFailureArtifact {
+        openSabaOffers(compare = true)
+        tapMobile("")
+        tapMobile("-pl")
+        tapMobile("-esim-yes")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Airalo")
+        assertThat(page.locator("#cp-mobile-choice-1")).containsText("13.99 PLN")
+        tapMobile("-choice-1")
+        assertThat(page.locator("#cp-mobile-open-MOBIMATTER")).containsText("MobiMatter")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).hasCount(0)
+        check(reads.get() == 1)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Saba verifies and opens only the original signed web destination`() = withFailureArtifact {
+        val targets = mutableListOf<String>()
+        context.route("https://supplier.example/**") { route ->
+            targets.add(route.request().url())
+            route.fulfill(Route.FulfillOptions().setContentType("text/plain").setBody("Local test destination"))
+        }
+        openSabaOffers("MOBIMATTER")
+        tapMobile("")
+        tapMobile("-pl")
+        tapMobile("-esim-yes")
+        assertThat(page.locator("#cp-mobile-open-MOBIMATTER")).containsText("MobiMatter")
+        check(targets.isEmpty())
+        tapMobile("-open-MOBIMATTER")
+        page.waitForCondition { targets.isNotEmpty() }
+        check(targets == listOf("https://supplier.example/TEST-SABA?lang=pl&sig=A%2FB"))
+        check(reads.get() == 2)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `planned data shows destination arrival before departure`() = withFailureArtifact {
+        page.clock().setFixedTime("2027-01-01T12:00:00Z")
+        val day = LocalDate.of(2027, 1, 21)
+        val flight = seedManualFlight("LH1363", "KRK", "FRA", "${day.minusDays(1)}T22:30", "${day}T00:10", status = "PLANNED")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        page.navigate("$webBaseUrl/#/flights/$id")
+        tapMobile("")
+        tapMobile("-pl")
+        val details = page.locator("#cp-mobile-details")
+        assertThat(details).containsText("Germany")
+        assertThat(details).containsText(day.format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, uuuu", java.util.Locale.ENGLISH)))
+        assertThat(details).containsText("Usually included")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).hasCount(0)
+        captureEvidence("mobile-planned-flight-phone", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `counted recent landing shows arrival advice and transit removes it`() = withFailureArtifact {
+        page.clock().setFixedTime("2027-01-02T12:00:00Z")
+        val day = LocalDate.of(2027, 1, 1)
+        val flight = seedManualFlight("LH1363", "KRK", "FRA", "${day.minusDays(1)}T22:30", "${day}T00:10")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        val path = "/api/v1/flights/$id/country-stay"
+        val stay = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith(path)
+        }) { page.navigate("$webBaseUrl/#/flights/$id") }
+        check(stay.ok())
+        val landing = JsonParser.parseString(stay.text()).asJsonObject
+        check(landing.get("counted").asBoolean && landing.get("countryMapKey").asString == "DEU")
+        check(landing.get("arrivedOn").asString == day.toString())
+        assertThat(page.locator("#flight-detail-stay-counted")).containsText("Germany")
+        tapMobile("")
+        tapMobile("-pl")
+        val details = page.locator("#cp-mobile-details")
+        assertThat(details).containsText("Germany")
+        assertThat(details).containsText(day.format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, uuuu", java.util.Locale.ENGLISH)))
+        assertThat(details).containsText("Usually included")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).hasCount(0)
+        captureEvidence("mobile-completed-arrival-phone", stable = true)
+        page.keyboard().press("Escape")
+        assertThat(details).hasCount(0)
+        val transit = page.locator("#flight-stay-override-transit")
+        transit.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 350L)
+        val changed = page.waitForResponse({ response ->
+            response.request().method() == "PUT" && response.url().substringBefore('?').endsWith(path)
+        }) { transit.clickCompose(requireWholeBounds = true) }
+        check(changed.ok())
+        assertThat(page.locator("#flight-detail-stay-counted")).hasCount(0)
+        assertThat(page.locator("#cp-mobile")).hasCount(0)
+        val reset = page.locator("#flight-stay-override-auto")
+        reset.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 350L)
+        reset.clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#flight-detail-stay-counted")).isVisible()
+        assertThat(page.locator("#cp-mobile")).isVisible()
+        // A genuine older counted landing remains in history, but is no longer an arrival prompt.
+        page.clock().setFixedTime("2027-01-03T12:00:00Z")
+        page.reload()
+        assertThat(page.locator("#flight-detail-stay-counted")).isVisible()
+        assertThat(page.locator("#cp-mobile")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `public Saba profile keeps Polish warnings readable with double text`() = withFailureArtifact {
+        page.setViewportSize(360, 800)
+        page.navigate("$backendBaseUrl/pl/countries")
+        page.locator("a[href='/pl/countries/saba']").first().click()
+        val advice = page.locator("section.story-section:has(h2:text('Internet mobilny'))")
+        assertThat(advice).containsText("Bonaire")
+        assertThat(advice.locator("a")).hasCount(1)
+        advice.evaluate("""section => {
+            const elements = Array.from(section.querySelectorAll('h2,p,a'))
+            const sizes = elements.map(e => parseFloat(getComputedStyle(e).fontSize))
+            elements.forEach((e,i) => { e.style.fontSize = (sizes[i]*2)+'px' })
+            window.scrollTo({top:window.scrollY+section.getBoundingClientRect().top-80,behavior:'instant'})
+        }""")
+        check(advice.evaluate("e => e.scrollWidth <= e.clientWidth && parseFloat(getComputedStyle(e.querySelector('p')).fontSize) >= 26") == true)
+        captureEvidence("mobile-public-saba-pl-360", stable = true)
+    }
+
+    private fun tapMobile(tag: String) {
+        val control = page.locator("#cp-mobile$tag")
+        control.scrollComposeIntoView(bottomInset = 88.0, minimumStableMillis = 350L)
+        control.clickCompose(requireWholeBounds = true)
+    }
+
+    private fun assertVisibleOffer(height: Int) {
+        val cta = page.locator("#cp-mobile-open-AIRALO")
+        val disclosure = requireNotNull(page.locator("#cp-mobile-disclosure-AIRALO").boundingBox())
+        val box = requireNotNull(cta.boundingBox())
+        check(disclosure.y >= 0 && disclosure.height > 0 && disclosure.y + disclosure.height <= box.y + 1)
+        check(box.height > 0 && box.y + box.height <= height - 48)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Saba keeps the affiliate disclosure and action above the compact phone fold`() = withFailureArtifact {
+        page.setViewportSize(360, 800)
+        openSabaOffers()
+        tapMobile("")
+        tapMobile("-pl")
+        assertThat(page.locator("#cp-mobile-details")).containsText("Bonaire alone is insufficient")
+        tapMobile("-esim-yes")
+        assertThat(page.locator("#cp-mobile-open-AIRALO")).containsText("Airalo")
+        assertThat(page.locator("#cp-mobile-disclosure-AIRALO")).containsText("commission")
+        assertVisibleOffer(800)
+        captureEvidence("country-profile-mobile-first-360", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Saba requires explicit product evidence and a compatible device`() = withFailureArtifact {
+        openSabaOffers()
+        tapMobile("")
+        tapMobile("-pl")
+        val details = page.locator("#cp-mobile-details")
+        assertThat(details).containsText("Bonaire alone is insufficient")
+        captureEvidence("country-profile-mobile-risk-phone", stable = true)
+        tapMobile("-esim-no")
+        assertThat(page.locator("#cp-mobile-compare")).hasCount(0)
+        check(reads.get() == 0)
+        tapMobile("-esim-yes")
+        val cta = page.locator("#cp-mobile-open-AIRALO")
+        assertThat(cta).containsText("Airalo")
+        assertThat(details).containsText("3 GB · 7 days")
+        assertThat(page.locator("#cp-mobile-open-MOBIMATTER")).hasCount(0)
+        assertThat(page.locator("#cp-mobile-details")).containsText("12.34 PLN")
+        check(reads.get() == 1)
+        cta.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-mobile-saba-phone", stable = true)
+        tapMobile("-route")
+        page.locator("#cp-mobile-add").scrollComposeIntoView(bottomInset = 96.0)
+        page.fillCompose("Add destination", "Japan", testTagOverride = "cp-mobile-add")
+        tapMobile("-add-JPN")
+        val gap = page.locator("#cp-mobile-gaps")
+        assertThat(gap).containsText("No verified offer for Japan")
+        assertThat(cta).containsText("Saba")
+        val summary = page.locator("#cp-mobile-matched")
+        assertThat(summary).containsText("1/2")
+        page.locator("#cp-mobile-sim").scrollComposeIntoView(minimumStableMillis = 300L)
+        cta.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 300L)
+        check(requireNotNull(summary.boundingBox()).y >= 0)
+        check(requireNotNull(gap.boundingBox()).y >= 0)
+        assertVisibleOffer(844)
+        captureEvidence("country-profile-mobile-partial-phone", stable = true)
+        tapMobile("-gb-5")
+        assertThat(cta).hasCount(0)
+        check(reads.get() == 1)
+        tapMobile("-gb-1")
+        assertThat(cta).containsText("Airalo")
+        revoked.set(true)
+        tapMobile("-open-AIRALO")
+        assertThat(cta).hasCount(0)
+        assertThat(details).containsText("No verified match")
+        check(reads.get() == 2)
+        page.locator("#cp-mobile-sim").scrollComposeIntoView()
+        captureEvidence("country-profile-mobile-revoked-phone", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Saba without a partner keeps the itinerary editable`() = withFailureArtifact {
+        page.clock().setFixedTime("2027-01-01T12:00:00Z")
+        page.navigate("$webBaseUrl/#/country/SABA")
+        val card = page.locator("#cp-mobile")
+        card.scrollComposeIntoView(bottomInset = 96.0)
+        card.clickCompose(requireWholeBounds = true)
+        page.locator("#cp-mobile-pl").clickCompose(requireWholeBounds = true)
+        page.locator("#cp-mobile-esim-yes").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-mobile-details")).containsText("No verified match")
+        captureEvidence("country-profile-mobile-no-partner-phone", stable = true)
+        page.locator("#cp-mobile-route").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-mobile-add")).hasCount(1)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `country profile opens directly on phone, switches tabs, toggles checklist and opens landing view`() = withFailureArtifact {
         stubFreshFxFixture()
         page.navigate("$webBaseUrl/#/country/ISL")
         val screen = page.locator("#country-profile-screen")
-        assertThat(screen).isVisible()
+        screen.waitFor()
         assertThat(page.locator("#cp-score-value")).isVisible()
         assertThat(screen).containsText("4–14 days")
         assertThat(page.locator("#cp-plan-cta")).hasCount(0)
@@ -49,6 +377,18 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(close).isVisible()
         page.keyboard().press("Escape")
         assertThat(page.locator("#cp-detail")).hasCount(0)
+        val mobile = page.locator("#cp-mobile")
+        mobile.scrollComposeIntoView(bottomInset = 96.0)
+        mobile.clickCompose(requireWholeBounds = true)
+        val polish = page.locator("#cp-mobile-pl")
+        polish.clickCompose(requireWholeBounds = true)
+        val expectedMobile = if (LocalDate.now(ZoneOffset.UTC).plusDays(2) > LocalDate.of(2027, 3, 31))
+            "Rules need updating" else "Usually included"
+        assertThat(page.locator("#cp-mobile-details")).containsText(expectedMobile)
+        captureEvidence("country-profile-mobile-isl-phone", stable = true)
+        page.keyboard().press("Escape")
+        assertThat(page.locator("#cp-mobile-details")).hasCount(0)
+        assertThat(mobile).containsText(expectedMobile)
         val checklist = page.locator("#cp-checklist-toggle")
         checklist.scrollComposeIntoView(bottomInset = 32.0)
         checklist.clickCompose()
@@ -343,6 +683,10 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-fx-input")).hasCount(0)
         fx.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
         captureEvidence("country-profile-offline-currency-phone")
+        val data = page.locator("#cp-mobile")
+        data.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 250L)
+        assertThat(data).containsText("Keep data roaming off")
+        captureEvidence("country-profile-mobile-offline-phone", stable = true)
         check(offlineFxRequests == 0) { "Offline arrival attempted an FX request" }
 
         // These are deliberate failed GETs, not browser regressions. Require
@@ -462,6 +806,19 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-score-value")).isVisible()
         assertThat(page.locator("#cp-fx-card")).containsText("NBP")
         captureEvidence("country-profile-isl-wide")
+        val data = page.locator("#cp-mobile")
+        data.scrollComposeIntoView()
+        data.clickCompose(requireWholeBounds = true)
+        page.locator("#cp-mobile-pl").clickCompose(requireWholeBounds = true)
+        page.locator("#cp-mobile-onboard").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-mobile-details")).containsText("flight mode")
+        assertThat(page.locator("#cp-mobile-esim-yes")).hasCount(0)
+        captureEvidence("country-profile-mobile-onboard-wide", stable = true)
+        page.locator("#cp-mobile-sim").clickCompose(requireWholeBounds = true)
+        page.locator("#cp-mobile-reset").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-mobile-details")).containsText("Do you use a Polish SIM?")
+        page.keyboard().press("Escape")
+        assertThat(page.locator("#cp-mobile-details")).hasCount(0)
     }
 
     @Test

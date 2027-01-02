@@ -1047,6 +1047,8 @@ class OfflineReadCache(
         const val KEY_COUNTRIES_PROGRESS = "countries_progress"
         const val KEY_COUNTRY_DRAFT = "country_memory_draft"
         const val KEY_COUNTRY_DIRECTORY = "country_directory"
+        const val KEY_ROAMING = "country_roaming_v1"
+        const val KEY_DATA_SIM = "country_data_sim_v1"
         const val KEY_COUNTRY_HISTORY_PROPOSALS = "country_history_proposals"
         const val KEY_COUNTRY_HISTORY_LOCAL_DRAFTS = "country_history_local_drafts"
         const val KEY_COUNTRY_HISTORY_SERVER_PROPOSALS = "country_history_server_proposals"

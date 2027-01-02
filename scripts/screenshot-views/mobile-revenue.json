@@ -1,0 +1,11 @@
+{
+  "checkpoints": [
+    ["mobile-revenue-corrected-phone", "mobile"],
+    ["mobile-revenue-corrected-wide", "desktop"],
+    ["mobile-campaign-phone", "mobile"],
+    ["mobile-campaign-wide", "desktop"]
+  ],
+  "paths": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/MobileRevenueWebE2ETest.kt"
+  ]
+}

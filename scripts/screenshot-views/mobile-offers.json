@@ -1,0 +1,43 @@
+{
+  "checkpoints": [
+    ["mobile-road-stops-phone", "mobile"],
+    ["mobile-public-saba-pl-360", "mobile-compact"],
+    ["mobile-planned-flight-phone", "mobile"],
+    ["mobile-completed-arrival-phone", "mobile"],
+    [
+      "country-profile-mobile-saba-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-mobile-risk-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-mobile-partial-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-mobile-first-360",
+      "mobile-compact"
+    ],
+    [
+      "country-profile-mobile-no-partner-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-mobile-revoked-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/RoadMobileWebE2ETest.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/RoadTripDetailPage.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApi.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApiContract.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/MobileComparison.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/MobileDataCard.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/MobileAllowanceFields.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/CountryProfileWebE2ETest.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/MobileItinerary.kt"
+  ]
+}

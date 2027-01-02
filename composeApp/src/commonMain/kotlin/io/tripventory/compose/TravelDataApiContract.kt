@@ -94,6 +94,7 @@ interface TravelDataApi {
     suspend fun countryReasons(): List<CountryReasonsDto> = emptyList()
     suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto
     /** Fetches the full Country Profile for a UUID, curated mapKey, ISO-3 or ISO-2 key; null when unavailable. */
+    suspend fun mobileOffers(channel: String, verify: Boolean = false): List<io.tripventory.shared.connect.MobileOffer> = emptyList()
     suspend fun countryProfile(key: String): io.tripventory.shared.countryprofile.CountryProfileDto? = null
     /** Fetches bounded public reference FX rates (base -> quotes) from the shared cache / Frankfurter v2. */
     suspend fun fxRates(base: String, quotes: Set<String>): io.tripventory.shared.countryprofile.FxRatesResponseDto? = null

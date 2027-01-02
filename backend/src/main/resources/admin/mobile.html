@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Affiliate Revenue · Tripventory</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 system-ui;background:#101421;color:#edf1ff}
+body{max-width:64rem;margin:2rem auto;padding:0 1rem}
+section{background:#1a2234;border-radius:1rem;padding:1rem;margin:1.25rem 0;overflow:auto}
+p,small{color:#becbea}h1,h2{margin:.3rem 0}h2{font-size:1.15rem}
+textarea,input,select,button{border:1px solid #8293b6;border-radius:.5rem;padding:.7rem;font:inherit;max-width:100%;box-sizing:border-box}
+textarea{width:100%;font:14px monospace}button{cursor:pointer;background:#b6c7ff;color:#102047;margin:.3rem .25rem .3rem 0}
+button:disabled{opacity:.48;cursor:default}button.danger{background:#ffcbad}
+table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:.65rem;border-bottom:1px solid #35415a}th:first-child,td:first-child{text-align:left}
+output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#8ce0c4}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.8rem}
+.metrics label{min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.metrics input,.metrics select{min-width:0;display:block;width:100%;margin-top:.25rem}
+#rates{scroll-margin-bottom:1rem;margin-top:1rem;font-variant-numeric:tabular-nums}
+summary{cursor:pointer}
+.publication-status{border:1px solid #35415a;border-radius:.85rem;padding:1rem;margin:.75rem 0;background:#141d2e}
+.publication-status p{margin:.65rem 0 0}
+.publication-badge{display:inline-block;border:1px solid #8293b6;border-radius:999px;padding:.3rem .7rem;color:#edf1ff;background:#293650;font-weight:650}
+.publication-status[data-state="LOADED"] .publication-badge{border-color:#5caa91;color:#a6e9d1;background:#174037}
+.publication-status[data-state="INVALID"] .publication-badge,.publication-status[data-state="UNAVAILABLE"] .publication-badge{border-color:#d6a168;color:#ffd9ac;background:#443322}
+#publication-details ul{padding-left:1.3rem;overflow-wrap:anywhere}
+#publication-controls{display:flex;align-items:end;gap:.45rem;flex-wrap:wrap}
+#publication-controls label{display:flex;flex-direction:column;gap:.25rem;max-width:100%}
+@media(max-width:980px){
+  body{margin:1rem auto}h1{font-size:1.55rem}
+  table,tbody,tr{display:block}tr:first-child{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  td,td:first-child{display:flex;justify-content:space-between;gap:.5rem;padding:.25rem 0;flex-wrap:wrap}
+  td:before{content:attr(data-label);color:#becbea}
+  td:first-child,td:nth-child(6){font-weight:700;color:#8ce0c4}
+  td:first-child{margin-top:.7rem}
+  td:nth-child(2){display:none}
+}
+</style>
+<main>
+<small>Tripventory / Reference data</small><h1>Affiliate Revenue</h1>
+<p>Statement amounts by programme and currency. Only approved campaign codes from partner statements receive credit.</p>
+<section><h2>Settlement</h2>
+<details><summary>Filter and export</summary>
+<label>Partner <select id="partner"><option value="">All</option><option>AIRALO</option><option>MOBIMATTER</option></select></label>
+<label>Currency <input id="currency" size="4" maxlength="3" placeholder="PLN"></label>
+<button id="export" disabled>Export totals CSV</button></details><div id="ledger" aria-live="polite">Loading…</div>
+<button id="reload">Refresh</button></section>
+<section><h2>Offer publication</h2>
+<div id="status" class="publication-status" role="status" aria-live="polite" aria-atomic="true" data-state="LOADING">
+<strong id="publication-state" class="publication-badge">Checking publication…</strong>
+<p id="publication-description">Waiting for the catalogue status.</p></div>
+<details id="publication-details" hidden><summary>Publication details</summary><div id="publication-metadata"></div></details>
+<div id="publication-controls" aria-describedby="publication-description">
+<label>Product, partner, channel or territory <input id="block" placeholder="AIRALO/TEST"></label>
+<button id="disable" class="danger">Disable</button>
+<button id="stop" class="danger">Stop all offers</button>
+<button id="rollback">Restore previous version</button></div></section>
+<section><h2>Review import</h2>
+<label>Source <select id="kind"><option value="affiliate-revenue">Commission statement</option><option value="mobile-offers">Approved catalogue</option></select></label>
+<details id="mapping"><summary>Statement column mapping</summary>
+<p>Enter the source header for each renamed field. Leave unchanged names blank.</p>
+<div id="fields"></div></details>
+<p>Paste normalized CSV. Preview the exact version before saving.</p>
+<textarea id="csv" rows="7" aria-label="CSV" autocomplete="off" spellcheck="false"></textarea>
+<button id="preview">Preview</button><button id="commit" disabled>Confirm import</button>
+<output id="result" aria-live="polite"></output></section>
+<section><details id="cohort"><summary>Campaign performance</summary>
+<p>Use one settled campaign. Count eligibility before exposure. Leave unknowns blank. Local calculation only.</p>
+<form class="metrics" id="figures" autocomplete="off">
+<label>Audience<select name="audience"><option value="trips">Trips</option><option value="visits">Public visits</option></select></label>
+<label>Eligible total<input name="eligible" inputmode="numeric"></label>
+<label>Impressions<input name="impressions" inputmode="numeric"></label>
+<label>Clicks<input name="clicks" inputmode="numeric"></label>
+<label>Attributed orders<input name="orders" inputmode="numeric"></label>
+<label>Currency code<input name="unit" maxlength="3" placeholder="PLN"></label>
+<label>Approved (minor units)<input name="approved" inputmode="numeric"></label>
+<label>Reversals (minor units)<input name="reversed" inputmode="numeric"></label>
+<button type="reset">Clear campaign</button>
+</form>
+<output id="rates" aria-live="polite"></output>
+</details></section></main>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+// Round the exact minor-unit ratio once. Ties round away from zero.
+function decimalRatio(amount, factor, denominator, digits) {
+  const divisor = BigInt(denominator)
+  const scaled = BigInt(Math.abs(amount))*BigInt(factor)
+  const rounded = (2n*scaled+divisor)/(2n*divisor)
+  const raw = rounded.toString().padStart(digits+1,'0')
+  const sign = amount < 0 && rounded !== 0n ? '-' : ''
+  return sign + (digits ? raw.slice(0,-digits)+'.'+raw.slice(-digits) : raw)
+}
+function campaign(values) {
+  const count = key => {
+    const value = values[key].trim()
+    if (!value) return null
+    if (!/^\d{1,13}$/.test(value)) throw new Error('Use whole non-negative amounts up to 13 digits.')
+    return Number(value)
+  }
+  const eligible = count('eligible'), impressions = count('impressions'), clicks = count('clicks')
+  const orders = count('orders'), approved = count('approved'), reversed = count('reversed')
+  const currency = values.unit.trim().toUpperCase()
+  const ratio = (a,b) => a === null || !b ? '—' : decimalRatio(a,10000,b,2)+'%'
+  let perThousand = '—', epc = '—'
+  if (approved !== null && reversed !== null && currency) {
+    if (!/^[A-Z]{3}$/.test(currency) || (Intl.supportedValuesOf && !Intl.supportedValuesOf('currency').includes(currency))) {
+      throw new Error('Enter a valid currency code.')
+    }
+    const digits = new Intl.NumberFormat('en',{style:'currency',currency}).resolvedOptions().maximumFractionDigits
+    const net = approved-reversed
+    const precision = Math.max(digits,4)
+    if (eligible) perThousand = currency+' '+decimalRatio(net,1000,eligible,digits)
+    if (clicks) epc = currency+' '+decimalRatio(net,10**(precision-digits),clicks,precision)
+  }
+  return ['Net per 1,000 eligible '+values.audience+'   '+perThousand,
+    'Earnings per click   '+epc,'CTR   '+ratio(clicks,impressions),'CVR   '+ratio(orders,clicks)].join('\n')
+}
+function showCampaign() {
+  try { el('rates').textContent = campaign(Object.fromEntries(new FormData(el('figures')))) }
+  catch (error) { el('rates').textContent = error.message }
+}
+el('figures').onsubmit = event => event.preventDefault()
+el('figures').oninput = showCampaign
+el('figures').onreset = () => setTimeout(showCampaign,0)
+showCampaign()
+async function request(path, data) {
+  const response = await fetch('./' + path, {method:data?'POST':'GET', cache:'no-store', redirect:'error',
+    headers:{'Content-Type':'application/json'}, body:data ? JSON.stringify(data) : undefined})
+  if (!response.ok) throw new Error(response.status === 503 ? 'Settlement schema unavailable' : 'Request rejected (' + response.status + ')')
+  return response.json()
+}
+function render(rows) {
+  if (!rows.length) return 'No statements imported'
+  const table = document.createElement('table')
+  const labels = ['Partner','Unit','Pending','Approved','Reversed','Net','Paid','Outstanding']
+  function row(values,tag) {
+    const tr = table.insertRow()
+    for (const value of values) {
+      const cell = document.createElement(tag)
+      cell.dataset.label = labels[tr.cells.length]
+      cell.textContent = value
+      tr.append(cell)
+    }
+  }
+  row(labels,'th')
+  for (const r of rows) {
+    const fmt = new Intl.NumberFormat('en',{style:'currency',currency:r.currency})
+    const scale = 10 ** fmt.resolvedOptions().maximumFractionDigits
+    row([r.partner,r.currency,...[r.pendingMinor,r.approvedMinor,r.reversedMinor,r.netMinor,r.paidMinor,r.outstandingMinor]
+      .map(n => Number.isSafeInteger(n) ? fmt.format(n/scale) : 'Unavailable')],'td')
+  }
+  const unresolved = rows.reduce((count,r)=>count+(r.unresolvedItems||0),0)
+  if (unresolved) {
+    const caption = table.createCaption()
+    caption.textContent = 'Excluded items awaiting an earlier approval: ' + unresolved
+  }
+  if (!rows.some(r => r.campaigns?.length)) return table
+  const group = document.createElement('div')
+  const heading = document.createElement('h2')
+  heading.textContent = 'Net by campaign'
+  group.append(table, heading)
+  for (const r of rows) {
+    const fmt = new Intl.NumberFormat('en',{style:'currency',currency:r.currency})
+    const scale = 10 ** fmt.resolvedOptions().maximumFractionDigits
+    for (const c of [...(r.campaigns || []), {campaign:'Unattributed',netMinor:r.unattributedMinor}]) {
+      const line = document.createElement('p')
+      const net = Number.isSafeInteger(c.netMinor) ? fmt.format(c.netMinor/scale) : 'Unavailable'
+      line.textContent = [r.partner,c.campaign,net].join(' · ')
+      line.style.overflowWrap = 'anywhere'
+      group.append(line)
+    }
+  }
+  return group
+}
+let totals = []
+function filtered() {
+  const code = el('currency').value.trim().toUpperCase()
+  return totals.filter(r=>(!el('partner').value || r.partner===el('partner').value) && (!code || r.currency===code))
+}
+function showTotals() {
+  const rows = filtered()
+  el('export').disabled = !rows.length
+  el('ledger').replaceChildren(!rows.length && totals.length ? 'No matching statements' : render(rows))
+}
+el('partner').onchange = el('currency').oninput = showTotals
+el('export').onclick = () => {
+  const keys = ['partner','currency','pendingMinor','approvedMinor','reversedMinor','netMinor','paidMinor','outstandingMinor','unresolvedItems']
+  const rows = filtered().map(r => keys.map(k=>k==='unresolvedItems' ? r[k]??0 : r[k]))
+  if (!rows.every(([partner,unit,...amounts]) => ['AIRALO','MOBIMATTER'].includes(partner) &&
+      /^[A-Z]{3}$/.test(unit) && amounts.every(Number.isSafeInteger))) {
+    el('result').textContent='Export unavailable for these amounts'
+    return
+  }
+  const link = document.createElement('a')
+  link.download = 'revenue-totals.csv'
+  link.href = URL.createObjectURL(new Blob([[keys,...rows].map(r=>r.join(',')).join('\r\n')], {type:'text/csv'}))
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+const publicationStates = {
+  LOADING:['Checking publication…','Waiting for the catalogue status.'],
+  DISABLED:['Publication disabled','Travellers do not see affiliate offers or purchase links. Commission statements remain available. Management changes require separate server authorization.'],
+  UNCONFIGURED:['Catalogue not configured','No offers are published. Management changes require separate server authorization.'],
+  STOPPED:['Offers stopped','No offers are published. Restoring a previous version requires an approved catalogue and administrator permission.'],
+  LOADED:['Catalogue loaded','Only currently approved offers are shown. A loaded catalogue does not guarantee available offers.'],
+  INVALID:['Catalogue invalid','No offers are served. Authorized operators can request an emergency stop.'],
+  UNAVAILABLE:['Status unavailable','The current offer status could not be read. Refresh to check again. Management and emergency actions remain independently server-authorized.']
+}
+function showPublication(data) {
+  const plainRecord = v => v !== null && typeof v === 'object' &&
+    (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null)
+  const record = v => plainRecord(v) ? v : {}
+  data = record(data)
+  const state = typeof data.state === 'string' && Object.hasOwn(publicationStates, data.state) ? data.state : 'UNAVAILABLE'
+  const [title, description] = publicationStates[state]
+  el('status').dataset.state = state
+  el('publication-state').textContent = title
+  el('publication-description').textContent = description
+  const metadata = el('publication-metadata')
+  metadata.replaceChildren()
+  function list(title, values) {
+    if (!values.length) return
+    const heading = document.createElement('h3')
+    heading.textContent = title
+    const items = document.createElement('ul')
+    for (const value of values) {
+      const row = document.createElement('li')
+      row.textContent = value
+      items.append(row)
+    }
+    metadata.append(heading,items)
+  }
+  function count(v) { return Number.isSafeInteger(v) && v >= 0 ? String(v) : 'Unavailable' }
+  function value(v) { return typeof v==='string' && v ? v : Number.isSafeInteger(v) ? String(v) : 'Unavailable' }
+  function timestamp(v) {
+    if (Number.isSafeInteger(v) && Number.isFinite(new Date(v).getTime()))
+      return new Date(v).toISOString().replace('T',' ').replace('Z',' UTC')
+    return value(v)
+  }
+  const last = data?.lastCheckEpochSeconds
+  if (Number.isSafeInteger(last) && Number.isFinite(new Date(last*1000).getTime()))
+    list('Last catalogue check', [new Date(last*1000).toISOString().replace('T',' ').replace('Z',' UTC')])
+  const channels = []
+  for (const [channel,partners] of Object.entries(record(data.channels))) {
+    if (!plainRecord(partners)) continue
+    const rows = Object.entries(partners).filter(([,offers]) => plainRecord(offers))
+    if (!rows.length && !Object.keys(partners).length) channels.push(channel + ' · No visible offers')
+    for (const [partner,offers] of rows)
+      channels.push(channel+' · '+partner+' · '+count(offers.links)+' links · '+count(offers.prices)+' priced')
+  }
+  list('Visible offers by channel',channels)
+  const reasons = {BLOCKED:'Blocked',LINK_EXPIRED:'Link expired',UNAVAILABLE:'Unavailable',
+    COVERAGE_EXPIRED:'Coverage expired',STAGING_MISSING_OR_CHANGED:'Staging missing or changed',
+    LINK_ONLY:'Link only',PRICE_EXPIRED:'Price expired'}
+  list('Offer issues',Array.isArray(data.issues) ? data.issues.filter(plainRecord).map(issue =>
+    [value(issue.product),value(issue.channel),
+      typeof issue.reason==='string' && Object.hasOwn(reasons, issue.reason) ? reasons[issue.reason] : 'Unknown issue'].join(' · ')) : [])
+  const sources = []
+  for (const [partner,source] of Object.entries(record(data.sources))) {
+    if (!plainRecord(source)) continue
+    const rows = Array.isArray(source.sync) ? source.sync.filter(plainRecord) : []
+    if (!rows.length) sources.push(partner+' · Daily limit '+count(source?.dailyLimit)+' · No sync record')
+    for (const row of rows) sources.push(partner+' · Daily limit '+count(source?.dailyLimit)+' · '+value(row?.state)+
+      ' · '+count(row?.calls)+' calls · '+count(row?.products)+' products · Last success: '+timestamp(row?.last_success)+
+      ' · Next run: '+timestamp(row?.next_run))
+  }
+  list('Partner synchronization',sources)
+  el('publication-details').hidden = !metadata.childElementCount
+}
+let refreshId = 0
+function refresh() {
+  const id = ++refreshId
+  totals = []
+  el('export').disabled = true
+  request('affiliate-revenue').then(rows=>{if(id===refreshId){totals=rows;showTotals()}}).catch(e=>{if(id===refreshId)el('ledger').textContent=e.message})
+  showPublication({state:'LOADING'})
+  request('mobile-offers').then(data=>{
+    if(id===refreshId) showPublication(data)
+  }).catch(()=>{if(id===refreshId) showPublication({state:'UNAVAILABLE'})})
+}
+let version = 0
+function invalidate() { version++; el('commit').disabled=true }
+const fields = ['partner','transaction','item','revision','stage','minor','currency','campaign']
+for (const name of fields) {
+  const label = document.createElement('label')
+  const input = document.createElement('input')
+  input.id = 'column-' + name
+  input.placeholder = name
+  input.oninput = invalidate
+  label.append(name + ' ', input)
+  label.style.display = 'block'
+  el('fields').append(label)
+}
+el('csv').oninput = invalidate
+el('kind').onchange = () => {
+  invalidate()
+  el('mapping').hidden = el('kind').value !== 'affiliate-revenue'
+}
+async function run(action) {
+  const kind = el('kind').value
+  const csvText = el('csv').value
+  const key = el('block').value.trim()
+  if (action !== 'preview' && !confirm('Confirm ' + action + ' ' + (action==='disable'?key:'') + '?')) return
+  invalidate()
+  const current = version
+  try {
+    const preview = action === 'preview'
+    const columns = Object.fromEntries(fields.map(name => [name, el('column-' + name).value]).filter(pair=>pair[1]))
+    const payload = kind === 'affiliate-revenue' ? {csvText,columns} : {csvText}
+    const response = preview ? await request(kind+'/preview',payload) :
+      action==='import' && kind==='affiliate-revenue' ? await request(kind+'/import',payload) :
+      await request('mobile-offers/update',{action:action==='import'?'publish':action,key,csvText:action==='import'?csvText:''})
+    if (current===version) {
+      if (Array.isArray(response)) el('result').replaceChildren(render(response))
+      else el('result').textContent=JSON.stringify(response,null,2)
+      el('commit').disabled=!preview || response.stagingBlocked > 0
+    }
+    if (!preview) refresh()
+  } catch(e) { if (current===version) el('result').textContent=e.message }
+}
+for (const name of ['preview','disable','stop','rollback']) el(name).onclick=()=>run(name)
+el('commit').onclick=()=>run('import')
+el('reload').onclick=refresh
+refresh()
+</script></html>

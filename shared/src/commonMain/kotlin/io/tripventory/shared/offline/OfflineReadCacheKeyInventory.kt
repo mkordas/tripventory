@@ -15,6 +15,8 @@ internal fun offlineReadCacheKeyInventory(regionalCollectionKey: String): List<S
     OfflineReadCache.KEY_COUNTRIES_PROGRESS,
     OfflineReadCache.KEY_COUNTRY_DRAFT,
     OfflineReadCache.KEY_COUNTRY_DIRECTORY,
+    OfflineReadCache.KEY_ROAMING,
+    OfflineReadCache.KEY_DATA_SIM,
     OfflineReadCache.KEY_COUNTRY_HISTORY_PROPOSALS,
     OfflineReadCache.KEY_COUNTRY_HISTORY_LOCAL_DRAFTS,
     OfflineReadCache.KEY_COUNTRY_HISTORY_SERVER_PROPOSALS,

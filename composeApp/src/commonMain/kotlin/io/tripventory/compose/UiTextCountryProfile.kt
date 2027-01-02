@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 /** Localization keys for the interactive Country Profile and Traveller Settings. */
 object UiTextCountryProfile {
+    const val MOBILE_DATA = "cp.net.title"
     const val NAV_OVERVIEW = "cp.nav.overview"
     const val NAV_PLAN = "cp.nav.plan"
     const val NAV_ESSENTIALS = "cp.nav.essentials"

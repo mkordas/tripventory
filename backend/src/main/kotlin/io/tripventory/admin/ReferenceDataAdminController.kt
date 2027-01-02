@@ -1,6 +1,7 @@
 package io.tripventory.admin
 
 import io.tripventory.geography.imports.OurAirportsImportService
+import io.tripventory.roaming.MobileCatalogue
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
@@ -21,9 +22,82 @@ import java.util.UUID
 @Profile("!local & !geonames-import")
 @PreAuthorize("hasAuthority('SCOPE_tripventory.catalogue.write')")
 class ReferenceDataAdminController(
+    private val audit: io.tripventory.connect.infrastructure.jdbc.JdbcConnectAuditRepository,
     private val airports: OurAirportsImportService,
-    private val jdbc: JdbcTemplate
+    private val jdbc: JdbcTemplate,
+    private val mobile: MobileCatalogue,
+    private val publication: io.tripventory.roaming.MobilePublication,
+    private val sync: io.tripventory.roaming.CatalogueSync,
 ) {
+    @org.springframework.web.bind.annotation.GetMapping("/mobile", produces = ["text/html;charset=UTF-8"])
+    fun mobilePanel() = org.springframework.http.ResponseEntity.ok()
+        .cacheControl(org.springframework.http.CacheControl.noStore())
+        .header("Referrer-Policy", "no-referrer")
+        .header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        .body(requireNotNull(javaClass.getResource("/admin/mobile.html")).readText())
+
+    @org.springframework.web.bind.annotation.GetMapping("/mobile-offers")
+    fun mobileStatus(): Map<String, Any> {
+        val now = java.time.Instant.now().epochSecond
+        return mobile.report(now) + ("sources" to sync.status())
+    }
+
+    @PostMapping("/mobile-offers/preview")
+    fun previewMobileOffers(@Valid @RequestBody request: MobilePreviewRequest): Map<String, Int> =
+        try {
+            mobile.preview(request.csvText)
+        } catch (_: RuntimeException) {
+            throw org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid or unapproved mobile offers",
+            )
+        }
+
+    @PostMapping("/mobile-offers/update")
+    fun updateMobileOffers(@Valid @RequestBody request: MobileUpdateRequest): Map<String, String> =
+        try {
+            val action = request.action.takeIf { it in setOf("publish", "stop", "disable", "rollback") } ?: "invalid"
+            audit.record(null, null, "mobile", "catalogue_$action", outcome = "REQUESTED")
+            mapOf("state" to publication.update(request.action, request.csvText, request.key)).also {
+                audit.record(null, null, "mobile", "catalogue_$action", outcome = "APPLIED")
+            }
+        } catch (_: IllegalArgumentException) {
+            throw org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Publication disabled or unapproved change",
+            )
+        }
+
+    @org.springframework.beans.factory.annotation.Value("\${tripventory.mobile.campaigns:}")
+    private var campaigns: String = ""
+
+    private val ledger by lazy { io.tripventory.roaming.RevenueLedger(jdbc, campaigns.split(',').toSet()) }
+
+    @org.springframework.web.bind.annotation.GetMapping("/affiliate-revenue")
+    fun revenueSummary() = ledger.summary()
+
+    @PostMapping("/affiliate-revenue/import")
+    @Transactional
+    fun importAffiliateRevenue(@Valid @RequestBody request: AffiliatePreviewRequest) =
+        try {
+            ledger.save(request.csvText, request.columns).also {
+                audit.record(null, null, "mobile", "statement_import", outcome = "APPLIED")
+            }
+        } catch (_: IllegalArgumentException) {
+            throw org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid settlement data",
+            )
+        }
+
+    /** Preview the projected balance including prior statements without writing. */
+    @PostMapping("/affiliate-revenue/preview")
+    fun previewAffiliateRevenue(@Valid @RequestBody request: AffiliatePreviewRequest) =
+        try {
+            ledger.preview(request.csvText, request.columns)
+        } catch (_: RuntimeException) {
+            throw org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Invalid settlement data",
+            )
+        }
+
     @PostMapping("/airports/ourairports")
     fun importAirports(@Valid @RequestBody request: AirportReferenceImportRequest) = airports.import(request.csvText)
 
@@ -77,4 +151,17 @@ data class VisitPropagationRuleRequest(
     val targetEntityType: String,
     val relationshipType: String,
     val enabled: Boolean
+)
+
+data class AffiliatePreviewRequest(
+    @field:NotBlank @field:Size(max = 2_000_000) val csvText: String,
+    @field:Size(max = 8) val columns: Map<String, String> = emptyMap(),
+)
+
+data class MobilePreviewRequest(@field:NotBlank @field:Size(max = 1_000_000) val csvText: String)
+
+data class MobileUpdateRequest(
+    @field:NotBlank val action: String,
+    @field:Size(max = 1_000_000) val csvText: String = "",
+    @field:Size(max = 128) val key: String = "",
 )

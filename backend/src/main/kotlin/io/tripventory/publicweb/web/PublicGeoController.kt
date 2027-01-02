@@ -357,6 +357,10 @@ class PublicGeoController(
             JsonLdBuilder.country(canonicalUrl, c.name(loc), c.isoAlpha2),
         )
         val countSuffix = if (countryPlaces.isNotEmpty()) " — ${countryPlaces.size} places to explore" else " — Country Atlas"
+        val regionalWarning = io.tripventory.shared.connect.RegionalWarning.forDestination(c.mapKey)?.let { warning ->
+            val copy = layout.escapeHtml(i18n.get(loc, "countries.mobile." + warning.label))
+            """<p>$copy <a href="${warning.source}">${warning.publisher} · ${warning.reviewed}</a></p>"""
+        }.orEmpty()
         val body = """
         <section class="hero-country">
           <div>
@@ -371,6 +375,13 @@ class PublicGeoController(
             ${if (c.safetyTier != null) """<p class="micro muted">${layout.escapeHtml(i18n.get(loc, "countries.safety_caveat"))}</p>""" else ""}
           </div>
           <div class="silhouette-frame card-surface">$silSvg</div>
+        </section>
+        <section class="story-section">
+          <h2>${layout.escapeHtml(i18n.get(loc, "countries.mobile"))} · ${layout.escapeHtml(c.name(loc))}</h2>
+          <p>${layout.escapeHtml(i18n.get(loc, if (c.mapKey == "SABA") "countries.mobile.saba" else "countries.mobile.check"))}</p>
+          $regionalWarning
+          <p>${layout.escapeHtml(i18n.get(loc, "countries.mobile.ship"))}</p>
+          <a href="${io.tripventory.shared.connect.EU_SOURCE}">European Commission · ${io.tripventory.shared.connect.CHECKED}</a>
         </section>
         <section class="story-section">
           <h2>${layout.escapeHtml(i18n.get(loc, "countries.top_places"))}</h2>

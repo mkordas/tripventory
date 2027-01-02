@@ -1,6 +1,22 @@
 {
   "checkpoints": [
     [
+      "country-profile-mobile-isl-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-mobile-como-pl-360",
+      "mobile-compact"
+    ],
+    [
+      "country-profile-mobile-offline-phone",
+      "mobile"
+    ],
+    [
+      "country-profile-mobile-onboard-wide",
+      "desktop"
+    ],
+    [
       "country-profile-isl-phone",
       "mobile"
     ],
@@ -106,6 +122,8 @@
     "composeApp/src/commonMain/composeResources/font/cp_native_*",
     "composeApp/src/**/TravellerSettingsSection.kt",
     "e2eTest/src/**/CountryProfileWebE2ETest.kt",
-    "composeApp/src/commonMain/composeResources/files/country/arrival.tsv"
+    "composeApp/src/commonMain/composeResources/files/country/arrival.tsv",
+    "composeApp/src/commonMain/composeResources/files/country/roaming.tsv",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextCountryProfile.kt"
   ]
 }
