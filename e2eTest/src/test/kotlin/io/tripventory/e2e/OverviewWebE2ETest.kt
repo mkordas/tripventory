@@ -30,8 +30,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1364", "KRK", "FRA", "${tomorrow}T08:00", "${tomorrow}T10:00", status = "PLANNED")
         seedManualFlight("LH1365", "KRK", "FRA", "${tomorrow.plusDays(1)}T08:00", "${tomorrow.plusDays(1)}T10:00", status = "PLANNED")
         var historyRead = false
+        var krkGuideRead = false
         page.onResponse { response ->
-            if (response.ok() && response.request().method() == "GET" && java.net.URI(response.url()).path == "/api/v1/flights") historyRead = true
+            if (response.ok() && response.request().method() == "GET") {
+                val uri = java.net.URI(response.url())
+                if (uri.path == "/api/v1/flights") historyRead = true
+                if (uri.path == "/api/v1/airports/KRK/knowledge" &&
+                    uri.rawQuery?.split('&')?.contains("includeDetails=true") == true) krkGuideRead = true
+            }
         }
         val summary = page.waitForResponse({ response ->
             response.request().method() == "GET" && java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
@@ -48,10 +54,21 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#first-atlas-skip")).hasCount(0)
         assertThat(page.locator("#dashboard-partial-banner")).hasCount(0)
         assertThat(page.locator("#dashboard-refresh-error")).hasCount(0)
-        val guide = card.locator("#overview-see-all-airport")
+        // A fresh Overview (no detour through Flights) must resolve the nearest
+        // flight's active public origin. Compose mirrors need not be DOM descendants.
+        card.scrollComposeInMainList(minimumStableMillis = 350L)
+        val guide = page.locator("#overview-see-all-airport")
         guide.waitFor()
+        assertThat(guide).hasCount(1)
+        assertThat(guide).hasText("See all of KRK")
+        assertThat(page.locator("#overview-airport-guide")).hasCount(0)
+        guide.scrollComposeInMainList(minimumStableMillis = 350L)
         guide.clickPaintedControl("main-scroll-list", allowStableNotice = true, reframeOnShift = true)
-        assertThat(page.locator("#overview-airport-guide")).isVisible()
+        val dialog = page.locator("#overview-airport-guide")
+        assertThat(dialog).isVisible()
+        assertThat(page.getByText("Confirm terminal", Page.GetByTextOptions().setExact(true))).isVisible()
+        page.waitForCondition { krkGuideRead }
+        assertTrue(page.url().endsWith("#/overview"), "Opening the nearest flight's guide must stay in Overview")
     }
 
     @Test
