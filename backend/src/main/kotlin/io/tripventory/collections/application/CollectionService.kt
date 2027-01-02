@@ -71,8 +71,9 @@ class CollectionService(
         val projection = footprint.collectionVisitedProjection(userId)
         val sealVisited = countries.canonicalVisitedCountryIdsForCollection(userId, projection)
         return jdbc.query(
-            COLLECTION_QUERY + " WHERE c.owner_user_id = ? OR c.collection_kind = 'SYSTEM_SET' GROUP BY c.id ORDER BY CASE c.collection_kind WHEN 'USER_COLLECTION' THEN 0 ELSE 1 END, c.created_at DESC",
-            { rs, _ -> map(rs) }, sealVisited.toTypedArray(), projection.visited.toTypedArray(), userId
+            "WITH readable AS (SELECT * FROM collection WHERE owner_user_id = ? OR collection_kind = 'SYSTEM_SET')" +
+                COLLECTION_QUERY + " ORDER BY CASE c.collection_kind WHEN 'USER_COLLECTION' THEN 0 ELSE 1 END, c.created_at DESC",
+            { rs, _ -> map(rs) }, userId, sealVisited.toTypedArray(), projection.visited.toTypedArray()
         )
     }
 
@@ -133,8 +134,9 @@ class CollectionService(
 
     private fun getOne(userId: UUID, collectionId: UUID, visited: Set<UUID>, sealVisited: Set<UUID>): CollectionSummary {
         return jdbc.query(
-            COLLECTION_QUERY + " WHERE (c.owner_user_id = ? OR c.collection_kind = 'SYSTEM_SET') AND c.id = ? GROUP BY c.id",
-            { rs, _ -> map(rs) }, sealVisited.toTypedArray(), visited.toTypedArray(), userId, collectionId
+            "WITH readable AS (SELECT * FROM collection WHERE (owner_user_id = ? OR collection_kind = 'SYSTEM_SET') AND id = ?)" +
+                COLLECTION_QUERY,
+            { rs, _ -> map(rs) }, userId, collectionId, sealVisited.toTypedArray(), visited.toTypedArray()
         ).firstOrNull() ?: throw NotFoundException("Collection was not found")
     }
 
@@ -311,15 +313,29 @@ private const val DEFAULT_PAGE_SIZE = 50
 private const val MAX_PAGE_SIZE = 200
 
 
+// Totals use the active membership index per readable collection. Only the user's distinct
+// collected IDs reach the reverse membership index (V327), not two joins over every catalogue
+// member. A country present in both projections contributes to exactly one scope per collection.
 private const val COLLECTION_QUERY = """
+    , visited(geo_entity_id, seal) AS (
+        SELECT id, TRUE FROM unnest(?::uuid[]) AS u(id)
+        UNION ALL
+        SELECT id, FALSE FROM unnest(?::uuid[]) AS u(id)
+    ), hits AS (
+        SELECT c.id, COUNT(*) AS visited_count
+          FROM visited v
+          JOIN LATERAL (
+              SELECT collection_id FROM collection_member
+               WHERE geo_entity_id = v.geo_entity_id AND removed_at IS NULL
+              OFFSET 0
+          ) cm ON TRUE
+          JOIN readable c ON c.id = cm.collection_id
+         WHERE v.seal = COALESCE(c.collection_kind = 'SYSTEM_SET' AND LEFT(c.system_code, 13) = 'COUNTRY_SEAL_', FALSE)
+         GROUP BY c.id
+    )
     SELECT c.id, c.name, c.description, c.created_at, c.collection_kind, c.system_code, c.name_key, c.description_key, c.row_version,
-           COUNT(cm.geo_entity_id) AS member_count,
-           COUNT(CASE
-               WHEN c.collection_kind = 'SYSTEM_SET' AND LEFT(c.system_code, 13) = 'COUNTRY_SEAL_' THEN seal_visited.geo_entity_id
-               ELSE visited.geo_entity_id
-           END) AS visited_count
-      FROM collection c
-      LEFT JOIN collection_member cm ON cm.collection_id = c.id AND cm.removed_at IS NULL
-      LEFT JOIN unnest(?::uuid[]) AS seal_visited(geo_entity_id) ON seal_visited.geo_entity_id = cm.geo_entity_id
-      LEFT JOIN unnest(?::uuid[]) AS visited(geo_entity_id) ON visited.geo_entity_id = cm.geo_entity_id
+           (SELECT COUNT(*) FROM collection_member cm WHERE cm.collection_id = c.id AND cm.removed_at IS NULL) AS member_count,
+           COALESCE(hits.visited_count, 0) AS visited_count
+      FROM readable c
+      LEFT JOIN hits ON hits.id = c.id
 """

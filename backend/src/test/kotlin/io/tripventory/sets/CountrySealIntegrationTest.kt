@@ -338,6 +338,48 @@ class CountrySealIntegrationTest {
     }
 
     @Test
+    fun `collection list counts active members once and keeps manual country credit scoped to ordinary lists`() {
+        val dnk = countryIdByIso3("DNK")
+        visit(dnk, LocalDate.of(2020, 5, 1))
+        val owned = collections.create(userId, "Seal scope test", null)
+        val otherUserId = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", otherUserId)
+        val privateList = collections.create(otherUserId, "Private seal scope test", null)
+        try {
+            collections.addMember(userId, owned.id, dnk)
+            collections.addMember(otherUserId, privateList.id, dnk)
+            fun listRows() = collections.list(userId)
+            val personal = listRows().single { it.id == owned.id }
+            val nordics = listRows().single { it.systemCode == "COUNTRY_SEAL_NORDICS" }
+            assertEquals(1, personal.memberCount)
+            assertEquals(1, personal.visitedCount)
+            assertEquals(0, nordics.visitedCount)
+            assertEquals(personal, collections.getOne(userId, owned.id))
+            assertEquals(nordics, collections.getOne(userId, nordics.id))
+            assertTrue(listRows().none { it.id == privateList.id })
+            org.junit.jupiter.api.Assertions.assertThrows(io.tripventory.common.NotFoundException::class.java) {
+                collections.getOne(userId, privateList.id)
+            }
+            assertEquals(0, collections.getOne(otherUserId, privateList.id).visitedCount)
+
+            countries.setManualMarking(userId, true)
+            assertEquals(1, listRows().single { it.id == owned.id }.visitedCount)
+            assertEquals(1, listRows().single { it.id == nordics.id }.visitedCount)
+
+            collections.removeMember(userId, owned.id, dnk)
+            val empty = listRows().single { it.id == owned.id }
+            assertEquals(0, empty.memberCount)
+            assertEquals(0, empty.visitedCount)
+            assertEquals(empty, collections.getOne(userId, owned.id))
+            assertEquals(1, listRows().single { it.id == nordics.id }.visitedCount)
+        } finally {
+            jdbc.update("DELETE FROM collection_member WHERE collection_id IN (?, ?)", owned.id, privateList.id)
+            jdbc.update("DELETE FROM collection WHERE id IN (?, ?)", owned.id, privateList.id)
+            jdbc.update("DELETE FROM app_user WHERE id = ?", otherUserId)
+        }
+    }
+
+    @Test
     fun `grouped collection paths preserve a later eligible country source rather than only the first manual visit`() {
         val dnk = countryIdByIso3("DNK")
         visit(dnk, LocalDate.of(2020, 5, 1))

@@ -32,8 +32,11 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             fixture.evaluate("""id => { setTimeout(() => { const row=document.createElement('div'); row.id='explore-result-'+id; row.textContent='Colosseum'; const open=document.createElement('button'); open.id='explore-place-open-'+id; open.textContent='Open'; row.append(open); document.getElementById('explore-place-list').prepend(row); }, 750); }""", id)
             val row = fixture.catalogueExploreResult("Colosseum")
             fixture.evaluate("""id => { const ghost=document.createElement('div'); ghost.id='explore-result-'+id+'-art-ready-ghost-new'; ghost.textContent='Colosseum'; document.getElementById('explore-place-list').prepend(ghost); }""", id)
-            assertEquals("explore-result-$id", row.getAttribute("id"))
-            assertThat(row.exploreOpenButton(id)).isVisible()
+            assertEquals(id, row.id)
+            assertThat(row.row.exploreOpenButton(id)).isVisible()
+            fixture.evaluate("""id => { document.getElementById('explore-result-'+id).id='explore-result-'+id+'-art-ready-inked'; }""", id)
+            assertThat(row.row.exploreOpenButton(id)).isVisible()
+            assertEquals(id, fixture.catalogueExploreResult("Colosseum").id)
         } finally {
             fixture.close()
         }
@@ -142,8 +145,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // On desktop, wait until the result is in the pane beside the rendered map.
         // The result semantics can materialize below that pane during search relayout.
         val result = page.catalogueExploreResult("Colosseum")
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
-        val open = result.exploreOpenButton(expectedSightId)
+        val expectedSightId = result.id
+        val open = result.row.exploreOpenButton(expectedSightId)
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {
             val viewport = map.boundingBox() ?: return@waitForCondition false

@@ -99,9 +99,14 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                       AND country.canonical_name IS NOT NULL
                    UNION
                    SELECT relation.parent_geo_entity_id
-                     FROM hierarchy h JOIN geo_entity_relationship relation ON relation.child_geo_entity_id = h.geo_entity_id
-                    WHERE relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
-                      AND (relation.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)
+                     FROM hierarchy h
+                     JOIN LATERAL (
+                         SELECT parent_geo_entity_id FROM geo_entity_relationship
+                          WHERE child_geo_entity_id = h.geo_entity_id
+                            AND relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                            AND (source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)
+                         OFFSET 0
+                     ) relation ON TRUE
                ) SELECT h.geo_entity_id FROM hierarchy h
                  JOIN territorial_unit_detail unit ON unit.geo_entity_id = h.geo_entity_id""".trimIndent(),
             { rs, _ -> rs.getObject(1, UUID::class.java) }, airportIds.toTypedArray(), countIntegralOverseasInSovereign,
