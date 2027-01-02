@@ -30,6 +30,7 @@ internal fun offlineReadCacheKeyInventory(regionalCollectionKey: String): List<S
     OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID,
     OfflineReadCache.KEY_FLIGHT_IMPORT_COMMIT_RECOVERY,
     OfflineReadCache.KEY_OBSERVED_ELEVATIONS,
+    OfflineReadCache.KEY_MAPPA_LIFETIME,
     OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS,
     OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS,
     OfflineReadCache.KEY_WRAPPED_AIRCRAFT_TIERS,

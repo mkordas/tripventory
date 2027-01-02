@@ -696,6 +696,88 @@ final class TripventoryLaunchTests: XCTestCase {
         add(capture)
     }
 
+    /// Actual native Compose rendering and physical taps with the Debug-only
+    /// synthetic 200% Polish font fixture. Not a VoiceOver or device FPS claim.
+    func testMappaLargePolishControlsAndCountrySelectionOnSimulator() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-mappa"]
+        app.launch()
+        func node(_ tag: String) -> XCUIElement { app.descendants(matching: .any)[tag].firstMatch }
+        XCTAssertTrue(node("mappa-mode-atlas").waitForExistence(timeout: 25))
+        let viewport = node("mappa-native-smoke-scroll")
+        guard viewport.waitForExistence(timeout: 10) else { XCTFail("Missing native Mappa scroll viewport"); return }
+        func full(_ tag: String, scrollingUp: Bool, touch: Bool = true) -> XCUIElement? {
+            let item = node(tag)
+            // Hittable alone allows a partly clipped target. Physically reveal the
+            // complete target with a bounded number of scrolling gestures.
+            for step in 0...5 {
+                if item.exists {
+                    let frame = item.frame
+                    if !frame.isEmpty && viewport.frame.contains(frame) && app.frame.contains(frame) &&
+                        (!touch || (item.isHittable && frame.width >= 47.5 && frame.height >= 47.5)) {
+                        return item
+                    }
+                }
+                if step < 5 {
+                    // A center swipe can be captured by Mappa's transform gestures.
+                    // Drag in the fixture's real 16pt side padding, outside the map.
+                    let screen = viewport.frame
+                    guard !screen.isEmpty, screen.width > 16, app.frame.contains(screen) else {
+                        XCTFail("Native Mappa scroll viewport is unavailable: \(screen)")
+                        return nil
+                    }
+                    var moveDown = scrollingUp
+                    if item.exists {
+                        let frame = item.frame
+                        if !frame.isEmpty {
+                            if frame.maxY > screen.maxY { moveDown = true }
+                            else if frame.minY < screen.minY { moveDown = false }
+                        }
+                    }
+                    let side = min(0.1, 8.0 / max(screen.width, 1.0))
+                    let start = viewport.coordinate(withNormalizedOffset: CGVector(dx: side, dy: moveDown ? 0.78 : 0.22))
+                    let end = viewport.coordinate(withNormalizedOffset: CGVector(dx: side, dy: moveDown ? 0.22 : 0.78))
+                    start.press(forDuration: 0.05, thenDragTo: end)
+                }
+            }
+            XCTFail("200% Mappa target is clipped or unavailable: \(tag), \(item.debugDescription)")
+            return nil
+        }
+        guard full("mappa-mode-atlas", scrollingUp: false) != nil,
+              let bubbles = full("mappa-mode-bubbles", scrollingUp: true) else { return }
+        bubbles.tap()
+        guard let bubbleTitle = full("mappa-view", scrollingUp: true, touch: false) else { return }
+        XCTAssertTrue(bubbleTitle.label.contains("Kartogram Dorlinga"))
+        guard let atlas = full("mappa-mode-atlas", scrollingUp: false) else { return }
+        atlas.tap()
+        guard full("mappa-mode-globe", scrollingUp: true) != nil,
+              let atlasTitle = full("mappa-view", scrollingUp: true, touch: false) else { return }
+        XCTAssertTrue(atlasTitle.label.contains("Dryfujące kontynenty"))
+        for tag in ["mappa-dots", "mappa-out", "mappa-fit", "mappa-in", "mappa-visits", "mappa-days", "mappa-discoveries"] {
+            guard full(tag, scrollingUp: true) != nil else { return }
+        }
+        guard let days = full("mappa-days", scrollingUp: false) else { return }
+        days.tap()
+        guard let dayRow = full("mappa-row-ITA", scrollingUp: true) else { return }
+        XCTAssertTrue(dayRow.label.contains("Italy, 13 dni, Powszechna"))
+        guard let visits = full("mappa-visits", scrollingUp: false) else { return }
+        visits.tap()
+        guard let row = full("mappa-row-ITA", scrollingUp: true) else { return }
+        XCTAssertTrue(row.label.contains("Italy, 3 wizyty, Powszechna"))
+        row.tap()
+        guard let measure = full("mappa-country-measure", scrollingUp: false, touch: false) else { return }
+        XCTAssertTrue(measure.label.contains("3 wizyty od 2006 roku"))
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "mappa-native-polish-200-selected-country"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        guard let close = full("overview-country-close", scrollingUp: false) else { return }
+        close.tap()
+        let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
+                                                   object: node("mappa-country-measure"))
+        XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 10), .completed)
+    }
+
     /// Compose exposes a scrollable host; use bounded screen gestures without tapping obscured elements.
     private func reveal(_ element: XCUIElement, in app: XCUIApplication, scrollingUp: Bool) -> Bool {
         for _ in 0..<5 {

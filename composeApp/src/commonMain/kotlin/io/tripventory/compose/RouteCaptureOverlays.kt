@@ -61,7 +61,7 @@ internal fun RouteCaptureOverlays(
             onCheckIn = { openCapture(QuickCaptureTarget.CHECK_IN) },
             onImport = { openCapture(QuickCaptureTarget.IMPORT) },
             api = activeFlightApi,
-            onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
+            onPasted = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
             onOpenTravelStory = { draftId ->
                 if (storyScope?.current() != false) {
                     showQuickCapture = false
