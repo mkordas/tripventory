@@ -207,7 +207,7 @@ private fun AccountAchievementsScreen(
         // The Worldmark deep link is a snapshot of the local history and must not wait for a network request.
         val dto = data ?: AchievementsDto().takeIf { pendingWorldmark }
         if (currentPrivate() && (pendingJourney != null || pendingWorldmark || pendingStory != null) && dto != null && wrapped == null) {
-            cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, if (pendingWorldmark) null else aircraftTypeApi) }
+            cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, if (pendingWorldmark) null else aircraftTypeApi, language = strings.language) }
                 .onSuccess { if (currentPrivate()) wrapped = it }
                 .onFailure { wrappedFailed = true; pendingJourney = null; pendingWorldmark = false; pendingStory = null }
         }
@@ -271,7 +271,7 @@ private fun AccountAchievementsScreen(
                         if (!currentPrivate()) return@launch
                         preparingWrapped = true
                         wrappedFailed = false
-                        cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi) }
+                        cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi, language = strings.language) }
                             .onSuccess { if (currentPrivate()) { wrapped = it; onWrappedOpenedByUser() } }
                             .onFailure { wrappedFailed = true }
                         preparingWrapped = false

@@ -116,6 +116,37 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `catalogue search identity survives artwork tag changes`() {
+        val id = "a1a0a188-efdc-6a1d-2abe-b9980c45fb1c"
+        val fixture = context.newPage()
+        try {
+            fixture.setContent("""<div id="explore-place-list">
+                <div id="explore-result-sight:colosseum-art-ready-ghost">Colosseum</div>
+                <div id="explore-result-$id-art-ready-ghost">Colosseum</div>
+                </div>""")
+            fixture.evaluate("""() => { setTimeout(() => {
+                document.getElementById('explore-place-list').insertAdjacentHTML('beforeend',
+                    '<div id="explore-result-$id">Colosseum<button id="explore-place-open-$id">Open</button></div>')
+                }, 50) }""")
+            val (resolvedId, open) = fixture.catalogueExploreAction("Colosseum", id)
+            assertEquals(id, resolvedId)
+            val row = fixture.locator(catalogueExploreResultSelector(id))
+                .filter(Locator.FilterOptions().setHas(fixture.locator("""[id="explore-place-open-$id"]""")))
+            assertThat(open).isVisible()
+            fixture.evaluate("""() => { document.getElementById('explore-result-$id').id = 'explore-result-$id-art-ready-inked' }""")
+            assertThat(open).isVisible()
+            assertThat(row).hasCount(1)
+            assertEquals(id, fixture.catalogueExploreAction("Colosseum", id).first)
+            fixture.evaluate("""() => { document.getElementById('explore-result-$id-art-ready-inked').id = 'explore-result-$id-art-ready-go_again' }""")
+            assertEquals(id, fixture.catalogueExploreAction("Colosseum", id).first)
+            assertThat(open).isVisible()
+        } finally {
+            fixture.close()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()

@@ -555,18 +555,22 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val toggle = page.locator("#experience-wow-calendar-toggle")
         val opened = page.locator("#experience-unvisited")
         assertThat(opened).hasCount(0)
+        // On desktop the restored scroll can briefly expose the semantic calendar
+        // row while the real canvas is still painting the map above it. Require
+        // the actual calendar icon and title over three stable painted frames.
+        // Start the request deadline only once the desktop gesture is admitted.
+        val desktopBox = if (phone) null else {
+            assertThat(toggle).containsText("WOW Calendar")
+            assertThat(toggle).isEnabled()
+            toggle.requireStablePaintedBounds(browserBottomInset = bottomInset,
+                minimumTargetHeight = 47.5, reframeOnShift = true,
+                allowStableNotice = true, paintReady = ::hasPaintedWowCalendarToggle)
+        }
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
-            // On desktop the restored scroll can briefly expose the semantic calendar
-            // row while the real canvas is still painting the map above it. Require
-            // the actual calendar icon and title over three stable painted frames.
             if (phone) {
                 toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
             } else {
-                assertThat(toggle).containsText("WOW Calendar")
-                assertThat(toggle).isEnabled()
-                val box = toggle.requireStablePaintedBounds(browserBottomInset = bottomInset,
-                    minimumTargetHeight = 47.5, reframeOnShift = true,
-                    paintReady = ::hasPaintedWowCalendarToggle)
+                val box = checkNotNull(desktopBox)
                 // The icon/title are real clickable content of the same Surface.
                 page.mouse().click(box.x + 60.0, box.y + box.height / 2.0)
             }

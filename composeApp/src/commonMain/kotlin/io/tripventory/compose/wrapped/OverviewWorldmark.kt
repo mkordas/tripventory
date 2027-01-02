@@ -142,11 +142,11 @@ internal fun OverviewWorldmark(
         if (current()) catalogueRevision++
     }
     val airportRevision = airportCatalogue?.revision?.collectAsState()?.value
-    LaunchedEffect(accountNamespace, readCache, airportCatalogue, airportRevision, achievements, localRevision, catalogueRevision, cataloguePending, refreshKey, privateFrame.key) {
+    LaunchedEffect(accountNamespace, readCache, airportCatalogue, airportRevision, achievements, localRevision, catalogueRevision, cataloguePending, refreshKey, privateFrame.key, strings.language) {
         val stamp = readCache.privateReadRevocations.value
         val found = cancellableRunCatching {
             val places = WorldmarkPlaces()
-            val input = loadWrappedInput(achievements ?: AchievementsDto(), readCache, airportCatalogue, worldmark = places)
+            val input = loadWrappedInput(achievements ?: AchievementsDto(), readCache, airportCatalogue, worldmark = places, language = strings.language)
             val resolved = if (input.aircraftCatalogue.isNullOrEmpty() && labels.isNotEmpty()) {
                 input.copy(aircraftCatalogue = labels.keys)
             } else input

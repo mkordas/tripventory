@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Mouse
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import java.awt.image.BufferedImage
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.net.http.HttpRequest
@@ -47,6 +49,42 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
 
     private fun com.microsoft.playwright.Locator.clickStoryReviewControl() =
         clickCompose(bottomInset = reviewBottomInset(), requireWholeBounds = true, minimumStableMillis = 350L)
+
+    // A stable patch of the Overview header is not enough: witness the actual
+    // centered plus (four bright arms and dark diagonals) within the target crop.
+    private fun quickCapturePlusPainted(image: BufferedImage): Boolean {
+        val size = minOf(image.width, image.height)
+        if (size < 24) return false
+        val cx = image.width / 2
+        val cy = image.height / 2
+        val arm = (size * 0.105 + 0.5).toInt()
+        val radius = maxOf(1, size / 48)
+        fun ink(dx: Int, dy: Int): Boolean =
+            (cy + dy - radius..cy + dy + radius).any { y ->
+                (cx + dx - radius..cx + dx + radius).any { x ->
+                    val rgb = image.getRGB(x, y)
+                    ((rgb shr 16) and 255) >= 180 && ((rgb shr 8) and 255) >= 180 && (rgb and 255) >= 180
+                }
+            }
+        return ink(0, 0) && ink(-arm, 0) && ink(arm, 0) && ink(0, -arm) && ink(0, arm) &&
+            !ink(-arm, -arm) && !ink(-arm, arm) && !ink(arm, -arm) && !ink(arm, arm)
+    }
+
+    private fun com.microsoft.playwright.Locator.openPaintedStoryCapture() {
+        val initial = requireNotNull(boundingBox()) { "Quick Capture bounds unavailable" }
+        val x = initial.x + initial.width / 2
+        val y = initial.y + initial.height / 2
+        page().mouse().move(x, y)
+        // Keep the pointer seated through real, stable, plus-specific paint.
+        // If the header shifts under it, fail rather than introduce a second click.
+        val ready = requireStablePaintedBounds(verticalInset = 0.0, containerId = "global-header",
+            allowStableNotice = true, paintReady = ::quickCapturePlusPainted)
+        check(kotlin.math.abs(ready.x + ready.width / 2 - x) < 1.0 &&
+            kotlin.math.abs(ready.y + ready.height / 2 - y) < 1.0 && isEnabled()) {
+            "Quick Capture moved beneath the seated pointer or became disabled"
+        }
+        page().mouse().click(x, y, Mouse.ClickOptions().setDelay(100.0))
+    }
 
     private fun assertClearAboveBottomEdge(target: com.microsoft.playwright.Locator, label: String) {
         val box = requireNotNull(target.boundingBox()) { "$label bounds unavailable" }
@@ -627,18 +665,21 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
 
         // Dismissing first run restores the standard Overview shell and Quick Capture FAB.
         page.locator("#first-atlas-skip").clickFocusedStoryControl()
-        val capture = page.locator("#global-quick-capture")
+        val capture = page.locator("#global-header #global-quick-capture")
         capture.waitFor()
         assertThat(capture).isVisible()
+        assertThat(page.locator("#overview-stats")).isVisible()
+        assertThat(page.locator("#global-quick-capture")).hasCount(1)
         val captureSheet = page.locator("#quick-capture-sheet")
-        capture.clickFocusedStoryControl()
+        // The semantic header can settle before its real painted hit area after onboarding.
+        capture.openPaintedStoryCapture()
         assertThat(captureSheet).isVisible()
         captureSheet.locator("#quick-capture-travel-story").clickFocusedStoryControl()
         assertThat(page.locator("#travel-story-screen")).isVisible()
         assertThat(captureSheet).hasCount(0)
         page.locator("#story-back-button").clickFocusedStoryControl()
         page.waitForCondition { page.url().endsWith("#/overview") }
-        capture.clickFocusedStoryControl()
+        capture.openPaintedStoryCapture()
         assertThat(captureSheet.locator("#quick-capture-travel-story")).isVisible()
         captureSheet.locator("#quick-capture-close").clickFocusedStoryControl()
         assertThat(captureSheet).hasCount(0)

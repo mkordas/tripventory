@@ -77,6 +77,7 @@ import io.tripventory.compose.UiTextEvidence
 import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.accent
+import io.tripventory.compose.platformIsDevEnvironment
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.compose.icons.CollectibleEmblems
@@ -158,6 +159,14 @@ internal fun WorldSetCard(
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     var expanded by remember(summary.id) { mutableStateOf(false) }
+    // Dev-only fixed public set IDs and boolean state, no user/catalogue payloads.
+    val traceDisclosure = platformIsDevEnvironment() &&
+        (summary.id == "unesco-sights" || summary.id == "unesco-heritage")
+    if (traceDisclosure) {
+        LaunchedEffect(summary.id, expanded) {
+            println("TV_WORLD_DISCLOSURE_STATE ${summary.id} expanded=$expanded")
+        }
+    }
     var pageIndex by remember(summary.id) { mutableStateOf(0) }
     val restoredSheet = remember(summary.id) { BringIntoViewRequester() }
     var restoreMember by remember(summary.id) { mutableStateOf<String?>(null) }
@@ -270,7 +279,12 @@ internal fun WorldSetCard(
                 if (summary.members.isNotEmpty()) {
                     val actionLabel = strings.text(if (expanded) UiTextWorld.EXPLORE_SET_HIDE_MEMBERS else UiTextWorld.EXPLORE_SET_SHOW_MEMBERS)
                     IconButton(
-                        onClick = { focus.clearFocus(force = true); expanded = !expanded },
+                        onClick = {
+                            if (traceDisclosure) println("TV_WORLD_DISCLOSURE_CALLBACK ${summary.id} before=$expanded")
+                            focus.clearFocus(force = true)
+                            expanded = !expanded
+                            if (traceDisclosure) println("TV_WORLD_DISCLOSURE_CALLBACK ${summary.id} after=$expanded")
+                        },
                         modifier = Modifier.testTag("world-set-toggle-${summary.id}").semantics {
                             contentDescription = actionLabel
                         }

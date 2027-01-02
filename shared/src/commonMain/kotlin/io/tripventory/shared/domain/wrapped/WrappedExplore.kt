@@ -16,7 +16,11 @@ data class WrappedStamp(
 )
 
 /** Local Studio extension. Server share links and video have independent, narrower fact contracts. */
-class WrappedExplore(private val places: List<ExplorePlace>, private val state: ExploreState) {
+class WrappedExplore(
+    private val places: List<ExplorePlace>, private val state: ExploreState,
+    /** A stamp is only shown with its own artwork; a placeholder is never put on a card. */
+    private val hasArt: (String?) -> Boolean = { true },
+) {
     // Only visit years belong on the period rail. An unfulfilled Want must never add a year.
     val years = ExploreStats.eraYears(places, state.copy(wantEpisodesByPlace = emptyMap()))
 
@@ -45,8 +49,8 @@ class WrappedExplore(private val places: List<ExplorePlace>, private val state: 
             if (uncertain > 0) add(count("wrapped.line.unplaced", uncertain))
             if (uncertainDreams > 0) add(count("wrapped.line.unplaced_dreams", uncertainDreams))
         }
-        // Keep the entire sheet, including unclassified places. Use the ledger's tiebreak winner first.
-        val pages = places.filter { it.id in ids }.distinctBy { it.id }
+        // Keep every illustrated place, including unclassified ones. Use the ledger's tiebreak winner first.
+        val pages = places.filter { it.id in ids && hasArt(it.artKey) }.distinctBy { it.id }
             .sortedWith(compareByDescending<ExplorePlace> { it.id == rarest?.id }.thenBy { it.name }.thenBy { it.id })
             .chunked(6)
         return buildList {

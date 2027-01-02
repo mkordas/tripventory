@@ -18,6 +18,7 @@ import kotlinx.coroutines.ensureActive
 import io.tripventory.compose.airlineBrandCode
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.routeOperator
+import io.tripventory.compose.map.CountryNameAliases
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -44,8 +45,12 @@ internal suspend fun loadTravelFilms(
     // The catalogue lists every country with its flag. The bundled English names only fill gaps, so a name can still be translated.
     cancellableRunCatching { TerritoryNames.ensureLoaded("en") }
     val known = listed.mapTo(hashSetOf()) { it.name.trim().lowercase() }
-    val bundled = TerritoryNames.allFor(io.tripventory.compose.UiLanguages.fromTag("en"))
-        .filterValues { it.trim().lowercase() !in known }.map { (key, name) -> CountryItemDto(key, name, mapKey = key, flagEmoji = io.tripventory.compose.globe.isoFlagEmoji(key)) }
+    // Airport countries use GeoNames spellings, which the packs do not always share.
+    val aliases = cancellableRunCatching { CountryNameAliases.load() }.getOrDefault(emptyMap())
+    val bundled = (TerritoryNames.allFor(io.tripventory.compose.UiLanguages.fromTag("en")).map { (key, name) -> name.trim().lowercase() to (key to name) }
+        .filterNot { it.first in aliases }.map { it.second } + aliases.map { (name, key) -> key to name })
+        .filter { (_, name) -> name.trim().lowercase() !in known }
+        .map { (key, name) -> CountryItemDto(key, name, mapKey = key, flagEmoji = io.tripventory.compose.globe.isoFlagEmoji(key)) }
     val units = TravelFilmUnits(cancellableRunCatching { WorldMapData.ensureLoaded() }.getOrDefault(emptyList()))
     return if (flightId != null) TravelFilmPlanner.flight(flightId, timed, dateOnly, airports, listed + bundled,
         RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) }, units::name, { travelFilmCraft(it.flight.aircraftTypeCode) })

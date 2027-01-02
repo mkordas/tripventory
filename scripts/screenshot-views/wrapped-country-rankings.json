@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    ["wrapped-studio-landings-pl-wide", "desktop"],
+    ["wrapped-studio-landings-pl-phone", "mobile"],
+    ["wrapped-studio-airports-country-pl-wide", "desktop"],
+    ["wrapped-studio-airports-country-pl-phone", "mobile"]
+  ],
+  "paths": [
+    "e2eTest/src/**/WrappedExploreWebE2ETest.kt",
+    "composeApp/src/**/wrapped/WrappedInputLoader.kt",
+    "composeApp/src/**/wrapped/WrappedLayout.kt"
+  ]
+}

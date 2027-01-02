@@ -606,12 +606,91 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val returned = responses[3]
         assertTrue(matches(returned.request(), null))
         assertEquals(200, returned.status())
+        assertEquals(30, JsonParser.parseString(returned.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previous).isDisabled()
         assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
         assertEquals(listOf(firstCursor to 400, null to 200, firstCursor to 200, null to 200), observed)
         assertTrue(pageErrors.isEmpty(), "Cursor recovery must not produce an uncaught page error")
+    }
+
+    /** One real press; bounded passive browser events distinguish delivery from Compose state. */
+    private fun openWorldSetDisclosure(toggle: Locator, id: String) {
+        require(id == "unesco-sights" || id == "unesco-heritage")
+        val tag = "world-set-toggle-$id"
+        assertThat(toggle).hasAttribute("id", tag)
+        assertThat(toggle).hasAttribute("aria-label", "Show items")
+        // No click interception or DOM dispatch. Only bounded event types, coordinates,
+        // trust/type and structural tags; never text, inputs, or arbitrary element IDs.
+        page.evaluate("""tag => {
+            const events = [];
+            const types = ['pointerdown', 'pointerup', 'pointercancel', 'click'];
+            const observe = e => {
+                if (events.length >= 8) return;
+                const path = e.composedPath().filter(n => n instanceof Element).slice(0, 5);
+                events.push({type: e.type, trusted: e.isTrusted, pointerType: e.pointerType ?? '',
+                    x: e.clientX, y: e.clientY, targetIsDisclosure: path.some(n => n.id === tag),
+                    path: path.map(n => n.tagName)});
+            };
+            types.forEach(type => window.addEventListener(type, observe, {capture: true, passive: true}));
+            window.__tvDisclosureEvidence = {events, stop: () =>
+                types.forEach(type => window.removeEventListener(type, observe, true))};
+        }""".trimIndent(), tag)
+        val callbackLines = mutableListOf<String>()
+        val callbackPattern = Regex("TV_WORLD_DISCLOSURE_(?:STATE $id expanded|CALLBACK $id (?:before|after))=(?:true|false)")
+        val callbackListener = java.util.function.Consumer<com.microsoft.playwright.ConsoleMessage> { message ->
+            if (message.type() == "log" && callbackLines.size < 8 && callbackPattern.matches(message.text())) {
+                callbackLines.add(message.text())
+            }
+        }
+        try {
+            page.onConsoleMessage(callbackListener)
+            // Actual downward chevron, three identical frames, then recheck after pointer entry.
+            val target = toggle.seatPaintedControl { image ->
+                val w = image.width
+                val h = image.height
+                val ink = buildList {
+                    for (y in h * 3 / 10 until h * 7 / 10) for (x in w * 3 / 10 until w * 7 / 10) {
+                        val rgb = image.getRGB(x, y)
+                        if (minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145) {
+                            add(x to y)
+                        }
+                    }
+                }
+                if (ink.size < maxOf(10, w * h / 150)) false else {
+                    val top = ink.minOf { it.second }
+                    val bottom = ink.maxOf { it.second }
+                    val middle = (top + bottom) / 2
+                    fun span(points: List<Pair<Int, Int>>) =
+                        if (points.isEmpty()) 0 else points.maxOf { it.first } - points.minOf { it.first } + 1
+                    val across = span(ink)
+                    across in maxOf(5, w / 8)..w / 2 &&
+                        bottom - top + 1 in maxOf(3, h / 12)..h / 3 &&
+                        span(ink.filter { it.second <= middle }) >=
+                        span(ink.filter { it.second > middle }) + maxOf(2, w / 20)
+                }
+            }
+            assertThat(toggle).hasAttribute("aria-label", "Show items")
+            // Single physical press; no retry, synthetic click or application-state sleep.
+            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
+                com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+            assertThat(toggle).hasAttribute("aria-label", "Hide items")
+        } finally {
+            // A missing diagnostic must not replace the original assertion failure.
+            runCatching { page.offConsoleMessage(callbackListener) }
+            println("TV_WORLD_DISCLOSURE_COMPOSE $id ${callbackLines.joinToString(" | ").ifEmpty { "none" }}")
+            runCatching {
+                page.evaluate("""() => {
+                    const evidence = window.__tvDisclosureEvidence;
+                    if (!evidence) return 'none';
+                    evidence.stop();
+                    delete window.__tvDisclosureEvidence;
+                    return JSON.stringify(evidence.events);
+                }""".trimIndent())
+            }.onSuccess { println("TV_WORLD_DISCLOSURE_POINTER $id $it") }
+                .onFailure { println("TV_WORLD_DISCLOSURE_POINTER $id unavailable") }
+        }
     }
 
     @Test
@@ -623,7 +702,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val pager = page.locator("#world-set-more-unesco-sights")
         toggle.scrollComposeInMainList()
         assertThat(rows).hasCount(0)
-        toggle.clickPaintedControl("main-scroll-list")
+        openWorldSetDisclosure(toggle, "unesco-sights")
         val taj = rows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(taj).hasCount(1, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
@@ -651,7 +730,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(rows).hasCount(0)
         // The persisted list offset may arrive after the initial scroll and semantics.
         // Keep framing and paint confirmation within the same bounded admission.
-        toggle.clickPaintedControl("main-scroll-list", reframeMainList = true)
+        openWorldSetDisclosure(toggle, "unesco-sights")
         assertThat(toggle).hasAttribute("aria-label", "Hide items")
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,
@@ -1109,38 +1188,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         fun expandCategory() {
             toggle.scrollComposeInMainList(minimumStableMillis = 350L)
             assertThat(toggle).hasAttribute("aria-label", "Show items")
-            // A generic painted rectangle is not a disclosure witness. Require
-            // the actual downward chevron, then let pointer entry settle before
-            // one physical press. The failing trace used an instantaneous click
-            // at the correct final (painted) coordinates without pointer seating.
-            val target = toggle.seatPaintedControl { image ->
-                val w = image.width
-                val h = image.height
-                val ink = buildList {
-                    for (y in h * 3 / 10 until h * 7 / 10) for (x in w * 3 / 10 until w * 7 / 10) {
-                        val rgb = image.getRGB(x, y)
-                        if (minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145) {
-                            add(x to y)
-                        }
-                    }
-                }
-                if (ink.size < maxOf(10, w * h / 150)) false else {
-                    val top = ink.minOf { it.second }
-                    val bottom = ink.maxOf { it.second }
-                    val middle = (top + bottom) / 2
-                    fun span(points: List<Pair<Int, Int>>) =
-                        if (points.isEmpty()) 0 else points.maxOf { it.first } - points.minOf { it.first } + 1
-                    val across = span(ink)
-                    across in maxOf(5, w / 8)..w / 2 &&
-                        bottom - top + 1 in maxOf(3, h / 12)..h / 3 &&
-                        span(ink.filter { it.second <= middle }) >=
-                        span(ink.filter { it.second > middle }) + maxOf(2, w / 20)
-                }
-            }
-            assertThat(toggle).hasAttribute("aria-label", "Show items")
-            // 100ms is the physical press duration, not an application-state wait.
-            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
-                com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+            openWorldSetDisclosure(toggle, "unesco-heritage")
             // One explicit click must actually change the disclosure state;
             // never retry the click or infer expansion from a later filter.
             assertThat(toggle).hasAttribute("aria-label", "Hide items")

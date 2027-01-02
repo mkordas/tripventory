@@ -110,6 +110,16 @@ class WrappedExploreTest {
     }
 
     @Test
+    fun placesWithoutArtworkNeverReachASheet() {
+        val places = (1..8).map { place(it.toString()) }
+        val state = ExploreState(evidencesByPlace = places.associate { it.id to listOf(visit(it.id, first)) })
+        val slides = WrappedExplore(places, state) { it == "test-art-1" }.slides(2024)
+        assertEquals(WrappedValue.Count(8), slides.first().lines.first().value)
+        assertEquals(listOf("Test 1"), slides.drop(1).flatMap { it.stamps }.map { it.name })
+        assertEquals(listOf(WrappedSlideKind.EXPLORE), WrappedExplore(places, state) { false }.slides(2024).map { it.kind })
+    }
+
+    @Test
     fun onlyMatchingCompleteHistoryCanReachTheCards() {
         val live = ExploreStoreSnapshot("test", serverRevision = "r1", catalogueEdition = "v1",
             historyLoaded = true, historyRevision = "r1", freshness = ExploreFreshness.FRESH)

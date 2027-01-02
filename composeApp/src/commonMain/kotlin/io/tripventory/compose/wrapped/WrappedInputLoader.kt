@@ -1,6 +1,9 @@
 package io.tripventory.compose.wrapped
 
 import io.tripventory.compose.AircraftTypeApi
+import io.tripventory.compose.UiLanguage
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.map.countryNameLocalizer
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.DateOnlyFlightDto
@@ -61,10 +64,11 @@ internal suspend fun refreshWrappedAircraftTiers(
 /** Builds the Wrapped input from the achievements response and the flights and airports already cached on the device. */
 internal suspend fun loadWrappedInput(
     dto: AchievementsDto, readCache: OfflineReadCache, catalogue: AirportOfflineCatalogue?, aircraftTypeApi: AircraftTypeApi? = null,
-    worldmark: WorldmarkPlaces? = null
+    worldmark: WorldmarkPlaces? = null, language: UiLanguage = UiLanguages.fromTag("en")
 ): WrappedInput {
     val worldmarkOnly = worldmark != null
-    val airports = catalogue?.all().orEmpty()
+    val localize = countryNameLocalizer(language)
+    val airports = catalogue?.all().orEmpty().map { it.copy(countryName = it.countryName?.let(localize)) }
     val byIata = if (worldmarkOnly) emptyMap() else airports.associateBy { it.iataCode }
     val ambiguousIata = airports.groupingBy { it.iataCode }.eachCount().filterValues { it > 1 }.keys
     val freshTiers = if (!worldmarkOnly) refreshWrappedAircraftTiers(readCache, aircraftTypeApi) else null
@@ -129,7 +133,7 @@ internal suspend fun loadWrappedInput(
                 WrappedAirport(code = "", name = it.placeName)
             }
     } else emptyList()
-    val more = loadMoreInput(dto, readCache, worldmark)
+    val more = loadMoreInput(dto, readCache, worldmark, language, countryNameLocalizer(language, cachedSourceMayBeLocalized = true))
     val videoHistory = if (worldmarkOnly) null else completedVideoFlightHistory(cachedFlights, dateOnly) { origin, destination ->
         if (origin in ambiguousIata || destination in ambiguousIata) null else {
             val from = byIata[origin]?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }

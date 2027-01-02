@@ -1,5 +1,8 @@
 package io.tripventory.compose.wrapped
 
+import io.tripventory.compose.UiLanguage
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.RoadTripDto
@@ -47,11 +50,18 @@ internal fun visitSpan(precision: String, startsOn: String?, endsOn: String?): W
  * The parts of the Wrapped input that are not flights, read from what the app already cached on the device (visits, trips, top sights,
  * country progress) and from the achievements response. Anything not cached yet is simply empty, so those cards stay out of the deck.
  */
-internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, worldmark: WorldmarkPlaces? = null): WrappedInput {
+internal fun loadMoreInput(
+    dto: AchievementsDto, readCache: OfflineReadCache, worldmark: WorldmarkPlaces? = null,
+    language: UiLanguage = UiLanguages.fromTag("en"), localize: (String) -> String = { it }
+): WrappedInput {
     val worldmarkOnly = worldmark != null
     val progress = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
     val included = progress?.categoryProgress?.filter { it.included }?.map { it.code }?.toSet().orEmpty()
-    val listed = progress?.countries?.filter { it.counts(included) }.orEmpty()
+    // The cached list may be in another language; the territory key is not.
+    val listed = progress?.countries?.filter { it.counts(included) }.orEmpty().map { country ->
+        val name = TerritoryNames.nameFor(country.mapKey, language)
+        if (name == country.mapKey) country else country.copy(name = name)
+    }
     val countries = listed.filter { it.visited }.map {
         worldmark?.countries?.add(it)
         WrappedCountry(
@@ -71,7 +81,8 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, wo
                 span = it.journeySpan()
             )
         }
-    val sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty().map {
+    val sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty().map { cached ->
+        val it = cached.copy(countryName = cached.countryName?.let(localize))
         if (it.visited) worldmark?.sights?.add(it)
         WrappedSight(it.name, it.countryName, it.rank, it.visited, it.elevationMeters, it.latitude, it.longitude,
             it.rarityTier?.let { tier -> RarityTier.entries.firstOrNull { entry -> entry.name == tier } })
