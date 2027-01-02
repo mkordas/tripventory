@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1237": {
-      "owner": "dot-1237-pager-airport",
-      "expectedHead": "b70b54e86ee1c593d387c9a73aa7c86d9cf80abd",
-      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
-      "leaseUntil": "2027-01-02T11:01:05.645Z"
-    }
-  }
+  "leases": {}
 }
