@@ -18,6 +18,7 @@ import kotlinx.serialization.json.Json
 internal suspend fun saveForegroundOverview(
     storage: OfflineCacheStorage, namespace: String, key: String, denialPersistence: Mutex,
     current: () -> Boolean, allowSecondWindow: Boolean, keys: () -> Set<String>,
+    retire: (String) -> (suspend () -> Boolean)?, periodFailureRevision: () -> Long,
     writeIndex: (Set<String>) -> LocalWriteResult, writePayload: () -> LocalWriteResult,
     failureRevision: () -> Long, report: (String, LocalWriteResult) -> Unit,
 ): LocalWriteResult {
@@ -28,6 +29,26 @@ internal suspend fun saveForegroundOverview(
         val index = ChunkedLocalStore(primary, root)
         val failed = LocalWriteResult.Failed("period-index")
         data class IndexWitness(val encoded: String, val manifest: String, val receipt: suspend () -> GenerationReceiptOutcome, val failureRevision: Long)
+        // An unindexed period may still have inaccessible older physical copies.
+        // Confirm their exact retirement before publishing the index; callbacks
+        // must never hold the denial mutex or delay revocation.
+        val retirementRevision = periodFailureRevision()
+        val retired = try {
+            val receipt = denialPersistence.withLock {
+                if (!current()) return LocalWriteResult.Failed("denied")
+                if (key in keys()) suspend { true } else retire(key)
+            }
+            receipt?.let {
+                withTimeoutOrNull(2_000L) { it() }
+                    ?: if (allowSecondWindow && current()) withTimeoutOrNull(2_000L) { it() } else null
+            } == true
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Throwable) { false }
+        currentCoroutineContext().ensureActive()
+        if (!current()) return LocalWriteResult.Failed("denied")
+        if (!retired) return LocalWriteResult.Failed("period-retirement-receipt").also {
+            if (current() && periodFailureRevision() == retirementRevision) report(key, it)
+        }
         val witness = denialPersistence.withLock {
             if (!current()) return LocalWriteResult.Failed("denied")
             val keys = keys() + key

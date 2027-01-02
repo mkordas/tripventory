@@ -614,6 +614,47 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertTrue(pageErrors.isEmpty(), "Cursor recovery must not produce an uncaught page error")
     }
 
+    /** The expansion contract is identical for World Icons and UNESCO heritage. */
+    private fun expandPaintedCollection(toggle: Locator) {
+        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(toggle).hasAttribute("aria-label", "Show items")
+        // A generic painted rectangle is not a disclosure witness. Require
+        // the actual downward chevron, then let pointer entry settle before
+        // one physical press. The failing trace used an instantaneous click
+        // at the correct final (painted) coordinates without pointer seating.
+        val target = toggle.seatPaintedControl { image ->
+            val w = image.width
+            val h = image.height
+            val ink = buildList {
+                for (y in h * 3 / 10 until h * 7 / 10) for (x in w * 3 / 10 until w * 7 / 10) {
+                    val rgb = image.getRGB(x, y)
+                    if (minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145) {
+                        add(x to y)
+                    }
+                }
+            }
+            if (ink.size < maxOf(10, w * h / 150)) false else {
+                val top = ink.minOf { it.second }
+                val bottom = ink.maxOf { it.second }
+                val middle = (top + bottom) / 2
+                fun span(points: List<Pair<Int, Int>>) =
+                    if (points.isEmpty()) 0 else points.maxOf { it.first } - points.minOf { it.first } + 1
+                val across = span(ink)
+                across in maxOf(5, w / 8)..w / 2 &&
+                    bottom - top + 1 in maxOf(3, h / 12)..h / 3 &&
+                    span(ink.filter { it.second <= middle }) >=
+                    span(ink.filter { it.second > middle }) + maxOf(2, w / 20)
+            }
+        }
+        assertThat(toggle).hasAttribute("aria-label", "Show items")
+        // 100ms is the physical press duration, not an application-state wait.
+        page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
+            com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+        // One explicit click must actually change the disclosure state;
+        // never retry the click or infer expansion from a later filter.
+        assertThat(toggle).hasAttribute("aria-label", "Hide items")
+    }
+
     @Test
     @Tag("smoke")
     fun `collected world icon retains published art and contributes to progress`() = withFailureArtifact {
@@ -621,9 +662,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val toggle = page.locator("#world-set-toggle-unesco-sights")
         val rows = page.locator("[id^=world-set-member-unesco-sights-]")
         val pager = page.locator("#world-set-more-unesco-sights")
-        toggle.scrollComposeInMainList()
         assertThat(rows).hasCount(0)
-        toggle.clickPaintedControl("main-scroll-list")
+        expandPaintedCollection(toggle)
         val taj = rows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(taj).hasCount(1, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
@@ -645,14 +685,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Reload reapplies the same Collections hash. The persisted progress
         // may mount before the route's delayed anchor scroll has settled.
         waitForCollectionsAnchor(page)
-        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
-        assertThat(toggle).hasAttribute("aria-label", "Show items")
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
-        // The persisted list offset may arrive after the initial scroll and semantics.
-        // Keep framing and paint confirmation within the same bounded admission.
-        toggle.clickPaintedControl("main-scroll-list", reframeMainList = true)
-        assertThat(toggle).hasAttribute("aria-label", "Hide items")
+        // Reopening after the persisted offset is restored uses the same real
+        // seated disclosure press; require the explicit expansion transition.
+        expandPaintedCollection(toggle)
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,
             com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
@@ -1107,43 +1144,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(mixed).hasCount(0)
         val card = page.locator("#world-set-unesco-heritage")
         fun expandCategory() {
-            toggle.scrollComposeInMainList(minimumStableMillis = 350L)
-            assertThat(toggle).hasAttribute("aria-label", "Show items")
-            // A generic painted rectangle is not a disclosure witness. Require
-            // the actual downward chevron, then let pointer entry settle before
-            // one physical press. The failing trace used an instantaneous click
-            // at the correct final (painted) coordinates without pointer seating.
-            val target = toggle.seatPaintedControl { image ->
-                val w = image.width
-                val h = image.height
-                val ink = buildList {
-                    for (y in h * 3 / 10 until h * 7 / 10) for (x in w * 3 / 10 until w * 7 / 10) {
-                        val rgb = image.getRGB(x, y)
-                        if (minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145) {
-                            add(x to y)
-                        }
-                    }
-                }
-                if (ink.size < maxOf(10, w * h / 150)) false else {
-                    val top = ink.minOf { it.second }
-                    val bottom = ink.maxOf { it.second }
-                    val middle = (top + bottom) / 2
-                    fun span(points: List<Pair<Int, Int>>) =
-                        if (points.isEmpty()) 0 else points.maxOf { it.first } - points.minOf { it.first } + 1
-                    val across = span(ink)
-                    across in maxOf(5, w / 8)..w / 2 &&
-                        bottom - top + 1 in maxOf(3, h / 12)..h / 3 &&
-                        span(ink.filter { it.second <= middle }) >=
-                        span(ink.filter { it.second > middle }) + maxOf(2, w / 20)
-                }
-            }
-            assertThat(toggle).hasAttribute("aria-label", "Show items")
-            // 100ms is the physical press duration, not an application-state wait.
-            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
-                com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
-            // One explicit click must actually change the disclosure state;
-            // never retry the click or infer expansion from a later filter.
-            assertThat(toggle).hasAttribute("aria-label", "Hide items")
+            expandPaintedCollection(toggle)
             mixed.waitFor()
         }
         if (evidenceRequested("unesco-summary-wide")) {

@@ -71,6 +71,35 @@ class ScreenshotSelectionTest(unittest.TestCase):
         owners = screens.scenario_owners(root)
         self.assertEqual(len(set(owners[name] for name in ranking)), 3)
 
+    def test_personal_records_includes_relocated_aviation_and_denial_evidence(self):
+        names, unknown = screens.select("flights, personal-records, overview", [])
+        self.assertFalse(unknown)
+        records = [name for name, _ in screens.VIEWS["personal-records"]]
+        self.assertEqual(len(records), 18)
+        self.assertTrue(all(name in names for name in records))
+        # Current main also includes the three additional Overview period/atlas/emblem views.
+        expected = [name for group in ("flights", "personal-records", "overview")
+                    for name, _ in screens.VIEWS[group]]
+        self.assertEqual(len(expected), len(set(expected)))
+        self.assertEqual(names, expected)
+        self.assertTrue({"overview-range-phone", "overview-first-atlas-phone",
+                         "overview-collected-emblem-wide-dark"}.issubset(names))
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        owners = screens.scenario_owners(root)
+        for group in (
+            ["overview-ranked-denied-wide", "overview-ranked-recovered-wide"],
+            ["overview-rarest-denied-wide", "overview-rarest-recovered-wide"],
+            ["overview-fleet-prior-wide", "overview-fleet-denied-wide",
+             "overview-fleet-restored-wide", "overview-fleet-restored-phone"],
+            ["overview-flight-map-closed-wide", "overview-flight-map-open-wide"],
+            ["overview-flight-map-closed-phone", "overview-flight-map-open-phone"],
+        ):
+            self.assertEqual(len(set(owners[name] for name in group)), 1)
+        for changed in ("AirportInsights.kt", "AviationShelves.kt", "map/FlightRouteMapPanel.kt"):
+            selected, unmapped = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/" + changed])
+            self.assertFalse(unmapped)
+            self.assertTrue(all(name in selected for name in records))
+
     def test_atlas_country_card_paths_have_real_feature_evidence(self):
         names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/CountryDefinitionSection.kt"])
         self.assertEqual(names, [n for n, _ in screens.VIEWS["overview-country-card"]])

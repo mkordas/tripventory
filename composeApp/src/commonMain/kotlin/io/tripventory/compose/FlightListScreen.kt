@@ -13,8 +13,9 @@ import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -36,7 +37,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -44,21 +44,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -80,7 +68,7 @@ import io.tripventory.compose.common.resolveScreenState
 
 /** Stack text-heavy controls instead of squeezing them at accessibility font scales. */
 internal fun flightHistoryControlsInline(widthDp: Float, fontScale: Float): Boolean =
-    widthDp / fontScale.coerceAtLeast(1f) >= 260f
+    widthDp / fontScale.coerceAtLeast(1f) >= 300f
 
 internal fun flightHistoryStateKind(flightCount: Int, availability: FlightHistoryAvailability): ScreenStateKind =
     resolveScreenState(
@@ -120,9 +108,6 @@ internal fun FlightHistoryHeader(
     onAddOrClose: () -> Unit,
     onImport: () -> Unit,
     onTools: () -> Unit,
-    toolsFocusRequester: FocusRequester,
-    firstRecordFocusRequester: FocusRequester?,
-    onToolsFocusAttached: (Boolean) -> Unit,
     onPreview: (() -> Unit)? = null,
 ) {
     // Observe the canonical state inside this lazy item's composition. Do not rely on
@@ -132,19 +117,21 @@ internal fun FlightHistoryHeader(
         if (platformIsDevEnvironment()) println("TV_HISTORY_STAGE UI_HEADER_" + availability.name)
         onDispose {}
     }
-    val notifyToolsFocus by rememberUpdatedState(onToolsFocusAttached)
-    DisposableEffect(toolsFocusRequester) {
-        notifyToolsFocus(true)
-        onDispose { notifyToolsFocus(false) }
-    }
     val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val total: @Composable (Modifier) -> Unit = { modifier ->
-            Text(if (availability.hasKnownTotal) flightHistoryCountText(strings, flights.size) else "—", modifier = modifier.testTag("flight-history-total"),
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            if (availability.hasKnownTotal) {
-                Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val summary: @Composable (Modifier, Boolean) -> Unit = { modifier, wide ->
+            Column(modifier) {
+                Text(
+                    if (availability.hasKnownTotal) flightHistoryCountText(strings, flights.size) else "—",
+                    modifier = Modifier.fillMaxWidth().testTag("flight-history-total"),
+                    style = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+
+                if (availability.hasKnownTotal) {
+                    Text(strings.text("flight.list.summary", airports), style = if (wide) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         val capture: @Composable () -> Unit = {
@@ -152,16 +139,47 @@ internal fun FlightHistoryHeader(
                 Text(strings.text(if (editing) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.FLIGHT_ADD))
             }
         }
+        val actions: @Composable (Boolean) -> Unit = { includeCapture ->
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (includeCapture) capture()
+                if (onPreview != null) {
+                    TextButton(onClick = onPreview, modifier = Modifier.testTag("flight-plans-open")) {
+                        Text(strings.text("flight.plans.open"))
+                    }
+                }
+                TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
+                    Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
+                }
+                var toolsFocused by remember { mutableStateOf(false) }
+                Box(Modifier.testTag("flight-airport-tools")) {
+                    TextButton(onClick = onTools, modifier = Modifier.onFocusChanged { toolsFocused = it.isFocused }
+                        .testTag(if (toolsFocused) "flight-airport-tools-focused" else "flight-airport-tools-action")) {
+                        Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.AIRPORT_QUERY))
+                    }
+                }
+            }
+        }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            if (flightHistoryControlsInline(maxWidth.value, LocalDensity.current.fontScale)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f)) { total(Modifier) }
-                    capture()
+            val width = maxWidth
+            val fontScale = LocalDensity.current.fontScale
+            if (width >= 720.dp * fontScale.coerceAtLeast(1f)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    summary(Modifier.weight(1f), true)
+                    actions(true)
                 }
             } else {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    total(Modifier.fillMaxWidth())
-                    capture()
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (flightHistoryControlsInline(width.value, fontScale)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            summary(Modifier.weight(1f), false)
+                            capture()
+                        }
+                    } else {
+                        summary(Modifier.fillMaxWidth(), false)
+                        capture()
+                    }
+                    actions(false)
                 }
             }
         }
@@ -186,45 +204,6 @@ internal fun FlightHistoryHeader(
             )
             FlightHistoryAvailability.LOADING -> LoadingState(tag = "flight-history-availability")
             FlightHistoryAvailability.READY -> Unit
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (onPreview != null) {
-                TextButton(onClick = onPreview, modifier = Modifier.testTag("flight-plans-open")) {
-                    Text(strings.text("flight.plans.open"))
-                }
-            }
-            TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
-                Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
-            }
-            var toolsFocused by remember { mutableStateOf(false) }
-            Box(Modifier.testTag("flight-airport-tools")) {
-                TextButton(
-                    onClick = onTools,
-                    modifier = Modifier.focusRequester(toolsFocusRequester)
-                        .focusProperties {
-                            if (toolsOpen && firstRecordFocusRequester != null) next = firstRecordFocusRequester
-                        }
-                        .onFocusChanged { toolsFocused = it.isFocused }
-                        // Like the Records tiles themselves, bridge browser keyboard
-                        // traversal across adjacent lazy items. Focus properties alone
-                        // can let Tab skip the first record and dispose the whole grid.
-                        // Preserve the usual traversal when closed or when no target is attached.
-                        .onPreviewKeyEvent { event ->
-                            if (!toolsOpen || event.type != KeyEventType.KeyDown || event.key != Key.Tab ||
-                                event.isShiftPressed || event.isCtrlPressed || event.isMetaPressed || event.isAltPressed
-                            ) return@onPreviewKeyEvent false
-                            val first = firstRecordFocusRequester ?: return@onPreviewKeyEvent false
-                            try {
-                                first.requestFocus(FocusDirection.Next)
-                            } catch (_: IllegalStateException) {
-                                false
-                            }
-                        }
-                        .testTag(if (toolsFocused) "flight-airport-tools-focused" else "flight-airport-tools-action")
-                ) {
-                    Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else "flight.list.airport_tools"))
-                }
-            }
         }
     }
 }
@@ -405,8 +384,12 @@ internal fun LazyListScope.flightHistoryItems(
                 month.length == 4 -> month
                 else -> "${strings.monthName(month.takeLast(2).toInt())} ${month.take(4)}"
             }
-            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-month-${month ?: "unknown"}"))
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-month-${month ?: "unknown"}"))
+                androidx.compose.material3.HorizontalDivider(Modifier.weight(1f))
+            }
         }
         flightCards(entries)
     }

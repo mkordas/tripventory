@@ -5,6 +5,8 @@ import io.tripventory.compose.AccessTokenProvider
 import io.tripventory.compose.GoogleAuthProvider
 import io.tripventory.compose.GoogleLoginGeneration
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.RoadTripApi
+import io.tripventory.compose.timeline.LogbookApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -45,6 +47,11 @@ internal class StoryScope(
     /** Reuse the exact #1138 login-pinned transport for the review's place queries.
      * Its existing factory name reflects its first caller; the guard covers every request. */
     fun reviewApi(api: TravelDataApi): TravelDataApi? = generation?.takeIf { current() }?.let(api::forBoardingPassLogin)
+    fun recordActionApi(api: TravelDataApi, currentAction: () -> Boolean): TravelDataApi? =
+        generation?.takeIf { current() && currentAction() }?.let { api.forRecordActionLogin(it, currentAction) }
+
+    suspend fun recordRoadTrips(api: RoadTripApi) = generation?.takeIf { current() }?.let { api.listForRecordLogin(it) }
+    suspend fun recordEras(api: LogbookApi) = generation?.takeIf { current() }?.let { api.erasForRecordLogin(it) }
 
     val tokens = object : AccessTokenProvider {
         override suspend fun accessTokenOrNull(): String? {

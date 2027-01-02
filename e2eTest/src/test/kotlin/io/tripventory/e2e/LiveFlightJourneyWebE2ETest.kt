@@ -195,6 +195,26 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         assertTrue(!page.locator("#flight-journey-map").isVisible, "A removed flight cannot remain visible from a saved plan")
     }
 
+    /** The actual 18dp airplane glyph has a central fuselage and two wings in
+     * the 48dp target. Contrast is relative to the surrounding button surface,
+     * so light/dark themes work and map pixels alone do not admit an input. */
+    private fun flightControlInk(image: java.awt.image.BufferedImage): Boolean {
+        fun luminance(x: Double, y: Double): Double {
+            val rgb = image.getRGB((x * (image.width - 1)).toInt(), (y * (image.height - 1)).toInt())
+            return (((rgb ushr 16) and 255) + ((rgb ushr 8) and 255) + (rgb and 255)) / 3.0
+        }
+        val surroundings = listOf(luminance(0.5, 0.22), luminance(0.22, 0.5), luminance(0.78, 0.5), luminance(0.5, 0.78)).sorted()
+        val background = (surroundings[1] + surroundings[2]) / 2
+        fun ink(x: Double, y: Double) = kotlin.math.abs(luminance(x, y) - background) >= 65
+        val fuselage = listOf(0.32, 0.37, 0.42, 0.47, 0.52, 0.57, 0.62, 0.67).count { y ->
+            listOf(0.47, 0.50, 0.53).any { ink(it, y) }
+        }
+        val wings = listOf(0.42, 0.44, 0.46, 0.48, 0.50, 0.52, 0.54, 0.56).any { y ->
+            listOf(0.35, 0.38, 0.41, 0.44).any { ink(it, y) } && listOf(0.56, 0.59, 0.62, 0.65).any { ink(it, y) }
+        }
+        return fuselage >= 5 && wings
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -208,7 +228,14 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         page.locator("#explore-sight-map").waitFor()
         val entry = page.locator("#explore-flight-mode")
-        entry.clickCompose()
+        // The clickable map controls move when the phone dock settles; a
+        // semantic-only rectangle previously hit 32 px above the painted icon.
+        val button = entry.requireStablePaintedBounds(
+            verticalInset = 0.0, containerId = "explore-sight-map",
+            minimumTargetHeight = 47.5, paintReady = ::flightControlInk
+        )
+        assertTrue(entry.isEnabled)
+        page.mouse().click(button.x + button.width / 2.0, button.y + button.height / 2.0)
         val panel = page.locator("#flight-window-panel")
         panel.waitFor()
         val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())

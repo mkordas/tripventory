@@ -46,7 +46,7 @@ class OverviewStatsHonestTextTest {
         val en = UiStrings(UiLanguages.fromTag("en"))
         assertEquals("0m", airTime(en, 0))
         assertEquals("1h 0m", airTime(en, 60))
-        assertEquals("At least 50m", averageAirTimeCaption(en, 100, 2, StatisticsCoverage.fromInputs(1, 1)))
+        assertEquals("Timed flights: 1h 40m avg.", averageAirTimeCaption(en, 100, 2, StatisticsCoverage.fromInputs(1, 1)))
     }
 
     @Test
@@ -101,15 +101,30 @@ class OverviewStatsHonestTextTest {
     }
 
     @Test
-    fun `average duration is shown for known minutes and marked as a lower bound when partial`() {
+    fun `average duration uses the known timed flights denominator and labels partial coverage`() {
         val strings = UiStrings(UiLanguages.fromTag("en"))
         assertEquals(airTime(strings, 125), averageAirTimeCaption(strings, 250, 2, StatisticsCoverage.COMPLETE))
         assertEquals(
-            "At least " + airTime(strings, 62),
+            "Timed flights: 2h 5m avg.",
             averageAirTimeCaption(strings, 125, 2, StatisticsCoverage.fromInputs(1, 1))
         )
+        assertEquals("Timed flights: 1h 40m avg.", averageAirTimeCaption(strings, 100, 3, StatisticsCoverage.fromInputs(1, 2)))
+        assertEquals("At least 1h 40m", honestStatisticValue(strings, StatisticsCoverage.fromInputs(1, 2), airTime(strings, 100)))
         assertNull(averageAirTimeCaption(strings, 0, 2, StatisticsCoverage.fromInputs(0, 2)))
+        assertNull(averageAirTimeCaption(strings, 100, 3, StatisticsCoverage.fromInputs(1, 1)))
+        assertNull(averageAirTimeCaption(strings, 100, 3, StatisticsCoverage.fromInputs(2, 0)))
         assertNull(averageAirTimeCaption(strings, 0, 0, StatisticsCoverage.COMPLETE))
+        val expected = mapOf(
+            "de" to "Flüge mit Zeiten: {0} im Schnitt", "en" to "Timed flights: {0} avg.",
+            "es" to "Vuelos con horas: {0} de media", "fr" to "Vols avec horaires : {0} en moyenne",
+            "it" to "Voli con orari: {0} in media", "pl" to "Loty z godzinami: śr. {0}",
+            "pt" to "Voos com horários: média de {0}",
+        )
+        UiLanguages.supported.forEach { locale ->
+            val localized = UiStrings(locale)
+            assertEquals(expected.getValue(locale.code).replace("{0}", airTime(localized,100)),
+                averageAirTimeCaption(localized,100,3,StatisticsCoverage.fromInputs(1,2)),locale.code)
+        }
     }
 
     @Test

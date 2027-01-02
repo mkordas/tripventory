@@ -71,11 +71,17 @@ internal class OfflineCopyStatus(
     val messageKey: String?
         get() = when {
             LocalWriteResult.QuotaExceeded in failures.values -> UiText.OFFLINE_COPY_STORAGE_FULL
-            failures.isNotEmpty() || dateOnlyReceipt.status == DateOnlyReceiptStatus.Failed -> UiText.OFFLINE_COPY_FAILED
-            overviewUnconfirmed || dateOnlyReceipt.status == DateOnlyReceiptStatus.Unconfirmed -> UiText.OFFLINE_COPY_UNCONFIRMED
+            failures.values.any { !unconfirmedOverview(it) } ||
+                dateOnlyReceipt.status == DateOnlyReceiptStatus.Failed -> UiText.OFFLINE_COPY_FAILED
+            overviewUnconfirmed || failures.values.any(::unconfirmedOverview) ||
+                dateOnlyReceipt.status == DateOnlyReceiptStatus.Unconfirmed -> UiText.OFFLINE_COPY_UNCONFIRMED
             dateOnlyReceipt.status == DateOnlyReceiptStatus.Pending -> UiText.OFFLINE_COPY_PENDING
             else -> null
         }
+
+    private fun unconfirmedOverview(result: LocalWriteResult): Boolean =
+        result == LocalWriteResult.Failed("period-index-unconfirmed") ||
+            result == LocalWriteResult.Failed("period-retirement-unconfirmed")
 
     fun record(key: String, result: LocalWriteResult) {
         val prior = failures[key]

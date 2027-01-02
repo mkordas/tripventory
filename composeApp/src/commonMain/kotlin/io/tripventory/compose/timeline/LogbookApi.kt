@@ -20,9 +20,10 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.compose.AccessTokenProvider
-import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.GoogleAuthProvider
 import io.tripventory.compose.GoogleLoginGeneration
+import kotlinx.coroutines.CancellationException
+import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.OfflineMode
 import kotlinx.io.IOException
 import io.tripventory.compose.previewAccountNamespace
@@ -43,6 +44,9 @@ interface LogbookApi {
 
     /** The dated years of the user's history, oldest first (the Overview Era scrubber); the first page always carries them. */
     suspend fun eras(): List<LogbookEraDto> = page(cursor = null, year = null, limit = 1).eras
+
+    /** The Overview record reader must not use a later login, even of the same subject. */
+    suspend fun erasForRecordLogin(generation: GoogleLoginGeneration): List<LogbookEraDto>? = null
 
     /** Prior-year events on [date]'s month/day (the device's local ISO date); empty when nothing matches. */
     suspend fun onThisDay(date: String, cursor: String? = null, limit: Int = 30): OnThisDayPageDto = throw UnsupportedOperationException("On this day is not supported by this API")
@@ -93,6 +97,38 @@ class KtorLogbookApi(
         }
     }
 
+
+    override suspend fun erasForRecordLogin(generation: GoogleLoginGeneration): List<LogbookEraDto>? {
+        val provider = accessTokens as? GoogleAuthProvider ?: return null
+        suspend fun checkLogin() {
+            currentCoroutineContext().ensureActive()
+            if (provider.loginGeneration?.value !== generation) throw CancellationException("Record login changed")
+        }
+        checkLogin()
+        try {
+            val scoped = object : AccessTokenProvider {
+                override suspend fun accessTokenOrNull(): String? {
+                    checkLogin()
+                    return provider.accessTokenOrNull().also { checkLogin() }
+                }
+                override suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? {
+                    checkLogin()
+                    return provider.refreshAccessTokenAfterUnauthorized(failedToken).also { checkLogin() }
+                }
+            }
+            return KtorLogbookApi(http, baseUrl, scoped, languageTag).call { token ->
+                checkLogin()
+                if (token == null) throw CancellationException("Record login unavailable")
+                http.get("$baseUrl/api/v1/logbook") {
+                    header(HttpHeaders.Authorization, "Bearer $token")
+                    header(HttpHeaders.AcceptLanguage, languageTag)
+                    parameter("limit", 1)
+                }.body<LogbookPageDto>().eras
+            }
+        } finally {
+            checkLogin()
+        }
+    }
 
     override suspend fun page(cursor: String?, year: Int?, limit: Int): LogbookPageDto = call { token ->
         http.get("$baseUrl/api/v1/logbook") {

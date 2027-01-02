@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -191,18 +192,23 @@ internal suspend fun settleOverviewRarityScrollMirror(
             false -> if (++aligned >= 8) return true
             true -> {
                 aligned = 0
-                // A stale native origin may survive Compose's tiny scroll pulses.
-                // Reconcile it once only while the same real frame is still valid.
-                if (!repairAttempted && observed != null && current() && frame() == observed) {
-                    repairAttempted = true
-                    if (repairMirror(observed)) {
-                        nextFrame()
-                        currentCoroutineContext().ensureActive()
-                        continue
+                // Prefer main's exact native-origin reconciliation. Reobserve
+                // the authorized real frame after each mechanism, even if its
+                // immediate result is false: the browser mirror can settle later.
+                // Only a still-confirmed mismatch permits the existing reversible
+                // Compose pulses; never disable user scrolling to reset the mirror.
+                if (observed != null && current() && frame() == observed) {
+                    when {
+                        !repairAttempted -> {
+                            repairAttempted = true
+                            repairMirror(observed)
+                        }
+                        else -> {
+                            if (++pulses > 2) return false
+                            refreshOverviewRarityScrollMirror(current, frame, position, mirrorNeedsRefresh, pulsePx, move, nextFrame)
+                        }
                     }
                 }
-                if (++pulses > 2) return false
-                refreshOverviewRarityScrollMirror(current, frame, position, mirrorNeedsRefresh, pulsePx, move, nextFrame)
             }
             null -> aligned = 0
         }
@@ -704,7 +710,7 @@ internal fun OverviewRarestFindsBand(
         }
         if (state.failed && !disconnected) {
             TextButton(onClick = { focus.clearFocus(force = true); onRetry() },
-                modifier = Modifier.testTag("overview-rarest-finds-retry")) {
+                modifier = Modifier.heightIn(min = 48.dp).testTag("overview-rarest-finds-retry")) {
                 Text(strings.text(UiTextEntity.RETRY))
             }
         }

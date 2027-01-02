@@ -31,6 +31,7 @@ import kotlinx.coroutines.ensureActive
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import io.tripventory.compose.story.LocalStoryScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +54,8 @@ import kotlinx.serialization.builtins.ListSerializer
 internal data class OverviewSightsState(
     val sights: List<SightCatalogItemDto>? = null,
     val loadError: Boolean = false,
-    val retry: () -> Unit = {}
+    val retry: () -> Unit = {},
+    val sourceProjection: PrivateHistoryProjection<List<SightCatalogItemDto>>? = null,
 )
 
 @Composable
@@ -65,51 +67,56 @@ internal fun rememberOverviewSights(
     refreshKey: Any?,
     enabled: Boolean = true
 ): OverviewSightsState {
+    val login = LocalStoryScope.current
+    fun ownerCurrent() = login?.current() != false
+    val recordApi = remember(login, api) { if (login == null) api else login.reviewApi(api) }
     val serializer = ListSerializer(SightCatalogItemDto.serializer())
     val key = OfflineReadCache.KEY_TOP_SIGHTS
-    val privateFrame = privateHistoryFrame(readCache, listOf(key))
+    val frame = privateHistoryFrame(readCache, listOf(key))
     val disconnected by OfflineMode.disconnected.collectAsState()
-    var sights by remember(accountNamespace, readCache, languageTag, privateFrame.key) {
-        mutableStateOf(readCache.load(key, serializer).takeUnless { readCache.privateReadDenied(key) })
+    var projection by remember(accountNamespace, readCache, languageTag, login) {
+        mutableStateOf(readCache.load(key, serializer).takeUnless { readCache.privateReadDenied(key) }
+            ?.let { PrivateHistoryProjection(readCache, readCache.privateReadRevocations.value, it) })
     }
-    var loadError by remember(accountNamespace, readCache, languageTag) { mutableStateOf(false) }
-    var retryTick by remember(accountNamespace, readCache) { mutableIntStateOf(0) }
+    var loadError by remember(accountNamespace, readCache, languageTag, login) { mutableStateOf(false) }
+    var retryTick by remember(accountNamespace, readCache, login) { mutableIntStateOf(0) }
 
-    LaunchedEffect(api, accountNamespace, readCache, languageTag, refreshKey, retryTick, enabled, disconnected) {
-        if (!enabled) return@LaunchedEffect
+    LaunchedEffect(recordApi, accountNamespace, readCache, languageTag, refreshKey, retryTick, enabled, disconnected, login) {
+        if (!enabled || !ownerCurrent()) return@LaunchedEffect
         loadError = false
         if (disconnected) {
-            if (readCache.privateReadDenied(key)) sights = null
-            loadError = sights == null
+            if (projection?.visible(readCache, listOf(key)) == null) projection = null
+            loadError = projection == null
             return@LaunchedEffect
         }
-        val attempt = readCache.beginPrivateRead(key)
-        val result = cancellableRunCatching { api.listTopSights() }
+        val epoch = readCache.privateReadRevocations.value.accountEpoch
+        // Share the denial recovery protocol with the other record sources. A fresh grant
+        // is not published until a denied older offline copy has been replaced durably.
+        val fallback = projection?.takeIf { it.visible(readCache, listOf(key)) != null }
+        val result = readRecordPrivateSource(readCache, key, serializer, fallback?.value,
+            expectedAccountEpoch = epoch,
+            grantFresh = { attempt, value -> readCache.grantTopSights(attempt, value, ::ownerCurrent) },
+            ownerCurrent = ::ownerCurrent) { recordApi?.listTopSights()?.sortedBy(SightCatalogItemDto::rank) }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.currentPrivateRead(key, attempt)) {
-            // A newer authority attempt owns the source. Never present an older
-            // count as the result of this refresh; an explicit retry can recover.
-            sights = null
-            loadError = true
-            return@LaunchedEffect
+        if (!ownerCurrent() || epoch != readCache.privateReadRevocations.value.accountEpoch) return@LaunchedEffect
+        val value = result.value
+        val stamp = result.freshRevocation
+        // Only a normal read failure may return the same previously authorized
+        // fallback. A superseded attempt or failed durable grant returns null:
+        // clear the old count and show Retry, even if its old stamp still matches.
+        projection = when {
+            value != null && stamp != null -> PrivateHistoryProjection(readCache, stamp, value)
+                .takeIf { it.visible(readCache, listOf(key)) != null }
+            value != null && value === fallback?.value -> fallback
+                ?.takeIf { it.visible(readCache, listOf(key)) != null }
+            else -> null
         }
-        val fresh = result.getOrNull()
-        if (fresh != null) {
-            val sorted = fresh.sortedBy(SightCatalogItemDto::rank)
-            if (!readCache.grantTopSights(attempt, sorted) ||
-                !readCache.currentPrivateRead(key, attempt) || readCache.privateReadDenied(key)) {
-                sights = null
-                loadError = true
-                return@LaunchedEffect
-            }
-            sights = sorted
-        } else if (isAuthoritativeDenial(result.exceptionOrNull())) {
-            sights = null
-            readCache.resolvePrivateRead(key, attempt, false, listOf(key))
-        }
-        loadError = result.isFailure && sights == null
+        loadError = projection == null
     }
-    return OverviewSightsState(sights.takeUnless { privateFrame.denied }, loadError || privateFrame.denied, retry = { retryTick++ })
+    val visible = projection?.takeIf { ownerCurrent() && !frame.denied && it.visible(readCache, listOf(key)) != null }
+    return OverviewSightsState(visible?.value, loadError || frame.denied || (projection != null && visible == null),
+        retry = { if (ownerCurrent()) retryTick++ }, sourceProjection = visible)
+
 }
 
 /** A single action in the map card, not a second dashboard section. */

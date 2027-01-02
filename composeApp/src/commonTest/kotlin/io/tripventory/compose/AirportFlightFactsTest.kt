@@ -215,6 +215,41 @@ class AirportFlightFactsTest {
     }
 
     @Test
+    fun rankingSessionRetiresSameSubjectWhileHeldAndAllowsNewReader() = runTest {
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
+        for (refused in listOf(false, true)) {
+            val cache = OfflineReadCache(MapSettings(), "ranking-login-$refused")
+            val retired = GoogleLoginGeneration("same-owner")
+            var current = retired
+            val reader = UnvisitedTimelineReader(cache, backgroundScope, sessionCurrent = { current === retired })
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val stamp = cache.privateReadRevocations.value
+            val pending = async {
+                reader.read(stamp, listOf(key), null, { true }, { true }) {
+                    entered.complete(Unit)
+                    release.await()
+                    if (refused) throw ApiCallException(403, "Forbidden")
+                    emptyList()
+                }
+            }
+            entered.await()
+            current = GoogleLoginGeneration(retired.subject)
+            release.complete(Unit)
+            assertNull(pending.await())
+            assertFalse(cache.privateReadDenied(key))
+            assertNull(cache.load(key, serializer))
+            val fresh = current
+            val currentReader = UnvisitedTimelineReader(cache, backgroundScope, sessionCurrent = { current === fresh })
+            assertEquals(emptyList(), currentReader.readAutomatic(stamp, refreshExisting = true, connected = { true }) {
+                emptyList()
+            }?.visible(cache, listOf(key)))
+            assertEquals(emptyList(), cache.load(key, serializer))
+        }
+    }
+
+    @Test
     fun automaticTimelineResponseFromRetiredOwnerCannotGrantOrDeny() = runTest {
         val key = OfflineReadCache.KEY_VISIT_TIMELINE
         val serializer = ListSerializer(VisitTimelineEntryDto.serializer())

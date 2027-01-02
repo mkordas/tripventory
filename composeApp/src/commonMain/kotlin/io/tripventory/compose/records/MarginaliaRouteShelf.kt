@@ -18,8 +18,8 @@ import io.tripventory.shared.offline.OfflineReadCache
 internal fun rememberMarginaliaRouteShelf(
     api: TravelDataApi, account: String, cache: OfflineReadCache, controller: AppSessionController,
     offlineStatus: OfflineCopyStatus, provider: GoogleAuthProvider?, googleAccount: MutableState<GoogleAccount?>,
-    route: MutableState<AppRoute>, tools: MutableState<Boolean>, visitRevision: MutableState<Int>,
-    prefsRevision: MutableState<Int>, noAirport: () -> Boolean, enabled: Boolean, strings: UiStrings,
+    route: MutableState<AppRoute>, visitRevision: MutableState<Int>,
+    prefsRevision: MutableState<Int>, enabled: Boolean, strings: UiStrings,
 ): MarginaliaShelfState {
     val login = LocalStoryScope.current
     val scoped = remember(api, account, provider, login) {
@@ -34,7 +34,7 @@ internal fun rememberMarginaliaRouteShelf(
     val sourceKey = key()
     return rememberMarginaliaShelf(scoped, account, cache, sourceKey,
         liveSource = {
-            route.value == AppRoute.Flights && tools.value && noAirport() &&
+            route.value == AppRoute.Overview && controller.flightHistoryAvailability.value.hasKnownTotal &&
                 controller.briefingAccessAllowed.value && sourceKey == key()
         },
         ownerCurrent = ::ownerCurrent, enabled = enabled, strings = strings, ownerKey = login,

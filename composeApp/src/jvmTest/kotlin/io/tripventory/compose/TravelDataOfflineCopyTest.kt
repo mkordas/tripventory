@@ -13,6 +13,20 @@ class TravelDataOfflineCopyTest {
     private val cache = OfflineReadCache(storage, onSave = status::record)
 
     @Test
+    fun diagnosticNeverReportsRawPrivateKeysOrFailureText() {
+        val events = mutableListOf<String>()
+        val observed = OfflineCopyStatus { events.add(it) }
+        val privateKey = "overview_stats_v3_private-date"
+        observed.record(privateKey, io.tripventory.shared.offline.store.LocalWriteResult.Failed("secret payload"))
+        observed.record(privateKey, io.tripventory.shared.offline.store.LocalWriteResult.Failed("secret payload"))
+        observed.record(privateKey, io.tripventory.shared.offline.store.LocalWriteResult.Stored)
+        observed.record(OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS,
+            io.tripventory.shared.offline.store.LocalWriteResult.Failed("period-index-receipt"))
+        assertEquals(listOf("scope=overview-period outcome=other", "scope=overview-period outcome=stored",
+            "scope=overview-index outcome=period-index-receipt"), events)
+    }
+
+    @Test
     fun diagnosticNeverIncludesPrivateOrUnrecognizedFailureText() {
         val messages = mutableListOf<String>()
         val observed = OfflineCopyStatus { messages.add(it) }
@@ -47,6 +61,22 @@ class TravelDataOfflineCopyTest {
         assertEquals(UiText.OFFLINE_COPY_UNCONFIRMED, status.messageKey)
         status.recordDateOnlyReceipt(receipt.copy(attempt = 3, status = io.tripventory.shared.offline.DateOnlyReceiptStatus.Failed))
         assertEquals(UiText.OFFLINE_COPY_FAILED, status.messageKey)
+    }
+
+    @Test
+    fun slowOverviewReceiptIsUnconfirmedAndNeverClearsAnIndependentFailure() {
+        val key = OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS
+        status.record(key, io.tripventory.shared.offline.store.LocalWriteResult.Failed("period-index-unconfirmed"))
+        val period = "overview_stats_v3_all"
+        status.record(period, io.tripventory.shared.offline.store.LocalWriteResult.Failed("period-retirement-unconfirmed"))
+        assertEquals(UiText.OFFLINE_COPY_UNCONFIRMED, status.messageKey)
+        status.record(period, io.tripventory.shared.offline.store.LocalWriteResult.Stored)
+        status.record("visits", io.tripventory.shared.offline.store.LocalWriteResult.Failed("write"))
+        assertEquals(UiText.OFFLINE_COPY_FAILED, status.messageKey)
+        status.record(key, io.tripventory.shared.offline.store.LocalWriteResult.Stored)
+        assertEquals(UiText.OFFLINE_COPY_FAILED, status.messageKey)
+        status.record("visits", io.tripventory.shared.offline.store.LocalWriteResult.Stored)
+        assertNull(status.messageKey)
     }
 
     @Test

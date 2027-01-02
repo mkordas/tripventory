@@ -28,6 +28,7 @@ internal class OverviewOwnedReceipt(
     private val retire: (String) -> (suspend () -> Boolean)?,
     private val writeIndex: (Set<String>) -> LocalWriteResult,
     private val writePayload: (String, String) -> LocalWriteResult,
+    private val clearLegacy: (String) -> Unit,
     private val failureRevision: (String) -> Long,
     private val report: (String, LocalWriteResult) -> Unit,
 ) {
@@ -112,6 +113,9 @@ internal class OverviewOwnedReceipt(
                     }
                     denialLock.withLock finalLock@ {
                         if (!current() || key !in keys()) return@finalLock failure("retired-owner")
+                        // Retirement wrote an independent legacy tombstone. Remove it
+                        // only once the exact replacement and its index are durable.
+                        clearLegacy(key)
                         if (failureRevision(key) == revision) report(key, LocalWriteResult.Stored)
                         LocalWriteResult.Stored
                     }

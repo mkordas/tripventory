@@ -35,6 +35,19 @@ class FlightHeaderDurationTest {
     }
 
     @Test
+    fun `history never assigns the original arrival clock to a diverted destination`() {
+        val partial = flight.copy(scheduledDepartureLocal = "2020-05-01T08:00", scheduledArrivalLocal = "2020-05-01T09:40",
+            actualDepartureLocal = "2020-05-02T00:10", actualDepartureOffset = "+02:00")
+        val expected = FlightHeaderTimes("2020-05-02T00:10", null, true, null, showBasis = true)
+        assertEquals(expected, flightHistoryTimes(partial))
+        assertEquals(expected, flightHistoryTimes(partial.copy(status = "DIVERTED", destinationIata = "FRA", actualDestinationIata = "CDG")))
+        val arrivalOnly = flight.copy(scheduledDepartureLocal = "2020-05-01T08:00", scheduledArrivalLocal = "2020-05-01T09:40",
+            actualArrivalLocal = "2020-05-02T01:10", actualArrivalOffset = "+02:00")
+        assertEquals(FlightHeaderTimes(null, "2020-05-02T01:10", true, null, showBasis = false), flightHistoryTimes(arrivalOnly))
+        assertEquals(flightHeaderTimes(flight), flightHistoryTimes(flight))
+    }
+
+    @Test
     fun `diverted timezone facts use actual airport and offsets or an explicitly scheduled pair`() {
         val diverted = flight.copy(
             status = "DIVERTED", originIata = "KRK", destinationIata = "FRA", actualDestinationIata = "LHR",

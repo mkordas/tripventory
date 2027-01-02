@@ -3,6 +3,7 @@ package io.tripventory.e2e
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.Request
 import com.microsoft.playwright.Route
@@ -46,13 +47,194 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         assertTrue(frame.y >= 0 && frame.y + frame.height <= bottom, "Airport identity must fit above navigation")
     }
 
+    private fun openAirportSearch() {
+        page.waitForReadyFlightHistory()
+        val tools = page.locator("#flight-airport-tools")
+        assertThat(tools).hasText(java.util.regex.Pattern.compile("^(Search airports|Close)$"))
+        if (tools.innerText().trim() == "Search airports") {
+            tools.clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        assertThat(tools).hasText("Close")
+        page.locator("#airport-search").scrollComposeInMainList(minimumStableMillis = 350L)
+    }
+
+    /** Bounded physical lazy-list reveal, with no accumulated wheel during real geometry movement. */
+    private fun revealMainItem(target: Locator, direction: Double, forbidden: Locator? = null, seekBothWays: Boolean = false) {
+        val main = page.locator("#main-scroll-list")
+        main.waitFor()
+        val deadline = System.nanoTime() + 30_000_000_000L
+        require(!seekBothWays || forbidden == null) { "Denied-shelf traversal must remain monotonic" }
+        var searchDirection = direction
+        var reversed = false
+        fun remainingMs() = (deadline - System.nanoTime()).coerceAtLeast(0L) / 1_000_000.0
+        fun geometry() = page.locator("#main-scroll-list, #global-header, #flight-history-header, #offline-capture, #manual-flight-form, " +
+            "#overview-stats, #personal-records, #personal-fleet, #fleet-tails-B738, " +
+            "#overview-rarity-predecessors-settled, #unvisited-history-retry").evaluateAll("""nodes =>
+            nodes.map(node => {
+                const r = node.getBoundingClientRect();
+                return [node.id, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(':');
+            }).sort().join('|')""").toString()
+        fun assertAbsent() {
+            if (forbidden != null) assertTrue(forbidden.count() == 0, "Denied private shelf must not reappear while traversing Overview")
+        }
+        fun bounds(locator: Locator): com.microsoft.playwright.options.BoundingBox? {
+            val remaining = remainingMs()
+            if (remaining <= 0.0 || locator.count() != 1) return null
+            return try {
+                locator.boundingBox(Locator.BoundingBoxOptions().setTimeout(minOf(500.0, remaining)))
+            } catch (_: TimeoutError) { null }
+        }
+        fun paintedPane(viewport: com.microsoft.playwright.options.BoundingBox): IntArray? {
+            val remaining = remainingMs()
+            if (!seekBothWays || remaining <= 0.0) return null
+            return try {
+                val image = javax.imageio.ImageIO.read(page.screenshot(Page.ScreenshotOptions()
+                    .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS)
+                    .setTimeout(minOf(2000.0, remaining))).inputStream()) ?: return null
+                val crop = completeCssViewportCrop(image, viewport.x, viewport.y, viewport.width, viewport.height) ?: return null
+                crop.getRGB(0, 0, crop.width, crop.height, null, 0, crop.width)
+            } catch (_: TimeoutError) { null }
+        }
+        fun ready(): Boolean {
+            assertAbsent()
+            if (forbidden == null) return target.count() == 1
+            if (remainingMs() <= 0.0) return false
+            // In the denied-shelf traversal, observe the exact retry, pane and
+            // forbidden shelves in one DOM frame. Independent bounding-box RPCs
+            // can combine different mirror frames even after stable scrolling.
+            // Raw multiplicity is strict: a hidden duplicate or a private shelf
+            // must never be accepted as a valid fully framed denial witness.
+            val sample = target.or(main).or(forbidden).evaluateAll("""nodes => {
+                const pane = nodes.filter(n => n.id === 'main-scroll-list');
+                const retry = nodes.filter(n => n.id === 'unvisited-history-retry');
+                const privateCount = nodes.filter(n => n.id !== 'main-scroll-list' &&
+                    n.id !== 'unvisited-history-retry').length;
+                if (pane.length !== 1 || retry.length !== 1)
+                    return JSON.stringify({privateCount, framed:false});
+                const p = pane[0].getBoundingClientRect();
+                const r = retry[0].getBoundingClientRect();
+                const finite = box => [box.x, box.y, box.width, box.height].every(Number.isFinite) &&
+                    box.width > 0 && box.height > 0;
+                const shown = node => {
+                    for (let n = node; n; n = n.parentElement ?? n.getRootNode().host ?? null) {
+                        const style = getComputedStyle(n);
+                        if (n.hasAttribute('hidden') || style.display === 'none' ||
+                            style.visibility === 'hidden' || style.visibility === 'collapse') return false;
+                    }
+                    return true;
+                };
+                const framed = shown(pane[0]) && shown(retry[0]) && finite(p) && finite(r) &&
+                    r.x >= p.x && r.right <= p.right &&
+                    r.y >= p.y + 8 && r.bottom <= p.bottom - 8 && r.x >= 0 &&
+                    r.right <= innerWidth && r.y >= 0 && r.bottom <= innerHeight;
+                return JSON.stringify({privateCount, framed});
+            }""").toString()
+            val frame = JsonParser.parseString(sample).asJsonObject
+            assertTrue(frame.get("privateCount").asInt == 0,
+                "Denied private shelf must not reappear while traversing Overview")
+            assertAbsent()
+            return remainingMs() > 0.0 && frame.get("framed").asBoolean
+        }
+        while (remainingMs() > 0.0 && !ready()) {
+            val viewport = bounds(main)
+            if (viewport == null) {
+                val wait = remainingMs()
+                if (wait <= 0.0) break
+                try {
+                    page.waitForCondition({ main.count() == 1 },
+                        Page.WaitForConditionOptions().setTimeout(minOf(500.0, wait)))
+                } catch (_: TimeoutError) { /* Lazy container can detach briefly. */ }
+                continue
+            }
+            val before = geometry()
+            val beforePaint = paintedPane(viewport)
+            if (remainingMs() <= 0.0) break
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            if (remainingMs() <= 0.0) break
+            val step = viewport.height * if (seekBothWays) 0.35 else 0.55
+            val targetBox = if (forbidden != null) bounds(target) else null
+            val delta = if (targetBox == null) searchDirection * step else
+                (targetBox.y + targetBox.height / 2.0 - (viewport.y + viewport.height / 2.0)).coerceIn(-step, step)
+            if (remainingMs() <= 0.0) break
+            page.mouse().wheel(0.0, delta)
+            val began = System.nanoTime()
+            var last = before
+            var changedAt = began
+            var moved = false
+            val wait = remainingMs()
+            if (wait <= 0.0) break
+            try { page.waitForCondition({
+                assertAbsent()
+                val current = geometry()
+                val now = System.nanoTime()
+                if (current != last) {
+                    last = current
+                    changedAt = now
+                    moved = true
+                }
+                if (moved) now - changedAt >= 350_000_000L && now - began >= 350_000_000L
+                else now - began >= 700_000_000L
+            }, Page.WaitForConditionOptions().setTimeout(wait)) } catch (timeout: TimeoutError) {
+                if (!seekBothWays) throw timeout
+                break
+            }
+            if (seekBothWays && !moved && beforePaint != null) {
+                val afterPaint = paintedPane(viewport)
+                // Lazy semantics may omit every intervening row. A physically unchanged
+                // pane, not missing DOM alone, witnesses an edge. Reverse once; both
+                // edges without the real target must fail, never consume the full timeout.
+                if (afterPaint != null && beforePaint.contentEquals(afterPaint) && !ready()) {
+                    if (reversed) break
+                    reversed = true
+                    searchDirection = -searchDirection
+                }
+            }
+        }
+        assertAbsent()
+        assertTrue(ready(), "The actual lazy-list target did not mount or fit: $target")
+        if (forbidden != null) {
+            // Do not hand off to a generic scroll helper: it could cross the
+            // private shelf without sampling. Prove a stable fully framed Retry.
+            var last: String? = null
+            var stableSince = System.nanoTime()
+            var stableFrames = 0
+            val wait = remainingMs()
+            check(wait > 0.0) { "No time remained to prove denied viewport geometry" }
+            page.waitForCondition({
+                val now = System.nanoTime()
+                if (!ready()) {
+                    last = null
+                    stableFrames = 0
+                    false
+                } else {
+                    val current = geometry()
+                    if (current != last) {
+                        last = current
+                        stableSince = now
+                        stableFrames = 0
+                    } else stableFrames++
+                    stableFrames >= 3 && now - stableSince >= 350_000_000L
+                }
+            }, Page.WaitForConditionOptions().setTimeout(wait))
+            assertTrue(ready(), "Denied history Retry must remain wholly framed")
+        }
+    }
+
     private fun openUnseenAirportOffline(): OfflineReadAudit {
         page.navigate("$webBaseUrl/#/flights")
-        page.openAirportTools()
-        // This form is only composed once the verified snapshot is available (card can exceed phone height).
-        page.locator("#offline-capture").scrollComposeIntoView(bottomInset = 96.0)
+        page.waitForReadyFlightHistory()
+        // The redesigned Flights screen separates the editor (verified local
+        // snapshot) from public airport search. Warm the same real snapshot first.
+        page.locator("#open-flight-editor").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#close-flight-editor").waitFor()
+        revealMainItem(page.locator("#offline-capture"), 1.0)
         page.locator("#manual-flight-form").waitFor()
-        page.locator("#airport-search").scrollComposeInMainList()
+        val close = page.locator("#close-flight-editor")
+        revealMainItem(close, -1.0)
+        close.clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#open-flight-editor").waitFor()
+        assertThat(page.locator("#manual-flight-form")).hasCount(0)
+        openAirportSearch()
         val audit = OfflineReadAudit()
         page.onRequest { request ->
             if (audit.active && request.method() == "GET" && request.url().substringBefore('?').let {
@@ -152,67 +334,85 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             else reply(route)
         }
         val fleetTail = page.locator("#fleet-tails-B738")
+        val authorizedShelves = page.locator("#overview-private-flight-shelves-ready")
+        val records = page.locator("#personal-records")
+        val privateShelf = page.locator("#personal-fleet,#airport-world-sets,#fleet-tails-B738,[id^='overview-world-set-']")
         fun showFleet() {
-            val main = page.locator("#main-scroll-list")
-            // After denial the surrounding list shrinks; the restored shelf may
-            // be above or below the retained scroll position.
-            for (direction in listOf(-1.0, 1.0)) {
-                for (step in 1..30) {
-                    if (fleetTail.count() == 1) break
-                    val bounds = checkNotNull(main.boundingBox())
-                    page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
-                    page.mouse().wheel(0.0, direction * bounds.height * 0.65)
-                    runCatching { page.waitForCondition({ fleetTail.count() == 1 },
-                        com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(500.0)) }
-                }
-            }
-            fleetTail.scrollComposeInMainList()
+            // A cached records marker can be settled while the fresh pair is still
+            // denied. Wait for the current authorized/computed shelves BEFORE moving.
+            authorizedShelves.waitFor(Locator.WaitForOptions().setState(
+                com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+            // Fleet and lifetime records now live on Overview, not Airport tools.
+            val header = page.locator("#global-header")
+            revealMainItem(header, -1.0)
+            header.scrollComposeInMainList(minimumStableMillis = 350L)
+            revealMainItem(records, 1.0)
+            page.locator("#personal-records-data-settled").waitFor(
+                Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+            revealMainItem(fleetTail, 1.0, seekBothWays = true)
+            fleetTail.scrollComposeInMainList(minimumStableMillis = 350L)
             assertThat(fleetTail).isVisible()
         }
+        fun verifyDeniedShelfBoundary() {
+            // A zero count on an off-screen lazy shelf alone is insufficient.
+            // Traverse from the real public header past its former placement to
+            // the downstream history-unavailable action, without retrying.
+            val header = page.locator("#global-header")
+            revealMainItem(header, -1.0)
+            header.scrollComposeInMainList(minimumStableMillis = 350L)
+            val retry = page.locator("#unvisited-history-retry")
+            revealMainItem(retry, 1.0, privateShelf)
+            assertThat(retry).isVisible()
+            assertThat(privateShelf).hasCount(0)
+            assertTrue(page.url().endsWith("#/overview"))
+        }
         try {
-            page.navigate("$webBaseUrl/#/flights")
-            page.waitForReadyFlightHistory()
-            page.openAirportTools()
+            val summary = page.waitForResponse({ response ->
+                response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+            }) { page.navigate("$webBaseUrl/#/overview") }
+            assertTrue(summary.ok())
+            assertTrue(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 2)
             showFleet()
             assertThat(fleetTail).containsText("SP-OLD")
+            if (evidenceRequested("overview-fleet-prior-wide")) {
+                val card = page.locator("#fleet-card-B738")
+                card.scrollComposeInMainList(minimumStableMillis = 350L)
+                assertThat(card).containsText("Flights: 2")
+                captureEvidence("overview-fleet-prior-wide", stable = true)
+            }
             page.context().setOffline(true)
             assertThat(page.locator("#offline-mode")).containsText("You're offline")
             deny = true
             var recordsReconnect = false
-            var roadTripsSettled = false
-            val reconnectReads = mutableSetOf<Request>()
+            val expectedReconnectReads = setOf("/api/v1/road-trips", "/api/v1/flights/date-only")
+            val completedReconnectReads = mutableSetOf<String>()
+            val reconnectReads = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Request, Boolean>())
             page.onRequest { request ->
                 if (recordsReconnect && request.method() == "GET" &&
-                    request.url().substringBefore('?').endsWith("/api/v1/road-trips")) reconnectReads += request
+                    URI.create(request.url()).path in expectedReconnectReads) reconnectReads += request
             }
             page.onRequestFinished { request ->
-                if (reconnectReads.remove(request)) roadTripsSettled = true
+                if (reconnectReads.remove(request) && request.response()?.ok() == true)
+                    completedReconnectReads += URI.create(request.url()).path
             }
-            page.onRequestFailed { request -> reconnectReads.remove(request) }
             val rejected = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith(path) && it.status() == 403 }) {
                 recordsReconnect = true
                 page.context().setOffline(false)
             }
             assertFalse(rejected.ok())
-            // The tools route remains mounted; private projections, not the public airport search, disappear.
-            assertThat(page.locator("#personal-fleet,#airport-world-sets,#fleet-tails-B738")).hasCount(0)
-            assertTrue(page.url().endsWith("#/flights"), "Denial must not leave the open Flight tools route")
-            // The first reconnect also starts the already-mounted records shelf's
-            // independent reads. Finish those online before the next controlled disconnect.
+            // The same Overview remains mounted; its private flight projections must retire.
+            assertThat(privateShelf).hasCount(0)
+            assertThat(authorizedShelves).hasCount(0)
+            assertTrue(page.url().endsWith("#/overview"), "Denial must not leave the open Overview route")
             assertThat(page.locator("#offline-mode")).hasCount(0)
-            val records = page.locator("#personal-records")
-            val main = page.locator("#main-scroll-list")
-            for (step in 1..30) {
-                if (records.count() == 1) break
-                val bounds = checkNotNull(main.boundingBox())
-                page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
-                page.mouse().wheel(0.0, -bounds.height * 0.65)
-                runCatching { page.waitForCondition({ records.count() == 1 },
-                    com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(500.0)) }
-            }
-            records.waitFor()
-            page.waitForCondition { roadTripsSettled && reconnectReads.isEmpty() }
-            page.locator("#personal-records-data-settled").waitFor()
+            // Finish the actual account reconnect and records reads before a second cut.
+            revealMainItem(records, -1.0)
+            page.waitForCondition { completedReconnectReads == expectedReconnectReads && reconnectReads.isEmpty() }
+            page.locator("#personal-records-data-settled").waitFor(
+                Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+            verifyDeniedShelfBoundary()
+            captureEvidence("overview-fleet-denied-wide", stable = true)
+            assertThat(privateShelf).hasCount(0)
             recordsReconnect = false
             page.context().setOffline(true)
             assertThat(page.locator("#offline-mode")).containsText("You're offline")
@@ -221,7 +421,9 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             tail = "SP-NEW"
             page.context().setOffline(false)
             page.waitForCondition { held.isNotEmpty() }
-            assertThat(page.locator("#personal-fleet,#fleet-tails-B738")).hasCount(0)
+            assertThat(privateShelf).hasCount(0)
+            assertThat(authorizedShelves).hasCount(0)
+            assertTrue(page.url().endsWith("#/overview"))
             holdGrant = false
             val granted = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith(path) && it.ok() }) {
                 val waiting = held.toList()
@@ -230,6 +432,21 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             }
             assertTrue(granted.ok())
             showFleet()
+            assertThat(fleetTail).containsText("SP-NEW")
+            assertThat(fleetTail).not().containsText("SP-OLD")
+            // Real route re-entry must keep the fresh projection, never the retired tail.
+            page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
+            page.waitForReadyFlightHistory()
+            assertThat(page.locator("#personal-fleet")).hasCount(0)
+            page.locator("#navigation-overview").clickCompose(minimumStableMillis = 350L)
+            page.waitForCondition { page.url().endsWith("#/overview") }
+            showFleet()
+            assertThat(fleetTail).containsText("SP-NEW")
+            assertThat(fleetTail).not().containsText("SP-OLD")
+            val card = page.locator("#fleet-card-B738")
+            assertThat(card).containsText("Flights: 2")
+            captureResponsiveEvidence("overview-fleet-restored-wide", "overview-fleet-restored-phone",
+                card, phoneBottomInset = 90.0, phoneFrame = fleetTail)
             assertThat(fleetTail).containsText("SP-NEW")
             assertThat(fleetTail).not().containsText("SP-OLD")
         } finally {
@@ -336,11 +553,30 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
     }
 
     private fun openKrakow(awaitRecords: Boolean = false): com.microsoft.playwright.Response {
+        if (awaitRecords) {
+            // Records moved to Overview. Load that actual private projection before
+            // opening the airport, rather than waiting for its old Flights tag.
+            page.evaluate("location.hash='#/overview'")
+            val records = page.locator("#personal-records")
+            revealMainItem(records, 1.0)
+            page.locator("#personal-records-data-settled").waitFor(
+                Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED)
+            )
+        }
         page.evaluate("location.hash='#/flights'")
         page.waitForReadyFlightHistory()
         val tools = page.locator("#flight-airport-tools")
-        if (tools.innerText().contains("Airport tools")) page.openAirportTools()
-        frameAirportSearch(requireRecordsSettled = awaitRecords)
+        // The shared tools button now says "Search airports" when closed.
+        // Confirm its current state before the single real toggle, including the
+        // second visit after a private denial. Do not scroll a closed explorer.
+        when (tools.innerText().trim()) {
+            "Search airports" -> page.openAirportTools()
+            "Close" -> Unit
+            else -> error("Unexpected airport search disclosure: ${tools.innerText()}")
+        }
+        assertThat(tools).hasText("Close")
+        // Records were checked on Overview above; they no longer mount in Flights.
+        frameAirportSearch()
         val clear = page.locator("#airport-search-clear")
         if (clear.isVisible) {
             clear.clickComposeInMainList(minimumStableMillis = 700L)

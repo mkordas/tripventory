@@ -393,6 +393,56 @@ class AppSessionControllerTest {
     }
 
     @Test
+    fun `allowed dashboard and statistics settle while an unrelated rarity refusal is persisting`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val entered = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistence() { entered.complete(Unit); gate.await() }
+        }
+        val s = setup(storage = storage)
+        val rarity = OfflineReadCache.KEY_RAREST_FINDS
+        val refusal = launch { s.cache.resolvePrivateRead(rarity, s.cache.beginPrivateRead(rarity), false, listOf(rarity)) }
+        runCurrent()
+        assertTrue(entered.isCompleted)
+        assertTrue(s.cache.privateReadDenied(rarity))
+        s.api.dashboardResponse = { recapSummary(2026, 2) }
+        s.api.statsResponse = { recapStatistics(2026, 2) }
+        val dashboard = launch { s.controller.loadDashboardSummary() }
+        val stats = launch { s.controller.loadFlightStatistics() }
+        runCurrent()
+        assertTrue(dashboard.isCompleted && stats.isCompleted, "Allowed responses must not wait on a different refusal")
+        assertFalse(s.controller.dashboard.value.loading)
+        assertEquals(2, s.controller.dashboard.value.summary?.totalFlights)
+        assertFalse(s.controller.flightStats.value.loading)
+        assertTrue(s.cache.privateReadDenied(rarity), "Independent reads must not lift rarity denial")
+        assertFalse(refusal.isCompleted)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(s.cache.privateReadDenied(rarity))
+    }
+
+    @Test
+    fun `denied dashboard recovery without a durable replacement ends loading but stays denied`() = runTest {
+        var block = false
+        val gate = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistence() { if (block) gate.await() }
+        }
+        val s = setup(storage = storage)
+        val key = OfflineReadCache.KEY_DASHBOARD_SUMMARY
+        assertTrue(s.cache.resolvePrivateRead(key, s.cache.beginPrivateRead(key), false, listOf(key)))
+        block = true
+        s.api.dashboardResponse = { recapSummary(2026, 2) }
+        val job = launch { s.controller.loadDashboardSummary() }
+        advanceUntilIdle()
+        assertTrue(job.isCompleted)
+        assertFalse(s.controller.dashboard.value.loading)
+        assertNull(s.controller.dashboard.value.summary)
+        assertTrue(s.cache.privateReadDenied(key))
+        gate.complete(Unit)
+    }
+
+    @Test
     fun `first cached or partial history publication is baseline but later actual edits change the map revision`() = runTest {
         for (completeCache in listOf(false, true)) {
             val storage = MapStorage()
@@ -753,6 +803,30 @@ class AppSessionControllerTest {
         assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
         assertEquals(listOf("date"), s.controller.state.value.savedFlights.map { it.id })
         assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        s.controller.close()
+    }
+
+    @Test
+    fun `cancelled cold date read keeps authorized timed rows partial without a known total`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyGate = CompletableDeferred()
+        val load = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        load.cancel()
+        runCurrent()
+        assertTrue(load.isCompleted)
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        s.api.dateOnlyGate = null
+        s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
         s.controller.close()
     }
 

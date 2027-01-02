@@ -125,6 +125,7 @@ interface TravelDataApi {
 
     /** Private import surface bound to the exact login that owned a boarding pass; unsupported adapters fail closed. */
     fun forBoardingPassLogin(generation: GoogleLoginGeneration): TravelDataApi? = null
+    fun forRecordActionLogin(generation: GoogleLoginGeneration, current: () -> Boolean): TravelDataApi? = null
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
     suspend fun getFlightCsvPreview(batchId: String): CsvImportPreviewDto
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto

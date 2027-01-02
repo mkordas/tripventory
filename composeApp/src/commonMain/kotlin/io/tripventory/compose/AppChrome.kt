@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ButtonDefaults
@@ -307,11 +308,20 @@ internal fun GlobalHeaderActions(
                     maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (route is AppRoute.StampAlbum || route == AppRoute.Flights || route.showsTripsHeaderCapture() ||
-            (route == AppRoute.Achievements && !inWrappedStudio)) {
+        if (route == AppRoute.Flights) {
+            TextButton(
+                onClick = onQuickCapture,
+                modifier = Modifier.testTag("global-quick-capture"),
+            ) {
+                val title = strings.text(UiTextQuickCapture.TITLE)
+                Icon(Icons.Filled.Add, contentDescription = if (expandedLayout) null else title)
+                if (expandedLayout) Text(title, modifier = Modifier.padding(horizontal = 6.dp))
+                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+        } else if (route is AppRoute.StampAlbum || route.showsTripsHeaderCapture() || (route == AppRoute.Achievements && !inWrappedStudio)) {
             IconButton(
                 onClick = onQuickCapture,
-                modifier = Modifier.testTag("global-quick-capture")
+                modifier = Modifier.testTag("global-quick-capture"),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
             }

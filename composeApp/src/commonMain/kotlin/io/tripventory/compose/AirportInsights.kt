@@ -21,6 +21,7 @@ import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.shared.flight.FleetEntry
 import io.tripventory.shared.flight.FlightRouteInput
 import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteMapBuilder
@@ -144,7 +145,27 @@ internal fun rememberFlightRouteMap(
     return remember(build, year, throughYear, within) { build?.invoke(year, throughYear, within) }
 }
 
-/** The flights screen: a flights-only map kept behind a toggle (the main map lives on the Overview). */
+/** Completion is independent of payload availability, and belongs to the exact current input. */
+internal data class AirportInsightsLane<T>(val value: T?, val settled: Boolean)
+internal data class AirportInsightsData(val rarest: AirportInsightsLane<RarestVisitedAirportData>, val fleet: AirportInsightsLane<List<FleetEntry>>) {
+    val settled: Boolean get() = rarest.settled && fleet.settled
+
+    /** A previous settled (including denied) projection is not a current authorized shelf. */
+    fun currentFleetReady(historyReady: Boolean, pairAllowed: Boolean, airportHistoryDenied: Boolean): Boolean =
+        historyReady && pairAllowed && !airportHistoryDenied && settled && fleet.value != null
+}
+
+/** Route-owned data does not disappear when an adjacent lazy item leaves the viewport. */
+@Composable
+internal fun rememberAirportInsightsData(
+    catalogue: AirportOfflineCatalogue, readCache: OfflineReadCache, outbox: OfflineOutbox,
+    refreshKey: Any?, aircraftTypeApi: AircraftTypeApi?, active: Boolean,
+): AirportInsightsData = AirportInsightsData(
+    rememberRarestVisitedAirports(catalogue, readCache, outbox, refreshKey, active),
+    rememberPersonalFleet(readCache, aircraftTypeApi, refreshKey, active),
+)
+
+/** Overview: a flights-only map kept behind a toggle (the main map lives on the Overview). */
 @Composable
 internal fun AirportInsights(
     catalogue: AirportOfflineCatalogue,
@@ -152,7 +173,7 @@ internal fun AirportInsights(
     outbox: OfflineOutbox,
     strings: UiStrings,
     refreshKey: Any? = null,
-    aircraftTypeApi: AircraftTypeApi? = null
+    data: AirportInsightsData,
 ) {
     val privateFrame = privateHistoryFrame(readCache, privateAirportHistoryKeys)
     if (privateFrame.denied) return
@@ -172,11 +193,10 @@ internal fun AirportInsights(
                 if (routes == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 else FlightRouteMapPanel(routes)
             }
-            AirportWorldSetsCard(catalogue, readCache, outbox, strings, refreshKey)
             Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column {
-                    RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
-                    PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
+                    RarestVisitedAirportsPanel(data.rarest.value, strings)
+                    PersonalFleetCard(data.fleet.value, strings)
                 }
             }
         }

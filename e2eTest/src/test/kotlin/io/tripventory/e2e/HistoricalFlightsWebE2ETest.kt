@@ -71,7 +71,16 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `an unread historical shelf can retry without losing the saved flight`() = withFailureArtifact {
-        seedManualFlight("TV347", "KRK", "X0Z", "1998-07-04T08:00", "1998-07-04T09:40")
+        val historical = com.google.gson.JsonParser.parseString(
+            seedManualFlight("TV347", "KRK", "X0Z", "1998-07-04T08:00", "1998-07-04T09:40"),
+        ).asJsonObject.get("id").asString
+        // A one-flight fixture cannot scroll this shelf out of a tall phone pane.
+        // Add older ordinary flights so TV347 remains the first saved list row.
+        repeat(10) { index ->
+            val day = (index + 1).toString().padStart(2, '0')
+            seedManualFlight("TV${400 + index}", "KRK", "FRA",
+                "1997-06-${day}T08:00", "1997-06-${day}T09:40")
+        }
         var requests = 0
         page.route("**/api/v1/airports/lost-to-time") { route ->
             if (++requests == 1) {
@@ -80,7 +89,7 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
-        val flight = openAirportExplorer()
+        val flight = openAirportExplorer(historical)
         val failure = page.locator("#lost-to-time-error")
         assertThat(failure).isVisible()
         // Scroll the explorer out of the lazy list and back. Neither that nor the real
@@ -89,39 +98,30 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         val beforeDeparture = page.screenshot()
         val frame = requireNotNull(page.locator("#main-scroll-list").boundingBox())
         page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
-        page.mouse().wheel(0.0, -frame.height * 12)
-        // Compose can retain the old lazy shelf's accessibility rectangle even
-        // after the real preceding Records grid fills the viewport. Establish
-        // actual painted departure, not just removal of that stale node.
-        val records = page.locator("#personal-records")
-        val longest = page.locator("#record-longest-flight")
-        fun shelfOutside(): Boolean {
-            val viewport = page.locator("#main-scroll-list").boundingBox() ?: return false
-            val error = if (failure.count() == 0) null else failure.boundingBox(
-                Locator.BoundingBoxOptions().setTimeout(250.0))
-            return error == null || error.y >= viewport.y + viewport.height || error.y + error.height <= viewport.y
-        }
-        fun recordsCoverShelf(): Boolean {
-            val viewport = page.locator("#main-scroll-list").boundingBox() ?: return false
-            val recordFrame = if (records.count() == 1) records.boundingBox(
-                Locator.BoundingBoxOptions().setTimeout(250.0)) else null
-            val tile = if (longest.count() == 1) longest.boundingBox(
-                Locator.BoundingBoxOptions().setTimeout(250.0)) else null
-            return recordFrame != null && tile != null &&
-                recordFrame.y >= viewport.y && recordFrame.y + recordFrame.height >= viewport.y + viewport.height &&
-                tile.y >= viewport.y && tile.y + tile.height <= viewport.y + viewport.height
-        }
+        page.mouse().wheel(0.0, frame.height * 2)
+        // The actual error card must depart the visible pane; lazy semantics may
+        // remain attached. No request may occur from scrolling it off-screen.
+        val paneAndFailure = page.locator("#main-scroll-list, #lost-to-time-error")
         page.waitForCondition {
-            try { shelfOutside() || recordsCoverShelf() } catch (_: TimeoutError) { false }
-        }
-        if (!runCatching { shelfOutside() }.getOrDefault(false)) {
-            // Records visibly occupy the remaining list; the later airport
-            // shelf cannot also be visible even when its DOM mirror lags.
-            longest.requireStablePaintedBounds(verticalInset = 0.0)
-            assertTrue(recordsCoverShelf(), "The painted Records grid must still cover the rest of the viewport")
+            // The lazy item can detach between count() and boundingBox(). Read the
+            // pane and card in one browser frame; an absent card is a valid departure,
+            // but an absent/ambiguous pane is not proof of scrolling away.
+            paneAndFailure.evaluateAll("""nodes => {
+                const panes = nodes.filter(n => n.id === 'main-scroll-list' && n.isConnected);
+                const cards = nodes.filter(n => n.id === 'lost-to-time-error' && n.isConnected);
+                if (panes.length !== 1 || cards.length > 1) return false;
+                const p = panes[0].getBoundingClientRect();
+                if (p.width <= 0 || p.height <= 0) return false;
+                if (!cards.length) return true;
+                const c = cards[0].getBoundingClientRect();
+                return c.top >= p.bottom || c.bottom <= p.top;
+            }""") == true
         }
         assertFalse(page.screenshot().contentEquals(beforeDeparture), "The actual viewport must change before retrying")
         assertEquals(1, requests, "Scrolling the shelf out of view must not retry")
+        page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
+        page.mouse().wheel(0.0, -frame.height * 12)
+        page.locator("#airport-search").waitFor()
         scrollToExplorer()
         assertThat(failure).isVisible()
         if (evidenceRequested("lost-to-time-error-phone")) {
@@ -177,15 +177,18 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         return flight to shelf
     }
 
-    private fun openAirportExplorer(): String {
+    private fun openAirportExplorer(expectedFlightId: String? = null): String {
         page.navigate("$webBaseUrl/#/flights")
         val savedRows = page.locator("[id^='flight-item-']")
-        assertThat(savedRows).hasCount(1)
-        // Each test starts with exactly one seeded flight. Capture its identity from
-        // the saved list before opening the shelf, not from the shelf under test.
+        if (expectedFlightId == null) assertThat(savedRows).hasCount(1)
+        // Capture the saved list's identity before opening the shelf. In the
+        // scroll-away fixture the seeded historical flight is the newest row.
+        val row = savedRows.first()
+        row.waitFor()
         val flight = UUID.fromString(
-            checkNotNull(savedRows.first().getAttribute("id")).removePrefix("flight-item-")
+            checkNotNull(row.getAttribute("id")).removePrefix("flight-item-")
         ).toString()
+        if (expectedFlightId != null) assertEquals(expectedFlightId, flight)
         page.openAirportTools()
         scrollToExplorer()
         return flight

@@ -39,27 +39,55 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportCounters
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.RarestVisitedAirports
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /** The rarest airports the user has been to, from the on-device airport copy and cached history; works offline like the unvisited list. */
+internal data class RarestVisitedAirportData(
+    val rows: List<AirportSnapshotEntryDto>, val counters: Map<String, AirportCounters>,
+)
+
+/** Keep the authorized shelf outside lazy item composition, including a return from a profile. */
 @Composable
-internal fun RarestVisitedAirportsPanel(
+internal fun rememberRarestVisitedAirports(
     catalogue: AirportOfflineCatalogue,
     readCache: OfflineReadCache,
     outbox: OfflineOutbox,
-    strings: UiStrings,
-    refreshKey: Any? = null
-) {
-    var rows by remember { mutableStateOf<List<AirportSnapshotEntryDto>?>(null) }
-    var counters by remember { mutableStateOf<Map<String, AirportCounters>>(emptyMap()) }
-    // The local catalogue and travel cache can arrive after this lazy panel is first composed.
+    refreshKey: Any?,
+    active: Boolean,
+): AirportInsightsLane<RarestVisitedAirportData> {
+    val privateFrame = privateHistoryFrame(readCache, privateAirportHistoryKeys)
+    var projection by remember(catalogue, readCache, outbox) { mutableStateOf<PrivateHistoryProjection<RarestVisitedAirportData>?>(null) }
+    var completed by remember(catalogue, readCache, outbox) { mutableStateOf<List<Any?>?>(null) }
     val airportRevision by catalogue.revision.collectAsState()
     val travelRevision = LocalOfflineCopyStatus.current?.worldmarkRevision
-    LaunchedEffect(catalogue, readCache, outbox, refreshKey, airportRevision, travelRevision) {
-        val airports = catalogue.all()
-        counters = loadAirportCounters(airports, readCache, outbox)
-        rows = RarestVisitedAirports.top(airports, loadVisitedAirportIds(airports, readCache, outbox))
+    val inputKey = listOf(refreshKey, airportRevision, travelRevision, privateFrame.key, privateFrame.denied)
+    LaunchedEffect(catalogue, readCache, outbox, inputKey, active) {
+        if (privateFrame.denied) {
+            projection = null
+            completed = inputKey
+            return@LaunchedEffect
+        }
+        if (!active || completed == inputKey) return@LaunchedEffect
+        val stamp = readCache.privateReadRevocations.value
+        val data = cancellableRunCatching {
+            val airports = catalogue.all()
+            val counters = loadAirportCounters(airports, readCache, outbox)
+            RarestVisitedAirportData(RarestVisitedAirports.top(airports, loadVisitedAirportIds(airports, readCache, outbox)), counters)
+        }.getOrNull()
+        currentCoroutineContext().ensureActive()
+        val next = data?.let { PrivateHistoryProjection(readCache, stamp, it) }
+        projection = next?.takeIf { it.visible(readCache, privateAirportHistoryKeys) != null }
+        completed = inputKey
     }
-    val list = rows ?: return
+    val current = completed == inputKey
+    return AirportInsightsLane(projection?.takeIf { current }?.visible(readCache, privateAirportHistoryKeys), current || privateFrame.denied)
+}
+
+@Composable
+internal fun RarestVisitedAirportsPanel(data: RarestVisitedAirportData?, strings: UiStrings) {
+    val list = data?.rows ?: return
+    val counters = data.counters
     var showMethod by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().testTag("rarest-visited-airports")) {
         AviationSummary(

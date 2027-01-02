@@ -1,14 +1,91 @@
 {
   "checkpoints": [
-    ["personal-records-elevation-wide", "desktop"],
-    ["personal-records-elevation-phone", "mobile"]
+    [
+      "personal-records-elevation-wide",
+      "desktop"
+    ],
+    [
+      "personal-records-elevation-phone",
+      "mobile"
+    ],
+    [
+      "personal-records-history-wide",
+      "desktop"
+    ],
+    [
+      "personal-records-history-phone",
+      "mobile"
+    ],
+    [
+      "overview-ranked-expanded-wide",
+      "desktop"
+    ],
+    [
+      "overview-ranked-expanded-phone",
+      "mobile"
+    ],
+    [
+      "overview-ranked-denied-wide",
+      "desktop"
+    ],
+    [
+      "overview-ranked-recovered-wide",
+      "desktop"
+    ],
+    [
+      "overview-rarest-denied-wide",
+      "desktop"
+    ],
+    [
+      "overview-rarest-recovered-wide",
+      "desktop"
+    ],
+    [
+      "overview-flight-map-closed-wide",
+      "desktop"
+    ],
+    [
+      "overview-flight-map-open-wide",
+      "desktop"
+    ],
+    [
+      "overview-flight-map-closed-phone",
+      "mobile"
+    ],
+    [
+      "overview-flight-map-open-phone",
+      "mobile"
+    ],
+    [
+      "overview-fleet-prior-wide",
+      "desktop"
+    ],
+    [
+      "overview-fleet-denied-wide",
+      "desktop"
+    ],
+    [
+      "overview-fleet-restored-wide",
+      "desktop"
+    ],
+    [
+      "overview-fleet-restored-phone",
+      "mobile"
+    ]
   ],
-  "paths": [],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AirportInsights.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AviationShelves.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightRouteMapPanel.kt"
+  ],
   "rules": [
     {
       "priority": 120,
       "order": 0,
-      "patterns": ["*personalrecords*", "*elevationrecord*"]
+      "patterns": [
+        "*personalrecords*",
+        "*elevationrecord*"
+      ]
     }
   ]
 }

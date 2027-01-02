@@ -2,18 +2,26 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
 import io.tripventory.shared.domain.formatDuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -22,7 +30,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -103,10 +111,27 @@ internal fun FlightStatusPill(status: String, strings: UiStrings, modifier: Modi
     }
 }
 
+/** History groups by recorded departure. Never pair an actual clock with a scheduled one. */
+internal fun flightHistoryTimes(flight: SavedFlightOption): FlightHeaderTimes {
+    val times = flightHeaderTimes(flight)
+    if (flight.dateOnly || times.actual) return times
+    if (flight.actualDepartureLocal.isNullOrBlank() && flight.actualArrivalLocal.isNullOrBlank()) return times
+    // Keep a partial observation on its recorded day without borrowing the missing endpoint.
+    // Only mark the row header "Actual" when the departure date itself is actual.
+    return FlightHeaderTimes(
+        flight.actualDepartureLocal,
+        flight.actualArrivalLocal,
+        true,
+        null,
+        showBasis = !flight.actualDepartureLocal.isNullOrBlank(),
+    )
+}
+
 /**
  * One flight in the list, kept deliberately small: date, flight number and status, the two airports with their city names and
  * the local times. Everything else (time zones, aircraft, booking, weather) is on the flight page that a tap opens.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FlightListItem(
     flight: SavedFlightOption,
@@ -117,17 +142,17 @@ internal fun FlightListItem(
 ) {
     val origin = flight.originIata ?: flight.routeLabel.substringBefore(' ')
     val destination = flight.actualDestinationIata?.takeIf { flight.status == "DIVERTED" } ?: flight.destinationIata ?: flight.routeLabel.substringAfterLast(' ')
-    val departure = (flight.actualDepartureLocal ?: flight.scheduledDepartureLocal)
-    val arrival = (flight.actualArrivalLocal ?: flight.scheduledArrivalLocal)
+    val times = flightHistoryTimes(flight)
+    val departure = times.departure
+    val arrival = times.arrival
+    val recordedDate = departure ?: flight.scheduledDepartureLocal
     val originCity = cityOf(airports, origin)
     val destinationCity = cityOf(airports, destination)
     val colors = MaterialTheme.colorScheme
-    val date = flightDateHeader(strings, departure, flight.timePrecision, flight.departureSpanStart)
-    val number = flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) }
     Card(
-        shape = RoundedCornerShape(if (featured) 22.dp else 16.dp),
+        shape = if (featured) RoundedCornerShape(22.dp) else MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
-        border = BorderStroke(1.dp, if (featured) colors.primary.copy(alpha = .55f) else colors.outlineVariant),
+        border = BorderStroke(1.dp, if (featured) colors.primary.copy(alpha = .55f) else colors.outlineVariant.copy(alpha = 0.55f)),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).testTag("flight-item-${flight.id}")
     ) {
         val backdrop = if (!featured) Modifier else Modifier.drawBehind {
@@ -143,52 +168,155 @@ internal fun FlightListItem(
                 if (step < 5) drawOval(ink, center - Offset(radius, r), Size(2 * radius, 2 * r), style = stroke)
             }
         }
-        Column(Modifier.fillMaxWidth().then(backdrop)
-            .padding(horizontal = if (featured) 18.dp else 14.dp, vertical = if (featured) 16.dp else 12.dp),
-            verticalArrangement = Arrangement.spacedBy(if (featured) 6.dp else 3.dp)) {
-            FlightMeta(if (featured) strings.text("flight.list.next") else date, number, featured)
-            if (shouldShowFlightStatusPill(flight, Clock.System.now())) FlightStatusPill(flight.status, strings)
-            FlightFirstTimeMarks(flight, strings)
-            if (flight.dateOnly) {
-                val precisionBadgeKey = when (flight.timePrecision) {
-                    "MONTH" -> UiTextAviation.FLIGHTD_MONTH_ONLY_BADGE
-                    "YEAR" -> UiTextAviation.FLIGHTD_YEAR_ONLY_BADGE
-                    else -> UiTextAviation.FLIGHTD_DATE_ONLY_BADGE
-                }
-                Text(strings.text(precisionBadgeKey), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-date-only-${flight.id}"))
-            }
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val wide = maxWidth.value / LocalDensity.current.fontScale >= 255f
-                val code = if (featured && wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(origin, style = code, fontWeight = FontWeight.Bold)
+        BoxWithConstraints(Modifier.fillMaxWidth().then(backdrop)) {
+            val wide = maxWidth >= 740.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val identity: @Composable (Modifier) -> Unit = { modifier ->
+                Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (wide) {
-                        FlightPath(Modifier.weight(1f).padding(horizontal = 12.dp), featured)
-                    } else {
-                        Box(Modifier.weight(1f))
+                        val date = airlineDepartureDate(recordedDate ?: flight.departureSpanStart)
+                        val airline by produceState<ResolvedFlightCarrier?>(null, flight.carrierCode, flight.flightNumber, date) {
+                            FlightReferenceNames.ensureLoaded()
+                            value = FlightReferenceNames.airlineIdentity(flight.carrierCode, flight.flightNumber, date)
+                        }
+                        airline?.let { FlightAirlineBrandRow(it, date, it.name, "history-airline-${flight.id}") }
                     }
-                    Text(destination, style = code, fontWeight = FontWeight.Bold)
+                    if (!wide) {
+                        FlightMeta(
+                            if (featured) strings.text("flight.list.next") else flightDateHeader(strings, recordedDate, flight.timePrecision, flight.departureSpanStart),
+                            flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) },
+                            featured,
+                        )
+                        if (shouldShowFlightStatusPill(flight, Clock.System.now())) FlightStatusPill(flight.status, strings)
+                    } else {
+                        if (featured) {
+                            Text(strings.text("flight.list.next"), style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold, color = colors.tertiary)
+                        }
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.primaryContainer) {
+                                Text(flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) },
+                                    Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                            }
+                            Text(flightDateHeader(strings, recordedDate, flight.timePrecision, flight.departureSpanStart),
+                                Modifier.padding(vertical = 3.dp), style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (shouldShowFlightStatusPill(flight, Clock.System.now())) FlightStatusPill(flight.status, strings)
+                        }
+                    }
+                    if (times.showBasis && (departure != null || arrival != null)) {
+                        Text(strings.text(if (times.actual) UiTextAviation.FLIGHT_DETAIL_ACTUAL else UiTextAviation.FLIGHT_DETAIL_SCHEDULED),
+                            style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    }
+                    FlightFirstTimeMarks(flight, strings)
+                    if (flight.dateOnly) {
+                        val precisionBadgeKey = when (flight.timePrecision) {
+                            "MONTH" -> UiTextAviation.FLIGHTD_MONTH_ONLY_BADGE
+                            "YEAR" -> UiTextAviation.FLIGHTD_YEAR_ONLY_BADGE
+                            else -> UiTextAviation.FLIGHTD_DATE_ONLY_BADGE
+                        }
+                        Text(strings.text(precisionBadgeKey), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-date-only-${flight.id}"))
+                    }
                 }
             }
-            if (originCity.isNotBlank() || destinationCity.isNotBlank()) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(originCity, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    Text(destinationCity, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+            val route: @Composable (Modifier) -> Unit = { modifier ->
+                Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val roomForPath = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 255f
+                        val codeStyle = if (featured && roomForPath) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(origin, style = codeStyle, fontWeight = FontWeight.Bold)
+                            if (roomForPath) FlightPath(Modifier.weight(1f).padding(horizontal = 12.dp), featured)
+                            else Box(Modifier.weight(1f))
+                            Text(destination, style = codeStyle, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (originCity.isNotBlank() || destinationCity.isNotBlank()) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(originCity, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text(destinationCity, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+                        }
+                    }
+                    if (timeOf(departure).isNotBlank() || timeOf(arrival).isNotBlank()) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            val clockStyle = if (featured) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall
+                            Text(timeOf(departure), style = clockStyle, fontWeight = FontWeight.SemiBold)
+                            Text(timeOf(arrival), style = clockStyle, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
             }
-            if (timeOf(departure).isNotBlank() || timeOf(arrival).isNotBlank()) {
-                val clockStyle = if (featured) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(timeOf(departure), style = clockStyle, fontWeight = FontWeight.SemiBold)
-                    Text(timeOf(arrival), style = clockStyle, fontWeight = FontWeight.SemiBold)
+            if (wide) {
+                Row(
+                    Modifier.fillMaxWidth().then(if (featured) Modifier else Modifier.background(Brush.horizontalGradient(listOf(
+                        colors.primary.copy(alpha = 0.11f), colors.surfaceContainerLow,
+                        colors.secondary.copy(alpha = 0.06f),
+                    )))).padding(horizontal = 22.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    identity(Modifier.weight(0.36f))
+                    Box(Modifier.width(1.dp).height(64.dp).background(colors.outlineVariant))
+                    HistoryEndpoint(origin, originCity, timeOf(departure), Modifier.weight(0.19f), false)
+                    HistoryArc(times.duration, strings, Modifier.weight(0.26f), featured)
+                    HistoryEndpoint(destination, destinationCity, timeOf(arrival), Modifier.weight(0.19f), true)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+                }
+            } else {
+                Column(Modifier.padding(horizontal = if (featured) 18.dp else 16.dp,
+                    vertical = if (featured) 16.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    identity(Modifier.fillMaxWidth())
+                    route(Modifier.fillMaxWidth())
+                    if (featured) {
+                        HorizontalDivider(Modifier.padding(vertical = 2.dp), color = colors.onSurface.copy(alpha = .18f))
+                        FlightMeta(flightDateHeader(strings, recordedDate, flight.timePrecision, flight.departureSpanStart),
+                            times.duration?.let { formatDuration(it.minutes) }.orEmpty(), false)
+                    }
                 }
             }
-            if (featured) {
-                HorizontalDivider(Modifier.padding(vertical = 4.dp), color = colors.onSurface.copy(alpha = .18f))
-                FlightMeta(date, flightHeaderDuration(flight)?.let { formatDuration(it.minutes) }.orEmpty(), false)
+        }
+    }
+}
+
+@Composable
+private fun HistoryEndpoint(code: String, city: String, time: String, modifier: Modifier, arrival: Boolean) {
+    Column(modifier, horizontalAlignment = if (arrival) Alignment.End else Alignment.Start) {
+        Text(code, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        if (city.isNotBlank()) Text(city, style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (time.isNotBlank()) Text(time, style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun HistoryArc(duration: FlightHeaderDuration?, strings: UiStrings, modifier: Modifier, featured: Boolean) {
+    val accent = if (featured) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(42.dp), contentAlignment = Alignment.TopCenter) {
+            Canvas(Modifier.fillMaxWidth().height(42.dp)) {
+                val y = size.height - 5.dp.toPx()
+                val inset = 5.dp.toPx()
+                val path = Path().apply {
+                    moveTo(inset, y)
+                    quadraticTo(size.width / 2f, -inset, size.width - inset, y)
+                }
+                drawPath(path, accent.copy(alpha = 0.7f), style = Stroke(1.5.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
+                drawCircle(accent, 4.dp.toPx(), Offset(inset, y), style = Stroke(2.dp.toPx()))
+                drawCircle(accent, 4.dp.toPx(), Offset(size.width - inset, y))
             }
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                Icon(TripventoryIcons.Flight, null, Modifier.padding(7.dp).size(20.dp).rotate(90f), tint = accent)
+            }
+        }
+        duration?.let {
+            Text(formatDuration(it.minutes), style = MaterialTheme.typography.labelLarge)
+            if (it.scheduled) Text(strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

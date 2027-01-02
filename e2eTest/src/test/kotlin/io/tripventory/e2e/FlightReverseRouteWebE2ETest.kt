@@ -14,7 +14,11 @@ import org.junit.jupiter.api.Test
 class FlightReverseRouteWebE2ETest : WebE2ESupport() {
     private fun openManualEntry() {
         page.navigate("$webBaseUrl/#/flights")
-        page.openAirportTools()
+        // Records and airport tools are now separate; manual flight capture
+        // belongs to Add a flight. Verify the actual editor transition before
+        // mounting the lower manual card, instead of looking in Airport Tools.
+        page.openFlightEditor()
+        assertThat(page.locator("#close-flight-editor")).isVisible()
         val manual = page.locator("#offline-capture")
         val viewport = requireNotNull(page.viewportSize())
         page.mouse().move(viewport.width / 2.0, viewport.height / 2.0)
@@ -112,7 +116,21 @@ class FlightReverseRouteWebE2ETest : WebE2ESupport() {
         for ((label, code, name) in listOf(
                 Triple("Origin airport", "KRK", "KRK · Kraków John Paul II International Airport"),
                 Triple("Destination airport", "FRA", "FRA · Frankfurt Airport"))) {
-            page.fillCompose(label, code, inMainList = phone)
+            // Observe the actual debounced lookup from the real keyboard action. A
+            // correctly painted query without suggestions is not a click/geometry failure.
+            // Distinguish missing transport, an unsuccessful/empty response, and a
+            // missing Compose suggestion without substituting a fixture or retrying input.
+            val lookup = page.waitForResponse({ response ->
+                val uri = java.net.URI(response.url())
+                response.request().method() == "GET" && uri.path == "/api/v1/airports" &&
+                    uri.query.orEmpty().split('&').contains("query=$code")
+            }) { page.fillCompose(label, code, inMainList = phone) }
+            assertEquals(200, lookup.status(), "The real debounced airport lookup must succeed for $code")
+            val rows = JsonParser.parseString(lookup.text()).asJsonArray
+            assertTrue(rows.any { row ->
+                row.asJsonObject.get("iataCode")?.asString == code &&
+                    "$code · ${row.asJsonObject.get("name")?.asString}" == name
+            }, "The real airport lookup must return the expected suggestion for $code")
             assertFlights()
             val item = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
                 Page.GetByRoleOptions().setName(name))

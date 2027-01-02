@@ -76,6 +76,23 @@ class MarginaliaCardTest {
         assertNull(shareBlock(weekday, hideDates = true, numbersOnly = false))
     }
 
+    @Test fun overviewAnchorCountsExactlyTheEmittedMarginaliaItems() {
+        val cache = OfflineReadCache(MapSettings(), "marginalia-anchor-count")
+        val state = MarginaliaShelfState(cache, cache.privateReadRevocations.value, { true }, true) {}
+        val note = marginNotes(listOf(laps), mapOf("marginalia.EARTH_LAPS" to "{km}: {laps} laps."), strings).single()
+        assertEquals(0, state.shelfItemCount)
+        state.loading = true
+        assertEquals(1, state.shelfItemCount)
+        state.notes = List(4) { note }
+        assertEquals(3, state.shelfItemCount) // heading and two pairs
+        state.notes = List(7) { note }
+        assertEquals(4, state.shelfItemCount) // heading, two pairs, expand action
+        state.expanded = true
+        assertEquals(6, state.shelfItemCount) // heading, four pairs, collapse action
+        state.loading = false
+        assertEquals(0, state.shelfItemCount)
+    }
+
     @Test fun staleNotesCannotBeSharedAfterSourceOrOwnDenialAndRegrant() = runTest {
         val cache = OfflineReadCache(MapSettings(), "marginalia-state")
         var live = true
@@ -230,6 +247,34 @@ class MarginaliaCardTest {
         assertTrue(cache.resolvePrivateRead(MARGINALIA_SCOPE, cache.beginPrivateRead(MARGINALIA_SCOPE), true,
             grantCurrent = { login === current }))
         assertFalse(OfflineReadCache(settings, "marginalia-marker-login").privateReadDenied(MARGINALIA_SCOPE))
+    }
+
+    @Test fun failedTemplateIsTerminalForOverviewAnchorAndExplicitRetryCanRecover() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "marginalia-template")
+        val wasDisconnected = OfflineMode.disconnected.value
+        OfflineMode.disconnected.value = false
+        try {
+            val state = MarginaliaShelfState(cache, cache.privateReadRevocations.value, { true }, true) {}
+            val summary = Json.decodeFromString(MarginaliaSummaryDto.serializer(),
+                """{"availability":"EMPTY","asOf":"2025-01-01","facts":[],"coverage":{"eligibleFlights":0,
+                "resolvedFlights":0,"timedFlights":0,"airports":0,"airportsWithCountry":0,
+                "airportsWithIsland":0,"airportsWithCityAndContinent":0}}""")
+            val ready = MarginaliaLoad.Ready(summary, cache.privateReadRevocations.value)
+            state.updateLoadPresentation(ready, true, true, false, false)
+            assertTrue(state.loading)
+            state.updateLoadPresentation(ready, true, true, false, true)
+            assertTrue(state.failed)
+            assertFalse(state.loading)
+            state.updateLoadPresentation(ready, true, true, true, false)
+            assertFalse(state.failed)
+            assertFalse(state.loading)
+            state.retire()
+            state.updateLoadPresentation(ready, false, true, false, true)
+            assertFalse(state.failed)
+            assertFalse(state.loading)
+        } finally {
+            OfflineMode.disconnected.value = wasDisconnected
+        }
     }
 
     @Test fun evidenceOpensItsOwnRecord() {

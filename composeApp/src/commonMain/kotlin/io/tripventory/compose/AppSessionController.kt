@@ -37,6 +37,7 @@ import io.tripventory.shared.offline.PendingMutation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -353,10 +354,19 @@ internal class AppSessionController(
         if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
         val summary = response.getOrNull()
         if (summary != null) {
-            if (!readCache.resolvePrivateRead(scope, attempt, true, if (yearOverride == null) listOf(key) else emptyList())) return
+            val allowed = if (yearOverride == null) {
+                readCache.grantDashboardSummary(attempt, summary) { sessionActive(session) }
+            } else {
+                // A period result is never cached. It need not wait for an unrelated scope's
+                // durable refusal; a previously denied period still uses its own grant.
+                !readCache.privateReadDenied(scope) || readCache.resolvePrivateRead(scope, attempt, true)
+            }
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
-            if (yearOverride == null) readCache.save(key, DashboardSummaryDto.serializer(), summary)
+            if (!allowed || readCache.privateReadDenied(scope)) {
+                if (currentView()) _dashboard.value = DashboardUiState(loading = false, errorMessage = strings().text(UiTextWorld.DASHBOARD_ERROR))
+                return
+            }
             if (currentView()) _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadSucceeded(summary))
         } else {
             val error = strings().text(UiTextWorld.DASHBOARD_ERROR)
@@ -389,10 +399,17 @@ internal class AppSessionController(
         if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
         val stats = response.getOrNull()
         if (stats != null) {
-            if (!readCache.resolvePrivateRead(scope, attempt, true, if (yearOverride == null) listOf(key) else emptyList())) return
+            val allowed = if (yearOverride == null) {
+                readCache.grantFlightStatistics(attempt, stats) { sessionActive(session) }
+            } else {
+                !readCache.privateReadDenied(scope) || readCache.resolvePrivateRead(scope, attempt, true)
+            }
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
-            if (yearOverride == null) readCache.save(key, FlightStatisticsDto.serializer(), stats)
+            if (!allowed || readCache.privateReadDenied(scope)) {
+                if (currentView()) _flightStats.value = FlightStatisticsUiState(loading = false, errorMessage = strings().text(UiTextAviation.FLIGHT_STATS_ERROR))
+                return
+            }
             if (currentView()) _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadSucceeded(stats))
         } else {
             val error = strings().text(UiTextAviation.FLIGHT_STATS_ERROR)
@@ -424,9 +441,11 @@ internal class AppSessionController(
             // non-suspending settlement owns the history mutex; it cannot grant a total
             // or change another account's state. Already authorized timed rows remain usable.
             if (sessionActive(session) && _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
-                val hasAuthorizedRows = _state.value.savedFlights.any { row ->
+                val authorizedRows = _state.value.savedFlights.filter { row ->
                     !readCache.privateReadDenied(if (row.dateOnly) OfflineReadCache.KEY_DATE_ONLY_FLIGHTS else OfflineReadCache.KEY_FLIGHTS)
                 }
+                _state.update { state -> AddFlightReducer.reduce(state, FlightsLoaded(authorizedRows)) }
+                val hasAuthorizedRows = authorizedRows.isNotEmpty()
                 val hasAuthorizedLane = (timedHistoryKnown && !readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS)) ||
                     (dateOnlyHistoryKnown && !readCache.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS))
                 _flightHistoryAvailability.value = if (hasAuthorizedRows || hasAuthorizedLane)

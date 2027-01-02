@@ -600,10 +600,12 @@ fun App(
             onStarted = { controllerStarted = true },
         )
     }
-    LaunchedEffect(controller, activeRoadTripApi, disconnected) {
+    LaunchedEffect(controller, activeRoadTripApi, disconnected, storyScope) {
         if (!disconnected) {
             tripSyncRevision.collect {
-                refreshOfflineRoadTrips(readCache, offlineCopyStatus) { activeRoadTripApi.list() }
+                refreshOfflineRoadTrips(readCache, offlineCopyStatus, ownerCurrent = { storyScope?.current() != false }) {
+                    if (storyScope == null) activeRoadTripApi.list() else storyScope.recordRoadTrips(activeRoadTripApi)
+                }
             }
         }
     }

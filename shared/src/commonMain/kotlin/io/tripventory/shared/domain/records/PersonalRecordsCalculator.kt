@@ -26,13 +26,16 @@ data class RecordFlight(
     val originCoordinate: GeoCoordinate? = null,
     val destinationCoordinate: GeoCoordinate? = null,
     val year: Int,
-    val month: Int,
+    /** Null for year-only history; never infer January. */
+    val month: Int?,
     val aircraftType: String? = null,
     val registration: String? = null,
-    val airline: String? = null
+    val airline: String? = null,
+    /** False when an actual diversion endpoint is unknown; never substitute the scheduled route. */
+    val routeKnown: Boolean = true,
 ) {
     val distanceKm: Double?
-        get() = if (originCoordinate != null && destinationCoordinate != null) {
+        get() = if (routeKnown && originCoordinate != null && destinationCoordinate != null) {
             FlightDistanceCalculator.greatCircleKm(originCoordinate, destinationCoordinate)
         } else null
 }
@@ -125,11 +128,11 @@ object PersonalRecordsCalculator {
                 ?.let { RecordEntry(route(it.first), it.second) },
             shortestFlight = measured.minWithOrNull(compareBy<Pair<RecordFlight, Double>> { it.second }.thenBy { route(it.first) })
                 ?.let { RecordEntry(route(it.first), it.second) },
-            mostFlownRoute = mostFrequent(flights) { route(it) },
+            mostFlownRoute = mostFrequent(flights) { if (it.routeKnown) route(it) else null },
             mostFlownAircraft = mostFrequent(flights) { it.aircraftType },
             mostFlownTail = mostFrequent(flights) { it.registration },
             mostFlownAirline = mostFrequent(flights) { it.airline },
-            busiestMonth = mostFrequent(flights) { "${it.year}-${it.month.toString().padStart(2, '0')}" },
+            busiestMonth = mostFrequent(flights) { flight -> flight.month?.let { "${flight.year}-${it.toString().padStart(2, '0')}" } },
             busiestYear = mostFrequent(flights) { it.year.toString() },
             longestTrip = longestTrip(trips)
         )

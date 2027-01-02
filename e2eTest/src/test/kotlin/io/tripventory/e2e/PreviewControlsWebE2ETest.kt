@@ -180,9 +180,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         details.locator("#discovery-card-close").clickCompose()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         if (evidenceRequested("airport-jewel-shelf-phone")) {
-            page.locator("#navigation-flights").clickCompose()
-            page.openAirportTools()
-            val flightJewel = page.locator("#airport-world-sets #airport-set-crown_jewels")
+            val flightJewel = page.locator("#overview-world-set-crown_jewels")
             // Records and manual entry can put this lazy item beyond the mounted rows.
             val mainList = page.locator("#main-scroll-list")
             for (step in 1..24) {

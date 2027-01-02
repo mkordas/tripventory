@@ -507,6 +507,7 @@ object UiTextWorld {
     const val OVERVIEW_STAT_LONGEST = "overview.stat_longest"
     const val OVERVIEW_STAT_SHORTEST = "overview.stat_shortest"
     const val OVERVIEW_STAT_AVERAGE = "overview.stat_average"
+    const val OVERVIEW_STAT_AVERAGE_TIMED = "overview.stat_average_timed"
     const val OVERVIEW_STAT_TOP_AIRPORT = "overview.stat_top_airport"
     const val OVERVIEW_STAT_TOP_ROUTE = "overview.stat_top_route"
     const val OVERVIEW_STAT_TOP_AIRLINE = "overview.stat_top_airline"

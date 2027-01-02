@@ -81,7 +81,7 @@ internal fun EntityCardRouteContent(
             val backLabel = when {
                 card.album != null -> strings.text(io.tripventory.compose.UiTextWorld.EXPLORE_TAB_ALBUM)
                 card.overviewRoot != null -> strings.text(UiText.NAV_OVERVIEW)
-                card.fromFlightRecords -> strings.text(UiText.NAV_FLIGHTS)
+                card.fromFlightRecords -> strings.text(UiText.NAV_OVERVIEW)
                 else -> logbookMemory.backLabel(card, strings)
             }
             val onBack: () -> Unit = {
@@ -98,7 +98,7 @@ internal fun EntityCardRouteContent(
                             ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
                             ?: when {
                                 root != null -> AppRoute.Overview
-                                card.fromFlightRecords -> AppRoute.Flights
+                                card.fromFlightRecords -> AppRoute.Overview
                                 else -> logbookMemory.backFrom(card, AppRoute.Explore())
                             }
                     )

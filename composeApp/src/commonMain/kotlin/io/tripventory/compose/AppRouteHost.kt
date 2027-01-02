@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -46,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -187,18 +187,14 @@ internal fun AppRouteHost(
     val visitDraft = remember(accountNamespace) { VisitDraft() }
     val visitSaveScope = androidx.compose.runtime.key(accountNamespace) { androidx.compose.runtime.rememberCoroutineScope() }
     val albumNavigationMemory = remember(accountNamespace) { io.tripventory.compose.explore.album.AlbumNavigationMemory() }
-    val flightToolsFocus = remember(accountNamespace) { FocusRequester() }
-    var toolsFocusAttached by remember(accountNamespace, route == AppRoute.Flights) { mutableStateOf(false) }
-    var firstRecordFocus by remember(accountNamespace, route == AppRoute.Flights) {
-        mutableStateOf<FocusRequester?>(null)
-    }
     var selectedAirport by remember(accountNamespace, showFlightTools, route == AppRoute.Flights) {
         mutableStateOf<AirportDirectoryItemDto?>(null)
     }
     val marginalia = rememberMarginaliaRouteShelf(activeTravelDataApi, accountNamespace, readCache, controller,
-        offlineCopyStatus, googleAuthProvider, googleAccountState, routeState, showFlightToolsState,
-        overviewVisitRevisionState, countryPrefsVersionState, { selectedAirport == null },
-        route == AppRoute.Flights && showFlightTools && selectedAirport == null, strings)
+        offlineCopyStatus, googleAuthProvider, googleAccountState, routeState,
+        overviewVisitRevisionState, countryPrefsVersionState,
+        route == AppRoute.Overview && flightHistoryAvailability.hasKnownTotal &&
+            !io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed), strings)
     LaunchedEffect(selectedAirport?.geoEntityId) {
         if (selectedAirport != null) {
             androidx.compose.runtime.withFrameNanos { }
@@ -287,7 +283,7 @@ internal fun AppRouteHost(
                         it.section == null || it.section.equals("map", ignoreCase = true)
                     } == true
                 val mainContentMaxWidth = when {
-                    isLogbook || (route == AppRoute.Flights && !showFlightTools && !showFlightEditor) -> 760.dp
+                    isLogbook -> 760.dp
                     route is AppRoute.FlightDetail -> 1280.dp
                     else -> 1040.dp
                 }
@@ -313,12 +309,24 @@ internal fun AppRouteHost(
                     state = dashboardState, dismissed = firstAtlasDismissed,
                     isFirstRunOverview = isFirstRunOverview, hasWidgetDeepLink = route.overviewWidget() != null,
                 )
-                // Wait for this layout's actual asynchronous predecessors, without moving
-                // records or airport insights from their existing Flights destination.
+                val insightsKey = recordFlightRefreshKey(overviewRefreshKey, flightHistoryAvailability.hasKnownTotal, briefingAccessAllowed)
+                val insightsData = rememberAirportInsightsData(airportCatalogue, readCache, offlineOutbox, insightsKey,
+                    activeAircraftTypeApi, route.showsOverviewAtlas() && !isFirstRunOverview)
+                val rarityPredecessorsReady = !dashboardState.loading && insightsData.settled && !airportCatalogueRefreshPending &&
+                    flightHistoryAvailability != FlightHistoryAvailability.LOADING && !marginalia.loading
+                // The previous denied records marker may still be mounted while a fresh pair is
+                // being persisted. A development-only route-owned tag observes actual authorized
+                // computed shelves, independently of whether the lazy shelf is currently mounted.
+                if (platformIsDevEnvironment() && isOverviewPage && !isFirstRunOverview &&
+                    rarityPredecessorsReady && insightsData.currentFleetReady(
+                        flightHistoryAvailability == FlightHistoryAvailability.READY, briefingAccessAllowed,
+                        privateAirportHistoryKeys.any(readCache::privateReadDenied),
+                    )) {
+                    Box(Modifier.size(0.dp).testTag("overview-private-flight-shelves-ready"))
+                }
                 val rarityNavigation = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
                     !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate,
-                    predecessorsReady = !dashboardState.loading && !airportCatalogueRefreshPending &&
-                        flightHistoryAvailability != FlightHistoryAvailability.LOADING)
+                    predecessorsReady = rarityPredecessorsReady)
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize().then(
                     if (route == AppRoute.Overview && !dashboardState.loading)
@@ -491,17 +499,19 @@ internal fun AppRouteHost(
             val inviteCount = rememberInviteCount(flightShareApi, accountNamespace, isOverviewPage)
             val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
                 (if (dashboardOverviewPanelVisible(dashboardState, disconnected)) 1 else 0) +
-                (if (!isFirstRunOverview) 1 else 0) +
+                (if (!isFirstRunOverview) 2 + marginalia.shelfItemCount else 0) + // title, notes and airport insights
                 (if (inviteCount > 0) 1 else 0) +
                 (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0) +
                 (if (overviewAirportRankingVisible) 1 else 0)
             val overviewLedgerDemanded = if (overviewVisible) {
                 rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
             } else false
-            val overviewAnchorModifier = if (overviewVisible) {
+            val overviewAnchor = if (overviewVisible) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
-            } else Modifier
-            // Separate scroll composition identities prevent native/canvas offset drift; retain state per account.
+            } else null
+            // Browser Overview/detail scrollers need separate composition identities:
+            // a reused native offset can disagree with the restored canvas. Keep shared
+            // LazyListState and gestures outside; retain saveable items per account.
             androidx.compose.runtime.key(accountNamespace) {
             val scrollSurfaceState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             val scrollSurface = if (route == AppRoute.Overview || !platformNeedsOverviewSemanticsRebind()) "overview" else "other"
@@ -509,7 +519,7 @@ internal fun AppRouteHost(
             androidx.compose.runtime.key(scrollSurface) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier).then(overviewAnchorModifier),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier).then(overviewAnchor?.modifier ?: Modifier),
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
@@ -609,6 +619,8 @@ internal fun AppRouteHost(
           if (!isFirstRunOverview) item {
               OverviewTravelCard(
                   historyFlights = historyFlights,
+                  flightHistoryKnown = flightHistoryAvailability.hasKnownTotal,
+                  flightPairAllowed = briefingAccessAllowed,
                   onMappa = { mappa.open(it, navigate) },
                   lifetimeStatsRefreshKey = mappa.refreshKey,
                   onOpenAtlasFlight = { navigate(AppRoute.FlightDetail(it)) },
@@ -629,19 +641,28 @@ internal fun AppRouteHost(
                   onToggleSection = toggleOverviewSection,
                   placeCatalogue = placeCatalogue,
                   onOpenMarginNoteRoute = { navigate(it) },
+                  aircraftTypeApi = activeAircraftTypeApi,
+                  roadTripApi = activeRoadTripApi,
+                  timelineReader = unvisitedTimeline,
+                  onOpenRecord = navigate,
                   lifetime = overviewLifetime,
                   emptyAccount = dashboardState.summary?.isGenuinelyEmpty == true, onCapture = { showQuickCapture = true },
               )
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
-                    pendingInvitesItem(inviteCount, strings) { navigateTo(AppDestination.FLIGHTS) }
+          pendingInvitesItem(inviteCount, strings) { navigateTo(AppDestination.FLIGHTS) }
+          if (!isFirstRunOverview) marginaliaShelf(marginalia, strings, navigate)
+          if (!isFirstRunOverview) item("overview-airport-insights") {
+              AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, insightsKey, insightsData)
+          }
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item(OVERVIEW_RARITY_ITEM_KEY) {
-                            OverviewRarestFindsBand(
-                                state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
-                                onRetry = { overviewFindReload++ },
-                                onOpen = rarityNavigation.open
-                            )
+                            Box(Modifier.then(if (rarityPredecessorsReady) Modifier.testTag("overview-rarity-predecessors-settled") else Modifier)) {
+                                OverviewRarestFindsBand(
+                                    state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
+                                    onRetry = { overviewFindReload++ }, onOpen = rarityNavigation.open
+                                )
+                            }
                         }
                     }
                     if (overviewAirportRankingVisible) unvisitedAirportsItem(
@@ -652,7 +673,7 @@ internal fun AppRouteHost(
                         timelineReader = unvisitedTimeline,
                     )
                     if (overviewWidgetsVisible) {
-                        overviewPlaceWidgets(route, viewportHeight, overviewLedgerDemanded, placeContent)
+                        overviewPlaceWidgets(route, viewportHeight, overviewLedgerDemanded, overviewAnchor?.retired, placeContent)
                     }
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
@@ -755,8 +776,8 @@ internal fun AppRouteHost(
                                 captureFocus = null
                                 showFlightTools = !showFlightTools
                             },
-                            toolsFocusRequester = flightToolsFocus, firstRecordFocusRequester = firstRecordFocus,
-                            onToolsFocusAttached = { toolsFocusAttached = it }, onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
+                            onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } },
+                        )
                     }
                     if (!showFlightTools && !showFlightEditor) {
                         flightSharingItem(flightShareApi, strings) { controller.launchLoads(reloadsAfterFlightChange()) }
@@ -797,24 +818,6 @@ internal fun AppRouteHost(
                         ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                     }
                     if (showFlightTools) {
-                        // Keep records above entry and airports.
-                        if (selectedAirport == null) item(key = "flight-tools-personal-records") {
-                            PersonalRecordsCard(
-                                airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
-                                strings, pendingMutations, activeTravelDataApi, activeRoadTripApi,
-                                onOpenEntity = navigate,
-                                entryFocusRequester = flightToolsFocus.takeIf { toolsFocusAttached },
-                                onFirstRecordFocusChanged = { firstRecordFocus = it },
-                            )
-                        }
-                        if (selectedAirport == null) marginaliaShelf(marginalia, strings, navigate)
-                        if (selectedAirport == null) item(key = "flight-tools-offline-capture") { OfflineAirportCaptureHost(
-                            airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
-                            syncManualFlight = { id ->
-                                controller.refreshPendingMutations()
-                                controller.performOfflineSync(id).confirmedExplicitManualFlight
-                            }
-                        ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                         item(key = "flight-tools-airport-explorer") {
                             AirportExplorerPanel(
                                 activeAirportDirectoryApi,
@@ -832,12 +835,6 @@ internal fun AppRouteHost(
                                 onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },
                                 onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) },
                                 travelDataApi = activeTravelDataApi,
-                            )
-                        }
-                        if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
-                            AirportInsights(
-                                airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey,
-                                activeAircraftTypeApi
                             )
                         }
                     }

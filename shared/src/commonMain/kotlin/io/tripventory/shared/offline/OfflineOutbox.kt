@@ -120,6 +120,21 @@ class OfflineOutbox(
         item
     }
 
+    /** A rendered country preference edit must still be authorized when the queue lock is acquired. */
+    suspend fun enqueueCountryPreferencesIfCurrent(payloadJson: String, createdAtEpochMillis: Long,
+        stillCurrent: () -> Boolean): PendingMutation? = mutex.withLock {
+        if (!stillCurrent()) return@withLock null
+        val current = read()
+        requirePendingQueueCapacity(current.size)
+        var id = randomUuid()
+        while (current.any { it.clientMutationId == id }) id = randomUuid()
+        val item = resolveAppliedWantDependency(PendingMutation(id, "COUNTRY_PREFERENCES_UPDATE",
+            payloadJson, null, createdAtEpochMillis))
+        if (!stillCurrent()) return@withLock null
+        write(current + item)
+        item
+    }
+
     /** Persist an immutable manual visit before its first network attempt. */
     suspend fun prepareManualVisit(payloadJson: String, operationId: String, createdAtEpochMillis: Long): PendingMutation = mutex.withLock {
         val current = read()

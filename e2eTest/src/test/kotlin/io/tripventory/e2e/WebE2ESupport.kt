@@ -103,8 +103,14 @@ internal fun hasPaintedFlightListCard(image: java.awt.image.BufferedImage): Bool
     val ys = (h / 5 until h * 4 / 5 step maxOf(1, h / 60)).toList()
     // A real clickable card can retain its hover/focus state layer while the
     // pointer is parked inside it. The paired colors are the base theme and
-    // the actual dark-theme state-layer composite, not a generic variance gate.
-    return listOf(0x171E2D to 0x343D52, 0x272E3C to 0x424A5F).any { (surface, outline) ->
+    // actual dark-theme state-layer composites, not a generic variance gate.
+    // FlightListItem also uses a 55%-alpha outline over its fill. The real
+    // 3x frame has the hover fill #272E3C and that composited rim #363D4F,
+    // rather than the opaque-outline state layer. Both edges remain mandatory.
+    return listOf(
+        0x171E2D to 0x343D52, 0x272E3C to 0x424A5F,
+        0x171E2D to 0x272F41, 0x272E3C to 0x363D4F,
+    ).any { (surface, outline) ->
         fun rim(y: Int) = xs.count { x -> near(image.getRGB(x, y), outline) } * 100 >= xs.size * 70
         val fill = ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), surface) } }
         (0..h / 10).any(::rim) && (h - h / 10 - 1 until h).any(::rim) &&
@@ -653,7 +659,8 @@ abstract class WebE2ESupport {
         while (System.nanoTime() < deadline) {
             val geometry = sample()
             if (System.nanoTime() >= deadline) break
-            if (geometry != null) {
+            if (geometry != null && geometry.first.width > 0 && geometry.first.height > 0 &&
+                geometry.second.width > 0 && geometry.second.height > 0) {
                 val (viewport, target) = geometry
                 val top = viewport.y + verticalInset
                 val listBottom = viewport.y + viewport.height - verticalInset
@@ -988,6 +995,16 @@ abstract class WebE2ESupport {
         locator("#navigation-road_trips").clickCompose()
         locator("#trips-visits").clickComposeInMainList()
         locator("#visit-place-search").waitFor()
+    }
+
+    /** A real, stable outlined action; an unrelated painted card cannot authorize the click. */
+    protected fun Locator.requirePaintedOutlineInMainList(): PaintBounds {
+        val target = requireStablePaintedBounds(
+            reframeOnShift = true,
+            paintReady = ::hasOverviewDisclosureOutline,
+        )
+        check(isEnabled()) { "Compose outlined action is disabled: $this" }
+        return target
     }
 
     /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
@@ -1491,7 +1508,10 @@ abstract class WebE2ESupport {
             Files.writeString(artifacts.resolve("page-errors.log"), errorMessage + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
         }
         targetPage.onConsoleMessage { message ->
-            if (message.text().matches(Regex("TV_OFFLINE_COPY scope=[a-z-]+ outcome=[A-Za-z-]+"))) println(message.text())
+            // The dev-only cache trace contains only fixed categorical scope/outcome labels.
+            if (message.text().matches(Regex("TV_OFFLINE_COPY scope=[a-z-]+ outcome=[A-Za-z-]+"))) {
+                println(message.text())
+            }
             // Capture only fixed stage names. No request URLs, identifiers or payloads.
             val historyStage = message.text().removePrefix("TV_HISTORY_STAGE ")
             if (message.text().startsWith("TV_HISTORY_STAGE ") && historyStage in setOf(
@@ -1569,7 +1589,7 @@ abstract class WebE2ESupport {
                 'explore-facet-search-reset', 'explore-facet-done', 'entity-history-retry',
                 'wrapped-tab-cards', 'wrapped-tab-video', 'wrapped-period-lifetime',
                 'motion-play', 'motion-pause', 'motion-replay', 'motion-geography',
-                'motion-settings-toggle', 'motion-keyboard', 'flight-airport-tools-focused',
+                'motion-settings-toggle', 'motion-keyboard',
                 'record-airport-north-focused', 'record-airport-south-focused',
                 'record-observed-highest-focused', 'record-observed-lowest-focused',
                 'record-place-north-focused', 'record-place-south-focused',
@@ -1768,7 +1788,7 @@ abstract class WebE2ESupport {
                     (notices.length && !allowSettledNotice)) return [];
                 const rect = n => {
                     const b = n.getBoundingClientRect();
-                    return [b.x, b.y, b.width, b.height];
+                    return b.width > 0 && b.height > 0 ? [b.x, b.y, b.width, b.height] : null;
                 };
                 let target = rect(targets[0]);
                 if (nationalParksLayoutWitness) {
@@ -1798,7 +1818,12 @@ abstract class WebE2ESupport {
                     // Use the mirror only for semantic identity; the real Compose rectangle is authoritative.
                     target = actual.rect;
                 }
-                return [...target, ...rect(containers[0]), ...(notices.length ? rect(notices[0]) : [])];
+                const container = rect(containers[0]);
+                const notice = notices.length ? rect(notices[0]) : [];
+                if (!target || !container || !notice) return [];
+                if (notice.length && target[0] < notice[0] + notice[2] && target[0] + target[2] > notice[0] &&
+                    target[1] < notice[1] + notice[3] && target[1] + target[3] > notice[1]) return [];
+                return [...target, ...container, ...notice];
             }""", mapOf("containerId" to containerId, "allowSettledNotice" to allowSettledNotice,
                 "nationalParksLayoutWitness" to nationalParksLayoutWitness,
                 "seasonalOptionLayoutWitness" to seasonalOptionLayoutWitness),

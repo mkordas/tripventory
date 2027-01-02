@@ -179,6 +179,89 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `native mirror repair takes priority and delayed alignment does not move the canvas`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var stale = true
+        var repairs = 0
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { stale }, pulsePx = 2f,
+            move = { error("A correctly framed canvas cannot move") },
+            nextFrame = { if (repairs > 0) stale = false },
+            repairMirror = { assertEquals(shelf, it); repairs++; false },
+        ))
+        assertEquals(1, repairs)
+    }
+
+    @Test
+    fun `persistent native mismatch permits at most two reversible pulses after one repair`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        var position = OverviewRarityScrollPosition(5, 120)
+        var repairs = 0
+        val moves = mutableListOf<Float>()
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { current }, position = { position },
+            mirrorNeedsRefresh = { true }, pulsePx = 2f,
+            move = { delta ->
+                moves += delta
+                current = current.copy(offset = current.offset - delta.toInt())
+                position = position.copy(offset = position.offset + delta.toInt())
+                delta
+            }, nextFrame = {},
+            repairMirror = { assertEquals(shelf, it); repairs++; false },
+        ))
+        assertEquals(1, repairs)
+        assertEquals(listOf(2f, -2f, 2f, -2f), moves)
+        assertEquals(shelf, current)
+        assertEquals(OverviewRarityScrollPosition(5, 120), position)
+    }
+
+    @Test
+    fun `changed real frame is reobserved before any native repair or pulse`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        val moved = shelf.copy(offset = 621)
+        var current = shelf
+        var stale = true
+        var observations = 0
+        var repairs = 0
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { current }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = {
+                if (observations++ == 0) current = moved
+                stale
+            }, pulsePx = 2f,
+            move = { error("The native repair should use the fresh frame, not move the canvas") },
+            nextFrame = {},
+            repairMirror = { assertEquals(moved, it); repairs++; stale = false; true },
+        ))
+        assertEquals(1, repairs)
+    }
+
+    @Test
+    fun `pulse refuses stale physical shelf geometry after mirror check`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        assertFalse(refreshOverviewRarityScrollMirror(
+            current = { true }, frame = { current }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { current = shelf.copy(offset = 590); true }, pulsePx = 2f,
+            move = { error("A stale physical frame must not authorize movement") }, nextFrame = {},
+        ))
+    }
+
+    @Test
+    fun `retirement during native repair prevents any fallback correction`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var live = true
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { live }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { true }, pulsePx = 2f,
+            move = { error("Retired restoration must not move") }, nextFrame = {},
+            repairMirror = { live = false; false },
+        ))
+    }
+
+    @Test
     fun `native mirror repair is never authorized after the route or gesture changes`() = runTest {
         val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
         var live = true
@@ -280,17 +363,6 @@ class OverviewRarityNavigationTest {
             active = false
         })
         assertEquals(1, frames)
-    }
-
-    @Test
-    fun `pulse refuses stale physical shelf geometry after mirror check`() = runTest {
-        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
-        var current = shelf
-        assertFalse(refreshOverviewRarityScrollMirror(
-            current = { true }, frame = { current }, position = { OverviewRarityScrollPosition(5, 120) },
-            mirrorNeedsRefresh = { current = shelf.copy(offset = 590); true }, pulsePx = 2f,
-            move = { error("A stale physical frame must not authorize movement") }, nextFrame = {},
-        ))
     }
 
     @Test

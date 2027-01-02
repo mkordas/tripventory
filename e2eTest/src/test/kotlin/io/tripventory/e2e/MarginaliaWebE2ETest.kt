@@ -14,16 +14,15 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
     private fun openNotes() {
         seedManualFlight("SQ325", "FRA", "SIN", "2023-05-01T22:00", "2023-05-02T16:30")
         seedManualFlight("SQ326", "SIN", "FRA", "2023-05-08T23:30", "2023-05-09T06:15")
-        page.navigate("$webBaseUrl/#/flights")
-        page.locator("[id^='flight-item-']").first().waitFor()
-        page.openAirportTools()
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#overview-stats").waitFor()
         revealBelow(page.locator("#marginalia-note-EARTH_LAPS"))
     }
 
     /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
     private fun revealBelow(locator: Locator) {
-        val viewport = requireNotNull(page.viewportSize())
-        page.mouse().move(viewport.width / 2.0, viewport.height / 2.0)
+        val viewport = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
         repeat(30) {
             if (locator.isVisible) return locator.scrollComposeIntoView(bottomInset = 88.0)
             page.mouse().wheel(0.0, viewport.height * 0.4)
@@ -132,18 +131,17 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
         } finally {
             context.setOffline(false)
         }
-        // Removing the offline dialog can retain the scroll anchor below the
-        // reinserted notes. Start from the real top of Flights, not a series
-        // of downwards wheels through the already visible flight history.
+        // Notes are in Overview on this branch. Recover from the real Overview
+        // anchor after the offline dialog retires, without navigating to Flights.
         val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
         page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
         page.mouse().wheel(0.0, -pane.height * 12)
-        page.locator("#flight-history-header").waitFor()
+        page.locator("#overview-worldmark").scrollComposeInMainList()
         revealBelow(page.locator("#marginalia-note-EARTH_LAPS"))
         page.locator("#marginalia-share-EARTH_LAPS").clickComposeInMainList()
         page.locator("#marginalia-preview").waitFor()
         // Real URL navigation retires the captured note even while dialog is open.
-        page.navigate("$webBaseUrl/#/overview")
+        page.navigate("$webBaseUrl/#/flights")
         assertThat(page.locator("#marginalia-share-dialog")).hasCount(0)
         page.route(endpoint) { route ->
             if (route.request().method() != "GET") route.resume()
@@ -154,10 +152,10 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             }
         }
-        // Reload after entering Flights so tools start closed and must reopen explicitly.
-        page.navigate("$webBaseUrl/#/flights")
+        // Reload the real Overview so the new projection is independently authorized.
+        page.navigate("$webBaseUrl/#/overview")
         page.reload()
-        page.openAirportTools()
+        page.locator("#overview-stats").waitFor()
         val retry = page.locator("#marginalia-retry")
         revealBelow(retry)
         assertThat(page.locator("#marginalia-note-EARTH_LAPS")).hasCount(0)

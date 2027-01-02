@@ -49,7 +49,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(historicalRow).not().containsText("00:00")
         // The clickable card merges the first-recorded country mark into its
         // accessible name; the visual child has no independent Web semantics node.
-        assertThat(historicalRow).hasAccessibleName("First recorded visit: Germany")
+        assertThat(historicalRow).hasAccessibleName("Lufthansa, First recorded visit: Germany")
         captureResponsiveEvidence("first-landing-wide", "first-landing-phone",
             historicalRow, phoneBottomInset = 88.0)
     }
@@ -80,6 +80,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun openSeededFlight(expectedStatus: String = "ARRIVED", number: String = "LH1363") {
         page.navigate("$webBaseUrl/#/flights")
+        // These detail tests assume a complete online history. A timed flight may
+        // already be projected while the history notice still changes the list's
+        // geometry; do not tap an obsolete position when that notice disappears.
         page.waitForReadyFlightHistory()
         // The clickable card merges its child semantics on Web. Locate the expected
         // card by its actual tag and merged text, not an independent number node.
@@ -196,9 +199,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `desktop Records shows signed personal elevation extremes`() = withFailureArtifact {
-        val sight = openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
+        val sight = openPersonalElevationRecords(bottomInset = 24.0, keyboard = true)
         // Reach the record by real keyboard traversal before moving the viewport for evidence.
-        // Scrolling a giant lazy item while the disclosure holds focus can discard that focus.
         tabTo("record-observed-highest")
         // A genuine forward/reverse step must follow the record order, even after
         // the asynchronously populated grid changes its size.
@@ -208,37 +210,65 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.keyboard().press("Shift+Tab")
         assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         assertThat(page.locator("#record-observed-lowest-focused")).hasCount(0)
-        framePersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
+        framePersonalElevationRecords(bottomInset = 24.0)
         assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         captureEvidence("personal-records-elevation-wide")
         openRecordSource(sight) { page.keyboard().press("Enter") }
         // The Records destination restores keyboard focus to its back action after navigation.
         assertThat(page.locator("#entity-back-focused")).isVisible()
         page.keyboard().press("Enter")
-        assertReturnedToFlights()
+        assertReturnedToOverview()
     }
 
     @Test
     @Tag("smoke")
     fun `desktop Records keeps keyboard focus during the real elevation refresh`() = withFailureArtifact {
-        var held: Route? = null
+        val held = mutableListOf<Route>()
+        val heldTimeline = mutableListOf<Route>()
+        var releasing = false
+        var releasingTimeline = false
         page.route("**/api/v1/sights/achievement-elevations") { route ->
-            if (route.request().method() == "GET" && held == null) held = route else route.resume()
+            if (route.request().method() == "GET" && !releasing) held += route else route.resume()
         }
-        openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true, afterRecordsOpen = {
-            page.waitForCondition { held != null }
+        page.route("**/api/v1/visits/timeline") { route ->
+            if (route.request().method() == "GET" && !releasingTimeline) heldTimeline += route else route.resume()
+        }
+        openPersonalElevationRecords(bottomInset = 24.0, keyboard = true, afterRecordsOpen = {
+            // The elevation GET must start while the unrelated real timeline is
+            // still withheld. The old serial refresh never made that request.
+            page.waitForCondition {
+                held.any { it.request().failure() == null } &&
+                    heldTimeline.any { it.request().failure() == null }
+            }
+            assertThat(page.locator("#personal-records-data-loading")).hasCount(1)
+            val timelineResponse = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().endsWith("/api/v1/visits/timeline") },
+                {
+                    releasingTimeline = true
+                    heldTimeline.asReversed().filter { it.request().failure() == null }.forEach { it.resume() }
+                },
+            )
+            assertTrue(timelineResponse.ok(), "The real visit timeline must succeed before the focus check")
             assertThat(page.locator("#record-observed-highest")).hasCount(0)
-            // The cached record is mounted and the disclosure still owns focus.
-            // One real Tab must enter it, not skip the lazy grid for the form.
+            // Enter the now-unfolded Overview grid using real keyboard traversal.
             assertThat(page.locator("#record-airport-north")).isVisible()
-            assertThat(page.locator("#flight-airport-tools-focused")).isVisible()
-            page.keyboard().press("Tab")
+            tabTo("record-airport-north")
             assertThat(page.locator("#record-airport-north-focused")).isVisible()
-            // Release the real backend request only after the user has focused the
-            // already-rendered cached airport record. The production response is unchanged.
+            // Initial overview loading can supersede an earlier elevation GET. Hold
+            // every generation until focus, rather than releasing a newer response
+            // and then waiting for the already-cancelled first request.
+            assertThat(page.locator("#record-observed-highest")).hasCount(0)
+            assertThat(page.locator("#record-observed-lowest")).hasCount(0)
+            val pending = held.asReversed().filter { it.request().failure() == null }
+            assertTrue(pending.isNotEmpty(), "Expected an in-flight real elevation refresh after reaching the focused record")
             val response = page.waitForResponse(
                 { it.request().method() == "GET" && it.url().endsWith("/api/v1/sights/achievement-elevations") },
-                { requireNotNull(held).resume() },
+                {
+                    releasing = true
+                    // Continue the newest request first. Known cancelled reads must
+                    // not be the only release; newly requested generations proceed normally.
+                    pending.forEach { it.resume() }
+                },
             )
             assertTrue(response.ok(), "The real observed-elevation refresh must succeed")
             page.locator("#personal-records-data-settled").waitFor()
@@ -248,8 +278,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#record-airport-south-focused")).isVisible()
             page.keyboard().press("Shift+Tab")
             assertThat(page.locator("#record-airport-north-focused")).isVisible()
-            // Every single Tab must follow the newly hydrated action order, not
-            // skip the records to focus the manual flight form below the grid.
+            // Every Tab must follow the newly hydrated action order.
             for (record in listOf("airport-south", "place-north", "observed-highest", "observed-lowest")) {
                 page.keyboard().press("Tab")
                 assertThat(page.locator("#record-$record-focused")).isVisible()
@@ -270,7 +299,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("personal-records-elevation-phone")
         openRecordSource(sight) { page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0) }
         page.locator("#entity-back").tapCompose(bottomInset = 88.0)
-        assertReturnedToFlights()
+        assertReturnedToOverview()
+    }
+
+    private fun assertFlightToolbarAligned() {
+        val search = requireNotNull(page.locator("#flight-filter-search").boundingBox())
+        val filters = requireNotNull(page.locator("#flight-filter-toggle").boundingBox())
+        assertEquals(search.y, filters.y, 1.0, "Search and filters share a top edge")
+        assertEquals(search.height, filters.height, 1.0, "Search and filters share a height")
     }
 
     private fun tabAndEnter(tag: String) {
@@ -307,7 +343,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 return@repeat
             }
         }
-        // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
         val flightEditorOpen = page.locator("#close-flight-editor, #origin-airport-field").count() > 0
         val offlineOriginMounted = page.locator("#manual-origin").count() > 0
         val recordsMounted = page.locator("#personal-records").count() > 0
@@ -332,21 +367,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val name = page.locator("#entity-name")
         name.filter(Locator.FilterOptions().setHasText("Matterhorn")).waitFor()
         assertThat(name).hasText("Matterhorn")
-        assertThat(page.locator("#entity-back")).containsText("Flights")
+        assertThat(page.locator("#entity-back")).containsText("Overview")
     }
 
-    private fun assertReturnedToFlights() {
-        assertThat(page).hasURL("$webBaseUrl/#/flights")
-        page.waitForReadyFlightHistory()
-        assertThat(page.locator("#flight-history-total")).hasText("1 flight")
-        page.openAirportTools()
-        revealBelow(page.locator("#personal-records"))
-        assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
+    private fun assertReturnedToOverview() {
+        assertThat(page).hasURL("$webBaseUrl/#/overview")
+        page.locator("#personal-records-data-settled").waitFor()
+        val lowest = page.locator("#record-observed-lowest")
+        revealBelow(lowest, frame = false)
+        lowest.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(lowest).containsText("-430 m · recorded by you")
     }
 
     private fun openPersonalElevationRecords(
         bottomInset: Double,
-        keyboardTools: Boolean = false,
+        keyboard: Boolean = false,
         afterRecordsOpen: () -> Unit = {},
     ): String {
         val seededFlight = JsonParser.parseString(seedManualFlight(
@@ -377,51 +412,34 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertEquals(204, response.statusCode(), "Seeding elevation $slug failed: ${response.body()}")
         }
 
-        page.navigate("$webBaseUrl/#/flights")
-        // A freshly authorized timed row may arrive before the independent date-only
-        // response and durable receipt. Wait for the real complete-history signal
-        // before requiring the numeric total or traversing the header by keyboard.
-        page.waitForReadyFlightHistory()
-        val seededRow = page.locator("#flight-item-$seededFlight")
-        seededRow.waitFor()
-        assertThat(seededRow).containsText("LH1363")
-        assertThat(page.locator("#flight-history-total")).hasText("1 flight")
-        val editor = page.locator("#close-flight-editor, #origin-airport-field")
-        assertThat(editor).hasCount(0)
-        if (keyboardTools) {
-            tabAndEnter("flight-airport-tools")
-            assertThat(page.locator("#flight-airport-tools-focused")).isVisible()
-        } else {
-            page.openAirportTools()
-        }
-        assertThat(editor).hasCount(0)
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#overview-stats-flights").waitFor()
+        assertThat(page.locator("#overview-records")).hasCount(0)
+        assertThat(page.locator("#overview-period-summary #overview-stats-flights")).hasCount(1)
+        assertThat(page.locator("#overview-stats-flights")).hasCount(1)
+        assertThat(page.locator("#personal-records #overview-stats-distance")).hasCount(1)
         val records = page.locator("#personal-records")
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
-        if (keyboardTools) {
-            // Records now has its own lazy item directly after the disclosure.
-            records.waitFor()
-        } else revealBelow(records)
+        records.waitFor()
         afterRecordsOpen()
-        page.locator("#personal-records-data-settled").waitFor()
+        // The aggregate readiness marker is not a visual control. The actual signed tiles
+        // and keyboard/touch interactions below remain mandatory after the refresh settles.
+        page.locator("#personal-records-data-settled").waitFor(Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         assertThat(highest).containsText("Highest you recorded")
         assertThat(highest).containsText("0 m · recorded by you")
         assertThat(lowest).containsText("Lowest you recorded")
         assertThat(lowest).containsText("-430 m · recorded by you")
-        if (!keyboardTools) framePersonalElevationRecords(bottomInset)
+        if (!keyboard) framePersonalElevationRecords(bottomInset)
         return sight
     }
 
-    private fun framePersonalElevationRecords(bottomInset: Double, keyboardTools: Boolean = false) {
+    private fun framePersonalElevationRecords(bottomInset: Double) {
         val records = page.locator("#personal-records")
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
         lowest.scrollComposeIntoView(bottomInset = bottomInset)
-        if (keyboardTools) {
-            // Grouped Personal Records are ~360 dp shorter than before TV-1025; frame the
-            // full card so desktop Tab traversal walks Personal Records instead of the offline form above.
-            records.locator("#record-busiest-year").scrollComposeIntoView(bottomInset = bottomInset)
-        }
         val frames = listOf(highest, lowest).map { requireNotNull(it.boundingBox()) }
         val viewport = requireNotNull(page.viewportSize())
         assertTrue(frames.all { it.y >= 0.0 && it.y + it.height <= viewport.height - bottomInset },
@@ -433,16 +451,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `rarest airport keeps visit state visible while collector details are disclosed`() = withFailureArtifact {
         page.setViewportSize(390, 844)
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-history-header").waitFor()
-        assertEquals(0, page.locator("#origin-airport-field").count(), "History opens without the flight editor")
-        // The loading shell moves the tools above the search field when the seeded flight arrives.
-        page.locator("[id^='flight-item-']").first().waitFor()
-        page.openAirportTools()
-        assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
-        // Route controls precede the rarity panel. Reveal each destination by
-        // physical gutter scrolling while it is actually in the list viewport,
-        // rather than scrolling a lazy semantics node out of composition.
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#overview-stats-flights").waitFor()
+        page.locator("#personal-records-data-settled").waitFor()
+        assertThat(page.locator("#overview-stat-longest")).isVisible()
+        assertThat(page.locator("#record-longest-flight")).hasCount(0)
+        assertThat(page.locator("#record-shortest-flight")).hasCount(0)
+        // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
+        // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
         val list = page.locator("#main-scroll-list")
         list.waitFor()
         fun reveal(target: Locator) {
@@ -472,8 +488,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val routesToggle = page.locator("#flight-routes-toggle")
         reveal(routesToggle)
         assertThat(routes).hasCount(0)
+        if (evidenceRequested("overview-flight-map-closed-phone")) {
+            routesToggle.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+            assertThat(routesToggle).containsText("Show flights-only map")
+            captureEvidence("overview-flight-map-closed-phone", stable = true)
+        }
         routesToggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasCount(1)
+        if (evidenceRequested("overview-flight-map-open-phone")) {
+            assertThat(routes).containsText("Routes: 1 · Airports: 2")
+            assertThat(routesToggle).containsText("Hide flights-only map")
+            routes.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+            captureEvidence("overview-flight-map-open-phone", stable = true)
+        }
         routesToggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasCount(0)
         val panel = page.locator("#rarest-visited-airports")
@@ -510,6 +537,20 @@ class FlightsWebE2ETest : WebE2ESupport() {
         counts.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         state.waitFor()
         assertEquals("Visited by air", state.innerText())
+        val unvisited = page.locator("#unvisited-airports")
+        for (step in 0 until 24) {
+            if (unvisited.count() > 0) break
+            val bounds = checkNotNull(list.boundingBox())
+            page.mouse().move(bounds.x + 12.0, bounds.y + bounds.height / 2.0)
+            page.mouse().wheel(0.0, bounds.height * 0.4)
+            try {
+                unvisited.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED).setTimeout(500.0))
+                break
+            } catch (_: TimeoutError) {
+                // Let the lazy list compose the separate unvisited-airports item after AirportInsights.
+            }
+        }
+        assertThat(unvisited).isVisible()
     }
 
     @Test
@@ -931,6 +972,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `flight briefing shows the A380 and five marks across widths`() = withFailureArtifact {
         seedManualFlight("SQ325", "FRA", "SIN", "2026-12-31T22:00", "2027-01-01T17:00", status = "PLANNED")
         // A manual flight has no equipment field. Change only the model on the seeded segment.
+        var equipmentResponseApplied = false
         page.route("**/api/v1/flights") { route ->
             val response = route.fetch()
             assertTrue(response.ok())
@@ -939,6 +981,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 .single { it.get("flightNumber").asString == "SQ325" }
             segment.addProperty("aircraftTypeCode", "388")
             route.fulfill(Route.FulfillOptions().setResponse(response).setBody(history.toString()))
+            equipmentResponseApplied = true
         }
         page.route("https://api.open-meteo.com/**") { route ->
             val frankfurt = route.request().url().contains("latitude=50")
@@ -951,6 +994,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1800)
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
+        page.waitForCondition { equipmentResponseApplied }
+        page.locator("[id^='flight-item-']").filter(Locator.FilterOptions().setHasText("SQ325")).waitFor()
+        // The real live list must replace its loading/partial notice before
+        // measuring the card. The notice disappearing moves this card by 92px.
+        assertThat(page.locator("#flight-history-availability")).hasCount(0)
+        assertThat(page.locator("#flight-history-total")).hasText(Pattern.compile("1 (?:lot|flight)"))
         openFlight("SQ325", polish = true)
         page.locator("#flight-map-label-SIN").waitFor()
         val badges = listOf("long", "cancer", "night", "super", "newyear")
@@ -1430,9 +1479,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `a short connection can be acknowledged and reopened on Flights`() = withFailureArtifact {
         val inbound = seedManualFlight("LH1363", "KRK", "FRA", "2028-05-01T08:00", "2028-05-01T09:40", status = "PLANNED")
         val id = JsonParser.parseString(inbound).asJsonObject.get("id").asString
-        seedManualFlight("LH1028", "FRA", "CDG", "2028-05-01T10:50", "2028-05-01T12:00", status = "PLANNED")
-        page.navigate("$webBaseUrl/#/flights")
+        val outbound = seedManualFlight("LH1028", "FRA", "CDG", "2028-05-01T10:50", "2028-05-01T12:00", status = "PLANNED")
+        val outboundId = JsonParser.parseString(outbound).asJsonObject.get("id").asString
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/flights") && it.request().method() == "GET" }) {
+            page.navigate("$webBaseUrl/#/flights")
+        }
+        assertTrue(response.ok(), "Both planned legs must arrive from the real timed history request")
+        val payload = page.request().get(response.url(), fixtureRequestOptions())
+        assertTrue(payload.ok() && payload.text().let { id in it && outboundId in it }, "Both exact planned legs must be present in history")
+        // A visible risk card can be painted while the date-only lane still hydrates.
+        // Removing the availability notice subsequently shifts its button by 92px.
+        // Wait for the authoritative combined history, not just for the list shell.
         page.waitForReadyFlightHistory()
+        assertThat(page.locator("#flight-history-total")).hasText("2 flights")
         val note = page.locator("#connection-risk-$id")
         val accept = page.locator("#connection-accept-$id")
         val undo = page.locator("#connection-undo-$id")
@@ -1441,12 +1500,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(accept).containsText("I accept the risk")
         captureResponsiveEvidence("flight-connection-wide", "flight-connection-phone", accept,
             phoneBottomInset = 100.0, phoneFrame = note)
+        page.waitForReadyFlightHistory()
         accept.clickComposeInMainList(minimumStableMillis = 350L)
+        assertTrue(page.url().endsWith("#/flights"), "Accepting the risk must stay on the Flights list")
         assertThat(note).containsText("Risk accepted for LH1028")
         assertThat(undo).containsText("Undo")
         captureResponsiveEvidence("flight-connection-accepted-wide", "flight-connection-accepted-phone", undo,
             phoneBottomInset = 100.0, phoneFrame = note)
+        page.waitForReadyFlightHistory()
         undo.clickComposeInMainList(minimumStableMillis = 350L)
+        assertTrue(page.url().endsWith("#/flights"), "Undo must stay on the Flights list")
         assertThat(accept).containsText("I accept the risk")
         assertThat(note).containsText("70 min at FRA before LH1028")
     }
@@ -1474,31 +1537,121 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val cards = page.locator("[id^='flight-item-']")
         val first = cards.filter(Locator.FilterOptions().setHasText("LO3004")).first()
         val second = cards.filter(Locator.FilterOptions().setHasText("LO3002")).first()
+        val third = cards.filter(Locator.FilterOptions().setHasText("LH1363")).first()
+        // Upcoming and History are independent periods: verify all three actual airline
+        // identities and painted marks in the appropriate visible period, never expect
+        // an off-period card to be composed just to make the earlier assertion pass.
+        fun awaitPaintedAirlineBadges(vararg expectedCards: Locator) {
+            page.waitForCondition({
+                val viewport = page.viewportSize() ?: return@waitForCondition false
+                val boxes = expectedCards.mapNotNull { card ->
+                    runCatching { card.boundingBox(Locator.BoundingBoxOptions().setTimeout(1_000.0)) }.getOrNull()
+                }
+                if (boxes.size != expectedCards.size) return@waitForCondition false
+                val frame = javax.imageio.ImageIO.read(page.screenshot().inputStream()) ?: return@waitForCondition false
+                val scaleX = frame.width.toDouble() / viewport.width
+                val scaleY = frame.height.toDouble() / viewport.height
+                val pixelScale = scaleX * scaleY
+                val minBrightPixels = (700 * pixelScale).toInt()
+                // These three fixture flights use LOT/LH dark-blue marks on light backing.
+                // At 1x the verified 36x36 centers have >900 bright and >220 ink pixels.
+                // Conservative scaled floors reject a blank backing without requiring
+                // an exact anti-aliased raster or assuming this palette for other airlines.
+                val minCenterBright = (500 * pixelScale).toInt().coerceAtLeast(1)
+                val minCenterInk = (70 * pixelScale).toInt().coerceAtLeast(1)
+                boxes.all { box ->
+                    val x0 = ((box.x + 16.0) * scaleX).toInt().coerceIn(0, frame.width)
+                    val x1 = ((box.x + 68.0) * scaleX).toInt().coerceIn(x0, frame.width)
+                    val y0 = ((box.y + 6.0) * scaleY).toInt().coerceIn(0, frame.height)
+                    val y1 = ((box.y + 68.0) * scaleY).toInt().coerceIn(y0, frame.height)
+                    // Exclude the rounded badge corners and adjacent carrier text.
+                    val centerX0 = ((box.x + 28.0) * scaleX).toInt().coerceIn(x0, x1)
+                    val centerX1 = ((box.x + 64.0) * scaleX).toInt().coerceIn(centerX0, x1)
+                    val centerY0 = ((box.y + 22.0) * scaleY).toInt().coerceIn(y0, y1)
+                    val centerY1 = ((box.y + 58.0) * scaleY).toInt().coerceIn(centerY0, y1)
+                    var bright = 0
+                    var centerBright = 0
+                    var centerInk = 0
+                    for (y in y0 until y1) {
+                        for (x in x0 until x1) {
+                            val rgb = frame.getRGB(x, y)
+                            val r = (rgb ushr 16) and 0xFF
+                            val g = (rgb ushr 8) and 0xFF
+                            val b = rgb and 0xFF
+                            val light = r >= 210 && g >= 210 && b >= 210
+                            if (light) bright++
+                            if (x >= centerX0 && x < centerX1 && y >= centerY0 && y < centerY1) {
+                                if (light) centerBright++
+                                if (r < 120 && g < 135 && b > r + 12) centerInk++
+                            }
+                        }
+                    }
+                    bright >= minBrightPixels && centerBright >= minCenterBright && centerInk >= minCenterInk
+                }
+            }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+        }
         page.waitForCondition({
             first.count() == 1 && second.count() == 1 &&
                 first.textContent().orEmpty().contains("Kraków") && first.textContent().orEmpty().contains("Paris") &&
-                second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków")
+                first.textContent().orEmpty().contains("LOT Polish Airlines") &&
+                second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków") &&
+                second.textContent().orEmpty().contains("LOT Polish Airlines")
         }, Page.WaitForConditionOptions().setTimeout(100_000.0))
         assertThat(cards.first()).containsText("LO3004")
         assertThat(cards.nth(1)).containsText("LO3002")
         assertThat(page.locator("#flight-period-upcoming")).containsText("Upcoming")
         assertThat(first).containsText("Next flight")
+        assertThat(third).hasCount(0)
+        awaitPaintedAirlineBadges(first, second)
+        page.locator("#flight-period-history").clickComposeInMainList()
+        page.waitForCondition({
+            third.count() == 1 && third.textContent().orEmpty().contains("Kraków") &&
+                third.textContent().orEmpty().contains("Frankfurt") &&
+                third.textContent().orEmpty().contains("Lufthansa")
+        }, Page.WaitForConditionOptions().setTimeout(100_000.0))
+        assertThat(cards.first()).containsText("LH1363")
+        assertThat(first).hasCount(0)
+        assertThat(second).hasCount(0)
+        awaitPaintedAirlineBadges(third)
+        page.locator("#flight-period-upcoming").clickComposeInMainList()
+        assertThat(cards.first()).containsText("LO3004")
+        assertThat(cards.nth(1)).containsText("LO3002")
+        assertThat(first).containsText("Next flight")
+        awaitPaintedAirlineBadges(first, second)
+        assertFlightToolbarAligned()
         captureEvidence("flight-list-wide")
 
+        val search = page.locator("#flight-filter-search")
+        val filters = page.locator("#flight-filter-toggle")
         page.setViewportSize(390, 844)
         val list = page.locator("#main-scroll-list")
-        // No scrolling or shrinking the cards in the test. The complete bounds must
-        // fit inside the actual Compose viewport, which excludes navigation and docks.
+        // Wait for the Compose canvas and semantics boxes to finish resizing to phone width
+        // (resizing the browser does not synchronously remeasure the canvas or swap rail -> bottom bar),
+        // then confirm the complete card bounds fit inside the Compose viewport.
+        var previous: List<Double>? = null
+        var stableFrames = 0
         page.waitForCondition {
+            page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
             if (first.count() != 1 || second.count() != 1) return@waitForCondition false
             val viewport = list.boundingBox() ?: return@waitForCondition false
             val a = first.boundingBox() ?: return@waitForCondition false
             val b = second.boundingBox() ?: return@waitForCondition false
-            a.y >= viewport.y && b.y >= a.y + a.height &&
-                b.y + b.height <= viewport.y + viewport.height + 1
+            val sb = search.boundingBox() ?: return@waitForCondition false
+            val fb = filters.boundingBox() ?: return@waitForCondition false
+            val fitsPhone = viewport.width <= 391.0 &&
+                sb.x + sb.width <= viewport.x + viewport.width + 1.0 &&
+                fb.x + fb.width <= viewport.x + viewport.width + 1.0 &&
+                a.y >= viewport.y && b.y >= a.y + a.height &&
+                b.y + b.height <= viewport.y + viewport.height + 1.0
+            val snapshot = listOf(viewport.x, viewport.y, viewport.width, viewport.height, sb.y, sb.height, fb.y, fb.height, a.y, b.y)
+            val settled = previous?.zip(snapshot)?.all { (old, cur) -> kotlin.math.abs(old - cur) < 1.0 } == true
+            previous = snapshot
+            stableFrames = if (fitsPhone && settled) stableFrames + 1 else 0
+            stableFrames >= 2
         }
         assertEquals(0, page.locator("#global-action-dock").count(), "No redundant capture dock on Flights")
         assertEquals(0, page.locator("#origin-airport-field").count())
+        assertFlightToolbarAligned()
         captureEvidence("flight-list-phone")
         page.locator("#flight-period-history").clickComposeInMainList()
         val past = cards.filter(Locator.FilterOptions().setHasText("LH1363")).first()
@@ -2140,7 +2293,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun openManualEntry() {
         page.navigate("$webBaseUrl/#/flights")
-        page.openAirportTools()
+        page.openFlightEditor()
         revealBelow(page.locator("#offline-capture"), frame = false)
         page.locator("#manual-departure-date-step-year").scrollComposeInMainList(browserBottomInset = 96.0)
         assertThat(page.locator("#manual-flight-save")).isDisabled()
@@ -2573,6 +2726,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.openAirportTools()
             val unvisited = page.locator("#unvisited-airports")
             assertThat(unvisited).hasCount(0)
+            assertThat(page.locator("#personal-records")).hasCount(0)
             page.fillCompose("Search airports", "EPKK")
             val profile = page.waitForResponse(
                 { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") },
@@ -2621,6 +2775,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#airport-search")).isVisible()
             assertThat(header).hasCount(0)
             assertThat(unvisited).hasCount(0)
+            assertThat(page.locator("#personal-records")).hasCount(0)
         }
     }
 

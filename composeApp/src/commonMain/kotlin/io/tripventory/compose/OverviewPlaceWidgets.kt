@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,10 +39,15 @@ internal fun mayReanchorOverviewWidget(retired: Boolean, anchored: Boolean, prev
     scrolling: Boolean, targetVisible: Boolean): Boolean = !retired && !scrolling &&
     (!anchored || (count != previousCount && !targetVisible))
 
+/** Root scroll retirement outlives lazy disposal/recreation of the nested discovery hub. */
+internal val LocalOverviewAnchorRetired = compositionLocalOf<State<Boolean>?> { null }
+
+internal data class OverviewAnchorBinding(val modifier: Modifier, val retired: State<Boolean>)
+
 /** Legacy links address the Overview widget items using the exact preceding item count. */
 @Composable
-internal fun OverviewAnchor(route: AppRoute, list: LazyListState, itemsBeforeWidgets: Int): Modifier {
-    val target = route.overviewWidget() ?: return Modifier
+internal fun OverviewAnchor(route: AppRoute, list: LazyListState, itemsBeforeWidgets: Int): OverviewAnchorBinding? {
+    val target = route.overviewWidget() ?: return null
     val targetKey = "overview-${target.name}"
     var anchored by remember(route, list) { mutableStateOf(false) }
     var lastBefore by remember(route, list) { mutableStateOf(itemsBeforeWidgets) }
@@ -63,7 +71,7 @@ internal fun OverviewAnchor(route: AppRoute, list: LazyListState, itemsBeforeWid
     // Observe real manual intent even when a short gesture has already settled by
     // the time a delayed response changes the preceding item count. Programmatic
     // anchoring and ordinary layout changes do not emit these input events.
-    return Modifier.pointerInput(route, list) {
+    val modifier = Modifier.pointerInput(route, list) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -76,6 +84,7 @@ internal fun OverviewAnchor(route: AppRoute, list: LazyListState, itemsBeforeWid
         if (overviewRarityScrollKey(event.key, event.type)) retired.value = true
         false
     }
+    return OverviewAnchorBinding(modifier, retired)
 }
 
 /**
@@ -109,6 +118,7 @@ internal fun LazyListScope.overviewPlaceWidgets(
     route: AppRoute,
     viewportHeight: Dp,
     ledgerDemanded: Boolean,
+    anchorRetired: State<Boolean>?,
     content: @Composable (ExploreSection) -> Unit,
 ) {
     val target = route.overviewWidget()
@@ -119,7 +129,9 @@ internal fun LazyListScope.overviewPlaceWidgets(
                 if (widget == ExploreSection.LEDGER && !ledgerDemanded) {
                     LoadingState(tag = "explore-ledger-loading")
                 } else {
-                    content(widget)
+                    CompositionLocalProvider(LocalOverviewAnchorRetired provides anchorRetired) {
+                        content(widget)
+                    }
                 }
             }
         }

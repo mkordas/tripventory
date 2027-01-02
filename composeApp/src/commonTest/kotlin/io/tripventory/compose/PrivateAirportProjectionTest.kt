@@ -3,6 +3,11 @@ package io.tripventory.compose
 import io.tripventory.compose.autovisit.MapSettings
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.serialization.builtins.ListSerializer
+import io.tripventory.shared.api.VisitTimelineEntryDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -10,6 +15,52 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PrivateAirportProjectionTest {
+    @Test
+    fun firstAdmittedTimelineRefreshesStrictAirportProjectionWithoutARevocationOrExtraRead() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "traveller")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val codec = ListSerializer(VisitTimelineEntryDto.serializer())
+        var ownerCurrent = true
+        val reader = UnvisitedTimelineReader(cache, this, sessionCurrent = { ownerCurrent })
+        var reads = 0
+        val gate = CompletableDeferred<Unit>()
+        val stamp = cache.privateReadRevocations.value
+        val firstAirport = io.tripventory.shared.api.AirportSnapshotEntryDto(
+            geoEntityId = "airport-first", iataCode = "KRK", name = "First", lifecycleStatus = "ACTIVE",
+            annualPassengers = 100_000, rarityTier = "RARE",
+        )
+        fun projection() = buildOverviewAirportProjection(listOf(firstAirport), setOf(firstAirport.geoEntityId),
+            historyKnown = cache.load(key, codec) != null)
+        val first = async { reader.readAutomatic(stamp, connected = { true }) {
+            reads++
+            gate.await()
+            emptyList()
+        } }
+        runCurrent()
+        val joined = async { reader.readAutomatic(stamp, connected = { true }) { error("Must join the held read") } }
+        runCurrent()
+        assertEquals(0L, reader.admittedRevision.value)
+        assertTrue(projection().recordVisited.isEmpty(), "Unknown timeline cannot authorize all-time records")
+        gate.complete(Unit)
+        assertEquals(emptyList(), first.await()?.visible(cache, listOf(key)))
+        assertEquals(emptyList(), joined.await()?.visible(cache, listOf(key)))
+        assertEquals(1, reads)
+        assertEquals(1L, reader.admittedRevision.value)
+        assertEquals(stamp, cache.privateReadRevocations.value, "Ordinary hydration is not a denial or regrant")
+        assertEquals(setOf(firstAirport.geoEntityId), projection().recordVisited)
+
+        val lateGate = CompletableDeferred<Unit>()
+        val stale = async { reader.readAutomatic(stamp, refreshExisting = true, connected = { true }) {
+            lateGate.await()
+            emptyList()
+        } }
+        runCurrent()
+        ownerCurrent = false
+        lateGate.complete(Unit)
+        assertNull(stale.await())
+        assertEquals(1L, reader.admittedRevision.value, "Retired owner cannot publish a hydration revision")
+    }
+
     @Test
     fun coalescedAirportHistoryDenialCannotRestorePreviousOverviewRarestOrSetProgress() = runTest {
         val cache = OfflineReadCache(MapSettings(), "traveller")
@@ -28,9 +79,11 @@ class PrivateAirportProjectionTest {
         assertEquals(first, old.rarest)
         assertEquals(listOf(first), old.sets.single().visited)
         assertFalse(old.historyIncomplete)
+        assertEquals(setOf(first.geoEntityId), old.recordVisited)
         val incomplete = buildOverviewAirportProjection(airports, setOf(first.geoEntityId), historyKnown = false)
         assertTrue(incomplete.historyIncomplete)
         assertNull(incomplete.rarest)
+        assertTrue(incomplete.recordVisited.isEmpty())
         assertEquals(listOf(first), incomplete.sets.single().visited)
         val missing = buildOverviewAirportProjection(airports, emptySet(), historyKnown = false)
         assertTrue(missing.historyIncomplete)
@@ -52,6 +105,7 @@ class PrivateAirportProjectionTest {
 
         val restored = requireNotNull(project(setOf(second.geoEntityId)).visible(cache, privateAirportHistoryKeys))
         assertEquals(second, restored.rarest)
+        assertEquals(setOf(second.geoEntityId), restored.recordVisited)
         assertEquals(listOf(second), restored.sets.single().visited)
         assertEquals(setOf(first, second), restored.sets.single().members.toSet())
     }

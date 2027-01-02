@@ -5,6 +5,7 @@ import io.tripventory.shared.api.CountryCandidateDto
 import io.tripventory.shared.api.CountryHistoryProposalDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.store.MigratingStorage
 import io.tripventory.shared.offline.store.PlatformUnavailableStorage
@@ -402,6 +403,37 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `stalled final grant marker restores the denial and releases unrelated reads`() = runTest {
+        val storage = object : OfflineCacheStorage by InMemoryCacheStorage() {
+            var stallNext = false
+            override suspend fun awaitPersistence() {
+                if (stallNext) {
+                    stallNext = false
+                    kotlinx.coroutines.awaitCancellation()
+                }
+            }
+        }
+        val cache = OfflineReadCache(storage, namespace = "grant")
+        val key = "entity:airport"
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false))
+        storage.stallNext = true
+        val grant = async { cache.resolvePrivateRead(key, cache.beginPrivateRead(key), true) }
+        advanceTimeBy(1_999)
+        assertFalse(grant.isCompleted)
+        val other = "entity:other"
+        val denial = async { cache.resolvePrivateRead(other, cache.beginPrivateRead(other), false) }
+        advanceTimeBy(1)
+        runCurrent()
+        assertTrue(grant.isCompleted && denial.isCompleted)
+        assertFalse(grant.await())
+        assertTrue(denial.await())
+        assertTrue(cache.privateReadDenied(key))
+        val restarted = OfflineReadCache(storage, namespace = "grant")
+        assertTrue(restarted.privateReadDenied(key))
+        assertTrue(restarted.privateReadDenied(other))
+    }
+
+    @Test
     fun `authoritative denial persists by account and late success cannot restore it`() = runTest {
         val storage = InMemoryCacheStorage()
         val a = OfflineReadCache(storage, namespace = "A")
@@ -720,6 +752,33 @@ class OfflineReadCacheTest {
         assertTrue(OfflineReadCache(storage, namespace = "ordinary-receipt").privateReadDenied(key))
         assertNull(cache.load(key, codec))
 
+    }
+
+    @Test
+    fun `ordinary allowed country response remains usable when offline persistence refuses writes`() = runTest {
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var refuse = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) {
+                check(!refuse) { "injected unavailable storage" }
+                values[key] = value
+            }
+            override fun remove(key: String) {
+                check(!refuse) { "injected unavailable storage" }
+                values.remove(key)
+            }
+        }
+        val cache = OfflineReadCache(storage, "ordinary-country-refusal")
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val old = countryProgress("PL")
+        val fresh = countryProgress("DE")
+        cache.save(key, CountryProgressDto.serializer(), old)
+        storage.refuse = true
+        assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(key), fresh))
+        assertFalse(cache.privateReadDenied(key))
+        assertTrue(cache.load(key, CountryProgressDto.serializer()) != fresh,
+            "A failed local write is not a durable receipt for the fresh response")
     }
 
     @Test
@@ -1318,6 +1377,31 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `foreground period never publishes its index when legacy retirement is rejected`() = runTest {
+        val key = "overview_stats_v3_all"
+        val namespace = "foreground-retire"
+        val legacy = "tripventory.cache.$namespace.$key"
+        val backing = InMemoryCacheStorage()
+        val receipts = mutableListOf<Set<String>>()
+        val storage = object : OfflineCacheStorage by backing {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                receipts += keys
+                return keys != setOf(legacy)
+            }
+        }
+        val cache = OfflineReadCache(MigratingStorage(storage, InMemoryCacheStorage()), namespace)
+        val codec = TopSightsProgressDto.serializer()
+        val value = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
+        assertEquals(LocalWriteResult.Failed("period-retirement-receipt"), cache.saveOverviewPeriod(key, codec, value))
+        assertTrue(receipts.any { it == setOf(legacy) })
+        assertTrue(receipts.none { keys -> keys.any { it.contains("overview_period_keys") } })
+        assertEquals("null", backing.getStringOrNull(legacy))
+        assertEquals("null", ChunkedLocalStore(backing, "tripventory.store.cache.$namespace.$key").read())
+        assertFalse(key in cache.overviewPeriodKeys())
+        assertNull(cache.load(key, codec))
+    }
+
+    @Test
     fun `overview index exact receipt does not wait behind unrelated later writes and false receipt never saves a snapshot`() = runTest {
         val relevant = CompletableDeferred<Boolean>()
         val unrelated = CompletableDeferred<Unit>()
@@ -1331,6 +1415,13 @@ class OfflineReadCacheTest {
             override fun remove(key: String) { values.remove(key) }
             override suspend fun awaitPersistence() { unrelated.await() }
             override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                // First admission must prove retirement of both possible old
+                // physical copies, before awaiting the separate index generation.
+                if (keys == setOf("tripventory.cache.A.overview_stats_v3_all")) return true
+                if (keys.isNotEmpty() && keys.all { it.startsWith("tripventory.store.cache.A.overview_stats_v3_all.") }) {
+                    assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                    return true
+                }
                 assertTrue(keys.all { it.startsWith("tripventory.store.cache.A.overview_period_keys.") })
                 assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
                 entered.complete(Unit)
@@ -1345,7 +1436,8 @@ class OfflineReadCacheTest {
             onSave = { eventKey, result -> if (eventKey == key) events += result })
         val failed = async { cache.saveOverviewPeriod(key, codec, payload) }
         receiptEntered.await()
-        assertTrue(storage.values.keys.none { it.contains(key) })
+        assertEquals("null", ChunkedLocalStore(storage, "tripventory.store.cache.A.$key").read())
+        assertNull(cache.load(key, codec))
         relevant.complete(false)
         assertEquals(LocalWriteResult.Failed("period-index"), failed.await())
         assertNull(cache.load(key, codec))
@@ -1380,6 +1472,13 @@ class OfflineReadCacheTest {
         val storage = object : OfflineCacheStorage by InMemoryCacheStorage() {
             var confirm = false
             override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                // First admission must prove retirement of the exact old period
+                // before this test can hold the separate primary index receipt.
+                if (keys == setOf("tripventory.cache.A.overview_stats_v3_all")) return true
+                if (keys.isNotEmpty() && keys.all { it.startsWith("tripventory.store.cache.A.overview_stats_v3_all.") }) {
+                    assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                    return true
+                }
                 assertTrue(keys.all { it.startsWith("tripventory.store.cache.A.overview_period_keys.") })
                 assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
                 return if (confirm) true else gate.await()
@@ -1481,6 +1580,56 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `retired record login cannot clear a confirmed denial after marker write suspends`() = runTest {
+        val key = OfflineReadCache.KEY_TOP_SIGHTS
+        val codec = ListSerializer(io.tripventory.shared.api.SightCatalogItemDto.serializer())
+        val first = listOf(io.tripventory.shared.api.SightCatalogItemDto(catalogEntryId = "c1",
+            geoEntityId = "old", rank = 1, categoryCode = "PEAK", name = "Old sight", visited = true,
+            latitude = 46.0, longitude = 8.0))
+        val fresh = listOf(first.single().copy(geoEntityId = "new", name = "Fresh"))
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var holdNextMarker = false
+            var holdFlush = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) {
+                values[key] = value
+                if (holdNextMarker && key.contains(OfflineReadCache.KEY_PRIVATE_READ_DENIALS)) {
+                    holdNextMarker = false
+                    holdFlush = true
+                }
+            }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (holdFlush) {
+                    holdFlush = false
+                    entered.complete(Unit)
+                    release.await()
+                }
+            }
+        }
+        val cache = OfflineReadCache(storage, namespace = "A")
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        var current = true
+        storage.holdNextMarker = true
+        val saved = CompletableDeferred<Boolean>()
+        launch { saved.complete(cache.grantTopSights(cache.beginPrivateRead(key), first) { current }) }
+        entered.await()
+        current = false
+        release.complete(Unit)
+        assertFalse(saved.await())
+        assertTrue(cache.privateReadDenied(key))
+        assertNull(cache.load(key, codec))
+        val reopened = OfflineReadCache(storage, namespace = "A")
+        assertTrue(reopened.privateReadDenied(key))
+        assertNull(reopened.load(key, codec))
+        assertTrue(reopened.grantTopSights(reopened.beginPrivateRead(key), fresh) { true })
+        assertEquals(fresh, OfflineReadCache(storage, namespace = "A").load(key, codec))
+    }
+
+    @Test
     fun `failed stale grant compensation invalidates remembered durable marker`() = runTest {
         val storage = object : OfflineCacheStorage {
             val values = mutableMapOf<String, String>()
@@ -1531,32 +1680,6 @@ class OfflineReadCacheTest {
 
         assertNull(cache.load(OfflineReadCache.KEY_TOP_SIGHTS, TopSightsProgressDto.serializer()))
     }
-    @Test
-    fun `ordinary allowed country response remains usable when offline persistence refuses writes`() = runTest {
-        val storage = object : OfflineCacheStorage {
-            val values = mutableMapOf<String, String>()
-            var refuse = false
-            override fun getStringOrNull(key: String) = values[key]
-            override fun putString(key: String, value: String) {
-                check(!refuse) { "injected unavailable storage" }
-                values[key] = value
-            }
-            override fun remove(key: String) {
-                check(!refuse) { "injected unavailable storage" }
-                values.remove(key)
-            }
-        }
-        val cache = OfflineReadCache(storage, "ordinary-country-refusal")
-        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
-        val old = countryProgress("PL")
-        val fresh = countryProgress("DE")
-        cache.save(key, CountryProgressDto.serializer(), old)
-        storage.refuse = true
-        assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(key), fresh))
-        assertFalse(cache.privateReadDenied(key))
-        assertTrue(cache.load(key, CountryProgressDto.serializer()) != fresh,
-            "A failed local write is not a durable receipt for the fresh response")
-    }
 
 
     @Test
@@ -1565,15 +1688,38 @@ class OfflineReadCacheTest {
             val values = mutableMapOf<String, String>()
             var index = CompletableDeferred<Boolean>()
             var entered = CompletableDeferred<Unit>()
+            var periodKey = ""
+            val receipts = mutableListOf<String>()
             override fun getStringOrNull(key: String) = values[key]
             override fun putString(key: String, value: String) { values[key] = value }
             override fun remove(key: String) { values.remove(key) }
             override suspend fun awaitPersistence() = error("Must not wait the unrelated queue")
             override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
-                val prefix = "tripventory.store.cache.overview-exact-index.overview_period_keys"
-                assertTrue("$prefix.manifest" in keys)
-                assertTrue(keys.any { it.startsWith("$prefix.g") && ".c" in it })
-                assertTrue(keys.all { it.startsWith("$prefix.") })
+                val namespace = "overview-exact-index"
+                val legacy = "tripventory.cache.$namespace.$periodKey"
+                val period = "tripventory.store.cache.$namespace.$periodKey"
+                val prefix = "tripventory.store.cache.$namespace.overview_period_keys"
+                fun exactGeneration(root: String) {
+                    assertTrue("$root.manifest" in keys)
+                    assertTrue(keys.any { it.startsWith("$root.g") && ".c" in it })
+                    assertTrue(keys.all { it.startsWith("$root.") })
+                }
+                // A new period must first retire both physical forms of an orphaned
+                // copy. These exact receipts succeed; only its own index is held.
+                if (keys == setOf(legacy)) {
+                    assertEquals("null", values[legacy])
+                    receipts += "legacy"
+                    return true
+                }
+                if (keys.isNotEmpty() && keys.all { it.startsWith("$period.") }) {
+                    exactGeneration(period)
+                    assertEquals("null", io.tripventory.shared.offline.store.ChunkedLocalStore(this, period).read())
+                    receipts += "tombstone"
+                    return true
+                }
+                exactGeneration(prefix)
+                assertEquals(listOf("tombstone", "legacy"), receipts)
+                receipts += "index"
                 entered.complete(Unit)
                 return index.await()
             }
@@ -1587,9 +1733,13 @@ class OfflineReadCacheTest {
             val key = "overview_stats_v3_$i"
             storage.index = CompletableDeferred()
             storage.entered = CompletableDeferred()
+            storage.periodKey = key
+            storage.receipts.clear()
             events.clear()
             val publish = async { cache.saveOverviewPeriod(key, codec, payload) }
-            storage.entered.await()
+            runCurrent()
+            assertTrue(storage.entered.isCompleted, "Period must reach its index after exact retirement: ${storage.receipts}")
+            assertEquals(listOf("tombstone", "legacy", "index"), storage.receipts)
             assertFalse(publish.isCompleted)
             assertNull(cache.load(key, codec))
             assertTrue(events.isEmpty())

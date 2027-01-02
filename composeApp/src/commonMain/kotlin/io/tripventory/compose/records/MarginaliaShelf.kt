@@ -112,6 +112,11 @@ internal class MarginaliaShelfState(
     internal var expanded by mutableStateOf(false)
     internal var sharing by mutableStateOf<MarginNoteUi?>(null)
     internal val visible: Boolean get() = enabled && (loading || failed || availability != null)
+    internal val shelfItemCount: Int get() {
+        if (!visible) return 0
+        val visibleCount = if (expanded) notes.size else minOf(notes.size, COLLAPSED_NOTES)
+        return 1 + (visibleCount + 1) / 2 + (if (notes.size > COLLAPSED_NOTES) 1 else 0)
+    }
 
     internal fun sourceCurrent(): Boolean =
         !retired && enabled && liveSource() && !OfflineMode.disconnected.value &&
@@ -122,6 +127,16 @@ internal class MarginaliaShelfState(
 
     internal fun authorized(): Boolean = sourceCurrent() && !cache.privateReadDenied(MARGINALIA_SCOPE) &&
         ownStamp?.currentFor(cache.privateReadRevocations.value, MARGINALIA_SCOPE) == true
+
+    // A terminal resource failure is not an everlasting predecessor-loading state.
+    internal fun updateLoadPresentation(load: MarginaliaLoad?, authorized: Boolean, apiAvailable: Boolean,
+        packAvailable: Boolean, templateFailed: Boolean) {
+        val current = sourceCurrent()
+        val ready = load is MarginaliaLoad.Ready
+        failed = current && (load == MarginaliaLoad.Failed || (ready && (!authorized || templateFailed)))
+        loading = current && (load == null && apiAvailable || load == MarginaliaLoad.Loading ||
+            (ready && authorized && !packAvailable && !templateFailed))
+    }
 
     internal fun canUse(note: MarginNoteUi): Boolean = authorized() && notes.any { it === note }
 
@@ -230,6 +245,7 @@ internal fun rememberMarginaliaShelf(
     DisposableEffect(state) { onDispose { state.retire() } }
     var load by remember(state) { mutableStateOf<MarginaliaLoad?>(null) }
     var templates by remember { mutableStateOf<Pair<String, Map<String, String>>?>(null) }
+    var templateFailed by remember(language, enabled, disconnected, retry) { mutableStateOf(false) }
     LaunchedEffect(state) {
         if (!state.enabled || api == null || !state.sourceCurrent()) return@LaunchedEffect
         load = MarginaliaLoad.Loading
@@ -248,13 +264,13 @@ internal fun rememberMarginaliaShelf(
         }
         load = result
     }
-    LaunchedEffect(language, enabled, disconnected) {
+    LaunchedEffect(language, enabled, disconnected, retry) {
         if (!enabled || disconnected || templates?.first == language) return@LaunchedEffect
-        templates = cancellableRunCatching {
+        cancellableRunCatching {
             language to Utf8Properties.parseStrict(
                 readBundledResourceBytes("files/catalogue/marginalia-i18n/$language.properties").decodeToString(),
             )
-        }.getOrNull()
+        }.onSuccess { templates = it }.onFailure { templateFailed = true }
     }
     // Observe the separate GET's denial, but never key its own refetch on that
     // denial: one 403 must not start an automatic request loop.
@@ -268,10 +284,7 @@ internal fun rememberMarginaliaShelf(
         } else emptyList()
     }
     state.notes = notes
-    state.failed = state.sourceCurrent() && (load == MarginaliaLoad.Failed ||
-        (load is MarginaliaLoad.Ready && !authorized))
-    state.loading = state.sourceCurrent() && (load == null && api != null ||
-        load == MarginaliaLoad.Loading || (current is MarginaliaLoad.Ready && pack == null))
+    state.updateLoadPresentation(load, authorized, api != null, pack != null, templateFailed)
     state.availability = if (enabled && !state.sourceCurrent()) MarginaliaAvailability.UNAVAILABLE
         else (current as? MarginaliaLoad.Ready)?.summary?.availability?.takeIf { pack != null }
     if (state.sharing?.let { !state.canUse(it) } == true) state.sharing = null
