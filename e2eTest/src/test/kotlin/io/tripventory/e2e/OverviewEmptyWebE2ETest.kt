@@ -76,7 +76,7 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
         // invitation is already fully visible. Read the target and pane together and
         // require its actual primary button ink before using the screenshot as evidence.
         page.locator("#overview-empty-capture").requireStablePaintedBounds(verticalInset = 24.0,
-            minimumTargetHeight = 47.5, reframeOnShift = true, paintReady = { image ->
+            minimumTargetHeight = 47.5, reframeOnShift = true, allowStableNotice = true, fullCssFrames = true, paintReady = { image ->
                 var matching = 0
                 var samples = 0
                 for (y in image.height / 4 until image.height * 3 / 4 step 2) {
