@@ -35,8 +35,11 @@ internal fun TravelDataApi.invalidateRegionalAfterWrites(cache: OfflineReadCache
         override suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto) =
             cache.changed(api.updateCountryCategoryPreferences(request))
         override suspend fun commitFlightCsv(batchId: String) = cache.changed(api.commitFlightCsv(batchId))
+        override suspend fun commitFlightCsvResult(batchId: String) = cache.changed(api.commitFlightCsvResult(batchId))
         override suspend fun commitFlightIcs(batchId: String, request: IcsCommitRequestDto) =
             cache.changed(api.commitFlightIcs(batchId, request))
+        override suspend fun commitFlightIcsResult(batchId: String, request: IcsCommitRequestDto) =
+            cache.changed(api.commitFlightIcsResult(batchId, request))
     }
 }
 

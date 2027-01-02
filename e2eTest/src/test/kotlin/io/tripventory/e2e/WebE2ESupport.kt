@@ -2065,13 +2065,19 @@ abstract class WebE2ESupport {
         }
         fun frame() = page().screenshot(Page.ScreenshotOptions()
             .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS))
+        fun box(bounds: MainListBounds) = com.microsoft.playwright.options.BoundingBox().also {
+            it.x = bounds.x; it.y = bounds.y; it.width = bounds.width; it.height = bounds.height
+        }
         fun same(a: com.microsoft.playwright.options.BoundingBox, b: com.microsoft.playwright.options.BoundingBox) =
             kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
                 kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
+        fun same(a: MainListBounds, b: com.microsoft.playwright.options.BoundingBox) = same(box(a), b)
         fun insidePane(box: com.microsoft.playwright.options.BoundingBox, pane: com.microsoft.playwright.options.BoundingBox,
                        image: java.awt.image.BufferedImage) =
             box.x >= maxOf(0.0, pane.x) && box.x + box.width <= minOf(image.width.toDouble(), pane.x + pane.width) &&
                 box.y >= maxOf(0.0, pane.y) && box.y + box.height <= minOf(image.height - browserBottomInset, pane.y + pane.height)
+        fun insidePane(bounds: MainListBounds, pane: com.microsoft.playwright.options.BoundingBox,
+                       image: java.awt.image.BufferedImage) = insidePane(box(bounds), pane, image)
         val list = page().locator("#main-scroll-list")
         // Repair the stale mirror using real physical wheel input, not a
         // speculative click. The test-specific direction follows the actual

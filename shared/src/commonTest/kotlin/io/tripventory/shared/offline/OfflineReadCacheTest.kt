@@ -37,6 +37,35 @@ internal class InMemoryCacheStorage : OfflineCacheStorage {
 
 class OfflineReadCacheTest {
     @Test
+    fun `review denial invalidates a held cabinet receipt and old same subject generation cannot grant`() = runTest {
+        val storage = InMemoryCacheStorage()
+        val cache = OfflineReadCache(storage, "review-revocation")
+        val key = OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS
+        val codec = io.tripventory.shared.api.AchievementsDto.serializer()
+        val stale = io.tripventory.shared.api.AchievementsDto(totalTp = io.tripventory.shared.api.TpScoreDto(total = 11))
+        val fresh = stale.copy(totalTp = io.tripventory.shared.api.TpScoreDto(total = 22))
+        val release = CompletableDeferred<Unit>()
+        val pending = cache.beginPrivateRead(key)
+        var oldGenerationCurrent = true
+        val oldResponse = async(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            release.await()
+            cache.grantWrappedAchievements(pending, stale) { oldGenerationCurrent }
+        }
+        val denial = cache.beginPrivateRead(key)
+        assertTrue(cache.resolvePrivateRead(key, denial, false, listOf(key)))
+        release.complete(Unit)
+        assertFalse(oldResponse.await())
+        assertNull(cache.load(key, codec))
+        assertTrue(OfflineReadCache(storage, "review-revocation").privateReadDenied(key))
+        oldGenerationCurrent = false
+        val nextAttempt = cache.beginPrivateRead(key)
+        assertFalse(cache.grantWrappedAchievements(nextAttempt, stale) { oldGenerationCurrent })
+        assertTrue(cache.privateReadDenied(key))
+        assertTrue(cache.grantWrappedAchievements(cache.beginPrivateRead(key), fresh) { true })
+        assertEquals(fresh, cache.load(key, codec))
+    }
+
+    @Test
     fun `mappa lifetime aggregate is retired with the owning account cache`() {
         val storage = InMemoryCacheStorage()
         val codec = String.serializer()

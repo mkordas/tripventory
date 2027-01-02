@@ -276,7 +276,10 @@ class OfflineReadCache(
         grantRecordSource(KEY_OBSERVED_ELEVATIONS, attempt, AchievementElevationExtremaDto.serializer(), fresh)
 
     suspend fun grantWrappedAchievements(attempt: Long, fresh: AchievementsDto): Boolean =
-        grantRecordSource(KEY_WRAPPED_ACHIEVEMENTS, attempt, AchievementsDto.serializer(), fresh)
+        grantWrappedAchievements(attempt, fresh) { true }
+
+    suspend fun grantWrappedAchievements(attempt: Long, fresh: AchievementsDto, stillCurrent: () -> Boolean): Boolean =
+        grantRecordSource(KEY_WRAPPED_ACHIEVEMENTS, attempt, AchievementsDto.serializer(), fresh, stillCurrent)
 
     suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto): Boolean = grantRarestFinds(attempt, fresh) { true }
 
@@ -879,10 +882,8 @@ class OfflineReadCache(
         return flightPackPersistence.confirm(generation, expected)
     }
 
-    /** Confirm only the just-written ordinary historical flight generation, not unrelated later catalogue writes.
-     * A legacy Settings copy cannot witness a new primary generation. Privacy recovery still uses its stricter
-     * existing full persistence and marker protocol.
-     */
+    /** Confirm the exact flight generation, not later writes or a legacy Settings copy.
+     * Privacy recovery retains its stricter persistence and marker protocol. */
     suspend fun confirmsDateOnlyHistoryGeneration(
         value: List<DateOnlyFlightDto>,
         ownerCurrent: () -> Boolean = { true },

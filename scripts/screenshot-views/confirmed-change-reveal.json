@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    ["confirmed-change-reveal-wide", "desktop"],
+    ["confirmed-change-reveal-phone", "mobile"],
+    ["confirmed-change-cabinet-wide", "desktop"],
+    ["confirmed-change-cabinet-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/**/ConfirmedChangeReveal*.kt",
+    "composeApp/src/**/WorldRevealModal.kt",
+    "composeApp/src/**/CsvFlightImportCard.kt",
+    "composeApp/src/**/FlightImportHubScreen.kt",
+    "composeApp/src/**/AchievementsScreen.kt",
+    "composeApp/src/**/BatchReviewHighlights.kt",
+    "e2eTest/src/**/ConfirmedChangeRevealWebE2ETest.kt"
+  ]
+}

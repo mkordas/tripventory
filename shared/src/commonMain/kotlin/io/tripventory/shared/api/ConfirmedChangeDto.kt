@@ -16,6 +16,8 @@ data class ConfirmedChangeDto(
     val discoveries: List<DiscoveryDto> = emptyList(),
     val totalDiscoveries: Int = 0,
     val attribution: DiscoveryAttribution = DiscoveryAttribution.AVAILABLE,
+    /** Exact trophy transitions, independent of the display row cap or FIRST_ITEM deduplication. */
+    val trophyToastSuppressionKeys: List<String> = emptyList(),
 )
 
 @Serializable
@@ -44,3 +46,13 @@ data class DiscoveryDto(
     /** `RarityTier.name` when [kind] is [DiscoveryKind.TROPHY_TIER]; otherwise null. */
     val tier: String? = null,
 )
+
+
+@Serializable
+data class ConfirmedChangeReviewRequest(val keys: List<String>)
+
+@Serializable
+enum class DiscoveryReviewStatus { PRESENT, ABSENT, UNKNOWN }
+
+@Serializable
+data class ConfirmedChangeReviewDto(val statuses: Map<String, DiscoveryReviewStatus>)

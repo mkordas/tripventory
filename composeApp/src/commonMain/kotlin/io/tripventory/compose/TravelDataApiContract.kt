@@ -133,12 +133,20 @@ interface TravelDataApi {
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
     suspend fun resetFlightCsvReview(batchId: String): CsvImportPreviewDto
     suspend fun commitFlightCsv(batchId: String): CsvImportPreviewDto
+    /** Authoritative current-generation review; unsupported transports never fabricate presence. */
+    suspend fun revalidateConfirmedChange(keys: List<String>): io.tripventory.shared.api.ConfirmedChangeReviewDto =
+        throw UnsupportedOperationException("Confirmed-change review unavailable")
+    /** Commit result with attributable discoveries (`?view=result`, TV-331/TV-332). */
+    suspend fun commitFlightCsvResult(batchId: String): io.tripventory.shared.api.ConfirmedChangeDto =
+        throw UnsupportedOperationException("Confirmed-change commit not configured")
     suspend fun previewFlightIcs(icsText: String): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
     suspend fun getFlightIcsPreview(batchId: String): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
     suspend fun reviewFlightIcs(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
     suspend fun resetFlightIcsReview(batchId: String): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
     suspend fun confirmFlightIcsPassenger(batchId: String, request: IcsPassengerConfirmRequestDto): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
     suspend fun commitFlightIcs(batchId: String, request: IcsCommitRequestDto = IcsCommitRequestDto()): CsvImportPreviewDto = throw UnsupportedOperationException("ICS import not configured")
+    suspend fun commitFlightIcsResult(batchId: String, request: IcsCommitRequestDto = IcsCommitRequestDto()): io.tripventory.shared.api.ConfirmedChangeDto =
+        throw UnsupportedOperationException("ICS confirmed-change commit not configured")
     /** Post-import World Reveal summary for a committed CSV or `.ics` batch (`TV-255`); null when unavailable. */
     suspend fun importReveal(batchId: String): ImportRevealDto? = null
     suspend fun topSightsProgress(): TopSightsProgressDto

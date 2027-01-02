@@ -69,6 +69,7 @@ import io.tripventory.compose.imports.ImportFlightLink
 import io.tripventory.compose.imports.ImportPageControls
 import io.tripventory.compose.imports.ImportSourceKind
 import io.tripventory.compose.imports.ImportCommitRecovery
+import io.tripventory.compose.imports.commitCsvResult
 import io.tripventory.compose.imports.canCommitCurrentImport
 import io.tripventory.compose.imports.isCurrentImportBatch
 import io.tripventory.compose.imports.rememberImportPage
@@ -102,6 +103,7 @@ internal fun CsvFlightImportCard(
     recovery: ImportCommitRecovery,
     funnelTelemetry: FunnelTelemetryController? = null,
 ) {
+    val revealSession = io.tripventory.compose.imports.LocalConfirmedChangeRevealSession.current
     val strings = LocalUiStrings.current
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -131,8 +133,6 @@ internal fun CsvFlightImportCard(
     var qualityInboxRefreshKey by remember(accountNamespace) { mutableStateOf(0) }
     var openQualityCount by remember(accountNamespace) { mutableStateOf(0) }
     var discoveryPromptCount by remember(accountNamespace) { mutableStateOf(0) }
-    var worldReveal by remember(accountNamespace) { mutableStateOf<io.tripventory.shared.api.ImportRevealDto?>(null) }
-    var showWorldReveal by remember(accountNamespace) { mutableStateOf(false) }
 
     // Only refresh the count: the compact banner lets the user open the review dialog, so an import never
     // throws a modal over the page (and unrelated older findings are not forced on the user).
@@ -162,7 +162,7 @@ internal fun CsvFlightImportCard(
         reloadBatch = null
         if (preview?.batchId != updated.batchId) {
             expandedRawRows = emptySet()
-            worldReveal = null
+            revealSession?.dismiss()
         }
         if (updated.status == "COMMITTED" || filterCsvRows(updated.rows, filter).isEmpty()) filter = CsvRowFilter.ALL
         preview = updated
@@ -221,7 +221,7 @@ internal fun CsvFlightImportCard(
         val sourceRevision = draftRevision
         reloadBatch = null
         preview = null
-        worldReveal = null
+        revealSession?.dismiss()
         focus.clearFocus(force = true)
         funnelSession.start(retry)
         busy = true
@@ -320,21 +320,19 @@ internal fun CsvFlightImportCard(
         retryAction = null
         scope.launch {
             cancellableRunCatching {
-                recovery.execute(ImportSourceKind.CSV, batchId) { api.commitFlightCsv(batchId) }
+                recovery.commitCsvResult(api, batchId)
             }
-                .onSuccess { committed ->
+                .onSuccess { outcome ->
                     currentCoroutineContext().ensureActive()
+                    if (revealSession?.current() == false) return@onSuccess
+                    val committed = outcome.preview
                     funnelSession.commitResult(committed)
                     applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                     onFlightChanged?.invoke()
                     refreshQualityCount()
-                    if (committed.rows.any { it.state == "COMMITTED" }) {
-                        cancellableRunCatching { api.importReveal(committed.batchId) }.getOrNull()?.let { reveal ->
-                            if (committed.rows.none { it.state == "COMMITTED" && isDateOnlyCsvRow(it) }) return@let
-                            worldReveal = reveal
-                            showWorldReveal = true
-                        }
-                    }
+                    revealSession?.show(
+                        accountNamespace, outcome.change, api, readCache, discoveryNavigation,
+                    )
                 }
                 .onFailure {
                     funnelSession.commitAmbiguous()
@@ -343,13 +341,6 @@ internal fun CsvFlightImportCard(
                 }
             busy = false
         }
-    }
-
-    if (showWorldReveal && worldReveal != null) {
-        io.tripventory.compose.imports.WorldRevealModal(
-            reveal = worldReveal!!,
-            onDismiss = { showWorldReveal = false }
-        )
     }
 
     if (showQualityInbox && flightApi != null) {
@@ -394,8 +385,7 @@ internal fun CsvFlightImportCard(
                         message = null
                         importError = null
                         retryAction = null
-                        worldReveal = null
-                        showWorldReveal = false
+                        revealSession?.dismiss()
                         readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
                     },
                     enabled = !busy && recovery.pending == null,
@@ -492,11 +482,11 @@ internal fun CsvFlightImportCard(
             }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-            if (worldReveal != null) {
+            if (revealSession?.batch?.snapshot(accountNamespace) != null) {
                 OutlinedButton(
-                    onClick = { showWorldReveal = true },
+                    onClick = { discoveryNavigation?.openAchievements?.invoke() },
                     modifier = Modifier.testTag("flight-csv-open-reveal")
-                ) { Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_VIEW_BUTTON)) }
+                ) { Text(strings.text(UiTextImportCleanup.WORLD_REVEAL_NEXT_DISCOVERIES)) }
             }
             if (busy) {
                 LoadingState(tag = "flight-csv-loading")

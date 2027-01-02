@@ -183,6 +183,67 @@ class ConfirmedChangeCapture(
         )
     }
 
+    /** Revalidate only current, owned facts, never infer presence from a previous reveal or an arbitrary trophy UUID. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true,
+        isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    fun revalidate(userId: UUID, keys: List<String>): io.tripventory.shared.api.ConfirmedChangeReviewDto {
+        require(keys.size <= ConfirmedChangeDiff.MAX_DISCOVERIES && keys.all { it.length <= 200 })
+        val parsed = keys.distinct().associateWith { key ->
+            val parts = key.split(':')
+            val kind = parts.firstOrNull()?.let { name ->
+                io.tripventory.shared.api.DiscoveryKind.entries.firstOrNull { it.name == name }
+            }
+            val ref = parts.getOrNull(1)
+            val tier = parts.getOrNull(2)
+            if (kind == null || ref.isNullOrBlank() || parts.size !in 2..3 ||
+                (kind == io.tripventory.shared.api.DiscoveryKind.TROPHY_TIER) != (tier != null)) null
+            else io.tripventory.shared.api.DiscoveryDto(key, kind, ref, tier)
+        }
+        val facts = footprintRepository.loadFacts(userId)
+        val touched = linkedSetOf<String>().also { collectTouched(facts, it) }
+        val nodes = if (touched.isEmpty()) emptyMap() else footprintRepository.loadNodes(userId, touched)
+        val footprint = FootprintPolicy.evaluate(facts.flights, facts.stops, facts.visits, nodes,
+            facts.transitThresholdMinutes, facts.achievements)
+        val entities = entityIds(footprint)
+        val setIds = parsed.values.filterNotNull().filter { it.kind == io.tripventory.shared.api.DiscoveryKind.SET_COMPLETED }
+            .mapNotNull { runCatching { UUID.fromString(it.refId) }.getOrNull() }.distinct()
+        val sets = if (setIds.isEmpty()) emptyMap() else collectionProgress.progress(visitedIds(footprint), setIds)
+            .associateBy { it.collectionId.toString() }
+        val trophiesRequested = parsed.values.any { it?.kind == io.tripventory.shared.api.DiscoveryKind.TROPHY_TIER }
+        val membership = if (trophiesRequested) {
+            val events = flightAchievementFacts.completedFlights(userId)
+            val aircraft = events.mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
+            achievementMembership.resolve(achievementInputs(footprint, aircraft, events))
+        } else null
+        val progress = membership?.let { AchievementEvaluator.evaluate(achievementManifest, it.collected, it.measuredCounts) }
+            .orEmpty().associateBy { it.familyId }
+        val resolved = membership?.let { it.resolvedSets ?: achievementMembership.resolvedSets() }.orEmpty()
+        val present = io.tripventory.shared.api.DiscoveryReviewStatus.PRESENT
+        val absent = io.tripventory.shared.api.DiscoveryReviewStatus.ABSENT
+        val unknown = io.tripventory.shared.api.DiscoveryReviewStatus.UNKNOWN
+        fun status(value: Boolean) = if (value) present else absent
+        return io.tripventory.shared.api.ConfirmedChangeReviewDto(parsed.mapValues { (_, item) ->
+            when (item?.kind) {
+                io.tripventory.shared.api.DiscoveryKind.FIRST_ITEM ->
+                    if (item.refId == ConfirmedChangeDiff.FIRST_STAMP_REF_ID) status(eligibleFactCount(facts) > 0) else unknown
+                io.tripventory.shared.api.DiscoveryKind.NEW_ENTITY ->
+                    if (runCatching { UUID.fromString(item.refId).toString() == item.refId }.getOrDefault(false))
+                        status(item.refId in entities) else unknown
+                io.tripventory.shared.api.DiscoveryKind.SET_COMPLETED -> {
+                    val result = sets[item.refId]
+                    if (result == null || result.state == SetState.UNAVAILABLE) unknown else status(result.isCompleted())
+                }
+                io.tripventory.shared.api.DiscoveryKind.TROPHY_TIER -> {
+                    val family = progress[item.refId]
+                    val tier = io.tripventory.shared.domain.RarityTier.entries.firstOrNull { it.name == item.tier }
+                    if (family == null || family.setId !in resolved || tier == null) unknown
+                    else status(tier in family.unlocked)
+                }
+                null -> unknown
+            }
+        })
+    }
+
     internal fun diffCompletedSets(
         beforeFootprint: FootprintResult,
         afterFootprint: FootprintResult,

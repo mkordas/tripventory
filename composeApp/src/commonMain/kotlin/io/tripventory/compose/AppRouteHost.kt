@@ -79,7 +79,6 @@ import io.tripventory.shared.domain.DashboardUiState
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
-import io.tripventory.shared.telemetry.FunnelEvent
 import io.tripventory.shared.telemetry.FunnelTelemetryController
 import io.tripventory.compose.mappamundi.rememberMappaHandoff
 import kotlinx.coroutines.CoroutineScope
@@ -272,6 +271,7 @@ internal fun AppRouteHost(
     ) {
     TripventoryTheme {
         MarginaliaShareDialog(marginalia, strings)
+        io.tripventory.compose.imports.ConfirmedChangeRevealOverlay()
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {
             io.tripventory.compose.autovisit.AutoVisitArrivalEffect(placeCatalogue, activeLanguageTag)
@@ -724,7 +724,10 @@ internal fun AppRouteHost(
                                 addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
                                 addAirportTrip = { stops -> roadTripPrefill = stops; navigateTo(AppDestination.ROAD_TRIPS) },
-                                openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
+                                openEntity = { id -> navigate(AppRoute.EntityCard(id)) },
+                                openAchievements = { navigate(AppRoute.Achievements) },
+                                openAtlas = { navigate(AppRoute.Overview) },
+                                openCollections = { navigate(AppRoute.Explore("collections")) },
                             )
                         )
                         androidx.compose.runtime.key(accountNamespace, readCache, controller) {
@@ -929,28 +932,22 @@ internal fun AppRouteHost(
                 }
                 if (selectedDestination == AppDestination.ACHIEVEMENTS) {
                     item {
-                        io.tripventory.compose.achievements.AchievementsScreen(
+                        io.tripventory.compose.achievements.AchievementsRouteContent(
                             api = activeTravelDataApi,
                             readCache = readCache,
                             accountNamespace = accountNamespace,
                             airportCatalogue = airportCatalogue,
                             aircraftTypeApi = activeAircraftTypeApi,
-                            journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
-                            worldmark = route == AppRoute.WrappedWorldmark,
-                            story = (route as? AppRoute.WrappedStory)?.launch,
-                            onStoryClosed = {
-                                val origin = (route as? AppRoute.WrappedStory)?.launch?.origin
-                                navigate(origin?.let(AppRoutes::parse) ?: AppRoute.Achievements)
-                            },
+                            route = route,
                             placeCatalogue = placeCatalogue,
                             exploreStore = exploreStore,
                             exportController = motionExportController,
-                            filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
-                            onWrappedVisibilityChanged = { visible ->
-                                wrappedStudioOpen = visible
-                                if (!visible) funnelTelemetry.onFeatureSurfaceLeft(FunnelEvent.FEATURE_OPENED_WRAPPED)
-                            },
-                            onWrappedOpenedByUser = { funnelTelemetry.onFeatureEntered(FunnelEvent.FEATURE_OPENED_WRAPPED) }
+                            googleAuthProvider = googleAuthProvider,
+                            googleAccountState = googleAccountState,
+                            routeState = routeState,
+                            funnelTelemetry = funnelTelemetry,
+                            onWrappedStudioOpen = { wrappedStudioOpen = it },
+                            navigate = navigate,
                         )
                     }
                 }

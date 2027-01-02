@@ -222,6 +222,20 @@ class ConfirmedChangeCaptureIntegrationTest {
         val kinds = result.discoveries.map { it.kind }
         assertTrue(kinds.indexOf(DiscoveryKind.FIRST_ITEM) < kinds.indexOf(DiscoveryKind.SET_COMPLETED))
         assertTrue(kinds.indexOf(DiscoveryKind.SET_COMPLETED) < kinds.indexOf(DiscoveryKind.NEW_ENTITY))
+        val proofKeys = listOf("FIRST_ITEM:FIRST_STAMP", "SET_COMPLETED:$setId", "NEW_ENTITY:$krk", "NEW_ENTITY:$fra", "NEW_ENTITY:$germany")
+        val actual = capture.revalidate(userId, proofKeys).statuses
+        assertEquals(proofKeys.associateWith { io.tripventory.shared.api.DiscoveryReviewStatus.PRESENT }, actual)
+        val other = capture.revalidate(otherUserId, proofKeys).statuses
+        assertEquals(proofKeys.associateWith { io.tripventory.shared.api.DiscoveryReviewStatus.ABSENT }, other)
+        // Remove only this synthetic user's actual history, then verify its prior reveal is withdrawn.
+        jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+        val withdrawn = capture.revalidate(userId, proofKeys).statuses
+        assertEquals(proofKeys.associateWith { io.tripventory.shared.api.DiscoveryReviewStatus.ABSENT }, withdrawn)
+        val unsupported = capture.revalidate(userId, listOf("SET_COMPLETED:logical-name", "FIRST_ITEM:wrong")).statuses
+        assertTrue(unsupported.values.all { it == io.tripventory.shared.api.DiscoveryReviewStatus.UNKNOWN })
+
     }
 
     @Test
