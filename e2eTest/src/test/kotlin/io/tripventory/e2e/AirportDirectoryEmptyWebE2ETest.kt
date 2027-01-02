@@ -396,6 +396,8 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         private var phase = "online-setup"
         var offlineSnapshotReads = 0
             private set
+        var offlineArtworkReads = 0
+            private set
 
         init {
             page.onRequest { request ->
@@ -403,6 +405,8 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
                     pending[request] = phase
                     if (phase == "offline" && request.method() == "GET" &&
                         URI.create(request.url()).path == "/api/v1/places/snapshot") offlineSnapshotReads++
+                    if (phase == "offline" && request.method() == "GET" &&
+                        Regex("/files/catalogue/airline-(vectors|marks|hd)/").containsMatchIn(URI.create(request.url()).path)) offlineArtworkReads++
                 }
             }
             page.onRequestFinished { request -> settled(request) }
@@ -478,6 +482,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         assertThat(shell.locator("#entity-name,#airport-passport-visits")).hasCount(0)
         assertTrue(audit.reads == 0, "Denied history, airport and fleet/experience resources must not be fetched while offline")
         assertTrue(disconnect.offlineSnapshotReads == 0, "Do not start catalogue snapshot reads after offline acknowledgement")
+        assertTrue(disconnect.offlineArtworkReads == 0, "Do not fetch uncached airline art after offline acknowledgement")
         audit.active = false
         val stillDenied = page.waitForResponse({ it.url().substringBefore('?').endsWith(path) && it.status() == 403 }) {
             disconnect.enterReconnect()

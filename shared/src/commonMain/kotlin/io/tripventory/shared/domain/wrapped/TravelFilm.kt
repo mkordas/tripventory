@@ -57,6 +57,10 @@ data class TravelFilmPoint(
 @Serializable
 data class TravelFilmTrackPoint(val latitude: Double, val longitude: Double)
 
+/** Type of an aircraft as an ICAO designator, and the airline whose colours it wears as its name in the bundled catalogue. It never names one airframe. */
+@Serializable
+data class TravelFilmAircraft(val type: String, val airline: String? = null)
+
 @Serializable
 data class TravelFilmLeg(
     val kind: TravelFilmKind,
@@ -75,9 +79,12 @@ data class TravelFilmLeg(
     val routeWithheld: Boolean = false,
     /** Known only from a recorded aircraft type; null when nothing is known. */
     val craft: TravelFilmCraft? = null,
-    /** Recorded ICAO type designator of the aircraft. It only chooses a picture; null when it is not known. */
+    /** Recorded ICAO type designator, retained for v1 files that select a generic picture. */
     val aircraftType: String? = null,
+    /** Recorded aircraft type and catalogue airline; never a registration. */
+    val aircraft: TravelFilmAircraft? = null,
 ) {
+    val pictureAircraftType: String? get() = aircraft?.type ?: aircraftType
     /** The silhouette to draw: the known craft, or the usual one for this distance. */
     val drawnCraft: TravelFilmCraft? get() = craft ?: TravelFilmCraft.usual(kind, distanceKm)
     /** The camera comes down until both ends stand apart: from shore to shore, and for a short ride by road. */
@@ -216,6 +223,8 @@ data class TravelFilmFile(
         const val MAX_TRACK_POINTS = 200
         private const val MAX_TEXT = 200
         internal val AIRCRAFT_TYPE = Regex("[A-Z][A-Z0-9]{1,3}")
+        private val AIRCRAFT = Regex("[A-Z0-9]{2,4}")
+        private val AIRLINE = Regex("[a-z0-9-]{1,60}")
         private val SIGNATURE = Regex("[A-Za-z0-9._]{1,30}")
 
         /** The name without its @, or null when Instagram could not have such a name. */
@@ -253,6 +262,10 @@ data class TravelFilmFile(
                 require(leg.track.size <= MAX_TRACK_POINTS)
                 require(leg.craft == null || leg.craft.kind == leg.kind)
                 require(leg.aircraftType == null || (leg.kind == TravelFilmKind.FLIGHT && AIRCRAFT_TYPE.matches(leg.aircraftType)))
+                leg.aircraft?.let {
+                    require(leg.kind == TravelFilmKind.FLIGHT && AIRCRAFT.matches(it.type) && (it.airline == null || AIRLINE.matches(it.airline)))
+                    require(leg.aircraftType == null || leg.aircraftType == it.type)
+                }
                 leg.track.forEach { GeoCoordinate(it.latitude, it.longitude) }
             }
         }

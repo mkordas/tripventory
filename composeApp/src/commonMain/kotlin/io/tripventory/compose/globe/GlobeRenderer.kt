@@ -140,7 +140,7 @@ internal class GlobeRenderer(
         drawRoutes(scene, palette, detail, if (style.theme == null) 1f else 1.5f)
         scene.film?.let { with(filmPainter) { drawFilm(view, it, palette) } }
         drawMarkers(view, scene, palette)
-        scene.aircraft?.let { drawAircraft(view, scene, it, aircraftPx, palette) }
+        scene.aircraft?.let { drawAircraft(view, it, aircraftPx, palette) }
         if (text != null) drawLabels(view, scene, aircraftPx, palette, text, free, pictured != null, flags)
     }
 
@@ -393,75 +393,24 @@ internal class GlobeRenderer(
         val lean = (view.pose.tiltDegrees / GlobeFraming.CHASE_TILT).coerceIn(0.0, 1.0)
         val near = (1 - view.pose.range / 1.2).coerceIn(0.0, 1.0)
         val dp = 32 + 12 * near + 44 * lean.pow(2.0) * near
-        return (dp * aircraft.shape.relativeSize).toFloat().dp.toPx()
+        return (dp * (aircraft.actor?.relativeSize ?: 1f)).toFloat().dp.toPx()
     }
 
-    private fun DrawScope.drawAircraft(view: GlobeView, scene: GlobeScene, aircraft: GlobeAircraft, sizePx: Float, palette: GlobePalette) {
-        if (!view.isVisible(aircraft.position)) return
+    private fun DrawScope.drawAircraft(view: GlobeView, aircraft: GlobeAircraft, sizePx: Float, palette: GlobePalette) {
         val ground = aircraft.position
+        if (!view.isVisible(ground)) return
         val at = view.project(ground) ?: return
-        val scale = sizePx * view.depth(ground) / view.focalPx
-        val frame = GlobeTangentFrame(ground)
-        val forward = frame.direction(aircraft.headingDegrees)
-        val right = forward cross ground
+        val forward = GlobeTangentFrame(ground).direction(aircraft.headingDegrees)
         val halo = sizePx * 0.85f
         drawCircle(
             Brush.radialGradient(listOf((if (aircraft.live) palette.live else palette.brand).copy(alpha = 0.26f), Color.Transparent), at, halo),
             halo, at,
         )
-
-        // The small lift only separates the model from its shadow.
-        val lifted = ground * (1 + scale * 0.16)
-        fun world(p: GlobeVector, base: GlobeVector, k: Double) = base + (right * p.x + forward * p.y + ground * p.z) * (scale * k)
-        val mesh = GlobeAircraftMesh.of(aircraft.shape)
         // A small neutral contact marker, not a fabricated ground-projected aircraft shadow.
         drawCircle(palette.night.copy(alpha = 0.24f), sizePx * 0.13f, at)
-
-        val sun = scene.subsolarPoint
-        val sunHeight = sun?.let { it dot ground } ?: 0.0
-        val key = (view.look * -0.75 + view.up * 0.75 - view.right * 0.45).normalized()
-        val lightDirection = if (sun != null && sunHeight > 0.1) (sun * 0.7 + key * 0.6).normalized() else key
-        val visible = mesh.faces.mapNotNull { face ->
-            val normal = right * face.normal.x + forward * face.normal.y + ground * face.normal.z
-            val center = world(face.center, lifted, 1.0)
-            val toEye = (view.eye - center).normalized()
-            val facing = normal dot toEye
-            if (facing <= 0 && face.material != GlobeAircraftMaterial.PROPELLER) return@mapNotNull null
-            Triple(face, view.depth(center), shade(face.material, normal, lightDirection, toEye, palette))
-        }.sortedByDescending { it.second }
-        val seam = Stroke(0.75f, join = StrokeJoin.Round)
-        for ((face, _, color) in visible) {
-            scratch.reset()
-            face.corners.forEachIndexed { i, c ->
-                val p = view.project(world(c, lifted, 1.0)) ?: return
-                if (i == 0) scratch.moveTo(p.x, p.y) else scratch.lineTo(p.x, p.y)
-            }
-            scratch.close()
-            drawPath(scratch, color)
-            // Same-colour hairline closes the antialiasing seams between neighbouring faces.
-            if (face.material != GlobeAircraftMaterial.PROPELLER) drawPath(scratch, color, style = seam)
-        }
-    }
-
-    private fun shade(material: GlobeAircraftMaterial, normal: GlobeVector, light: GlobeVector, toEye: GlobeVector, palette: GlobePalette): Color {
-        if (material == GlobeAircraftMaterial.PROPELLER) return palette.ink.copy(alpha = 0.16f)
-        val base = when (material) {
-            GlobeAircraftMaterial.BODY -> Color(0xFFF4F6FB)
-            GlobeAircraftMaterial.WING -> Color(0xFFD3DAE8)
-            GlobeAircraftMaterial.ENGINE -> Color(0xFFBAC4D8)
-            GlobeAircraftMaterial.ACCENT -> palette.brand
-            else -> Color(0xFF1B2436)
-        }
-        val diffuse = max(normal dot light, 0.0)
-        val half = (light + toEye).normalized()
-        val gloss = max(normal dot half, 0.0).pow(if (material == GlobeAircraftMaterial.GLASS) 24.0 else 40.0) * 0.30
-        val level = (0.40 + 0.62 * diffuse).toFloat()
-        // Shadows lean blue, as they do under an open sky.
-        return Color(
-            red = (base.red * level * 0.97f + gloss.toFloat()).coerceIn(0f, 1f),
-            green = (base.green * level * 0.99f + gloss.toFloat()).coerceIn(0f, 1f),
-            blue = (base.blue * (level + 0.05f) + gloss.toFloat()).coerceIn(0f, 1f),
-        )
+        val actor = aircraft.actor
+        if (actor != null) with(actor) { draw(view, ground, forward, sizePx / relativeSize) }
+        else with(filmPainter) { drawTraveller(view, GlobeTraveller(ground, forward, GlobeTravellerKind.PLANE), palette, size = sizePx) }
     }
 
     // endregion

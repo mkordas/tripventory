@@ -148,12 +148,32 @@ class AviationCollectionWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `aviation preview fits phone and opens the canonical aircraft collection`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
+        waitForCollectionsAnchor(page)
         val preview = page.locator("#explore-aviation-collections")
         val open = preview.locator("#explore-aviation-open")
         assertThat(preview).containsText("Aviation collections")
         assertThat(open).hasText("Open collection")
         captureResponsiveEvidence("aviation-explore-preview-wide", "aviation-explore-preview-phone", preview, phoneBottomInset = 92.0)
-        open.clickComposeInMainList(minimumStableMillis = 350L)
+        // The prior semantic center y=790 was 91px below the actual text
+        // button after the late layout shift. Real Open collection has 216
+        // primary label pixels; the old rectangle over the shelf had zero.
+        open.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
+        val press = open.prepareSeatedPaintedPress(allowStableNotice = true) { image ->
+            val w = image.width
+            val h = image.height
+            val rows = (h / 4 until h * 3 / 4).map { y ->
+                (w / 10 until w * 9 / 10).count { x ->
+                    val rgb = image.getRGB(x, y)
+                    listOf(0, 8, 16).all { shift ->
+                        kotlin.math.abs(((rgb shr shift) and 255) - ((0x879CF3 shr shift) and 255)) <= 8
+                    }
+                }
+            }
+            rows.count { it >= 2 } >= 7 && rows.sum() >= maxOf(24, w * h / 125) &&
+                rows.none { it > w / 2 }
+        }
+        assertThat(open).hasText("Open collection")
+        press()
         assertThat(page.locator("#flights-collection-screen #collection-tab-aircraft")).isVisible()
         page.waitForCondition { page.url().substringAfter('#').startsWith("/flights/collection") }
     }

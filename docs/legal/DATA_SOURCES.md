@@ -136,6 +136,13 @@ These sources are not named in catalogue headers but are included in the registe
 - **Attribution:** Copyright (c) 2023 Vercel, in collaboration with basement.studio
 - **Where shown:** Large type of the Travel film (Geist Black, subset to Latin letters, digits and a few signs by `scripts/globe/build-film-font.py` from npm `geist@1.10.0`). The figures of "My year on the map" are its digit outlines (`YearMapDigits.kt`, written by `scripts/film/year-digits.py`); full licence text in `docs/legal/GEIST_FONT_LICENSE.txt`.
 
+### `liberation_serif_font`
+
+- **Licence:** [SIL Open Font License 1.1](https://scripts.sil.org/OFL)
+- **URL:** https://github.com/liberationfonts/liberation-fonts
+- **Attribution:** Digitized data copyright (c) 2010 Google Corporation. Copyright (c) 2012 Red Hat, Inc.
+- **Where shown:** Airline names with serifs on drawn aircraft: outlines of the few letters used, taken from Liberation Serif Bold by `scripts/generate-aircraft-liveries.py`; full licence text in `docs/legal/LIBERATION_SERIF_FONT_LICENSE.txt`.
+
 ### `country_native_fonts`
 
 - **Licence:** [SIL Open Font License 1.1](https://scripts.sil.org/OFL).

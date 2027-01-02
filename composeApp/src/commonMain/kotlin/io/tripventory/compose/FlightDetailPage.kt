@@ -247,6 +247,7 @@ internal fun FlightDetailPage(
                                 .testTag("flight-detail-map-loading"))
                         }
                         io.tripventory.compose.map.FlightRouteAirspaceNotice(routeMap)
+                        io.tripventory.compose.aircraft.FlightAircraftPortrait(flight, strings)
                         io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
                         if (filmOwnerCurrent != null && briefingReadCache != null)
                             io.tripventory.compose.wrapped.film.FlightFilmEntry(flight.id, briefingReadCache, airportCatalogue, filmOwnerCurrent, strings)
