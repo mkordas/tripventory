@@ -88,8 +88,8 @@ object TimelineJourneys {
             if (same) TimelineTrip(t.id, t.start, t.end, t.ways, t.reachKm, true, t.lands, t.town, t.stops) else t
         }
         return TimelineJourney(year, all, all.filter { it.id !in facts.edits.hiddenTrips },
-            preserveRouteGeometry = history.zones.any { it.privacy != TimelinePrivacy.HOME } ||
-                facts.edits.hiddenZones.isNotEmpty() || facts.edits.hiddenCountries.isNotEmpty() ||
+            // Work and other usual places are only left out. Almost everybody has them, so they do not stop the smoothing of roads.
+            preserveRouteGeometry = facts.edits.hiddenZones.isNotEmpty() || facts.edits.hiddenCountries.isNotEmpty() ||
                 facts.edits.hiddenPlaces.isNotEmpty() || facts.edits.hiddenStays.isNotEmpty() ||
                 facts.edits.hiddenMonths.isNotEmpty() || facts.edits.hiddenTrips.isNotEmpty())
     }
@@ -107,7 +107,8 @@ object TimelineJourneys {
         var heldT = 0L; var heldLat = 0.0; var heldLon = 0.0; var held = false
         fun put(t: Long, lat: Double, lon: Double) {
             if (closed.any { it.holds(lat, lon, 600.0) }) {
-                out.omittedPrivateEpochs += t
+                // Only what a person hid takes the whole journey away. A journey that begins at work stays, without the place.
+                if (facts.edits.hiddenZones.any { it.holds(lat, lon, 600.0) }) out.omittedPrivateEpochs += t
                 return
             }
             if (out.n > 0 && TimelineGeo.within(out.lat[out.n - 1], out.lon[out.n - 1], lat, lon, 300.0)) { heldT = t; heldLat = lat; heldLon = lon; held = true; return }
@@ -242,8 +243,7 @@ object TimelineJourneys {
         coming?.let(::town)?.let { (la, lo) -> ways.last().let { it.lats[it.lats.lastIndex] = la; it.lons[it.lons.lastIndex] = lo } }
         // Check the actual exported geometry after thinning/flight reconstruction and
         // coarse home endpoint substitution. Never join across a removed private point.
-        val excludedZones = facts.history.zones.filter { it.privacy != TimelinePrivacy.HOME } + facts.edits.hiddenZones
-        if (ways.any { !TimelineRoutePrivacy.permits(it, excludedZones, facts.edits.hiddenCountries, atlas) }) return null
+        if (ways.any { !TimelineRoutePrivacy.permits(it, facts.edits.hiddenZones, facts.edits.hiddenCountries, atlas) }) return null
 
         val open = stays.filter { it.evidence == TimelineEvidence.STRONG && it.privacy == null && fromHome(it.lat, it.lon) > AROUND_KM }
         val proven = facts.allCountries.filter { it.evidence == TimelineEvidence.STRONG && it.key !in facts.history.homeCountries }.mapTo(hashSetOf()) { it.key }

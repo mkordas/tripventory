@@ -12,7 +12,10 @@ internal object TimelineRoutePrivacy {
         if (!wellFormed(way)) return false
         for (i in 0 until way.lats.lastIndex) {
             val aLat = way.lats[i]; val aLon = way.lons[i]; val bLat = way.lats[i + 1]; val bLon = way.lons[i + 1]
-            if (!atlas.certifiesCountryAvoidance(aLat, aLon, bLat, bLon, countries)) return false
+            // Flying over a country is not being there. Both airports are checked, and on the ground the whole way.
+            if (way.mode == TimelineMode.FLIGHT) {
+                if (!atlas.certifiesCountryAvoidance(aLat, aLon, aLat, aLon, countries) || !atlas.certifiesCountryAvoidance(bLat, bLon, bLat, bLon, countries)) return false
+            } else if (!atlas.certifiesCountryAvoidance(aLat, aLon, bLat, bLon, countries)) return false
             for (zone in zones) if (!avoidsZone(aLat, aLon, bLat, bLon, zone)) return false
         }
         return true

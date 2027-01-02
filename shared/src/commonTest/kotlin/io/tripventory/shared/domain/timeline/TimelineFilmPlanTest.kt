@@ -6,6 +6,7 @@ import io.tripventory.shared.domain.timeline.TimelineWorld.facts
 import io.tripventory.shared.domain.timeline.TimelineWorld.film
 import io.tripventory.shared.domain.timeline.TimelineWorld.home
 import io.tripventory.shared.domain.timeline.TimelineWorld.routine
+import io.tripventory.shared.domain.timeline.TimelineWorld.work
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -200,6 +201,16 @@ class TimelineFilmPlanTest {
         assertFalse(TimelineImport.visits(facts.history, TimelineWorld, rejected.edits, null, null).any { it.country == "DDD" })
         assertEquals(3, TimelineJourneys.find(facts.with(TimelineEdits(hiddenTrips = setOf(plan.journey.trips[1].id))), TimelineWorld).all.size, "A hidden journey can be brought back")
         assertEquals(plan.revision, film(facts.with(TimelineEdits()))?.revision)
+    }
+
+    /** The app finds the place of work by itself. It is not drawn as a stop, but a journey straight from there is still a journey. */
+    @Test fun aJourneyThatBeginsAtWorkStaysUnlessThePlaceIsHiddenByHand() = runTest {
+        val facts = facts { routine(); visit(at(3, 10, 6), 120, work.first, work.second, "INFERRED_WORK"); move(at(3, 10, 8), 90, "FLYING", work, 45.3 to 15.3); visit(at(3, 10, 12), 1000, 45.0, 15.0); move(at(3, 11, 8), 90, "FLYING", 45.3 to 15.3, work); back() }
+        assertTrue(facts.history.zones.any { it.privacy == TimelinePrivacy.WORK })
+        val journey = TimelineJourneys.find(facts, TimelineWorld)
+        assertEquals(1, journey.trips.size); assertFalse(journey.preserveRouteGeometry)
+        val hidden = TimelineJourneys.find(facts.with(TimelineEdits(hiddenZones = listOf(TimelineZone(45.0, 15.0, 2_000.0)))), TimelineWorld)
+        assertTrue(hidden.trips.isEmpty() && hidden.preserveRouteGeometry)
     }
 
     @Test fun hoursOfFalsePositionsFarAwayAreNoJourney() = runTest {
