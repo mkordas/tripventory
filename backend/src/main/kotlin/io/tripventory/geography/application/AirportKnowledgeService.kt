@@ -1,5 +1,6 @@
 package io.tripventory.geography.application
 
+import io.tripventory.briefing.currentVerifiedDetails
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.AirportFactDto
 import io.tripventory.shared.api.AirportKnowledgeDto
@@ -165,10 +166,12 @@ class AirportKnowledgeService(
         if (airport.lifecycleStatus != "ACTIVE") return AirportKnowledgeDto(emptyList())
         val facts = source.factsFor(iata, airport.geoEntityId, today).map { it.toDto(today, languageTag) }
         val detailsEnabled = flags?.details ?: true
-        val briefing = if (detailsEnabled) briefingSource?.briefingFor(iata, airport.geoEntityId) else null
-        val airportId = airport.geoEntityId.toString().takeIf { facts.isNotEmpty() || briefing != null }
-        val baggageAgg = if (flags?.baggageStats == true) communityService?.getBaggageAggregates(iata) else null
-        val wifiAgg = if (flags?.wifiReports == true) communityService?.getWifiAggregates(iata) else null
+        val briefing = if (detailsEnabled) briefingSource?.briefingFor(iata, airport.geoEntityId)?.currentVerifiedDetails(today) else null
+        val baggageAgg = if (flags?.baggageStats == true) communityService?.getBaggageAggregates(iata, expectedAirportId = airport.geoEntityId) else null
+        val wifiAgg = if (flags?.wifiReports == true) communityService?.getWifiAggregates(iata, expectedAirportId = airport.geoEntityId) else null
+        val airportId = airport.geoEntityId.toString().takeIf {
+            facts.isNotEmpty() || briefing != null || !baggageAgg.isNullOrEmpty() || !wifiAgg.isNullOrEmpty()
+        }
         return AirportKnowledgeDto(
             facts = facts,
             airportId = airportId,

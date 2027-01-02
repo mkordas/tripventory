@@ -232,6 +232,30 @@ class AirportBriefingResolverTest {
     }
 
     @Test
+    fun baggageMetricAndJointMatrixSuppressSmallSeparateCohorts() {
+        val reports = (1..5).map { i ->
+            RawBaggageReport("u$i", "dep$i", "2027-01-01",
+                if (i == 1) TriStateCheck.YES else TriStateCheck.UNKNOWN, TriStateCheck.NO)
+        } + (1..8).map { i -> RawBaggageReport("u1", "extra$i", "2027-01-02", TriStateCheck.YES, TriStateCheck.NO) }
+        val aggregate = BaggageStatsCalculator.aggregate("TST", "XX", 90, reports)
+        assertTrue(aggregate.publishable)
+        assertEquals(5, aggregate.uniquePersons)
+        // Nine measurements by one traveller cannot satisfy the distinct-person gate.
+        assertNull(aggregate.dimensionYes)
+        assertNull(aggregate.dimensionNo)
+        assertNull(aggregate.dimensionUnknown)
+        assertNull(aggregate.dimensionRate)
+        assertNull(aggregate.dimensionWilsonLow)
+        assertEquals("INSUFFICIENT_DATA", aggregate.dimensionLabel)
+        assertEquals(0.0, aggregate.weightRate)
+        assertNotNull(aggregate.weightNo)
+        assertNull(aggregate.matrixBoth)
+        assertNull(aggregate.matrixDimensionOnly)
+        assertNull(aggregate.matrixWeightOnly)
+        assertNull(aggregate.matrixNeither)
+    }
+
+    @Test
     fun mxpWifiUsabilityAndSpeedtestUrlParser() {
         val eval = WifiUsabilityEvaluator.evaluate(
             downloadMbps = 16.5,

@@ -203,6 +203,36 @@ class PersonalArchiveValidatorTest {
     }
 
     @Test
+    fun airportBriefingArchivesPreserveOwnedCardHistoryAndValidateReferences() {
+        val time = "2026-04-10T08:00:00Z"
+        val archived = io.tripventory.shared.api.ArchiveLoungeAccessDto(
+            io.tripventory.shared.api.UserLoungeAccessDto(id="old",program="PRIORITY_PASS",alias="Old",
+                active=false,archived=true,version=3,replaced=true), time,time,time)
+        val current = io.tripventory.shared.api.ArchiveLoungeAccessDto(
+            io.tripventory.shared.api.UserLoungeAccessDto(id="new",program="PRIORITY_PASS",alias="New",version=1),
+            time,time,replacesArchivedId="old",replacesArchivedVersion=3)
+        val visit = io.tripventory.shared.api.ArchiveLoungeVisitDto(
+            io.tripventory.shared.api.UserLoungeVisitDto(id="visit",accessId="old",airportIata="KRK",airportId="physical",
+                branchId="lounge",visitedAt=time,undone=true),time,time)
+        val data = io.tripventory.shared.api.ArchiveAirportBriefingDto(loungeAccess=listOf(archived,current),loungeVisits=listOf(visit))
+        val sample = sampleArchive()
+        fun result(section: io.tripventory.shared.api.ArchiveAirportBriefingDto): io.tripventory.shared.api.ArchiveValidationResultDto {
+            val archive = sample.copy(airportBriefing=section,account=sample.account.copy(counts=sample.account.counts.copy(
+                loungeAccess=section.loungeAccess.size,loungeVisits=section.loungeVisits.size)))
+            return PersonalArchiveValidator.validateJson(PersonalArchiveValidator.encodeJson(archive))
+        }
+        assertTrue(result(data).valid)
+        assertTrue(result(data).warnings.isEmpty())
+        assertFalse(result(data.copy(loungeVisits=listOf(visit.copy(visit=visit.visit.copy(accessId="missing"))))).valid)
+        assertFalse(result(data.copy(loungeAccess=listOf(archived,current.copy(replacesArchivedVersion=4)))).valid)
+        assertFalse(result(data.copy(loungeAccess=listOf(archived,current,current))).valid)
+        val cyclicOld = archived.copy(replacesArchivedId="new",replacesArchivedVersion=1)
+        val cyclicNew = current.copy(access=current.access.copy(archived=true,active=false,replaced=true),archivedAt=time)
+        assertFalse(result(data.copy(loungeAccess=listOf(cyclicOld,cyclicNew))).valid)
+        assertFalse(result(data.copy(loungeVisits=listOf(visit.copy(undoneAt=null)))).valid)
+    }
+
+    @Test
     fun gpxFormatterEscapesXmlAndEmitsTrackPoints() {
         val gpx = PersonalArchiveGpx.toGpxXml(sampleArchive().trips.first())
         assertTrue(gpx.contains("<name>Alpine Drive &amp; Pass</name>"))

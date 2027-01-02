@@ -33,7 +33,9 @@ data class PersonalArchiveDto(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val motionProjects: List<ArchiveMotionProjectDto> = emptyList(),
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val privateMemories: List<PrivateMemoryDto> = emptyList()
+    val privateMemories: List<PrivateMemoryDto> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val airportBriefing: ArchiveAirportBriefingDto? = null
 ) {
     companion object {
         const val CURRENT_SCHEMA_VERSION: Int = 1
@@ -84,7 +86,74 @@ data class ArchiveCountsDto(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val motionProjects: Int = 0,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val privateMemories: Int = 0
+    val privateMemories: Int = 0,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val loungeAccess: Int = 0,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val loungeVisits: Int = 0,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val baggageReports: Int = 0,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val wifiReports: Int = 0
+)
+
+/** Account-only export; internal operation fingerprints and moderation notes about other users are not exported. */
+@Serializable
+data class ArchiveAirportBriefingDto(
+    val loungeAccess: List<ArchiveLoungeAccessDto> = emptyList(),
+    val loungeVisits: List<ArchiveLoungeVisitDto> = emptyList(),
+    val alertPreferences: ArchiveFlightAlertPreferencesDto? = null,
+    val baggageReports: List<ArchiveBaggageReportDto> = emptyList(),
+    val wifiReports: List<ArchiveWifiReportDto> = emptyList()
+)
+
+@Serializable
+data class ArchiveLoungeAccessDto(
+    val access: UserLoungeAccessDto,
+    val createdAt: String,
+    val updatedAt: String,
+    val archivedAt: String? = null,
+    val replacesArchivedId: String? = null,
+    val replacesArchivedVersion: Int? = null
+)
+
+@Serializable
+data class ArchiveLoungeVisitDto(
+    val visit: UserLoungeVisitDto,
+    val createdAt: String,
+    val undoneAt: String? = null
+)
+
+@Serializable
+data class ArchiveFlightAlertPreferencesDto(val preferences: FlightTerminalAlertPrefDto, val updatedAt: String)
+
+@Serializable
+data class ArchiveBaggageReportDto(
+    val id: String,
+    val airportId: String,
+    val report: BaggageCheckReportRequestDto,
+    val moderationStatus: String,
+    val version: Int,
+    val retracted: Boolean,
+    val createdAt: String,
+    val updatedAt: String,
+    val linkedFlightId: String? = null,
+    val linkedFlightVersion: Long? = null,
+    val withdrawnByUser: Boolean = false,
+)
+
+@Serializable
+data class ArchiveWifiReportDto(
+    val id: String,
+    val airportId: String,
+    val report: WifiSpeedReportRequestDto,
+    val ownerVerified: Boolean,
+    val moderationStatus: String,
+    val version: Int,
+    val retracted: Boolean,
+    val createdAt: String,
+    val updatedAt: String,
+    val withdrawnByUser: Boolean = false,
 )
 
 /** A saved Motion project with every revision (TV-513). Scripts and facts are redacted JSON text; no video is archived. */

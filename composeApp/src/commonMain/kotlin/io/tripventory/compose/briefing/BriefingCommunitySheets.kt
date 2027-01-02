@@ -32,63 +32,11 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.BaggageCheckAggregateDto
 import io.tripventory.shared.api.BaggageForumSignalDto
 import io.tripventory.shared.api.BriefingModerationItemDto
-import io.tripventory.shared.api.UserLoungeAccessDto
 import io.tripventory.shared.api.WifiQualityAggregateDto
 import io.tripventory.shared.domain.briefing.WifiUsabilityEvaluator
 import io.tripventory.shared.domain.briefing.WifiUsabilityRating
 
 private val AmberAccent = Color(0xFFF5B041)
-
-@Composable
-fun LoungeAccessManagerSheet(
-    entries: List<UserLoungeAccessDto>,
-    onAddAccess: (program: String, alias: String, visitsLimit: Int?) -> Unit,
-    onDeleteAccess: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var alias by remember { mutableStateOf("") }
-    var selectedProgram by remember { mutableStateOf("PRIORITY_PASS") }
-    Surface(modifier = modifier.fillMaxWidth().testTag("lounge-access-manager"), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("My lounge access", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("Stored privately per account. Never add card numbers, QR codes, or logins.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            entries.forEach { card ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column {
-                        Text("${card.alias} · ${card.program}", style = MaterialTheme.typography.bodyMedium)
-                        val limitText = when (card.visitsLimit) {
-                            null -> "Limit unknown"
-                            -1 -> "Unlimited"
-                            else -> "${card.visitsUsed}/${card.visitsLimit} used"
-                        }
-                        Text(limitText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    card.id?.let { id ->
-                        TextButton(onClick = { onDeleteAccess(id) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Remove") }
-                    }
-                }
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            OutlinedTextField(value = alias, onValueChange = { alias = it }, label = { Text("Card alias") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("PRIORITY_PASS", "LOUNGE_KEY", "DRAGON_PASS", "REVOLUT_ULTRA").forEach { p ->
-                    TextButton(onClick = { selectedProgram = p }, modifier = Modifier.heightIn(min = 48.dp).semantics { selected = selectedProgram == p }) {
-                        Text(p.replace("_", " "), fontWeight = if (selectedProgram == p) FontWeight.Bold else FontWeight.Normal)
-                    }
-                }
-            }
-            Button(
-                onClick = {
-                    if (alias.isNotBlank()) {
-                        onAddAccess(selectedProgram, alias.trim(), null)
-                        alias = ""
-                    }
-                },
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text("Add access") }
-        }
-    }
-}
 
 @Composable
 fun BaggageCheckSheet(
@@ -213,25 +161,51 @@ private fun UsabilityPill(label: String, rating: WifiUsabilityRating) {
     Text("$label: $text", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BriefingModerationPanel(
     items: List<BriefingModerationItemDto>,
     onAction: (BriefingModerationItemDto, String) -> Unit,
     modifier: Modifier = Modifier,
+    busy: Boolean = false,
 ) {
-    Surface(modifier = modifier.fillMaxWidth().testTag("briefing-moderation-queue"), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    val strings = io.tripventory.compose.LocalUiStrings.current
+    Surface(modifier = modifier.fillMaxWidth().testTag("briefing-moderation-queue"), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Owner Moderation Queue (${items.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(strings.text("briefing.moderation.title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (items.isEmpty()) Text(strings.text("briefing.moderation.empty"),style=MaterialTheme.typography.bodySmall)
             items.forEach { item ->
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("${item.airportIata} · ${item.kind} · ${item.status}", style = MaterialTheme.typography.labelLarge)
-                        Text("${item.summary} (v${item.version})", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${item.airportIata} · ${strings.text(if(item.kind=="BAGGAGE_REPORT") "briefing.baggage.title" else "briefing.wifi.title")}",style=MaterialTheme.typography.titleSmall)
+                Text(item.subjectKey,style=MaterialTheme.typography.bodySmall)
+                item.evidence?.let { evidence ->
+                    if(item.kind=="BAGGAGE_REPORT") {
+                        fun answer(value:String?)=value?.lowercase()?.takeIf{it in setOf("yes","no","unknown","personal_item","cabin_bag","check_in","gate","both")}
+                            ?.let{strings.text("briefing.baggage.$it")} ?: strings.text("airport.unknown")
+                        Text("${answer(evidence.bagType)} · ${answer(evidence.stage)}",style=MaterialTheme.typography.bodySmall)
+                        Text("${strings.text("briefing.baggage.dimension")}: ${answer(evidence.dimensionChecked)} · ${strings.text("briefing.baggage.weight")}: ${answer(evidence.weightChecked)}",style=MaterialTheme.typography.bodySmall)
+                    } else {
+                        fun value(n:Double?)=n?.let{strings.decimal(it,1)}?:strings.text("airport.unknown")
+                        Text(strings.text("briefing.wifi.owner_measurement",value(evidence.downloadMbps),value(evidence.uploadMbps)),style=MaterialTheme.typography.bodySmall)
+                        evidence.pingIdleMs?.let{Text("${strings.text("briefing.report.ping")}: ${value(it)}", style=MaterialTheme.typography.bodySmall)}
+                        if(evidence.hasExternalResult)Text(strings.text("briefing.moderation.source_attached"),style=MaterialTheme.typography.labelSmall)
                     }
-                    Row {
-                        TextButton(onClick = { onAction(item, "APPROVE") }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Approve") }
-                        TextButton(onClick = { onAction(item, "RETRACT") }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Retract") }
+                }
+                Text(strings.text(if(item.withdrawnByUser) "briefing.moderation.withdrawn" else "briefing.moderation.status.${item.status.lowercase()}"),
+                    style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!item.withdrawnByUser) {
+                    val actions = when(item.status) {
+                        "PENDING" -> listOf("APPROVE","REJECT","DUPLICATE")
+                        "APPROVED" -> listOf("REJECT","DUPLICATE","RETRACT")
+                        "REJECTED","DUPLICATE","RETRACTED" -> listOf("RESTORE")
+                        else -> emptyList()
+                    }
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                        actions.forEach { action -> TextButton(onClick={onAction(item,action)},enabled=!busy,
+                            modifier=Modifier.heightIn(min=48.dp).testTag("briefing-moderate-${item.id}-${action.lowercase()}")) {
+                                Text(strings.text("briefing.moderation.action.${action.lowercase()}"))
+                            }
+                        }
                     }
                 }
             }

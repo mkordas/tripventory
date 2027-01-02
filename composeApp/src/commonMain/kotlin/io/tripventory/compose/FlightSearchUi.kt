@@ -111,6 +111,7 @@ internal fun FlightActivityDto.toSavedOption() = SavedFlightOption(
     scheduledDepartureInstant = flight.scheduledDeparture.instantUtc,
     scheduledArrivalInstant = flight.scheduledArrival.instantUtc,
     routeOperatorCode = flight.routeOperator(),
+    operatingCarrierCode = flight.operatingCarrierCode,
     carrierCode = flight.marketingCarrierCode ?: flight.operatingCarrierCode,
     firstTimeCountries = firstTimeCountries,
     firstTimeAirport = firstTimeAirport

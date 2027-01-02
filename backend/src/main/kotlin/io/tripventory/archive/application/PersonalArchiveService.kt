@@ -2,6 +2,7 @@ package io.tripventory.archive.application
 
 import io.tripventory.archive.infrastructure.jdbc.JdbcPersonalArchiveRepository
 import io.tripventory.common.UserTimelineLock
+import io.tripventory.briefing.BriefingCommunityService
 import io.tripventory.explore.infrastructure.jdbc.JdbcExploreRepository
 import io.tripventory.memories.infrastructure.jdbc.JdbcPrivateMemoryRepository
 import io.tripventory.shared.api.AccountErasureResponseDto
@@ -18,6 +19,7 @@ import io.tripventory.story.application.JourneyService
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.annotation.Isolation
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
@@ -33,10 +35,11 @@ class PersonalArchiveService(
     private val timelineLock: UserTimelineLock,
     private val explore: JdbcExploreRepository,
     private val memories: JdbcPrivateMemoryRepository,
+    private val briefing: BriefingCommunityService,
     private val clock: Clock = Clock.systemUTC(),
     private val journeys: ObjectProvider<JourneyService>? = null
 ) {
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun exportArchive(userId: UUID): PersonalArchiveDto {
         val createdAt = repository.loadAccountCreatedAt(userId)
         val flights = repository.loadFlights(userId)
@@ -57,6 +60,7 @@ class PersonalArchiveService(
 
         val exportedAt = clock.instant()
         val privateMemories = memories.read(userId, exportedAt)
+        val airportBriefing = briefing.exportPersonalBriefing(userId)
         val counts = ArchiveCountsDto(
             flights = flights.size,
             trips = trips.size,
@@ -71,7 +75,11 @@ class PersonalArchiveService(
             attractionAchievements = attractionAchievements.size,
             wantEpisodes = wantEpisodes.size,
             motionProjects = motionProjects.size,
-            privateMemories = privateMemories.size
+            privateMemories = privateMemories.size,
+            loungeAccess = airportBriefing?.loungeAccess?.size ?: 0,
+            loungeVisits = airportBriefing?.loungeVisits?.size ?: 0,
+            baggageReports = airportBriefing?.baggageReports?.size ?: 0,
+            wifiReports = airportBriefing?.wifiReports?.size ?: 0
         )
 
         return PersonalArchiveDto(
@@ -91,6 +99,7 @@ class PersonalArchiveService(
             travelContext = travelContext,
             motionProjects = motionProjects,
             privateMemories = privateMemories,
+            airportBriefing = airportBriefing,
             collections = collections,
             overrides = ArchiveOverridesDto(
                 flightStayOverrides = flightStayOverrides,
@@ -105,11 +114,11 @@ class PersonalArchiveService(
         )
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun exportArchiveJson(userId: UUID): String =
         PersonalArchiveValidator.encodeJson(exportArchive(userId))
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun exportArchiveZip(userId: UUID): ByteArray {
         val archive = exportArchive(userId)
         val encodedArchive = PersonalArchiveValidator.encodeJson(archive)

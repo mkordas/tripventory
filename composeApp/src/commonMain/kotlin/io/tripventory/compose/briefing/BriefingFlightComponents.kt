@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,9 +36,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
 
 private val BriefingAmber = Color(0xFFF5B041)
-private val BriefingNeutral = Color(0xFF9AA3B2)
 
 data class UpcomingPictogramState(
     val loungeLabel: String,
@@ -77,8 +78,8 @@ fun UpcomingFlightPictogramRow(
     ) {
         PictogramChip(BriefingVectorIcons.LoungeChair, state.loungeCountOrSymbol, state.loungeLabel, tint, "briefing-icon-lounge", onOpenLounges)
         PictogramChip(BriefingVectorIcons.LiquidsDrop, state.liquidsValue, state.liquidsLabel, tint, "briefing-icon-liquids", onOpenLiquids)
-        PictogramChip(BriefingVectorIcons.BaggageSizer, state.sizerValue, state.sizerLabel, BriefingAmber, "briefing-icon-sizer", onOpenBaggageSizer)
-        PictogramChip(BriefingVectorIcons.BaggageScale, state.scaleValue, state.scaleLabel, BriefingNeutral, "briefing-icon-scale", onOpenBaggageScale)
+        PictogramChip(BriefingVectorIcons.BaggageSizer, state.sizerValue, state.sizerLabel, tint, "briefing-icon-sizer", onOpenBaggageSizer)
+        PictogramChip(BriefingVectorIcons.BaggageScale, state.scaleValue, state.scaleLabel, tint, "briefing-icon-scale", onOpenBaggageScale)
         PictogramChip(BriefingVectorIcons.WifiSignal, state.wifiValue, state.wifiLabel, tint, "briefing-icon-wifi", onOpenWifi)
     }
 }
@@ -95,6 +96,7 @@ private fun PictogramChip(
     Row(
         modifier = Modifier
             .heightIn(min = 48.dp)
+            .widthIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = accessibilityLabel }
             .padding(horizontal = 6.dp, vertical = 8.dp)
@@ -107,7 +109,7 @@ private fun PictogramChip(
             text = shortValue,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -119,7 +121,7 @@ private fun PictogramChip(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun NextFlightOverviewCard(
+internal fun NextFlightOverviewCard(
     localDateTimeLabel: String,
     routeAndFlightLabel: String,
     contextLine: String,
@@ -131,9 +133,12 @@ fun NextFlightOverviewCard(
     onPrimaryAction: () -> Unit,
     onOpenWater: () -> Unit,
     onOpenLounges: () -> Unit,
-    onOpenFullAirportGuide: () -> Unit,
+    onOpenFullAirportGuide: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    quickFacts: UpcomingPictogramState? = null,
+    onOpenQuickFact: ((BriefingGuideSection)->Unit)? = null,
 ) {
+    val strings = LocalUiStrings.current
     Surface(
         modifier = modifier.fillMaxWidth().testTag("overview-next-flight"),
         shape = RoundedCornerShape(16.dp),
@@ -152,7 +157,7 @@ fun NextFlightOverviewCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Next flight", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(strings.text("briefing.next_flight"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(localDateTimeLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(
@@ -163,6 +168,10 @@ fun NextFlightOverviewCard(
                 )
             }
             Text(contextLine, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if(quickFacts!=null&&onOpenQuickFact!=null) UpcomingFlightPictogramRow(quickFacts,
+                {onOpenQuickFact(BriefingGuideSection.LOUNGE)},{onOpenQuickFact(BriefingGuideSection.SECURITY)},
+                {onOpenQuickFact(BriefingGuideSection.BAGGAGE)},{onOpenQuickFact(BriefingGuideSection.BAGGAGE)},
+                {onOpenQuickFact(BriefingGuideSection.WIFI)})
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -182,12 +191,9 @@ fun NextFlightOverviewCard(
                     }
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = onOpenFlight, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Guide for this flight")
-                }
+            if (onOpenFullAirportGuide != null) {
                 TextButton(onClick = onOpenFullAirportGuide, modifier = Modifier.heightIn(min = 48.dp).testTag("overview-see-all-airport")) {
-                    Text("See all of $airportIata")
+                    Text(strings.text("briefing.see_all_airport", airportIata))
                 }
             }
         }

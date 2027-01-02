@@ -7,6 +7,13 @@ import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
+import org.springframework.context.annotation.Primary
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -20,8 +27,15 @@ import org.testcontainers.junit.jupiter.Testcontainers
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class])
 @ActiveProfiles("local")
+@Import(PublicAirportBriefingSsrTest.BriefingClock::class)
 class PublicAirportBriefingSsrTest {
     @Autowired private lateinit var context: WebApplicationContext
+
+    @TestConfiguration
+    class BriefingClock {
+        @Bean @Primary
+        fun briefingTestClock(): Clock = Clock.fixed(Instant.parse("2027-01-02T12:00:00Z"), ZoneOffset.UTC)
+    }
 
     companion object {
         @JvmStatic
@@ -34,6 +48,25 @@ class PublicAirportBriefingSsrTest {
     }
 
     @Test
+    fun `public practical conditions are not rendered as unconditional limits or anonymous wifi`() {
+        val mvc = MockMvcBuilders.webAppContextSetup(context).build()
+        mvc.perform(get("/airports/prg"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString("Conditional limit: 2 L")))
+            .andExpect(content().string(containsString("1 container up to 2 L")))
+            .andExpect(content().string(containsString("Source note (English)")))
+        mvc.perform(get("/airports/zrh"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString("thermos bottles")))
+            .andExpect(content().string(containsString("must be empty")))
+        mvc.perform(get("/airports/alc"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString("Airport Free Wifi Aena")))
+            .andExpect(content().string(containsString("Email required")))
+            .andExpect(content().string(containsString("Advertising unknown")))
+    }
+
+    @Test
     fun `public MXP page renders EN and PL briefing without JS and filters T1 cleanly`() {
         val mvc = MockMvcBuilders.webAppContextSetup(context).build()
         mvc.perform(get("/airports/mxp"))
@@ -43,6 +76,12 @@ class PublicAirportBriefingSsrTest {
             .andExpect(content().string(containsString("Pergolesi Classic Lounge")))
             .andExpect(content().string(containsString("Alda Merini Classic Lounge")))
             .andExpect(content().string(containsString("Show for my flight")))
+            .andExpect(content().string(containsString("Daytime every 15 min")))
+            .andExpect(content().string(containsString("Nighttime every 30 min")))
+            .andExpect(content().string(containsString("02:30-04:00")))
+            .andExpect(content().string(containsString("00:00-04:00")))
+            .andExpect(content().string(containsString("Source:")))
+            .andExpect(content().string(containsString("Security recheck required")))
             .andExpect(content().string(not(containsString("user_lounge_access"))))
 
         // PL locale renders Polish heading & terminal switcher
@@ -58,5 +97,11 @@ class PublicAirportBriefingSsrTest {
             .andExpect(content().string(containsString("Pergolesi Classic Lounge")))
             .andExpect(content().string(not(containsString("Alda Merini Classic Lounge"))))
             .andExpect(content().string(containsString("Reset filter")))
+
+        // Unknown/forged terminal values must not produce an apparently verified empty terminal.
+        mvc.perform(get("/airports/mxp").param("terminal", "not-a-terminal"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString("Pergolesi Classic Lounge")))
+            .andExpect(content().string(containsString("Alda Merini Classic Lounge")))
     }
 }

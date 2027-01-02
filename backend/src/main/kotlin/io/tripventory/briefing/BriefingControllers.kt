@@ -3,6 +3,7 @@ package io.tripventory.briefing
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.shared.api.BaggageCheckAggregateDto
 import io.tripventory.shared.api.BaggageCheckReportRequestDto
+import io.tripventory.shared.api.LinkedBaggageReceiptDto
 import io.tripventory.shared.api.BriefingFeatureFlagsDto
 import io.tripventory.shared.api.BriefingModerationActionDto
 import io.tripventory.shared.api.BriefingModerationItemDto
@@ -11,6 +12,7 @@ import io.tripventory.shared.api.UserLoungeAccessDto
 import io.tripventory.shared.api.UserLoungeVisitDto
 import io.tripventory.shared.api.WifiQualityAggregateDto
 import io.tripventory.shared.api.WifiSpeedReportRequestDto
+import io.tripventory.shared.api.WifiReportReceiptDto
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -28,9 +30,9 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/briefing")
-class BriefingFlagsController(private val flags: BriefingFeatureFlags) {
+class BriefingFlagsController(private val flags: BriefingFeatureFlags,private val currentUser: CurrentUserProvider) {
     @GetMapping("/flags")
-    fun flags(): BriefingFeatureFlagsDto = flags.toDto()
+    fun flags(): BriefingFeatureFlagsDto = flags.toDto().copy(ownerModeration=flags.isOwner(currentUser.requireUserId().toString()))
 }
 
 @RestController
@@ -40,21 +42,26 @@ class BriefingPersonalController(
     private val currentUser: CurrentUserProvider,
 ) {
     @GetMapping("/lounge-access")
-    fun listLoungeAccess(): List<UserLoungeAccessDto> = service.listLoungeAccess(currentUser.requireUserId())
+    fun listLoungeAccess(@RequestParam(defaultValue = "false") includeArchived: Boolean): List<UserLoungeAccessDto> =
+        service.listLoungeAccess(currentUser.requireUserId(), includeArchived)
 
     @PostMapping("/lounge-access")
     fun createLoungeAccess(@RequestBody dto: UserLoungeAccessDto): UserLoungeAccessDto =
-        service.upsertLoungeAccess(currentUser.requireUserId(), dto.copy(id = null))
+        service.createLoungeAccess(currentUser.requireUserId(), dto.copy(id = requireNotNull(dto.id)))
 
     @PutMapping("/lounge-access/{id}")
     fun updateLoungeAccess(@PathVariable id: String, @RequestBody dto: UserLoungeAccessDto): UserLoungeAccessDto =
-        service.upsertLoungeAccess(currentUser.requireUserId(), dto.copy(id = id))
+        service.updateLoungeAccess(currentUser.requireUserId(), dto.copy(id = id))
 
     @DeleteMapping("/lounge-access/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteLoungeAccess(@PathVariable id: String) {
         service.deleteLoungeAccess(currentUser.requireUserId(), UUID.fromString(id))
     }
+
+    @GetMapping("/lounge-visits")
+    fun listLoungeVisits(@RequestParam(defaultValue = "false") includeUndone: Boolean): List<UserLoungeVisitDto> =
+        service.listLoungeVisits(currentUser.requireUserId(), includeUndone)
 
     @PostMapping("/lounge-visits")
     fun recordVisit(@RequestBody dto: UserLoungeVisitDto): UserLoungeVisitDto =
@@ -78,6 +85,7 @@ class BriefingPersonalController(
 @RequestMapping("/api/v1/community")
 class BriefingCommunityController(
     private val service: BriefingCommunityService,
+    private val linkedBaggage: LinkedBaggageReportService,
     private val speedtestAdapter: SpeedtestImportAdapter,
     private val currentUser: CurrentUserProvider,
 ) {
@@ -88,13 +96,17 @@ class BriefingCommunityController(
     ): List<BaggageCheckAggregateDto> = service.getBaggageAggregates(iata, windowDays)
 
     @PostMapping("/baggage-checks")
-    fun submitBaggageReport(@RequestBody req: BaggageCheckReportRequestDto): Map<String, String> =
-        mapOf("id" to service.upsertBaggageReport(currentUser.requireUserId(), req).toString())
+    fun submitBaggageReport(@RequestBody req: BaggageCheckReportRequestDto): LinkedBaggageReceiptDto =
+        linkedBaggage.submit(currentUser.requireUserId(),req)
+
+    @GetMapping("/baggage-checks/receipt/{flightId}")
+    fun baggageReceipt(@PathVariable flightId: String): List<LinkedBaggageReceiptDto> =
+        linkedBaggage.own(currentUser.requireUserId(),UUID.fromString(flightId))
 
     @DeleteMapping("/baggage-checks/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun retractBaggageReport(@PathVariable id: String) {
-        service.retractBaggageReport(currentUser.requireUserId(), UUID.fromString(id))
+        linkedBaggage.retract(currentUser.requireUserId(), UUID.fromString(id))
     }
 
     @GetMapping("/wifi-reports/{iata}")
@@ -104,12 +116,31 @@ class BriefingCommunityController(
     ): List<WifiQualityAggregateDto> = service.getWifiAggregates(iata, windowDays)
 
     @PostMapping("/wifi-reports")
-    fun submitWifiReport(@RequestBody req: WifiSpeedReportRequestDto): Map<String, String> =
-        mapOf("id" to service.submitWifiReport(currentUser.requireUserId(), req).toString())
+    fun submitWifiReport(@RequestBody req: WifiSpeedReportRequestDto): WifiReportReceiptDto {
+        val user = currentUser.requireUserId()
+        require(req.clientMutationId != null && req.measuredAt != null && req.expectedAirportId != null) { "Mutation, measurement time and physical airport are required" }
+        return service.wifiReportReceipt(user, service.submitWifiReport(user,req))
+    }
+
+    @GetMapping("/wifi-reports/receipts")
+    fun wifiReceipts(@RequestParam airportId: String,@RequestParam networkId: String,@RequestParam(required=false) beforeId: String?): List<WifiReportReceiptDto> =
+        service.wifiReportReceipts(currentUser.requireUserId(),UUID.fromString(airportId),networkId,beforeId?.let(UUID::fromString))
+
+    @GetMapping("/wifi-reports/receipt/{id}")
+    fun wifiReceipt(@PathVariable id: String): WifiReportReceiptDto =
+        service.wifiReportReceipt(currentUser.requireUserId(),UUID.fromString(id))
+
+    @DeleteMapping("/wifi-reports/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun retractWifiReport(@PathVariable id: String) = service.retractWifiReport(currentUser.requireUserId(),UUID.fromString(id))
 
     @PostMapping("/wifi-reports/inspect-speedtest")
-    fun inspectSpeedtest(@RequestBody body: Map<String, String>): SpeedtestImportResult =
-        speedtestAdapter.inspectSharedText(body["text"].orEmpty())
+    fun inspectSpeedtest(@RequestBody body: Map<String, String>): SpeedtestImportResult {
+        currentUser.requireUserId()
+        val text = body["text"].orEmpty()
+        require(text.length <= 1000) { "Speedtest text is too long" }
+        return speedtestAdapter.inspectSharedText(text)
+    }
 }
 
 @RestController

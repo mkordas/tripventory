@@ -50,6 +50,18 @@ data class BaggageCheckReportRequestDto(
     val feeChargedCurrency: String? = null,
     val gateCheckedFree: Boolean? = null,
     val clientMutationId: String? = null,
+    val expectedAirportId: String? = null,
+    val expectedFlightVersion: Long? = null,
+)
+
+/** Owned linked report only, never the public cohort's private identifiers. */
+@Serializable
+data class LinkedBaggageReceiptDto(
+    val id: String, val flightId: String, val airportId: String, val operatingAirline: String,
+    val localDepartureDate: String, val stage: String, val bagType: String,
+    val dimensionChecked: String, val weightChecked: String, val retracted: Boolean,
+    val airportIata: String? = null, val linkedFlightVersion: Long? = null,
+    val withdrawnByUser: Boolean = false, val moderationStatus: String? = null,
 )
 
 /** Public privacy-safe Wi-Fi quality aggregate (TV-1198 Section 3C). */
@@ -76,7 +88,6 @@ data class WifiQualityAggregateDto(
 
 @Serializable
 data class WifiOwnerPinnedDto(
-    val reportId: String,
     val verifiedOn: String,
     val measurementExpired: Boolean,
     val descriptionExpired: Boolean,
@@ -87,8 +98,8 @@ data class WifiOwnerPinnedDto(
     val latencyUpMs: Double? = null,
     val jitterMs: Double? = null,
     val packetLossPct: Double? = null,
+    /** Public enum only. Free-form login notes remain private; curated guide contains public login steps. */
     val adsType: String? = null,
-    val loginNotes: String? = null,
 )
 
 @Serializable
@@ -115,6 +126,16 @@ data class WifiSpeedReportRequestDto(
     val adsType: String? = null,
     val loginNotes: String? = null,
     val clientMutationId: String? = null,
+    /** Required on authenticated HTTP writes; prevents a reassigned IATA redirecting the report. */
+    val expectedAirportId: String? = null,
+)
+
+/** Owned receipt only; no private notes or location history are returned. */
+@Serializable
+data class WifiReportReceiptDto(
+    val id: String, val airportId: String, val networkId: String, val retracted: Boolean,
+    val measuredAt: String? = null, val downloadMbps: Double? = null, val uploadMbps: Double? = null,
+    val withdrawnByUser: Boolean = false, val moderationStatus: String? = null,
 )
 
 @Serializable
@@ -136,6 +157,13 @@ data class UserLoungeAccessDto(
     val freeGuestsCount: Int? = null,
     val childrenPolicy: String? = null,
     val active: Boolean = true,
+    /** Required on edits, absent on a new card. */
+    val version: Int? = null,
+    val archived: Boolean = false,
+    /** Explicit new-card intent linked to a presently archived card, never applied on an edit. */
+    val replacesArchivedId: String? = null,
+    val replacesArchivedVersion: Int? = null,
+    val replaced: Boolean = false, // server-only; an archived predecessor already has a successor
 )
 
 @Serializable
@@ -147,6 +175,8 @@ data class UserLoungeVisitDto(
     val flightSegmentKey: String? = null,
     val guestsCount: Int = 0,
     val visitedAt: String,
+    val undone: Boolean = false,
+    val airportId: String? = null, // server-resolved physical identity; never trusted on writes
 )
 
 @Serializable
@@ -154,6 +184,15 @@ data class FlightTerminalAlertPrefDto(
     val enabled: Boolean = true,
     val leadMinutesBeforeDeparture: Int = 240,
     val gateReminderBufferMinutes: Int = 10,
+)
+
+/** Moderation facts only; never raw reporter identity, login notes, or external result IDs. */
+@Serializable
+data class BriefingModerationEvidenceDto(
+    val bagType: String? = null, val stage: String? = null,
+    val dimensionChecked: String? = null, val weightChecked: String? = null,
+    val downloadMbps: Double? = null, val uploadMbps: Double? = null, val pingIdleMs: Double? = null,
+    val hasExternalResult: Boolean = false, val manualMeasurement: Boolean = false,
 )
 
 @Serializable
@@ -167,6 +206,9 @@ data class BriefingModerationItemDto(
     val summary: String,
     val createdAt: String,
     val moderatorNote: String? = null,
+    /** A traveller withdrawal can never be undone by a moderator. */
+    val withdrawnByUser: Boolean = false,
+    val evidence: BriefingModerationEvidenceDto? = null,
 )
 
 @Serializable
@@ -186,4 +228,5 @@ data class BriefingFeatureFlagsDto(
     /** Disabled by default until commercial Ookla/Speedtest permission is confirmed. */
     val speedtestExternalImport: Boolean = false,
     val terminalAlerts: Boolean = true,
+    val ownerModeration: Boolean = false,
 )

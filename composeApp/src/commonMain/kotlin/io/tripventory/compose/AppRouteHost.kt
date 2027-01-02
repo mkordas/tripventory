@@ -610,6 +610,7 @@ internal fun AppRouteHost(
                 } else null,
                 onStartTextStory = { if (storyScope?.current() != false) navigate(AppRoute.TravelStory()) },
                 viewportHeight = viewportHeight,
+                nextFlightSlot = { io.tripventory.compose.briefing.OverviewGuideSlot(controller, airportsByIata, activeTravelDataApi, strings, accountNamespace, isFirstRunOverview, navigate) },
                 onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
                 telemetryConsentSlot = {
                   if (funnelTelemetry.capability.enabled && funnelConsentState.needsOnboardingPrompt) {

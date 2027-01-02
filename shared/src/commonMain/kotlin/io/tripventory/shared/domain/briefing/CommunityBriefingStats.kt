@@ -110,6 +110,14 @@ object BaggageStatsCalculator {
         }
 
         val complete = valid.filter { it.dimension != TriStateCheck.UNKNOWN && it.weight != TriStateCheck.UNKNOWN }
+        // Overall cohort privacy does not establish privacy of each individual
+        // measured field. Repeat reports by one traveller must not cross a
+        // distinct-person threshold for a metric or the joint matrix.
+        val dimensionPublic = valid.asSequence().filter { it.dimension != TriStateCheck.UNKNOWN }
+            .map { it.userId }.distinct().count() >= MIN_PUBLISHABLE_PERSONS
+        val weightPublic = valid.asSequence().filter { it.weight != TriStateCheck.UNKNOWN }
+            .map { it.userId }.distinct().count() >= MIN_PUBLISHABLE_PERSONS
+        val matrixPublic = complete.map { it.userId }.distinct().size >= MIN_PUBLISHABLE_PERSONS
         return BaggageCheckAggregateDto(
             airportIata = airportIata,
             operatingAirline = operatingAirline,
@@ -118,24 +126,24 @@ object BaggageStatsCalculator {
             uniqueDepartures = uniqueDepartures,
             uniqueDays = uniqueDays,
             publishable = true,
-            dimensionYes = dimYes,
-            dimensionNo = dimNo,
-            dimensionUnknown = dimUnk,
-            dimensionRate = dimRate,
-            dimensionWilsonLow = dimCi.first.takeIf { dimDenom > 0 },
-            dimensionWilsonHigh = dimCi.second.takeIf { dimDenom > 0 },
-            dimensionLabel = classify(dimYes, dimDenom, dimCi.first, dimRate),
-            weightYes = wYes,
-            weightNo = wNo,
-            weightUnknown = wUnk,
-            weightRate = wRate,
-            weightWilsonLow = wCi.first.takeIf { wDenom > 0 },
-            weightWilsonHigh = wCi.second.takeIf { wDenom > 0 },
-            weightLabel = classify(wYes, wDenom, wCi.first, wRate),
-            matrixBoth = complete.count { it.dimension == TriStateCheck.YES && it.weight == TriStateCheck.YES },
-            matrixDimensionOnly = complete.count { it.dimension == TriStateCheck.YES && it.weight == TriStateCheck.NO },
-            matrixWeightOnly = complete.count { it.dimension == TriStateCheck.NO && it.weight == TriStateCheck.YES },
-            matrixNeither = complete.count { it.dimension == TriStateCheck.NO && it.weight == TriStateCheck.NO },
+            dimensionYes = dimYes.takeIf { dimensionPublic },
+            dimensionNo = dimNo.takeIf { dimensionPublic },
+            dimensionUnknown = dimUnk.takeIf { dimensionPublic },
+            dimensionRate = dimRate.takeIf { dimensionPublic },
+            dimensionWilsonLow = dimCi.first.takeIf { dimensionPublic && dimDenom > 0 },
+            dimensionWilsonHigh = dimCi.second.takeIf { dimensionPublic && dimDenom > 0 },
+            dimensionLabel = if (dimensionPublic) classify(dimYes, dimDenom, dimCi.first, dimRate) else "INSUFFICIENT_DATA",
+            weightYes = wYes.takeIf { weightPublic },
+            weightNo = wNo.takeIf { weightPublic },
+            weightUnknown = wUnk.takeIf { weightPublic },
+            weightRate = wRate.takeIf { weightPublic },
+            weightWilsonLow = wCi.first.takeIf { weightPublic && wDenom > 0 },
+            weightWilsonHigh = wCi.second.takeIf { weightPublic && wDenom > 0 },
+            weightLabel = if (weightPublic) classify(wYes, wDenom, wCi.first, wRate) else "INSUFFICIENT_DATA",
+            matrixBoth = complete.count { it.dimension == TriStateCheck.YES && it.weight == TriStateCheck.YES }.takeIf { matrixPublic },
+            matrixDimensionOnly = complete.count { it.dimension == TriStateCheck.YES && it.weight == TriStateCheck.NO }.takeIf { matrixPublic },
+            matrixWeightOnly = complete.count { it.dimension == TriStateCheck.NO && it.weight == TriStateCheck.YES }.takeIf { matrixPublic },
+            matrixNeither = complete.count { it.dimension == TriStateCheck.NO && it.weight == TriStateCheck.NO }.takeIf { matrixPublic },
             updatedAt = updatedAt,
         )
     }

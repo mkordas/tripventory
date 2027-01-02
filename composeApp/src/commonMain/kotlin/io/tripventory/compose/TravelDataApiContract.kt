@@ -153,6 +153,9 @@ interface TravelDataApi {
         throw UnsupportedOperationException("City equivalent lookup not configured")
     /** Structured Airport Knowledge Engine facts for one IATA code (TV-1049); null on 204/404 or when unconfigured. */
     suspend fun airportKnowledge(iata: String, requestedLanguage: String? = null): AirportKnowledgeDto? = null
+    /** Opt in only on the detailed airport guide; legacy callers and test fakes keep their contract. */
+    suspend fun airportBriefingKnowledge(iata: String, requestedLanguage: String? = null): AirportKnowledgeDto? =
+        airportKnowledge(iata, requestedLanguage)
     /** Sourced Place Experience Intelligence guide for one canonical attraction; null on 204/404. */
     suspend fun experienceGuide(entityId: String, languageTag: String? = null): ExperienceGuideDto? = null
     suspend fun experienceCalendar(): List<ExperienceCalendarEntryDto> = emptyList()
@@ -261,6 +264,40 @@ interface TravelDataApi {
     /** Owner's live sharing circles and active consents (`GET /api/v1/sharing/circles`, TV-1051/TV-1060). */
     suspend fun sharingCircles(): SharingCirclesResponseDto =
         SharingCirclesResponseDto()
+    fun forLoungeAccount(accountNamespace: String, generation: GoogleLoginGeneration?): TravelDataApi? =
+        forSharingAccount(accountNamespace)
+    /** Private account-bound lounge records; never synthesize an empty successful list when unavailable. */
+    suspend fun loungeAccess(includeArchived: Boolean = false): List<io.tripventory.shared.api.UserLoungeAccessDto> =
+        throw UnsupportedOperationException("Lounge access not configured")
+    suspend fun createLoungeAccess(request: io.tripventory.shared.api.UserLoungeAccessDto): io.tripventory.shared.api.UserLoungeAccessDto =
+        throw UnsupportedOperationException("Lounge access not configured")
+    suspend fun updateLoungeAccess(request: io.tripventory.shared.api.UserLoungeAccessDto): io.tripventory.shared.api.UserLoungeAccessDto =
+        throw UnsupportedOperationException("Lounge access not configured")
+    suspend fun archiveLoungeAccess(id: String): Unit = throw UnsupportedOperationException("Lounge access not configured")
+    suspend fun loungeVisits(includeUndone: Boolean = false): List<io.tripventory.shared.api.UserLoungeVisitDto> =
+        throw UnsupportedOperationException("Lounge visits not configured")
+    suspend fun recordLoungeVisit(request: io.tripventory.shared.api.UserLoungeVisitDto): io.tripventory.shared.api.UserLoungeVisitDto =
+        throw UnsupportedOperationException("Lounge visits not configured")
+    suspend fun undoLoungeVisit(id: String): Unit = throw UnsupportedOperationException("Lounge visits not configured")
+
+    /** Authenticated community reports reuse the exact account/login generation boundary. */
+    suspend fun linkedBaggageReceipt(flightId: String): List<io.tripventory.shared.api.LinkedBaggageReceiptDto> =
+        throw UnsupportedOperationException("Baggage reporting not configured")
+    suspend fun submitLinkedBaggage(request: io.tripventory.shared.api.BaggageCheckReportRequestDto): io.tripventory.shared.api.LinkedBaggageReceiptDto =
+        throw UnsupportedOperationException("Baggage reporting not configured")
+    suspend fun retractLinkedBaggage(id: String): Unit = throw UnsupportedOperationException("Baggage reporting not configured")
+    suspend fun briefingModerationQueue(airport: String? = null): List<io.tripventory.shared.api.BriefingModerationItemDto> =
+        throw UnsupportedOperationException("Community moderation not configured")
+    suspend fun moderateBriefingItem(kind: String,id: String,request: io.tripventory.shared.api.BriefingModerationActionDto): io.tripventory.shared.api.BriefingModerationItemDto =
+        throw UnsupportedOperationException("Community moderation not configured")
+    suspend fun briefingFlags(): io.tripventory.shared.api.BriefingFeatureFlagsDto =
+        throw UnsupportedOperationException("Community reports not configured")
+    suspend fun submitWifiReport(request: io.tripventory.shared.api.WifiSpeedReportRequestDto): io.tripventory.shared.api.WifiReportReceiptDto =
+        throw UnsupportedOperationException("Wi-Fi reporting not configured")
+    suspend fun wifiReportReceipts(airportId: String,networkId: String,beforeId: String? = null): List<io.tripventory.shared.api.WifiReportReceiptDto> =
+        throw UnsupportedOperationException("Wi-Fi reporting not configured")
+    suspend fun retractWifiReport(id: String): Unit = throw UnsupportedOperationException("Wi-Fi reporting not configured")
+
     /** Bind only the owner Settings sharing calls to their immutable account, not other API consumers. */
     fun forSharingAccount(accountNamespace: String): TravelDataApi = this
     /** Circle and live-link management for Settings (sharing endpoints under `/api/v1/sharing`, TV-1051/TV-1052/TV-1054). */

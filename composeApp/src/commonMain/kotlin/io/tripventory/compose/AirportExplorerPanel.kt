@@ -201,7 +201,8 @@ internal fun AirportExplorerPanel(
     LaunchedEffect(knowledgeAirport, profileAirportId, language, travelDataApi, accountNamespace, selected?.geoEntityId, disconnected) {
         knowledge = null
         if (!disconnected && knowledgeAirport != null && profileAirportId != null && travelDataApi != null) {
-            val result = cancellableRunCatching { travelDataApi.airportKnowledge(knowledgeAirport, language) }
+            val result = cancellableRunCatching { travelDataApi.airportBriefingKnowledge(knowledgeAirport, language) }
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (latestSelected?.geoEntityId == profileAirportId) {
                 knowledge = result.getOrNull()?.takeIf { it.airportId == null || it.airportId == profileAirportId }
             }
@@ -318,6 +319,7 @@ internal fun AirportExplorerPanel(
                             current.airport.lifecycleStatus == "ACTIVE"
                     },
                     knowledge = knowledge?.takeIf { knowledgeAirport != null && it.airportId == current.airport.geoEntityId },
+                    travelDataApi = travelDataApi.takeUnless { disconnected || privateDenied },
                 )
                 if (current.hasFlightBoard && !privateDenied) {
                     AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
@@ -380,6 +382,7 @@ private fun AirportProfileContent(
     onOpenFlights: ((SavedFlightFilter) -> Unit)? = null,
     knowledge: AirportKnowledgeDto? = null,
     crownJewelReason: String? = null,
+    travelDataApi: TravelDataApi? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
@@ -457,7 +460,11 @@ private fun AirportProfileContent(
             }
         }
     }, extraDetails = { AirportPassengerStatisticsCard(profile, onOpenUrl) }, knowledge = knowledge,
-        crownJewelReason = crownJewelReason, onOpenUrl = onOpenUrl)
+        crownJewelReason = crownJewelReason, onOpenUrl = onOpenUrl, wifiAction = { network ->
+            val iata = profile.airport.iataCode
+            if (travelDataApi != null && iata != null) io.tripventory.compose.briefing.WifiReportEntrySlot(
+                travelDataApi,accountNamespace,profile.airport.geoEntityId,iata,network,boardAuthority)
+        })
 }
 
 @Composable
