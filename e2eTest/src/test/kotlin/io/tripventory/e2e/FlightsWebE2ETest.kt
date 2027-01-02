@@ -1489,8 +1489,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 ]}"""))
         }
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        seedManualFlight("LO3002", "FRA", "KRK", "2025-03-05T10:00", "2025-03-05T11:45")
-        seedManualFlight("LO3004", "KRK", "CDG", "2025-03-12T08:00", "2025-03-12T10:30")
+        val next = java.time.LocalDate.now(java.time.ZoneOffset.UTC).plusDays(14)
+        val later = next.plusDays(28)
+        seedManualFlight("LO3002", "FRA", "KRK", "${later}T10:00", "${later}T11:45", status = "PLANNED")
+        seedManualFlight("LO3004", "KRK", "CDG", "${next}T08:00", "${next}T10:30", status = "PLANNED")
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
         val cards = page.locator("[id^='flight-item-']")
@@ -1501,6 +1503,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 first.textContent().orEmpty().contains("Kraków") && first.textContent().orEmpty().contains("Paris") &&
                 second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków")
         }, Page.WaitForConditionOptions().setTimeout(100_000.0))
+        assertThat(cards.first()).containsText("LO3004")
+        assertThat(cards.nth(1)).containsText("LO3002")
+        assertThat(page.locator("#flight-period-upcoming")).containsText("Upcoming")
+        assertThat(first).containsText("Next flight")
         captureEvidence("flight-list-wide")
 
         page.setViewportSize(390, 844)
@@ -1518,6 +1524,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#global-action-dock").count(), "No redundant capture dock on Flights")
         assertEquals(0, page.locator("#origin-airport-field").count())
         captureEvidence("flight-list-phone")
+        page.locator("#flight-period-history").clickComposeInMainList()
+        val past = cards.filter(Locator.FilterOptions().setHasText("LH1363")).first()
+        past.scrollComposeInMainList()
+        assertThat(cards.first()).containsText("LH1363")
+        page.locator("#flight-period-upcoming").clickComposeInMainList()
+        assertThat(cards.first()).containsText("LO3004")
 
         // The global capture menu is still accessible from the compact header.
         page.locator("#global-quick-capture").clickCompose()

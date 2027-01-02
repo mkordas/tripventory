@@ -47,6 +47,12 @@
 	<string>Tripventory uses your current location once for Around Me and records a journey only when you start recording. If you turn on Travel Mode, it also detects nearby places you visit without uploading raw GPS samples.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Tripventory continues an explicitly started journey recording, or locally detects visits when you enable Travel Mode. Raw automatic-visit samples never leave your device.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Po wybraniu opcji „Zapisz w Zdjęciach” Tripventory zapisze gotowy film w Twojej bibliotece.</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).motion.*</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
