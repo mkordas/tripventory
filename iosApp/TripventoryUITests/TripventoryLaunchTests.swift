@@ -1,7 +1,231 @@
 import XCTest
+import Foundation
+import Dispatch
 
-/// Native launch smoke test only. Product UI, validation and networking remain in Kotlin.
+/// Native launch checks and opt-in synthetic MP4 verification.
 final class TripventoryLaunchTests: XCTestCase {
+    func testMoviePreviewLaunchesOnlyWithDebugArgument() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-mp4-preview"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["movie-status"].waitForExistence(timeout: 20))
+        let ready = app.buttons["movie-start"]
+        let unsupported = app.staticTexts["Na tym urządzeniu eksport 4K jest niedostępny."]
+        XCTAssertTrue(ready.waitForExistence(timeout: 8) || unsupported.exists)
+    }
+
+    #if !targetEnvironment(simulator)
+    func testWrappedMovieOnPhone() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-mp4-preview"]
+        app.launch()
+        let start = app.buttons["movie-start"]
+        try XCTSkipUnless(start.waitForExistence(timeout: 15), "No 4K profile offered")
+        let offered = ["9:16", "4:5"].filter { app.buttons[$0].exists }
+        XCTAssertFalse(offered.isEmpty)
+        for label in offered {
+            app.buttons[label].tap()
+            start.tap()
+            let cancel = app.buttons["movie-cancel"]
+            XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+            cancel.tap()
+            XCTAssertTrue(start.waitForExistence(timeout: 30))
+            XCTAssertEqual(app.staticTexts["movie-status"].label, "Anulowano eksport.")
+            start.tap()
+            XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+            XCUIDevice.shared.press(.home)
+            app.activate()
+            XCTAssertTrue(start.waitForExistence(timeout: 600))
+            XCTAssertTrue(app.staticTexts["movie-status"].label.contains("600 klatek"))
+            XCTAssertTrue(app.buttons["Udostępnij"].exists)
+            // Cancelling another export must leave the last verified movie available.
+            start.tap()
+            XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+            cancel.tap()
+            XCTAssertTrue(start.waitForExistence(timeout: 30))
+            XCTAssertEqual(app.staticTexts["movie-status"].label, "Anulowano eksport.")
+            XCTAssertTrue(app.buttons["Udostępnij"].exists)
+        }
+    }
+    #endif
+
+    #if targetEnvironment(simulator)
+    /// This route renders the real Travel Film panel and calls the real iOS
+    /// profile probe. A synthetic route is the only input. No codec or hardware
+    /// qualification is inferred from the presence of the controls.
+    func testProductTravelFilmNativeProfileAndCancellation() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-travel-film-export"]
+        app.launch()
+        let elements = app.descendants(matching: .any)
+        XCTAssertTrue(elements["native-export-fixture"].firstMatch.waitForExistence(timeout: 20))
+        let preview = elements["travel-film-preview"].firstMatch
+        XCTAssertTrue(preview.waitForExistence(timeout: 30), "Actual Travel Film must render")
+        let fps = elements["travel-film-30"].firstMatch
+        guard revealNativeExport(fps, in: app) else { return }
+        fps.tap()
+        let blur = elements["travel-film-blur"].firstMatch
+        guard revealNativeExport(blur, in: app) else { return }
+        blur.tap()
+        let unsupported = elements["travel-film-native-unsupported"].firstMatch
+        let save = elements["travel-film-native-save"].firstMatch
+        let share = elements["travel-film-native-share"].firstMatch
+        XCTAssertTrue(unsupported.waitForExistence(timeout: 15))
+        guard revealNativeExportGroup([save, share, unsupported], in: app) else { return }
+        XCTAssertFalse(save.isEnabled)
+        XCTAssertFalse(share.isEnabled)
+        XCTAssertTrue(unsupported.label.contains("motion blur"))
+        attachChrome("Native Travel Film — unsupported blur, synthetic route")
+
+        guard revealNativeExport(blur, in: app) else { return }
+        blur.tap()
+        guard revealNativeExportGroup([save, share], in: app) else { return }
+        // Real AVFoundation capabilities differ across simulators. Fail unless
+        // the UI either exposes both actions or reports an unavailable profile.
+        if unsupported.exists {
+            guard revealNativeExportGroup([save, share, unsupported], in: app) else { return }
+            XCTAssertFalse(save.isEnabled)
+            XCTAssertFalse(share.isEnabled)
+            attachChrome("Native Travel Film — device profile unavailable, synthetic route")
+            return
+        }
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: share)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 20), .completed)
+        XCTAssertTrue(save.isEnabled)
+        attachChrome("Native Travel Film — local Save and Share controls, synthetic route")
+        guard revealNativeExport(share, in: app) else { return }
+        share.tap()
+        // The simulator can refuse encoding despite a positive capability
+        // probe. That must surface failure, never a successful fake output.
+        let cancel = elements["travel-film-native-cancel"].firstMatch
+        let result = elements["travel-film-export-result"].firstMatch
+        if cancel.waitForExistence(timeout: 8) {
+            guard revealNativeExport(cancel, in: app) else { return }
+            cancel.tap()
+        }
+        XCTAssertTrue(result.waitForExistence(timeout: 45), "Cancellation or actual unsupported encoder failure must be visible")
+        guard revealNativeExport(result, in: app, actionable: false) else { return }
+        XCTAssertTrue(result.label.contains("cancelled") || result.label.contains("could not finish"))
+        attachChrome("Native Travel Film — cancelled or encoder refusal, synthetic route")
+    }
+
+    /// The real Wrapped studio/controller uses a non-writing store and a
+    /// synthetic authority that cannot authorize a movie. Prove cancellation
+    /// and unavailable/offline states; no simulated MP4 counts as evidence.
+    func testProductWrappedNativeAuthorizationAndCancellation() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-wrapped-export"]
+        app.launch()
+        let elements = app.descendants(matching: .any)
+        let capability = elements["wrapped-native-capability"].firstMatch
+        XCTAssertTrue(capability.waitForExistence(timeout: 20))
+        let preview = elements["motion-preview"].firstMatch
+        XCTAssertTrue(preview.waitForExistence(timeout: 30))
+        if capability.label.contains("unavailable") {
+            let note = elements["motion-no-export"].firstMatch
+            guard revealNativeExport(note, in: app, actionable: false) else { return }
+            XCTAssertFalse(elements["motion-export-render"].firstMatch.exists)
+            attachChrome("Native Wrapped — vector-only unavailable export, synthetic history")
+            return
+        }
+        let profile = elements["motion-export-profile"].firstMatch
+        guard revealNativeExport(profile, in: app, actionable: false) else { return }
+        let render = elements["motion-export-render"].firstMatch
+        let status = elements["motion-export-status"].firstMatch
+        if !render.exists {
+            guard revealNativeExport(status, in: app, actionable: false) else { return }
+            XCTAssertTrue(status.label.contains("not available"))
+            attachChrome("Native Wrapped — selected aspect ratio unavailable, synthetic history")
+            return
+        }
+        let legacy = elements["motion-export-accept-legacy"].firstMatch
+        if legacy.exists && !render.isEnabled {
+            guard revealNativeExport(legacy, in: app) else { return }
+            legacy.tap()
+        }
+        guard revealNativeExport(render, in: app) else { return }
+        XCTAssertTrue(render.isEnabled)
+        attachChrome("Native Wrapped — actual local export controls, synthetic history")
+        render.tap()
+        let cancel = elements["motion-export-cancel"].firstMatch
+        guard revealNativeExport(cancel, in: app) else { return }
+        cancel.tap()
+        XCTAssertTrue(status.waitForExistence(timeout: 15))
+        XCTAssertTrue(status.label.contains("cancelled"))
+        guard revealNativeExport(status, in: app, actionable: false) else { return }
+        attachChrome("Native Wrapped — cancelled authorization, synthetic history")
+        guard revealNativeExport(render, in: app) else { return }
+        let reenabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: render)
+        XCTAssertEqual(XCTWaiter.wait(for: [reenabled], timeout: 15), .completed)
+        render.tap()
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15))
+        let refusal = elements["synthetic-refuse-revision"].firstMatch
+        XCTAssertTrue(refusal.isHittable)
+        refusal.tap()
+        let offline = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS[c] %@", "offline"), object: status)
+        XCTAssertEqual(XCTWaiter.wait(for: [offline], timeout: 15), .completed)
+        guard revealNativeExport(status, in: app, actionable: false) else { return }
+        XCTAssertFalse(elements["motion-export-save"].firstMatch.exists)
+        XCTAssertFalse(elements["motion-export-share"].firstMatch.exists)
+        attachChrome("Native Wrapped — offline authorization refusal, synthetic history")
+    }
+
+    private func nativeExportViewport(_ app: XCUIApplication) -> CGRect {
+        let window = app.frame
+        let header = app.descendants(matching: .any)["native-export-fixture"].firstMatch
+        let refusal = app.descendants(matching: .any)["synthetic-refuse-revision"].firstMatch
+        var top = window.minY + 45
+        if header.exists { top = max(top, header.frame.maxY) }
+        if refusal.exists { top = max(top, refusal.frame.maxY) }
+        return CGRect(x: window.minX + 2, y: top, width: window.width - 4,
+                      height: max(0, window.maxY - 45 - top))
+    }
+
+    /// The frame is evidence of the combined state, not three separate
+    /// accessibility queries that may leave earlier controls outside the image.
+    private func revealNativeExportGroup(_ controls: [XCUIElement], in app: XCUIApplication) -> Bool {
+        guard controls.allSatisfy({ $0.waitForExistence(timeout: 20) }) else {
+            XCTFail("Missing part of the actual export state")
+            return false
+        }
+        for _ in 0..<10 {
+            let viewport = nativeExportViewport(app)
+            let frames = controls.map { $0.frame }
+            if frames.allSatisfy({ !$0.isEmpty && viewport.contains($0) }) {
+                guard controls.allSatisfy({ chromeFramed($0, in: app, actionable: false) }) else { return false }
+                let settled = nativeExportViewport(app)
+                guard controls.allSatisfy({ settled.contains($0.frame) }) else {
+                    XCTFail("Combined export state moved outside the safe viewport before capture")
+                    return false
+                }
+                return true
+            }
+            if let top = frames.map({ $0.minY }).min(), top < viewport.minY { app.swipeDown() }
+            else { app.swipeUp() }
+        }
+        XCTFail("Combined native export state was not fully visible")
+        return false
+    }
+
+    private func revealNativeExport(_ element: XCUIElement, in app: XCUIApplication, actionable: Bool = true) -> Bool {
+        guard element.waitForExistence(timeout: 20) else {
+            XCTFail("Missing real product export control")
+            return false
+        }
+        for _ in 0..<10 {
+            let frame = element.frame
+            // Exclude the fixed synthetic fixture header and system chrome.
+            let safe = nativeExportViewport(app)
+            if !frame.isEmpty && safe.contains(frame) && (!actionable || element.isHittable) {
+                return chromeFramed(element, in: app, actionable: actionable)
+            }
+            if frame.minY < safe.minY { app.swipeDown() } else { app.swipeUp() }
+        }
+        XCTFail("Product export control did not enter the safe viewport")
+        return false
+    }
+    #endif
+
     func testSharedComposeOverviewLaunches() {
         let app = XCUIApplication()
         app.launch()
@@ -427,3 +651,71 @@ final class TripventoryLaunchTests: XCTestCase {
         return false
     }
 }
+
+#if DEBUG
+/// The exact app publication fence is also compiled into this test target.
+/// These deterministic tests do not require a codec or pretend to qualify one.
+final class MotionPublicationFenceTests: XCTestCase {
+    private enum Failure: Error, Equatable { case expired, cancelled, duplicate, filesystem }
+
+    func testExpiryBeforePublicationRetainsPriorResult() throws {
+        let fence = MotionPublicationFence<Failure>()
+        let files = FileManager.default
+        let folder = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? files.removeItem(at: folder) }
+        let result = folder.appendingPathComponent("Wrapped.mp4")
+        let pending = folder.appendingPathComponent("pending.mp4")
+        try Data("previous".utf8).write(to: result)
+        try Data("replacement".utf8).write(to: pending)
+        XCTAssertTrue(fence.cancel(.expired))
+        XCTAssertTrue(fence.cancel(.cancelled)) // first reason is immutable
+        XCTAssertThrowsError(try fence.publish(alreadyPublished: .duplicate, validate: {}) {
+            _ = try files.replaceItemAt(result, withItemAt: pending)
+        }) { XCTAssertEqual($0 as? Failure, .expired) }
+        XCTAssertEqual(try Data(contentsOf: result), Data("previous".utf8))
+        XCTAssertEqual(try Data(contentsOf: pending), Data("replacement".utf8))
+    }
+
+    func testExpiryRacingAnInProgressAtomicPublicationCannotReportFailureAfterCommit() {
+        let fence = MotionPublicationFence<Failure>()
+        let entered = DispatchSemaphore(value: 0)
+        let release = DispatchSemaphore(value: 0)
+        let cancelling = DispatchSemaphore(value: 0)
+        let published = expectation(description: "publication completed")
+        let expired = expectation(description: "expiration resolved")
+        DispatchQueue.global().async {
+            defer { published.fulfill() }
+            do {
+                try fence.publish(alreadyPublished: .duplicate, validate: {}) {
+                    entered.signal()
+                    XCTAssertEqual(release.wait(timeout: .now() + 5), .success)
+                }
+            } catch { XCTFail("The reserved verified publication must succeed: \(error)") }
+        }
+        XCTAssertEqual(entered.wait(timeout: .now() + 5), .success)
+        DispatchQueue.global().async {
+            cancelling.signal()
+            defer { expired.fulfill() }
+            XCTAssertFalse(fence.cancel(.expired))
+        }
+        XCTAssertEqual(cancelling.wait(timeout: .now() + 5), .success)
+        release.signal()
+        wait(for: [published, expired], timeout: 10)
+        XCTAssertThrowsError(try fence.publish(alreadyPublished: .duplicate, validate: {}) {
+            XCTFail("A second publication must never run")
+        }) { XCTAssertEqual($0 as? Failure, .duplicate) }
+    }
+
+    func testFailedFileReplacementDoesNotClaimSuccessOrPreventCancellation() {
+        let fence = MotionPublicationFence<Failure>()
+        XCTAssertThrowsError(try fence.publish(alreadyPublished: .duplicate, validate: {}) {
+            throw Failure.filesystem
+        }) { XCTAssertEqual($0 as? Failure, .filesystem) }
+        XCTAssertTrue(fence.cancel(.expired))
+        XCTAssertThrowsError(try fence.publish(alreadyPublished: .duplicate, validate: {}) {
+            XCTFail("Failed then expired export cannot publish")
+        }) { XCTAssertEqual($0 as? Failure, .expired) }
+    }
+}
+#endif
