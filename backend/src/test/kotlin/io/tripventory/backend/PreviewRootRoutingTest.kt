@@ -7,6 +7,7 @@ import io.tripventory.publicweb.config.PublicWebProperties
 import io.tripventory.publicweb.seo.PublicUrlCanonicalizer
 import io.tripventory.publicweb.web.PublicHomeController
 import io.tripventory.publicweb.web.PublicHtmlLayout
+import io.tripventory.publicweb.web.PublicRootController
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.springframework.context.annotation.Bean
@@ -49,7 +50,7 @@ class PreviewRootRoutingTest {
                 )
             }
             context.register(
-                TestWebConfiguration::class.java, PublicHomeController::class.java,
+                TestWebConfiguration::class.java, PublicHomeController::class.java, PublicRootController::class.java,
                 PreviewStaticConfiguration::class.java, PreviewAppRootController::class.java,
             )
             context.refresh()
@@ -60,7 +61,12 @@ class PreviewRootRoutingTest {
     @Test
     fun `private local preview serves no-store app shell at its own context root`() {
         withWebContext(listOf("local"), preview = true) { context ->
-            assertTrue(context.getBeansOfType(PublicHomeController::class.java).isEmpty())
+            // Main split the public renderer (/pl) from its English root route.
+            // Only the root must be displaced by the explicitly scoped private preview.
+            assertEquals(1, context.getBeansOfType(PublicHomeController::class.java).size)
+            assertTrue(context.getBeansOfType(PublicRootController::class.java).isEmpty())
+            assertEquals(1, context.getBeansOfType(PreviewAppRootController::class.java).size)
+            assertEquals(1, context.getBeansOfType(PreviewStaticConfiguration::class.java).size)
             val mvc = MockMvcBuilders.webAppContextSetup(context).build()
             val scope = "/preview/p123-${"1".repeat(40)}-${"2".repeat(32)}"
             val root = mvc.perform(get("$scope/").contextPath(scope)).andReturn().response
@@ -74,6 +80,11 @@ class PreviewRootRoutingTest {
             val cache = wasm.getHeader("Cache-Control").orEmpty()
             assertTrue(cache.contains("private") && cache.contains("max-age="))
             assertFalse(cache.contains("no-store"))
+            val localized = mvc.perform(get("$scope/pl").contextPath(scope)).andReturn().response
+            assertEquals(200, localized.status)
+            assertTrue(localized.contentAsString.contains("hero-world-map"))
+            assertFalse(localized.contentAsString.contains("composeApp.js"))
+            assertTrue(localized.getHeader("Cache-Control").orEmpty().contains("public"))
         }
     }
 
@@ -87,6 +98,7 @@ class PreviewRootRoutingTest {
         )) {
             withWebContext(profiles, preview) { context ->
                 assertEquals(1, context.getBeansOfType(PublicHomeController::class.java).size)
+                assertEquals(1, context.getBeansOfType(PublicRootController::class.java).size)
                 assertTrue(context.getBeansOfType(PreviewStaticConfiguration::class.java).isEmpty())
                 assertTrue(context.getBeansOfType(PreviewAppRootController::class.java).isEmpty())
                 val root = MockMvcBuilders.webAppContextSetup(context).build().perform(get("/")).andReturn().response
