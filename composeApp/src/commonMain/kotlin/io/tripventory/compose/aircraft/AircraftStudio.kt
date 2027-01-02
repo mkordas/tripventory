@@ -5,6 +5,7 @@ import io.tripventory.compose.AirlineArtworkMark
 import io.tripventory.compose.AirlineMarkFormat
 import io.tripventory.compose.FlightAirlineArtwork
 import io.tripventory.compose.FlightReferenceNames
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.explore.map.ImageBudget
 import io.tripventory.compose.explore.map.ImageLru
 import io.tripventory.compose.resources.readBundledResourceBytes
@@ -45,22 +46,27 @@ internal class AircraftStudio(val catalogue: AircraftCatalogue, identities: List
     private val decals = Recent<String, AircraftDecal>(16, MARKS_BYTES) { it.bytes }
 
     /** Paint for one thread. Everything heavy in it is shared. */
-    suspend fun paint(appearance: AircraftAppearance, detail: Int): AircraftPaint = lock.withLock {
+    suspend fun paint(appearance: AircraftAppearance, detail: Int, strictOfflineArtwork: Boolean = false): AircraftPaint = lock.withLock {
         val id = "${appearance.airframe.id}:$detail"
         val mesh = meshes[id] ?: AircraftGeometry.build(appearance.airframe, detail).also { meshes[id] = it }
-        val mark = appearance.markSha?.takeIf { appearance.livery.marks.isNotEmpty() }?.let { mark(it) }
+        val mark = appearance.markSha?.takeIf { appearance.livery.marks.isNotEmpty() }?.let { mark(it, strictOfflineArtwork) }
         AircraftDecalPlacer.place(appearance, mesh, glyphs, mark) { t ->
             words.get("${t.font}|${t.text}|${t.slant}|${t.spacing}") ?: glyphs.word(t.text, t.font, t.slant, t.spacing).also { words["${t.font}|${t.text}|${t.slant}|${t.spacing}"] = it }
         }
     }
 
-    private suspend fun mark(sha: String): AircraftDecal? = decals[sha] ?: marks[sha]?.let { art ->
+    private suspend fun mark(sha: String, strictOfflineArtwork: Boolean): AircraftDecal? = decals[sha] ?: marks[sha]?.let { art ->
         try {
+            if (OfflineMode.disconnected.value) {
+                if (strictOfflineArtwork) throw CancellationException("Browser offline before artwork read")
+                return@let null
+            }
             val bytes = readBundledResourceBytes(art.path)
             if (art.format == AirlineMarkFormat.V) AircraftMarks.vector(bytes.decodeToString()) else AircraftMarks.raster(bytes.decodeToImageBitmap(), art)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
+            if (strictOfflineArtwork && OfflineMode.disconnected.value) throw CancellationException("Browser disconnected during artwork read")
             null
         }
     }?.also { decals[sha] = it }
@@ -81,12 +87,16 @@ internal class AircraftStudio(val catalogue: AircraftCatalogue, identities: List
         /** Reads the bundled catalogue once. Null when it cannot be read; the next call tries again. */
         suspend fun open(): AircraftStudio? = studio ?: opening.withLock {
             studio ?: try {
-                val carriers = FlightReferenceNames.carriers()
-                val art = FlightAirlineArtwork.load().orEmpty()
+                if (OfflineMode.disconnected.value) return@withLock null
+                val carriers = FlightReferenceNames.carriers().takeIf { it.isNotEmpty() } ?: return@withLock null
+                val art = FlightAirlineArtwork.load() ?: return@withLock null
                 withContext(Dispatchers.Default) {
-                    suspend fun read(name: String) = readBundledResourceBytes("$FILES/$name.tsv").decodeToString()
+                    suspend fun read(name: String): String {
+                        check(!OfflineMode.disconnected.value) { "Browser offline before catalogue read" }
+                        return readBundledResourceBytes("$FILES/$name.tsv").decodeToString()
+                    }
                     AircraftStudio(AircraftCatalogue(read("airframes"), read("types"), read("liveries"), read("specials"), read("brand-colours")), carriers, AircraftGlyphs(read("glyphs")), art)
-                }.also { if (carriers.isNotEmpty()) studio = it }
+                }.takeUnless { OfflineMode.disconnected.value }?.also { studio = it }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -122,13 +132,16 @@ internal object AircraftThumbnails {
     suspend fun load(studio: AircraftStudio, appearance: AircraftAppearance, width: Int, height: Int): ImageBitmap = cached(appearance, width, height) ?: queue.withLock {
         // Another card may have asked for the same picture while this one waited.
         cached(appearance, width, height) ?: withContext(Dispatchers.Default) {
+            if (OfflineMode.disconnected.value) throw CancellationException("Browser offline before thumbnail render")
             val raster = rasterizer ?: AircraftRasterizer().also { rasterizer = it }
             val pixels = IntArray(width * height)
             draw(studio, raster, appearance, AircraftView.STILL, pixels, width, height, if (width < 280) 3 else 2)
             AircraftSurface(width, height).apply { write(pixels) }.image
         }.also {
-            drawn++
-            cache.decode(AircraftThumbnailKey(appearance.key, width, height), width * height * 4L) { it }
+            if (!OfflineMode.disconnected.value) {
+                drawn++
+                cache.decode(AircraftThumbnailKey(appearance.key, width, height), width * height * 4L) { it }
+            }
         }
     }
 
@@ -139,7 +152,7 @@ internal object AircraftThumbnails {
     }
 
     suspend fun draw(studio: AircraftStudio, raster: AircraftRasterizer, appearance: AircraftAppearance, view: AircraftView, pixels: IntArray, width: Int, height: Int, samples: Int) {
-        val paint = studio.paint(appearance, aircraftDetail(maxOf(width, height).toFloat()))
+        val paint = studio.paint(appearance, aircraftDetail(maxOf(width, height).toFloat()), strictOfflineArtwork = true)
         yield()
         raster.begin(paint, view, raster.fit(paint.mesh, view, width, height), pixels, width, height, samples)
         // On the web this runs on the interface thread, so it gives way between two bands.

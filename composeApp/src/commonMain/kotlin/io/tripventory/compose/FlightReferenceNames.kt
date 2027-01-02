@@ -30,7 +30,10 @@ internal object FlightReferenceNames {
     suspend fun ensureLoaded() = lock.withLock {
         if (snapshot != null) return@withLock
         try {
-            suspend fun read(path: String) = readBundledResourceBytes(path).decodeToString()
+            suspend fun read(path: String): String {
+                check(!OfflineMode.disconnected.value) { "Browser offline before reference read" }
+                return readBundledResourceBytes(path).decodeToString()
+            }
             val aircraft = Utf8Properties.parseStrict(read("files/catalogue/aircraft-types.properties"))
             val identities = parseFlightAirlineIdentities(read(AIRLINE_IDENTITY_PACK)).carriers
             val names = parseAirlineNameExceptions(read(AIRLINE_NAME_PACK), identities)

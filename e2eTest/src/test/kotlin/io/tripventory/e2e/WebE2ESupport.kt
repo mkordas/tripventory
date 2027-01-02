@@ -1964,16 +1964,23 @@ abstract class WebE2ESupport {
     protected fun Locator.exploreOpenButton(placeId: String): Locator =
         locator("""[id="explore-place-open-$placeId"]""")
 
-    /** Prefer a live catalogue attraction over a ranked editorial-only row with the same label. */
+    private val canonicalExploreTag = Regex("^explore-result-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:-art-ready-(?:ghost|want|inked|go_again))?$")
+
+    protected fun Locator.catalogueExploreId(): String = checkNotNull(canonicalExploreTag.matchEntire(checkNotNull(getAttribute("id")))) {
+        "Expected a canonical catalogue result, not an editorial-only identity"
+    }.groupValues[1]
+
+    /** Prefer a live catalogue attraction over an editorial-only row; the art readiness suffix can change after mount. */
     protected fun Page.catalogueExploreResult(matchingText: String): Locator {
-        val rows = locator("#explore-place-list [id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText(matchingText))
-        rows.first().waitFor()
-        val pattern = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-        return rows.all().first { row ->
-            val placeId = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-")
-            pattern.matches(placeId)
+        val rows = locator("#explore-place-list [id^='explore-result-']").filter(Locator.FilterOptions().setHasText(matchingText))
+        var canonicalId: String? = null
+        waitForCondition {
+            val ids = rows.evaluateAll("nodes => nodes.map(n => n.id)") as List<*>
+            canonicalId = ids.filterIsInstance<String>().firstNotNullOfOrNull { canonicalExploreTag.matchEntire(it)?.groupValues?.get(1) }
+            canonicalId != null
         }
+        val id = checkNotNull(canonicalId)
+        return locator("#explore-place-list").locator("""[id="explore-result-$id"], [id^="explore-result-$id-art-ready-"]""")
     }
 
     companion object {

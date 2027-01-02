@@ -124,7 +124,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // On desktop, wait until the result is in the pane beside the rendered map.
         // The result semantics can materialize below that pane during search relayout.
         val result = page.catalogueExploreResult("Colosseum")
-        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
+        val expectedSightId = result.catalogueExploreId()
         val open = result.exploreOpenButton(expectedSightId)
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {

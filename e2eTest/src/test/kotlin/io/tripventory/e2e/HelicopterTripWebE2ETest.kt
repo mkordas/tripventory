@@ -41,7 +41,7 @@ class HelicopterTripWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Chopok")
         val row = page.catalogueExploreResult("Chopok")
-        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-")
+        val id = row.catalogueExploreId()
         val open = row.exploreOpenButton(id)
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {

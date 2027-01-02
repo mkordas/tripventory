@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
+import io.tripventory.compose.OfflineMode
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.compose.platformPrefersReducedMotion
@@ -59,7 +61,8 @@ private const val MOVING_WIDTH = 620f
 @Composable
 internal fun rememberAircraftStudio(): AircraftStudio? {
     var studio by remember { mutableStateOf(AircraftStudio.opened) }
-    LaunchedEffect(Unit) { if (studio == null) studio = AircraftStudio.open() }
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(disconnected) { if (!disconnected && studio == null) studio = AircraftStudio.open() }
     return studio
 }
 
@@ -79,8 +82,12 @@ internal fun AircraftPicture(studio: AircraftStudio, appearance: AircraftAppeara
     var size by remember { mutableStateOf(IntSize.Zero) }
     var visible by remember { mutableStateOf(false) }
     var image by remember(appearance.key, size) { mutableStateOf(if (size.width > 0) AircraftThumbnails.cached(appearance, size.width, size.height) else null) }
-    LaunchedEffect(appearance.key, size, visible) {
-        if (visible && image == null && size.width > 8 && size.height > 8) image = AircraftThumbnails.load(studio, appearance, size.width, size.height)
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(appearance.key, size, visible, disconnected) {
+        if (visible && image == null && size.width > 8 && size.height > 8 && !disconnected && !OfflineMode.disconnected.value) {
+            val loaded = AircraftThumbnails.load(studio, appearance, size.width, size.height)
+            if (!OfflineMode.disconnected.value) image = loaded
+        }
     }
     val label = if (description == null) Modifier else Modifier.semantics { contentDescription = description }
     Canvas(modifier.onSizeChanged { size = it }.onVisibilityChanged(minFractionVisible = 0f) { visible = it }.then(label)) {
@@ -129,7 +136,8 @@ internal fun AircraftStage(studio: AircraftStudio, appearance: AircraftAppearanc
         dragged = (dragged + degrees).coerceIn(-180f, 180f)
     }
 
-    if (visible && lifecycle.current.inForeground) LaunchedEffect(appearance.key, size, studio) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    if (visible && lifecycle.current.inForeground && !disconnected) LaunchedEffect(appearance.key, size, studio) {
         if (size.width < 8 || size.height < 8) return@LaunchedEffect
         val raster = AircraftRasterizer()
         var spare: AircraftSurface? = null

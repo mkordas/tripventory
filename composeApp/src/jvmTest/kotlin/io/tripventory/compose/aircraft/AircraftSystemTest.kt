@@ -1,6 +1,7 @@
 package io.tripventory.compose.aircraft
 
 import io.tripventory.compose.FlightReferenceNames
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
 import io.tripventory.compose.wrapped.film.TravelFilmFixture
 import io.tripventory.shared.domain.SavedFlightOption
@@ -281,6 +282,36 @@ class AircraftSystemTest {
         assertEquals(0L, AircraftThumbnails.bytes)
         assertEquals(0, studio.bytes)
         assertNotNull(AircraftThumbnails.load(studio, looks[0], 240, 110), "It simply starts again")
+    }
+
+    @Test
+    fun offlineBrowserKeepsCachedAircraftAndDoesNotCacheIncompleteNewPictures() = runBlocking<Unit> {
+        val prior = OfflineMode.disconnected.value
+        val known = studio.resolver.of(type("A320"), type("A320").operators.firstOrNull())!!
+        val new = studio.resolver.of(type("B38M"), "lot-polish-airlines")!!
+        assertNotNull(new.markSha)
+        AircraftThumbnails.clear()
+        try {
+            OfflineMode.disconnected.value = false
+            val cached = AircraftThumbnails.load(studio, known, 240, 110)
+            val before = AircraftThumbnails.drawn
+            studio.forget() // Preserve the cached bitmap, but make the branded vector genuinely cold.
+            OfflineMode.disconnected.value = true
+            assertSame(cached, AircraftThumbnails.load(studio, known, 240, 110))
+            kotlin.test.assertFailsWith<CancellationException> { AircraftThumbnails.load(studio, new, 240, 110) }
+            assertNull(AircraftThumbnails.cached(new, 240, 110))
+            assertEquals(before, AircraftThumbnails.drawn)
+            // Offline films may still render a meaningful silhouette without filling the thumbnail cache.
+            val fallback = AircraftCast.prepare(studio, mapOf("offline" to new))
+            assertEquals(1, fallback.size)
+            assertNull(AircraftThumbnails.cached(new, 240, 110))
+            OfflineMode.disconnected.value = false
+            assertNotNull(AircraftThumbnails.load(studio, new, 240, 110))
+            assertEquals(before + 1, AircraftThumbnails.drawn)
+        } finally {
+            OfflineMode.disconnected.value = prior
+            AircraftThumbnails.clear()
+        }
     }
 
     @Test
