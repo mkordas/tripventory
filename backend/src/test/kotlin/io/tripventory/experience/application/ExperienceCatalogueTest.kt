@@ -31,6 +31,26 @@ class ExperienceCatalogueTest {
     ) = ExperienceShardInput(name, profiles, factors, localePacks, alternatives)
 
     @Test
+    fun `Matterhorn preserves sourced short visit and separate unverified owner planning duration`() {
+        val guide = requireNotNull(ExperienceCatalogueSource().buildGuide(
+            UUID.fromString("d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"), "en", LocalDate.now(ZoneOffset.UTC),
+        ))
+        assertEquals(180, guide.typicalDuration?.minMinutes)
+        assertEquals(360, guide.typicalDuration?.maxMinutes)
+        assertNull(guide.multiDayDuration)
+        assertEquals("2026-12-21", guide.verifiedOn)
+        assertTrue(guide.sourceUrls.isNotEmpty())
+        val editorial = requireNotNull(guide.estimatedProfile)
+        assertEquals(180, editorial.duration?.minMinutes)
+        assertEquals(8640, editorial.duration?.maxMinutes)
+        assertTrue(editorial.bestMonths.isEmpty() && editorial.avoidMonths.isEmpty())
+        assertNull(editorial.bestTimeOfDay)
+        assertNull(editorial.reliability)
+        assertNull(editorial.detourWorthiness)
+        assertEquals(360, guide.effectiveDuration?.maxMinutes)
+    }
+
+    @Test
     fun `shipped anchors shard loads cleanly and serves localized EN and PL guides`() {
         val source = ExperienceCatalogueSource()
         val colosseum = UUID.fromString("a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
@@ -49,18 +69,27 @@ class ExperienceCatalogueTest {
     }
 
     @Test
-    fun `every shipped attraction has a season rating and a typical duration`() {
-        fun rows(directory: String, shard: String) = requireNotNull(
-            javaClass.getResource("/catalogue/$directory/$shard.tsv"),
-        ).readText().lineSequence().drop(1).filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }.toList()
-        listOf("anchors", "top-001-060", "top-061-120", "estimates").forEach { shard ->
-            val profiles = rows("experience", shard).filter { it.getOrNull(12).isNullOrEmpty() }
-            profiles.forEach {
-                assertTrue(it[1].isNotEmpty(), "${it[0]} has no best months")
-                assertTrue(it[4].isNotEmpty(), "${it[0]} has no typical duration")
-            }
-            val missing = (if (shard == "estimates") emptyList() else rows("experience-factors", shard)).map { it[0] }.toSet() - profiles.map { it[0] }.toSet()
-            assertTrue(missing.isEmpty(), "Attractions without a profile: $missing")
+    fun `estimates carry planning hints but no verification and no verified wire facts`() {
+        val source = ExperienceCatalogueSource()
+        val today = LocalDate.now(ZoneOffset.UTC)
+        val rows = requireNotNull(javaClass.getResource("/catalogue/experience/estimates.tsv"))
+            .readText().lineSequence().drop(1).filter { it.isNotBlank() }.map { it.split('\t') }.toList()
+        assertTrue(rows.size >= 1382)
+        rows.forEach { row ->
+            assertTrue(row[1].isNotEmpty() && row[4].isNotEmpty())
+            assertTrue(row[10].isEmpty() && row[11].isEmpty())
+            val parsed = requireNotNull(source.catalogue(today).profileOf(row[0]))
+            assertNull(parsed.verifiedOn)
+        }
+        val aconcagua = requireNotNull(source.buildGuide(UUID.fromString("1a9fa232-34f0-652f-6bdd-782001f01171"), "en", today))
+        assertNull(aconcagua.verifiedOn)
+        assertTrue(aconcagua.sourceUrls.isEmpty() && aconcagua.bestMonths.isEmpty())
+        assertNull(aconcagua.typicalDuration)
+        assertNull(aconcagua.multiDayDuration)
+        assertEquals(20160, aconcagua.estimatedProfile?.duration?.maxMinutes)
+        val invalid = "${ExperienceCatalogue.PROFILE_HEADER}\ncurated:alpha\t4-5\t\t\t60-90\t\t\t\t\t\t\t2026-12-01\n"
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(listOf(shard(profiles = invalid)), { true }, today)
         }
     }
 

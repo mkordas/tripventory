@@ -307,8 +307,20 @@ internal fun PlaceExperienceCard(
                     }
                 }
             }
+            guide.estimatedProfile?.let { estimate ->
+                Column(Modifier.fillMaxWidth().testTag("experience-editorial-estimate"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(strings.text("experience.editorial_estimate"), style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    estimate.duration?.let { DurationTelemetryTile(it, tag = "place-experience-estimate-timing") }
+                    if (estimate.bestMonths.isNotEmpty()) Text(strings.text(UiTextExperience.BEST_MONTHS) + ": " + formatMonthRanges(estimate.bestMonths, strings))
+                    if (estimate.avoidMonths.isNotEmpty()) Text(strings.text(UiTextExperience.AVOID_MONTHS) + ": " + formatMonthRanges(estimate.avoidMonths, strings))
+                    estimate.bestTimeOfDay?.let { Text(strings.text(UiTextExperience.BEST_TIME) + ": " + strings.text(UiTextExperience.timeOfDayKey(it))) }
+                    estimate.reliability?.let { Text(strings.text(UiTextExperience.RELIABILITY_LABEL) + ": " + strings.text(UiTextExperience.reliabilityKey(it))) }
+                    estimate.detourWorthiness?.let { Text(strings.text(UiTextExperience.detourKey(it))) }
+                }
+            }
             val hasSeason = freshProfile && !optimizing && (guide.bestMonths.isNotEmpty() || guide.avoidMonths.isNotEmpty())
-            val hasSummary = freshProfile && (guide.bestTimeOfDay != null || guide.typicalDuration != null || guide.reliability != null)
+            val hasSummary = freshProfile && (guide.bestTimeOfDay != null || guide.effectiveDuration != null || guide.reliability != null)
             if (hasSeason || hasSummary || resolvedPrice != null) {
                 BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-guide-overview")) {
                     val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -444,7 +456,7 @@ internal fun PlaceExperienceCard(
                                                             ExperienceMetaChip(strings.text(UiTextExperience.DAYPART_CHART), strings.text(UiTextExperience.timeOfDayKey(it)),
                                                                 MaterialTheme.colorScheme.primary, "$prefix-daypart")
                                                         }
-                                                        variant.typicalDuration?.let {
+                                                        variant.effectiveDuration?.let {
                                                             ExperienceMetaChip(strings.text(UiTextExperience.DURATION), formatDurationRange(it, strings),
                                                                 MaterialTheme.colorScheme.primary, "$prefix-duration")
                                                         }
@@ -472,7 +484,7 @@ internal fun PlaceExperienceCard(
                         }
                     }
 
-                    ExperiencePlanningTools(guide, score, currentMonth, exploreStore, optimizing) { optimizing = !optimizing }
+                    if (guide.hasVerifiedContent) ExperiencePlanningTools(guide, score, currentMonth, exploreStore, optimizing) { optimizing = !optimizing }
 
                     if ((freshProfile && listOf(guide.signatureExperience, guide.proTip, guide.bestViewpoint).any { !it.isNullOrBlank() }) || allFactors.any { !it.detail.isNullOrBlank() }) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -662,7 +674,7 @@ private fun SmartAlternativesSection(
 /** Restore the compact A bento: responsive, source-backed duration and qualitative reliability. */
 @Composable
 private fun ExperienceTelemetryRow(guide: ExperienceGuideDto) {
-    val duration = guide.typicalDuration
+    val duration = guide.effectiveDuration
     val reliability = guide.reliability
     if (duration == null && reliability == null) return
     BoxWithConstraints(Modifier.fillMaxWidth()) {

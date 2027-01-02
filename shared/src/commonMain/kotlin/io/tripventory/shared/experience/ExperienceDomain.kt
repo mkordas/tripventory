@@ -89,7 +89,7 @@ object MonthWindow {
 
 /** Projects a fresh [ExperienceGuideDto] down to the compact offline summary, or null when empty/all-stale. */
 fun ExperienceGuideDto.toCompactSummary(): ExperienceSummaryDto? {
-    if (!hasFreshContent) return null
+    if (!hasVerifiedContent) return null
     val fresh = freshFactors()
     val bestMask = if (stale) 0 else MonthWindow.toBitmask(bestMonths)
     val avoidMask = if (stale) 0 else MonthWindow.toBitmask(avoidMonths)
@@ -361,7 +361,7 @@ private fun compareLimit(minimum: Long, maximum: Long, available: Long): Constra
 
 fun ExperienceGuideDto.durationFit(maxMinutes: Int): ConstraintFit {
     require(maxMinutes > 0)
-    val duration = typicalDuration?.takeUnless { stale } ?: return ConstraintFit.UNKNOWN
+    val duration = effectiveDuration?.takeUnless { stale } ?: return ConstraintFit.UNKNOWN
     return compareLimit(duration.minMinutes.toLong(), duration.maxMinutes.toLong(), maxMinutes.toLong())
 }
 

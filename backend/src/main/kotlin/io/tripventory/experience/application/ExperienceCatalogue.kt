@@ -36,10 +36,11 @@ data class ExperienceProfileRecord(
     val proTipKey: String?,
     val bestViewpointKey: String?,
     val sourceUrls: List<String>,
-    val verifiedOn: LocalDate,
+    val verifiedOn: LocalDate?,
     val variantId: String? = null,
     val variantKind: ExperienceVariantKind? = null,
     val variantLabel: ExperienceVariantLabel? = null,
+    val editorialDuration: DurationRangeDto? = null,
 )
 
 /** Parsed factor row from `catalogue/experience-factors/<shard>.tsv`. */
@@ -122,6 +123,7 @@ class ExperienceCatalogue private constructor(
                 "reliability\tdetour_worthiness\tsignature_experience\tpro_tip\tbest_viewpoint\tsource\tverified_on"
         const val EXTENDED_PROFILE_HEADER = "$PROFILE_HEADER\tvariant_id\tvariant_kind"
         const val LABELED_PROFILE_HEADER = "$EXTENDED_PROFILE_HEADER\tvariant_label"
+        const val EDITORIAL_PROFILE_HEADER = "$LABELED_PROFILE_HEADER\teditorial_duration_min"
         const val FACTOR_HEADER =
             "place_key\tfactor\tpolarity\tseverity\tdetail_key\tsource\tverified_on"
         const val EXTENDED_FACTOR_HEADER = "$FACTOR_HEADER\tfact_state\tmeasurement"
@@ -256,7 +258,8 @@ class ExperienceCatalogue private constructor(
                 "experience/${shard.name}.tsv exceeds 512 KB"
             }
             val lines = shard.profilesTsv.removePrefix("\uFEFF").split('\n').map { it.removeSuffix("\r") }
-            val labeled = lines.firstOrNull() == LABELED_PROFILE_HEADER
+            val editorial = lines.firstOrNull() == EDITORIAL_PROFILE_HEADER
+            val labeled = editorial || lines.firstOrNull() == LABELED_PROFILE_HEADER
             val extended = labeled || lines.firstOrNull() == EXTENDED_PROFILE_HEADER
             require(extended || lines.firstOrNull() == PROFILE_HEADER) {
                 "experience/${shard.name}.tsv header must be exactly: $PROFILE_HEADER"
@@ -265,7 +268,7 @@ class ExperienceCatalogue private constructor(
                 if (index == 0 || line.isEmpty() || line.startsWith("#")) return@forEachIndexed
                 val where = "experience/${shard.name}.tsv line ${index + 1}"
                 val cols = line.split('\t')
-                require(cols.size == if (labeled) 15 else if (extended) 14 else 12) { "$where: incorrect number of profile columns" }
+                require(cols.size == if (editorial) 16 else if (labeled) 15 else if (extended) 14 else 12) { "$where: incorrect number of profile columns" }
                 val placeKey = cols[0]
                 require(PLACE_KEY_REGEX.matches(placeKey)) { "$where: invalid place_key '$placeKey'" }
                 require(isKnownPlaceKey(placeKey)) { "$where: unknown place_key '$placeKey'" }
@@ -316,7 +319,23 @@ class ExperienceCatalogue private constructor(
 
                 // A profile without a source is an editorial estimate and claims no verification link.
                 val sources = if (cols[10].isEmpty()) emptyList() else parseSources(cols[10], where)
-                val verifiedOn = parseVerifiedOn(cols[11], today, where)
+                val verifiedOn = if (sources.isEmpty()) {
+                    require(cols[11].isEmpty() && variantId == null && signatureKey == null && proTipKey == null && viewpointKey == null) {
+                        "$where: an editorial estimate cannot claim verification, variant or sourced prose"
+                    }
+                    null
+                } else parseVerifiedOn(cols[11], today, where)
+
+                val editorialDuration = cols.getOrNull(15)?.takeIf { it.isNotEmpty() }?.let { raw ->
+                    require(verifiedOn != null && variantId == null && duration != null) {
+                        "$where: a duration overlay requires a separate sourced primary duration"
+                    }
+                    val match = DURATION_REGEX.matchEntire(raw)
+                        ?: throw IllegalArgumentException("$where: invalid editorial_duration_min '$raw'")
+                    DurationRangeDto(match.groupValues[1].toInt(), match.groupValues[2].toInt()).also {
+                        require(it != duration) { "$where: duplicate editorial duration" }
+                    }
+                }
 
                 out[storageKey] = ExperienceProfileRecord(
                     placeKey = placeKey,
@@ -335,6 +354,7 @@ class ExperienceCatalogue private constructor(
                     variantId = variantId,
                     variantKind = variantKind,
                     variantLabel = variantLabel,
+                    editorialDuration = editorialDuration,
                 )
             }
         }

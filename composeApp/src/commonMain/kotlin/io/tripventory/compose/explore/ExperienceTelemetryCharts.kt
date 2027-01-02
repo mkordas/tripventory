@@ -666,7 +666,8 @@ internal fun ExperienceHourWindowChart(factors: List<ExperienceFactorDto>) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun DurationTelemetryTile(duration: DurationRangeDto, modifier: Modifier = Modifier) {
+internal fun DurationTelemetryTile(duration: DurationRangeDto, modifier: Modifier = Modifier,
+                                   tag: String = "place-experience-timing") {
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     val primary = scheme.primary
@@ -676,7 +677,7 @@ internal fun DurationTelemetryTile(duration: DurationRangeDto, modifier: Modifie
     val unit = if (inDays) MINUTES_PER_DAY else 60
     val totalUnits = (maximum / unit).toInt()
     Surface(
-        modifier.fillMaxWidth().testTag("place-experience-timing"),
+        modifier.fillMaxWidth().testTag(tag),
         shape = RoundedCornerShape(14.dp),
         color = scheme.surfaceContainer,
     ) {

@@ -15,6 +15,8 @@ import io.tripventory.shared.api.ExperienceVariantDto
 import io.tripventory.shared.api.ExperienceFactorDto
 import io.tripventory.shared.experience.toCompactSummary
 import io.tripventory.shared.api.ExperienceGuideDto
+import io.tripventory.shared.api.DurationRangeDto
+import io.tripventory.shared.api.EstimatedExperienceProfileDto
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
@@ -148,7 +150,7 @@ class ExperienceCatalogueSource {
             )
         }
         val variants = cat.variantsOf(placeKey).filterNot {
-            isStaleExperienceDate(it.verifiedOn, ExperienceCatalogue.PROFILE_FRESHNESS_MONTHS, today)
+            it.verifiedOn == null || isStaleExperienceDate(it.verifiedOn, ExperienceCatalogue.PROFILE_FRESHNESS_MONTHS, today)
         }.map { variant ->
             ExperienceVariantDto(
                 variantId = requireNotNull(variant.variantId),
@@ -156,25 +158,33 @@ class ExperienceCatalogueSource {
                 bestMonths = variant.bestMonths,
                 avoidMonths = variant.avoidMonths,
                 bestTimeOfDay = variant.bestTimeOfDay,
-                typicalDuration = variant.typicalDuration,
+                typicalDuration = variant.typicalDuration?.takeIf { it.maxMinutes <= DurationRangeDto.LEGACY_MAX_MINUTES },
+                multiDayDuration = variant.typicalDuration?.takeIf { it.maxMinutes > DurationRangeDto.LEGACY_MAX_MINUTES },
                 reliability = variant.reliability,
                 signatureExperience = cat.localizedText(variant.shard, variant.signatureExperienceKey, languageTag),
                 proTip = cat.localizedText(variant.shard, variant.proTipKey, languageTag),
                 bestViewpoint = cat.localizedText(variant.shard, variant.bestViewpointKey, languageTag),
                 sourceUrls = variant.sourceUrls,
-                verifiedOn = variant.verifiedOn.toString(),
+                verifiedOn = requireNotNull(variant.verifiedOn).toString(),
                 factors = factorsFor(variant.variantId).filterNot { it.stale },
                 label = variant.variantLabel,
             )
         }
-        val profileStale = profile != null &&
-            isStaleExperienceDate(profile.verifiedOn, ExperienceCatalogue.PROFILE_FRESHNESS_MONTHS, today)
-        val dto = if (profile == null || profileStale) {
+        val profileStale = profile?.verifiedOn?.let {
+            isStaleExperienceDate(it, ExperienceCatalogue.PROFILE_FRESHNESS_MONTHS, today)
+        } == true
+        val estimate = profile?.let {
+            if (it.verifiedOn == null) EstimatedExperienceProfileDto(it.bestMonths, it.avoidMonths, it.bestTimeOfDay,
+                it.typicalDuration, it.reliability, it.detourWorthiness)
+            else it.editorialDuration?.let { duration -> EstimatedExperienceProfileDto(duration = duration) }
+        }
+        val dto = if (profile == null || profileStale || profile.verifiedOn == null) {
             ExperienceGuideDto(
                 attractionId = attractionId.toString(),
                 sourceUrls = profile?.sourceUrls.orEmpty(),
                 verifiedOn = profile?.verifiedOn?.toString(),
                 stale = profileStale,
+                estimatedProfile = estimate,
                 factors = factors,
                 variants = variants,
                 alternatives = alternatives,
@@ -185,15 +195,17 @@ class ExperienceCatalogueSource {
                 bestMonths = profile.bestMonths,
                 avoidMonths = profile.avoidMonths,
                 bestTimeOfDay = profile.bestTimeOfDay,
-                typicalDuration = profile.typicalDuration,
+                typicalDuration = profile.typicalDuration?.takeIf { it.maxMinutes <= DurationRangeDto.LEGACY_MAX_MINUTES },
+                multiDayDuration = profile.typicalDuration?.takeIf { it.maxMinutes > DurationRangeDto.LEGACY_MAX_MINUTES },
                 reliability = profile.reliability,
                 detourWorthiness = profile.detourWorthiness,
                 signatureExperience = cat.localizedText(profile.shard, profile.signatureExperienceKey, languageTag),
                 proTip = cat.localizedText(profile.shard, profile.proTipKey, languageTag),
                 bestViewpoint = cat.localizedText(profile.shard, profile.bestViewpointKey, languageTag),
                 sourceUrls = profile.sourceUrls,
-                verifiedOn = profile.verifiedOn.toString(),
+                verifiedOn = requireNotNull(profile.verifiedOn).toString(),
                 stale = false,
+                estimatedProfile = estimate,
                 factors = factors,
                 variants = variants,
                 alternatives = alternatives,
@@ -305,7 +317,7 @@ class ExperienceService(
         val rows = activeCoverageRows()
         val eligibleIds = rows.map { it.id }.toSet()
         val activeIds = source.boundEntityIds.filterTo(LinkedHashSet()) { it in eligibleIds }
-        val guides = activeIds.mapNotNull { source.buildGuide(it, "en", today) }
+        val guides = activeIds.mapNotNull { source.buildGuide(it, "en", today) }.filter { it.hasVerifiedContent }
         val factorCoverage = mutableMapOf<String, Int>()
         guides.forEach { guide ->
             (guide.freshFactors() + guide.variants.flatMap { it.factors })

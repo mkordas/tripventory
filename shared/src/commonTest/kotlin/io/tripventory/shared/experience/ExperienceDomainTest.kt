@@ -12,6 +12,9 @@ import io.tripventory.shared.api.MonthRangeDto
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.api.SightScoreStatus
 import io.tripventory.shared.api.VisitTimeOfDay
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import io.tripventory.shared.api.EstimatedExperienceProfileDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -22,6 +25,47 @@ import kotlin.test.assertTrue
 import io.tripventory.shared.api.FactorFactState
 
 class ExperienceDomainTest {
+    @Serializable
+    private data class LegacyDuration(val minMinutes: Int, val maxMinutes: Int) {
+        init { require(minMinutes in 1..1440 && maxMinutes in minMinutes..1440) }
+    }
+
+    @Serializable
+    private data class LegacyVariant(val variantId: String, val typicalDuration: LegacyDuration? = null)
+
+    @Serializable
+    private data class LegacyGuide(val attractionId: String, val typicalDuration: LegacyDuration? = null,
+        val verifiedOn: String? = null, val variants: List<LegacyVariant> = emptyList())
+
+    @Test
+    fun longDurationAndEstimatesNeverBreakLegacyDecoderOrBecomeVerifiedAdvice() {
+        val json = Json { ignoreUnknownKeys = true }
+        val duration = DurationRangeDto(1440, 2880)
+        val variant = io.tripventory.shared.api.ExperienceVariantDto("long-variant",
+            io.tripventory.shared.api.ExperienceVariantKind.EXTENDED_ROUTE, verifiedOn = "2026-12-21", multiDayDuration = duration)
+        val long = ExperienceGuideDto(attractionId = "long", multiDayDuration = duration, verifiedOn = "2026-12-21", variants = listOf(variant))
+        assertFailsWith<IllegalArgumentException> { long.copy(typicalDuration = duration, multiDayDuration = null) }
+        assertFailsWith<IllegalArgumentException> { long.copy(typicalDuration = DurationRangeDto(60, 120)) }
+        assertFailsWith<IllegalArgumentException> { long.copy(multiDayDuration = DurationRangeDto(60, 120)) }
+        assertFailsWith<IllegalArgumentException> { variant.copy(typicalDuration = duration, multiDayDuration = null) }
+        assertFailsWith<IllegalArgumentException> { variant.copy(typicalDuration = DurationRangeDto(60, 120)) }
+        val estimate = ExperienceGuideDto(attractionId = "estimate", estimatedProfile = EstimatedExperienceProfileDto(
+            bestMonths = listOf(MonthRangeDto(4, 5)), duration = duration, detourWorthiness = DetourWorthiness.WORLD_JOURNEY))
+        val legacy = json.decodeFromString(LegacyGuide.serializer(), json.encodeToString(ExperienceGuideDto.serializer(), long))
+        assertNull(legacy.typicalDuration)
+        assertEquals("2026-12-21", legacy.verifiedOn)
+        assertEquals("long-variant", legacy.variants.single().variantId)
+        assertNull(legacy.variants.single().typicalDuration)
+        assertEquals(ConstraintFit.MAY_EXCEED, long.durationFit(1440))
+        val oldEstimate = json.decodeFromString(LegacyGuide.serializer(), json.encodeToString(ExperienceGuideDto.serializer(), estimate))
+        assertNull(oldEstimate.verifiedOn)
+        assertNull(oldEstimate.typicalDuration)
+        assertTrue(estimate.hasFreshContent)
+        assertFalse(estimate.hasVerifiedContent)
+        assertNull(estimate.toCompactSummary())
+        assertEquals(ConstraintFit.UNKNOWN, estimate.durationFit(1440))
+    }
+
     @Test
     fun parsesSingleMultipleAndWrapAroundMonthRanges() {
         val ranges = MonthWindow.parseRanges("11-2, 5")
