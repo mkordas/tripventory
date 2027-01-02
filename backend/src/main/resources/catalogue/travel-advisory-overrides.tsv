@@ -2,10 +2,10 @@
 place_key	level	reason
 unesco:749	DO_NOT_TRAVEL	Park W and Pendjari border areas
 unesco:475	DO_NOT_TRAVEL	Central African Republic outside Bangui
-unesco:1380	DO_NOT_TRAVEL	Central African Republic outside Bangui
+unesco:1380	DO_NOT_TRAVEL	Central African Republic outside Bangui	CAF
 unesco:227	DO_NOT_TRAVEL	Northern border areas of Cote d Ivoire
 unesco:1648	DO_NOT_TRAVEL	Northern border areas of Cote d Ivoire
-unesco:155	ESSENTIAL_ONLY	Near the Liberian border
+unesco:155	ESSENTIAL_ONLY	Near the Liberian border	CIV
 unesco:1745	DO_NOT_TRAVEL	Far North Cameroon
 curated:virunga	DO_NOT_TRAVEL	Eastern DR Congo
 unesco:136	DO_NOT_TRAVEL	Eastern DR Congo
@@ -18,7 +18,7 @@ unesco:1411	DO_NOT_TRAVEL	Ukraine outside the western regions, and Crimea
 unesco:865	ESSENTIAL_ONLY	Western Ukraine
 unesco:1330	ESSENTIAL_ONLY	Western Ukraine
 unesco:190	ESSENTIAL_ONLY	Jebel Akhdar, Libya
-curated:mount-roraima	DO_NOT_TRAVEL	Venezuelan border areas
+curated:mount-roraima	DO_NOT_TRAVEL	Venezuelan border areas	VEN
 curated:bagan-temples	ESSENTIAL_ONLY	Central Myanmar
 unesco:1444	ESSENTIAL_ONLY	Central Myanmar
 unesco:299	DO_NOT_TRAVEL	South and Nabatieh governorates
@@ -41,3 +41,7 @@ unesco:560	ESSENTIAL_ONLY	Chihuahua state
 unesco:1403	ESSENTIAL_ONLY	Eastern Mindanao
 unesco:1224	ESSENTIAL_ONLY	Thai-Cambodian border
 unesco:938	DO_NOT_TRAVEL	Adamawa state
+unesco:183	DO_NOT_TRAVEL	Libya outside the listed cities
+unesco:184	DO_NOT_TRAVEL	Libya outside the listed cities
+unesco:287	DO_NOT_TRAVEL	Libya outside the listed cities
+unesco:362	DO_NOT_TRAVEL	Libya outside the listed cities

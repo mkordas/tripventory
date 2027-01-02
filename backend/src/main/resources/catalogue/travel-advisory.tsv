@@ -1,3 +1,4 @@
+# strict-alert-status-v2
 place_key	level	source	checked_on
 curated:abu-simbel	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/egypt	2027-01-02
 curated:aconcagua	NO_WARNING	https://www.gov.uk/foreign-travel-advice/argentina	2027-01-02
@@ -11,7 +12,7 @@ curated:angel-falls	ESSENTIAL_ONLY	https://www.gov.uk/foreign-travel-advice/vene
 curated:angkor-wat	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/cambodia	2027-01-02
 curated:annapurna	NO_WARNING	https://www.gov.uk/foreign-travel-advice/nepal	2027-01-02
 curated:antelope-canyon	NO_WARNING	https://www.gov.uk/foreign-travel-advice/usa	2027-01-02
-curated:arabian-rub-al-khali	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/yemen	2027-01-02
+curated:arabian-rub-al-khali	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/yemen	2027-01-02
 curated:arches	NO_WARNING	https://www.gov.uk/foreign-travel-advice/usa	2027-01-02
 curated:arco-via-ferrata-colodri	NO_WARNING	https://www.gov.uk/foreign-travel-advice/italy	2027-01-02
 curated:atacama	NO_WARNING	https://www.gov.uk/foreign-travel-advice/chile	2027-01-02
@@ -22,7 +23,7 @@ curated:bali	NO_WARNING	https://www.gov.uk/foreign-travel-advice/indonesia	2027-
 curated:banff	NO_WARNING	https://www.gov.uk/foreign-travel-advice/canada	2027-01-02
 curated:belem-tower	NO_WARNING	https://www.gov.uk/foreign-travel-advice/portugal	2027-01-02
 curated:bernina-railway	NO_WARNING	https://www.gov.uk/foreign-travel-advice/switzerland	2027-01-02
-curated:bialowieza	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/belarus	2027-01-02
+curated:bialowieza	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/belarus	2027-01-02
 curated:blue-grotto	NO_WARNING	https://www.gov.uk/foreign-travel-advice/italy	2027-01-02
 curated:blue-mosque	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/turkey	2027-01-02
 curated:blue-nile-falls	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/ethiopia	2027-01-02
@@ -242,7 +243,7 @@ curated:rugen	NO_WARNING	https://www.gov.uk/foreign-travel-advice/germany	2027-0
 curated:rysy	NO_WARNING	https://www.gov.uk/foreign-travel-advice/poland	2027-01-02
 curated:sagarmatha	NO_WARNING	https://www.gov.uk/foreign-travel-advice/nepal	2027-01-02
 curated:sagrada-familia	NO_WARNING	https://www.gov.uk/foreign-travel-advice/spain	2027-01-02
-curated:sahara	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/libya	2027-01-02
+curated:sahara	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/mali	2027-01-02
 curated:saint-lucia	NO_WARNING	https://www.gov.uk/foreign-travel-advice/st-lucia	2027-01-02
 curated:salar-de-uyuni	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/bolivia	2027-01-02
 curated:santorini	NO_WARNING	https://www.gov.uk/foreign-travel-advice/greece	2027-01-02
@@ -404,7 +405,7 @@ unesco:1127	NO_WARNING	https://www.gov.uk/foreign-travel-advice/germany	2027-01-
 unesco:113	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/iran	2027-01-02
 unesco:1130	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/iraq	2027-01-02
 unesco:1131	NO_WARNING	https://www.gov.uk/foreign-travel-advice/australia	2027-01-02
-unesco:1133	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/ukraine	2027-01-02
+unesco:1133	ESSENTIAL_ONLY	https://www.gov.uk/foreign-travel-advice/ukraine	2027-01-02
 unesco:1134	NO_WARNING	https://www.gov.uk/foreign-travel-advice/sweden	2027-01-02
 unesco:1135	NO_WARNING	https://www.gov.uk/foreign-travel-advice/china	2027-01-02
 unesco:1136	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/mexico	2027-01-02
@@ -436,7 +437,7 @@ unesco:1182	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/mexico	202
 unesco:1183	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/tanzania	2027-01-02
 unesco:1185	NO_WARNING	https://www.gov.uk/foreign-travel-advice/belgium	2027-01-02
 unesco:1186	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/egypt	2027-01-02
-unesco:1187	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/belarus	2027-01-02
+unesco:1187	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/belarus	2027-01-02
 unesco:1188	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/iran	2027-01-02
 unesco:1189	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/ethiopia	2027-01-02
 unesco:119	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/mali	2027-01-02
@@ -522,7 +523,6 @@ unesco:13	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/ethiopia	202
 unesco:130	NO_WARNING	https://www.gov.uk/foreign-travel-advice/malta	2027-01-02
 unesco:1302	NO_WARNING	https://www.gov.uk/foreign-travel-advice/switzerland	2027-01-02
 unesco:1305	NO_WARNING	https://www.gov.uk/foreign-travel-advice/china	2027-01-02
-unesco:1306	NO_WARNING	https://www.gov.uk/foreign-travel-advice/australia	2027-01-02
 unesco:1308	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/brazil	2027-01-02
 unesco:131	NO_WARNING	https://www.gov.uk/foreign-travel-advice/malta	2027-01-02
 unesco:1310	NO_WARNING	https://www.gov.uk/foreign-travel-advice/cape-verde	2027-01-02
@@ -538,7 +538,6 @@ unesco:1321	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/india	2027
 unesco:1322	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/cote-d-ivoire	2027-01-02
 unesco:1324	NO_WARNING	https://www.gov.uk/foreign-travel-advice/south-korea	2027-01-02
 unesco:1325	NO_WARNING	https://www.gov.uk/foreign-travel-advice/kiribati	2027-01-02
-unesco:1326	NO_WARNING	https://www.gov.uk/foreign-travel-advice/usa	2027-01-02
 unesco:1328	NO_WARNING	https://www.gov.uk/foreign-travel-advice/vietnam	2027-01-02
 unesco:1329	ESSENTIAL_ONLY	https://www.gov.uk/foreign-travel-advice/saudi-arabia	2027-01-02
 unesco:1330	ESSENTIAL_ONLY	https://www.gov.uk/foreign-travel-advice/ukraine	2027-01-02
@@ -611,7 +610,7 @@ unesco:1415	NO_WARNING	https://www.gov.uk/foreign-travel-advice/canada	2027-01-0
 unesco:1416	NO_WARNING	https://www.gov.uk/foreign-travel-advice/denmark	2027-01-02
 unesco:1422	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/iran	2027-01-02
 unesco:1423	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/iran	2027-01-02
-unesco:1424	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/ukraine	2027-01-02
+unesco:1424	ESSENTIAL_ONLY	https://www.gov.uk/foreign-travel-advice/ukraine	2027-01-02
 unesco:1425	NO_WARNING	https://www.gov.uk/foreign-travel-advice/france	2027-01-02
 unesco:1426	NO_WARNING	https://www.gov.uk/foreign-travel-advice/france	2027-01-02
 unesco:143	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/pakistan	2027-01-02
@@ -631,7 +630,7 @@ unesco:1443	NO_WARNING	https://www.gov.uk/foreign-travel-advice/china	2027-01-02
 unesco:1444	ESSENTIAL_ONLY	https://www.gov.uk/foreign-travel-advice/myanmar	2027-01-02
 unesco:1446	ESSENTIAL_ONLY	https://www.gov.uk/foreign-travel-advice/jordan	2027-01-02
 unesco:1447	NO_WARNING	https://www.gov.uk/foreign-travel-advice/germany	2027-01-02
-unesco:1448	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/russia	2027-01-02
+unesco:1448	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/russia	2027-01-02
 unesco:1449	NO_WARNING	https://www.gov.uk/foreign-travel-advice/japan	2027-01-02
 unesco:145	NO_WARNING	https://www.gov.uk/foreign-travel-advice/argentina	2027-01-02
 unesco:1450	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/kenya	2027-01-02
@@ -647,7 +646,6 @@ unesco:1464	NO_WARNING	https://www.gov.uk/foreign-travel-advice/uruguay	2027-01-
 unesco:1465	NO_WARNING	https://www.gov.uk/foreign-travel-advice/france	2027-01-02
 unesco:1466	NO_WARNING	https://www.gov.uk/foreign-travel-advice/usa	2027-01-02
 unesco:1467	NO_WARNING	https://www.gov.uk/foreign-travel-advice/germany	2027-01-02
-unesco:1468	NO_WARNING	https://www.gov.uk/foreign-travel-advice/germany	2027-01-02
 unesco:1469	NO_WARNING	https://www.gov.uk/foreign-travel-advice/denmark	2027-01-02
 unesco:1470	NO_WARNING	https://www.gov.uk/foreign-travel-advice/germany	2027-01-02
 unesco:1471	ESSENTIAL_ONLY	https://www.gov.uk/foreign-travel-advice/israel	2027-01-02
@@ -742,7 +740,7 @@ unesco:158	NO_WARNING	https://www.gov.uk/foreign-travel-advice/canada	2027-01-02
 unesco:1580	NO_WARNING	https://www.gov.uk/foreign-travel-advice/germany	2027-01-02
 unesco:1581	NO_WARNING	https://www.gov.uk/foreign-travel-advice/france	2027-01-02
 unesco:1582	NO_WARNING	https://www.gov.uk/foreign-travel-advice/panama	2027-01-02
-unesco:1584	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/iran	2027-01-02
+unesco:1584	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/iran	2027-01-02
 unesco:1585	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/iran	2027-01-02
 unesco:1586	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/rwanda	2027-01-02
 unesco:1587	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/laos	2027-01-02
@@ -764,7 +762,6 @@ unesco:1608	NO_WARNING	https://www.gov.uk/foreign-travel-advice/austria	2027-01-
 unesco:1610	NO_WARNING	https://www.gov.uk/foreign-travel-advice/indonesia	2027-01-02
 unesco:1611	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/brazil	2027-01-02
 unesco:1612	NO_WARNING	https://www.gov.uk/foreign-travel-advice/uruguay	2027-01-02
-unesco:1613	NO_WARNING	https://www.gov.uk/foreign-travel-advice/austria	2027-01-02
 unesco:1614	NO_WARNING	https://www.gov.uk/foreign-travel-advice/germany	2027-01-02
 unesco:1616	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/georgia	2027-01-02
 unesco:1618	NO_WARNING	https://www.gov.uk/foreign-travel-advice/spain	2027-01-02
@@ -1054,7 +1051,6 @@ unesco:419	NO_WARNING	https://www.gov.uk/foreign-travel-advice/canada	2027-01-02
 unesco:42	NO_WARNING	https://www.gov.uk/foreign-travel-advice/bulgaria	2027-01-02
 unesco:420	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/bolivia	2027-01-02
 unesco:43	NO_WARNING	https://www.gov.uk/foreign-travel-advice/bulgaria	2027-01-02
-unesco:430	NO_WARNING	https://www.gov.uk/foreign-travel-advice/germany	2027-01-02
 unesco:433	NO_WARNING	https://www.gov.uk/foreign-travel-advice/oman	2027-01-02
 unesco:434	NO_WARNING	https://www.gov.uk/foreign-travel-advice/oman	2027-01-02
 unesco:437	NO_WARNING	https://www.gov.uk/foreign-travel-advice/china	2027-01-02
@@ -1265,7 +1261,7 @@ unesco:764	NO_WARNING	https://www.gov.uk/foreign-travel-advice/belize	2027-01-02
 unesco:765	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/russia	2027-01-02
 unesco:766	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/russia	2027-01-02
 unesco:768	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/russia	2027-01-02
-unesco:769	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/russia	2027-01-02
+unesco:769	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/russia	2027-01-02
 unesco:770	NO_WARNING	https://www.gov.uk/foreign-travel-advice/france	2027-01-02
 unesco:772	NO_WARNING	https://www.gov.uk/foreign-travel-advice/austria	2027-01-02
 unesco:773	NO_WARNING	https://www.gov.uk/foreign-travel-advice/spain	2027-01-02
@@ -1454,7 +1450,7 @@ unesco:989	NO_WARNING	https://www.gov.uk/foreign-travel-advice/spain	2027-01-02
 unesco:99	NO_WARNING	https://www.gov.uk/foreign-travel-advice/albania	2027-01-02
 unesco:990	NO_WARNING	https://www.gov.uk/foreign-travel-advice/italy	2027-01-02
 unesco:993	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/brazil	2027-01-02
-unesco:994	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/russia	2027-01-02
+unesco:994	DO_NOT_TRAVEL	https://www.gov.uk/foreign-travel-advice/russia	2027-01-02
 unesco:995	NO_WARNING	https://www.gov.uk/foreign-travel-advice/argentina	2027-01-02
 unesco:996	NO_WARNING	https://www.gov.uk/foreign-travel-advice/belgium	2027-01-02
 unesco:998	PARTS_OF_COUNTRY	https://www.gov.uk/foreign-travel-advice/brazil	2027-01-02

@@ -6,8 +6,10 @@ region; re-read it against the regional advice whenever this runs.
 """
 import concurrent.futures
 import datetime
+import html
 import importlib.util
 import json
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -43,6 +45,34 @@ KNOWN_ALERTS = {
     "avoid_all_travel_to_parts": "PARTS_OF_COUNTRY",
     "avoid_all_but_essential_travel_to_parts": "PARTS_OF_COUNTRY",
 }
+
+
+# FCDO reports these countries as "partial", yet the listed areas add up to the whole country.
+# Each floor applies only while the page still contains the sentence that proves it.
+COUNTRY_FLOORS = {
+    "central-african-republic": ("ESSENTIAL_ONLY", "to the whole of the Central African Republic"),
+    "chad": ("ESSENTIAL_ONLY", "all but essential travel to the rest of Chad"),
+    "eritrea": ("ESSENTIAL_ONLY", "all but essential travel to the rest of Eritrea"),
+    "iraq": ("ESSENTIAL_ONLY", "all but essential travel to the Kurdistan Region of Iraq"),
+    "libya": ("ESSENTIAL_ONLY", "against all travel to Libya except for the cities"),
+    "somalia": ("ESSENTIAL_ONLY", "all but essential travel to the Awdal, Maroodijeh, and Sahil"),
+    "sudan": ("DO_NOT_TRAVEL", "against all travel to Sudan because of"),
+    "ukraine": ("ESSENTIAL_ONLY", "all travel to all other regions of Ukraine"),
+    "venezuela": ("ESSENTIAL_ONLY", "all but essential travel to the remaining areas of Venezuela"),
+}
+
+
+def warning_text(page):
+    body = next((part.get("body", "") for part in page["details"].get("parts", [])
+                 if part.get("slug") == "warnings-and-insurance"), "")
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", body)).split())
+
+
+def floored(slug, found, text):
+    floor = COUNTRY_FLOORS.get(slug)
+    if floor is None or found is None or floor[1] not in text:
+        return found
+    return max(found, floor[0], key=RANK.index)
 
 
 def level(alerts):
@@ -130,7 +160,10 @@ def main():
         if found is None:
             unmatched.append(slug)
             continue
-        # Do not upgrade an official country status through an unversioned editorial floor.
+        text = warning_text(page)
+        if slug in COUNTRY_FLOORS and COUNTRY_FLOORS[slug][1] not in text:
+            print(f"floor no longer proven by the page, review: {slug}")
+        found = floored(slug, found, text)
         record_country_advice(countries, code, found, f"{PAGE}/{slug}")
     print("unmatched FCDO pages:", sorted(unmatched))
 
@@ -141,8 +174,9 @@ def main():
     override_checked = reviewed_date(override_lines[0], today)
     for line in override_lines:
         if line and not line.startswith(("#", "place_key")):
-            key, value, _ = line.split("\t")
-            overrides[key] = value
+            # A fourth column names the country whose regional advice covers a transboundary site.
+            key, value, _, *named = line.split("\t")
+            overrides[key] = (value, named[0] if named else None)
 
     rows, uncovered = [], set()
     for key, place in sorted(places.items()):
@@ -151,7 +185,11 @@ def main():
         if advice is None:
             continue
         found, url = advice
-        found, checked = qualified_override(found, place.countries, overrides.get(key), today, override_checked)
+        regional, named = overrides.get(key, (None, None))
+        scope = place.countries
+        if named in place.countries and named in countries and RANK.index(countries[named][0]) >= RANK.index(found):
+            (found, url), scope = countries[named], (named,)
+        found, checked = qualified_override(found, scope, regional, today, override_checked)
         rows.append("\t".join((key, found, url, checked)))
     (experience.CAT / "travel-advisory.tsv").write_text(
         QUALIFIED_HEADER + "\nplace_key\tlevel\tsource\tchecked_on\n" + "\n".join(rows) + "\n", encoding="utf-8")

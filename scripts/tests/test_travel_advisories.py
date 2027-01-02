@@ -19,6 +19,15 @@ class TravelAdvisoriesTest(unittest.TestCase):
         for value in ("avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"):
             self.assertEqual("PARTS_OF_COUNTRY", ADVICE.level([value]))
 
+    def test_country_floor_needs_the_proving_sentence_and_never_lowers(self):
+        sentence = "FCDO advises against all but essential travel to the rest of Chad"
+        self.assertEqual("ESSENTIAL_ONLY", ADVICE.floored("chad", "PARTS_OF_COUNTRY", sentence))
+        self.assertEqual("PARTS_OF_COUNTRY", ADVICE.floored("chad", "PARTS_OF_COUNTRY", "advice changed"))
+        self.assertEqual("DO_NOT_TRAVEL", ADVICE.floored("chad", "DO_NOT_TRAVEL", sentence))
+        self.assertIsNone(ADVICE.floored("chad", None, sentence))
+        page = {"details": {"parts": [{"slug": "warnings-and-insurance", "body": "<p>the rest of <b>Chad</b></p>"}]}}
+        self.assertEqual("the rest of Chad", ADVICE.warning_text(page))
+
     def test_incomplete_coverage_cannot_assert_no_warning_or_downgrade_known_warning(self):
         countries = {"ESP": ("NO_WARNING", "spain"), "SYR": ("DO_NOT_TRAVEL", "syria")}
         self.assertIsNone(ADVICE.place_advice(("ESP", "MISSING"), countries))
