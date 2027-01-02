@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1299": {
-      "owner": "dot-d0846-pr1299-red-pager",
-      "expectedHead": "1f5dba88b341d17ec71c8ea04230062837f6d342",
-      "baseHead": "1d7d53e63943eaa35b9d3cf3331ba3ccd9ced214",
-      "leaseUntil": "2027-01-02T08:01:08.831Z"
-    }
-  }
+  "leases": {}
 }
