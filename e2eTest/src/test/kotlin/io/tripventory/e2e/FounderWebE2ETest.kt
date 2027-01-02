@@ -15,13 +15,15 @@ import java.io.File
 
 /**
  * TV-1300. The score comes from the real server. The founder's pages are not published there, so the browser route serves them
- * with the Studio drafts in their real length. Countries and stops are a test pattern, not his history.
+ * with the Studio drafts in their real length. Countries, comparison and stops are test patterns, not his history.
+ * Studio uses an isolated synthetic authorization/read fixture; never an owner credential or a published write.
  */
 class FounderWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `one score names its author and the profile returns to the same place`() = withFailureArtifact {
         serveFounder("", profile())
+        page.route({ it.substringBefore('?').endsWith("/api/v1/founder/compare") }) { route -> route.json(comparison()) }
         openPlace(ratedSight("Petra"))
         val place = page.url()
         val byline = page.locator("#founder-byline")
@@ -37,6 +39,16 @@ class FounderWebE2ETest : WebE2ESupport() {
         assertTrue(page.url().endsWith("#/michal"))
         captureEvidence("founder-profile-wide", stable = true)
 
+        page.locator("#founder-compare-open").clickCompose(bottomInset = 0.0, minimumStableMillis = 350L)
+        assertThat(page.locator("#founder-compare-shared")).containsText("Poland")
+        assertTrue(page.url().endsWith("#/michal/compare"))
+        assertThat(page.locator("#founder-compare-yours")).containsText("Spain")
+        assertThat(page.locator("#founder-compare-founder")).containsText("Japan")
+        assertThat(page.getByText("Only you see this comparison.", com.microsoft.playwright.Page.GetByTextOptions().setExact(false))).isVisible()
+        captureEvidence("founder-compare-wide", stable = true)
+        page.locator("#founder-back").clickCompose(bottomInset = 0.0, minimumStableMillis = 350L)
+        page.locator("#founder-compare-open").waitFor()
+        assertTrue(page.url().endsWith("#/michal"))
         page.locator("#founder-back").clickCompose(bottomInset = 0.0, minimumStableMillis = 350L)
         page.locator("#entity-name").waitFor()
         assertEquals(place, page.url(), "Closing the profile returns to the same place")
@@ -96,6 +108,9 @@ class FounderWebE2ETest : WebE2ESupport() {
         assertThat(page.getByText("Malcesine").first()).isVisible()
         assertEquals("v1", sent.single().get("version").asString, "The server is told which list was on the screen")
         assertEquals(4, sent.single().getAsJsonArray("positions").size())
+        assertThat(page.locator("#founder-copy-confirm")).isDisabled()
+        page.locator("#founder-copy-changed").scrollComposeIntoView(bottomInset = 0.0, minimumStableMillis = 350L)
+        captureEvidence("founder-copy-changed-phone", stable = true)
 
         page.locator("#founder-copy-stop-2").clickCompose(minimumStableMillis = 350L)
         page.locator("#founder-copy-confirm").clickCompose(minimumStableMillis = 350L)
@@ -103,6 +118,56 @@ class FounderWebE2ETest : WebE2ESupport() {
         assertEquals("v2", sent.last().get("version").asString)
         assertEquals("[2]", sent.last().getAsJsonArray("positions").toString(), "Nothing chosen from the old list is copied")
         assertNotEquals(sent.first().get("requestId"), sent.last().get("requestId"), "A new choice is a new plan")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `synthetic Studio authorization opens a private draft and local voice controls without writing`() = withFailureArtifact {
+        var allowed = false
+        var studioReads = 0
+        val unexpected = mutableListOf<String>()
+        val studioPath = "/api/v1/founder/studio"
+        page.route({ it.substringBefore('?').contains(studioPath) }) { route ->
+            val path = java.net.URI(route.request().url()).path
+            val method = route.request().method()
+            when {
+                method == "OPTIONS" -> route.resume()
+                method == "GET" && path == "$studioPath/access" -> route.json(com.google.gson.JsonPrimitive(allowed))
+                method == "GET" && allowed && path == studioPath -> { studioReads++; route.json(studio()) }
+                else -> { unexpected += "$method $path"; route.abort() }
+            }
+        }
+        page.navigate("$webBaseUrl/#/michal/studio")
+        assertThat(page.locator("#founder-studio-denied")).isVisible()
+        assertThat(page.locator("#founder-studio")).hasCount(0)
+        assertEquals(0, studioReads)
+        allowed = true // Test-only authorization; the real backend is never asked for private owner data.
+        page.reload()
+        assertThat(page.locator("#founder-studio")).isVisible()
+        assertTrue(studioReads > 0)
+        assertThat(page.getByText("Everything here is private until you approve and publish it.")).isVisible()
+        page.locator("#founder-page-screenshot-draft").clickCompose(bottomInset = 0.0, minimumStableMillis = 350L)
+        assertThat(page.locator("#founder-editor")).isVisible()
+        assertThat(page.locator("#founder-field-title")).isVisible()
+        assertThat(page.locator("#founder-save")).isDisabled()
+        captureEvidence("founder-studio-editor-wide", stable = true)
+
+        // Check the actual browser capability without asking for microphone permission or recording anyone.
+        val supported = page.evaluate("""() => {
+            if (!globalThis.isSecureContext || typeof MediaRecorder === 'undefined' || !navigator.mediaDevices ||
+                typeof navigator.mediaDevices.getUserMedia !== 'function') return false;
+            return typeof MediaRecorder.isTypeSupported !== 'function' ||
+                ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'].some(x=>MediaRecorder.isTypeSupported(x));
+        }""") == true
+        if (evidenceRequested("founder-voice-editor-wide")) assertTrue(supported, "Voice evidence requires an actual capable browser")
+        if (supported) {
+            val voice = page.locator("#founder-voice")
+            voice.scrollComposeIntoView(bottomInset = 0.0, minimumStableMillis = 350L)
+            assertThat(page.locator("#founder-voice-record")).isVisible()
+            assertThat(voice).containsText("The recording stays on this device and is never published.")
+            captureEvidence("founder-voice-editor-wide", stable = true)
+        } else assertThat(page.locator("#founder-voice")).hasCount(0)
+        assertTrue(unexpected.isEmpty(), "Studio fixture must not perform writes or request private owner records: $unexpected")
     }
 
     @Test
@@ -214,7 +279,7 @@ class FounderWebE2ETest : WebE2ESupport() {
     private fun serveFounder(path: String, body: () -> JsonObject) =
         page.route({ it.substringBefore('?').endsWith("/api/v1/public/web/founder$path") }) { it.json(body()) }
 
-    private fun Route.json(body: JsonObject, status: Int = 200) = fulfill(Route.FulfillOptions().setStatus(status).setContentType("application/json")
+    private fun Route.json(body: com.google.gson.JsonElement, status: Int = 200) = fulfill(Route.FulfillOptions().setStatus(status).setContentType("application/json")
         .setHeaders(mapOf("Access-Control-Allow-Origin" to webBaseUrl, "Access-Control-Allow-Credentials" to "true",
             "Access-Control-Allow-Headers" to "Authorization, Content-Type, X-Tripventory-Session")).setBody(body.toString()))
 
@@ -252,6 +317,29 @@ class FounderWebE2ETest : WebE2ESupport() {
                 .map { (key, name) -> json("mapKey" to key, "name" to name) }.toTypedArray()),
             "collections" to list(listing("worth-the-detour"), listing("garda-from-above")),
             "stories" to list(listing("three-hours-in-milan")),
+        )
+
+        /** The same six public demo map entries, compared with an independent synthetic traveller. */
+        fun comparison(): JsonObject {
+            fun country(key: String, name: String) = json("mapKey" to key, "name" to name)
+            return json(
+                "shared" to list(country("POL", "Poland"), country("ITA", "Italy")),
+                "onlyYours" to list(country("ESP", "Spain")),
+                "onlyFounders" to list(country("AUS", "Australia"), country("BRA", "Brazil"), country("JPN", "Japan"), country("ZAF", "South Africa")),
+            )
+        }
+
+        /** Read-only test subject; no owner history, credential, attestation or actual draft. */
+        fun studio() = json(
+            "subjects" to list(json("id" to "77777777-7777-4777-8777-777777777777", "kind" to "STORY", "slug" to "screenshot-draft",
+                "revisions" to list(json("id" to "88888888-8888-4888-8888-888888888888", "locale" to "en", "revision" to 1,
+                    "state" to "DRAFT", "rowVersion" to 1, "texts" to list(
+                        json("field" to "TITLE", "body" to "Synthetic draft — test only"),
+                        json("field" to "INTRO", "body" to "A private editing fixture, not a founder statement."),
+                        json("field" to "STORY", "body" to "This draft is not published or attached to a real account.")
+                    ))))),
+            "visitedWithoutTake" to JsonArray(), "visitedWithoutRating" to JsonArray(), "expiringFacts" to JsonArray(),
+            "metrics" to JsonArray(), "canPublish" to true,
         )
 
         private fun listing(item: String) = json("slug" to item, "locale" to "en", "title" to draftText(item, "TITLE"), "intro" to draftText(item, "INTRO"))

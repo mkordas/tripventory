@@ -26,6 +26,10 @@ class AbuseLimitFilter(
         return when {
             path == LIVE_PATH && (method == "GET" || method == "HEAD") -> false
             path.startsWith("/api/v1/public/snapshots/") && (method == "GET" || method == "HEAD") -> false
+            isFlightPage(path) && (method == "GET" || method == "HEAD") -> false
+            path.startsWith("/api/v1/public/flights/") && (method == "GET" || method == "HEAD" || method == "POST" || method == "DELETE") -> false
+            path == "/api/v1/flight-shares/join-request" && method == "POST" -> false
+            path == "/api/v1/flight-shares/resolve-code" && method == "POST" -> false
             path.startsWith("/api/v1/public/web/") && (method == "GET" || method == "HEAD") -> false
             path.startsWith("/api/v1/public/compare-invitations") && method == "POST" -> false
             path == io.tripventory.identity.demo.DemoSessions.BASE && method == "POST" -> false
@@ -45,11 +49,16 @@ class AbuseLimitFilter(
         filterChain: FilterChain,
     ) {
         val live = request.servletPath == LIVE_PATH
+        val publicFlight = isFlightPage(request.servletPath) || request.servletPath.startsWith("/api/v1/public/flights/")
         if (live) {
             response.setHeader("Cache-Control", "no-store")
             response.setHeader("X-Robots-Tag", "noindex")
             response.setHeader("Referrer-Policy", "no-referrer")
             response.setHeader("Content-Security-Policy", "default-src 'self'")
+        } else if (publicFlight) {
+            response.setHeader("Cache-Control", "no-store")
+            response.setHeader("X-Robots-Tag", "noindex, nofollow")
+            response.setHeader("Referrer-Policy", "no-referrer")
         }
         val identity = ClientAddressNormalizer.resolveClientIdentity(
             remoteAddr = request.remoteAddr,
@@ -112,6 +121,10 @@ class AbuseLimitFilter(
             path == io.tripventory.identity.demo.DemoSessions.BASE -> AbuseLimitScope.DEMO_IP to properties.authSessions
             path == LIVE_PATH -> AbuseLimitScope.LIVE_IP to properties.publicSnapshots
             path.startsWith("/api/v1/public/snapshots/") -> AbuseLimitScope.PUBLIC_SNAPSHOTS to properties.publicSnapshots
+            isFlightPage(path) || path.startsWith("/api/v1/public/flights/") ->
+                AbuseLimitScope.FLIGHT_SHARE_PUBLIC to properties.publicSnapshots
+            path == "/api/v1/flight-shares/join-request" || path == "/api/v1/flight-shares/resolve-code" ->
+                AbuseLimitScope.FLIGHT_SHARE_CODE to properties.authSessions
             path.startsWith("/api/v1/public/web/") || path.startsWith("/api/v1/public/compare-invitations") ->
                 AbuseLimitScope.PUBLIC_WEB_API to properties.publicSnapshots
             path == "/mcp" || path == "/oauth2/register" || path == "/oauth2/token" ->
@@ -135,3 +148,6 @@ class AbuseLimitFilter(
         }
     }
 }
+
+private fun isFlightPage(path: String): Boolean =
+    path.startsWith("/f/") || path.startsWith("/s/flight/") || path.startsWith("/pl/s/flight/")

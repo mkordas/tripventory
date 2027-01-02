@@ -576,6 +576,38 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
             "DELETE FROM user_privacy_scope WHERE user_id = ?",
             userId
         )
+        counts["flight_recurring_exclusion"] = jdbc.update(
+            "DELETE FROM flight_recurring_exclusion WHERE share_id IN (SELECT id FROM flight_recurring_share WHERE sender_user_id = ? OR recipient_user_id = ?)",
+            userId, userId
+        )
+        counts["flight_recurring_share"] = jdbc.update(
+            "DELETE FROM flight_recurring_share WHERE sender_user_id = ? OR recipient_user_id = ?",
+            userId, userId
+        )
+        counts["flight_personal_arrival"] = jdbc.update(
+            "DELETE FROM flight_personal_arrival WHERE user_id = ?",
+            userId
+        )
+        counts["flight_share_participant"] = jdbc.update(
+            "DELETE FROM flight_share_participant WHERE user_id = ? OR session_id IN (SELECT id FROM flight_share_session WHERE host_user_id = ?)",
+            userId, userId
+        )
+        counts["flight_share_invitation"] = jdbc.update(
+            "DELETE FROM flight_share_invitation WHERE sender_user_id = ? OR recipient_user_id = ?",
+            userId, userId
+        )
+        counts["flight_share_session"] = jdbc.update(
+            "DELETE FROM flight_share_session WHERE host_user_id = ?",
+            userId
+        )
+        counts["flight_share_connection"] = jdbc.update(
+            "DELETE FROM flight_share_connection WHERE user_id = ? OR peer_user_id = ?",
+            userId, userId
+        )
+        counts["user_pairing_code"] = jdbc.update(
+            "DELETE FROM user_pairing_code WHERE user_id = ?",
+            userId
+        )
         counts["circle_consent"] = jdbc.update(
             "DELETE FROM circle_consent WHERE circle_id IN (SELECT id FROM sharing_circle WHERE user_id = ?)",
             userId

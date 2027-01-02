@@ -1,5 +1,52 @@
 {
-  "checkpoints": [["founder-score-wide", "desktop"], ["founder-profile-wide", "desktop"], ["founder-note-phone", "mobile"], ["founder-journey-phone", "mobile"]],
-  "paths": ["composeApp/src/**/founder/**", "e2eTest/src/**/FounderWebE2ETest.kt"],
-  "rules": [{"priority": 150, "order": 1, "patterns": ["*founder*"]}]
+  "checkpoints": [
+    [
+      "founder-score-wide",
+      "desktop"
+    ],
+    [
+      "founder-profile-wide",
+      "desktop"
+    ],
+    [
+      "founder-note-phone",
+      "mobile"
+    ],
+    [
+      "founder-journey-phone",
+      "mobile"
+    ],
+    [
+      "founder-compare-wide",
+      "desktop"
+    ],
+    [
+      "founder-copy-changed-phone",
+      "mobile"
+    ],
+    [
+      "founder-studio-editor-wide",
+      "desktop"
+    ],
+    [
+      "founder-voice-editor-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/founder/**",
+    "e2eTest/src/**/FounderWebE2ETest.kt",
+    "composeApp/src/**/ApiProblems.kt",
+    "composeApp/src/**/FlightApi.kt",
+    "composeApp/src/**/platform/VoicePlayer*.kt"
+  ],
+  "rules": [
+    {
+      "priority": 150,
+      "order": 1,
+      "patterns": [
+        "*founder*"
+      ]
+    }
+  ]
 }
