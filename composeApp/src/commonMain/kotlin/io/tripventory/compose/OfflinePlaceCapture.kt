@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.russhwolf.settings.Settings
 import io.tripventory.compose.flight.journey.isRejectedJourneyTransport
+import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.SettingsCacheStorage
@@ -54,15 +56,34 @@ internal suspend fun PlaceOfflineCatalogue.searchPlaceDtos(
     entityType: String? = null,
     limit: Int = 20,
     language: String? = null
-): List<PlaceDto> = runCatching { search(query, entityType, limit) }
-    .getOrDefault(emptyList())
-    .map { it.toPlaceDto(language) }
+): List<PlaceDto> = cancellableRunCatching { search(query, entityType, limit) }
+    .getOrDefault(emptyList()).localizedPlaceDtos(language)
 
 /** Offline city search/pick for Trip stops only; never a city stat (OD-11). */
 internal suspend fun PlaceOfflineCatalogue.searchCityDtos(
     query: String,
     limit: Int = 12,
     language: String? = null
-): List<PlaceDto> = runCatching { searchCities(query, limit) }
-    .getOrDefault(emptyList())
-    .map { it.toPlaceDto(language) }
+): List<PlaceDto> = cancellableRunCatching { searchCities(query, limit) }
+    .getOrDefault(emptyList()).localizedPlaceDtos(language)
+
+private suspend fun List<PlaceSnapshotEntryDto>.localizedPlaceDtos(language: String?): List<PlaceDto> {
+    if (isEmpty() || language == null) return map { it.toPlaceDto(language) }
+    val locale = UiLanguages.fromTag(language)
+    // These are already bundled, not a network request. Preserve the catalogue's
+    // original label if a territory key is absent or resource loading fails.
+    val names = cancellableRunCatching {
+        TerritoryNames.ensureLoaded(locale)
+        TerritoryNames.allFor(locale)
+    }.getOrDefault(emptyMap())
+    return map { it.toLocalizedPlaceDto(locale.code, names) }
+}
+
+internal fun PlaceSnapshotEntryDto.toLocalizedPlaceDto(language: String, territoryNames: Map<String, String>): PlaceDto {
+    val keys = explore?.countryIso3s.orEmpty().ifEmpty { listOfNotNull(countryIso3) }.distinct()
+    val localizedCountries = keys.mapNotNull { territoryNames[it] }
+    val localized = toPlaceDto(language)
+    return if (keys.isNotEmpty() && localizedCountries.size == keys.size) {
+        localized.copy(countryName = localizedCountries.joinToString(", "))
+    } else localized
+}

@@ -6,7 +6,9 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -29,10 +31,13 @@ internal suspend fun refreshOfflineUnesco(
     readCache: OfflineReadCache, language: String, now: Instant = Clock.System.now(),
     fetch: suspend () -> List<SightCatalogItemDto>
 ) {
+    val epoch = readCache.privateReadRevocations.value.accountEpoch
     val saved = readCache.load(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer())
     val today = now.toString().substringBefore('T')
     if (saved != null && saved.isUsableFor(language) && saved.fetchedAt.startsWith(today)) return
     val rows = cancellableRunCatching { fetch() }.getOrNull() ?: return
-    if (!UnescoProgressCache.isCompleteRoster(rows)) return
+    // Never write one account's progress after a switch to another.
+    currentCoroutineContext().ensureActive()
+    if (readCache.privateReadRevocations.value.accountEpoch != epoch || !UnescoProgressCache.isCompleteRoster(rows)) return
     readCache.save(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer(), UnescoProgressCache(language, now.toString(), rows))
 }

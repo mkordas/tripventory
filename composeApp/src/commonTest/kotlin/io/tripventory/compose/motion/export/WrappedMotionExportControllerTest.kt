@@ -214,6 +214,30 @@ class WrappedMotionExportControllerTest {
     )
 
     @Test
+    fun partialNativeProfileAvailabilityExplainsUnavailableSelectionAndRestoresSupportedFormat() = runTest {
+        val capability = FakeLocalMotionEncoder.mobileTestCapability(MotionExportPlatformTarget.IOS).copy(
+            supportedProfiles = listOf(MotionOutputProfile.NATIVE_PORTRAIT_4_5),
+        )
+        val controller = mobileController(this, MotionExportPlatformTarget.IOS, capability)
+        controller.syncAccount("owner-1")
+        val story = sampleStory(MotionFormat.STORY_9_16)
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        assertTrue(controller.state.value.visible)
+        assertEquals(MotionExportUnavailableReason.ENCODER_UNAVAILABLE,
+            assertIs<WrappedMotionExportJobPhase.Unsupported>(controller.state.value.phase).reason)
+        assertFalse(controller.state.value.canStartRender)
+        controller.updateSelection(sampleStory(MotionFormat.PORTRAIT_4_5), MotionFormat.PORTRAIT_4_5)
+        assertEquals(WrappedMotionExportJobPhase.Idle, controller.state.value.phase)
+        assertEquals(MotionOutputProfile.NATIVE_PORTRAIT_4_5, controller.state.value.profile)
+        controller.setLegacyResampleAccepted(true)
+        assertTrue(controller.state.value.canStartRender)
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        assertIs<WrappedMotionExportJobPhase.Unsupported>(controller.state.value.phase)
+        assertFalse(controller.state.value.canStartRender)
+        controller.close().join()
+    }
+
+    @Test
     fun mobileStreamCannotPublishAfterIdentitySwitchDuringLastWrite() = runTest {
         lateinit var controller: WrappedMotionExportController
         var published = false

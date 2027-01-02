@@ -395,6 +395,39 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-card")).containsText("Yellowstone")
     }
 
+    /** A tonal pager button must contain the centered, correctly directed chevron.
+     * A stale rectangle on the rarity shelf must never admit a click. */
+    private fun hasPaintedCollectionChevron(image: java.awt.image.BufferedImage, right: Boolean): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 32 || h < 32) return false
+        fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs((rgb shr shift and 255) - (expected shr shift and 255)) <= 12
+        }
+        val corners = listOf(w / 4, w * 3 / 4).flatMap { x -> listOf(h / 4, h * 3 / 4).map { y -> image.getRGB(x, y) } }
+        // Material3 uses an 8% onSecondaryContainer state layer on pointer hover.
+        // Both actual tonal fills are valid, but the unrelated rarity shelf is not.
+        val normalFill = 0x293553
+        val hoveredFill = 0x374360
+        if (listOf(normalFill, hoveredFill).none { fill -> corners.count { near(it, fill) } >= 3 }) return false
+        val ink = (h / 4 until h * 3 / 4).flatMap { y ->
+            (w / 4 until w * 3 / 4).filter { x -> near(image.getRGB(x, y), 0xDCE4FC) }.map { x -> x to y }
+        }
+        if (ink.size < 16) return false
+        val spanX = ink.maxOf { it.first } - ink.minOf { it.first } + 1
+        val minY = ink.minOf { it.second }; val maxY = ink.maxOf { it.second }
+        val spanY = maxY - minY + 1
+        if (spanX !in w / 10..w / 2 || spanY !in h / 5..h / 2) return false
+        val upper = ink.filter { it.second < minY + spanY / 3.0 }
+        val lower = ink.filter { it.second > maxY - spanY / 3.0 }
+        val middle = ink.filter { it.second >= minY + spanY / 3.0 && it.second <= maxY - spanY / 3.0 }
+        if (upper.isEmpty() || lower.isEmpty() || middle.isEmpty()) return false
+        val a = upper.map { it.first }.average()
+        val b = lower.map { it.first }.average()
+        val c = middle.map { it.first }.average()
+        return if (right) c - a > 1.0 && c - b > 1.0 else a - c > 1.0 && b - c > 1.0
+    }
+
     @Test
     @Tag("smoke")
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
@@ -413,9 +446,52 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val firstPark = memberIdentity(rows.first())
         val nextMembers = page.locator("#collection-more-members")
         val previousMembers = page.locator("#collection-previous-members")
+        fun clickPager(control: Locator, right: Boolean) {
+            // Recovery may collapse and re-expand the pager while the semantic
+            // mirror still points at the rarity shelf below. Use real gutter
+            // scrolling toward the collection, never a speculative click.
+            // The previous click can leave the pointer on this same control.
+            // Park it in the list gutter before the normal-fill shelf search.
+            val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+            page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+            control.requirePaintedShelfAction(labelColor = 0xDCE4FC, fillColor = 0x293553, scrollTowardShelf = -1.0)
+            fun painted() = control.requireStablePaintedBounds(verticalInset = 0.0, minimumColors = 3, reframeOnShift = true) {
+                hasPaintedCollectionChevron(it, right)
+            }
+            // The real shelf can insert late rows even after the initial painted
+            // witness. A moved pointer is not a click: re-seat it on the newly
+            // painted arrow, up to three times, before the one actual click.
+            repeat(3) {
+                val before = painted()
+                val x = before.x + before.width / 2.0
+                val y = before.y + before.height / 2.0
+                page.mouse().move(x, y)
+                val after = painted()
+                val current = requireNotNull(control.boundingBox())
+                if (kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
+                    kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0 &&
+                    kotlin.math.abs(current.x - after.x) < 1.0 &&
+                    kotlin.math.abs(current.y - after.y) < 1.0 &&
+                    kotlin.math.abs(current.width - after.width) < 1.0 &&
+                    kotlin.math.abs(current.height - after.height) < 1.0) {
+                    check(control.isEnabled()) { "Collection pager must be enabled" }
+                    page.mouse().click(x, y, com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+                    return
+                }
+            }
+            error("Collection pager kept moving after pointer seating; refusing to click another control")
+        }
         var rejectedPath: String? = null
+        var rejectedUrl: String? = null
+        var rejectedResponse = false
+        val rejectedDiagnostics=mutableListOf<String>()
         var restarted = false
+        page.onConsoleMessage { message ->
+            if(message.type()=="error" && message.text().contains("Failed to load resource") && message.text().contains("400") &&
+                message.location().replace(Regex(":\\d+:\\d+$"),"")==rejectedUrl) rejectedDiagnostics+=message.text()
+        }
         page.onResponse { response ->
+            if(response.status()==400&&response.url()==rejectedUrl) rejectedResponse=true
             if (response.status() == 200 && response.url().substringBefore("?") == rejectedPath &&
                 !response.url().contains("cursor=")) restarted = true
         }
@@ -423,6 +499,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             val url = route.request().url()
             if (rejectedPath == null && url.contains("cursor=")) {
                 rejectedPath = url.substringBefore("?")
+                rejectedUrl = url
                 route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(400).setContentType("application/problem+json")
                     .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
@@ -431,22 +508,31 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
-        nextMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        clickPager(nextMembers, right = true)
         // Observe the actual successful restart response for the rejected collection,
         // not just the request being issued while the old rows are still painted.
-        page.waitForCondition { restarted }
+        page.waitForCondition { rejectedResponse && restarted }
         assertThat(selected).containsText("National Parks & Nature Reserves")
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previousMembers).isDisabled()
         assertThat(nextMembers).isEnabled()
-        // The rejected request is deliberate; do not hide any other browser errors.
-        consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
-        nextMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        // Only the exact injected cursor URL is permitted to report its 400.
+        assertTrue(rejectedDiagnostics.size<=1,"Unexpected repeated rejected-cursor console diagnostics")
+        rejectedDiagnostics.forEach { diagnostic -> assertTrue(consoleErrors.remove(diagnostic)) }
+        val nextResponse = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore("?") == rejectedPath &&
+                response.url().contains("cursor=")
+        }) { clickPager(nextMembers, right = true) }
+        assertEquals(200, nextResponse.status(), "Restarted collection must accept its next cursor")
         assertThat(rows).hasCount(2)
         assertThat(rows.first()).not().hasAttribute("id", firstPark)
         assertThat(nextMembers).isDisabled()
-        previousMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        val previousResponse = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore("?") == rejectedPath &&
+                !response.url().contains("cursor=")
+        }) { clickPager(previousMembers, right = false) }
+        assertEquals(200, previousResponse.status(), "Previous page must load after cursor recovery")
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previousMembers).isDisabled()

@@ -307,6 +307,13 @@ class PlaceSnapshotServiceTest {
         assertNull(lodz.rarityTier, "non-curated city must never receive a rarityTier (OD-11)")
         assertNull(byId[smallTownId], "city beyond maxCities cap must be trimmed")
 
+        // The serialized language map is deterministic and cannot alias a different collection of names.
+        fun version(names: Map<String, String>) = PlaceSnapshotService.versionOf(listOf(lodz.copy(localizedNames = names)))
+        assertNotEquals(version(mapOf("de" to "A, pl=B")), version(mapOf("de" to "A", "pl" to "B")))
+        assertEquals(version(linkedMapOf("de" to "A", "pl" to "B")), version(linkedMapOf("pl" to "B", "de" to "A")))
+        assertNotEquals(version(emptyMap()), version(mapOf("pl" to "Łódź testowa")))
+
+
         // Version changes when any snapshot field changes
         val versionBefore = snapshot.version
         repo.cities = repo.cities.map { if (it.geoEntityId == lodzId) it.copy(population = 680_000) else it }

@@ -134,6 +134,7 @@ internal fun FlightDetailPage(
     briefingBlockedByPendingCorrection: Boolean = false,
     canReadBriefing: () -> Boolean = { true },
     onFlightLiveUpdated: () -> Unit = {},
+    flightShareApi: io.tripventory.compose.flight.share.FlightShareApi? = null,
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -216,6 +217,9 @@ internal fun FlightDetailPage(
                         departureAirportZone = airports[origin]?.timeZoneId,
                     )
                 }
+                flightShareApi?.let { shareApi ->
+                    io.tripventory.compose.flight.share.PersonalArrivalCard(flight.id, shareApi, strings)
+                }
                 val wide = contentWidth >= 900.dp * scale
                 // Measure the columns directly: weighted FlowRow children can request intrinsics
                 // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
@@ -297,7 +301,7 @@ internal fun FlightDetailPage(
                                 testTag = "flight-share-video",
                                 launch = io.tripventory.compose.wrapped.activityStory(flight.id),
                             )
-                            FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved, onCancel)
+                            FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved, onCancel, flightShareApi)
                         }
                     }
                 }
@@ -837,6 +841,7 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
                 LoadingState(tag = "flight-detail-stay-loading")
             } else {
                 RetryState(
+                    recoverableRead = true,
                     error = loadError ?: UserFacingError(strings.text(UiText.GENERIC_ERROR)),
                     onRetry = { reload++ },
                     quiet = true
@@ -872,122 +877,14 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlightActionsRow(
     flight: SavedFlightOption, origin: String, destination: String, departureLocal: String?, arrivalLocal: String?,
-    airports: Map<String, AirportSnapshotEntryDto>, api: FlightApi, strings: UiStrings, onRemoved: () -> Unit, onCancel: (SavedFlightOption) -> Unit
-) {
-    val scope = rememberCoroutineScope()
-    val demoRestricted = io.tripventory.compose.LocalDemoPrivateActionsBlocked.current
-    var notice by remember(flight.id) { mutableStateOf<String?>(null) }
-    var shareText by remember(flight.id) { mutableStateOf<String?>(null) }
-    val routeCopy = listOf(origin, destination).takeIf { codes ->
-        codes.all { code -> code.length == 3 && code.all { it in 'A'..'Z' } }
-    }?.joinToString(" → ")
-    var routeCopyBusy by remember(flight.id, routeCopy) { mutableStateOf(false) }
-    var routeCopyResult by remember(flight.id, routeCopy) { mutableStateOf<Boolean?>(null) }
-    val saveFile = rememberSaveTextFile()
-    @Suppress("DEPRECATION")
-    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    // The browser call first (it needs the click's gesture), then the Compose clipboard used by Android and iOS.
-    suspend fun copyText(text: String): Boolean = platformCopyText(text) ||
-        runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(text)); true }.getOrDefault(false)
-    var confirmRemove by remember(flight.id) { mutableStateOf(false) }
-    suspend fun facts(includeBooking: Boolean = true) = FlightShareFacts(
-        flightId = flight.id, flightNumber = flight.flightNumber, originIata = origin, destinationIata = destination,
-        originName = airports[origin]?.let { "${it.cityName ?: it.name}" }, destinationName = airports[destination]?.let { listOfNotNull(it.cityName ?: it.name, it.countryName).joinToString(", ") },
-        departureLocal = when (flight.timePrecision) {
-            "MONTH" -> flight.departureSpanStart?.take(7).orEmpty()
-            "YEAR" -> flight.departureSpanStart?.take(4).orEmpty()
-            else -> departureLocal.orEmpty()
-        },
-        arrivalLocal = if (flight.isCoarseHistorical) "" else arrivalLocal.orEmpty(),
-        departureInstantUtc = flight.scheduledDepartureInstant.orEmpty(), arrivalInstantUtc = flight.scheduledArrivalInstant.orEmpty(),
-        bookingCode = if (includeBooking) runCatching { api.flightBooking(flight.id) }.getOrNull() else null
-    )
-    notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-notice")) }
-    if (!demoRestricted) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        FlightQuickAction(Icons.Filled.Share, strings.text("flightd.quick_share"), onClick = { scope.launch { shareText = FlightShareText.build(facts()) } }, modifier = Modifier.weight(1f).testTag("flight-detail-share"))
-        if (routeCopy != null) {
-            FlightQuickAction(TripventoryIcons.Route, strings.text(UiTextAviation.FLIGHTD_COPY_ROUTE),
-                enabled = !routeCopyBusy,
-                modifier = Modifier.weight(1f).testTag("flight-detail-copy-route"),
-                onClick = {
-                    if (!routeCopyBusy) {
-                        routeCopyBusy = true
-                        routeCopyResult = null
-                        scope.launch(start = CoroutineStart.UNDISPATCHED) {
-                            try {
-                                routeCopyResult = platformCopyTextConfirmed(routeCopy)
-                                    ?: runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(routeCopy)); true }.getOrDefault(false)
-                            } finally {
-                                routeCopyBusy = false
-                            }
-                        }
-                    }
-                },
-            )
-        }
-        if (!flight.isCoarseHistorical) {
-            FlightQuickAction(Icons.Filled.DateRange, strings.text("flightd.quick_calendar"), onClick = {
-                scope.launch {
-                    val ics = if (flight.dateOnly) {
-                        FlightCalendarFile.buildDateOnly(facts(includeBooking = false), Clock.System.now())
-                    } else FlightCalendarFile.build(facts())
-                    val filename = if (flight.dateOnly || flight.flightNumber.isBlank()) "tripventory-flight.ics" else "${flight.flightNumber}.ics"
-                    notice = if (ics != null && saveFile(filename, "text/calendar", ics)) strings.text(UiTextAviation.FLIGHTD_CALENDAR_SAVED)
-                    else strings.text(UiTextAviation.FLIGHTD_CALENDAR_UNAVAILABLE)
-                }
-            }, modifier = Modifier.weight(1f).testTag("flight-detail-calendar"))
-        }
-    }
-    routeCopyResult?.let { copied ->
-        Text(
-            strings.text(if (copied) UiTextAviation.FLIGHTD_ROUTE_COPIED else UiTextAviation.FLIGHTD_ROUTE_COPY_FAILED),
-            color = if (copied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-            modifier = Modifier.testTag("flight-detail-copy-route-result").semantics { liveRegion = LiveRegionMode.Polite },
-        )
-    }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (!flight.dateOnly && flight.status !in setOf("CANCELLED", "COMPLETED", "DIVERTED")) {
-            FlightAction(Icons.Filled.Close, { onCancel(flight) }, Modifier.testTag("flight-detail-cancel"), danger = true) {
-                Text(strings.text(UiText.MARK_CANCELLED))
-            }
-        }
-        FlightAction(Icons.Filled.Delete, { confirmRemove = true }, Modifier.testTag("flight-detail-remove"), danger = true) {
-            Text(strings.text(UiTextAviation.FLIGHTD_REMOVE))
-        }
-    }
-    if (!demoRestricted) shareText?.let { text ->
-        androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
-            onDismissRequest = { shareText = null },
-            title = { Text(strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE)) },
-            text = { SelectionContainer { Text(text, modifier = Modifier.testTag("flight-detail-share-text")) } },
-            confirmButton = {
-                TextButton(onClick = { scope.launch { if (copyText(text)) notice = strings.text(UiTextAviation.FLIGHTD_COPIED) }; shareText = null }, modifier = Modifier.testTag("flight-detail-share-copy")) {
-                    Text(strings.text(UiTextAviation.FLIGHTD_SHARE))
-                }
-            },
-            dismissButton = { TextButton(onClick = { shareText = null }) { Text(strings.text(UiTextAviation.FLIGHTD_CLOSE)) } }
-        ) }
-    }
-    if (confirmRemove) {
-        androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
-            onDismissRequest = { confirmRemove = false },
-            title = { Text(strings.text(UiTextAviation.FLIGHTD_REMOVE_TITLE)) },
-            text = { Text(strings.text(UiTextAviation.FLIGHTD_REMOVE_BODY)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmRemove = false
-                    scope.launch { runCatching { api.removeFlight(flight.id) }.onSuccess { onRemoved() }.onFailure { notice = strings.text(UiText.GENERIC_ERROR) } }
-                }, modifier = Modifier.testTag("flight-detail-remove-confirm")) { Text(strings.text(UiTextAviation.FLIGHTD_REMOVE_CONFIRM)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(strings.text(UiTextAviation.FLIGHTD_KEEP)) } }
-        ) }
-    }
-}
+    airports: Map<String, AirportSnapshotEntryDto>, api: FlightApi, strings: UiStrings, onRemoved: () -> Unit, onCancel: (SavedFlightOption) -> Unit,
+    flightShareApi: io.tripventory.compose.flight.share.FlightShareApi? = null,
+) = io.tripventory.compose.flight.share.FlightActionsRow(
+    flight, origin, destination, departureLocal, arrivalLocal, airports, api, strings, onRemoved, onCancel, flightShareApi,
+)
 
 /** Quiet, theme-owned surface shared by the supporting sections on the flight page. */
 @Composable

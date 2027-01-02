@@ -139,7 +139,8 @@ internal fun TripPlaceOption(
             Column(Modifier.weight(1f)) {
                 // City-states share the country's name, so both follow the bundled territory translation.
                 val country = place.countryName?.let { TerritoryNames.localize(it, strings.language) }
-                val name = if (place.name == place.countryName) country ?: place.name else place.name
+                val translated = TerritoryNames.localize(place.name, strings.language)
+                val name = if (translated == country) translated else place.name
                 Text("+ " + listOfNotNull(name, country?.takeUnless { it.equals(name, true) }).joinToString(" · "),
                     style = MaterialTheme.typography.titleSmall)
                 Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -94,6 +94,8 @@ data class AnalyticsEntityItem(
     val lastDay: LocalDate?,
     val unknownReason: AnalyticsUnknownReason?,
     val sourceRef: AnalyticsSource?,
+    /** Separate visits of a country within a year, in order; empty when the records cannot tell. Not the same as [stays], see [TravelAnalytics.visits]. */
+    val visits: List<WrappedSpan> = emptyList(),
 ) : AnalyticsItem {
     override val sortId: String = entityId
 }
@@ -212,8 +214,11 @@ object TravelAnalytics {
             AnalyticsItemKind.UNESCO -> AnalyticsKind.UNESCO
             AnalyticsItemKind.SIGHT -> AnalyticsKind.SIGHT
         }
-        return facts.evidence
-            .filter { it.kind == evidenceKind }
+        val relevant = facts.evidence.filter { it.kind == evidenceKind }
+        val elsewhere = if (kind == AnalyticsItemKind.COUNTRY && period is AnalyticsPeriod.Year) {
+            VisitElsewhereIndex(relevant)
+        } else null
+        return relevant
             .groupBy { it.entityId }
             .mapNotNull { (entityId, evidence) ->
                 val entityStatus = status(evidence, range, period) ?: return@mapNotNull null
@@ -223,7 +228,8 @@ object TravelAnalytics {
                     else -> entityStatus == status
                 }
                 if (!requested) return@mapNotNull null
-                entityItem(entityId, evidenceKind, evidence, entityStatus, range, period)
+                val item = entityItem(entityId, evidenceKind, evidence, entityStatus, range, period)
+                if (elsewhere == null) item else item.copy(visits = visits(entityId, evidence.filter { placement(it.span, range, false) == Placement.INSIDE }, elsewhere))
             }
             .sortedWith(compareBy({ it.firstDay }, { it.sortId }))
     }
@@ -731,6 +737,39 @@ object TravelAnalytics {
             )?.source,
         )
     }
+
+    /**
+     * The separate visits of one country. [AnalyticsEntityItem.stays] counts runs of recorded days, so a landing on the 1st and a
+     * sight on the 5th are two; for "came back" that is not enough. A later run is another visit only when a different country is
+     * on record between the two, or when more than [LONG_GAP_DAYS] days lie between them. A record known to a month is a visit of
+     * its own only when no other record lies in the same or a neighbouring month. A record known only to a year says nothing
+     * about order, so the country then has no list.
+     */
+    private fun visits(entityId: String, inside: List<AnalyticsEvidence>, elsewhere: VisitElsewhereIndex): List<WrappedSpan> {
+        fun month(day: LocalDate) = day.year * 12 + day.month.ordinal
+        val coarse = inside.filter { !it.exactDays }.map { it.span ?: return emptyList() }
+        if (coarse.any { month(it.start) != month(it.end) }) return emptyList()
+        val visits = ArrayList<WrappedSpan>()
+        for (span in inside.filter { it.exactDays }.mapNotNull { it.span }.sortedBy { it.start }) {
+            val last = visits.lastOrNull()
+            val gap = if (last == null) 0 else span.start.toEpochDays() - last.end.toEpochDays()
+            if (last == null || gap > LONG_GAP_DAYS || (gap > 1 && elsewhere.between(entityId, last.end, span.start))) visits += span
+            else if (span.end > last.end) visits[visits.lastIndex] = WrappedSpan(last.start, span.end)
+        }
+        val exact = visits.toList()
+        var before: WrappedSpan? = null
+        for (span in coarse.distinct().sortedBy { it.start }) {
+            if (exact.any { month(span.start) in month(it.start) - 1..month(it.end) + 1 }) continue
+            // Neighbouring months may be one stay across the end of a month.
+            if (before != null && month(span.start) - month(before.end) <= 1) {
+                before = WrappedSpan(before.start, span.end)
+                visits[visits.lastIndex] = before
+            } else { before = span; visits += span }
+        }
+        return visits.sortedBy { it.start }
+    }
+
+    private const val LONG_GAP_DAYS = 31
 
     private fun exactDayRuns(spans: List<WrappedSpan>): Int {
         if (spans.isEmpty()) return 0

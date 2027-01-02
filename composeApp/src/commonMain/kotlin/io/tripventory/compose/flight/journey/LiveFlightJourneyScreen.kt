@@ -315,6 +315,7 @@ internal fun LiveFlightJourneyScreen(
                     Text(strings.text(UiTextFlightJourney.BACK), modifier = Modifier.padding(start = 8.dp))
                 }
                 RetryState(
+                    recoverableRead = true,
                     error = loadError ?: io.tripventory.compose.common.UserFacingError(strings.text(UiTextFlightJourney.ERROR_LOAD)),
                     onRetry = { reloadNonce++ }
                 )

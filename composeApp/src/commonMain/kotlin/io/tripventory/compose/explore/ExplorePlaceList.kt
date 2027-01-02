@@ -190,12 +190,14 @@ internal fun ExplorePlaceList(
         when (screenState) {
             ScreenStateKind.LOADING -> LoadingState(tag = "explore-catalogue-loading")
             ScreenStateKind.ERROR -> RetryState(
+                recoverableRead = true,
                 error = catError ?: UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
                 onRetry = onRetryCatalogue,
             )
             ScreenStateKind.OFFLINE -> {
                 OfflineOrStaleNotice(offline = true, lastUpdated = null)
                 RetryState(
+                    recoverableRead = true,
                     error = UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
                     onRetry = onRetryCatalogue,
                 )
