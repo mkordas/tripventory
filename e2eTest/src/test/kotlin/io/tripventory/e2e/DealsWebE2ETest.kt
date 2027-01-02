@@ -148,8 +148,58 @@ class DealsWebE2ETest : WebE2ESupport() {
         captureEvidence("deals-manual-phone")
     }
 
-    private fun openOffers() {
-        fixture("deals/page","""{"status":"AVAILABLE","rows":[{"id":"fixture","source":"TEST",
+    private fun calendarFixture(busyDay: String, fresh: Boolean = true) {
+        val checked = java.time.Instant.now().minusSeconds(60)
+        fixture("settings/calendar", """{"connected":true,"selected":true,"fresh":$fresh,"checked":"$checked",
+            "window":{"from":"2030-01-01T00:00:00Z","to":"2030-03-01T00:00:00Z",
+            "spans":[{"start":"${busyDay}T09:00:00Z","end":"${busyDay}T10:00:00Z","flexible":false}]}}""")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun windowSelectionAndCalendarChoices() = withFailureArtifact {
+        calendarFixture("2030-01-26")
+        fixture("settings/calendar/list","""{"options":{"primary":"TEST A","other":"TEST B"},
+            "modes":{"primary":"BLOCK","other":"FLEXIBLE"},"version":{"id":"TEST"}}""")
+        openOffers(connected=true)
+        page.locator("#deals-windows").clickCompose()
+        assertThat(page.locator("#deals-window-1")).isVisible()
+        captureEvidence("deals-windows-wide", stable=true)
+        page.locator("#deals-window-1").clickCompose()
+        assertThat(page.locator("#deal-fixture2")).hasCount(0)
+        assertThat(page.locator("#deal-fixture")).isVisible()
+        page.locator("#deals-window-reset").clickCompose()
+        assertThat(page.locator("#deal-fixture2")).isVisible()
+        page.locator("#deals-google").clickCompose()
+        page.locator("#deals-calendar-list").clickCompose()
+        assertThat(page.getByText("TEST B")).isVisible()
+        captureEvidence("deals-calendars-wide", stable=true)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun blockedStayRequiresExplicitReveal() = withFailureArtifact {
+        calendarFixture("2030-01-20")
+        openOffers(connected=true)
+        assertThat(page.locator("#deal-fixture2")).hasCount(0)
+        page.locator("#deals-reveal").clickCompose()
+        assertThat(page.locator("#deal-fixture2")).isVisible()
+        captureEvidence("deals-conflict-wide",stable=true)
+    }
+
+    @Test
+    @Tag("mobile")
+    fun staleDatesKeepTheLastBlocks() = withFailureArtifact {
+        calendarFixture("2030-01-20",fresh=false)
+        openOffers(connected=true)
+        assertThat(page.locator("#deals-reveal")).isVisible()
+        assertThat(page.locator("#deal-fixture2")).hasCount(0)
+        assertThat(page.locator("#deals-windows")).hasCount(0)
+        captureEvidence("deals-stale-phone",stable=true)
+    }
+
+    private fun openOffers(connected: Boolean = false) {
+        fixture("deals/page","""{"status":"AVAILABLE","calendarEnabled":$connected,"rows":[{"id":"fixture","source":"TEST",
             "outbound":[{"from":"KTW","to":"FNC","carrier":"W6","departure":"2030-02-01T08:00:00Z",
             "arrival":"2030-02-01T13:00:00Z","fromZone":"UTC+01:00","toZone":"UTC"}],
             "inbound":[{"from":"FNC","to":"KTW","carrier":"W6","departure":"2030-02-04T13:00:00Z",

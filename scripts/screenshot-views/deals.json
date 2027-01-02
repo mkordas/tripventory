@@ -79,12 +79,29 @@
     [
       "deals-manual-phone",
       "mobile"
+    ],
+    [
+      "deals-windows-wide",
+      "desktop"
+    ],
+    [
+      "deals-calendars-wide",
+      "desktop"
+    ],
+    [
+      "deals-conflict-wide",
+      "desktop"
+    ],
+    [
+      "deals-stale-phone",
+      "mobile"
     ]
   ],
   "paths": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/DealsScreen.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/settings/DealRadarSection.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/AvailabilityEditor.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/CalendarConsent.kt"
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/CalendarConsent.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/DealWindows.kt"
   ]
 }

@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
@@ -76,7 +77,7 @@ internal fun CalendarConsent(api: TravelDataApi,status: CalendarStatus,refresh: 
     if (status.connected) {
         if (!status.fresh && status.selected) Text(strings.text("deals.time.stale"))
         if (status.checked!=null) Text(strings.dateTime(status.checked.orEmpty()) + " UTC")
-        if (calendars.isEmpty() || error) TextButton({ perform { loadChoices() } }) {
+        if (calendars.isEmpty() || error) TextButton({ perform { loadChoices() } }, androidx.compose.ui.Modifier.testTag("deals-calendar-list")) {
             Text(strings.text("deals.time.list"))
         }
         for ((key,name) in calendars) {
