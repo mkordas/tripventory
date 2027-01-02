@@ -78,6 +78,7 @@ internal fun FlightListFilterBar(
     androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().testTag("flight-filters")) {
         val search: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedTextField(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                 value = filter.query,
                 onValueChange = { onChange(filter.copy(query = it)) },
                 label = { Text(strings.text(UiTextAviation.FLIGHT_FILTER_SEARCH)) },
