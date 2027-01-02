@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1288": {
-      "owner": "dot-ios-heap-1288",
-      "expectedHead": "030a226f2036010e8dd591849e1c10ea6823ed88",
-      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
-      "leaseUntil": "2027-01-02T10:32:28.017Z"
-    }
-  }
+  "leases": {}
 }
