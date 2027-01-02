@@ -2068,7 +2068,10 @@ abstract class WebE2ESupport {
         // speculative click. The test-specific direction follows the actual
         // shelf's order; successful matching controls never scroll again.
         for (attempt in 0 until 12) {
-            val rect = settleInMainList(browserBottomInset = browserBottomInset, minimumStableMillis = 350L)
+            val settled = settleInMainList(browserBottomInset = browserBottomInset, minimumStableMillis = 350L)
+            val rect = com.microsoft.playwright.options.BoundingBox().apply {
+                x = settled.x; y = settled.y; width = settled.width; height = settled.height
+            }
             val paneBefore = list.boundingBox() ?: continue
             // A late layout can move a previously framed target outside the
             // browser image. Capture the full real viewport, never an unchecked
