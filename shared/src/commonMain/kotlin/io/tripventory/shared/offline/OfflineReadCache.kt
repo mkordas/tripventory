@@ -573,6 +573,7 @@ class OfflineReadCache(
             writePayload = { key, encoded -> store(key).write(encoded).also { result ->
                 if (result != LocalWriteResult.Stored) { recordOverviewWriteFailure(key, result); onSave?.invoke(key, result) }
             } },
+            clearLegacy = ::removeMigratedLegacyEntry,
             failureRevision = ::overviewFailureRevision,
             report = { key, result -> recordOverviewWriteFailure(key, result); onSave?.invoke(key, result) })
     }
@@ -596,6 +597,8 @@ class OfflineReadCache(
             current = { stillCurrent?.invoke() != false && !overviewPayloadDenied(key) &&
                 stamp.overviewCurrentFor(privateReadRevocations.value, key) },
             allowSecondWindow = stillCurrent != null, keys = ::overviewPeriodKeys,
+            retire = { period -> prepareRecovery(FlightRecovery(period, "null"), false, true) },
+            periodFailureRevision = { overviewFailureRevision(key) },
             writeIndex = { saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, it, false) },
             writePayload = { save(key, serializer, value) },
             failureRevision = { overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) },

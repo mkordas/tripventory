@@ -1368,6 +1368,31 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `foreground period never publishes its index when legacy retirement is rejected`() = runTest {
+        val key = "overview_stats_v3_all"
+        val namespace = "foreground-retire"
+        val legacy = "tripventory.cache.$namespace.$key"
+        val backing = InMemoryCacheStorage()
+        val receipts = mutableListOf<Set<String>>()
+        val storage = object : OfflineCacheStorage by backing {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                receipts += keys
+                return keys != setOf(legacy)
+            }
+        }
+        val cache = OfflineReadCache(MigratingStorage(storage, InMemoryCacheStorage()), namespace)
+        val codec = TopSightsProgressDto.serializer()
+        val value = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
+        assertEquals(LocalWriteResult.Failed("period-retirement-receipt"), cache.saveOverviewPeriod(key, codec, value))
+        assertTrue(receipts.any { it == setOf(legacy) })
+        assertTrue(receipts.none { keys -> keys.any { it.contains("overview_period_keys") } })
+        assertEquals("null", backing.getStringOrNull(legacy))
+        assertEquals("null", ChunkedLocalStore(backing, "tripventory.store.cache.$namespace.$key").read())
+        assertFalse(key in cache.overviewPeriodKeys())
+        assertNull(cache.load(key, codec))
+    }
+
+    @Test
     fun `overview index exact receipt does not wait behind unrelated later writes and false receipt never saves a snapshot`() = runTest {
         val relevant = CompletableDeferred<Boolean>()
         val unrelated = CompletableDeferred<Unit>()
