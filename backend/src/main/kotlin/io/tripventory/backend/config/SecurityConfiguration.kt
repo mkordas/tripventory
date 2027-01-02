@@ -67,6 +67,7 @@ class SecurityConfiguration {
                 ).permitAll()
                 it.requestMatchers(HttpMethod.GET, "/api/v1/public/snapshots/**", "/api/v1/public/live").permitAll()
                 it.requestMatchers(HttpMethod.GET, "/f/**", "/api/v1/public/flights/**").permitAll()
+                it.requestMatchers(HttpMethod.GET, "/api/v1/offline-maps/countries/*/*.pack").permitAll()
                 it.requestMatchers(HttpMethod.HEAD, "/f/**", "/api/v1/public/flights/**").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/api/v1/public/flights/*/guest-join").permitAll()
                 it.requestMatchers(HttpMethod.DELETE, "/api/v1/public/flights/*/guest-join").permitAll()
