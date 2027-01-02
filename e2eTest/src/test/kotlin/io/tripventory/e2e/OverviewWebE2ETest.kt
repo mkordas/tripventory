@@ -299,15 +299,29 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val rejectedUrl = checkNotNull(abortedUrl)
         val expectedFailure = "GET $rejectedUrl: net::ERR_FAILED"
         page.waitForCondition { expectedFailure in failedApiRequests }
+        var observedRetries = 0
+        page.onRequest { request ->
+            if (request.method() == "GET" && request.url() == rejectedUrl) observedRetries++
+        }
         page.unroute(historicalRoute)
+        // The partial-history shelf can move while surrounding content settles.
+        // A stable semantic rectangle can remain one notice-height below the actual
+        // Try again label. Reframe using real gutter input, then require the painted
+        // primary-tinted label before delivering exactly one physical retry.
+        assertThat(retry).containsText("Try again")
+        val target = retry.requirePaintedShelfAction(labelColor = 0x879CF3,
+            scrollTowardShelf = 1.0)
+        assertEquals(0, observedRetries, "Framing the retry must not read history automatically")
         val recovered = page.waitForResponse({ response ->
             response.request().method() == "GET" && response.url() == rejectedUrl && response.ok()
         }) {
-            retry.clickComposeInMainList()
+            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
         }
         assertTrue(recovered.ok(), "The real historical flight retry must succeed")
+        assertEquals(1, observedRetries, "One physical retry must read the exact failed history once")
         panel.scrollComposeInMainList(minimumStableMillis = 350L)
         assertRankedPreview(panel, listOf("CDG", "SIN", "QZZ"))
+        assertThat(panel.locator("#unvisited-history-retry")).hasCount(0)
         assertThat(panel).not().containsText("KRK")
         assertThat(panel).not().containsText("FRA")
         // Consume only the single intentionally aborted GET and console message
