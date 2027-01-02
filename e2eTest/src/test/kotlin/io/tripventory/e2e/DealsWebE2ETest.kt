@@ -44,11 +44,8 @@ class DealsWebE2ETest : WebE2ESupport() {
         captureEvidence("deals-undo-wide")
         scrollTo("#deal-details-fixture")
         page.locator("#deal-details-fixture").clickCompose()
-        frameDetails("#deal-expanded-fixture")
-        withinDealsPane("#deal-expanded-fixture")
-        withinDealsPane("#deal-leg-outbound-fixture")
-        withinDealsPane("#deal-leg-return-fixture")
-        captureEvidence("deals-details-wide")
+        frameDetails("#deal-expanded-fixture", "#deal-leg-outbound-fixture", "#deal-leg-return-fixture")
+        captureEvidence("deals-details-wide", stable = true)
         page.navigate("$webBaseUrl/#/explore/map")
         page.reload()
         page.locator("#explore-map-zoom-in").first().waitFor()
@@ -85,17 +82,13 @@ class DealsWebE2ETest : WebE2ESupport() {
         captureEvidence("deals-undo-phone")
         scrollTo("#deal-details-fixture")
         page.locator("#deal-details-fixture").clickCompose()
-        frameDetails("#deal-expanded-fixture")
-        withinDealsPane("#deal-expanded-fixture")
-        withinDealsPane("#deal-leg-outbound-fixture")
-        withinDealsPane("#deal-leg-return-fixture")
+        frameDetails("#deal-expanded-fixture", "#deal-leg-outbound-fixture", "#deal-leg-return-fixture")
         assertThat(page.getByText("Outbound · 5h")).isVisible()
         assertThat(page.getByText("Return · 5h")).isVisible()
-        captureEvidence("deals-details-phone")
+        captureEvidence("deals-details-phone", stable = true)
         frameDetails("#deal-expanded-price-fixture")
-        withinDealsPane("#deal-expanded-price-fixture")
         assertThat(page.getByText("Save 34.78 PLN with WDC")).isVisible()
-        captureEvidence("deals-details-price-phone")
+        captureEvidence("deals-details-price-phone", stable = true)
     }
 
     @Test
@@ -209,48 +202,149 @@ class DealsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator(id)).isVisible()
     }
 
-    /** Scroll the actual current nested pane, not a stale rectangle or a fixed 310px virtual viewport. */
-    private fun frameDetails(id: String) {
-        val target = page.locator(id)
-        target.waitFor()
-        var lastY: Double? = null
-        var immobile = 0
-        page.waitForCondition {
-            val pane = checkNotNull(page.locator("#deals-results").boundingBox())
-            val outer = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-            val browserBottom = requireNotNull(page.viewportSize()).height - bottomNavigationInset()
-            val top = maxOf(pane.y, outer.y) + 8
-            val bottom = minOf(pane.y+pane.height, outer.y+outer.height, browserBottom) - 8
-            val before = checkNotNull(target.boundingBox())
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            val actual = checkNotNull(target.boundingBox())
-            if (kotlin.math.abs(actual.y - before.y) > 0.5) return@waitForCondition false
-            val visible = actual.y >= top && actual.y+actual.height <= bottom
-            val topBand = top + minOf(160.0, (bottom-top)/3)
-            immobile = if (lastY?.let { kotlin.math.abs(it-actual.y)<0.5 } == true) immobile+1 else 0
-            lastY = actual.y
-            if (visible && (actual.y <= topBand || immobile >= 4)) return@waitForCondition true
-            val distance = actual.y - (top+12)
-            page.mouse().move(pane.x+pane.width/2,(top+bottom)/2)
-            page.mouse().wheel(0.0,distance.coerceIn(-100.0,100.0))
-            false
-        }
-        assertThat(target).isVisible()
+    private data class DealsRect(val x: Double, val y: Double, val width: Double, val height: Double) {
+        val right get() = x + width
+        val bottom get() = y + height
+        fun same(other: DealsRect) = listOf(x - other.x, y - other.y, width - other.width, height - other.height)
+            .all { kotlin.math.abs(it) < 1.0 }
     }
 
-    private fun withinDealsPane(id: String) {
-        val target = page.locator(id)
-        assertThat(target).isVisible()
-        val pane = checkNotNull(page.locator("#deals-results").boundingBox())
-        val outer = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-        val action = checkNotNull(target.boundingBox())
-        val top = maxOf(pane.y, outer.y)
-        val bottom = minOf(pane.y + pane.height, outer.y + outer.height,
-            requireNotNull(page.viewportSize()).height - bottomNavigationInset())
-        check(action.y >= top && action.y + action.height <= bottom &&
-            action.x >= pane.x && action.x + action.width <= pane.x + pane.width) {
-            "$id is clipped: target=$action, pane=$pane, usable vertical range=$top..$bottom"
+    /**
+     * Frame the complete route disclosure (title AND both legs) in the actual nested
+     * scroll pane. The title alone may settle while the expanded, lazy item is still
+     * moving. Read every box and the real navigation in one browser operation.
+     */
+    private fun frameDetails(vararg ids: String) {
+        val keys = ids.map { it.removePrefix("#") } + listOf("deals-results", "main-scroll-list", "navigation-explore")
+        val all = page.locator(keys.joinToString(",") { "#$it" })
+        ids.forEach { page.locator(it).waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED)) }
+        fun frame(): List<DealsRect>? {
+            val raw = all.evaluateAll(
+                """(nodes, keys) => {
+                    const groups = keys.map(id => nodes.filter(n => n.id === id));
+                    if (groups.some(g => g.length !== 1)) return [];
+                    const chosen = groups.map(g => g[0]);
+                    if (chosen.some(n => !n.isConnected || !n.getClientRects().length ||
+                        getComputedStyle(n).visibility !== 'visible')) return [];
+                    return chosen.flatMap(n => {
+                        const r = n.getBoundingClientRect();
+                        return [r.x,r.y,r.width,r.height];
+                    });
+                }""", keys,
+            ) as? List<*> ?: return null
+            if (raw.size != keys.size * 4) return null
+            return raw.chunked(4).map { values ->
+                val b = values.map { (it as? Number)?.toDouble() ?: return null }
+                DealsRect(b[0], b[1], b[2], b[3])
+            }
         }
+        fun same(a: List<DealsRect>?, b: List<DealsRect>) =
+            a != null && a.size == b.size && a.zip(b).all { (left, right) -> left.same(right) }
+        var anchor: List<DealsRect>? = null
+        var stableSince = 0L
+        var samples = 0
+        var lastWheel = 0L
+        var diagnostic = "unavailable"
+        try {
+            page.waitForCondition {
+                val first = frame() ?: run {
+                    anchor = null
+                    return@waitForCondition false
+                }
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val actual = frame() ?: run {
+                    anchor = null
+                    return@waitForCondition false
+                }
+                val viewport = requireNotNull(page.viewportSize())
+                val pane = actual[ids.size]
+                val outer = actual[ids.size + 1]
+                val navigation = actual[ids.size + 2]
+                val navTop = if (navigation.y > viewport.height / 2) navigation.y else viewport.height - 10.0
+                val left = maxOf(0.0, pane.x, outer.x)
+                val right = minOf(viewport.width.toDouble(), pane.right, outer.right)
+                val top = maxOf(0.0, pane.y, outer.y) + 8
+                val bottom = minOf(pane.bottom, outer.bottom, navTop) - 8
+                val targets = actual.take(ids.size)
+                val groupTop = targets.minOf { it.y }
+                val groupBottom = targets.maxOf { it.bottom }
+                diagnostic = "targets=${ids.zip(targets)}, pane=$pane, outer=$outer, nav=$navigation, usable=$left..$right/$top..$bottom"
+                if (!same(first, actual)) {
+                    anchor = null
+                    return@waitForCondition false
+                }
+                val inside = targets.all { it.width > 0 && it.height > 0 && it.x >= left && it.right <= right &&
+                    it.y >= top && it.bottom <= bottom }
+                if (inside) {
+                    if (!same(anchor, actual)) {
+                        anchor = actual
+                        stableSince = System.nanoTime()
+                        samples = 1
+                        return@waitForCondition false
+                    }
+                    samples++
+                    if (samples < 4 || System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
+                    // The canvas can visibly lag its semantics mirror. Require actual
+                    // painted card surfaces and readable text for every leg / price.
+                    val image = javax.imageio.ImageIO.read(page.screenshot().inputStream()) ?: return@waitForCondition false
+                    if (!targets.zip(ids).all { (box, id) ->
+                            !id.startsWith("#deal-leg-") && !id.startsWith("#deal-expanded-price-") ||
+                                hasPaintedDealDetail(image, box, viewport.width, viewport.height)
+                        }) return@waitForCondition false
+                    val afterPaint = frame()
+                    if (afterPaint == null || !same(actual, afterPaint)) {
+                        anchor = null
+                        return@waitForCondition false
+                    }
+                    return@waitForCondition true
+                }
+                anchor = null
+                samples = 0
+                val spare = (bottom - top) - (groupBottom - groupTop)
+                if (spare < 0.0) return@waitForCondition false
+                if (System.nanoTime() - lastWheel >= 300_000_000L) {
+                    // Scroll the real inner pane toward the whole disclosure, not
+                    // a fixed title rectangle or the outer page.
+                    val delta = (groupTop - (top + minOf(12.0, spare / 2))).coerceIn(-100.0,100.0)
+                    page.mouse().move(pane.x + pane.width / 2, (top + bottom) / 2)
+                    page.mouse().wheel(0.0, delta)
+                    lastWheel = System.nanoTime()
+                }
+                false
+            }
+        } catch (failure: com.microsoft.playwright.TimeoutError) {
+            throw IllegalStateException("Deal detail did not settle fully inside its pane: $diagnostic", failure)
+        }
+        ids.forEach { assertThat(page.locator(it)).isVisible() }
+    }
+
+    /** Actual Surface fill plus distinct title and body text; blank/stale canvas fails. */
+    private fun hasPaintedDealDetail(image: java.awt.image.BufferedImage, box: DealsRect, width: Int, height: Int): Boolean {
+        val sx = image.width.toDouble() / width
+        val sy = image.height.toDouble() / height
+        val x0 = ((box.x + 8) * sx).toInt()
+        val x1 = ((box.right - 8) * sx).toInt()
+        val y0 = ((box.y + 8) * sy).toInt()
+        val y1 = ((box.bottom - 8) * sy).toInt()
+        if (x0 < 0 || y0 < 0 || x1 > image.width || y1 > image.height || x1 <= x0 || y1 <= y0) return false
+        var surface = 0
+        var titleInk = 0
+        var bodyInk = 0
+        val split = y0 + ((y1 - y0) * 0.30).toInt()
+        for (y in y0 until y1) for (x in x0 until x1) {
+            val rgb = image.getRGB(x,y)
+            val r = rgb shr 16 and 255
+            val g = rgb shr 8 and 255
+            val b = rgb and 255
+            if (kotlin.math.abs(r - 23) <= 12 && kotlin.math.abs(g - 30) <= 12 && kotlin.math.abs(b - 45) <= 12) surface++
+            if (minOf(r,g,b) > 175 && maxOf(r,g,b)-minOf(r,g,b) < 60) {
+                if (y < split) titleInk++ else bodyInk++
+            }
+        }
+        return surface > (x1-x0)*(y1-y0)/2 &&
+            titleInk >= (24*sx*sy).toInt().coerceAtLeast(1) &&
+            bodyInk >= (80*sx*sy).toInt().coerceAtLeast(1)
     }
 
     private fun aboveNavigation(id: String) {
