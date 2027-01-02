@@ -1,9 +1,11 @@
 package io.tripventory.publicweb.web
 
+import io.tripventory.flightshare.api.PublicFlightShareController
 import io.tripventory.privacy.application.PrivacyService
 import io.tripventory.publicweb.catalogue.PublicLocale
 import io.tripventory.publicweb.catalogue.PublicWebI18n
 import io.tripventory.shared.api.PublicRedactedSnapshotDto
+import jakarta.servlet.http.HttpServletRequest
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpHeaders
@@ -21,7 +23,8 @@ import org.springframework.web.bind.annotation.RestController
  *   [PrivacyService.resolvePublicSnapshot] contract (checking syntax, expiry, revocation, and
  *   `ONLY_ME` effective visibility on every read). Generic brand OG metadata is ALWAYS served
  *   so link-preview crawlers never receive personal data.
- * - `/s/flight/{token}`, `/trips/{shareId}`, and `/u/{username}` remain fail-closed `404`
+ * - Flight aliases use the same guest page and access checks as /f/{token}.
+ * - `/trips/{shareId}`, and `/u/{username}` remain fail-closed `404`
  *   until their respective backend share/discoverability contracts exist on `main`.
  */
 @RestController
@@ -29,6 +32,7 @@ class PublicSharePageController(
     private val layout: PublicHtmlLayout,
     private val i18n: PublicWebI18n,
     private val privacyService: ObjectProvider<PrivacyService>,
+    private val flights: PublicFlightShareController? = null,
 ) {
     @GetMapping("/s/{token}", produces = [MediaType.TEXT_HTML_VALUE])
     fun snapshotEn(@PathVariable token: String): ResponseEntity<String> = resolveSnapshot(PublicLocale.EN, token)
@@ -37,10 +41,14 @@ class PublicSharePageController(
     fun snapshotPl(@PathVariable token: String): ResponseEntity<String> = resolveSnapshot(PublicLocale.PL, token)
 
     @GetMapping("/s/flight/{token}", produces = [MediaType.TEXT_HTML_VALUE])
-    fun flightShareEn(@PathVariable token: String): ResponseEntity<String> = unavailable(PublicLocale.EN, "/s/flight")
+    fun flightShareEn(@PathVariable token: String, request: HttpServletRequest? = null): ResponseEntity<String> =
+        if (flights != null && request != null) flights.guestPage(token, "en", request)
+        else unavailable(PublicLocale.EN, "/s/flight")
 
     @GetMapping("/pl/s/flight/{token}", produces = [MediaType.TEXT_HTML_VALUE])
-    fun flightSharePl(@PathVariable token: String): ResponseEntity<String> = unavailable(PublicLocale.PL, "/s/flight")
+    fun flightSharePl(@PathVariable token: String, request: HttpServletRequest? = null): ResponseEntity<String> =
+        if (flights != null && request != null) flights.guestPage(token, "pl", request)
+        else unavailable(PublicLocale.PL, "/s/flight")
 
     @GetMapping("/trips/{shareId}", produces = [MediaType.TEXT_HTML_VALUE])
     fun tripShareEn(@PathVariable shareId: String): ResponseEntity<String> = unavailable(PublicLocale.EN, "/trips")

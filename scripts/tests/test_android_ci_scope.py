@@ -10,6 +10,7 @@ class AndroidCiScopeTest(unittest.TestCase):
         android = workflow.split("  verify-android:", 1)[1]
         self.assertIn("verifyAndroidBuild :androidApp:assembleDebugAndroidTest -Ptripventory.androidOnly=true", android)
         self.assertIn("verifyAndroidDevice -Ptripventory.androidOnly=true", android)
+        self.assertIn("-Pandroid.testInstrumentationRunnerArguments.notClass=io.tripventory.android.TravelModeDeviceSetup", android)
         self.assertEqual(2, workflow.count("-Ptripventory.androidOnly=true"))
 
     def test_native_gps_visual_evidence_is_collected_from_connected_test_output(self):
