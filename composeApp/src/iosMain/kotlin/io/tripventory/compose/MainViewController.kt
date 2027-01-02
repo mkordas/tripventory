@@ -44,3 +44,12 @@ fun FlightRadarSmokeViewController(): UIViewController = ComposeUIViewController
     val density = if (large) Density(native.density, fontScale = 2f) else native
     CompositionLocalProvider(LocalDensity provides density) { FlightRadarSmokeHost() }
 }
+
+/** Actual product panels with synthetic data; Swift exposes them only on Debug simulator. */
+fun NativeTravelFilmExportSmokeViewController(): UIViewController = ComposeUIViewController {
+    io.tripventory.compose.motion.export.NativeMotionProductSmokeHost(wrapped = false)
+}
+
+fun NativeWrappedExportSmokeViewController(): UIViewController = ComposeUIViewController {
+    io.tripventory.compose.motion.export.NativeMotionProductSmokeHost(wrapped = true)
+}

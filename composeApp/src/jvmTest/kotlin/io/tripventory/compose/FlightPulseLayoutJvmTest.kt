@@ -76,19 +76,47 @@ class FlightPulseLayoutJvmTest {
                         assertTrue(it.left >= 0 && it.right <= width && it.width >= 44f && it.height >= 44f,
                             "Reachable, unclipped deadline control: $it at width $width")
                     }
-                    val layouts = mutableListOf<TextLayoutResult>()
+                    val layouts = mutableListOf<Pair<SemanticsNode, TextLayoutResult>>()
                     fun inspect(node: SemanticsNode) {
-                        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                        val results = mutableListOf<TextLayoutResult>()
+                        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+                        layouts += results.map { node to it }
                         node.children.forEach(::inspect)
                     }
                     scene.semanticsOwners.forEach { inspect(it.unmergedRootSemanticsNode) }
                     listOf(strings.text(UiTextAviation.PULSE_GATE, "A08 → A24"),
                         strings.text(UiTextAviation.PULSE_MIN), strings.text(UiTextAviation.PULSE_MAX),
-                        strings.text(UiTextAviation.PULSE_AGE, 1)).forEach { expected ->
-                        assertTrue(layouts.any { expected == it.layoutInput.text.text }, expected)
+                        strings.text(UiTextAviation.PULSE_AGE, 1), strings.text(UiTextAviation.PULSE_CAR),
+                        strings.date("2028-05-01"), strings.text(UiTextAviation.AIRPORT_PASSPORT_CLOCK),
+                        "23:00", "20", "35").forEach { expected ->
+                        assertTrue(layouts.any { expected == it.second.layoutInput.text.text }, expected)
                     }
-                    val clipped = layouts.filter { it.hasVisualOverflow }
-                    assertTrue(clipped.isEmpty(), clipped.joinToString { "${it.layoutInput.text} ${it.size}" })
+                    // Skia may report the paragraph's full constraint width for short
+                    // chip/text-field content, even when the rendered text fits. Test
+                    // the visible lines instead, permitting only one raster pixel of
+                    // rounding (also used by OverviewPeriodLayoutJvmTest). A missing
+                    // line, ellipsis, or actual out-of-bounds text still fails.
+                    for ((leaf, layout) in layouts) {
+                        val box = leaf.boundsInRoot
+                        val maxWidth = minOf(box.width, layout.size.width.toFloat())
+                        val maxHeight = minOf(box.height, layout.size.height.toFloat())
+                        val value = layout.layoutInput.text.text
+                        val complete = layout.lineCount > 0 &&
+                            layout.getLineEnd(layout.lineCount - 1) == value.length &&
+                            !layout.multiParagraph.didExceedMaxLines &&
+                            (0 until layout.lineCount).all { line ->
+                                !layout.isLineEllipsized(line) && layout.getLineLeft(line) >= -1f &&
+                                    layout.getLineTop(line) >= -1f &&
+                                    layout.getLineRight(line) <= maxWidth + 1f &&
+                                    layout.getLineBottom(line) <= maxHeight + 1f
+                            }
+                        assertTrue(complete && box.width >= leaf.size.width - 1 &&
+                            box.height >= leaf.size.height - 1,
+                            "Clipped '$value' at width=$width fontScale=$fontScale: visible=$box, " +
+                                "layout=${layout.size}, paragraph=${layout.multiParagraph.width}×${layout.multiParagraph.height}, " +
+                                "lines=${(0 until layout.lineCount).map { line -> listOf(layout.getLineLeft(line),
+                                    layout.getLineTop(line), layout.getLineRight(line), layout.getLineBottom(line)) }}")
+                    }
                 } finally {
                     scene.close()
                 }
