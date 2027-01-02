@@ -1966,7 +1966,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `overview shows one margin note and hides it after not today`() = withFailureArtifact {
         val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
         val prior = today.minusYears(4)
-        seedManualFlight("LO391", "WAW", "KRK", "${prior}T08:00", "${prior}T09:00")
+        seedManualFlight("LH1391", "KRK", "FRA", "${prior}T08:00", "${prior}T09:40")
         page.navigate("$webBaseUrl/#/overview")
         val card = page.locator("#margin-note-card")
         card.waitFor()
@@ -1990,7 +1990,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `phone overview keeps the margin note above navigation`() = withFailureArtifact {
         val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
         val prior = today.minusYears(4)
-        seedManualFlight("LO392", "WAW", "KRK", "${prior}T08:00", "${prior}T09:00")
+        seedManualFlight("LH1392", "KRK", "FRA", "${prior}T08:00", "${prior}T09:40")
         page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/overview")
         val card = page.locator("#margin-note-card")
