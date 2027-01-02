@@ -152,6 +152,7 @@ data class ManualFlightBody(
     @field:Size(max = 3) val carrierCode: String? = null,
     val departureSpanStart: String? = null,
     val departureSpanEnd: String? = null,
+    val excludeFromRecurringSharing: Boolean = false,
 ) {
     fun toCommand(clientMutationId: UUID): ManualFlightCommand {
         val parsed = runCatching { FlightStatus.valueOf(status.uppercase()) }
@@ -170,6 +171,7 @@ data class ManualFlightBody(
             carrierCode = carrierCode,
             departureSpanStart = departureSpanStart,
             departureSpanEnd = departureSpanEnd,
+            excludeFromRecurringSharing = excludeFromRecurringSharing,
         )
     }
 }
@@ -388,4 +390,3 @@ private fun FlightStatisticsSummary.toResponse() = FlightStatisticsResponse(
     monthlyActivity = monthlyActivity.map { it.toResponse() },
     availableYears = availableYears
 )
-

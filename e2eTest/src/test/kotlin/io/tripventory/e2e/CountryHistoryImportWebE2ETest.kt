@@ -88,11 +88,26 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-import-tab-countries")).hasCount(0)
         page.navigate("$webBaseUrl/#/explore/countries")
         val tab = page.locator("#country-memories-open")
+        // Sample the target and list in one browser observation. On a slow software
+        // canvas the serial element lookups can consume the whole geometry budget
+        // even though the outlined action is already visibly inside the viewport.
+        fun openMemories() {
+            assertThat(tab).isEnabled()
+            val box = tab.requireStablePaintedBounds(
+                // The recovery visit may expose a stable, non-overlapping storage notice.
+                allowStableNotice = true,
+                reframeOnShift = true,
+                paintReady = ::hasOverviewDisclosureOutline,
+            )
+            // Exactly one physical click after the real outlined control is painted
+            // and stable; retain the strict list inset and HTTP response assertions.
+            page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+        }
         tab.waitFor()
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { tab.clickPaintedControl("main-scroll-list", allowStableNotice = true, reframeOnShift = true) }
+            { openMemories() }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
@@ -130,7 +145,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         admitRetry = false
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { tab.clickPaintedControl("main-scroll-list", allowStableNotice = true, reframeOnShift = true) }
+            { openMemories() }
         )
         assertEquals(409, offlineRead.status())
         assertThat(page.locator("#country-memories-back")).isVisible()
