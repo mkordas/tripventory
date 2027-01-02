@@ -673,6 +673,16 @@ class UnescoWebE2ETest : WebE2ESupport() {
     private fun awaitPersonalCollectionShelf() {
         page.locator("#world-set-countries").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         page.locator("#world-set-airports-crown_jewels").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        // Crown Jewels is also present with zero identifiable airports. It alone
+        // does not prove the delayed real airport catalogue has reached this shelf.
+        // These nonempty sets are present in the seeded E2E catalogue's settled
+        // projection in both desktop and phone layouts; they expand the shelf above
+        // the personal collection, so wait for them before seating the pointer.
+        for (id in listOf("mega_hubs", "extreme_approaches_stol", "vaulted_legends")) {
+            page.locator("#world-set-airports-$id").waitFor(
+                Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED),
+            )
+        }
         assertThat(page.locator("#explore-sets-loading")).hasCount(0)
         assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
     }
@@ -775,6 +785,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.fillCompose("Add a place", name)
         val option = page.locator("#collection-add-$id")
         assertThat(option).containsText(name)
+        awaitPersonalCollectionShelf()
         // Both prior failures clicked a stable semantic rectangle over a different
         // actual painted region. Scroll the real list, require the primary label
         // ink in the option, then make one physical click and prove the exact write.
