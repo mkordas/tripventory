@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1290": {
-      "owner": "dot-b0917-pr1290-safety-complete",
-      "expectedHead": "9723b3db990c3f4a6238e42e241e15eaaed90d2f",
-      "baseHead": "5ddc02dc4990a5f59c527d621b8a9a89d6367ac6",
-      "leaseUntil": "2027-01-02T08:33:05.971Z"
-    }
-  }
+  "leases": {}
 }
