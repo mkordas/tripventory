@@ -47,12 +47,30 @@ class YearMapWebE2ETest : WebE2ESupport() {
         // The entire stage must fit above the real navigation, not merely the overlay viewport.
         val play = page.locator("#year-map-play")
         val stageInset = inset + 16 // navigation icons are inset from the bar's painted top
-        play.scrollComposeIntoView(bottomInset = stageInset, minimumStableMillis = 180)
+        // Scroll the whole film and controls together. Centering the play button alone
+        // scrolls past the top of the portrait (the canvas is not a DOM scroller).
+        val stage = page.locator("#year-map-stage")
+        val posterHeight = requireNotNull(preview.boundingBox()).width * 16.0 / 9.0
+        // The clipped semantics rectangle can be smaller than the logical stage.
+        // Require space for the actual portrait and at least the 56dp play row and its gap.
+        stage.scrollComposeInMainList(browserBottomInset = stageInset, minimumStableMillis = 180,
+            minimumTargetHeight = posterHeight + 64.0)
         val bounds = requireNotNull(play.boundingBox())
         val picture = requireNotNull(preview.boundingBox())
-        val visibleBottom = requireNotNull(page.viewportSize()).height - stageInset
-        assertTrue(bounds.y + bounds.height <= visibleBottom, "Playback button is above navigation: $bounds")
-        assertTrue(picture.y >= 0 && picture.y + picture.height <= visibleBottom, "Full poster fits: $picture")
+        val scrub = requireNotNull(page.locator("#year-map-scrub").boundingBox())
+        val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        val visibleBottom = minOf(pane.y + pane.height, requireNotNull(page.viewportSize()).height - stageInset)
+        fun fullyVisible(box: com.microsoft.playwright.options.BoundingBox) =
+            box.width > 0 && box.height > 0 && box.x >= pane.x && box.x + box.width <= pane.x + pane.width + 1 &&
+                box.y >= pane.y && box.y + box.height <= visibleBottom
+        fun coordinates(box: com.microsoft.playwright.options.BoundingBox) = "${box.x},${box.y} ${box.width}x${box.height}"
+        assertTrue(fullyVisible(bounds), "Playback above navigation: ${coordinates(bounds)}")
+        assertTrue(fullyVisible(scrub), "Scrubber above navigation: ${coordinates(scrub)}")
+        assertTrue(fullyVisible(picture), "Full poster fits: ${coordinates(picture)}; pane=${coordinates(pane)}")
+        assertTrue(kotlin.math.abs(picture.height - picture.width * 16.0 / 9.0) <= 2.0,
+            "Full 9:16 poster, not clipped: ${coordinates(picture)}")
+        assertTrue(picture.y + picture.height <= scrub.y + 1 && scrub.y + scrub.height <= bounds.y + 1,
+            "Poster and transport do not overlap")
         capture()
         // Hiding the places takes them out of the spoken film at once.
         tap("year-map-figures")

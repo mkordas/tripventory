@@ -395,10 +395,10 @@ private fun YearMapPlayer(
         }
 
         if (wide) Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            StudioStage(width) { Preview(); Transport() }
+            StudioStage(width, modifier = Modifier.testTag("year-map-stage")) { Preview(); Transport() }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(18.dp)) { Details() }
         } else Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            StudioStage(null) { Preview(); Transport() }
+            StudioStage(null, modifier = Modifier.testTag("year-map-stage")) { Preview(); Transport() }
             Details()
         }
     }
