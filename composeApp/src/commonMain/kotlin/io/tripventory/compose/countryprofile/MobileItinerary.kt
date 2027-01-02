@@ -61,8 +61,9 @@ internal fun orderMobileFlights(flights: List<SavedFlightOption>): List<MobileFl
             ?: flight.mobileArrival()
         MobileFlightTime(flight, departure, order)
     }
-    // With no usable clock at all, keep the source order instead of moving a missing leg to the front.
-    return if (timed.any { it.order == null }) timed else timed.sortedBy { it.order }
+    // Keep an undated leg in its source slot as a boundary. Other legs still sort by UTC.
+    val ordered = timed.filter { it.order != null }.sortedBy { it.order }.iterator()
+    return timed.map { if (it.order == null) it else ordered.next() }
 }
 
 /** Require an unambiguous country. A nearby coastline is not evidence of island coverage. */

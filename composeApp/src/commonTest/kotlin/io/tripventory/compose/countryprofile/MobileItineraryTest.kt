@@ -72,8 +72,12 @@ class MobileItineraryTest {
         val ordered = orderMobileFlights(listOf(connection, inbound))
         assertEquals(listOf(inbound, connection), ordered.map { it.flight })
         assertEquals(null, ordered.last().departure)
-        assertEquals(inbound, orderMobileFlights(listOf(inbound,
-            connection.copy(scheduledDepartureInstant = null, scheduledArrivalInstant = null))).first().flight)
+        val undated = connection.copy(id = "TEST-UNDATED", scheduledDepartureInstant = null, scheduledArrivalInstant = null)
+        assertEquals(listOf(inbound, undated), orderMobileFlights(listOf(inbound, undated)).map { it.flight })
+        assertEquals(listOf(inbound, connection, undated),
+            orderMobileFlights(listOf(connection, inbound, undated)).map { it.flight })
+        assertEquals(listOf(inbound, undated, connection),
+            orderMobileFlights(listOf(connection, undated, inbound)).map { it.flight })
     }
 
     @Test fun actualOffsetWinsAcrossTheDateLine() {
