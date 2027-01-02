@@ -35,6 +35,26 @@ class PendingWriteFenceTest {
     }
 
     @Test
+    fun successfulExactIndexReceiptDoesNotWaitForAnOlderUnrelatedCallback() = runTest {
+        val fence = PendingWriteFence()
+        val unrelated = fence.enqueue("catalogue.manifest")
+        val chunk = fence.enqueue("overview_period_keys.g1.c0")
+        val manifest = fence.enqueue("overview_period_keys.manifest")
+        val receipt = async { fence.await(setOf("overview_period_keys.g1.c0", "overview_period_keys.manifest")) }
+        val drained = async { fence.awaitAll() }
+        runCurrent()
+        fence.complete("overview_period_keys.g1.c0", chunk)
+        runCurrent()
+        assertFalse(receipt.isCompleted)
+        fence.complete("overview_period_keys.manifest", manifest)
+        runCurrent()
+        assertTrue(receipt.await())
+        assertFalse(drained.isCompleted)
+        fence.complete("catalogue.manifest", unrelated)
+        drained.await()
+    }
+
+    @Test
     fun chunkReceiptRequiresExactManifestAndReadbackAfterWait() = runTest {
         val storage = object : OfflineCacheStorage {
             val values = mutableMapOf<String, String>()
