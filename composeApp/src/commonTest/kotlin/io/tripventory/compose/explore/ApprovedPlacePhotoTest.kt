@@ -23,4 +23,13 @@ class ApprovedPlacePhotoTest {
             parseApprovedPlacePhotos("$header\n" + row.replace("commons.wikimedia.org", "example.com"))
         }
     }
+
+    @Test
+    fun aFounderPhotoNamesOnlyTheFounder() {
+        val profile = "https://www.instagram.com/michal_k_photos/"
+        val own = listOf(id, "b".repeat(64), "Michał Kordas", "© Michał Kordas", profile, profile, "Resized, metadata removed", "test-release").joinToString("\t")
+        assertEquals("Michał Kordas", parseApprovedPlacePhotos("$header\n$own").getValue(id).creator)
+        assertFailsWith<IllegalArgumentException> { parseApprovedPlacePhotos("$header\n" + own.replaceFirst("Michał Kordas", "Example author")) }
+        assertFailsWith<IllegalArgumentException> { parseApprovedPlacePhotos("$header\n" + own.replace(profile, "https://example.com/")) }
+    }
 }

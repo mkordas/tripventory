@@ -136,6 +136,7 @@ object PersonalArchiveValidator {
             attractionAchievements = archive.attractionAchievements.size,
             wantEpisodes = archive.wantEpisodes.size,
             motionProjects = archive.motionProjects.size,
+            travelPlans = archive.travelPlans.size,
             privateMemories = archive.privateMemories.size
         )
 

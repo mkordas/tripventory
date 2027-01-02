@@ -20,6 +20,8 @@ import io.tripventory.shared.api.ArchiveTrackPointDto
 import io.tripventory.shared.api.ArchiveVisitDto
 import io.tripventory.shared.api.PersonalArchiveTravelContextDto
 import io.tripventory.shared.api.TravelBaseDto
+import io.tripventory.shared.api.TravelPlanDto
+import io.tripventory.shared.api.TravelPlanStopDto
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
@@ -487,6 +489,14 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
      */
     fun eraseAllUserData(userId: UUID): Map<String, Int> {
         val counts = linkedMapOf<String, Int>()
+        counts["founder_subject"] = jdbc.update("DELETE FROM founder_subject WHERE owner_user_id = ?", userId)
+        counts["founder_mark"] = jdbc.update("DELETE FROM founder_mark WHERE owner_user_id = ?", userId)
+        counts["founder_fact_check"] = jdbc.update("DELETE FROM founder_fact_check WHERE owner_user_id = ?", userId)
+        counts["founder_public_metric"] = jdbc.update("DELETE FROM founder_public_metric WHERE owner_user_id = ?", userId)
+        counts["founder_audit"] = jdbc.update("DELETE FROM founder_audit WHERE owner_user_id = ?", userId)
+        counts["founder_pack_acceptance"] = jdbc.update("DELETE FROM founder_pack_acceptance WHERE owner_user_id = ?", userId)
+        counts["founder_viewer_preference"] = jdbc.update("DELETE FROM founder_viewer_preference WHERE user_id = ?", userId)
+        counts["travel_plan"] = jdbc.update("DELETE FROM travel_plan WHERE user_id = ?", userId)
         counts["discovery_prompt_dismissal"] = jdbc.update("DELETE FROM discovery_prompt_dismissal WHERE user_id = ?", userId)
         counts["flight_quality_issue"] = jdbc.update("DELETE FROM flight_quality_issue WHERE user_id = ?", userId)
         counts["flight_country_stay_override"] = jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)
@@ -626,6 +636,22 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         counts["oidc_identity"] = jdbc.update("DELETE FROM oidc_identity WHERE user_id = ?", userId)
         counts["app_user"] = jdbc.update("DELETE FROM app_user WHERE id = ?", userId)
         return counts
+    }
+
+    fun loadTravelPlans(userId: UUID): List<TravelPlanDto> {
+        val stops = jdbc.query(
+            """SELECT s.plan_id, s.planned_on, e.id, e.entity_type, e.canonical_name
+                 FROM travel_plan_stop s JOIN travel_plan p ON p.id = s.plan_id JOIN geo_entity e ON e.id = s.geo_entity_id
+                WHERE p.user_id = ? ORDER BY s.plan_id, s.position""",
+            { rs, _ -> rs.getString("plan_id") to TravelPlanStopDto(
+                rs.getString("id"), rs.getString("entity_type"), rs.getString("canonical_name"), rs.getString("planned_on")) },
+            userId,
+        ).groupBy({ it.first }, { it.second })
+        return jdbc.query(
+            "SELECT id, title, starts_on FROM travel_plan WHERE user_id = ? ORDER BY starts_on, id",
+            { rs, _ -> TravelPlanDto(rs.getString("id"), rs.getString("title"), rs.getString("starts_on"), stops[rs.getString("id")].orEmpty()) },
+            userId,
+        )
     }
 
     fun loadMotionProjects(userId: UUID): List<ArchiveMotionProjectDto> {

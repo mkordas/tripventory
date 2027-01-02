@@ -26,6 +26,11 @@ class DataDoctorTest(unittest.TestCase):
         for value in ("nan", "inf", "91", ""):
             self.assertFalse(doctor.point_ok({"latitude": value, "longitude": "0"}))
 
+    def test_photo_metadata_is_found_before_the_image_data(self):
+        plain = b"\xff\xd8\xff\xdb\x00\x04ab\xff\xda"
+        self.assertFalse(doctor.carries_metadata(plain + b"\xff\xe1\x00\x04gp"))
+        self.assertTrue(doctor.carries_metadata(b"\xff\xd8\xff\xe0\x00\x04ab\xff\xe1\x00\x04gp\xff\xda"))
+
     def test_country_metric_evidence_matches_value_and_period(self):
         row = dict(metric="POPULATION", key="PL", value="100", period="2025-12-31",
                    status="OFFICIAL_ROUNDED", scope="Year-end population", source="https://example.org/stats",

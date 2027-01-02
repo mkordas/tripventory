@@ -80,14 +80,14 @@ internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<
     }
 
     fun fitViewport(
-        width: Float, height: Float, attractionContext: Boolean, closeLinks: Boolean = false, regional: Boolean = false,
+        width: Float, height: Float, attractionContext: Boolean, closeLinks: Boolean = false, regional: Boolean = false, countryScale: Boolean = false,
     ): FlightRouteViewport {
         if (all.isEmpty()) return FlightRouteViewport(1f, 0f, 0f)
         val minLat = all.minOf { it.latitude }
         val maxLat = all.maxOf { it.latitude }
         val minLon = all.minOf { it.longitude }
         val maxLon = all.maxOf { it.longitude }
-        val local = !regional && attractionContext && localAnchor(includeCluster = closeLinks) != null
+        val local = !regional && !countryScale && attractionContext && localAnchor(includeCluster = closeLinks) != null
         val close = local && (closeLinks || all.size > 1)
         val halfLat = maxOf((maxLat - minLat) / 2, if (close) 0.055 else if (regional) REGIONAL_HALF_SPAN_LAT else if (local) 0.19 else if (attractionContext) CONTEXT_HALF_SPAN_LAT else MIN_HALF_SPAN_LAT)
         val halfLon = maxOf((maxLon - minLon) / 2, if (close) 0.095 else if (regional) REGIONAL_HALF_SPAN_LON else if (local) 0.34 else if (attractionContext) CONTEXT_HALF_SPAN_LON else MIN_HALF_SPAN_LON)
@@ -182,16 +182,22 @@ internal fun EntityGeometryMap(
     }
     val revision = catalogue?.snapshotUpdates?.collectAsState()?.value
     val languageCode = LocalUiStrings.current.language.code
-    var landmarks by remember(catalogue, landmarkAnchor, entityId, revision, languageCode) {
-        mutableStateOf(emptyList<LocalLandmark>())
+    var resolvedLandmarks by remember(catalogue, landmarkAnchor, entityId, revision, languageCode) {
+        mutableStateOf<List<LocalLandmark>?>(null)
     }
     LaunchedEffect(catalogue, landmarkAnchor, entityId, revision, languageCode) {
         if (catalogue != null && landmarkAnchor != null && entityId != null) {
-            landmarks = cancellableRunCatching {
+            resolvedLandmarks = cancellableRunCatching {
                 nearbyLandmarks(catalogue.all(), landmarkAnchor, entityId, languageCode)
             }.getOrNull().orEmpty()
         }
     }
+    val landmarks = resolvedLandmarks.orEmpty()
+    // An unresolved catalogue is not an empty neighbourhood. Start with the local frame and
+    // use country context for a confirmed lone place (or when no catalogue can resolve one).
+    val contextResolved = catalogue == null || entityId == null || resolvedLandmarks != null
+    val alone = !regional && landmarkAnchor != null && contextResolved && linked.isEmpty() &&
+        landmarks.none { it.isBeside(landmarkAnchor) }
     val markerPoint = shape.singleLandmarkAnchor()?.takeIf { attractionContext }?.takeIf { !artKey.isNullOrBlank() }
     val markerDrawing = drawing?.takeIf { markerPoint != null }
     val language = LocalUiStrings.current.language
@@ -230,8 +236,8 @@ internal fun EntityGeometryMap(
             mapCaption, style = captionStyle, maxLines = 2, overflow = TextOverflow.Ellipsis,
             constraints = Constraints(maxWidth = captionMaxWidth),
         ).size else null
-        val viewport = remember(shape, widthPx, heightPx, attractionContext, closeLinks, regional) {
-            shape.fitViewport(widthPx, heightPx, attractionContext, closeLinks, regional)
+        val viewport = remember(shape, widthPx, heightPx, attractionContext, closeLinks, regional, alone) {
+            shape.fitViewport(widthPx, heightPx, attractionContext, closeLinks, regional, countryScale = alone)
         }
         fun screen(lon: Double, lat: Double): Offset {
             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, lat)
@@ -293,7 +299,11 @@ internal fun EntityGeometryMap(
                             val ink = labelStyle.color.copy(alpha = 0.8f)
                             if (kmPerDegree > 1.0) {
                                 val pxPerKm = (screen(lon + 1.0, lat).x - center.x) / kmPerDegree.toFloat()
-                                val steps = if (regional) listOf(500, 200, 100, 50) else listOf(50, 20, 10, 5, 2, 1)
+                                val steps = when {
+                                    regional -> listOf(500, 200, 100, 50)
+                                    alone -> listOf(200, 100, 50, 20, 10, 5, 2, 1)
+                                    else -> listOf(50, 20, 10, 5, 2, 1)
+                                }
                                 val km = steps.firstOrNull { it * pxPerKm <= 82.dp.toPx() }
                                 if (km != null) {
                                     val scaleText = labelMeasurer.measure("$km km", style = labelStyle)
@@ -379,7 +389,7 @@ internal fun EntityGeometryMap(
                             }
                         }
                         // A regional map leaves naming to the card: atlas labels can contradict it on disputed ground.
-                        drawCountryLabels(if (closeLinks || regional) emptyList() else labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
+                        drawCountryLabels(if (regional || (closeLinks && !alone)) emptyList() else labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
                             val lon = point.lon + 360.0 * kotlin.math.round((contextCenterLon - point.lon) / 360.0)
                             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, point.lat)
                             Offset(nx * widthPx * viewport.zoom + viewport.translateX, ny * baseHeight * viewport.zoom + viewport.translateY)
@@ -419,7 +429,11 @@ internal fun EntityGeometryMap(
     }
 }
 
-internal data class LocalLandmark(val name: String, val lon: Double, val lat: Double)
+internal data class LocalLandmark(val name: String, val lon: Double, val lat: Double) {
+    /** True when the close view around [anchor] can show this place. */
+    fun isBeside(anchor: UnwrappedPoint): Boolean =
+        kotlin.math.abs(lat - anchor.latitude) <= 0.055 && kotlin.math.abs(lon - anchor.longitude) <= 0.095
+}
 
 internal fun nearbyLandmarks(
     entries: List<PlaceSnapshotEntryDto>, anchor: UnwrappedPoint, id: String, language: String = "en",

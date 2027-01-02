@@ -360,7 +360,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                         previewCategoryLabel(selectedResult.categoryCode, strings, previewArtKey(selectedResult)))
                     val score = selectedResult.score
                     if (score != null) {
-                        SightScoreProfile(score)
+                        SightScoreProfile(score, showAuthor = false)
                         val other = current.places.firstOrNull { it.id == comparisonId && it.id != selectedResult.id }
                         val otherScore = other?.score
                         if (other != null && otherScore != null) {

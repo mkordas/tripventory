@@ -53,6 +53,14 @@ object JsonLdBuilder {
         put("url", "$baseUrl/")
     }
 
+    fun person(url: String, name: String, sameAs: String): JsonObject = buildJsonObject {
+        put("@type", "Person")
+        put("@id", "$url#person")
+        put("name", name)
+        put("url", url)
+        put("sameAs", sameAs)
+    }
+
     fun breadcrumb(items: List<Pair<String, String>>): JsonObject = buildJsonObject {
         put("@type", "BreadcrumbList")
         put(

@@ -147,6 +147,21 @@ def coordinate_evidence_errors(places, records):
     return errors
 
 
+# The founder's own photographs (TV-1301). The review reference records his release of that exact file.
+OWN_PHOTO_LICENSE = "© Michał Kordas"
+OWN_PHOTO_SOURCE = "https://www.instagram.com/michal_k_photos/"
+
+
+def carries_metadata(data):
+    """True for a JPEG with an EXIF, XMP, IPTC or comment segment before its image data."""
+    position = 2
+    while position + 4 <= len(data) and data[position] == 0xFF and data[position + 1] != 0xDA:
+        if data[position + 1] in (0xE1, 0xED, 0xFE):
+            return True
+        position += 2 + int.from_bytes(data[position + 2:position + 4], "big")
+    return False
+
+
 def approved_photo_errors(folder):
     """Check shipped, bounded JPEG bytes and required human review/attribution metadata."""
     rows = tsv(folder / "approved.tsv")
@@ -157,6 +172,7 @@ def approved_photo_errors(folder):
         "Public domain": "https://creativecommons.org/publicdomain/mark/1.0/",
         **{f"CC {kind} {version}": f"https://creativecommons.org/licenses/{kind.lower()}/{version}/"
            for kind in ("BY", "BY-SA") for version in ("2.0", "3.0", "4.0")},
+        OWN_PHOTO_LICENSE: OWN_PHOTO_SOURCE,
     }
     if len(rows) > 64:
         errors.append("Bundled approved-photo catalog is limited to 64 thumbnails")
@@ -170,7 +186,10 @@ def approved_photo_errors(folder):
             continue
         if not all(v.strip() and len(v) <= 2048 for v in row.values()) or allowed_licenses.get(row["license"]) != row["license_url"]:
             errors.append(f"{identity}: missing attribution, review or permitted licence")
-        if not re.fullmatch(r"https://commons\.wikimedia\.org/wiki/File:[^\s]+", row["source_url"]):
+        if row["license"] == OWN_PHOTO_LICENSE:
+            if row["creator"] != OWN_PHOTO_LICENSE.removeprefix("© ") or row["source_url"] != OWN_PHOTO_SOURCE:
+                errors.append(f"{identity}: an own photo must name its author and source")
+        elif not re.fullmatch(r"https://commons\.wikimedia\.org/wiki/File:[^\s]+", row["source_url"]):
             errors.append(f"{identity}: invalid Commons file source")
         name = f"{digest}.jpg"
         expected_files.add(name)
@@ -185,6 +204,8 @@ def approved_photo_errors(folder):
         size = jpeg_dimensions(data)
         if size is None or any(not 1 <= v <= 768 for v in size):
             errors.append(f"{identity}: not a supported bounded JPEG")
+        if row["license"] == OWN_PHOTO_LICENSE and carries_metadata(data):
+            errors.append(f"{identity}: embedded metadata can hold a location and must be removed")
     if set(p.name for p in folder.iterdir() if p.name != "approved.tsv") != expected_files:
         errors.append("Photo folder contains unregistered or missing assets")
     if sum((folder / f).stat().st_size for f in expected_files if (folder / f).is_file()) > 8 * 1024 * 1024:

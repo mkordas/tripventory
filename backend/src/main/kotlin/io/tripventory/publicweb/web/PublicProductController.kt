@@ -109,6 +109,8 @@ class PublicProductController(
         <section class="prose card-surface">
           <h2>Oceny miejsc i lotnisk</h2>
           <p>Na ocenę od 0 do 100 punktów składają się pierwsze wrażenie (30%), wyjątkowość (25%), znaczenie (20%), atmosfera (15%) i doświadczenie podróżnego (10%). Rankingi obejmują tylko ocenione pozycje opublikowane w katalogu Tripventory.</p>
+          <h2 id="author">Kto ocenia</h2>
+          <p>Autorem oceny Tripventory jest Michał Kordas, założyciel serwisu. Ocenia według tej metodologii także miejsca, których jeszcze nie odwiedził, więc sama ocena nie oznacza wizyty. Wizyty, typy i sprawdzone informacje mają osobne oznaczenia i widać je tylko tam, gdzie je udostępnił.</p>
           <h2>Jak liczymy kraje</h2>
           <p>Możesz liczyć 193 państwa członkowskie ONZ, 195 państw z obserwatorami, 249 krajów i terytoriów według ISO 3166-1 lub 270 pozycji rozszerzonego atlasu. Przy atrakcjach transgranicznych wybierasz odwiedzoną stronę granicy.</p>
           <h2>Loty i odległości</h2>
@@ -120,6 +122,8 @@ class PublicProductController(
         <section class="prose card-surface">
           <h2>Place &amp; airport editorial scores</h2>
           <p>Tripventory scores combine five weighted dimensions on a 0–100 scale: <strong>Wow (30%)</strong>, <strong>Uniqueness (25%)</strong>, <strong>Significance (20%)</strong>, <strong>Atmosphere (15%)</strong>, and <strong>Experience (10%)</strong>. Coverage is incomplete and growing; rankings always state they cover only reviewed entries published in Tripventory's catalogue.</p>
+          <h2 id="author">Who rates</h2>
+          <p>Michał Kordas, the founder of Tripventory, is the author of the Tripventory score. He applies this methodology to places he has yet to visit too, so a score alone does not mean he was there. Visits, picks and checked facts carry their own labels, only where he chose to share them.</p>
           <h2>Country counting definitions</h2>
           <p>Tripventory never hardcodes a single global denominator. Choose UN Member States (193), UN Members + Observers (195), ISO 3166-1 Territories (249), or Extended Atlas (270). Transboundary sights use explicit country-side selection.</p>
           <h2>Flight &amp; distance calculations</h2>

@@ -8,10 +8,10 @@ enum class FunnelEventGroup {
 }
 
 /**
- * Closed 14-event allowlist from docs/architecture/ANONYMOUS_FUNNELS.md (TV-716).
+ * Closed 15-event allowlist from docs/architecture/ANONYMOUS_FUNNELS.md (TV-716).
  *
  * Unknown names, candidate extensions, and extra payload fields are strictly rejected.
- * [FEATURE_SHARE_CREATED] is optional and remains disabled until explicitly approved in TV-718.
+ * [FEATURE_SHARE_CREATED] and [FEATURE_OPENED_FOUNDER] are optional. Each stays disabled until explicitly approved in TV-718.
  */
 enum class FunnelEvent(
     val wireName: String,
@@ -31,11 +31,15 @@ enum class FunnelEvent(
     FEATURE_OPENED_FLIGHTS("feature_opened_flights", FunnelEventGroup.FEATURE),
     FEATURE_OPENED_ROAD_TRIPS("feature_opened_road_trips", FunnelEventGroup.FEATURE),
     FEATURE_OPENED_WRAPPED("feature_opened_wrapped", FunnelEventGroup.FEATURE),
-    FEATURE_SHARE_CREATED("feature_share_created", FunnelEventGroup.FEATURE, optionalApprovalRequired = true);
+    FEATURE_SHARE_CREATED("feature_share_created", FunnelEventGroup.FEATURE, optionalApprovalRequired = true),
+    FEATURE_OPENED_FOUNDER("feature_opened_founder", FunnelEventGroup.FEATURE, optionalApprovalRequired = true);
 
     /** Whether this event may be emitted or ingested under the current approval configuration. */
-    fun isAllowed(shareEventApproved: Boolean = false): Boolean =
-        !optionalApprovalRequired || shareEventApproved
+    fun isAllowed(shareEventApproved: Boolean = false, founderEventApproved: Boolean = false): Boolean = when (this) {
+        FEATURE_SHARE_CREATED -> shareEventApproved
+        FEATURE_OPENED_FOUNDER -> founderEventApproved
+        else -> !optionalApprovalRequired
+    }
 
     /** Produces the exact single-field JSON body `{"event":"<wireName>"}` with zero identifiers or metadata. */
     fun toStrictPayloadJson(): String = """{"event":"$wireName"}"""

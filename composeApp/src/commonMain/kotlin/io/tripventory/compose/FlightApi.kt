@@ -577,7 +577,7 @@ class KtorFlightApi(
  * A non-2xx API response. [message] is the user-facing text from the problem envelope (localized `detail`, then the
  * server's `reason`), or blank when the body had none; [requestId] is the support code shown next to it (TV-281).
  */
-class ApiCallException(val statusCode: Int, override val message: String, val requestId: String? = null) : RuntimeException(message)
+class ApiCallException(val statusCode: Int, override val message: String, val requestId: String? = null, val conflict: String? = null) : RuntimeException(message)
 
 /**
  * Whether a failed mutation should be queued for offline replay: transport failures (anything that is not an

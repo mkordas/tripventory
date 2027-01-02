@@ -1,6 +1,7 @@
 package io.tripventory.compose.telemetry
 
 import io.tripventory.compose.explore.ExploreSection
+import io.tripventory.compose.founder.FounderSection
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.telemetry.FunnelEvent
 import io.tripventory.shared.telemetry.FunnelTelemetryController
@@ -14,6 +15,8 @@ internal fun featureSurface(route: AppRoute): FunnelEvent? = when (route) {
     }
     AppRoute.Flights -> FunnelEvent.FEATURE_OPENED_FLIGHTS
     AppRoute.RoadTrips -> FunnelEvent.FEATURE_OPENED_ROAD_TRIPS
+    // Visits to the founder's public pages only. His own work in the Studio is not counted.
+    is AppRoute.Founder -> FunnelEvent.FEATURE_OPENED_FOUNDER.takeIf { FounderSection.of(route) != FounderSection.STUDIO }
     else -> null
 }
 

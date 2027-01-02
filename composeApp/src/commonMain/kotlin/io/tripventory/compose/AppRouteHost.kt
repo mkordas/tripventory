@@ -280,7 +280,7 @@ internal fun AppRouteHost(
                 val railWidth = appNavigationRailWidth(expandedLayout, strings)
                 val isLogbook = route == AppRoute.Logbook
                 val inFlightJourney = route is AppRoute.FlightJourney
-                val isStoryTaskRoute = route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
+                val isStoryTaskRoute = route.isFocusedPage()
                 val isExploreMapPhone = !expandedLayout &&
                     selectedDestination == AppDestination.EXPLORE &&
                     (route as? AppRoute.Explore)?.let {

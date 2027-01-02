@@ -12,6 +12,7 @@ import java.time.Duration
 data class FunnelTelemetryProperties(
     val enabled: Boolean = false,
     val shareEventApproved: Boolean = false,
+    val founderEventApproved: Boolean = false,
     val perSourcePerMinute: Int = 30,
     val servicePerMinute: Int = 300,
     val maxSourceKeys: Int = 10_000,

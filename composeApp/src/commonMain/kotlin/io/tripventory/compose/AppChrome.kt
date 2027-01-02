@@ -76,11 +76,15 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     }
     is AppRoute.StampAlbum -> AppDestination.ALBUM
     is AppRoute.EntityCard -> if (album != null) AppDestination.ALBUM else AppDestination.EXPLORE
-    is AppRoute.CountryProfile -> AppDestination.EXPLORE
+    is AppRoute.CountryProfile, is AppRoute.Founder -> AppDestination.EXPLORE
     AppRoute.Achievements, is AppRoute.WrappedJourney, is AppRoute.WrappedWorldmark, is AppRoute.WrappedStory -> AppDestination.ACHIEVEMENTS
     is AppRoute.FlyTogether -> AppDestination.FLIGHTS
     AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot, is AppRoute.LiveOdyssey -> AppDestination.OVERVIEW
 }
+
+/** Full pages with their own header and back button, without the shared header, navigation bar or capture. */
+internal fun AppRoute.isFocusedPage(): Boolean =
+    this is AppRoute.TravelStory || this is AppRoute.JourneyDetail || this is AppRoute.Founder
 
 /** Country Memories shares Overview navigation, but not its atlas, widgets or scroll state. */
 internal fun AppRoute.isCountryMemoriesRoute(): Boolean =
@@ -126,7 +130,8 @@ internal fun resolveAppChromeLayout(
     val isSettings = route is AppRoute.Settings
     val isLogbook = route == AppRoute.Logbook
     val inFlightJourney = route is AppRoute.FlightJourney
-    val isStoryTaskRoute = route == AppRoute.MappaMundi || route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
+    // Mappa Mundi contributes its own page in the main list, not StoryFocusedHost.
+    val isStoryTaskRoute = route == AppRoute.MappaMundi || route.isFocusedPage()
     val selectedDestination = route.destination()
     val isExploreMapPhone = !expandedLayout &&
         selectedDestination == AppDestination.EXPLORE &&

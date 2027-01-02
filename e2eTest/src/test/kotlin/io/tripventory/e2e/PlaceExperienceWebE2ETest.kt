@@ -406,7 +406,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(partialAccess).containsText("Step-free access")
         assertThat(partialAccess).containsText("Some areas only")
         assertThat(partialAccess).not().containsText("Moderate")
-        val universalBadge = page.locator("#sight-score-ranked-total")
+        val universalBadge = page.locator("#entity-hero-score")
         universalBadge.scrollComposeInMainList()
         assertThat(universalBadge).isVisible()
         val universalScoreBefore = requireNotNull(universalBadge.textContent()).trim()

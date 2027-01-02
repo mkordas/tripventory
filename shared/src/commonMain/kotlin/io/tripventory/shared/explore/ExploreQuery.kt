@@ -42,6 +42,9 @@ enum class ExploreSort(val scoreDimension: SightScoreDimension? = null) {
     val isScore: Boolean get() = this == SCORE || scoreDimension != null
 }
 
+/** Labels the founder made public (TV-1300). They are separate from the traveller's own status. */
+enum class ExploreFounderFacet { PICK, VISITED, WOULD_RETURN }
+
 /** Composable filter criteria for [ExploreIndex.query] and [ExploreIndex.nodes]. */
 data class ExploreFilter(
     val status: ExploreStatusFilter = ExploreStatusFilter.ALL,
@@ -67,6 +70,9 @@ data class ExploreFilter(
     val stepFreeOnly: Boolean = false,
     /** Drops places with a confirmed high crowd risk; unknown places stay. */
     val excludeHighCrowdRisk: Boolean = false,
+    /** Any of these public labels. [founderIds] holds the places that carry them; the caller loads both together. */
+    val founderFacets: Set<ExploreFounderFacet> = emptySet(),
+    val founderIds: Set<String> = emptySet(),
 ) {
     init {
         require(minimumScoreHundredths == null || minimumScoreHundredths in 0..1000)

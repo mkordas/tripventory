@@ -30,12 +30,13 @@ object NoOpFunnelTransport : FunnelTransport {
 }
 
 /**
- * Client-side capability configuration. Default is OFF ([enabled] = false, [shareEventEnabled] = false).
+ * Client-side capability configuration. Default is OFF (every switch is false).
  * Production capability cannot be enabled before TV-718 approval.
  */
 data class FunnelCapability(
     val enabled: Boolean = false,
     val shareEventEnabled: Boolean = false,
+    val founderEventEnabled: Boolean = false,
 )
 
 /**
@@ -373,7 +374,7 @@ class FunnelTelemetryController(
     }
 
     private fun canSend(event: FunnelEvent): Boolean =
-        isSendingActive && event.isAllowed(capability.shareEventEnabled)
+        isSendingActive && event.isAllowed(capability.shareEventEnabled, capability.founderEventEnabled)
 
     private fun cancelInFlightAndBumpEpoch() {
         epoch++

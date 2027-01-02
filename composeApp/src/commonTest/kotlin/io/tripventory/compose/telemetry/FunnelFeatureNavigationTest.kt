@@ -17,6 +17,21 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class FunnelFeatureNavigationTest {
     @Test
+    fun theFoundersPagesCountOneEntryAndHisStudioNone() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val controller = FunnelTelemetryController(FunnelCapability(enabled = true, founderEventEnabled = true), InMemoryFunnelConsentStore(), FunnelTransport {
+            sent += it
+            FunnelSendOutcome.ACCEPTED
+        }, this)
+        controller.optIn()
+        controller.featureRouteChanged(AppRoute.Overview, AppRoute.Founder("studio"), explicit = true)
+        controller.featureRouteChanged(AppRoute.Founder("studio"), AppRoute.Founder(), explicit = true)
+        controller.featureRouteChanged(AppRoute.Founder(), AppRoute.Founder("journey", "lake-garda"), explicit = true)
+        runCurrent()
+        assertEquals(listOf(FunnelEvent.FEATURE_OPENED_FOUNDER), sent)
+    }
+
+    @Test
     fun explicitSurfaceChangesCountAndPassiveRoutesAndAliasesDoNot() = runTest {
         val sent = mutableListOf<FunnelEvent>()
         val controller = FunnelTelemetryController(FunnelCapability(enabled = true), InMemoryFunnelConsentStore(), FunnelTransport {

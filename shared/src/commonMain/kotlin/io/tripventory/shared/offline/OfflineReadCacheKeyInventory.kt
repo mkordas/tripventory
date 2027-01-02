@@ -1,5 +1,14 @@
 package io.tripventory.shared.offline
 
+/** Unsaved Founder Studio text of this account on this device (TV-1300). */
+const val FOUNDER_DRAFTS_CACHE_KEY = "founder.drafts"
+
+/** Copies of a published journey that were sent and not yet confirmed, so a retry after a restart is the same request (TV-1300). */
+const val FOUNDER_COPIES_CACHE_KEY = "founder.copies"
+
+/** Short Studio recordings on this device; erased with the account's local data (TV-1300). */
+const val FOUNDER_VOICE_CACHE_KEY = "founder.voice"
+
 /** Complete, ordered set of cache records retired at account cleanup. Keep the public companion API unchanged. */
 internal fun offlineReadCacheKeyInventory(regionalCollectionKey: String): List<String> = listOf(
     OfflineReadCache.KEY_PRIVATE_READ_DENIALS,
@@ -40,4 +49,7 @@ internal fun offlineReadCacheKeyInventory(regionalCollectionKey: String): List<S
     OfflineReadCache.KEY_PRIVATE_SIGHT_SCORE_PILOT,
     OfflineReadCache.KEY_EXPERIENCE_INTERESTS,
     OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS,
+    FOUNDER_DRAFTS_CACHE_KEY,
+    FOUNDER_COPIES_CACHE_KEY,
+    FOUNDER_VOICE_CACHE_KEY,
 )

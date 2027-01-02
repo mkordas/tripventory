@@ -110,6 +110,8 @@ internal fun SightScoreProfile(
     preferredCurrency: String? = null,
     onTogglePersonalInterest: ((io.tripventory.shared.experience.TravelerInterestPreset) -> Unit)? = null,
     airport: Boolean = false,
+    /** Off only for unpublished candidates, which are not yet the founder's scores. */
+    showAuthor: Boolean = true,
 ) {
     val strings = LocalUiStrings.current
     var explanation by remember(score) { mutableStateOf(false) }
@@ -129,6 +131,7 @@ internal fun SightScoreProfile(
                 }
             }
         }
+        if (showAuthor) io.tripventory.compose.founder.FounderByline()
         if (!airport && onTogglePersonalInterest != null) {
             Row(
                 Modifier.fillMaxWidth(),

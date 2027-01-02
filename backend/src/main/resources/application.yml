@@ -44,6 +44,7 @@ telemetry:
   funnels:
     enabled: ${TELEMETRY_FUNNELS_ENABLED:false}
     share-event-approved: ${TELEMETRY_FUNNELS_SHARE_EVENT_APPROVED:false}
+    founder-event-approved: ${TELEMETRY_FUNNELS_FOUNDER_EVENT_APPROVED:false}
     operator-access-enabled: ${TELEMETRY_FUNNELS_OPERATOR_ACCESS_ENABLED:false}
 
 tripventory:
@@ -153,6 +154,9 @@ tripventory:
     product-owner:
       user-ids: []
       oidc-identities: []
+  founder:
+    enabled: ${TRIPVENTORY_FOUNDER_ENABLED:true}
+    editor-user-ids: ${TRIPVENTORY_FOUNDER_EDITOR_USER_IDS:}
   public-web:
     enabled: ${TRIPVENTORY_PUBLIC_WEB_ENABLED:true}
     base-url: ${TRIPVENTORY_PUBLIC_WEB_BASE_URL:https://tripventory.app}

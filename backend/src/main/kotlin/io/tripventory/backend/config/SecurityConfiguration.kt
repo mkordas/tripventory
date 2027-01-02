@@ -137,6 +137,7 @@ class SecurityConfiguration {
                     "/search", "/pl/search",
                     "/s/**", "/pl/s/**",
                     "/trips/**", "/pl/trips/**",
+                    "/michal", "/michal/**", "/pl/michal", "/pl/michal/**",
                     "/u/**", "/pl/u/**"
                 ).permitAll()
                 it.requestMatchers(HttpMethod.HEAD, "/robots.txt", "/sitemap.xml", "/sitemap-*.xml", "/public-assets/**").permitAll()

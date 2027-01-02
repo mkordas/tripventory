@@ -126,9 +126,12 @@ class FlightOverviewCopyLayoutJvmTest {
             fun currentNodes() = semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
             assertEquals("—", total(nodes))
             assertEquals(1, notices(nodes))
+            fun headerHeight() = currentNodes().single { it.config.getOrNull(SemanticsProperties.TestTag) == "flight-history-header" }.size.height
+            val whileLoading = headerHeight()
             availability.value = FlightHistoryAvailability.READY
             render(64_000_000L).close()
             render(96_000_000L).close()
+            assertEquals(whileLoading, headerHeight(), "The filters below must not move when loading ends")
             assertEquals("1 lot", total(currentNodes()))
             assertEquals(0, notices(currentNodes()))
             availability.value = FlightHistoryAvailability.PARTIAL

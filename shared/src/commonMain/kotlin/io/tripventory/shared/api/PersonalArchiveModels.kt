@@ -32,6 +32,7 @@ data class PersonalArchiveDto(
     val travelContext: PersonalArchiveTravelContextDto? = null,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val motionProjects: List<ArchiveMotionProjectDto> = emptyList(),
+    val travelPlans: List<TravelPlanDto> = emptyList(),
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val privateMemories: List<PrivateMemoryDto> = emptyList()
 ) {
@@ -83,6 +84,7 @@ data class ArchiveCountsDto(
     val wantEpisodes: Int = 0,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val motionProjects: Int = 0,
+    val travelPlans: Int = 0,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val privateMemories: Int = 0
 )

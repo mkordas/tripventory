@@ -273,6 +273,8 @@ data class ApiProblemDto(
     val code: String? = null,
     /** Domain explanation from the server (English), e.g. which activity overlaps; absent for internal failures. */
     val reason: String? = null,
+    /** What kind of conflict a 409 is, when the client can do something specific about it. */
+    val conflict: String? = null,
     /** Support code (TV-273): same value as the `X-Request-Id` response header. */
     val requestId: String? = null
 )

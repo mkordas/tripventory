@@ -205,11 +205,12 @@ class FunnelMetricsIngestionIntegrationTest {
         )
         assertEquals(413, bigResp.statusCode())
 
-        // 400 for duplicate keys, extra fields, and unapproved optional share event
+        // 400 for duplicate keys, extra fields, and unapproved optional events
         for (badJson in listOf(
             """{"event":"onboarding_shown","event":"onboarding_shown"}""",
             """{"event":"onboarding_shown","extra":"1"}""",
             """{"event":"feature_share_created"}""",
+            """{"event":"feature_opened_founder"}""",
             """{"event":"import_failed"}""",
         )) {
             val resp = http.send(

@@ -35,6 +35,7 @@ internal fun ExploreSynchronizedList(
                 onDismissOverlap = viewModel::dismissOverlap,
                 onClearFilters = onClearFilters,
                 onSearchEverywhere = viewModel::searchEverywhere,
+                onShowFounderReturns = { places -> viewModel.showFounderReturns(places) },
                 modifier = modifier,
             )
         }

@@ -1660,7 +1660,28 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.setViewportSize(original.width, original.height)
         }
         assertThat(page.locator("#overview-flag-hover-name")).hasCount(0)
-        flag.clickComposeInMainList()
+        assertThat(flag).hasCount(1)
+        flag.scrollComposeInMainList(minimumStableMillis = 350L)
+        // The flag chip springs on pointer entry/press. Geometry alone was correct
+        // in the failed test, yet the input did not open Italy. Admit the actual
+        // Italian flag pixels before and after pointer seating, with any receipt
+        // notice stable and outside the flag. Never retry the navigation press.
+        val openItalianFlag = flag.prepareSeatedPaintedPress(allowStableNotice = true) { image ->
+            fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+                kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 16
+            }
+            val w = image.width
+            val h = image.height
+            val ys = h * 3 / 10 until h * 7 / 10
+            fun stripe(from: Int, to: Int, expected: Int): Boolean {
+                val xs = w * from / 100 until w * to / 100
+                val area = xs.count() * ys.count()
+                val ink = ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), expected) } }
+                return area > 0 && ink * 100 >= area * 70
+            }
+            stripe(18, 30, 0x009246) && stripe(44, 56, 0xFFFFFF) && stripe(70, 82, 0xCE2B37)
+        }
+        openItalianFlag()
         assertThat(page.locator("#country-profile-screen")).containsText("Italy")
         page.navigate("$webBaseUrl/#/overview")
         val canvas = page.locator("#country-map-canvas")

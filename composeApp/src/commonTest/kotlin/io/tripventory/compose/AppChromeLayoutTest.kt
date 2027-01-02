@@ -329,7 +329,13 @@ class AppChromeLayoutTest {
     }
     @Test
     fun storyFocusedRoutesPreserveOnlyConflictDock() {
-        for (route in listOf(AppRoute.TravelStory(), AppRoute.JourneyDetail("journey-1"))) {
+        // Both owner and Mappa pages own their chrome, but only the owner uses StoryFocusedHost.
+        assertTrue(AppRoute.Founder().isFocusedPage())
+        assertFalse(AppRoute.MappaMundi.isFocusedPage())
+        assertEquals(AppDestination.EXPLORE, AppRoute.Founder().destination())
+        assertEquals(AppDestination.OVERVIEW, AppRoute.MappaMundi.destination())
+        for (route in listOf(AppRoute.TravelStory(), AppRoute.JourneyDetail("journey-1"),
+            AppRoute.Founder(), AppRoute.MappaMundi)) {
             for (expanded in listOf(false, true)) {
                 for (conflicts in listOf(false, true)) {
                     val layout = resolveAppChromeLayout(route, expanded, conflicts, false,

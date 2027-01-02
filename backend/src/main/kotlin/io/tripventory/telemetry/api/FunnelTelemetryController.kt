@@ -82,7 +82,7 @@ class FunnelTelemetryController(
             return response(HttpStatus.TOO_MANY_REQUESTS)
         }
 
-        val parsed = StrictFunnelPayloadParser.parse(rawBytes, service.isShareEventApproved())
+        val parsed = StrictFunnelPayloadParser.parse(rawBytes, service.isShareEventApproved(), service.isFounderEventApproved())
         val event = when (parsed) {
             is StrictFunnelPayloadParser.ParseResult.Valid -> parsed.event
             StrictFunnelPayloadParser.ParseResult.PayloadTooLarge -> {

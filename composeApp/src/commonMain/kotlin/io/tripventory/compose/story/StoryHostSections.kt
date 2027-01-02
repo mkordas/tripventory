@@ -35,6 +35,10 @@ internal fun StoryFocusedHost(
     airportCatalogue: AirportOfflineCatalogue? = null,
     modifier: Modifier = Modifier
 ) {
+    if (route is AppRoute.Founder) {
+        io.tripventory.compose.founder.FounderHost(route, travelDataApi, maxContentWidth, modifier)
+        return
+    }
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
