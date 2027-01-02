@@ -1,7 +1,9 @@
 package io.tripventory.e2e
 
 import com.google.gson.JsonParser
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.TimeoutError
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -462,12 +464,47 @@ class BestWindowWebE2ETest : WebE2ESupport() {
             briefing.getAsJsonObject("distanceEarthSharePercent").addProperty("value", 435.76 / 400.3)
             route.fulfill(Route.FulfillOptions().setResponse(response).setBody(potential.toString()))
         }
+        var freshHistoryReady = false
+        page.onConsoleMessage { if (it.text() == "TV_HISTORY_STAGE SETTLED_READY") freshHistoryReady = true }
         page.navigate("$webBaseUrl/#/flights/$flightId")
         val preview = page.locator("[id^='flight-best-window-sight-']").first()
-        preview.waitFor()
+        if (overlap) {
+            // The phone's real route map fills the first viewport. Compose may not
+            // expose the sight row until it enters the painted main list. Wait for
+            // the actual fresh history receipt, then use only physical gutter
+            // scrolling to reveal it; a missing card must still fail.
+            val list = page.locator("#main-scroll-list")
+            val deadline = System.nanoTime() + java.time.Duration.ofSeconds(30).toNanos()
+            page.waitForCondition({ freshHistoryReady },
+                Page.WaitForConditionOptions().setTimeout(30_000.0))
+            val remainingMs = (deadline - System.nanoTime()) / 1_000_000.0
+            check(remainingMs > 0) { "No time remained to reveal the actual preflight sight" }
+            list.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setTimeout(remainingMs))
+            for (direction in listOf(1.0, -1.0, 1.0)) {
+                for (step in 1..8) {
+                    if (preview.isVisible || System.nanoTime() >= deadline) break
+                    val bounds = checkNotNull(list.boundingBox())
+                    // Stay outside the interactive flight map, not on its canvas.
+                    page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
+                    page.mouse().wheel(0.0, direction * bounds.height * 0.4)
+                    val remainingMs = (deadline - System.nanoTime()) / 1_000_000.0
+                    if (remainingMs <= 0) break
+                    try {
+                        page.waitForCondition({ preview.isVisible },
+                            Page.WaitForConditionOptions().setTimeout(minOf(650.0, remainingMs)))
+                    } catch (_: TimeoutError) {
+                        // A bounded physical reveal step, not a retry of a press.
+                    }
+                }
+            }
+            assertTrue(preview.isVisible, "The exact preflight sight never appeared in the real phone list")
+        } else {
+            preview.waitFor()
+        }
         val sightId = checkNotNull(preview.getAttribute("id")).removePrefix("flight-best-window-sight-")
         assertTrue(sightId.isNotBlank())
-        preview.clickComposeInMainList(minimumStableMillis = 350L)
+        if (overlap) preview.tapComposeInMainList(minimumStableMillis = 350L)
+        else preview.clickComposeInMainList(minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/explore/$sightId") }
         page.locator("#entity-card").waitFor()
         // The real app route moves to Explore as the simulated flight begins.

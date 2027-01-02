@@ -31,9 +31,19 @@
     [
       "manual-checkin-equivalent-phone",
       "mobile"
+    ],
+    [
+      "visits-calendar-wide",
+      "desktop"
+    ],
+    [
+      "visits-calendar-phone",
+      "mobile"
     ]
   ],
-  "paths": [],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/CalendarGrid.kt"
+  ],
   "rules": [
     {
       "priority": 210,

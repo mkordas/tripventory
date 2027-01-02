@@ -831,8 +831,11 @@ class ScreenshotSelectionTest(unittest.TestCase):
         ])
         self.assertTrue(all(name.startswith("io.tripventory.e2e.LogbookWebE2ETest.") for name in logbook))
         self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/timeline/LifeLogbookPanel.kt"]), ([name for name, _ in screens.VIEWS["logbook"]], []))
-        visits = ["visits-wide", "visits-phone", "visits-filled-wide", "visits-filled-phone", "manual-equivalent-wide", "manual-equivalent-phone", "manual-checkin-equivalent-wide", "manual-checkin-equivalent-phone"]
+        visits = ["visits-wide", "visits-phone", "visits-filled-wide", "visits-filled-phone", "manual-equivalent-wide", "manual-equivalent-phone", "manual-checkin-equivalent-wide", "manual-checkin-equivalent-phone", "visits-calendar-wide", "visits-calendar-phone"]
         self.assertEqual(screens.select("visits", [])[0], visits)
+        self.assertEqual(resolve(["visits-calendar-wide", "visits-calendar-phone"]), [
+            "io.tripventory.e2e.CountriesWebE2ETest.visits capture keeps year precision and shows a populated history",
+        ])
         self.assertEqual(
             resolve(visits),
             [

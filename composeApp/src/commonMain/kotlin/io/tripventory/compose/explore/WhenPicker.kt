@@ -137,15 +137,12 @@ internal fun WhenPicker(
                     )
                 }
             }
-            step == PickStep.DAY || start == null -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                (1..daysInMonth(year, month)).forEach { d ->
-                    FilterChip(
-                        selected = pick.day == d, enabled = d <= lastSelectableDay(year, month, today),
-                        onClick = { val next = pick.pickDay(d); onPick(next); endOffset = 0; if (showEnd && next.day != null) step = PickStep.END },
-                        label = { Text("$d") }, modifier = Modifier.testTag("$tagPrefix-day-$d")
-                    )
-                }
-            }
+            step == PickStep.DAY || start == null -> CalendarGrid(
+                year, month, today, selected = pick.day?.let { LocalDate(year, month, it) },
+                enabled = { it.dayOfMonth <= lastSelectableDay(year, month, today) },
+                tag = { "$tagPrefix-day-${it.dayOfMonth}" }, gridTag = "$tagPrefix-day-calendar",
+                onPick = { date -> val next = pick.pickDay(date.dayOfMonth); onPick(next); endOffset = 0; if (showEnd && next.day != null) step = PickStep.END },
+            )
             else -> {
                 val monthStart = endMonthStart(start, endOffset)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -154,14 +151,12 @@ internal fun WhenPicker(
                     if (canShowNextEndMonth(start, endOffset, today)) TextButton(onClick = { endOffset++ }, modifier = Modifier.testTag("$tagPrefix-end-next")) { Text(strings.text(UiTextEntity.CHECKIN_NEXT_MONTH)) }
                 }
                 if (endOffset > 0) Text("${strings.shortMonthName(monthStart.monthNumber)} ${monthStart.year}", style = MaterialTheme.typography.labelMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    endDays(start, endOffset, today).forEach { date ->
-                        FilterChip(
-                            selected = pick.endDay == date, onClick = { onPick(pick.pickEnd(date)) },
-                            label = { Text("${date.dayOfMonth}") }, modifier = Modifier.testTag("$tagPrefix-end-$date")
-                        )
-                    }
-                }
+                val selectableEnds = endDays(start, endOffset, today).toSet()
+                CalendarGrid(
+                    monthStart.year, monthStart.monthNumber, today, selected = pick.endDay,
+                    enabled = { it in selectableEnds }, tag = { "$tagPrefix-end-$it" },
+                    onPick = { onPick(pick.pickEnd(it)) }, rangeStart = start, gridTag = "$tagPrefix-end-calendar",
+                )
             }
         }
     }

@@ -112,7 +112,13 @@ class AppSessionControllerTest {
             return airportGate(query).await()
         }
         override suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto> { calls += "searchFlights"; return emptyList() }
-        override suspend fun searchFlightsByNumber(request: FlightNumberSearchRequest): List<FlightCandidateDto> { calls += "searchFlightsByNumber"; return emptyList() }
+        val numberRequests = mutableListOf<FlightNumberSearchRequest>()
+        var numberResponse: (suspend (FlightNumberSearchRequest) -> List<FlightCandidateDto>)? = null
+        override suspend fun searchFlightsByNumber(request: FlightNumberSearchRequest): List<FlightCandidateDto> {
+            calls += "searchFlightsByNumber"
+            numberRequests += request
+            return numberResponse?.invoke(request) ?: emptyList()
+        }
         override suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto {
             calls += "selectFlight"
             val saved = checkNotNull(selectedFlight)
@@ -201,6 +207,112 @@ class AppSessionControllerTest {
 
     private suspend fun OfflineOutbox.enqueueOne() {
         enqueue("FLIGHT_SELECT", "{}", createdAtEpochMillis = 1L)
+    }
+
+    @Test
+    fun `unchanged number and date callbacks retain one pending lookup and its completed candidate`() = runTest {
+        val s = setup()
+        val result = CompletableDeferred<List<FlightCandidateDto>>()
+        s.api.numberResponse = { result.await() }
+        val criteria = FlightNumberSearchRequest("ZZ100", "2026-06-10")
+        s.controller.onOriginChanged(criteria.flightNumber)
+        s.controller.onDepartureDateChanged(criteria.departureDate)
+        advanceTimeBy(301); runCurrent()
+        assertEquals(listOf(criteria), s.api.numberRequests)
+        s.controller.onDepartureDateChanged(criteria.departureDate)
+        s.controller.onOriginChanged(criteria.flightNumber)
+        result.complete(listOf(flight("current").flight))
+        advanceUntilIdle()
+        assertEquals(listOf(criteria), s.api.numberRequests)
+        assertEquals(listOf("cand-current"), s.controller.state.value.candidates.map { it.candidateId })
+        s.controller.onDepartureDateChanged(criteria.departureDate)
+        s.controller.onOriginChanged(criteria.flightNumber)
+        advanceUntilIdle()
+        assertEquals(listOf(criteria), s.api.numberRequests)
+        assertEquals(listOf("cand-current"), s.controller.state.value.candidates.map { it.candidateId })
+    }
+
+    @Test
+    fun `a late noncooperative number search cannot replace the next date's results`() = runTest {
+        val s = setup()
+        val old = CompletableDeferred<List<FlightCandidateDto>>()
+        val current = CompletableDeferred<List<FlightCandidateDto>>()
+        s.api.numberResponse = { request ->
+            if (request.departureDate == "2026-06-10") withContext(NonCancellable) { old.await() }
+            else current.await()
+        }
+        s.controller.onOriginChanged("ZZ100")
+        s.controller.onDepartureDateChanged("2026-06-10")
+        advanceTimeBy(301); runCurrent()
+        s.controller.onDepartureDateChanged("2026-06-11")
+        advanceTimeBy(301); runCurrent()
+        current.complete(listOf(flight("new").flight)); runCurrent()
+        old.complete(listOf(flight("old").flight)); advanceUntilIdle()
+        assertEquals(listOf(FlightNumberSearchRequest("ZZ100", "2026-06-10"), FlightNumberSearchRequest("ZZ100", "2026-06-11")), s.api.numberRequests)
+        assertEquals(listOf("cand-new"), s.controller.state.value.candidates.map { it.candidateId })
+    }
+
+    @Test
+    fun `a cancelled number lookup failure cannot overwrite fresh results for the same criteria`() = runTest {
+        val s = setup()
+        val old = CompletableDeferred<Unit>()
+        val current = CompletableDeferred<List<FlightCandidateDto>>()
+        var oldFailed = false
+        s.api.numberResponse = {
+            when (s.api.numberRequests.size) {
+                1 -> withContext(NonCancellable) {
+                    old.await()
+                    oldFailed = true
+                    throw kotlinx.io.IOException("Retired transport failed")
+                }
+                2 -> emptyList()
+                else -> current.await()
+            }
+        }
+        val a = FlightNumberSearchRequest("ZZ100", "2026-06-10")
+        val b = FlightNumberSearchRequest("ZZ100", "2026-06-11")
+        try {
+            s.controller.onOriginChanged(a.flightNumber)
+            s.controller.onDepartureDateChanged(a.departureDate)
+            advanceTimeBy(301); runCurrent()
+            s.controller.onDepartureDateChanged(b.departureDate)
+            advanceTimeBy(301); runCurrent()
+            s.controller.onDepartureDateChanged(a.departureDate)
+            advanceTimeBy(301); runCurrent()
+            assertEquals(listOf(a, b, a), s.api.numberRequests)
+            current.complete(listOf(flight("fresh-a").flight)); runCurrent()
+            assertEquals(listOf("cand-fresh-a"), s.controller.state.value.candidates.map { it.candidateId })
+            old.complete(Unit); advanceUntilIdle()
+            assertTrue(oldFailed, "The retired transport must actually finish with an error")
+            assertEquals(listOf(a, b, a), s.api.numberRequests)
+            assertEquals(listOf("cand-fresh-a"), s.controller.state.value.candidates.map { it.candidateId })
+            assertEquals(io.tripventory.shared.domain.FlightSearchPhase.RESULTS, s.controller.state.value.phase)
+            assertNull(s.controller.state.value.errorMessage)
+        } finally {
+            old.complete(Unit)
+            current.complete(emptyList())
+        }
+    }
+
+    @Test
+    fun `a current number lookup failure remains visible and the same date can retry`() = runTest {
+        val s = setup()
+        s.api.numberResponse = {
+            if (s.api.numberRequests.size == 1) throw kotlinx.io.IOException("Current transport failed")
+            listOf(flight("recovered").flight)
+        }
+        val criteria = FlightNumberSearchRequest("ZZ100", "2026-06-10")
+        s.controller.onOriginChanged(criteria.flightNumber)
+        s.controller.onDepartureDateChanged(criteria.departureDate)
+        advanceUntilIdle()
+        assertEquals(io.tripventory.shared.domain.FlightSearchPhase.ERROR, s.controller.state.value.phase)
+        assertNotNull(s.controller.state.value.errorMessage)
+        s.controller.onDepartureDateChanged(criteria.departureDate)
+        advanceUntilIdle()
+        assertEquals(listOf(criteria, criteria), s.api.numberRequests)
+        assertEquals(listOf("cand-recovered"), s.controller.state.value.candidates.map { it.candidateId })
+        assertEquals(io.tripventory.shared.domain.FlightSearchPhase.RESULTS, s.controller.state.value.phase)
+        assertNull(s.controller.state.value.errorMessage)
     }
 
     @Test

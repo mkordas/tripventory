@@ -112,18 +112,42 @@ class FlightReverseRouteWebE2ETest : WebE2ESupport() {
         for ((label, code, name) in listOf(
                 Triple("Origin airport", "KRK", "KRK · Kraków John Paul II International Airport"),
                 Triple("Destination airport", "FRA", "FRA · Frankfurt Airport"))) {
-            // The wide capture editor changes from one field to a two-column row.
-            // Frame the current field in the real list after that transition, then
-            // require the actual debounced airport lookup, not merely mirrored text.
-            val fieldTag = if (label == "Origin airport") "origin-airport-field" else "destination-airport-field"
+            val field = page.locator(if (label == "Origin airport") "#origin-airport-field" else "#destination-airport-field")
             val bottomInset = if (phone) 96.0 else 0.0
-            val field = page.locator("#$fieldTag")
             field.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+            if (!phone) {
+                // The destination is animated into the two-column row. The
+                // failure had real text FRA, but never mounted its suggestion.
+                // Admit the actual painted field, one press and genuine browser
+                // editable focus before sending one continuous keyboard query.
+                val focusField = field.prepareSeatedPaintedPress(paintReady = ::hasPaintedFlightLookupInput)
+                assertFlights()
+                focusField()
+                page.waitForCondition {
+                    !page.url().endsWith("#/flights") || page.evaluate(
+                        """() => {
+                            let target = document.activeElement;
+                            while (target?.shadowRoot?.activeElement) target = target.shadowRoot.activeElement;
+                            return Boolean(target?.isContentEditable ||
+                                target?.matches('input:not([readonly]):not([disabled]), textarea:not([readonly]):not([disabled])'));
+                        }""".trimIndent(),
+                    ) == true
+                }
+                assertFlights()
+            }
             val lookup = page.waitForResponse({ response ->
                 val uri = java.net.URI.create(response.url())
                 response.request().method() == "GET" && uri.path == "/api/v1/airports" &&
                     uri.rawQuery?.split('&')?.toSet() == setOf("query=$code", "limit=8")
-            }) { page.fillCompose(label, code, inMainList = true) }
+            }) {
+                if (phone) page.fillCompose(label, code, inMainList = true)
+                else {
+                    val native = field.evaluate("element => element instanceof HTMLInputElement") == true
+                    if (native) assertThat(field).hasValue("") else assertThat(field).hasText("")
+                    page.keyboard().type(code)
+                    if (native) assertThat(field).hasValue(code) else assertThat(field).hasText(code)
+                }
+            }
             assertTrue(lookup.ok(), "Airport lookup must succeed for the requested $code")
             val option = JsonParser.parseString(lookup.text()).asJsonArray.singleOrNull {
                 it.asJsonObject.get("iataCode")?.takeUnless { iata -> iata.isJsonNull }?.asString == code

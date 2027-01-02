@@ -37,6 +37,46 @@ class PaintedInteractionWitnessTest {
     }
 
     @Test @Tag("smoke")
+    fun `flight filter and lookup require their own painted text and outline`() {
+        val filter = image(81, 40, 0x101522)
+        filter.createGraphics().useGraphics { g ->
+            g.color = Color(0x77839A); g.drawRoundRect(0, 0, 80, 39, 20, 20)
+            g.color = Color(0x879CF3); g.font = java.awt.Font("SansSerif", java.awt.Font.PLAIN, 14)
+            g.drawString("Filter", (81 - g.fontMetrics.stringWidth("Filter")) / 2, 25)
+        }
+        assertTrue(hasPaintedFlightFilterToggle(filter))
+        val neutralFilter = image(81, 40, 0x101522)
+        neutralFilter.createGraphics().useGraphics { g ->
+            g.color = Color(0x343D52); g.drawRoundRect(0, 0, 80, 39, 20, 20)
+            g.color = Color(0xC2C9DA); g.font = java.awt.Font("SansSerif", java.awt.Font.BOLD, 14)
+            g.drawString("Filter", (81 - g.fontMetrics.stringWidth("Filter")) / 2, 25)
+        }
+        assertTrue(hasPaintedFlightFilterToggle(neutralFilter))
+        val filterBlank = image(81, 40, 0x101522)
+        filterBlank.createGraphics().useGraphics { g ->
+            g.drawImage(filter, 0, 0, null)
+            g.color = Color(0x101522); g.fillRect(15, 8, 51, 24)
+        }
+        assertFalse(hasPaintedFlightFilterToggle(filterBlank))
+        val field = image(478, 64, 0x202A3C)
+        field.createGraphics().useGraphics { g ->
+            g.color = Color(0x77839A); g.drawRoundRect(0, 8, 477, 55, 9, 9)
+            g.color = Color(0xC2C9DA); g.font = java.awt.Font("SansSerif", java.awt.Font.PLAIN, 16)
+            g.drawString("Destination airport", 16, 40)
+        }
+        assertTrue(hasPaintedFlightLookupInput(field))
+        val clipped = image(478, 64, 0x101522)
+        clipped.createGraphics().useGraphics { g -> g.drawImage(field, 0, -18, null) }
+        assertFalse(hasPaintedFlightLookupInput(clipped))
+        val wrongRow = image(478, 64, 0x202A3C)
+        wrongRow.createGraphics().useGraphics { g ->
+            g.color = Color(0x343D52); g.drawRoundRect(0, 0, 477, 63, 9, 9)
+            g.color = Color(0xE8EBF5); g.drawString("LO3004", 16, 40)
+        }
+        assertFalse(hasPaintedFlightLookupInput(wrongRow))
+    }
+
+    @Test @Tag("smoke")
     fun `language tile requires five ascending columns on common baseline`() {
         val tile = image(158, 108, 0x202A3C)
         tile.createGraphics().useGraphics { g ->

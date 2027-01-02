@@ -63,8 +63,14 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(entryCheck).hasAttribute("aria-checked", after)
         page.reload()
         assertThat(page.locator("#country-profile-screen")).isVisible()
-        checklist.scrollComposeIntoView(bottomInset = 32.0)
-        checklist.clickCompose()
+        // The reload disclosure must be fully framed after the scrolling wheel steps.
+        // A center-only click admitted y=9 while the collapsed checklist was clipped
+        // at the top. Frame the whole control in the actual main scroll pane and
+        // require stable geometry before sending the single disclosure click.
+        assertThat(page.locator("#cp-check-entry-docs")).hasCount(0)
+        assertThat(checklist).containsText("⌄")
+        checklist.clickComposeInMainList(browserBottomInset = 32.0, minimumStableMillis = 350L)
+        assertThat(checklist).containsText("⌃")
         assertThat(page.locator("#cp-check-entry-docs")).hasAttribute("aria-checked", after)
 
         page.locator("#cp-open-landing").scrollComposeIntoView(bottomInset = 32.0)

@@ -1523,12 +1523,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.addInitScript("localStorage.setItem('tripventory.ui.language', 'de')")
         page.navigate("$webBaseUrl/#/flights")
         page.getByText("Meine Flüge", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.waitForReadyFlightHistory(java.util.regex.Pattern.compile("^1 Flug$"))
         page.locator("#open-flight-editor").waitFor()
         page.locator("#flight-filter-search").waitFor()
-        // The filters live in the lazy main list. Settle within that viewport before
-        // clicking once; the browser-window bounds alone do not prove an unoccluded target.
-        page.locator("#flight-filter-toggle").clickComposeInMainList()
-        page.locator("#flight-filter-year").scrollComposeInMainList()
+        val toggle = page.locator("#flight-filter-toggle")
+        val year = page.locator("#flight-filter-year")
+        assertThat(toggle).hasText("Filter")
+        assertThat(year).hasCount(0)
+        // The failing trace clicked a settled semantic Filter box and opened
+        // LO3004 instead. Require the actual outlined label, then one physical
+        // seated press that cannot reframe or move the pointer before down/up.
+        val pressFilter = toggle.prepareSeatedPaintedPress(paintReady = ::hasPaintedFlightFilterToggle)
+        assertTrue(page.url().endsWith("#/flights"), "Filter admission must remain in Flights")
+        pressFilter()
+        page.waitForCondition { !page.url().endsWith("#/flights") || year.isVisible }
+        assertTrue(page.url().endsWith("#/flights"), "Opening Filter must not open the saved flight")
+        year.scrollComposeInMainList()
+        assertThat(year).isVisible()
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 320)
     }
 
@@ -1900,13 +1911,37 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `a flight number in the first box finds the flight on a date without asking for a destination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
+        page.waitForReadyFlightHistory()
         page.openFlightEditor()
         page.fillCompose("Origin airport", "TV1001")
         page.getByText("No destination needed", Page.GetByTextOptions().setExact(false)).waitFor()
         assertEquals(0, page.getByLabel("Destination airport").count(), "A flight number needs no destination field")
-        page.selectDate("departure-date-field", "2027-06-15")
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Add TV1001 to my flights")).waitFor()
+        fun matchesLookup(request: com.microsoft.playwright.Request): Boolean =
+            request.method() == "POST" && java.net.URI(request.url()).path == "/api/v1/flights/search-by-number" &&
+                com.google.gson.JsonParser.parseString(request.postData()).asJsonObject.let {
+                    it.get("flightNumber").asString == "TV1001" && it.get("departureDate").asString == "2027-06-15"
+                }
+        var matchingRequests = 0
+        page.onRequest { request -> if (matchesLookup(request)) matchingRequests++ }
+        val response = page.waitForResponse({ response -> matchesLookup(response.request()) }) {
+            page.selectDate("departure-date-field", "2027-06-15")
+        }
+        assertTrue(response.ok(), "The exact number/date search must reach the real demo-fixture endpoint")
+        assertTrue(com.google.gson.JsonParser.parseString(response.text()).asJsonArray.any {
+            it.asJsonObject.get("flightNumber").asString == "TV1001"
+        }, "The real response must contain the requested flight")
+        val add = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Add TV1001 to my flights"))
+        add.waitFor()
+        assertEquals(1, matchingRequests, "Exactly one matching number/date request may reach the backend")
+        // Observe through the existing 300ms debounce, not another search or click.
+        val shownAt = System.nanoTime()
+        page.waitForCondition {
+            matchingRequests > 1 || (add.isVisible && System.nanoTime() - shownAt >= 350_000_000L)
+        }
+        assertEquals(1, matchingRequests, "Unchanged input must not restart the completed search")
+        assertThat(add).isVisible()
+        assertTrue(page.url().endsWith("#/flights"))
     }
 
     @Test
