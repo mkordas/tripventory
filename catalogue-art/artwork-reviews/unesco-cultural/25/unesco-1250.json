@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1250",
+    "svgSha256": "6a809e528b48af27eba18f5f905abe772533247a7a2ac9934743e7b9d1724dbc",
+    "placeSha256": "479a6f385e11840881433f623d06bde7c9fcaa5fec9bc53e78ec5c952ce9d553",
+    "briefSha256": "d55240891890f880892f6ee97aa79d205b8c7ffa323c33eb357ba2658404d0ae",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "38f283b91fc5c709719dbb2849ac94b09951cc6b6624772833a8c084862598d6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8472222222222222,
+        "nearestArtKey": "unesco-378",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rectangular mosaic tower with two large discs on its south face",
+            "low glazed podium",
+            "open paved forecourt"
+        ],
+        "notes": "Two large circular motifs occupy the mosaic slab above a long glazed podium and a narrow open paved apron.",
+        "inputBinding": [
+            "6a809e528b48af27eba18f5f905abe772533247a7a2ac9934743e7b9d1724dbc",
+            "479a6f385e11840881433f623d06bde7c9fcaa5fec9bc53e78ec5c952ce9d553",
+            "d55240891890f880892f6ee97aa79d205b8c7ffa323c33eb357ba2658404d0ae",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "38f283b91fc5c709719dbb2849ac94b09951cc6b6624772833a8c084862598d6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Luis Barragán House and Studio",
+                    "Earliest 16th-Century Monasteries on the Slopes of Popocatepetl",
+                    "Historic Centre of Mexico City and Xochimilco",
+                    "Central University City Campus of the Universidad Nacional Autónoma de México (UNAM)",
+                    "Teotihuacan"
+                ],
+                "selectedCandidate": "Central University City Campus of the Universidad Nacional Autónoma de México (UNAM)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Central University City Campus of the Universidad Nacional Autónoma de México (UNAM)",
+                "inputBinding": [
+                    "6a809e528b48af27eba18f5f905abe772533247a7a2ac9934743e7b9d1724dbc",
+                    "479a6f385e11840881433f623d06bde7c9fcaa5fec9bc53e78ec5c952ce9d553",
+                    "d55240891890f880892f6ee97aa79d205b8c7ffa323c33eb357ba2658404d0ae",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "38f283b91fc5c709719dbb2849ac94b09951cc6b6624772833a8c084862598d6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "377bcbca268527ac2891b55638a4ed546ae130b1fe29aff9394f4f3d603f8317"
+            }
+        ]
+    }
+}

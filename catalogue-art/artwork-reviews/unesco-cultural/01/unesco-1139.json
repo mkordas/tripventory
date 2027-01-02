@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1139",
+    "svgSha256": "b755b32bd2d815d442bf1395930380196512b26700c767f95aa1eb654f54a9d0",
+    "placeSha256": "aac6b874fee94c65c42137ccd21c5bdfc9ec95507952c02e75abc1e4c2d4f872",
+    "briefSha256": "29dc483b81b4f2389a8e5ba106fc658e5154820a2f7bbf147632a2273c05a819",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "75fb1551f79e9ac40ca083c189279e47f897b2457f435e8969df57d0360c8431",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8060941828254847,
+        "nearestArtKey": "sight-ben-nevis",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stepped earthen pyramidal tomb",
+            "projecting wooden toron",
+            "low enclosure wall"
+        ],
+        "notes": "The earthen tomb recedes in uneven steps towards a flat summit. Oblique wooden toron project beyond both edges above the low compound wall.",
+        "inputBinding": [
+            "b755b32bd2d815d442bf1395930380196512b26700c767f95aa1eb654f54a9d0",
+            "aac6b874fee94c65c42137ccd21c5bdfc9ec95507952c02e75abc1e4c2d4f872",
+            "29dc483b81b4f2389a8e5ba106fc658e5154820a2f7bbf147632a2273c05a819",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "75fb1551f79e9ac40ca083c189279e47f897b2457f435e8969df57d0360c8431",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient Ferrous Metallurgy Sites of Burkina Faso",
+                    "Tomb of Askia",
+                    "Timbuktu",
+                    "Cliff of Bandiagara (Land of the Dogons)",
+                    "Great Mosque of Djenné"
+                ],
+                "selectedCandidate": "Tomb of Askia",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Tomb of Askia",
+                "inputBinding": [
+                    "b755b32bd2d815d442bf1395930380196512b26700c767f95aa1eb654f54a9d0",
+                    "aac6b874fee94c65c42137ccd21c5bdfc9ec95507952c02e75abc1e4c2d4f872",
+                    "29dc483b81b4f2389a8e5ba106fc658e5154820a2f7bbf147632a2273c05a819",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "75fb1551f79e9ac40ca083c189279e47f897b2457f435e8969df57d0360c8431",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "05b70159fcdeb38b7a9c3e697da62c9a41bf6bdd54601f39da80499311f412a6"
+            }
+        ]
+    }
+}

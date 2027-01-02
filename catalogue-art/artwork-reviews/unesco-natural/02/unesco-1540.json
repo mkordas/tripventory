@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1540",
+    "svgSha256": "8a3623da58279b2f66563800b8b6cc13117751cfd8dc9962850d83e2863ebd4e",
+    "placeSha256": "8dacba21c06d5111af12a1578f38005202c995892725e98980cb91d74a481939",
+    "briefSha256": "3f7b63acb2c4a941a52abad831e8623ec532caaa6952012fc823f0050efb10e0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3d39671e976b4023402bf4402be48160448569d14094a2dc418924e6e5b72aed",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5985915492957746,
+        "nearestArtKey": "unesco-718",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Tibetan antelope with long fine upright horns",
+            "pale flanks and slender legs",
+            "open plateau below distant hills"
+        ],
+        "notes": "The pale-flanked antelope has separate long upright horns and slender legs. A distant ridgeline rises above the open plateau behind it at both sizes.",
+        "inputBinding": [
+            "8a3623da58279b2f66563800b8b6cc13117751cfd8dc9962850d83e2863ebd4e",
+            "8dacba21c06d5111af12a1578f38005202c995892725e98980cb91d74a481939",
+            "3f7b63acb2c4a941a52abad831e8623ec532caaa6952012fc823f0050efb10e0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3d39671e976b4023402bf4402be48160448569d14094a2dc418924e6e5b72aed",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jiuzhaigou Valley Scenic and Historic Interest Area",
+                    "Badain Jaran Desert - Towers of Sand and Lakes",
+                    "Qinghai Hoh Xil",
+                    "Huanglong Scenic and Historic Interest Area",
+                    "Three Parallel Rivers of Yunnan Protected Areas"
+                ],
+                "selectedCandidate": "Qinghai Hoh Xil",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Qinghai Hoh Xil",
+                "inputBinding": [
+                    "8a3623da58279b2f66563800b8b6cc13117751cfd8dc9962850d83e2863ebd4e",
+                    "8dacba21c06d5111af12a1578f38005202c995892725e98980cb91d74a481939",
+                    "3f7b63acb2c4a941a52abad831e8623ec532caaa6952012fc823f0050efb10e0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3d39671e976b4023402bf4402be48160448569d14094a2dc418924e6e5b72aed",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c3a474911118a9b9faef7d93931e93aa595cba4ee4c6c5c2f2d34f26ae30e613"
+            }
+        ]
+    }
+}

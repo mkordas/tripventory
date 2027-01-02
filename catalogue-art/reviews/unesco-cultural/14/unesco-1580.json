@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1580",
+  "placeSha256": "0292dd49045bbad3f41620227b4a2765cf7a5fa161c2d1be8a190c7f70cece0b",
+  "briefSha256": "8512fc9987cf1acfe534f927ee24aa3b5e123ff80176d5c274554fb5d16d8c40",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Augsburg_Wassert%C3%BCrme_am_Roten_Tor_vom_Handwerkerhof.jpg",
+      "title": "Augsburg Wassertürme am Roten Tor vom Handwerkerhof.jpg",
+      "author": "Neitram",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Augsburg Wassertürme am Roten Tor vom Handwerkerhof.jpg — Neitram, CC BY-SA 4.0",
+      "features": [
+        "taller faceted water tower with oval recesses and a flat balustrade",
+        "lower tower with triangular pediments",
+        "sloping roofs against the towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Am_Roten_Tor_1_Augsburg.JPG",
+      "title": "Am Roten Tor 1 Augsburg.JPG",
+      "author": "Gliwi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Am Roten Tor 1 Augsburg.JPG — Gliwi, CC BY-SA 3.0",
+      "features": [
+        "taller faceted water tower with oval recesses and a flat balustrade",
+        "lower tower with triangular pediments",
+        "sloping roofs against the towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-774",
+  "placeSha256": "1f14685e51e053cff19deb046a80e403cce0a29f650d547ad1d292b6607c123f",
+  "briefSha256": "bf1e03a997b2d7dd2604c3bce29d81d907935edf4587ac27b7402a468ab7e170",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sarek_reindeers.jpg",
+      "title": "Sarek reindeers.jpg",
+      "author": "oskar karlin",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Sarek reindeers.jpg — oskar karlin, CC BY-SA 2.0",
+      "features": [
+        "reindeer herd with branching antlers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reinbukken_p%C3%A5_frisk_gr%C3%B8nt_beite._-_panoramio.jpg",
+      "title": "Reinbukken på frisk grønt beite. - panoramio.jpg",
+      "author": "Are G Nilsen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Reinbukken på frisk grønt beite. - panoramio.jpg — Are G Nilsen, CC BY-SA 3.0",
+      "features": [
+        "reindeer herd with branching antlers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rapaselet-from-piellorieppe.jpg",
+      "title": "Rapaselet-from-piellorieppe.jpg",
+      "author": "SiriusA",
+      "licence": "Public Domain",
+      "attribution": "Rapaselet-from-piellorieppe.jpg — SiriusA, Public domain",
+      "features": [
+        "steep glacial valley",
+        "braided river channels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sarek_Skierffe_Rapadelta.jpg",
+      "title": "Sarek Skierffe Rapadelta.jpg",
+      "author": "Photographer: Mg-k.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sarek Skierffe Rapadelta.jpg — Photographer: Mg-k., CC BY-SA 3.0",
+      "features": [
+        "braided river channels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

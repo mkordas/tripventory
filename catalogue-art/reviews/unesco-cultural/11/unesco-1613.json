@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1613",
+  "placeSha256": "c6d547e0660c47dd1ee80dc659ebdf07a74202224c4db6b4707d20ae5953b135",
+  "briefSha256": "5b8d8aa78ac4ac9c37099311de57869b920a33ae9245a3b36a9ad370a6df1b76",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1613-004",
+    "rationale": "Karlovy Vary, Mill Colonnade (1613bis-004, pinned 1613-004) — At Karlovy Vary the spring water is collected under the shelter of the colonnade."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2007-KarlovyVary-MillC-002.jpg",
+      "title": "2007-KarlovyVary-MillC-002.jpg",
+      "author": "Bobak Ha'Eri",
+      "licence": "CC BY 3.0",
+      "attribution": "2007-KarlovyVary-MillC-002.jpg — Bobak Ha'Eri, CC BY 3.0",
+      "features": [
+        "deep receding aisle of paired classical columns",
+        "repeated transverse ceiling beams"
+      ],
+      "representativeComponent": "Karlovy Vary, Mill Colonnade (1613bis-004, pinned 1613-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1613-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Spring_water_fountain_within_Mill_Colonnade_in_Karlovy_Vary.jpg",
+      "title": "Spring water fountain within Mill Colonnade in Karlovy Vary.jpg",
+      "author": "Mattsjc",
+      "licence": "CC BY 4.0",
+      "attribution": "Spring water fountain within Mill Colonnade in Karlovy Vary.jpg — Mattsjc, CC BY 4.0",
+      "features": [
+        "round spring basin with metal spout"
+      ],
+      "representativeComponent": "Karlovy Vary, Mill Colonnade (1613bis-004, pinned 1613-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1613-004"
+    }
+  ]
+}

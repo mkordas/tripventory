@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-415",
+    "svgSha256": "ec20c2e56cfe74cf42b904afaa298f31b4af34d7f2fb6000d0fbaeac7131c1d3",
+    "placeSha256": "800940a0ece47a6fd6a97afeaa825ba46ff2ce60f2433e225a7953e4e0fadd95",
+    "briefSha256": "39493a2739a28a3a359f14a516173de740e8724e59a8431ee7cc26c6b79c436c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f2b96d5aa6ed4d10f28dee01b2c01f8b6e12ea3779a36a4942f6e7d0500b8d7b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8365384615384616,
+        "nearestArtKey": "unesco-1335",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "flat-topped stepped platforms on the plaza edge",
+            "broad stone stairways",
+            "open plaza against a low mountain horizon"
+        ],
+        "notes": "Flat stepped platforms with broad stairs flank an open green plaza below a distant low mountain skyline.",
+        "inputBinding": [
+            "ec20c2e56cfe74cf42b904afaa298f31b4af34d7f2fb6000d0fbaeac7131c1d3",
+            "800940a0ece47a6fd6a97afeaa825ba46ff2ce60f2433e225a7953e4e0fadd95",
+            "39493a2739a28a3a359f14a516173de740e8724e59a8431ee7cc26c6b79c436c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f2b96d5aa6ed4d10f28dee01b2c01f8b6e12ea3779a36a4942f6e7d0500b8d7b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "dense stand of tall columnar cacti across arid slope",
+                    "pastel single-storey arcaded houses",
+                    "dry limestone rock shelter and excavated ground",
+                    "flat-topped stepped platforms on the plaza edge",
+                    "Puebla cathedral twin tall towers"
+                ],
+                "selectedCandidate": "flat-topped stepped platforms on the plaza edge",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "flat-topped stepped platforms on the plaza edge",
+                "inputBinding": [
+                    "ec20c2e56cfe74cf42b904afaa298f31b4af34d7f2fb6000d0fbaeac7131c1d3",
+                    "800940a0ece47a6fd6a97afeaa825ba46ff2ce60f2433e225a7953e4e0fadd95",
+                    "39493a2739a28a3a359f14a516173de740e8724e59a8431ee7cc26c6b79c436c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f2b96d5aa6ed4d10f28dee01b2c01f8b6e12ea3779a36a4942f6e7d0500b8d7b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8f3e1a913e4cfcd02056932346e66c2c02800d6a348bed244e0a19ddddaf18bc"
+            }
+        ]
+    }
+}

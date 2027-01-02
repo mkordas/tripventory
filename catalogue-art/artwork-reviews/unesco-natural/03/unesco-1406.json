@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1406",
+    "svgSha256": "e07bf22e0796c62251de2f216b1af9a4088064de5ee95cbe134e394f758c1596",
+    "placeSha256": "f808f659b68f325a5761e45e1ff616e16d160b0f813c5a162b1bb25fc87006a1",
+    "briefSha256": "a409c14852ac8cf6065e2f4de062dc2c61b89518e7f403ac6b18efaf3cbfa631",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5f7ecbbfae96b7b811e80e9fa9d4e2f8433a6e4927d257ddf686e513816cc673",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8311111111111111,
+        "nearestArtKey": "unesco-1231",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "snow streaked Himalayan cirque",
+            "dark conifer belt climbing an open meadow"
+        ],
+        "notes": "Snow streaks flank a high saddle behind dark pointed conifers staggered up the grassy incline.",
+        "inputBinding": [
+            "e07bf22e0796c62251de2f216b1af9a4088064de5ee95cbe134e394f758c1596",
+            "f808f659b68f325a5761e45e1ff616e16d160b0f813c5a162b1bb25fc87006a1",
+            "a409c14852ac8cf6065e2f4de062dc2c61b89518e7f403ac6b18efaf3cbfa631",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5f7ecbbfae96b7b811e80e9fa9d4e2f8433a6e4927d257ddf686e513816cc673",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Great Himalayan National Park Conservation Area",
+                    "Nanda Devi and Valley of Flowers National Parks",
+                    "Keoladeo National Park",
+                    "Jim Corbett National Park",
+                    "Ranthambore National Park"
+                ],
+                "selectedCandidate": "Great Himalayan National Park Conservation Area",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Great Himalayan National Park Conservation Area",
+                "inputBinding": [
+                    "e07bf22e0796c62251de2f216b1af9a4088064de5ee95cbe134e394f758c1596",
+                    "f808f659b68f325a5761e45e1ff616e16d160b0f813c5a162b1bb25fc87006a1",
+                    "a409c14852ac8cf6065e2f4de062dc2c61b89518e7f403ac6b18efaf3cbfa631",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5f7ecbbfae96b7b811e80e9fa9d4e2f8433a6e4927d257ddf686e513816cc673",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4469231ca778a5a289f0a299226cbc2e825d9b303d118330cacc62867275d7b8"
+            }
+        ]
+    }
+}

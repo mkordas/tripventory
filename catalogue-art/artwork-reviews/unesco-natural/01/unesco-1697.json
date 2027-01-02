@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1697",
+    "svgSha256": "e582109047a5c36784c98cd891ecef065e2e22fc39e861e00e10669d13f35b69",
+    "placeSha256": "ec5dcd5ac7af3bc51e11e64820ab3a483aa512979da4bc85240749adf84f04a9",
+    "briefSha256": "64061b2e23ec9831becd4e9eb5727047f3c870e79c0646a2aa09998d35a31c74",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e6308822e37065a7afe310f9af26f9482870c22666018b6ace68e197c11bda6e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6684350132625995,
+        "nearestArtKey": "unesco-476",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "young eastern chimpanzee seated on a branch",
+            "rounded ear and projecting muzzle",
+            "broad leaves around the perch"
+        ],
+        "notes": "A juvenile sits astride a slanted branch, with a round ear and projecting muzzle. Broad leaves frame its perch and raised hand.",
+        "inputBinding": [
+            "e582109047a5c36784c98cd891ecef065e2e22fc39e861e00e10669d13f35b69",
+            "ec5dcd5ac7af3bc51e11e64820ab3a483aa512979da4bc85240749adf84f04a9",
+            "64061b2e23ec9831becd4e9eb5727047f3c870e79c0646a2aa09998d35a31c74",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e6308822e37065a7afe310f9af26f9482870c22666018b6ace68e197c11bda6e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep snow-streaked Rwenzori ridges",
+                    "mountain gorilla face",
+                    "mountain gorilla sheltering an infant",
+                    "young eastern chimpanzee seated on a branch",
+                    "high crown and heavy brow"
+                ],
+                "selectedCandidate": "young eastern chimpanzee seated on a branch",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "young eastern chimpanzee seated on a branch",
+                "inputBinding": [
+                    "e582109047a5c36784c98cd891ecef065e2e22fc39e861e00e10669d13f35b69",
+                    "ec5dcd5ac7af3bc51e11e64820ab3a483aa512979da4bc85240749adf84f04a9",
+                    "64061b2e23ec9831becd4e9eb5727047f3c870e79c0646a2aa09998d35a31c74",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e6308822e37065a7afe310f9af26f9482870c22666018b6ace68e197c11bda6e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d250cf10e561542246385324c195063ef04bd2b03bbe63f44c954a22169cd83b"
+            }
+        ]
+    }
+}

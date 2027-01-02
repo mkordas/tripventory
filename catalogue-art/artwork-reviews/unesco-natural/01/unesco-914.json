@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-914",
+    "svgSha256": "9401c47da0318cee6ed9385a92e081eb1325ac731eed9f183155843a6a234f79",
+    "placeSha256": "f9467b786c6a3bc2e98f2ce3bdc84faa8cd7f0b25fe3d792643aa6264a5be17c",
+    "briefSha256": "290964936b7a2502f73e5fe324cbac96a3884b301fc8cf2bd135a852941cb869",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "71941191c2c06aafcdac444d89b09d7b996a699b9916d576570444fae7ee1285",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7790055248618785,
+        "nearestArtKey": "sight-eyjafjallajokull",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "surfacing hippopotamus",
+            "raised eyes and small ears",
+            "broad muzzle breaking the water"
+        ],
+        "notes": "Small ears and high eyes stand above a broad frontal muzzle crossing the wake, with the back surfacing to the right.",
+        "inputBinding": [
+            "9401c47da0318cee6ed9385a92e081eb1325ac731eed9f183155843a6a234f79",
+            "f9467b786c6a3bc2e98f2ce3bdc84faa8cd7f0b25fe3d792643aa6264a5be17c",
+            "290964936b7a2502f73e5fe324cbac96a3884b301fc8cf2bd135a852941cb869",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "71941191c2c06aafcdac444d89b09d7b996a699b9916d576570444fae7ee1285",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "folded greenstone rock layers in a cutaway outcrop",
+                    "dense low fynbos with protea flower",
+                    "surfacing hippopotamus",
+                    "broad curved Vredefort ridge pattern",
+                    "low grazing rhinoceros head"
+                ],
+                "selectedCandidate": "surfacing hippopotamus",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "surfacing hippopotamus",
+                "inputBinding": [
+                    "9401c47da0318cee6ed9385a92e081eb1325ac731eed9f183155843a6a234f79",
+                    "f9467b786c6a3bc2e98f2ce3bdc84faa8cd7f0b25fe3d792643aa6264a5be17c",
+                    "290964936b7a2502f73e5fe324cbac96a3884b301fc8cf2bd135a852941cb869",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "71941191c2c06aafcdac444d89b09d7b996a699b9916d576570444fae7ee1285",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0d67bf7e162420055eb61f59f983024e88740975273152e79dea31e69de4d05c"
+            }
+        ]
+    }
+}

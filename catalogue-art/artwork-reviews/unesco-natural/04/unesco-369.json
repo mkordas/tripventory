@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-369",
+    "svgSha256": "034ee01b263c27837f6557216c48e26367cb213ee5aedede5339e2b395c0ec17",
+    "placeSha256": "bcb48c8eb605ab50ac8565f8e08492475ea8268c860fda8715efee76dbffd4fa",
+    "briefSha256": "97641c342727b381773560e9bf4bd90d65b845a14dc711b0f80e4dad078c504a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0e887ae0c5520ccbec8c3f09f0ea37c7a0cb91b7fd6d81938ff614c1984acdd2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8243626062322946,
+        "nearestArtKey": "sight-nanga-parbat",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped cluster of interlocking hexagonal basalt columns",
+            "uneven flat tops above vertical joints",
+            "breaking Atlantic water"
+        ],
+        "notes": "Flat hexagonal basalt tops interlock in steps with taller jointed columns behind. Blue water breaks along the outer edges.",
+        "inputBinding": [
+            "034ee01b263c27837f6557216c48e26367cb213ee5aedede5339e2b395c0ec17",
+            "bcb48c8eb605ab50ac8565f8e08492475ea8268c860fda8715efee76dbffd4fa",
+            "97641c342727b381773560e9bf4bd90d65b845a14dc711b0f80e4dad078c504a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0e887ae0c5520ccbec8c3f09f0ea37c7a0cb91b7fd6d81938ff614c1984acdd2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Giant's Causeway and Causeway Coast",
+                    "The Bony Fish Fossils of the Western Limfjord – Evolution and Climate Adaptation in the Earliest Eocene",
+                    "The Flow Country",
+                    "Dorset and East Devon Coast",
+                    "Wadden Sea"
+                ],
+                "selectedCandidate": "Giant's Causeway and Causeway Coast",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Giant's Causeway and Causeway Coast",
+                "inputBinding": [
+                    "034ee01b263c27837f6557216c48e26367cb213ee5aedede5339e2b395c0ec17",
+                    "bcb48c8eb605ab50ac8565f8e08492475ea8268c860fda8715efee76dbffd4fa",
+                    "97641c342727b381773560e9bf4bd90d65b845a14dc711b0f80e4dad078c504a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0e887ae0c5520ccbec8c3f09f0ea37c7a0cb91b7fd6d81938ff614c1984acdd2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "77c1a745a6763bd32bbd2e48301b6ed7ee45e7501b458c00a5f12bc931b1e54d"
+            }
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-551",
+  "placeSha256": "c3b27014ab7e8bcbe627d968b13f708ef71c40e0ba5ab25047d6ef75bfea85e2",
+  "briefSha256": "8d9a9758edb4beea0fe3787cccd22624f98a632f14ae6d78c8a9070fe34cbfa9",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Franz_Josef_Glacier_-_K%C4%81_Roimata_o_Hine_Hukatere_-_FranzJosef10003.jpg",
+      "title": "Franz Josef Glacier - Kā Roimata o Hine Hukatere - FranzJosef10003.jpg",
+      "author": "lumoplank",
+      "licence": "CC0",
+      "attribution": "Franz Josef Glacier - Kā Roimata o Hine Hukatere - FranzJosef10003.jpg — lumoplank, CC0",
+      "features": [
+        "broad Franz Josef icefall split around a rock spur",
+        "broken ridges of ice",
+        "steep enclosing valley walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Franz_Josef_Glacier_-_K%C4%81_Roimata_o_Hine_Hukatere_-_FranzJosef10006.jpg",
+      "title": "Franz Josef Glacier - Kā Roimata o Hine Hukatere - FranzJosef10006.jpg",
+      "author": "lumoplank",
+      "licence": "CC0",
+      "attribution": "Franz Josef Glacier - Kā Roimata o Hine Hukatere - FranzJosef10006.jpg — lumoplank, CC0",
+      "features": [
+        "broken ridges of ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-728",
+    "svgSha256": "ac1a580f9d10267033ae1b8ecb8fe11e3ad685c7e5cc36f86bcf0337a4ce2b53",
+    "placeSha256": "4827a885f1b7d634f3b6b17d54be8cdc0bddbeed7183df1cdb45c0029aadc190",
+    "briefSha256": "007d064265a84b773a29371728ad14fb05b10f02cce7135c856601a48179541b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "905ee435987bcb8d18f6a374e8ee5f7522c10d2b9bad8333fe5353dec18251cb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8345498783454988,
+        "nearestArtKey": "unesco-295",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep broken rock face beneath the castle",
+            "stepped ramparts",
+            "large gabled block high on the right"
+        ],
+        "notes": "The ramparts step across the broken rock face toward a larger gabled building on the upper right.",
+        "inputBinding": [
+            "ac1a580f9d10267033ae1b8ecb8fe11e3ad685c7e5cc36f86bcf0337a4ce2b53",
+            "4827a885f1b7d634f3b6b17d54be8cdc0bddbeed7183df1cdb45c0029aadc190",
+            "007d064265a84b773a29371728ad14fb05b10f02cce7135c856601a48179541b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "905ee435987bcb8d18f6a374e8ee5f7522c10d2b9bad8333fe5353dec18251cb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two uneven summits along the Cat Bells ridge",
+                    "stepped multi-storey stone mill blocks",
+                    "broad flat-topped crossing tower",
+                    "steep broken rock face beneath the castle",
+                    "three open red cantilever trusses"
+                ],
+                "selectedCandidate": "steep broken rock face beneath the castle",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "steep broken rock face beneath the castle",
+                "inputBinding": [
+                    "ac1a580f9d10267033ae1b8ecb8fe11e3ad685c7e5cc36f86bcf0337a4ce2b53",
+                    "4827a885f1b7d634f3b6b17d54be8cdc0bddbeed7183df1cdb45c0029aadc190",
+                    "007d064265a84b773a29371728ad14fb05b10f02cce7135c856601a48179541b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "905ee435987bcb8d18f6a374e8ee5f7522c10d2b9bad8333fe5353dec18251cb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1c59d27f551c5d89d91ee78338837aa1e42356e311f81c8e5d8b5658a42a6e9f"
+            }
+        ]
+    }
+}

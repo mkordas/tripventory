@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-821",
+  "placeSha256": "2e5a11cb56d06cda319a0b0b3f6342d191a2486869602271f0bb615df6e44d76",
+  "briefSha256": "ce6e5eec43a657c64202e59021daf7a8c901e759c3b5dd158f8ebf287230b986",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_Hist%C3%B3rico_de_S%C3%A3o_Lu%C3%ADs%2C_Maranh%C3%A3o%2C_Brasil_4.jpg",
+      "title": "Centro Histórico de São Luís, Maranhão, Brasil 4.jpg",
+      "author": "Andradewallace",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Centro Histórico de São Luís, Maranhão, Brasil 4.jpg — Andradewallace, CC BY-SA 4.0",
+      "features": [
+        "patterned azulejo townhouse with arched ground floor",
+        "projecting iron balconies",
+        "paved lane beside the row"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Casar%C3%A3o_no_reviver_%28866925378%29.jpg",
+      "title": "Casarão no reviver (866925378).jpg",
+      "author": "Lyssuel Calvet from São Luis, Brasil",
+      "licence": "CC BY 2.0",
+      "attribution": "Casarão no reviver (866925378).jpg — Lyssuel Calvet from São Luis, Brasil, CC BY 2.0",
+      "features": [
+        "projecting iron balconies",
+        "paved lane beside the row"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1569",
+  "placeSha256": "d05e8a406c4702d4a475494429ac2f3681600a8251856c153476b4e46ca684dd",
+  "briefSha256": "eb0d0bbf1586c3c14b88f6ba604ecc1ec2688b99edd2530825a22e5d13c0faa3",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maison_Carree_in_Nimes_%2816%29.jpg",
+      "title": "Maison Carree in Nimes (16).jpg",
+      "author": "Krzysztof Golik",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Maison Carree in Nimes (16).jpg — Krzysztof Golik, CC BY-SA 4.0",
+      "features": [
+        "six Corinthian columns under the triangular pediment",
+        "high podium and frontal stair",
+        "engaged columns along the long cella wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maison_carr%C3%A9e_%283%29.jpg",
+      "title": "Maison carrée (3).jpg",
+      "author": "Fabhuard",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Maison carrée (3).jpg — Fabhuard, CC BY-SA 4.0",
+      "features": [
+        "six Corinthian columns under the triangular pediment",
+        "high podium and frontal stair"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:La_Maison_carr%C3%A9e.JPG",
+      "title": "La Maison carrée.JPG",
+      "author": "Aoudot25",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "La Maison carrée.JPG — Aoudot25, CC BY-SA 3.0",
+      "features": [
+        "six Corinthian columns under the triangular pediment",
+        "engaged columns along the long cella wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-eisriesenwelt",
+    "svgSha256": "06222ba970aff0ca777476cffadd0789a6eb26797777104c42d84689c7eb0f0b",
+    "placeSha256": "41779779e545638d674eeb35452bd7464f8d54b7dbc5a7bd8fde4910f596f1e4",
+    "briefSha256": "223c908855d3540d1356b757cdf83eb38d99c3590c4cebfd2822f6ecac706ec2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "def7bf3d5d5c997df0737454bfb3cb7cdb947fad53e46ed07da31e5c5bb64c8b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8288288288288288,
+        "nearestArtKey": "sight-shishapangma",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad scalloped ice curtain",
+            "tapering hanging icicles",
+            "dark rock chamber"
+        ],
+        "notes": "A broad pale scalloped curtain crosses a dark rocky chamber in both views. Long tapering icicles hang against the recess above a sloping floor, with a warm backlit strip like the uphill Werfen view.",
+        "inputBinding": [
+            "06222ba970aff0ca777476cffadd0789a6eb26797777104c42d84689c7eb0f0b",
+            "41779779e545638d674eeb35452bd7464f8d54b7dbc5a7bd8fde4910f596f1e4",
+            "223c908855d3540d1356b757cdf83eb38d99c3590c4cebfd2822f6ecac706ec2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "def7bf3d5d5c997df0737454bfb3cb7cdb947fad53e46ed07da31e5c5bb64c8b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04rb",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-54c6f2cb6330",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dachstein Giant Ice Cave",
+                    "Eisriesenwelt",
+                    "Postojna Cave",
+                    "Blue Grotto, Capri",
+                    "Škocjan Caves"
+                ],
+                "selectedCandidate": "Postojna Cave",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Eisriesenwelt",
+                "inputBinding": [
+                    "84dba3be699ecdc2ac86c7674641ca11b217d541d4f80e12b8cf9ff19fb79749",
+                    "41779779e545638d674eeb35452bd7464f8d54b7dbc5a7bd8fde4910f596f1e4",
+                    "223c908855d3540d1356b757cdf83eb38d99c3590c4cebfd2822f6ecac706ec2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "def7bf3d5d5c997df0737454bfb3cb7cdb947fad53e46ed07da31e5c5bb64c8b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c40cdb52535a038cc6b08a0a7fd1e68468edc3dacb580eb9f574ed9a2b987833"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Blue Grotto, Capri",
+                    "Eisriesenwelt",
+                    "Dachstein Giant Ice Cave",
+                    "Postojna Cave",
+                    "Škocjan Caves"
+                ],
+                "selectedCandidate": "Eisriesenwelt",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04b",
+                "testId": "g4-c9091c82aaad",
+                "expectedAnswer": "Eisriesenwelt",
+                "inputBinding": [
+                    "83d7f2824ec97b03b31917033989495be0855836dcabfb441ca23017357ddc37",
+                    "41779779e545638d674eeb35452bd7464f8d54b7dbc5a7bd8fde4910f596f1e4",
+                    "223c908855d3540d1356b757cdf83eb38d99c3590c4cebfd2822f6ecac706ec2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "def7bf3d5d5c997df0737454bfb3cb7cdb947fad53e46ed07da31e5c5bb64c8b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "26e9bc95b42015e1e1ba4d9e2e613224d94d30ce67323a002ea34a919caaa596"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Škocjan Caves",
+                    "Blue Grotto, Capri",
+                    "Eisriesenwelt",
+                    "Postojna Cave",
+                    "Dachstein Giant Ice Cave"
+                ],
+                "selectedCandidate": "Postojna Cave",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04ra",
+                "testId": "g4-7cfa75d2b079",
+                "expectedAnswer": "Eisriesenwelt",
+                "inputBinding": [
+                    "b8fb4b1be71237d9a404c1b597ad1703da2b57ec0625f845fb3c86c9c7327b0d",
+                    "41779779e545638d674eeb35452bd7464f8d54b7dbc5a7bd8fde4910f596f1e4",
+                    "223c908855d3540d1356b757cdf83eb38d99c3590c4cebfd2822f6ecac706ec2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "def7bf3d5d5c997df0737454bfb3cb7cdb947fad53e46ed07da31e5c5bb64c8b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c3b45ba4c96d3dfe5512c82bd3fce63ced7c612f55a56a1baddb9598ff685675"
+            },
+            {
+                "attemptNumber": 4,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dachstein Giant Ice Cave",
+                    "Škocjan Caves",
+                    "Blue Grotto, Capri",
+                    "Eisriesenwelt",
+                    "Postojna Cave"
+                ],
+                "selectedCandidate": "Eisriesenwelt",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04rb",
+                "testId": "g4-54c6f2cb6330",
+                "expectedAnswer": "Eisriesenwelt",
+                "inputBinding": [
+                    "06222ba970aff0ca777476cffadd0789a6eb26797777104c42d84689c7eb0f0b",
+                    "41779779e545638d674eeb35452bd7464f8d54b7dbc5a7bd8fde4910f596f1e4",
+                    "223c908855d3540d1356b757cdf83eb38d99c3590c4cebfd2822f6ecac706ec2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "def7bf3d5d5c997df0737454bfb3cb7cdb947fad53e46ed07da31e5c5bb64c8b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "13f443379c68706c502511c620d8707d217a4aa6ec2edd5f6729ee880a1ec1d6"
+            }
+        ]
+    }
+}

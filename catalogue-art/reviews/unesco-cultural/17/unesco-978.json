@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-978",
+  "placeSha256": "cc6ec6204b00750aa99c61ab539cb1cb6f1f39c5b49fca95c6b969c5102a9ef5",
+  "briefSha256": "2e8ed2f8cdf76dd34d3acb78cfd4b45a0cb21ada011ad2fdfc9bb08940c78159",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kerkyrapalaiofrourio.JPG",
+      "title": "Kerkyrapalaiofrourio.JPG",
+      "author": "Own work I am the author. Dr.K. 15:51, 6 September 2006 (UTC)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kerkyrapalaiofrourio.JPG — Own work I am the author. Dr.K. 15:51, 6 September 2006 (UTC), CC BY-SA 3.0",
+      "features": [
+        "rocky summit with a low rampart and small lighthouse",
+        "long angled sea defences",
+        "pedimented church below the rock"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Far_i_esgl%C3%A9sia_de_sant_Jordi%2C_fortalesa_vella_de_Corf%C3%BA.JPG",
+      "title": "Far i església de sant Jordi, fortalesa vella de Corfú.JPG",
+      "author": "Joanbanjo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Far i església de sant Jordi, fortalesa vella de Corfú.JPG — Joanbanjo, CC BY-SA 3.0",
+      "features": [
+        "rocky summit with a low rampart and small lighthouse",
+        "pedimented church below the rock"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Fortress_Contrafossa_and_Bridge.jpg",
+      "title": "Old Fortress Contrafossa and Bridge.jpg",
+      "author": "Dr.K.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Old Fortress Contrafossa and Bridge.jpg — Dr.K., CC BY-SA 3.0",
+      "features": [
+        "rocky summit with a low rampart and small lighthouse",
+        "long angled sea defences"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

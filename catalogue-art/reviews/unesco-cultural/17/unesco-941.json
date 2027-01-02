@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-941",
+  "placeSha256": "06e8d01195b083306c9811cdbb69cf5a56828d945c86a59bc189b1f49e83d2d9",
+  "briefSha256": "9b000669139fd45f1db5a932ac6a07ad6eff538430c1ebece2ec473530e6c771",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "941-001",
+    "rationale": "Archaeological Site of Mycenae (941-001) — The triangular gap in the heavy wall holds a pair of opposed carved bodies."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lion_Gate_-_Mycenae_by_Joy_of_Museums.jpg",
+      "title": "Lion Gate - Mycenae by Joy of Museums.jpg",
+      "author": "Joyofmuseums",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lion Gate - Mycenae by Joy of Museums.jpg — Joyofmuseums, CC BY-SA 4.0",
+      "features": [
+        "triangular relief above a massive curved lintel",
+        "tall stone jambs between Cyclopean walls"
+      ],
+      "representativeComponent": "Archaeological Site of Mycenae (941-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "941-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lions_Gate_detail.JPG",
+      "title": "Lions Gate detail.JPG",
+      "author": "Orlovic",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lions Gate detail.JPG — Orlovic, CC BY-SA 4.0",
+      "features": [
+        "two headless lions braced against a central column"
+      ],
+      "representativeComponent": "Archaeological Site of Mycenae (941-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "941-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lion_Gate%2C_Mycenae%2C_201507.jpg",
+      "title": "Lion Gate, Mycenae, 201507.jpg",
+      "author": "Zde",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lion Gate, Mycenae, 201507.jpg — Zde, CC BY-SA 4.0",
+      "features": [
+        "triangular relief above a massive curved lintel",
+        "two headless lions braced against a central column",
+        "tall stone jambs between Cyclopean walls"
+      ],
+      "representativeComponent": "Archaeological Site of Mycenae (941-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "941-001"
+    }
+  ]
+}

@@ -23,7 +23,9 @@ runs:
         shellcheck scripts/release-plan.sh scripts/test-release-plan.sh
     - name: Test release plan and fail-closed configuration with synthetic values
       shell: bash
-      run: bash scripts/test-release-plan.sh
+      run: |
+        bash scripts/test-release-plan.sh
+        (cd deploy/test && python3 -m unittest -v test_revision.py test_release_existing.py)
     - name: Validate native store readiness contract
       shell: bash
       run: python3 scripts/test-store-readiness.py

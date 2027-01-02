@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-972",
+    "svgSha256": "6f162a895bc062b3c23cdc885276c1ffb8777e658eea989517da3ca34fb140aa",
+    "placeSha256": "b715bebde41645182641459734127de724068a0e7001bfc9ead6f1fb9d7d8493",
+    "briefSha256": "f1a8346c86c214716d3b1ee7ca65594adc65d6d015e10ab06c4e3d554dcf2619",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7d3e4eb0cc057101c75d7de615c140a94508efa2cde166e3b031e66cb2600d5b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8153034300791556,
+        "nearestArtKey": "sight-fiji-viti-levu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long undulating stone rampart with a projecting corner",
+            "rough irregular masonry",
+            "grassy approach with a curving path"
+        ],
+        "notes": "The wall projects at left and dips before climbing to the right. Unequal stone faces break up its surface above a winding path through grass.",
+        "inputBinding": [
+            "6f162a895bc062b3c23cdc885276c1ffb8777e658eea989517da3ca34fb140aa",
+            "b715bebde41645182641459734127de724068a0e7001bfc9ead6f1fb9d7d8493",
+            "f1a8346c86c214716d3b1ee7ca65594adc65d6d015e10ab06c4e3d554dcf2619",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7d3e4eb0cc057101c75d7de615c140a94508efa2cde166e3b031e66cb2600d5b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long undulating stone rampart with a projecting corner",
+                    "narrow pointed steeple above a pale stepped facade",
+                    "broad upturned cap over vermilion uprights",
+                    "wooded island rising gradually to an off-centre crest",
+                    "stepped skyline of abandoned concrete apartment blocks"
+                ],
+                "selectedCandidate": "long undulating stone rampart with a projecting corner",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "long undulating stone rampart with a projecting corner",
+                "inputBinding": [
+                    "6f162a895bc062b3c23cdc885276c1ffb8777e658eea989517da3ca34fb140aa",
+                    "b715bebde41645182641459734127de724068a0e7001bfc9ead6f1fb9d7d8493",
+                    "f1a8346c86c214716d3b1ee7ca65594adc65d6d015e10ab06c4e3d554dcf2619",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7d3e4eb0cc057101c75d7de615c140a94508efa2cde166e3b031e66cb2600d5b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "77bbf94d57d02a0d6bf3022f3c999d2e3df55f7ba4388c9969d0797ba762afad"
+            }
+        ]
+    }
+}

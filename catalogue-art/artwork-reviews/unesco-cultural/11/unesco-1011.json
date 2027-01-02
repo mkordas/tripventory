@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1011",
+    "svgSha256": "8934d4fb525e16e264d8e9fe45361ac64ab5e075d56a5158a7cb15b863c619b8",
+    "placeSha256": "2b911ecb717403a2c960925be63539cb21391380cd9ed1eeed351936a4aac96e",
+    "briefSha256": "2d4a209d589f6228f58fc2d2a85c1a9ebea206359d4060305b25a74d07c8a19e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1cfd0c545cefe8e345ac9cf6eda52f6b43cda8b6a41e558f47b90d14e486a4d6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7087378640776699,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curving run of open stone arches on freestanding columns",
+            "broad carved capitals",
+            "low curved foundation"
+        ],
+        "notes": "Open arches narrow toward the ends of the arc, resting on freestanding shafts with wide patterned capitals. A low broken foundation curves underneath.",
+        "inputBinding": [
+            "8934d4fb525e16e264d8e9fe45361ac64ab5e075d56a5158a7cb15b863c619b8",
+            "2b911ecb717403a2c960925be63539cb21391380cd9ed1eeed351936a4aac96e",
+            "2d4a209d589f6228f58fc2d2a85c1a9ebea206359d4060305b25a74d07c8a19e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1cfd0c545cefe8e345ac9cf6eda52f6b43cda8b6a41e558f47b90d14e486a4d6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "isolated ruined Armenian cathedral with red stone walls",
+                    "Svetitskhoveli Cathedral's tall conical dome on a faceted drum",
+                    "steep conical church roof directly below fractured cliffs",
+                    "curving run of open stone arches on freestanding columns",
+                    "large conical dome among overlapping masonry halls"
+                ],
+                "selectedCandidate": "curving run of open stone arches on freestanding columns",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "curving run of open stone arches on freestanding columns",
+                "inputBinding": [
+                    "8934d4fb525e16e264d8e9fe45361ac64ab5e075d56a5158a7cb15b863c619b8",
+                    "2b911ecb717403a2c960925be63539cb21391380cd9ed1eeed351936a4aac96e",
+                    "2d4a209d589f6228f58fc2d2a85c1a9ebea206359d4060305b25a74d07c8a19e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1cfd0c545cefe8e345ac9cf6eda52f6b43cda8b6a41e558f47b90d14e486a4d6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e39cfc53ca78c8c52caa2a99d54143af8ca6f07229ec4f4c0b6e3d877ab410ff"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-99",
+    "svgSha256": "e95940d9f340d3b4600ef9033f627fad9ea95f44728969434f9daba796fced85",
+    "placeSha256": "8715b2cc58ffbe16dbc320a82b24e5960ef16682c07b20786025536196a23443",
+    "briefSha256": "3dd44a26ee37d4d98ac9fe5611b4777c4f25e3061b732b35ff24f89277060c4a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2461c82bc216f3f2ab8c61ba8f949743880068707ca9cd03e5111381a1965001",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8497109826589595,
+        "nearestArtKey": "sight-huayna-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "faceted drum with peaked roof edges above short tiled church arms",
+            "lake behind the rocky terrace",
+            "slender cypresses"
+        ],
+        "notes": "The faceted drum has pointed roof edges above short tiled arms. Slim cypresses stand beside the rocky terrace with the lake behind it.",
+        "inputBinding": [
+            "e95940d9f340d3b4600ef9033f627fad9ea95f44728969434f9daba796fced85",
+            "8715b2cc58ffbe16dbc320a82b24e5960ef16682c07b20786025536196a23443",
+            "3dd44a26ee37d4d98ac9fe5611b4777c4f25e3061b732b35ff24f89277060c4a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2461c82bc216f3f2ab8c61ba8f949743880068707ca9cd03e5111381a1965001",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single high-arched stone Zagori bridge",
+                    "grass-covered royal burial tumulus",
+                    "faceted drum with peaked roof edges above short tiled church arms",
+                    "semicircular ranks of pale stone seats",
+                    "white houses climbing in compressed rows below a rocky bluff"
+                ],
+                "selectedCandidate": "faceted drum with peaked roof edges above short tiled church arms",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "faceted drum with peaked roof edges above short tiled church arms",
+                "inputBinding": [
+                    "e95940d9f340d3b4600ef9033f627fad9ea95f44728969434f9daba796fced85",
+                    "8715b2cc58ffbe16dbc320a82b24e5960ef16682c07b20786025536196a23443",
+                    "3dd44a26ee37d4d98ac9fe5611b4777c4f25e3061b732b35ff24f89277060c4a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2461c82bc216f3f2ab8c61ba8f949743880068707ca9cd03e5111381a1965001",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "82d2afd3ce579fc03c07d2bdc46342fd3752cf693ebe3018d71029abc2ee9b2f"
+            }
+        ]
+    }
+}

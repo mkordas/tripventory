@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-998",
+    "svgSha256": "f5f86bb8e4d568f46b55442bc98b55b461a72eeac6976b75d40533b91041ccce",
+    "placeSha256": "55ee8eda66dc63793ea4342563533a18392ce240226f92e3a10355c9cb5973db",
+    "briefSha256": "a209b4b708f62d2cba7a41d6bca2fd6cc616cd0826cd5d6c43ac1760d93cd2aa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "afcfaddab9b86c12eb87cbfc156e86442e537f323ddcc93196190e22b95eab5d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6704761904761904,
+        "nearestArtKey": "sight-zion",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad giant water lily pads with raised rims",
+            "partly submerged branching trunks",
+            "forest channel with reflections"
+        ],
+        "notes": "Overlapping pads show pale raised lips. Forked trees stand in a flooded channel with dark reflection marks behind the pads.",
+        "inputBinding": [
+            "f5f86bb8e4d568f46b55442bc98b55b461a72eeac6976b75d40533b91041ccce",
+            "55ee8eda66dc63793ea4342563533a18392ce240226f92e3a10355c9cb5973db",
+            "a209b4b708f62d2cba7a41d6bca2fd6cc616cd0826cd5d6c43ac1760d93cd2aa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "afcfaddab9b86c12eb87cbfc156e86442e537f323ddcc93196190e22b95eab5d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "giant anteater with long snout and sweeping bushy tail",
+                    "stocky jaguar with a broad head and rounded ears",
+                    "sweeping pale sand crescents",
+                    "broad giant water lily pads with raised rims",
+                    "tall irregular limestone opening"
+                ],
+                "selectedCandidate": "broad giant water lily pads with raised rims",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "broad giant water lily pads with raised rims",
+                "inputBinding": [
+                    "f5f86bb8e4d568f46b55442bc98b55b461a72eeac6976b75d40533b91041ccce",
+                    "55ee8eda66dc63793ea4342563533a18392ce240226f92e3a10355c9cb5973db",
+                    "a209b4b708f62d2cba7a41d6bca2fd6cc616cd0826cd5d6c43ac1760d93cd2aa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "afcfaddab9b86c12eb87cbfc156e86442e537f323ddcc93196190e22b95eab5d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "16a475eed3e388844d670047e1c2973ce298fed29e9da954ad75937c901668be"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-675",
+  "placeSha256": "9aeb575c94eada764da9f83a09515aefe02836b6e423ba6c708ed981c4b28d85",
+  "briefSha256": "fbd3d1aad510b35b8b696943962e619f1fbd466947c872c52cbeaaaafe723dc9",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ES_Joya_Ceren_05_2012_Estructura_3_Area_3_1470.jpg",
+      "title": "ES Joya Ceren 05 2012 Estructura 3 Area 3 1470.jpg",
+      "author": "Mariordo (Mario Roberto Durán Ortiz)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "ES Joya Ceren 05 2012 Estructura 3 Area 3 1470.jpg — Mariordo (Mario Roberto Durán Ortiz), CC BY-SA 3.0",
+      "features": [
+        "long rectangular earthen ruin",
+        "parallel chambers divided lengthwise",
+        "stepped plinth within the excavation"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Plan_of_Joya_de_Cer%C3%A9n.jpg",
+      "title": "Plan of Joya de Cerén.jpg",
+      "author": "Payson Sheets",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Plan of Joya de Cerén.jpg — Payson Sheets, CC BY-SA 4.0",
+      "features": [
+        "long rectangular earthen ruin",
+        "parallel chambers divided lengthwise"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-560",
+    "svgSha256": "eeb4338d5a3ee6ae31d9bfc42be2c227b009c0657258cc42777b099056426fbc",
+    "placeSha256": "01d347649c1ed8af73ca6a0dd8129801e9e70d93f20787fa8837343fbb27e356",
+    "briefSha256": "4bec02e4cdf84780618a16d5a67adc1dcabe2b430e11cf3964c02f0a2572bd37",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f0a4b97a50368b3d081ba7bbb7d13f9fa4fd5e8f24dc2568cb048c937158dcf8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8305555555555556,
+        "nearestArtKey": "sight-santorini-oia",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "interlocking adobe rooms with rounded weathered edges",
+            "doorway narrowing near the foot",
+            "flat open horizon"
+        ],
+        "notes": "Rounded, worn adobe corners frame the interlocking rooms. The foreground doorway narrows near the foot, and a level open horizon extends behind the walls.",
+        "inputBinding": [
+            "eeb4338d5a3ee6ae31d9bfc42be2c227b009c0657258cc42777b099056426fbc",
+            "01d347649c1ed8af73ca6a0dd8129801e9e70d93f20787fa8837343fbb27e356",
+            "4bec02e4cdf84780618a16d5a67adc1dcabe2b430e11cf3964c02f0a2572bd37",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f0a4b97a50368b3d081ba7bbb7d13f9fa4fd5e8f24dc2568cb048c937158dcf8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Zacatecas",
+                    "Rock Paintings of the Sierra de San Francisco",
+                    "Camino Real de Tierra Adentro",
+                    "Wixárika Route through Sacred Sites to Wirikuta (Tatehuarí Huajuyé)",
+                    "Archaeological Zone of Paquimé, Casas Grandes"
+                ],
+                "selectedCandidate": "Archaeological Zone of Paquimé, Casas Grandes",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Archaeological Zone of Paquimé, Casas Grandes",
+                "inputBinding": [
+                    "eeb4338d5a3ee6ae31d9bfc42be2c227b009c0657258cc42777b099056426fbc",
+                    "01d347649c1ed8af73ca6a0dd8129801e9e70d93f20787fa8837343fbb27e356",
+                    "4bec02e4cdf84780618a16d5a67adc1dcabe2b430e11cf3964c02f0a2572bd37",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f0a4b97a50368b3d081ba7bbb7d13f9fa4fd5e8f24dc2568cb048c937158dcf8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "537083b8251ed8dfbbd9967a66825eaab88e66c03fa6077c3b4d9d91e292fb68"
+            }
+        ]
+    }
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-pyramids-of-meroe",
+  "placeSha256": "a26227697a7e8a3269864f79197b862e4a313d50b3c19433eeadfa3922dbe80c",
+  "briefSha256": "cc83e12ed8943fc666238e3efe3d7793f7bccd943dba781188ecb565399845df",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1336-002",
+    "rationale": "Meroe 2, North Cemetery (1336-002) — The contrasting surviving profiles rise out of windblown sand in the eastern cemetery area."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Archaeological_Sites_of_the_Island_of_Meroe-114973.jpg",
+      "title": "Archaeological Sites of the Island of Meroe-114973.jpg",
+      "author": "Ron Van Oers",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Archaeological Sites of the Island of Meroe-114973.jpg — Ron Van Oers, CC BY-SA 3.0 IGO",
+      "features": [
+        "steep slender Nubian pyramids",
+        "larger pyramids with truncated tops behind",
+        "low chapel fronts at the bases"
+      ],
+      "representativeComponent": "Meroe 2, North Cemetery (1336-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1336-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sudan_Meroe_Pyramids_30sep2005_11.jpg",
+      "title": "Sudan Meroe Pyramids 30sep2005 11.jpg",
+      "author": "Fabrizio Demartis",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Sudan Meroe Pyramids 30sep2005 11.jpg — Fabrizio Demartis, CC BY-SA 2.0",
+      "features": [
+        "steep slender Nubian pyramids",
+        "larger pyramids with truncated tops behind",
+        "low chapel fronts at the bases"
+      ],
+      "representativeComponent": "Meroe 2, North Cemetery (1336-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1336-002"
+    }
+  ]
+}

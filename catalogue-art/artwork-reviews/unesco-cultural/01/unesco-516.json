@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-516",
+    "svgSha256": "4abb0fd79fa89bdc2da981f0045bf9da65a9d78c8e430e948ff8433e41c08adc",
+    "placeSha256": "22916e8dc00b79917d0d61a91e9142292503e8d0736e3bc2d01fb69fab37f2c5",
+    "briefSha256": "bbdb070b7057d8b75a239e3cc74843d082abc9fe9614cc98366b214743c1b83e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "be75d9fbdc86feeae97a79fd7f188dde9eb50b27504a96e5986d94dcf634fc75",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8465346534653465,
+        "nearestArtKey": "unesco-1322",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "earthen granaries below sandstone cliffs",
+            "conical thatch roofs",
+            "layered rock overhang"
+        ],
+        "notes": "Conical thatch caps sit on a compact group of earthen granaries. Layered sandstone projects above them with a deep shadow under the overhang.",
+        "inputBinding": [
+            "4abb0fd79fa89bdc2da981f0045bf9da65a9d78c8e430e948ff8433e41c08adc",
+            "22916e8dc00b79917d0d61a91e9142292503e8d0736e3bc2d01fb69fab37f2c5",
+            "bbdb070b7057d8b75a239e3cc74843d082abc9fe9614cc98366b214743c1b83e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "be75d9fbdc86feeae97a79fd7f188dde9eb50b27504a96e5986d94dcf634fc75",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "standing natural-draught furnace",
+                    "stepped earthen pyramidal tomb",
+                    "low earthen prayer hall",
+                    "three tapering earthen facade towers",
+                    "earthen granaries below sandstone cliffs"
+                ],
+                "selectedCandidate": "earthen granaries below sandstone cliffs",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "earthen granaries below sandstone cliffs",
+                "inputBinding": [
+                    "4abb0fd79fa89bdc2da981f0045bf9da65a9d78c8e430e948ff8433e41c08adc",
+                    "22916e8dc00b79917d0d61a91e9142292503e8d0736e3bc2d01fb69fab37f2c5",
+                    "bbdb070b7057d8b75a239e3cc74843d082abc9fe9614cc98366b214743c1b83e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "be75d9fbdc86feeae97a79fd7f188dde9eb50b27504a96e5986d94dcf634fc75",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c420bd8a80bb17e1f463ad505f4d34d343ab39b4948fbacc488e232fc3b5ed26"
+            }
+        ]
+    }
+}

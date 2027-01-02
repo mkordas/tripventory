@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1029",
+    "svgSha256": "489233bea20592e0ef5200fcf6ae34d7c37d6e97ccb19d9a462afe37d09febc4",
+    "placeSha256": "3ca5666bcddfa2266b56dc3225ee6dd185777efc3922d2f68662b8a8949d8190",
+    "briefSha256": "444544f5c1485045ea72246dbb19731ea9b2c1a8922cfb16a229da3b44adc6cc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9109b4fd1daba687cc92e917915fc20b2f00f55f7cf25e1e239ca99f883e1084",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7536231884057971,
+        "nearestArtKey": "unesco-1265",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "irregular limestone arch reaching into the sea",
+            "tilted ribs of the attached cliff",
+            "curved shingle beach"
+        ],
+        "notes": "The ribbed cliff slopes down into an irregular pierced limestone arch. A curved golden beach follows the water below.",
+        "inputBinding": [
+            "489233bea20592e0ef5200fcf6ae34d7c37d6e97ccb19d9a462afe37d09febc4",
+            "3ca5666bcddfa2266b56dc3225ee6dd185777efc3922d2f68662b8a8949d8190",
+            "444544f5c1485045ea72246dbb19731ea9b2c1a8922cfb16a229da3b44adc6cc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9109b4fd1daba687cc92e917915fc20b2f00f55f7cf25e1e239ca99f883e1084",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stepped cluster of interlocking hexagonal basalt columns",
+                    "irregular limestone arch reaching into the sea",
+                    "harbour seal resting on a low sandbank",
+                    "lobed pools cut into blanket peat",
+                    "green volcanic cone with a deep round summit crater"
+                ],
+                "selectedCandidate": "irregular limestone arch reaching into the sea",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "irregular limestone arch reaching into the sea",
+                "inputBinding": [
+                    "489233bea20592e0ef5200fcf6ae34d7c37d6e97ccb19d9a462afe37d09febc4",
+                    "3ca5666bcddfa2266b56dc3225ee6dd185777efc3922d2f68662b8a8949d8190",
+                    "444544f5c1485045ea72246dbb19731ea9b2c1a8922cfb16a229da3b44adc6cc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9109b4fd1daba687cc92e917915fc20b2f00f55f7cf25e1e239ca99f883e1084",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a8312ca0f9a819ddb4ebc85f5c9bcbd2e2b9eb03ee087380c58ccd9c93faa5f0"
+            }
+        ]
+    }
+}

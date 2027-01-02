@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1605",
+  "placeSha256": "b25d5f6b2a10d4ffddcf05a06ee915c5de820590e2bca40bfa937d1c71089aa4",
+  "briefSha256": "b857b2b77505eaa068f513ea2bacd0c8c97d4c2af2c06b82c949abc5063f0931",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg",
+      "title": "East facade Hawa Mahal Jaipur from ground level (July 2022) - img 01.jpg",
+      "author": "Chainwit.",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "East facade Hawa Mahal Jaipur from ground level (July 2022) - img 01.jpg — Chainwit., CC BY-SA 4.0",
+      "features": [
+        "stepped crown of projecting window bays",
+        "arched screened openings",
+        "pink sandstone courses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Top_2_Stories_of_Hawa_Mahal_Jaipur.jpg",
+      "title": "Top 2 Stories of Hawa Mahal Jaipur.jpg",
+      "author": "Sameer Goyal",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Top 2 Stories of Hawa Mahal Jaipur.jpg — Sameer Goyal, CC BY-SA 3.0",
+      "features": [
+        "stepped crown of projecting window bays"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hawa_Mahal_on_a_stormy_afternoon.jpg",
+      "title": "Hawa Mahal on a stormy afternoon.jpg",
+      "author": "Ziaur Rahman",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hawa Mahal on a stormy afternoon.jpg — Ziaur Rahman, CC BY-SA 3.0",
+      "features": [
+        "stepped crown of projecting window bays",
+        "pink sandstone courses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

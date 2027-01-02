@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-976",
+  "placeSha256": "c13d5a2c65acf765d84abe3158353e180c4ed6901e6557b881749089e7a147a0",
+  "briefSha256": "fc2c9e0245d2b45a3a9c28e078b4ef736ce9b7f6c9febd9981bf030b794d1e09",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "976-002",
+    "rationale": "Wolsong Belt (976-002) — The observatory in the Wolsong Belt rises from a broad footing to a narrow stone neck."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cheomseongdae-1.jpg",
+      "title": "Cheomseongdae-1.jpg",
+      "author": "Zsinj",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cheomseongdae-1.jpg — Zsinj, CC BY-SA 4.0",
+      "features": [
+        "curving taper of the stone observatory",
+        "square opening halfway up",
+        "projecting square top courses"
+      ],
+      "representativeComponent": "Wolsong Belt (976-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "976-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Cheomseongdae-04.jpg",
+      "title": "Korea-Gyeongju-Cheomseongdae-04.jpg",
+      "author": "by Junho Jung at Flickr from South Korea",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Korea-Gyeongju-Cheomseongdae-04.jpg — by Junho Jung at Flickr from South Korea, CC BY-SA 3.0",
+      "features": [
+        "curving taper of the stone observatory",
+        "square opening halfway up",
+        "projecting square top courses"
+      ],
+      "representativeComponent": "Wolsong Belt (976-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "976-002"
+    }
+  ]
+}

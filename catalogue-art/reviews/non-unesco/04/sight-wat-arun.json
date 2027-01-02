@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-wat-arun",
+  "placeSha256": "f8bd72fdd6aa1b747f2a14355f9dcc4de3b4a2606263607c0b09e716b4db0fcc",
+  "briefSha256": "4464c1850923dd958bab09ab8ad54cfba57932c34cf74cb5cb53d4335a5dfb58",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/north4",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:0000140_-_Wat_Arun_Ratchawararam_005.jpg",
+      "title": "0000140 - Wat Arun Ratchawararam 005.jpg",
+      "author": "Preecha.MJ",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "0000140 - Wat Arun Ratchawararam 005.jpg — Preecha.MJ, CC BY-SA 4.0",
+      "features": [
+        "tall stepped central prang",
+        "four slim satellite prangs",
+        "golden reflections on the river"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wat_Arun_2020.jpg",
+      "title": "Wat Arun 2020.jpg",
+      "author": "Jean pierre Grosset",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wat Arun 2020.jpg — Jean pierre Grosset, CC BY-SA 4.0",
+      "features": [
+        "tall stepped central prang"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

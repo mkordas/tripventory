@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-glacier-national-park",
+  "placeSha256": "4ca06366ed9289d94ed65c4712c2c19059dab40511169c4772c15a846f1a8055",
+  "briefSha256": "bd4044253eefed3cf01ebf42ab07a5477af3ff129a229e87de68410239ed03ec",
+  "author": "Codex /root/south31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "354-001",
+    "rationale": "Waterton Glacier International Peace Park (United States of America) — The lake cuts deep into forest below the Continental Divide."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sunset_from_Apgar_Fire_Lookout_%2823301165385%29.jpg",
+      "title": "Sunset from Apgar Fire Lookout (23301165385).jpg",
+      "author": "Jacob W. Frank / NPS",
+      "licence": "Public Domain",
+      "attribution": "Sunset from Apgar Fire Lookout (23301165385).jpg — Jacob W. Frank / NPS, Public Domain",
+      "features": [
+        "elongated Lake McDonald widening toward its rounded near end",
+        "overlapping dark wooded shores",
+        "jagged chain of high peaks"
+      ],
+      "representativeComponent": "Waterton Glacier International Peace Park (United States of America)",
+      "componentScope": "COMPONENT",
+      "componentRef": "354-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lake_McDonald_winter.jpg",
+      "title": "Lake McDonald winter.jpg",
+      "author": "David Restivo, National Park Service",
+      "licence": "Public Domain",
+      "attribution": "Lake McDonald winter.jpg — David Restivo, National Park Service, Public Domain",
+      "features": [
+        "overlapping dark wooded shores",
+        "jagged chain of high peaks"
+      ],
+      "representativeComponent": "Waterton Glacier International Peace Park (United States of America)",
+      "componentScope": "COMPONENT",
+      "componentRef": "354-001"
+    }
+  ]
+}

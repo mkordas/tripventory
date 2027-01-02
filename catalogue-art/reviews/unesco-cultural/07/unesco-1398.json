@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1398",
+  "placeSha256": "58a14216701d280820720e9147547ab6a94ba620ea10ee99744307c8a463342a",
+  "briefSha256": "6a14ded3a007aee009831302333a2c7b563df9914b2294ff8af158e1c33613a9",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D8%A8%D8%B1%D8%AC_%D9%87%D8%B2%D8%A7%D8%B1_%D8%B3%D8%A7%D9%84%D9%87.JPG",
+      "title": "برج هزار ساله.JPG",
+      "author": "محمد مهدی زرگریان",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "برج هزار ساله.JPG — محمد مهدی زرگریان, CC BY-SA 4.0",
+      "features": [
+        "slender brick tomb tower under a steep cone",
+        "long projecting angular ribs",
+        "narrow arched doorway near the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gonbad-e_Qabus_Tower_by_Hadi_Karimi.jpg",
+      "title": "Gonbad-e Qabus Tower by Hadi Karimi.jpg",
+      "author": "Hadi Karimi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gonbad-e Qabus Tower by Hadi Karimi.jpg — Hadi Karimi, CC BY-SA 4.0",
+      "features": [
+        "slender brick tomb tower under a steep cone",
+        "long projecting angular ribs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gonbad_e_Qabous_Autumn_of_2014.jpg",
+      "title": "Gonbad e Qabous Autumn of 2014.jpg",
+      "author": "Ahb1989",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gonbad e Qabous Autumn of 2014.jpg — Ahb1989, CC BY-SA 4.0",
+      "features": [
+        "slender brick tomb tower under a steep cone",
+        "long projecting angular ribs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

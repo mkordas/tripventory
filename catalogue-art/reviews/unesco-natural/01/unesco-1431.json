@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1431",
+  "placeSha256": "5d4c90ce5102ecb670891a6525fa8260c88047bacaa7d0afbb96410640eb1999",
+  "briefSha256": "ef4e7051d21f6350bb3f6b97bc0f81df6810d3beca8e72a6aa1e3c399e809f61",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chelonia_mydas_is_going_for_the_air_edit.jpg",
+      "title": "Chelonia mydas is going for the air edit.jpg",
+      "author": "Brocken Inaglory",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chelonia mydas is going for the air edit.jpg — Brocken Inaglory, CC BY-SA 3.0",
+      "features": [
+        "green sea turtle with long front flippers",
+        "oval shell divided into scutes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Green_Sea_Turtle_Swimming_in_the_Gal%C3%A1pagos.jpg",
+      "title": "Green Sea Turtle Swimming in the Galápagos.jpg",
+      "author": "MasterfulNerd",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Green Sea Turtle Swimming in the Galápagos.jpg — MasterfulNerd, CC BY-SA 4.0",
+      "features": [
+        "green sea turtle with long front flippers",
+        "oval shell divided into scutes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Archipel_Bolama-Bijagos_Ramsar_Site_in_Guinea-Bissau.jpg",
+      "title": "Archipel Bolama-Bijagos Ramsar Site in Guinea-Bissau.jpg",
+      "author": "Powell.Ramsar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Archipel Bolama-Bijagos Ramsar Site in Guinea-Bissau.jpg — Powell.Ramsar, CC BY-SA 4.0",
+      "features": [
+        "curving tidal sandbank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

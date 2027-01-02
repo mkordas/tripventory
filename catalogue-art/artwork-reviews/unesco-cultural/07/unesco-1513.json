@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1513",
+    "svgSha256": "38ca4f38c63af47ab28e75c793f5ea5f1b28380611b364900e0903b5c53adc14",
+    "placeSha256": "c1571346a0b798231f9e319db6616a041a5f7e51fe84aa5fb69ac597314fde0d",
+    "briefSha256": "c86b3d5a8d2a38b457c933f1f677ac35249d447c2846794c28ee27b37fae5bc1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e1ee2d9cfc9d6ab79a9a0886414c56261ade657e94a1fedbb20398e6d932077d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8366890380313199,
+        "nearestArtKey": "sight-k2",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "craggy south peak above a snowy headwall",
+            "long notched ridge to the right",
+            "dark valley sides"
+        ],
+        "notes": "A jagged peak left of centre rises above a broken snow headwall. A notched ridge runs rightward above the dark sides of the glacial valley.",
+        "inputBinding": [
+            "38ca4f38c63af47ab28e75c793f5ea5f1b28380611b364900e0903b5c53adc14",
+            "c1571346a0b798231f9e319db6616a041a5f7e51fe84aa5fb69ac597314fde0d",
+            "c86b3d5a8d2a38b457c933f1f677ac35249d447c2846794c28ee27b37fae5bc1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e1ee2d9cfc9d6ab79a9a0886414c56261ade657e94a1fedbb20398e6d932077d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Khangchendzonga National Park",
+                    "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar",
+                    "Mahabodhi Temple Complex at Bodh Gaya",
+                    "Santiniketan",
+                    "Ancient Buddhist Site of Sarnath"
+                ],
+                "selectedCandidate": "Khangchendzonga National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Khangchendzonga National Park",
+                "inputBinding": [
+                    "38ca4f38c63af47ab28e75c793f5ea5f1b28380611b364900e0903b5c53adc14",
+                    "c1571346a0b798231f9e319db6616a041a5f7e51fe84aa5fb69ac597314fde0d",
+                    "c86b3d5a8d2a38b457c933f1f677ac35249d447c2846794c28ee27b37fae5bc1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e1ee2d9cfc9d6ab79a9a0886414c56261ade657e94a1fedbb20398e6d932077d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bf32f77048cd229a58e15ee146bb0ffd252aff70c51231bd90a7308f43e1022a"
+            }
+        ]
+    }
+}

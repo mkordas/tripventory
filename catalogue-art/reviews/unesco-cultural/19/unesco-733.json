@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-733",
+  "placeSha256": "eb9fdbd7b9459950b0350fbbc049dc1967afdfbd4f2d3e3182c46e4af5f34437",
+  "briefSha256": "ce1377521741c77821d998431d488e30ceed47507275614da8294acf8de088ea",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "733-001",
+    "rationale": "Ferrara — Ferrara’s castle rises directly from its urban moat."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Il_Castello_Estense_di_Ferrara.jpg",
+      "title": "Il Castello Estense di Ferrara.jpg",
+      "author": "Nicola Jannucci",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Il Castello Estense di Ferrara.jpg — Nicola Jannucci, CC BY-SA 3.0",
+      "features": [
+        "square brick towers with overhanging galleries and small rooftop turrets",
+        "lower connecting wall with projecting gatehouse"
+      ],
+      "representativeComponent": "Ferrara",
+      "componentScope": "COMPONENT",
+      "componentRef": "733-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_dall%27alto.jpg",
+      "title": "Castello dall'alto.jpg",
+      "author": "Nbisi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Castello dall'alto.jpg — Nbisi, CC BY-SA 4.0",
+      "features": [
+        "square brick towers with overhanging galleries and small rooftop turrets",
+        "lower connecting wall with projecting gatehouse",
+        "broad moat"
+      ],
+      "representativeComponent": "Ferrara",
+      "componentScope": "COMPONENT",
+      "componentRef": "733-001"
+    }
+  ]
+}

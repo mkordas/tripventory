@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-887",
+    "svgSha256": "9884192e0772c9ade55c067692c0de9a0f712fa4464f95e675a76ca17443d44e",
+    "placeSha256": "5a9709116fec75094795bbaaa33a87ab2504e5028e545273359c8c2f5a4bb8b5",
+    "briefSha256": "7d01601320080133e7ce0e652c6b855ccb9d586d553b16cbe58fa9a5f1fadfab",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "66712dcccd4c95e039fdf0353bd11f2f9b5c374917522ac14e95b19f67eb9423",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8356940509915014,
+        "nearestArtKey": "sight-shishapangma",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "narrow field ditches around planting areas",
+            "broader collecting channel",
+            "green highland basin"
+        ],
+        "notes": "Narrow blue cuts divide the green planting beds and join a wider foreground drain below the highland slopes. The ditch hierarchy follows the Kuk history text, with the satellite view supporting the basin setting.",
+        "inputBinding": [
+            "9884192e0772c9ade55c067692c0de9a0f712fa4464f95e675a76ca17443d44e",
+            "5a9709116fec75094795bbaaa33a87ab2504e5028e545273359c8c2f5a4bb8b5",
+            "7d01601320080133e7ce0e652c6b855ccb9d586d553b16cbe58fa9a5f1fadfab",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "66712dcccd4c95e039fdf0353bd11f2f9b5c374917522ac14e95b19f67eb9423",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rock Islands Southern Lagoon",
+                    "Great Barrier Reef",
+                    "Kuk Early Agricultural Site",
+                    "Nan Madol: Ceremonial Centre of Eastern Micronesia",
+                    "Uluru"
+                ],
+                "selectedCandidate": "Kuk Early Agricultural Site",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "Kuk Early Agricultural Site",
+                "inputBinding": [
+                    "9884192e0772c9ade55c067692c0de9a0f712fa4464f95e675a76ca17443d44e",
+                    "5a9709116fec75094795bbaaa33a87ab2504e5028e545273359c8c2f5a4bb8b5",
+                    "7d01601320080133e7ce0e652c6b855ccb9d586d553b16cbe58fa9a5f1fadfab",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "66712dcccd4c95e039fdf0353bd11f2f9b5c374917522ac14e95b19f67eb9423",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "43175c640b96e105f72fa79b53a799cfeefa7047a9b24c9411f1b21eddc5ec80"
+            }
+        ]
+    }
+}

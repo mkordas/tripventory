@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1240",
+  "placeSha256": "f7bad544f254f476206685537d226610634fa5cdb0e77bcfdc865e189b4ff520",
+  "briefSha256": "4dd1ef05b7480ff49d78a99fffb1d9068e470fdfbfc09bdc5dd162f6f9c6ca11",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Stari_Grad_Plain_%28view_from_the_southwest%29.jpg",
+      "title": "Aerial image of the Stari Grad Plain (view from the southwest).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of the Stari Grad Plain (view from the southwest).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "rectangular agricultural grid",
+        "green and red earth plots edged by trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stari_Grad_Plain_20250920_07.jpg",
+      "title": "Stari Grad Plain 20250920 07.jpg",
+      "author": "Argo Navis",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stari Grad Plain 20250920 07.jpg — Argo Navis, CC BY-SA 4.0",
+      "features": [
+        "long pale dry stone boundaries",
+        "green and red earth plots edged by trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maslinovik_view_southeast.jpg",
+      "title": "Maslinovik view southeast.jpg",
+      "author": "Schreckgespenst",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Maslinovik view southeast.jpg — Schreckgespenst, CC BY-SA 4.0",
+      "features": [
+        "green and red earth plots edged by trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

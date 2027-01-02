@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1375",
+    "svgSha256": "b4bcf1160f86d93b81dcb62ca0a41b61792a71af411f7374eae3fdf2e6d6264d",
+    "placeSha256": "d05084271d6cec3cd3ec12071505dea6cce9fc0db2d105596e7c81bc3833b253",
+    "briefSha256": "ecfc3868d9b33900b6a568bbdae9a4c0a70d991f3e62e1989f4d26c18bc6a3f5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2caac64bac39d2b2cc7cb88cca41592d404badfa98ee1e5de29a456662eb4775",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8191489361702128,
+        "nearestArtKey": "unesco-22",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low prayer hall under a wide hipped tile roof",
+            "delicate pale arched glazing",
+            "trees framing the hall"
+        ],
+        "notes": "Two branching green trees frame the low hall. A broad hipped tile roof shelters a pale grid of slender glazing bars with arched tops.",
+        "inputBinding": [
+            "b4bcf1160f86d93b81dcb62ca0a41b61792a71af411f7374eae3fdf2e6d6264d",
+            "d05084271d6cec3cd3ec12071505dea6cce9fc0db2d105596e7c81bc3833b253",
+            "ecfc3868d9b33900b6a568bbdae9a4c0a70d991f3e62e1989f4d26c18bc6a3f5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2caac64bac39d2b2cc7cb88cca41592d404badfa98ee1e5de29a456662eb4775",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low prayer hall under a wide hipped tile roof",
+                    "massive truncated brick shrine with a long rising stair",
+                    "monumental stone wheel with eight broad spokes",
+                    "steep straight-sided tower with a tiered gold finial",
+                    "craggy south peak above a snowy headwall"
+                ],
+                "selectedCandidate": "low prayer hall under a wide hipped tile roof",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "low prayer hall under a wide hipped tile roof",
+                "inputBinding": [
+                    "b4bcf1160f86d93b81dcb62ca0a41b61792a71af411f7374eae3fdf2e6d6264d",
+                    "d05084271d6cec3cd3ec12071505dea6cce9fc0db2d105596e7c81bc3833b253",
+                    "ecfc3868d9b33900b6a568bbdae9a4c0a70d991f3e62e1989f4d26c18bc6a3f5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2caac64bac39d2b2cc7cb88cca41592d404badfa98ee1e5de29a456662eb4775",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "314910f27a8e24652545483bbb2195833c9d78e7ba5b8bf1a03b5215e05bf49f"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-670",
+    "svgSha256": "19259d596cc80807ce0bb93368a9bad34d0686b2c56908e78d10494978f1d430",
+    "placeSha256": "23bd2df3947d25fb6492e8e2567ca6ed59be5852a5d96a6fc6dd4420d399d8a3",
+    "briefSha256": "1c85e7646ffa23a2061883334c9d03540f99601a2fcac465a75feddccf350251",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c894dd640b8bed46e0fe661649fa109ed79802f955e94f5e6d85b964ea5e24ba",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8467966573816156,
+        "nearestArtKey": "unesco-1252",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "densely stepped pale dwellings rising to a pointed bell tower",
+            "dark arched recesses among exposed rock faces",
+            "terraces formed by interlocking roofs"
+        ],
+        "notes": "Pale dwellings climb to a pointed bell tower. Overlapping roof terraces alternate with dark arches cut into exposed grey rock.",
+        "inputBinding": [
+            "19259d596cc80807ce0bb93368a9bad34d0686b2c56908e78d10494978f1d430",
+            "23bd2df3947d25fb6492e8e2567ca6ed59be5852a5d96a6fc6dd4420d399d8a3",
+            "1c85e7646ffa23a2061883334c9d03540f99601a2fcac465a75feddccf350251",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c894dd640b8bed46e0fe661649fa109ed79802f955e94f5e6d85b964ea5e24ba",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Castel del Monte",
+                    "Cilento and Vallo di Diano National Park with the Archeological Sites of Paestum and Velia, and the Certosa di Padula",
+                    "The Sassi and the Park of the Rupestrian Churches of Matera",
+                    "Via Appia. Regina Viarum",
+                    "The Trulli of Alberobello"
+                ],
+                "selectedCandidate": "The Sassi and the Park of the Rupestrian Churches of Matera",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "The Sassi and the Park of the Rupestrian Churches of Matera",
+                "inputBinding": [
+                    "19259d596cc80807ce0bb93368a9bad34d0686b2c56908e78d10494978f1d430",
+                    "23bd2df3947d25fb6492e8e2567ca6ed59be5852a5d96a6fc6dd4420d399d8a3",
+                    "1c85e7646ffa23a2061883334c9d03540f99601a2fcac465a75feddccf350251",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c894dd640b8bed46e0fe661649fa109ed79802f955e94f5e6d85b964ea5e24ba",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "eed9e6daf14ec98a590fd64284973a060eef4d8cb79824dc4b5233287e7ca979"
+            }
+        ]
+    }
+}

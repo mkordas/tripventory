@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1577",
+  "placeSha256": "ac613deff8037d199e3c82af6701892f918240aeb40bdd8c296d2c95d2db496a",
+  "briefSha256": "93893fb00e9fe3788459eeece1353fd22672e972ad18f1a0c28db1ccc566c0fc",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1577-001",
+    "rationale": "Lake Surprise in the Budj Bim northern component (1577-001) — The lake occupies the crater at Budj Bim, source of the lava that shaped the Gunditjmara aquaculture landscape."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Budj_Bim_%E2%80%90_Mt_Eccles_National_Park%2C_Victoria%2C_Australia_08.jpg",
+      "title": "Budj Bim ‐ Mt Eccles National Park, Victoria, Australia 08.jpg",
+      "author": "Dhx1",
+      "licence": "CC0",
+      "attribution": "Budj Bim ‐ Mt Eccles National Park, Victoria, Australia 08.jpg — Dhx1, CC0",
+      "features": [
+        "green crater lake enclosed by a steep wooded bank",
+        "exposed rock below the far trees",
+        "overhanging gum branches"
+      ],
+      "representativeComponent": "Lake Surprise in the Budj Bim northern component (1577-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1577-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Budj_Bim_%E2%80%90_Mt_Eccles_National_Park%2C_Victoria%2C_Australia_28.jpg",
+      "title": "Budj Bim ‐ Mt Eccles National Park, Victoria, Australia 28.jpg",
+      "author": "Dhx1",
+      "licence": "CC0",
+      "attribution": "Budj Bim ‐ Mt Eccles National Park, Victoria, Australia 28.jpg — Dhx1, CC0",
+      "features": [
+        "green crater lake enclosed by a steep wooded bank",
+        "exposed rock below the far trees"
+      ],
+      "representativeComponent": "Lake Surprise in the Budj Bim northern component (1577-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1577-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Budj_Bim_%E2%80%90_Mt_Eccles_National_Park%2C_Victoria%2C_Australia_14.jpg",
+      "title": "Budj Bim ‐ Mt Eccles National Park, Victoria, Australia 14.jpg",
+      "author": "Dhx1",
+      "licence": "CC0",
+      "attribution": "Budj Bim ‐ Mt Eccles National Park, Victoria, Australia 14.jpg — Dhx1, CC0",
+      "features": [
+        "green crater lake enclosed by a steep wooded bank",
+        "exposed rock below the far trees",
+        "overhanging gum branches"
+      ],
+      "representativeComponent": "Lake Surprise in the Budj Bim northern component (1577-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1577-001"
+    }
+  ]
+}

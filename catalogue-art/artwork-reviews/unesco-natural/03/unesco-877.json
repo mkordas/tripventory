@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-877",
+    "svgSha256": "5ea076639687392806696c1c589f04f33b16ab1a9c86792cd099452217f854ef",
+    "placeSha256": "1090492c60233364da95819a186593519ee3a4d4d2ff7010bb0529333f359810",
+    "briefSha256": "579a06ecf8a0869e8b20766974b08dcd9d05a59538767579b451cb5f8e1bf01f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "452d9a6f6252f0e394e84b8989e3ccfdfc5cec9f87e8b6d4d666c13172d69337",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7697160883280757,
+        "nearestArtKey": "unesco-1312",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Auckland shag with upturned forehead crest",
+            "white breast and wing bar",
+            "rocky coastal perch"
+        ],
+        "notes": "A swept forehead crest rises above the hooked bill. A white breast and diagonal wing stripe contrast with the dark rocky perch.",
+        "inputBinding": [
+            "5ea076639687392806696c1c589f04f33b16ab1a9c86792cd099452217f854ef",
+            "1090492c60233364da95819a186593519ee3a4d4d2ff7010bb0529333f359810",
+            "579a06ecf8a0869e8b20766974b08dcd9d05a59538767579b451cb5f8e1bf01f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "452d9a6f6252f0e394e84b8989e3ccfdfc5cec9f87e8b6d4d666c13172d69337",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep isolated cone of Ngauruhoe",
+                    "royal penguin with swept yellow crest",
+                    "broad Franz Josef icefall split around a rock spur",
+                    "low wooded Fergusson Island",
+                    "Auckland shag with upturned forehead crest"
+                ],
+                "selectedCandidate": "Auckland shag with upturned forehead crest",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Auckland shag with upturned forehead crest",
+                "inputBinding": [
+                    "5ea076639687392806696c1c589f04f33b16ab1a9c86792cd099452217f854ef",
+                    "1090492c60233364da95819a186593519ee3a4d4d2ff7010bb0529333f359810",
+                    "579a06ecf8a0869e8b20766974b08dcd9d05a59538767579b451cb5f8e1bf01f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "452d9a6f6252f0e394e84b8989e3ccfdfc5cec9f87e8b6d4d666c13172d69337",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "74586e2a6eaf44a31ff27165f465adce2e9232ee74dfa5a857562845829258e6"
+            }
+        ]
+    }
+}

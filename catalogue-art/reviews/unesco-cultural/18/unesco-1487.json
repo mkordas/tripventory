@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1487",
+  "placeSha256": "557166433cc5e8da3f90cbdaabdf128cba81e9da9bc0bdee2462af22872d07ff",
+  "briefSha256": "af58f71882e4aa355e7c48aa77b80b98f7a29d122f36e361e0f4b5ef36fb9b10",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1487-002",
+    "rationale": "Church of San Giovanni degli Eremiti (1487-002) — The garden partly hides the plain walls below the curved roofs."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:S_Giovanni_degli_Eremiti_-_top_view-1.jpg",
+      "title": "S Giovanni degli Eremiti - top view-1.jpg",
+      "author": "Sibeaster",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "S Giovanni degli Eremiti - top view-1.jpg — Sibeaster, CC BY-SA 3.0",
+      "features": [
+        "cluster of red half domes beneath a taller domed bell tower",
+        "deep pointed arches in the square tower",
+        "plain stone church beside tall garden trees"
+      ],
+      "representativeComponent": "Church of San Giovanni degli Eremiti (1487-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1487-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Saint_Jean_des_Ermites_%28Palerme%29_%287018988607%29.jpg",
+      "title": "Saint Jean des Ermites (Palerme) (7018988607).jpg",
+      "author": "dalbera from Paris, France",
+      "licence": "CC BY 2.0",
+      "attribution": "Saint Jean des Ermites (Palerme) (7018988607).jpg — dalbera from Paris, France, CC BY 2.0",
+      "features": [
+        "cluster of red half domes beneath a taller domed bell tower",
+        "plain stone church beside tall garden trees"
+      ],
+      "representativeComponent": "Church of San Giovanni degli Eremiti (1487-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1487-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palermo-San-Giovanni-bjs-3.jpg",
+      "title": "Palermo-San-Giovanni-bjs-3.jpg",
+      "author": "Bjs",
+      "licence": "CC0",
+      "attribution": "Palermo-San-Giovanni-bjs-3.jpg — Bjs, CC0",
+      "features": [
+        "cluster of red half domes beneath a taller domed bell tower",
+        "deep pointed arches in the square tower"
+      ],
+      "representativeComponent": "Church of San Giovanni degli Eremiti (1487-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1487-002"
+    }
+  ]
+}

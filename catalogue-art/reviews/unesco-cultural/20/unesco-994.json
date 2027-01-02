@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-994",
+  "placeSha256": "990f890002e827fb2261f72212664eabd65022b8c164bf6a2d8545ed9d1ae46a",
+  "briefSha256": "8848dfe7f5eab9956c494eb78af9a6bb53ad705c698109bdd3cd59df0cba5e07",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mirties_sl%C4%97nis_nuo_Parnid%C5%BEio_kopos.JPG",
+      "title": "Mirties slėnis nuo Parnidžio kopos.JPG",
+      "author": "Hugo.arg (talk)",
+      "licence": "Public Domain",
+      "attribution": "Mirties slėnis nuo Parnidžio kopos.JPG — Hugo.arg (talk), Public Domain",
+      "features": [
+        "pale windblown dune ridges",
+        "scattered tufts of dune grass"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hohe_D%C3%BCne_Nida_%282022%29.jpg",
+      "title": "Hohe Düne Nida (2022).jpg",
+      "author": "Barnos",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hohe Düne Nida (2022).jpg — Barnos, CC BY-SA 4.0",
+      "features": [
+        "pale windblown dune ridges",
+        "dark forest belt beside lagoon water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-10",
+  "placeSha256": "8af032b8a5f1e71cdbf4cd2cf9e4b1d381f597889a790f9d3f70ebb49fbad95d",
+  "briefSha256": "369cbe3da25294f96a5919f6257249e55c07b140bcc9edc141222b7fbd927f08",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Awash_near_Asaita.jpg",
+      "title": "Awash near Asaita.jpg",
+      "author": "Albert Backer",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Awash near Asaita.jpg — Albert Backer, CC BY-SA 4.0",
+      "features": [
+        "Awash valley river and dry banks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Awash_River_Valley%2C_Asaita%2C_Afar%2C_Ethiopia.JPG",
+      "title": "Awash River Valley, Asaita, Afar, Ethiopia.JPG",
+      "author": "Cook.bri",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Awash River Valley, Asaita, Afar, Ethiopia.JPG — Cook.bri, CC BY-SA 3.0",
+      "features": [
+        "Awash valley river and dry banks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arch%C3%A4ologie_schichtengrabung.jpg",
+      "title": "Archäologie schichtengrabung.jpg",
+      "author": "Anja Mößbauer",
+      "licence": "Public Domain",
+      "attribution": "Archäologie schichtengrabung.jpg — Anja Mößbauer, Public domain",
+      "features": [
+        "schematic exposed sediment layers",
+        "small scientific excavation trench"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Excavations_at_a_Gallo-Roman_Villa2.jpg",
+      "title": "Excavations at a Gallo-Roman Villa2.jpg",
+      "author": "Alun Salt",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Excavations at a Gallo-Roman Villa2.jpg — Alun Salt, CC BY-SA 2.0",
+      "features": [
+        "small scientific excavation trench"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1447",
+    "svgSha256": "05d2f9df16fc14702b4a320bf0a277d3eaabcfb2d52f7fa3e56b44f7955de36f",
+    "placeSha256": "eaffe5eab65c1ef0a50f5132f36e3c7c1042cc47a482b79c141cbd44f3858c45",
+    "briefSha256": "23634fc74e95ebf7746ca1661c63e9d59528e3eeda14d693607c25dc46bb9c22",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1058c91dda81dca56155b0a518253dde114fbc5a83592f361b91cdc2cccdd1ad",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7468354430379747,
+        "nearestArtKey": "unesco-1112",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Corvey westwork with two pointed tower roofs flanking a high wall",
+            "three arched entrances",
+            "open arcades below the roofline"
+        ],
+        "notes": "Two pointed roofs flank a broad high front. Stacked arcades sit just below the roof and the middle of three entrance arches rises above the others.",
+        "inputBinding": [
+            "05d2f9df16fc14702b4a320bf0a277d3eaabcfb2d52f7fa3e56b44f7955de36f",
+            "eaffe5eab65c1ef0a50f5132f36e3c7c1042cc47a482b79c141cbd44f3858c45",
+            "23634fc74e95ebf7746ca1661c63e9d59528e3eeda14d693607c25dc46bb9c22",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1058c91dda81dca56155b0a518253dde114fbc5a83592f361b91cdc2cccdd1ad",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Carolingian Westwork and Civitas Corvey",
+                    "St Mary's Cathedral and St Michael's Church at Hildesheim",
+                    "Fagus Factory in Alfeld",
+                    "Bergpark Wilhelmshöhe",
+                    "Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Management System"
+                ],
+                "selectedCandidate": "Carolingian Westwork and Civitas Corvey",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Carolingian Westwork and Civitas Corvey",
+                "inputBinding": [
+                    "05d2f9df16fc14702b4a320bf0a277d3eaabcfb2d52f7fa3e56b44f7955de36f",
+                    "eaffe5eab65c1ef0a50f5132f36e3c7c1042cc47a482b79c141cbd44f3858c45",
+                    "23634fc74e95ebf7746ca1661c63e9d59528e3eeda14d693607c25dc46bb9c22",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1058c91dda81dca56155b0a518253dde114fbc5a83592f361b91cdc2cccdd1ad",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3631c75f5175e304e62d56b76c7e2a90090dfedb948012d1f27511627172641c"
+            }
+        ]
+    }
+}

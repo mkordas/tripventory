@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-827",
+  "placeSha256": "9dbe025337f4e24195613cda3b6f6264cdb6d670ec8b9d045fa53365bd18e2dd",
+  "briefSha256": "4b01da2eae2df8fa9eff67fd7a6d1694e60b4a32574fce06e94b3d8fb2abd1ac",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Modena_Cathedral_Duomo_Exterior.jpg",
+      "title": "Modena Cathedral Duomo Exterior.jpg",
+      "author": "Chris Olszewski",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Modena Cathedral Duomo Exterior.jpg — Chris Olszewski, CC BY-SA 4.0",
+      "features": [
+        "tiered gable of Modena Cathedral with a large rose window",
+        "tall square Ghirlandina with pointed spire",
+        "arcaded gallery over a projecting porch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Modena-Ghirlandina.jpg",
+      "title": "Modena-Ghirlandina.jpg",
+      "author": "The original uploader was Bergonzc at English Wikipedia.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Modena-Ghirlandina.jpg — The original uploader was Bergonzc at English Wikipedia., CC BY-SA 3.0",
+      "features": [
+        "tall square Ghirlandina with pointed spire"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

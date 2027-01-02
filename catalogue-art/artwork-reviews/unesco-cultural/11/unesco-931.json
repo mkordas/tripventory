@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-931",
+    "svgSha256": "1d3445a6a83459abbda81ba7356c1c939f95f2d99754e90488005a2bc0cdb4eb",
+    "placeSha256": "8f72a998316b17dd15b176442f354e41b1e7d531fab076ec5c0cf02ff986649d",
+    "briefSha256": "bd2c3ecb1e28fdfc07b25a8e9ba27c800e84c1f69cd53352b9c74b2e0803f53d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2f3de883a75fb4010fa3bfea3ad7a7957307bd9801d9fa37864653fa82a09aef",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.837037037037037,
+        "nearestArtKey": "unesco-244",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two oversized clock faces below a projecting wooden gallery",
+            "steep dark roof with hooded openings",
+            "wooded hill base"
+        ],
+        "notes": "Two large dials sit just below a projecting gallery with corner cabins. Hooded openings flank the steep dark roof over a wooded green base.",
+        "inputBinding": [
+            "1d3445a6a83459abbda81ba7356c1c939f95f2d99754e90488005a2bc0cdb4eb",
+            "8f72a998316b17dd15b176442f354e41b1e7d531fab076ec5c0cf02ff986649d",
+            "bd2c3ecb1e28fdfc07b25a8e9ba27c800e84c1f69cd53352b9c74b2e0803f53d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2f3de883a75fb4010fa3bfea3ad7a7957307bd9801d9fa37864653fa82a09aef",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stork nest on a tall village chimney",
+                    "curving railway deck on a long tier of round arches",
+                    "large dome to the left of twin Baroque towers",
+                    "long yellow palace with raised central block",
+                    "two oversized clock faces below a projecting wooden gallery"
+                ],
+                "selectedCandidate": "two oversized clock faces below a projecting wooden gallery",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "two oversized clock faces below a projecting wooden gallery",
+                "inputBinding": [
+                    "1d3445a6a83459abbda81ba7356c1c939f95f2d99754e90488005a2bc0cdb4eb",
+                    "8f72a998316b17dd15b176442f354e41b1e7d531fab076ec5c0cf02ff986649d",
+                    "bd2c3ecb1e28fdfc07b25a8e9ba27c800e84c1f69cd53352b9c74b2e0803f53d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2f3de883a75fb4010fa3bfea3ad7a7957307bd9801d9fa37864653fa82a09aef",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6745ab93f16ba7a51a33756f010a433a7497d8f1d3c5df2ea7ddf27a60d0914b"
+            }
+        ]
+    }
+}

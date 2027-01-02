@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1149",
+  "placeSha256": "85752674d0b5614c3d2146649488b2beaa2430f9cef84c7d930ba7897a58a895",
+  "briefSha256": "4a05f710fe1e81e5306df4871fdba3f66daaaa9b7017cd2a49b3b3f30f777f42",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ilulissat_Icefjord.jpg",
+      "title": "Ilulissat Icefjord.jpg",
+      "author": "Quintin Soloviev",
+      "licence": "CC BY 4.0",
+      "attribution": "Ilulissat Icefjord.jpg — Quintin Soloviev, CC BY 4.0",
+      "features": [
+        "large asymmetric iceberg with a sharp crest and low shoulder",
+        "broken floating ice in dark water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:024_Aerial_view_of_Jakobshavn_Glacier_at_Disko_Bay_%28Greenland%29_Photo_by_Giles_Laurent.jpg",
+      "title": "024 Aerial view of Jakobshavn Glacier at Disko Bay (Greenland) Photo by Giles Laurent.jpg",
+      "author": "Giles Laurent",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "024 Aerial view of Jakobshavn Glacier at Disko Bay (Greenland) Photo by Giles Laurent.jpg — Giles Laurent, CC BY-SA 4.0",
+      "features": [
+        "broken floating ice in dark water",
+        "low rocky fjord margins"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

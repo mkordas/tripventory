@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1573",
+    "svgSha256": "67bc9987efaf472026fc2aca6787d655cd78f22b115cbe2b21fa55b678f80bb6",
+    "placeSha256": "46e6aa92eb58143f8440e112b566bfa4c7ee3c5254c8e5764585f912e8b58ccd",
+    "briefSha256": "0b4ee30775e912857622cbd22c63f3622617ab4d51b521e362e8d30219c83830",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4d632731656317b47a43d81db4ff9540652aee8e98ce2179af31bf122e6fa97c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8440366972477065,
+        "nearestArtKey": "sight-tower-of-london",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired carillon towers flanking a pediment",
+            "ribbed dome with lantern behind",
+            "lower ochre palace ranges"
+        ],
+        "notes": "Paired open bell towers frame the pediment. The ribbed dome and lantern rise behind it, above lower ochre wings.",
+        "inputBinding": [
+            "67bc9987efaf472026fc2aca6787d655cd78f22b115cbe2b21fa55b678f80bb6",
+            "46e6aa92eb58143f8440e112b566bfa4c7ee3c5254c8e5764585f912e8b58ccd",
+            "0b4ee30775e912857622cbd22c63f3622617ab4d51b521e362e8d30219c83830",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4d632731656317b47a43d81db4ff9540652aee8e98ce2179af31bf122e6fa97c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Belém Tower",
+                    "Monastery of Alcobaça",
+                    "Monastery of Batalha",
+                    "Pena Palace",
+                    "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)"
+                ],
+                "selectedCandidate": "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)",
+                "inputBinding": [
+                    "67bc9987efaf472026fc2aca6787d655cd78f22b115cbe2b21fa55b678f80bb6",
+                    "46e6aa92eb58143f8440e112b566bfa4c7ee3c5254c8e5764585f912e8b58ccd",
+                    "0b4ee30775e912857622cbd22c63f3622617ab4d51b521e362e8d30219c83830",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4d632731656317b47a43d81db4ff9540652aee8e98ce2179af31bf122e6fa97c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ab7fcd7ee48a02202a9a67a4aed0a6f044ead18d5cd8a651bbc6983f7f22d4ee"
+            }
+        ]
+    }
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1328",
+  "placeSha256": "906131ba2809816f4b7d07cf93d71bf3881c614c7aa2e513adff5b1ae27b80c8",
+  "briefSha256": "9b8d60c720986a69bea256030c418aaee8447afcff2e368c790808fe549ac83d",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Main_Gate_-_Citadel_of_Hanoi.jpg",
+      "title": "Main Gate - Citadel of Hanoi.jpg",
+      "author": "Grenouille vert",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Main Gate - Citadel of Hanoi.jpg — Grenouille vert, CC BY-SA 3.0",
+      "features": [
+        "long stone base with five arched passages",
+        "yellow upper storey with three arches",
+        "small central pavilion with two upturned roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Doan_Mon_Gate_1.jpg",
+      "title": "Doan Mon Gate 1.jpg",
+      "author": "Christophe95",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Doan Mon Gate 1.jpg — Christophe95, CC BY-SA 4.0",
+      "features": [
+        "long stone base with five arched passages",
+        "yellow upper storey with three arches",
+        "small central pavilion with two upturned roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:C%E1%BB%95ng_%C4%90oan_M%C3%B4n.jpg",
+      "title": "Cổng Đoan Môn.jpg",
+      "author": "Minhle817",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cổng Đoan Môn.jpg — Minhle817, CC BY-SA 4.0",
+      "features": [
+        "yellow upper storey with three arches",
+        "small central pavilion with two upturned roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

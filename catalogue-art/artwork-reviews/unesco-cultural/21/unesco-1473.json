@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1473",
+    "svgSha256": "554d4ab56fe0ff6402aca2ddfbb427cd193a4ad58705ec6cc9238e041743ad19",
+    "placeSha256": "7a86a235eda364adc9ab8dc79b138b3968c7935af39e66e3a1464dbe5867910c",
+    "briefSha256": "8c0047388748770b10716dd5fd96de6f0b44e9ba970cef199f7e4b547a7d360d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "092bd43f58f64fb9ffa8790a60899a0c265952709eaed9474de1f04ef5023724",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6294642857142857,
+        "nearestArtKey": "sight-burj-khalifa",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Endless Column with repeating faceted spindle modules",
+            "grassy park with low tree line"
+        ],
+        "notes": "The column repeats faceted spindle forms along a thin vertical axis well above the low trees and open lawn.",
+        "inputBinding": [
+            "554d4ab56fe0ff6402aca2ddfbb427cd193a4ad58705ec6cc9238e041743ad19",
+            "7a86a235eda364adc9ab8dc79b138b3968c7935af39e66e3a1464dbe5867910c",
+            "8c0047388748770b10716dd5fd96de6f0b44e9ba970cef199f7e4b547a7d360d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "092bd43f58f64fb9ffa8790a60899a0c265952709eaed9474de1f04ef5023724",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Villages with Fortified Churches in Transylvania",
+                    "Brâncuși Monumental Ensemble of Târgu Jiu",
+                    "Roșia Montană Mining Landscape",
+                    "Hurezi Monastery",
+                    "Dacian Fortresses of the Orastie Mountains"
+                ],
+                "selectedCandidate": "Brâncuși Monumental Ensemble of Târgu Jiu",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Brâncuși Monumental Ensemble of Târgu Jiu",
+                "inputBinding": [
+                    "554d4ab56fe0ff6402aca2ddfbb427cd193a4ad58705ec6cc9238e041743ad19",
+                    "7a86a235eda364adc9ab8dc79b138b3968c7935af39e66e3a1464dbe5867910c",
+                    "8c0047388748770b10716dd5fd96de6f0b44e9ba970cef199f7e4b547a7d360d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "092bd43f58f64fb9ffa8790a60899a0c265952709eaed9474de1f04ef5023724",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6334f5444b6cca4fc3b3eabf92427bdf11c4e9b93e3acdc124696e8ddd7a848a"
+            }
+        ]
+    }
+}

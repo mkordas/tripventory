@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1364",
+    "svgSha256": "36b9854319ce5c363d5b854813c4020549e00b7087f7a1af8b830aa5877bb6b5",
+    "placeSha256": "f06513db8073fb299adeb7cc1233ba0481673abd97620b3b533053029a934adc",
+    "briefSha256": "7a8725806c3186428462814ca9de3464320937953714995910a021056c149895",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "02d4fb20c28d1e01254d5c9dabd7652327c9c7038ee51670ad71f1481254c2e6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8398876404494382,
+        "nearestArtKey": "sight-waitomo",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "Siyadi House corner with paired elevations",
+            "tall recessed arched panels",
+            "pale masonry"
+        ],
+        "notes": "The corner separates two pale masonry elevations. Tall recessed arches repeat on both upper faces above rectangular openings.",
+        "inputBinding": [
+            "36b9854319ce5c363d5b854813c4020549e00b7087f7a1af8b830aa5877bb6b5",
+            "f06513db8073fb299adeb7cc1233ba0481673abd97620b3b533053029a934adc",
+            "7a8725806c3186428462814ca9de3464320937953714995910a021056c149895",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "02d4fb20c28d1e01254d5c9dabd7652327c9c7038ee51670ad71f1481254c2e6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "clusters of rounded burial mounds",
+                    "dense date-palm canopy with open irrigation channel",
+                    "square mud-plastered fort",
+                    "projecting rounded bastion",
+                    "Siyadi House corner with paired elevations"
+                ],
+                "selectedCandidate": "Siyadi House corner with paired elevations",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Siyadi House corner with paired elevations",
+                "inputBinding": [
+                    "36b9854319ce5c363d5b854813c4020549e00b7087f7a1af8b830aa5877bb6b5",
+                    "f06513db8073fb299adeb7cc1233ba0481673abd97620b3b533053029a934adc",
+                    "7a8725806c3186428462814ca9de3464320937953714995910a021056c149895",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "02d4fb20c28d1e01254d5c9dabd7652327c9c7038ee51670ad71f1481254c2e6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "94dffb598c7e727efbe5a2b0e967f0713c88fc3125f1b113c18ebe3eb2a52d65"
+            }
+        ]
+    }
+}

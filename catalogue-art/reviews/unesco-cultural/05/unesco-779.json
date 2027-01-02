@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-779",
+  "placeSha256": "d1c2f42d6756991e431432d7ae3618ad30e6022eadec4a904a8a0b2f7e39354a",
+  "briefSha256": "95046447e3d96cb3621523c334f15237c2526a3da81be8b5f64873da19472100",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "779-002",
+    "rationale": "Leshan Giant Buddha Scenic Area (779-002) — The tall seated carving fills a riverside ravine beneath trees."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20250514_Leshan_Giant_Buddha.jpg",
+      "title": "20250514 Leshan Giant Buddha.jpg",
+      "author": "Yumeto",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20250514 Leshan Giant Buddha.jpg — Yumeto, CC BY-SA 4.0",
+      "features": [
+        "colossal seated Buddha between red cliff walls",
+        "hands on knees over long lower legs",
+        "wooded rim above the river"
+      ],
+      "representativeComponent": "Leshan Giant Buddha Scenic Area (779-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "779-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:36273-Leshan_%2849067652118%29.jpg",
+      "title": "36273-Leshan (49067652118).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "36273-Leshan (49067652118).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "colossal seated Buddha between red cliff walls",
+        "hands on knees over long lower legs"
+      ],
+      "representativeComponent": "Leshan Giant Buddha Scenic Area (779-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "779-002"
+    }
+  ]
+}

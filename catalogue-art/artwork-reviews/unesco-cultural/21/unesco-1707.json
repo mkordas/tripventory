@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1707",
+    "svgSha256": "549a3aa3f9260ab784ded73704104d738f31d2d6bb2f0fb4da750f7a6fd24063",
+    "placeSha256": "aad2d7f60364fc4a0830fab45170c3ccacabb34ae5a677322c27cc914978c0b3",
+    "briefSha256": "ade801cfb09118f9cd88feababb641dd88d88a5f0175c19a4947ed8f2226156d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1a2de2f4b3ce6270359ce3877ec1cf25bb1bbea91db3ca265ba0f92b5035883b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8308823529411765,
+        "nearestArtKey": "sight-faroe-islands",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "clustered volcanic needles and a separate blunt pillar on Ua Pou",
+            "green folded slopes",
+            "blue bay"
+        ],
+        "notes": "A clear notch separates the blunt, broad-topped right pillar from the cluster of sharp volcanic needles. Folded green ridges descend to a blue bay.",
+        "inputBinding": [
+            "549a3aa3f9260ab784ded73704104d738f31d2d6bb2f0fb4da750f7a6fd24063",
+            "aad2d7f60364fc4a0830fab45170c3ccacabb34ae5a677322c27cc914978c0b3",
+            "ade801cfb09118f9cd88feababb641dd88d88a5f0175c19a4947ed8f2226156d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1a2de2f4b3ce6270359ce3877ec1cf25bb1bbea91db3ca265ba0f92b5035883b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "clustered volcanic needles and a separate blunt pillar on Ua Pou",
+                    "broad stone pavement with a low front edge",
+                    "low coral atoll ring",
+                    "row of nine tall white block-letter structures",
+                    "two vermilion portal towers"
+                ],
+                "selectedCandidate": "clustered volcanic needles and a separate blunt pillar on Ua Pou",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "clustered volcanic needles and a separate blunt pillar on Ua Pou",
+                "inputBinding": [
+                    "549a3aa3f9260ab784ded73704104d738f31d2d6bb2f0fb4da750f7a6fd24063",
+                    "aad2d7f60364fc4a0830fab45170c3ccacabb34ae5a677322c27cc914978c0b3",
+                    "ade801cfb09118f9cd88feababb641dd88d88a5f0175c19a4947ed8f2226156d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1a2de2f4b3ce6270359ce3877ec1cf25bb1bbea91db3ca265ba0f92b5035883b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ce47075f720f99e4fed66650ebdb9a5a7bdd4d48402f2475bc1a60d9275f9a40"
+            }
+        ]
+    }
+}

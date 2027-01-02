@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-709",
+    "svgSha256": "368ae0c417788fa53bd438f27c26de0712ed3fa8f1e1ff2c298c2dab67526ee4",
+    "placeSha256": "f64e42e46c72261c40427af4d6f123899fe7eae8d534bccee89007979aba88db",
+    "briefSha256": "3d34ca94268b7ae18040b2089c1d3d46073b25dc7daf3b380cd7fbf99411e865",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f4500a1346c4e94e77792b16943906d3fdfcc587a32d0d3b6e7721ccb5ba1d6a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.795045045045045,
+        "nearestArtKey": "unesco-231",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall tapering Svan towers with projecting crowns",
+            "clustered low houses",
+            "steep green slopes"
+        ],
+        "notes": "Tapering towers with overhanging crowns rise among clustered houses. The tallest stands to the right against the steep green hillside.",
+        "inputBinding": [
+            "368ae0c417788fa53bd438f27c26de0712ed3fa8f1e1ff2c298c2dab67526ee4",
+            "f64e42e46c72261c40427af4d6f123899fe7eae8d534bccee89007979aba88db",
+            "3d34ca94268b7ae18040b2089c1d3d46073b25dc7daf3b380cd7fbf99411e865",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f4500a1346c4e94e77792b16943906d3fdfcc587a32d0d3b6e7721ccb5ba1d6a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Site of Ani",
+                    "Monasteries of Haghpat and Sanahin",
+                    "Historical Monuments of Mtskheta",
+                    "Upper Svaneti",
+                    "Gelati Monastery"
+                ],
+                "selectedCandidate": "Upper Svaneti",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Upper Svaneti",
+                "inputBinding": [
+                    "368ae0c417788fa53bd438f27c26de0712ed3fa8f1e1ff2c298c2dab67526ee4",
+                    "f64e42e46c72261c40427af4d6f123899fe7eae8d534bccee89007979aba88db",
+                    "3d34ca94268b7ae18040b2089c1d3d46073b25dc7daf3b380cd7fbf99411e865",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f4500a1346c4e94e77792b16943906d3fdfcc587a32d0d3b6e7721ccb5ba1d6a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f0a70900a64ab3412d1f5c2991379cde0149d22785698af73ad8e2f413755062"
+            }
+        ]
+    }
+}

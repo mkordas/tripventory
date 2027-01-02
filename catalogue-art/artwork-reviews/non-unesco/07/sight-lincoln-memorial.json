@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-lincoln-memorial",
+    "svgSha256": "a212a6ba19a8f1e260c13d1e824d4fbde2df9ac0f093558c2fbdc4aece7717bd",
+    "placeSha256": "5a3b5d9e25e378d168d33d4b839dbe59560f10bd8003fa96a9231f04d18c6d4e",
+    "briefSha256": "77784c824540f175802e29ff80d01acd3ffe41e7aa7338281f0e89c7b43157f4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9afd8cf823bf4b7d3d47f4eab8480686710d3944a1ae6036bf24031fed8546b1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8488063660477454,
+        "nearestArtKey": "sight-lalibela",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rectangular Doric temple colonnade",
+            "wide entrance steps",
+            "seated figure within the central bays"
+        ],
+        "notes": "A rectangular attic caps the straight Doric colonnade above a broad spreading staircase. The small pale shape in the dark central opening resolves into a seated figure on the plate.",
+        "inputBinding": [
+            "a212a6ba19a8f1e260c13d1e824d4fbde2df9ac0f093558c2fbdc4aece7717bd",
+            "5a3b5d9e25e378d168d33d4b839dbe59560f10bd8003fa96a9231f04d18c6d4e",
+            "77784c824540f175802e29ff80d01acd3ffe41e7aa7338281f0e89c7b43157f4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9afd8cf823bf4b7d3d47f4eab8480686710d3944a1ae6036bf24031fed8546b1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lincoln Memorial",
+                    "Independence Hall",
+                    "Monticello and the University of Virginia in Charlottesville",
+                    "The White House",
+                    "Statue of Liberty"
+                ],
+                "selectedCandidate": "Lincoln Memorial",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Lincoln Memorial",
+                "inputBinding": [
+                    "a212a6ba19a8f1e260c13d1e824d4fbde2df9ac0f093558c2fbdc4aece7717bd",
+                    "5a3b5d9e25e378d168d33d4b839dbe59560f10bd8003fa96a9231f04d18c6d4e",
+                    "77784c824540f175802e29ff80d01acd3ffe41e7aa7338281f0e89c7b43157f4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9afd8cf823bf4b7d3d47f4eab8480686710d3944a1ae6036bf24031fed8546b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e62dc3855b7d552be78331578a998f3cb5d4548ba67292b58f8646c9eb9eca12"
+            }
+        ]
+    }
+}

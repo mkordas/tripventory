@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-233",
+    "svgSha256": "6c9b94e7651be8ccb951450c5078090b0d82b407d6aae512fc6533f71721255c",
+    "placeSha256": "34d674975f658a9bbdd80e9cd1a999c2c567f28de42af492f04e11d29213a86a",
+    "briefSha256": "4e704ffdb96a7755af24fb9b123984d43d95ad0df5b2af2b37897574f2e1dc73",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c9bee9dc7cab446388d34ed1ac780443957958e5c78518105f8d9340753f219a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7689655172413793,
+        "nearestArtKey": "unesco-276",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tapering fluted shaft with four projecting balconies",
+            "paler upper stages",
+            "low rubble wall"
+        ],
+        "notes": "Four projecting balconies divide a tapering shaft with warm vertical flutes below and paler stages above. Broken low masonry flanks its foot.",
+        "inputBinding": [
+            "6c9b94e7651be8ccb951450c5078090b0d82b407d6aae512fc6533f71721255c",
+            "34d674975f658a9bbdd80e9cd1a999c2c567f28de42af492f04e11d29213a86a",
+            "4e704ffdb96a7755af24fb9b123984d43d95ad0df5b2af2b37897574f2e1dc73",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c9bee9dc7cab446388d34ed1ac780443957958e5c78518105f8d9340753f219a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Humayun's Tomb, Delhi",
+                    "Qutb Minar and its Monuments, Delhi",
+                    "Agra Fort",
+                    "Fatehpur Sikri",
+                    "Red Fort Complex"
+                ],
+                "selectedCandidate": "Qutb Minar and its Monuments, Delhi",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Qutb Minar and its Monuments, Delhi",
+                "inputBinding": [
+                    "6c9b94e7651be8ccb951450c5078090b0d82b407d6aae512fc6533f71721255c",
+                    "34d674975f658a9bbdd80e9cd1a999c2c567f28de42af492f04e11d29213a86a",
+                    "4e704ffdb96a7755af24fb9b123984d43d95ad0df5b2af2b37897574f2e1dc73",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c9bee9dc7cab446388d34ed1ac780443957958e5c78518105f8d9340753f219a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "92123c4c7787dbc2e470297230a56cdc43b4842b1aab921d3b33cdedd84a2545"
+            }
+        ]
+    }
+}

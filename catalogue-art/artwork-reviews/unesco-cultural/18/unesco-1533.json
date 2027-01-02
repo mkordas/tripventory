@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1533",
+    "svgSha256": "98083671d9a2abcd6bac16b6ec176e848d29a66f704db50731ca96efeb04d5f0",
+    "placeSha256": "bc827cf7c0cf7994068d65bbf1fa20b2d535ce87f3ce67827314f957d8617f4e",
+    "briefSha256": "89c516b2ecd2921260bed27835919b49076de8f1b2b4b64c56dce7de48d2c9f1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "710005eb93c9386b19f935b2959437de8487f40ba1cb5fc205431f58bc6e1fae",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8213256484149856,
+        "nearestArtKey": "unesco-1339",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "nine projecting bastions",
+            "radial streets around a pale polygonal piazza",
+            "angular grassy earthworks"
+        ],
+        "notes": "Nine projecting bastions with angular green earthworks ring the town. Radial streets converge on a pale six-sided piazza.",
+        "inputBinding": [
+            "98083671d9a2abcd6bac16b6ec176e848d29a66f704db50731ca96efeb04d5f0",
+            "bc827cf7c0cf7994068d65bbf1fa20b2d535ce87f3ce67827314f957d8617f4e",
+            "89c516b2ecd2921260bed27835919b49076de8f1b2b4b64c56dce7de48d2c9f1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "710005eb93c9386b19f935b2959437de8487f40ba1cb5fc205431f58bc6e1fae",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "gold mosaic half dome",
+                    "octagonal brick San Vitale basilica with stepped octagonal central volume",
+                    "small Lombard Tempietto stone and stucco interior arch",
+                    "nine projecting bastions",
+                    "twin slender turret towers on Ducal Palace facade"
+                ],
+                "selectedCandidate": "nine projecting bastions",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "nine projecting bastions",
+                "inputBinding": [
+                    "98083671d9a2abcd6bac16b6ec176e848d29a66f704db50731ca96efeb04d5f0",
+                    "bc827cf7c0cf7994068d65bbf1fa20b2d535ce87f3ce67827314f957d8617f4e",
+                    "89c516b2ecd2921260bed27835919b49076de8f1b2b4b64c56dce7de48d2c9f1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "710005eb93c9386b19f935b2959437de8487f40ba1cb5fc205431f58bc6e1fae",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "45fbfcad71f6cd8b5f0b0d9266a5cdc3deaeb0836fe5da64bf11d0759f90e1d3"
+            }
+        ]
+    }
+}

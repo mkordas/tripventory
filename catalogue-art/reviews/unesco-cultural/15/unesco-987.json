@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-987",
+  "placeSha256": "a0744cf851d8f09aa1daf8e381c9efce378067886d8665d7ee785af5c906fb83",
+  "briefSha256": "f58ab8bb2bcd697244580789938972115a17e585c56cf2c52701f2cd6a0342a9",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Muralla_de_Lugo_-_03.jpg",
+      "title": "Muralla de Lugo - 03.jpg",
+      "author": "Xosema",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Muralla de Lugo - 03.jpg — Xosema, CC BY-SA 4.0",
+      "features": [
+        "receding sequence of round Roman wall towers",
+        "broken upper arcade on the nearest tower",
+        "continuous stone curtains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Muralla.Lugo.Galicia.jpg",
+      "title": "Muralla.Lugo.Galicia.jpg",
+      "author": "Rosa Cabecinhas & Alcino Cunha (Rosino)",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Muralla.Lugo.Galicia.jpg — Rosa Cabecinhas & Alcino Cunha (Rosino), CC BY-SA 2.0",
+      "features": [
+        "receding sequence of round Roman wall towers",
+        "continuous stone curtains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

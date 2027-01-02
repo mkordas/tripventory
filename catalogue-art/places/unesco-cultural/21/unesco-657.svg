@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="cobalt,amber">
+  <g id="backdrop">
+    <path d="M4 61L11 55L29 57L37 49L52 55L70 47L91 56V78L39 88L4 82Z" class="t-light"/>
+    <path d="M5 74Q16 62 25 68L64 72Q76 56 92 64V84L62 89L19 86Z" class="t-foliage"/>
+  </g>
+  <g id="subject">
+    <path d="M8 78L23 73L89 76L82 83L51 86L13 83Z" class="t-mid"/>
+    <path d="M8 79V59L12 54V42L15 38V28L18 24V17L21 8L24 17V24L27 28V38L30 42V54L34 59V79Z" class="t-shade"/>
+    <path d="M8 59H34V62H8ZM10 42H32V45H10ZM13 28H29V31H13ZM16 17H26V20H16Z" class="t-ink"/>
+    <path d="M17 77v-9q4 -8 8 0v9ZM18 54v-6q3 -6 6 0v6ZM19 38v-5q2 -4 4 0v5Z" class="t-paper"/>
+    <path d="M43 32H79V60H43Z" class="t-shade"/>
+    <path d="M41 37q-5 -6 1 -11q4 -3 5 -8q1 5 5 8q6 5 1 11ZM67 37q-5 -6 1 -11q4 -3 5 -8q1 5 5 8q6 5 1 11Z" class="t-a1"/>
+    <path d="M53 27H67V51H53Z" class="t-ink"/>
+    <path d="M52 30Q46 22 54 16L60 9L66 16Q74 22 68 30Z" class="t-a2"/>
+    <path d="M33 44H48V61H33ZM73 44H87V64H73Z" class="t-shade"/>
+    <path d="M34 45q-5 -6 1 -11q4 -3 5 -8q1 5 5 8q6 5 1 11ZM74 45q-5 -6 1 -11q4 -3 5 -8q1 5 5 8q6 5 1 11Z" class="t-a1"/>
+    <path d="M30 78V60Q39 46 49 58Q59 44 69 57Q79 46 88 60V78Z" class="t-ink"/>
+    <path d="M69 57Q79 46 88 60V78L69 81Z" class="t-shade"/>
+    <path d="M37 70V61H40V70ZM77 70V61H80V70ZM51 80V70Q59 59 67 70V80Z" class="t-paper"/>
+  </g>
+  <g id="detail">
+    <path d="M30 62Q40 48 49 59L46 58Q38 54 30 62ZM69 57Q81 47 88 61Q80 52 69 60ZM47 76V68Q59 52 71 68V76H68V68Q59 59 50 68V76ZM49 42L51 41V53L49 54ZM57 49V36L60 34V49Z" class="t-mid"/>
+    <path d="M32 41Q33 45 39 45L43 44L40 46L34 45ZM72 42L80 45L87 42L85 46L77 46Z" class="t-ink"/>
+    <path d="M34 44Q31 39 36 36L40 30L37 39L40 44ZM73 44Q71 39 77 35L75 42L79 45ZM43 35L46 24L48 32L47 36ZM68 34L72 25L71 32L75 36Z" class="t-light"/>
+    <path d="M53 27Q50 22 56 17L60 12L57 21L59 26Z" class="t-shade"/>
+    <path d="M59 5h2v7h-2ZM57 7h6v1.5h-6ZM46 14h2v7h-2ZM44 16h6v1.5h-6ZM72 14h2v7h-2ZM70 16h6v1.5h-6ZM39 21h2v7h-2ZM37 23h6v1.5h-6ZM79 21h2v7h-2ZM77 23h6v1.5h-6ZM20 5h2v7h-2ZM18 7h6v1.5h-6Z" class="t-ink"/>
+    <path d="M36 53V47H38V53ZM43 53V47H45V53ZM76 52V47H78V52ZM82 54V47H84V54ZM58 57H61V61H58Z" class="t-paper"/>
+  </g>
+  <g id="accent">
+    <path d="M40 34l.6 1.4l1.5 .6l-1.5 .6l-.6 1.5l-.6 -1.5l-1.5 -.6l1.5 -.6ZM36 39l.6 1.4l1.5 .6l-1.5 .6l-.6 1.5l-.6 -1.5l-1.5 -.6l1.5 -.6ZM44 39l.6 1.4l1.5 .6l-1.5 .6l-.6 1.5l-.6 -1.5l-1.5 -.6l1.5 -.6ZM47 28l.6 1.4l1.5 .6l-1.5 .6l-.6 1.5l-.6 -1.5l-1.5 -.6l1.5 -.6ZM74 28l.6 1.4l1.5 .6l-1.5 .6l-.6 1.5l-.6 -1.5l-1.5 -.6l1.5 -.6ZM80 34l.6 1.4l1.5 .6l-1.5 .6l-.6 1.5l-.6 -1.5l-1.5 -.6l1.5 -.6ZM76 39l.6 1.4l1.5 .6l-1.5 .6l-.6 1.5l-.6 -1.5l-1.5 -.6l1.5 -.6ZM84 39l.6 1.4l1.5 .6l-1.5 .6l-.6 1.5l-.6 -1.5l-1.5 -.6l1.5 -.6ZM17 17L21 9L25 17Z" class="t-a2"/>
+  </g>
+</svg>

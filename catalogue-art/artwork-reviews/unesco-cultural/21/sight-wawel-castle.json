@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-wawel-castle",
+    "svgSha256": "cf0f080d74196cfc5a86533fc7e9cf10ab53e0bc7c4d3aea7c5377d9427b9f23",
+    "placeSha256": "e7e5fc8e66f34d7e94d30ac2439cfe556b3379576a2b88f56bb5f10e72538837",
+    "briefSha256": "257ffb850665ecd6cb11df94dc4d122209171e47c845a363ca07e96921355dfa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "01448fbb94857c8aae1ce026066ad6d2a43222d7a175e94d628958b1fedc9354",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8048780487804879,
+        "nearestArtKey": "unesco-1713",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "cathedral towers beside the small gold dome",
+            "broad red tiled castle roofs",
+            "brick tower with flared roof at right"
+        ],
+        "notes": "A small gold dome nestles beside the left towers. A broad red roof leads to a shaded brick tower with an overhanging cap on the right.",
+        "inputBinding": [
+            "cf0f080d74196cfc5a86533fc7e9cf10ab53e0bc7c4d3aea7c5377d9427b9f23",
+            "e7e5fc8e66f34d7e94d30ac2439cfe556b3379576a2b88f56bb5f10e72538837",
+            "257ffb850665ecd6cb11df94dc4d122209171e47c845a363ca07e96921355dfa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "01448fbb94857c8aae1ce026066ad6d2a43222d7a175e94d628958b1fedc9354",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wieliczka Salt Mine",
+                    "Auschwitz-Birkenau Memorial",
+                    "Wawel Castle",
+                    "Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park",
+                    "Tarnowskie Góry Lead-Silver-Zinc Mine and its Underground Water Management System"
+                ],
+                "selectedCandidate": "Wawel Castle",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Wawel Castle",
+                "inputBinding": [
+                    "cf0f080d74196cfc5a86533fc7e9cf10ab53e0bc7c4d3aea7c5377d9427b9f23",
+                    "e7e5fc8e66f34d7e94d30ac2439cfe556b3379576a2b88f56bb5f10e72538837",
+                    "257ffb850665ecd6cb11df94dc4d122209171e47c845a363ca07e96921355dfa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "01448fbb94857c8aae1ce026066ad6d2a43222d7a175e94d628958b1fedc9354",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "716e0ceb96e294fec329cdab3e419d39cb47a4bce82decf8f1f15d1392a710de"
+            }
+        ]
+    }
+}

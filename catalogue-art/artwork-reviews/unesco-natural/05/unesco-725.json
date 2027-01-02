@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-725",
+    "svgSha256": "c3b11ac321c525e53256a35c23a7c70588fa0571d3b48619c41189e3b19aae29",
+    "placeSha256": "439b1133f8adb1c7c65f67842b38bcdc96fbcba47d2309119130d33b935e7266",
+    "briefSha256": "d1e48d7aff09e343a69aa4d0a07365c56b9e786945b85f64b145ae871690fac5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9cddec8836d4779645c473265538594d03ae72150c515aad372723fcf8fe9ed5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8381742738589212,
+        "nearestArtKey": "sight-krka-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "scalloped rimstone basins stepping below a broad pendant wall",
+            "fluted stalactite fringe",
+            "reflections in still water"
+        ],
+        "notes": "A broad left pendant descends beside fluted points on the right. Undulating cream basin edges step across warm and grey horizontal reflections.",
+        "inputBinding": [
+            "c3b11ac321c525e53256a35c23a7c70588fa0571d3b48619c41189e3b19aae29",
+            "439b1133f8adb1c7c65f67842b38bcdc96fbcba47d2309119130d33b935e7266",
+            "d1e48d7aff09e343a69aa4d0a07365c56b9e786945b85f64b145ae871690fac5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9cddec8836d4779645c473265538594d03ae72150c515aad372723fcf8fe9ed5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "cylindrical summit shelter",
+                    "tall smooth beech trunks rising into leafy crowns",
+                    "scalloped rimstone basins stepping below a broad pendant wall",
+                    "granite ridge with sharp subsidiary pinnacle",
+                    "European bison with high shoulder and lowered horned head"
+                ],
+                "selectedCandidate": "scalloped rimstone basins stepping below a broad pendant wall",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "scalloped rimstone basins stepping below a broad pendant wall",
+                "inputBinding": [
+                    "c3b11ac321c525e53256a35c23a7c70588fa0571d3b48619c41189e3b19aae29",
+                    "439b1133f8adb1c7c65f67842b38bcdc96fbcba47d2309119130d33b935e7266",
+                    "d1e48d7aff09e343a69aa4d0a07365c56b9e786945b85f64b145ae871690fac5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9cddec8836d4779645c473265538594d03ae72150c515aad372723fcf8fe9ed5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0048ebfd33762c72a90560f692ea5c19cb0b4edf638aa895a5f4d9e96712e918"
+            }
+        ]
+    }
+}

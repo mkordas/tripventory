@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1759",
+    "svgSha256": "e0ca2c2e74bf2d6bd7ca1b56b5fce198a423c7ed7a2a07618e224d20bb05d657",
+    "placeSha256": "c3e0a76620ec5299a630118e80a16e062f5075038658fca7daaa1ef936dc83a0",
+    "briefSha256": "bc9033fbcb2fed77cc7344b2eef34a739c90c0914061d14f7ca057b81457c8b5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e7e3e9881c08849e5dc94d2bf46f425814fac90177f9c08bf10e7ae43c0fbc85",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8353221957040573,
+        "nearestArtKey": "sight-sicily",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "antlered animal in profile on a warm textile field",
+            "narrow geometric border",
+            "coiled stitching above the border"
+        ],
+        "notes": "An antlered animal stretches across the warm textile ground in profile. The tilted upper edge shows repeated coils above a thin geometric border.",
+        "inputBinding": [
+            "e0ca2c2e74bf2d6bd7ca1b56b5fce198a423c7ed7a2a07618e224d20bb05d657",
+            "c3e0a76620ec5299a630118e80a16e062f5075038658fca7daaa1ef936dc83a0",
+            "bc9033fbcb2fed77cc7344b2eef34a739c90c0914061d14f7ca057b81457c8b5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e7e3e9881c08849e5dc94d2bf46f425814fac90177f9c08bf10e7ae43c0fbc85",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "dark sloping slab with a long pale animal engraving",
+                    "tight river bend around a broad steppe spur",
+                    "antlered animal in profile on a warm textile field",
+                    "slender round-topped stele with a shallow carved face",
+                    "broad snow-covered crown with a long right shoulder"
+                ],
+                "selectedCandidate": "antlered animal in profile on a warm textile field",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "antlered animal in profile on a warm textile field",
+                "inputBinding": [
+                    "e0ca2c2e74bf2d6bd7ca1b56b5fce198a423c7ed7a2a07618e224d20bb05d657",
+                    "c3e0a76620ec5299a630118e80a16e062f5075038658fca7daaa1ef936dc83a0",
+                    "bc9033fbcb2fed77cc7344b2eef34a739c90c0914061d14f7ca057b81457c8b5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e7e3e9881c08849e5dc94d2bf46f425814fac90177f9c08bf10e7ae43c0fbc85",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7f00ab4e35d74f19fea4db9e0ddfc8162dfce04de882cd51a4d0aef30cf95e1f"
+            }
+        ]
+    }
+}

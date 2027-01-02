@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-yellowstone",
+  "placeSha256": "b8eee38a8a7215ea4427926590ad705a5646219c6a203cb24461d4770e590c64",
+  "briefSha256": "e220932ef1737c8c3a847df24b596aefbb18053678c1ca51141614c3eb017723",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/cities7",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Yellowstone_National_Park_%28WY%2C_USA%29%2C_Old_Faithful_Geyser_--_2022_--_2599.jpg",
+      "title": "Yellowstone National Park (WY, USA), Old Faithful Geyser -- 2022 -- 2599.jpg",
+      "author": "Dietmar Rabich",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Yellowstone National Park (WY, USA), Old Faithful Geyser -- 2022 -- 2599.jpg — Dietmar Rabich, CC BY-SA 4.0",
+      "features": [
+        "Old Faithful geyser plume",
+        "steaming mineral ground",
+        "distant conifer line"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:OldFaithfulPhilKonstantin.jpg",
+      "title": "OldFaithfulPhilKonstantin.jpg",
+      "author": "Philkon Phil Konstantin",
+      "licence": "Public Domain",
+      "attribution": "OldFaithfulPhilKonstantin.jpg — Philkon Phil Konstantin, Public domain",
+      "features": [
+        "Old Faithful geyser plume",
+        "distant conifer line"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

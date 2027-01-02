@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-546",
+    "svgSha256": "2994cca9704a75aa32921559df5fb73c0f31562e69ac91629276dcda3037aab0",
+    "placeSha256": "0f4f3037eec6d67d273a6d53b6630f8064501eb0ada0b743d4487c569d097c92",
+    "briefSha256": "88f289106c9213cbc46b4da044c582e299c3175526f9afb640082a2f70333f23",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4555528dc7f1a557a655dc43bd39f62f4f837c580cec531b47116efe71b08994",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8388625592417062,
+        "nearestArtKey": "unesco-430",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "polygonal fountain house with tall pointed windows",
+            "projecting timber upper storey beneath a steep faceted roof",
+            "lower cloister tracery along the garden"
+        ],
+        "notes": "A projecting polygonal fountain house has tall pointed lights and a dark timber band with distinct diagonal braces beneath a steep faceted roof. Lower pointed tracery continues to the left along the green.",
+        "inputBinding": [
+            "2994cca9704a75aa32921559df5fb73c0f31562e69ac91629276dcda3037aab0",
+            "0f4f3037eec6d67d273a6d53b6630f8064501eb0ada0b743d4487c569d097c92",
+            "88f289106c9213cbc46b4da044c582e299c3175526f9afb640082a2f70333f23",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4555528dc7f1a557a655dc43bd39f62f4f837c580cec531b47116efe71b08994",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "documented medieval synagogue stone arch or ritual bath entrance",
+                    "massive Romanesque cathedral with four towers",
+                    "polygonal fountain house with tall pointed windows",
+                    "three open round arches",
+                    "deep receding aisle of paired classical columns"
+                ],
+                "selectedCandidate": "polygonal fountain house with tall pointed windows",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "polygonal fountain house with tall pointed windows",
+                "inputBinding": [
+                    "2994cca9704a75aa32921559df5fb73c0f31562e69ac91629276dcda3037aab0",
+                    "0f4f3037eec6d67d273a6d53b6630f8064501eb0ada0b743d4487c569d097c92",
+                    "88f289106c9213cbc46b4da044c582e299c3175526f9afb640082a2f70333f23",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4555528dc7f1a557a655dc43bd39f62f4f837c580cec531b47116efe71b08994",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3e0a49724291eca0b7d34ab4cab8da1209455e3c6ab354ecb29e349d53489aa7"
+            }
+        ]
+    }
+}

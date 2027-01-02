@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-ngorongoro",
+  "placeSha256": "d436e4491690aa2e5a4234f2ce36ad8062cd8129b69d4328f6b9ac670a7753ee",
+  "briefSha256": "1527f741ba908093f151d19482eae4c93565a3deb12a310e432f9087ff313309",
+  "author": "Codex /root/east10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ngorongoro-1001-2.jpg",
+      "title": "Ngorongoro-1001-2.jpg",
+      "author": "Grahampurse",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ngorongoro-1001-2.jpg — Grahampurse, CC BY-SA 4.0",
+      "features": [
+        "wide caldera floor",
+        "continuous curved crater rim",
+        "shallow lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ngorongoro_2012_05_29_2281_%287500939612%29.jpg",
+      "title": "Ngorongoro 2012 05 29 2281 (7500939612).jpg",
+      "author": "Harvey Barrison from Massapequa, NY, USA",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Ngorongoro 2012 05 29 2281 (7500939612).jpg — Harvey Barrison from Massapequa, NY, USA, CC BY-SA 2.0",
+      "features": [
+        "wide caldera floor",
+        "shallow lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wildebeest_and_Zebra_near_Ngorongoro_Crater_lake_-_Flickr_-_gailhampshire.jpg",
+      "title": "Wildebeest and Zebra near Ngorongoro Crater lake - Flickr - gailhampshire.jpg",
+      "author": "gailhampshire from Cradley, Malvern, U.K",
+      "licence": "CC BY 2.0",
+      "attribution": "Wildebeest and Zebra near Ngorongoro Crater lake - Flickr - gailhampshire.jpg — gailhampshire from Cradley, Malvern, U.K, CC BY 2.0",
+      "features": [
+        "shallow lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

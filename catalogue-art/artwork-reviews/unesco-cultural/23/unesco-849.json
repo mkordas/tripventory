@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-849",
+    "svgSha256": "635643e49e2964c5cedc6f956d4cb798b757f3e4b42a8c82f740790d762192c8",
+    "placeSha256": "79b3c47a11b23f644f8ae674f2f2d8d0e1d5edbd3d7ceb0d53cafe95fb564d7b",
+    "briefSha256": "5daf3355b4898e3f5f85eb03b8814d97e9af1285488ba819bb3dc82f2c51745e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4e083284b37fd1f234db5cb3d6ee3a80cc1e412e18fb0331e828a05cfc1ba2ae",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8433734939759037,
+        "nearestArtKey": "unesco-1317",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long battered wall of small stone courses",
+            "short return of larger squared blocks",
+            "narrow curving path at the foot"
+        ],
+        "notes": "Short courses recede along the battered left wall opposite a return of larger blocks. The light path bends into the narrow gap.",
+        "inputBinding": [
+            "635643e49e2964c5cedc6f956d4cb798b757f3e4b42a8c82f740790d762192c8",
+            "79b3c47a11b23f644f8ae674f2f2d8d0e1d5edbd3d7ceb0d53cafe95fb564d7b",
+            "5daf3355b4898e3f5f85eb03b8814d97e9af1285488ba819bb3dc82f2c51745e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4e083284b37fd1f234db5cb3d6ee3a80cc1e412e18fb0331e828a05cfc1ba2ae",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sardis and the Lydian Tumuli of Bin Tepe",
+                    "Archaeological Site of Troy",
+                    "Selimiye Mosque and its Social Complex",
+                    "Bursa and Cumalıkızık: the Birth of the Ottoman Empire",
+                    "Pergamon and its Multi-Layered Cultural Landscape"
+                ],
+                "selectedCandidate": "Archaeological Site of Troy",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Archaeological Site of Troy",
+                "inputBinding": [
+                    "635643e49e2964c5cedc6f956d4cb798b757f3e4b42a8c82f740790d762192c8",
+                    "79b3c47a11b23f644f8ae674f2f2d8d0e1d5edbd3d7ceb0d53cafe95fb564d7b",
+                    "5daf3355b4898e3f5f85eb03b8814d97e9af1285488ba819bb3dc82f2c51745e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4e083284b37fd1f234db5cb3d6ee3a80cc1e412e18fb0331e828a05cfc1ba2ae",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "75afd6d429afd81794f35183ef10e6df37727384cf9b5968f1b3fc11468554e5"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-699",
+    "svgSha256": "78c492200b6b06bd84ed6aa89fb63924eb15ffb36994da76646e7f571ce69987",
+    "placeSha256": "5728b33c06be23a6c290338462fe2c77991ab2f8c5284acf2d0a79f40d55d4ee",
+    "briefSha256": "500238533bf74a6e62e7276f118b7f4a780c499c546b4df25356c90d3b1d26da",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e47961b31a26a65d2c1eb9ec71e73e56bdee852eee91b20501a008757d3872b7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7600950118764845,
+        "nearestArtKey": "unesco-1571",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high fortified cliff edge",
+            "long riverside church with needle spire",
+            "Alzette bend between buildings and rock"
+        ],
+        "notes": "The long riverside church has a needle spire. The Alzette curves between its low roofs and the high fortified rock face on the right.",
+        "inputBinding": [
+            "78c492200b6b06bd84ed6aa89fb63924eb15ffb36994da76646e7f571ce69987",
+            "5728b33c06be23a6c290338462fe2c77991ab2f8c5284acf2d0a79f40d55d4ee",
+            "500238533bf74a6e62e7276f118b7f4a780c499c546b4df25356c90d3b1d26da",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e47961b31a26a65d2c1eb9ec71e73e56bdee852eee91b20501a008757d3872b7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Völklingen Ironworks",
+                    "Place Stanislas, Place de la Carrière and Place d'Alliance in Nancy",
+                    "Upper Middle Rhine Valley",
+                    "City of Luxembourg: its Old Quarters and Fortifications",
+                    "Roman Monuments, Cathedral of St Peter and Church of Our Lady in Trier"
+                ],
+                "selectedCandidate": "City of Luxembourg: its Old Quarters and Fortifications",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "City of Luxembourg: its Old Quarters and Fortifications",
+                "inputBinding": [
+                    "78c492200b6b06bd84ed6aa89fb63924eb15ffb36994da76646e7f571ce69987",
+                    "5728b33c06be23a6c290338462fe2c77991ab2f8c5284acf2d0a79f40d55d4ee",
+                    "500238533bf74a6e62e7276f118b7f4a780c499c546b4df25356c90d3b1d26da",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e47961b31a26a65d2c1eb9ec71e73e56bdee852eee91b20501a008757d3872b7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "70a4d57f005965279fd46f2b7e449e82c478fad9bd44c33f105907d92ac627d3"
+            }
+        ]
+    }
+}

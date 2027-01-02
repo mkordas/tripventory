@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-686",
+    "svgSha256": "bee2e26233d14ea0ab67ae1d60ec05c6f38b20cb133f499d61b00b44c6c1d789",
+    "placeSha256": "22af1d68bea54c0f89edd7c92e75765f3b9d83d1582ffb6adcc395b803809b06",
+    "briefSha256": "cb12dd5362dd7c957651733df2cfeabe92f0be605a0032c8365a45a9b9571e54",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "80a433c08c3e1ae4b1b5869ba275628faef9c062dfeb6963bbbb2897812743ec",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7745664739884393,
+        "nearestArtKey": "unesco-1339",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "elongated Eusthenopteron foordi fossil",
+            "broad bony head and tapering rear body",
+            "uneven slab edge"
+        ],
+        "notes": "The elongated fossil has a broad plated head at lower right and a tapering body extending left across an uneven stone slab.",
+        "inputBinding": [
+            "bee2e26233d14ea0ab67ae1d60ec05c6f38b20cb133f499d61b00b44c6c1d789",
+            "22af1d68bea54c0f89edd7c92e75765f3b9d83d1582ffb6adcc395b803809b06",
+            "cb12dd5362dd7c957651733df2cfeabe92f0be605a0032c8365a45a9b9571e54",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "80a433c08c3e1ae4b1b5869ba275628faef9c062dfeb6963bbbb2897812743ec",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "spindle-shaped rangeomorph impression",
+                    "curved fan of fossil ribs in broken stone",
+                    "flat-topped cliffs framing the narrow throat of Western Brook Pond",
+                    "elongated Eusthenopteron foordi fossil",
+                    "standing fossil lycopsid trunk embedded in the cliff"
+                ],
+                "selectedCandidate": "elongated Eusthenopteron foordi fossil",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "elongated Eusthenopteron foordi fossil",
+                "inputBinding": [
+                    "bee2e26233d14ea0ab67ae1d60ec05c6f38b20cb133f499d61b00b44c6c1d789",
+                    "22af1d68bea54c0f89edd7c92e75765f3b9d83d1582ffb6adcc395b803809b06",
+                    "cb12dd5362dd7c957651733df2cfeabe92f0be605a0032c8365a45a9b9571e54",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "80a433c08c3e1ae4b1b5869ba275628faef9c062dfeb6963bbbb2897812743ec",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "805d706fee43ebc6ea940a0db00558605780f5aa472e20c17c31d3c93cf162bb"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-842",
+    "svgSha256": "1dc57850f8bfd9e9c2c0ea30fc1c832534d628753627bf34118171de58d8f4fb",
+    "placeSha256": "8cfe70779dc71e209699e2fae94c27c2fbe31ae587b6850765f217b929717691",
+    "briefSha256": "46e02216c7b549f1177314e374e2de73ec6123aaa7b68fa78635518587a1d0cf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "65d5e3c321d69100275f7addaf147497615c0ed89f2ed86322077d5f3dff4e5c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8400900900900901,
+        "nearestArtKey": "sight-masai-mara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "six thick Doric columns across the front of the second Temple of Hera",
+            "battered triangular pediment over a deep side colonnade",
+            "stepped stone base on grass"
+        ],
+        "notes": "Six heavy shafts support the chipped triangular front. A shaded colonnade recedes left above stepped courses and a strip of grass.",
+        "inputBinding": [
+            "1dc57850f8bfd9e9c2c0ea30fc1c832534d628753627bf34118171de58d8f4fb",
+            "8cfe70779dc71e209699e2fae94c27c2fbe31ae587b6850765f217b929717691",
+            "46e02216c7b549f1177314e374e2de73ec6123aaa7b68fa78635518587a1d0cf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "65d5e3c321d69100275f7addaf147497615c0ed89f2ed86322077d5f3dff4e5c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "six thick Doric columns across the front of the second Temple of Hera",
+                    "stacked pale arches between round towers",
+                    "roofless Roman street framing the broad summit of Vesuvius",
+                    "ancient irregular basalt road slabs receding into distance",
+                    "Amalfi Coast stacked waterfront houses below a sheer rock face"
+                ],
+                "selectedCandidate": "six thick Doric columns across the front of the second Temple of Hera",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "six thick Doric columns across the front of the second Temple of Hera",
+                "inputBinding": [
+                    "1dc57850f8bfd9e9c2c0ea30fc1c832534d628753627bf34118171de58d8f4fb",
+                    "8cfe70779dc71e209699e2fae94c27c2fbe31ae587b6850765f217b929717691",
+                    "46e02216c7b549f1177314e374e2de73ec6123aaa7b68fa78635518587a1d0cf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "65d5e3c321d69100275f7addaf147497615c0ed89f2ed86322077d5f3dff4e5c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "958a4d9ff0fa17468bb55190851fad4a8ee27fa5fc81aa9ab366f19a8e8ab782"
+            }
+        ]
+    }
+}

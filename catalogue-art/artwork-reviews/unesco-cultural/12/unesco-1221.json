@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1221",
+    "svgSha256": "e4ff895ecd59deb440d96f0c7e7881f51cafe959e117ecc42127b01e2608f9fd",
+    "placeSha256": "58686b45d280241bdf99dda298d5b9a0f764b2f8205edc2c358ae7eec62d4fcf",
+    "briefSha256": "19874cd01f1bf3e103b301d43fe005dce204652fb45bc6992b30544e33a53aaa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6443672a90290f904d11f77b78cab63ab41db2a2d61caa4b5a46ac8f8e285b4b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8273195876288659,
+        "nearestArtKey": "unesco-1207",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "descending masonry chambers",
+            "paired mitre gates",
+            "stone building to the left"
+        ],
+        "notes": "Successive masonry lock chambers narrow toward the river. Paired gate leaves meet in a V at each level and the gabled stone building sits to the left.",
+        "inputBinding": [
+            "e4ff895ecd59deb440d96f0c7e7881f51cafe959e117ecc42127b01e2608f9fd",
+            "58686b45d280241bdf99dda298d5b9a0f764b2f8205edc2c358ae7eec62d4fcf",
+            "19874cd01f1bf3e103b301d43fe005dce204652fb45bc6992b30544e33a53aaa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6443672a90290f904d11f77b78cab63ab41db2a2d61caa4b5a46ac8f8e285b4b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tapered concrete shaft",
+                    "descending masonry chambers",
+                    "high square Château Frontenac tower with a steep copper roof",
+                    "low rectangular fields in long strips",
+                    "red gabled museum buildings on the wharf"
+                ],
+                "selectedCandidate": "descending masonry chambers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "descending masonry chambers",
+                "inputBinding": [
+                    "e4ff895ecd59deb440d96f0c7e7881f51cafe959e117ecc42127b01e2608f9fd",
+                    "58686b45d280241bdf99dda298d5b9a0f764b2f8205edc2c358ae7eec62d4fcf",
+                    "19874cd01f1bf3e103b301d43fe005dce204652fb45bc6992b30544e33a53aaa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6443672a90290f904d11f77b78cab63ab41db2a2d61caa4b5a46ac8f8e285b4b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "23702d3eee72323d406daf92ea686669eb5303248b251bad98994662867574aa"
+            }
+        ]
+    }
+}

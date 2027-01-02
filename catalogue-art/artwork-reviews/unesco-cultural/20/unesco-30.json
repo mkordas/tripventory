@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-30",
+    "svgSha256": "97a1505140aeb294c4610db5c7bd95f360b5d899f86454b762fdfa2666403022",
+    "placeSha256": "5c58bf4cfed3211a3566d512a063f90e661447683b7cf1c907aa3969f3dff488",
+    "briefSha256": "67e3502fa98e00630c5044114865f333b48dd05439cf217b8d510e79d45a1773",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2fc52d808169cf3f32fcf726a42b32410eb25b10ebfc4c3681d77bc6aadc7e89",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8472803347280334,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "coloured reconstructed townhouses with two raised roof blocks",
+            "arched pediment beside a pale green front",
+            "cobbled market square"
+        ],
+        "notes": "Two raised roof blocks interrupt the coloured row. A low arched pediment adjoins the pale blue-green front above irregular market paving.",
+        "inputBinding": [
+            "97a1505140aeb294c4610db5c7bd95f360b5d899f86454b762fdfa2666403022",
+            "5c58bf4cfed3211a3566d512a063f90e661447683b7cf1c907aa3969f3dff488",
+            "67e3502fa98e00630c5044114865f333b48dd05439cf217b8d510e79d45a1773",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2fc52d808169cf3f32fcf726a42b32410eb25b10ebfc4c3681d77bc6aadc7e89",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Krzemionki Prehistoric Striped Flint Mining Region",
+                    "Historic Centre of Warsaw",
+                    "Old City of Zamość",
+                    "Castle of the Teutonic Order in Malbork",
+                    "Medieval Town of Toruń"
+                ],
+                "selectedCandidate": "Historic Centre of Warsaw",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Historic Centre of Warsaw",
+                "inputBinding": [
+                    "97a1505140aeb294c4610db5c7bd95f360b5d899f86454b762fdfa2666403022",
+                    "5c58bf4cfed3211a3566d512a063f90e661447683b7cf1c907aa3969f3dff488",
+                    "67e3502fa98e00630c5044114865f333b48dd05439cf217b8d510e79d45a1773",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2fc52d808169cf3f32fcf726a42b32410eb25b10ebfc4c3681d77bc6aadc7e89",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "755284f63591e74dc96ebe54083cc435f0c63924e78eb5f8272e13d0f4a5b6d9"
+            }
+        ]
+    }
+}

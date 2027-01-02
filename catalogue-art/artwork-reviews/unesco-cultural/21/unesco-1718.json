@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1718",
+    "svgSha256": "a839ebb847f554afc3c66bac1b0892a9f24b70805034875560e030ee14386c4f",
+    "placeSha256": "abe717a4432486703f15c0c69693ca681560fbe64e812b04d04dffa2a8ca647e",
+    "briefSha256": "27fd8d96a6d43ada93a8b5821717bc236e715283146ac3726109a8171610ced5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4464d8853675d35aae8ece6cbfe1ec12f431ee09dad40862c5f4e28a7acb49c6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7989556135770235,
+        "nearestArtKey": "unesco-1506",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired openings of the present reconstructed Porta Praetoria",
+            "rectangular stone foundations with a projecting apsidal room",
+            "intersecting roads"
+        ],
+        "notes": "Twin gate openings face crossing roads and a rectangular foundation plan with a rounded apsidal projection at the near end.",
+        "inputBinding": [
+            "a839ebb847f554afc3c66bac1b0892a9f24b70805034875560e030ee14386c4f",
+            "abe717a4432486703f15c0c69693ca681560fbe64e812b04d04dffa2a8ca647e",
+            "27fd8d96a6d43ada93a8b5821717bc236e715283146ac3726109a8171610ced5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4464d8853675d35aae8ece6cbfe1ec12f431ee09dad40862c5f4e28a7acb49c6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high stepped church roofs inside ring walls",
+                    "rough hewn trapezoidal gold gallery",
+                    "paired openings of the present reconstructed Porta Praetoria",
+                    "Sighișoara clock face below a gallery and pinnacled roof",
+                    "great circular sanctuary with stone perimeter and upright timber posts"
+                ],
+                "selectedCandidate": "paired openings of the present reconstructed Porta Praetoria",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "paired openings of the present reconstructed Porta Praetoria",
+                "inputBinding": [
+                    "a839ebb847f554afc3c66bac1b0892a9f24b70805034875560e030ee14386c4f",
+                    "abe717a4432486703f15c0c69693ca681560fbe64e812b04d04dffa2a8ca647e",
+                    "27fd8d96a6d43ada93a8b5821717bc236e715283146ac3726109a8171610ced5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4464d8853675d35aae8ece6cbfe1ec12f431ee09dad40862c5f4e28a7acb49c6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5a100ba60b2670f4955890a478eb35d49d245db3cb451db7d2ffabfff90cd59d"
+            }
+        ]
+    }
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-780",
+  "placeSha256": "6637530590d9fc8ffeb5d731cdced245431c75c645011bf29f37e23ccc24d94a",
+  "briefSha256": "846bee5bcb20a46eadc266e3f6531fc00618e8bec3ca56c04f3be9eeb935e158",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "780-001",
+    "rationale": "Ancient City and Necropolis of Aegae (780-001) — The descending ramp cuts into the reconstructed cover of the royal tombs."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MakVergina01.jpg",
+      "title": "MakVergina01.jpg",
+      "author": "Ziegler175",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "MakVergina01.jpg — Ziegler175, CC BY-SA 3.0",
+      "features": [
+        "broad grass mound over a rectangular entrance",
+        "bushes flanking the approach"
+      ],
+      "representativeComponent": "Ancient City and Necropolis of Aegae (780-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "780-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Entrance_to_the_Royal_Tombs%2C_Vergina_-_panoramio.jpg",
+      "title": "Entrance to the Royal Tombs, Vergina - panoramio.jpg",
+      "author": "Colin W",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Entrance to the Royal Tombs, Vergina - panoramio.jpg — Colin W, CC BY-SA 3.0",
+      "features": [
+        "broad grass mound over a rectangular entrance",
+        "long pale retaining walls converging into the slope",
+        "bushes flanking the approach"
+      ],
+      "representativeComponent": "Ancient City and Necropolis of Aegae (780-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "780-001"
+    }
+  ]
+}

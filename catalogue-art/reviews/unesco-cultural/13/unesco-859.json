@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-859",
+  "placeSha256": "5ca145c41786282d23550fa9985206e19e481177b51ccb0eaf21d3376ab11536",
+  "briefSha256": "19a1ade28cd39fcc3e6420db96b3d55e78e600c5187d128e3012c5af7b4d13a5",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sloup_Nejsv%C4%9Bt%C4%9Bj%C5%A1%C3%AD_Trojice%2C_Olomouc.jpg",
+      "title": "Sloup Nejsvětější Trojice, Olomouc.jpg",
+      "author": "Ondraness",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sloup Nejsvětější Trojice, Olomouc.jpg — Ondraness, CC BY-SA 4.0",
+      "features": [
+        "gilded Trinity group with rays at the top of a slender shaft",
+        "tiers of statues widening toward the ground",
+        "arched door above broad steps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Holy_Trinity_Column_-_top.jpg",
+      "title": "Holy Trinity Column - top.jpg",
+      "author": "Jan Kameníček",
+      "licence": "Public Domain",
+      "attribution": "Holy Trinity Column - top.jpg — Jan Kameníček, Public domain",
+      "features": [
+        "gilded Trinity group with rays at the top of a slender shaft"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

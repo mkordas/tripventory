@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1021",
+  "placeSha256": "778d641a0bb9cc9d8cef90036ca00532faa847f4050d3694ac6a355f72014e8c",
+  "briefSha256": "6339a64df1941a4714193e0637aa0606b16b0e9fa412e5ee257c9f8b1d943036",
+  "author": "Codex /root/west9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tsodilo_Hills%2C_Botswana_%282625371308%29.jpg",
+      "title": "Tsodilo Hills, Botswana (2625371308).jpg",
+      "author": "Joachim Huber from Switzerland",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Tsodilo Hills, Botswana (2625371308).jpg — Joachim Huber from Switzerland, CC BY-SA 2.0",
+      "features": [
+        "isolated low rock massif",
+        "broken vertical cliff faces",
+        "level scrub plain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tsodilo_Hills%2C_Botswana.jpg",
+      "title": "Tsodilo Hills, Botswana.jpg",
+      "author": "Joachim Huber",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Tsodilo Hills, Botswana.jpg — Joachim Huber, CC BY-SA 2.0",
+      "features": [
+        "broken vertical cliff faces"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

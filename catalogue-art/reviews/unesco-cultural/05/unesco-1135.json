@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1135",
+  "placeSha256": "d094dfc21e860f4745f3321abac94fadbc266290f82e804c6467c543115757df",
+  "briefSha256": "fedc1eb68cd8b1d5f5f632b014aa7e735af28fe07aae604cbfbfb033ef8dfd2e",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1135-001",
+    "rationale": "Wunu Mountain City (1135-001) — The natural rock rampart identifies the high site of Wunu Mountain City."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E4%BA%94%E5%A5%B3%E5%B1%B1%E8%BF%9C%E6%99%AF.jpg",
+      "title": "五女山远景.jpg",
+      "author": "User:Ndpy007",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "五女山远景.jpg — User:Ndpy007, CC BY-SA 3.0",
+      "features": [
+        "long table mountain with a steep exposed cliff band",
+        "uneven notched crest and forested lower slopes",
+        "water at the foot"
+      ],
+      "representativeComponent": "Wunu Mountain City (1135-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1135-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sole-like_profile_of_WuNvShan.JPG",
+      "title": "Sole-like profile of WuNvShan.JPG",
+      "author": "Sohan Dsouza",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sole-like profile of WuNvShan.JPG — Sohan Dsouza, CC BY-SA 4.0",
+      "features": [
+        "long table mountain with a steep exposed cliff band",
+        "uneven notched crest and forested lower slopes"
+      ],
+      "representativeComponent": "Wunu Mountain City (1135-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1135-001"
+    }
+  ]
+}

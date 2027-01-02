@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-registan-samarkand",
+    "svgSha256": "0f0ef7442b2b9bd8038d30f8155111a4ba19cb1302e05ca97d6951c7d4708b96",
+    "placeSha256": "c4e70563c4fcffbaf8d089da51bcbe03d728aa7dbf845c888aaf44f234e99e5a",
+    "briefSha256": "8289c85d27d2f0de070be1ca706c1c47bfd65fd67216d09a0027c73dd7e14d37",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a02adc09eb751518f1a16ebf48c7a7cb9f3117bb58348029489168c3bc1f9fbf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7417582417582418,
+        "nearestArtKey": "sight-forbidden-city",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three tall pointed madrasa portals around an open square",
+            "slender side towers",
+            "blue domes beside the middle and right portals"
+        ],
+        "notes": "Three distinct pointed portals enclose a wide court. Slender outer towers frame the side schools and blue domes rise by the centre and right entrances.",
+        "inputBinding": [
+            "0f0ef7442b2b9bd8038d30f8155111a4ba19cb1302e05ca97d6951c7d4708b96",
+            "c4e70563c4fcffbaf8d089da51bcbe03d728aa7dbf845c888aaf44f234e99e5a",
+            "8289c85d27d2f0de070be1ca706c1c47bfd65fd67216d09a0027c73dd7e14d37",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a02adc09eb751518f1a16ebf48c7a7cb9f3117bb58348029489168c3bc1f9fbf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three tall pointed madrasa portals around an open square",
+                    "tapered Kalyan minaret with wide pierced crown",
+                    "two immense disconnected brick piers",
+                    "tall isolated rectangular portal with deep pointed recess",
+                    "projecting white box with vertical ribs"
+                ],
+                "selectedCandidate": "three tall pointed madrasa portals around an open square",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "three tall pointed madrasa portals around an open square",
+                "inputBinding": [
+                    "0f0ef7442b2b9bd8038d30f8155111a4ba19cb1302e05ca97d6951c7d4708b96",
+                    "c4e70563c4fcffbaf8d089da51bcbe03d728aa7dbf845c888aaf44f234e99e5a",
+                    "8289c85d27d2f0de070be1ca706c1c47bfd65fd67216d09a0027c73dd7e14d37",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a02adc09eb751518f1a16ebf48c7a7cb9f3117bb58348029489168c3bc1f9fbf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8579f89b96dec8d26d9c6e62b3272a3d3b92720d8e0dae76b1f2957b4760ae81"
+            }
+        ]
+    }
+}

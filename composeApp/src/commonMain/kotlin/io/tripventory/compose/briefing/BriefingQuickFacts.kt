@@ -12,7 +12,7 @@ internal fun briefingQuickFacts(knowledge:AirportKnowledgeDto?,airportId:String,
     val guide=airportBriefingForIdentity(knowledge,airportId,iata)?:return null
     val unknown="?"
     val rules=guide.securityRules.filter{it.direction in setOf("DEPARTURES","ALL")}
-    val liquids=rules.takeIf{it.isNotEmpty()&&it.all{r->r.terminal.equals("all",true)&&r.queue.equals("STANDARD",true)&&r.notesEn.isNullOrBlank()&&r.containerLimitMl!=null}}
+    val liquids=rules.takeIf{it.isNotEmpty()&&it.all{r->r.terminal.equals("all",true)&&r.queue.equals("STANDARD",true)&&r.notesEn.isNullOrBlank()&&r.additionalContainerLimitMl==null&&r.additionalContainerCount==null&&r.containerLimitMl!=null}}
         ?.mapNotNull{it.containerLimitMl}?.distinct()?.singleOrNull()
     val wifi=guide.wifiNetworks.filter{it.terminal.equals("all",true)&&it.zone.equals("MIXED",true)&&it.loungeBranchId==null}
     val free=wifi.map{it.isFree}.distinct().singleOrNull()

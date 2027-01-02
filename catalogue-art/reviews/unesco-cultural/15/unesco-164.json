@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-164",
+  "placeSha256": "32a66c3e8eb7a9b66344e65356c156ae82b540cf1555b50cae866e1e4ee44859",
+  "briefSha256": "512f68dbf162c4652565228272b2f587d68476e3b9236872859caac991ab7921",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FranceArlesArenes_07-2010.jpg",
+      "title": "FranceArlesArenes 07-2010.jpg",
+      "author": "Rolf Süssbrich",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "FranceArlesArenes 07-2010.jpg — Rolf Süssbrich, CC BY-SA 3.0",
+      "features": [
+        "square tower rising above the central arch",
+        "two curved tiers of open round arches",
+        "broad stone steps below the arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arles_-_2017-05-24_-_Roman_Amphitheatre_-_3804.jpg",
+      "title": "Arles - 2017-05-24 - Roman Amphitheatre - 3804.jpg",
+      "author": "PierreSelim",
+      "licence": "CC BY 3.0",
+      "attribution": "Arles - 2017-05-24 - Roman Amphitheatre - 3804.jpg — PierreSelim, CC BY 3.0",
+      "features": [
+        "square tower rising above the central arch",
+        "two curved tiers of open round arches",
+        "broad stone steps below the arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ar%C3%A8nes_d%27Arles_1.jpg",
+      "title": "Arènes d'Arles 1.jpg",
+      "author": "Vincent",
+      "licence": "Public Domain",
+      "attribution": "Arènes d'Arles 1.jpg — Vincent, Public Domain",
+      "features": [
+        "square tower rising above the central arch",
+        "two curved tiers of open round arches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

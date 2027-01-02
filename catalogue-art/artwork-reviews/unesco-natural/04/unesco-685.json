@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-685",
+    "svgSha256": "2599d75f92fe74d1084f20c537454eb0fba053e1697c6ffb1f150416536075e7",
+    "placeSha256": "6c6b4259b2c0a3a4e3b640e1c4e157be1c24065f627d06eeaf361c76dbc301a6",
+    "briefSha256": "e88990221e64083724c66288cf90561669dd68bcc69729bad42bdd4c09270324",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dd20ef076a57f4fe365fc6a896106c19d5589a3f239151f4528b9f3d9a4f8287",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8056265984654731,
+        "nearestArtKey": "unesco-138",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Iberian lynx with tall ear tufts and flared cheek ruffs",
+            "spotted shoulders and pale muzzle"
+        ],
+        "notes": "Two long tufts extend above the ears. Flared cheek ruffs surround a pale muzzle above conspicuously spotted shoulders.",
+        "inputBinding": [
+            "2599d75f92fe74d1084f20c537454eb0fba053e1697c6ffb1f150416536075e7",
+            "6c6b4259b2c0a3a4e3b640e1c4e157be1c24065f627d06eeaf361c76dbc301a6",
+            "e88990221e64083724c66288cf90561669dd68bcc69729bad42bdd4c09270324",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dd20ef076a57f4fe365fc6a896106c19d5589a3f239151f4528b9f3d9a4f8287",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chaîne des Puys - Limagne fault tectonic arena",
+                    "Garajonay National Park",
+                    "Laurisilva of Madeira",
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+                    "Doñana National Park"
+                ],
+                "selectedCandidate": "Doñana National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Doñana National Park",
+                "inputBinding": [
+                    "2599d75f92fe74d1084f20c537454eb0fba053e1697c6ffb1f150416536075e7",
+                    "6c6b4259b2c0a3a4e3b640e1c4e157be1c24065f627d06eeaf361c76dbc301a6",
+                    "e88990221e64083724c66288cf90561669dd68bcc69729bad42bdd4c09270324",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dd20ef076a57f4fe365fc6a896106c19d5589a3f239151f4528b9f3d9a4f8287",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "70804b96e0a2ef13915beb08eea69dff15565bb97c38f97d73f02edef7045828"
+            }
+        ]
+    }
+}

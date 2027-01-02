@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-550",
+    "svgSha256": "447ecf727fe9f70cd526ed1105705772d65a08f0326f3a9de223f3feebe8e9d4",
+    "placeSha256": "8876e59bfb254bdc84fe14a2b60843669fd7553ab3f095432430eed84876ab84",
+    "briefSha256": "4d0ab175f2e7d0be4906839cd4a4b76fe176462c1e2505bca8c18b03b6bb200e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "69ac16bbb19e3a6712cae8190c6fc3ff891bc6a184cdbee44d4c0c596520f3f6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8294573643410853,
+        "nearestArtKey": "sight-greenland",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "unequal square towers around a tall projecting crown",
+            "terracotta roofs stepping down the hill",
+            "wooded lower slope"
+        ],
+        "notes": "Unequal square shafts flank the tallest projecting crown. Tiled roofs descend in overlapping steps to the wooded green slope.",
+        "inputBinding": [
+            "447ecf727fe9f70cd526ed1105705772d65a08f0326f3a9de223f3feebe8e9d4",
+            "8876e59bfb254bdc84fe14a2b60843669fd7553ab3f095432430eed84876ab84",
+            "4d0ab175f2e7d0be4906839cd4a4b76fe176462c1e2505bca8c18b03b6bb200e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "69ac16bbb19e3a6712cae8190c6fc3ff891bc6a184cdbee44d4c0c596520f3f6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Siena",
+                    "Historic Centre of San Gimignano",
+                    "Medici Villas and Gardens in Tuscany",
+                    "Florence Cathedral",
+                    "Leaning Tower of Pisa"
+                ],
+                "selectedCandidate": "Historic Centre of San Gimignano",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Historic Centre of San Gimignano",
+                "inputBinding": [
+                    "447ecf727fe9f70cd526ed1105705772d65a08f0326f3a9de223f3feebe8e9d4",
+                    "8876e59bfb254bdc84fe14a2b60843669fd7553ab3f095432430eed84876ab84",
+                    "4d0ab175f2e7d0be4906839cd4a4b76fe176462c1e2505bca8c18b03b6bb200e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "69ac16bbb19e3a6712cae8190c6fc3ff891bc6a184cdbee44d4c0c596520f3f6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d4b52bbc2ad592dc478e0bbfb1cd74a4b6faf93e395d4d2fa00f1ada0d3b5c3f"
+            }
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1714",
+  "placeSha256": "3fbd10173c7a50d98a0d595b6242dda2967bbdd1d298ac6adca56a783d2651f1",
+  "briefSha256": "1328a6f0833bff593cebb0e14244d5d700edd4f997cf9451fcb2fe8d48652658",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beijing_Drum_Tower.jpg",
+      "title": "Beijing Drum Tower.jpg",
+      "author": "Toadspike",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Beijing Drum Tower.jpg — Toadspike, CC BY-SA 4.0",
+      "features": [
+        "straight tree-lined approach to the red Drum Tower",
+        "three sweeping eave lines on the tower",
+        "smaller three-arched gate on axis"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Drum_Tower_in_Beijing.jpg",
+      "title": "The Drum Tower in Beijing.jpg",
+      "author": "Czzhermit",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The Drum Tower in Beijing.jpg — Czzhermit, CC BY-SA 4.0",
+      "features": [
+        "three sweeping eave lines on the tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

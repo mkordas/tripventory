@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-55",
+    "svgSha256": "e46cf4f6d2d4bbd22c26322717dee2d7a2aee5fffcd36e6ddf4e1771c47ff440",
+    "placeSha256": "50c869208a787f9a859e4fd04670181dd61f7798928e70c7e75f4e46aedcdb9e",
+    "briefSha256": "f0232668025f128de286390f7f15da4d5f9681a98f90f5f1fea8992bbde9ad37",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "837ef72a2a904c5440330255acf5b56fe90c901c86f868376dac0c55c9896895",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7740259740259741,
+        "nearestArtKey": "unesco-228",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square pale church tower with dark framing and needle spire",
+            "stepped timber street fronts with chimneys",
+            "clock above arched opening"
+        ],
+        "notes": "A dark frame surrounds the pale tower with a pointed spire and clock above an arched opening. Painted timber fronts and chimneys step up along the right.",
+        "inputBinding": [
+            "e46cf4f6d2d4bbd22c26322717dee2d7a2aee5fffcd36e6ddf4e1771c47ff440",
+            "50c869208a787f9a859e4fd04670181dd61f7798928e70c7e75f4e46aedcdb9e",
+            "f0232668025f128de286390f7f15da4d5f9681a98f90f5f1fea8992bbde9ad37",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "837ef72a2a904c5440330255acf5b56fe90c901c86f868376dac0c55c9896895",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "female common eider with long wedge bill and barred flanks",
+                    "bank of parallel penstocks descending a forested slope",
+                    "close row of narrow timber warehouse gables",
+                    "square pale church tower with dark framing and needle spire",
+                    "staggered dark stave church roofs and pointed turret"
+                ],
+                "selectedCandidate": "square pale church tower with dark framing and needle spire",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "square pale church tower with dark framing and needle spire",
+                "inputBinding": [
+                    "e46cf4f6d2d4bbd22c26322717dee2d7a2aee5fffcd36e6ddf4e1771c47ff440",
+                    "50c869208a787f9a859e4fd04670181dd61f7798928e70c7e75f4e46aedcdb9e",
+                    "f0232668025f128de286390f7f15da4d5f9681a98f90f5f1fea8992bbde9ad37",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "837ef72a2a904c5440330255acf5b56fe90c901c86f868376dac0c55c9896895",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e08aee9c31e6f429ce982e625d859e8b4ebf33a920f485f0648d3dd5769944c3"
+            }
+        ]
+    }
+}

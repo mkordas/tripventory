@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-583",
+  "placeSha256": "50d4cdab3e050ae046a3d9a699b15091be63f42847e88262f53582506e2efdee",
+  "briefSha256": "983d5092e758afa7dfcbaf71ec920ba79980b0c9668b81967ea305c803e5e703",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Suomenlinna.jpg",
+      "title": "Suomenlinna.jpg",
+      "author": "Michal Pise, Michal.Pise",
+      "licence": "CC BY 2.0",
+      "attribution": "Suomenlinna.jpg — Michal Pise, Michal.Pise, CC BY 2.0",
+      "features": [
+        "angled bastion wall above a rocky point",
+        "grassy banks between successive parapets",
+        "small striped beacon beside the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Suomenlinna_merelt%C3%A4_5.jpg",
+      "title": "Suomenlinna mereltä 5.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Suomenlinna mereltä 5.jpg — kallerna, CC BY-SA 3.0",
+      "features": [
+        "angled bastion wall above a rocky point",
+        "grassy banks between successive parapets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Suomenlinna_aerial.JPG",
+      "title": "Suomenlinna aerial.JPG",
+      "author": "Migro",
+      "licence": "Public Domain",
+      "attribution": "Suomenlinna aerial.JPG — Migro, Public Domain",
+      "features": [
+        "angled bastion wall above a rocky point"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

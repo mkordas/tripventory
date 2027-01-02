@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-marina-bay-sands",
+  "placeSha256": "b083556f24c6b2767714164f67c167df608aba8671d75865e1a6436d7dce7181",
+  "briefSha256": "6a223feb90e96d97a672b4885d759be622c45cc2ab025f9eda76c354ca119e79",
+  "author": "Codex /root/isles4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_%28I%29.jpg",
+      "title": "Marina Bay Sands (I).jpg",
+      "author": "Supanut Arunoprayote",
+      "licence": "CC BY 4.0",
+      "attribution": "Marina Bay Sands (I).jpg — Supanut Arunoprayote, CC BY 4.0",
+      "features": [
+        "three separate pale glazed towers",
+        "long curved roof deck projecting left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_at_twilight_%286810544192%29.jpg",
+      "title": "Marina Bay Sands at twilight (6810544192).jpg",
+      "author": "Ivan Bandura",
+      "licence": "CC BY 2.0",
+      "attribution": "Marina Bay Sands at twilight (6810544192).jpg — Ivan Bandura, CC BY 2.0",
+      "features": [
+        "three separate pale glazed towers",
+        "long curved roof deck projecting left",
+        "bay reflections beneath a low podium"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1747",
+  "placeSha256": "bef4ee6df82483314b9467e507a2f5568bccb95a7ff120f5ab883c64bf777cd9",
+  "briefSha256": "1390ad3a6143fbc304745d6cc23b16155252dc98f3622ebba41767d265052a4b",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reflexo_da_Gruta_do_Janel%C3%A3o.jpg",
+      "title": "Reflexo da Gruta do Janelão.jpg",
+      "author": "Elci Guerra Junior",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Reflexo da Gruta do Janelão.jpg — Elci Guerra Junior, CC BY-SA 4.0",
+      "features": [
+        "tall irregular limestone opening",
+        "dark sloping rubble bank",
+        "daylight reflected in the cave river"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Caverna_do_Janel%C3%A3o-4.jpg",
+      "title": "Caverna do Janelão-4.jpg",
+      "author": "Manu Alves",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Caverna do Janelão-4.jpg — Manu Alves, CC BY-SA 4.0",
+      "features": [
+        "tall irregular limestone opening",
+        "dark sloping rubble bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rio_Perua%C3%A7u_no_interior_da_Gruta_do_Janel%C3%A3o.jpg",
+      "title": "Rio Peruaçu no interior da Gruta do Janelão.jpg",
+      "author": "Rafael Rodrigues Camargo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rio Peruaçu no interior da Gruta do Janelão.jpg — Rafael Rodrigues Camargo, CC BY-SA 4.0",
+      "features": [
+        "dark sloping rubble bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

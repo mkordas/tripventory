@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1650",
+    "svgSha256": "497a94c26f654e8308e12194ae86f9f9cb5e46a4098af7019433f22d85a771d2",
+    "placeSha256": "22fe170d2f5750445569ff604b77b7162570ea41447c6af528322d05d419524e",
+    "briefSha256": "ddf6c6756c505e3a9e43fb04fc87d443c39b162782e60eb92e4e71854295d6bd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d479dbf085941b8774583e5d59c9a63e1499fc8a708fa90ce63ae6d0d1502ac9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.770618556701031,
+        "nearestArtKey": "unesco-1490",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "ascending run of round arches turning at a pedimented bay",
+            "ochre walls under a continuous tiled eave",
+            "wooded verge"
+        ],
+        "notes": "The rising row of round arches turns at a projecting triangular bay. A continuous eave follows the warm walls up from the wooded verge.",
+        "inputBinding": [
+            "497a94c26f654e8308e12194ae86f9f9cb5e46a4098af7019433f22d85a771d2",
+            "22fe170d2f5750445569ff604b77b7162570ea41447c6af528322d05d419524e",
+            "ddf6c6756c505e3a9e43fb04fc87d443c39b162782e60eb92e4e71854295d6bd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d479dbf085941b8774583e5d59c9a63e1499fc8a708fa90ce63ae6d0d1502ac9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide villa with square belvedere under projecting eaves",
+                    "ascending run of round arches turning at a pedimented bay",
+                    "tiered gable of Modena Cathedral with a large rose window",
+                    "square brick towers with overhanging galleries and small rooftop turrets",
+                    "tall octagonal brick core of San Vitale"
+                ],
+                "selectedCandidate": "ascending run of round arches turning at a pedimented bay",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "ascending run of round arches turning at a pedimented bay",
+                "inputBinding": [
+                    "497a94c26f654e8308e12194ae86f9f9cb5e46a4098af7019433f22d85a771d2",
+                    "22fe170d2f5750445569ff604b77b7162570ea41447c6af528322d05d419524e",
+                    "ddf6c6756c505e3a9e43fb04fc87d443c39b162782e60eb92e4e71854295d6bd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d479dbf085941b8774583e5d59c9a63e1499fc8a708fa90ce63ae6d0d1502ac9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ace72d05db46ed1782597a11ab392b189f6b3f44f7d574532b4f793953bdb88f"
+            }
+        ]
+    }
+}

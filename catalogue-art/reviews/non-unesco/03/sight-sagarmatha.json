@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sagarmatha",
+  "placeSha256": "99596f8eb247b1ec6d70892cbec3d17a46d09f65054f2aed62c7073c8f65efa7",
+  "briefSha256": "838251bcc13182e08dec272e478e980db764a0ef13bb35aaded43cd84876928a",
+  "author": "Codex /root/himal3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Namche_Bazaar_Nepal.jpg",
+      "title": "Namche Bazaar Nepal.jpg",
+      "author": "stevehicks",
+      "licence": "CC BY 2.0",
+      "attribution": "Namche Bazaar Nepal.jpg — stevehicks, CC BY 2.0",
+      "features": [
+        "snowy Kongde Ri skyline",
+        "steep wooded valley slopes",
+        "terraced cluster of village roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Namche_Bazaar_at_Night.jpg",
+      "title": "Namche Bazaar at Night.jpg",
+      "author": "Super Trekkers",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Namche Bazaar at Night.jpg — Super Trekkers, CC BY-SA 4.0",
+      "features": [
+        "terraced cluster of village roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

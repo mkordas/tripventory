@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-321",
+  "placeSha256": "cad054258c58a0b84cede99866f33b1b7a9ee755e0af38cf7f653345c0f96a67",
+  "briefSha256": "3c91d2bfbed4f7a59b204ef7122ce48bc35dd33c5ed2b9ab3a9296c9767e6df1",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sixty_Dome_Mosque%2CBagerhat.jpg",
+      "title": "Sixty Dome Mosque,Bagerhat.jpg",
+      "author": "মোয়ায মাহমুদ",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sixty Dome Mosque,Bagerhat.jpg — মোয়ায মাহমুদ, CC BY-SA 4.0",
+      "features": [
+        "long curved brick cornice between cylindrical domed towers",
+        "row of low roof domes",
+        "eleven pointed openings with an enlarged centre"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E0%A6%B7%E0%A6%BE%E0%A6%9F_%E0%A6%97%E0%A6%AE%E0%A7%8D%E0%A6%AC%E0%A7%81%E0%A6%9C_%E0%A6%AE%E0%A6%B8%E0%A6%9C%E0%A6%BF%E0%A6%A6_06.jpg",
+      "title": "ষাট গম্বুজ মসজিদ 06.jpg",
+      "author": "N Islam Photography",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "ষাট গম্বুজ মসজিদ 06.jpg — N Islam Photography, CC BY-SA 4.0",
+      "features": [
+        "long curved brick cornice between cylindrical domed towers",
+        "row of low roof domes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

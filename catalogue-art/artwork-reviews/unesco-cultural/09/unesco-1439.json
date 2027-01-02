@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1439",
+    "svgSha256": "14ece52981d5c85e27d931cf9ea0b218779bb58f2767a2f9be0d250652f304f3",
+    "placeSha256": "00ba2bca067a08b12eec9b8fad40ca59a8234e26c12b8ddbb2fb9c0515579495",
+    "briefSha256": "2b97da222f2a1e938eae0bad27b409618184e8862d10c43f63f78a36ea452892",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3894108624717eebacfd32aea286e59f0899adc0a12a7b4a4bcbeb82764f59b1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8181818181818182,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "single tiled pavilion above a round arch",
+            "high stone curtain wall",
+            "grass flanking the opening"
+        ],
+        "notes": "A single tiled roof flares over an open timber pavilion. The tall stone curtain is pierced by a round arch with grass banks on both sides.",
+        "inputBinding": [
+            "14ece52981d5c85e27d931cf9ea0b218779bb58f2767a2f9be0d250652f304f3",
+            "00ba2bca067a08b12eec9b8fad40ca59a8234e26c12b8ddbb2fb9c0515579495",
+            "2b97da222f2a1e938eae0bad27b409618184e8862d10c43f63f78a36ea452892",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3894108624717eebacfd32aea286e59f0899adc0a12a7b4a4bcbeb82764f59b1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-749beef4f0fa",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two tiers of flared tiled eaves",
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof",
+                    "very long single roof over the shrine hall",
+                    "single tiled pavilion above a round arch",
+                    "tall open red gate with a comb of uprights"
+                ],
+                "selectedCandidate": "two tiers of flared tiled eaves",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "single tiled pavilion above a round arch",
+                "inputBinding": [
+                    "2895d7693e3cd3bbee7c5a44403d7fc824d5ecf622b0473a56bb7606532ab807",
+                    "00ba2bca067a08b12eec9b8fad40ca59a8234e26c12b8ddbb2fb9c0515579495",
+                    "2b97da222f2a1e938eae0bad27b409618184e8862d10c43f63f78a36ea452892",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3894108624717eebacfd32aea286e59f0899adc0a12a7b4a4bcbeb82764f59b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "779fa9735af8f2b93295fe0b7d5b2e4a53b556b0936213de0ef755097b84ffce"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide raised Korean throne hall with a prominent double-tier tiled roof",
+                    "tall open red gate with a comb of uprights",
+                    "two tiers of flared tiled eaves",
+                    "single tiled pavilion above a round arch",
+                    "very long single roof over the shrine hall"
+                ],
+                "selectedCandidate": "single tiled pavilion above a round arch",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17b",
+                "testId": "g4-749beef4f0fa",
+                "expectedAnswer": "single tiled pavilion above a round arch",
+                "inputBinding": [
+                    "14ece52981d5c85e27d931cf9ea0b218779bb58f2767a2f9be0d250652f304f3",
+                    "00ba2bca067a08b12eec9b8fad40ca59a8234e26c12b8ddbb2fb9c0515579495",
+                    "2b97da222f2a1e938eae0bad27b409618184e8862d10c43f63f78a36ea452892",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3894108624717eebacfd32aea286e59f0899adc0a12a7b4a4bcbeb82764f59b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3093458b7c2b768a647d6e548a268d91ca54973aafb4fd7e2b0adaff6bbc0708"
+            }
+        ]
+    }
+}

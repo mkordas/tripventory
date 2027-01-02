@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-995",
+    "svgSha256": "85a0a2b2483276245ea74b0b00027e95cb80eff72104f9b47dfe437e404686e2",
+    "placeSha256": "eccc87790bbb05ff872d84ad3b8e8b816ca161f3143fef65603a3e4da37d0422",
+    "briefSha256": "03a24688861e3f4b2edd542a573dbb8d1d1c737c7645d363af803e60dd433323",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "08a140fd9bcbdf1f3c38e266887857c13314a25250f052e051ddba6a0ecf235b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8149779735682819,
+        "nearestArtKey": "unesco-162",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "plain stone front between two open belfries with pyramidal caps",
+            "tiered central window group",
+            "arched portal behind the forecourt wall"
+        ],
+        "notes": "Paired open belfries have pyramidal caps. The broad upper window and smaller flanking openings sit above the arched entry behind the pale forecourt wall.",
+        "inputBinding": [
+            "85a0a2b2483276245ea74b0b00027e95cb80eff72104f9b47dfe437e404686e2",
+            "eccc87790bbb05ff872d84ad3b8e8b816ca161f3143fef65603a3e4da37d0422",
+            "03a24688861e3f4b2edd542a573dbb8d1d1c737c7645d363af803e60dd433323",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "08a140fd9bcbdf1f3c38e266887857c13314a25250f052e051ddba6a0ecf235b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pale ESMA museum wings with arched ground floor openings",
+                    "single pale hand in a sprayed pigment field",
+                    "plain stone front between two open belfries with pyramidal caps",
+                    "paired broken sandstone portal piers with projecting mouldings",
+                    "arched multicoloured beds of Cerro de los Siete Colores"
+                ],
+                "selectedCandidate": "plain stone front between two open belfries with pyramidal caps",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "plain stone front between two open belfries with pyramidal caps",
+                "inputBinding": [
+                    "85a0a2b2483276245ea74b0b00027e95cb80eff72104f9b47dfe437e404686e2",
+                    "eccc87790bbb05ff872d84ad3b8e8b816ca161f3143fef65603a3e4da37d0422",
+                    "03a24688861e3f4b2edd542a573dbb8d1d1c737c7645d363af803e60dd433323",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "08a140fd9bcbdf1f3c38e266887857c13314a25250f052e051ddba6a0ecf235b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b8e74a1a6fee86ad51fd98178fc415753ab156ef84aac001bc405c181810fc5a"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-824",
+    "svgSha256": "52a696990ca76aaff22942f8f5af09abf54add4fe32c7d6ac057dce0e2a0675c",
+    "placeSha256": "021e3b6abf7c410cd2498fdd53bc8a2163968de1f317cea8cd670306f75c7bed",
+    "briefSha256": "3dd4332da7f8b41ec06b468cfae41179f80c80d3d7496bf7f07ddd4875c50800",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0e299068be6d5ef2cbaa11c0bf4c5b26b4e138175ea00180f0e6f7eff380aebc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.849624060150376,
+        "nearestArtKey": "sight-detian-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "round garden wall around four geometric planting quarters",
+            "crossing paths with a small polygonal basin",
+            "trees among patterned beds"
+        ],
+        "notes": "A circular wall surrounds four patterned planting quarters with trees. The crossed paths meet at a small polygonal basin.",
+        "inputBinding": [
+            "52a696990ca76aaff22942f8f5af09abf54add4fe32c7d6ac057dce0e2a0675c",
+            "021e3b6abf7c410cd2498fdd53bc8a2163968de1f317cea8cd670306f75c7bed",
+            "3dd4332da7f8b41ec06b468cfae41179f80c80d3d7496bf7f07ddd4875c50800",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0e299068be6d5ef2cbaa11c0bf4c5b26b4e138175ea00180f0e6f7eff380aebc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "City of Vicenza and the Palladian Villas of the Veneto",
+                    "Doge's Palace",
+                    "Venice and its Lagoon",
+                    "Botanical Garden (Orto Botanico), Padua",
+                    "Padua’s fourteenth-century fresco cycles"
+                ],
+                "selectedCandidate": "Botanical Garden (Orto Botanico), Padua",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Botanical Garden (Orto Botanico), Padua",
+                "inputBinding": [
+                    "52a696990ca76aaff22942f8f5af09abf54add4fe32c7d6ac057dce0e2a0675c",
+                    "021e3b6abf7c410cd2498fdd53bc8a2163968de1f317cea8cd670306f75c7bed",
+                    "3dd4332da7f8b41ec06b468cfae41179f80c80d3d7496bf7f07ddd4875c50800",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0e299068be6d5ef2cbaa11c0bf4c5b26b4e138175ea00180f0e6f7eff380aebc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "249265befa97da4a19e025e4ec5ed29fe2263591197a52e866b7fd192f578dd2"
+            }
+        ]
+    }
+}

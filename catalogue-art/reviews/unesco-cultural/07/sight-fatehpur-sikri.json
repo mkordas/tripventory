@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-fatehpur-sikri",
+  "placeSha256": "8cabf9493884ab5157bca0f3fad150e2acd1bf13761c9f3efd560ded2896fb8b",
+  "briefSha256": "c8c335f9fca8159e58e553f73b73e1800a64f1da18649f100adec5e44cfa32d2",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fatehput_Sikiri_Buland_Darwaza_gate_2010.jpg",
+      "title": "Fatehput Sikiri Buland Darwaza gate 2010.jpg",
+      "author": "Marcin Białek",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fatehput Sikiri Buland Darwaza gate 2010.jpg — Marcin Białek, CC BY-SA 3.0",
+      "features": [
+        "vast pointed recess under a row of kiosks",
+        "angled side bays",
+        "red sandstone frame"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Side_view_of_Buland_Darwaza%2C_Fatehpur_Sikri.jpg",
+      "title": "Side view of Buland Darwaza, Fatehpur Sikri.jpg",
+      "author": "Beingsachinsir",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Side view of Buland Darwaza, Fatehpur Sikri.jpg — Beingsachinsir, CC BY-SA 4.0",
+      "features": [
+        "vast pointed recess under a row of kiosks",
+        "red sandstone frame"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-44",
+  "placeSha256": "8c7e6ab0bfa9a646abf3db8c66f06de9606b95c637f2224c9bc442693f171b98",
+  "briefSha256": "a40936256103bffddd18b276cef5c1c06d3ecbba75e10218e8af10f9abdd6beb",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kazanluk_1.jpg",
+      "title": "Kazanluk 1.jpg",
+      "author": "Kmrakmra",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kazanluk 1.jpg — Kmrakmra, CC BY-SA 3.0",
+      "features": [
+        "painted seated couple joining hands on the curved frieze",
+        "standing attendant beside the couple",
+        "concentric painted borders"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kazanlak-tomb-fresco-3.jpg",
+      "title": "Kazanlak-tomb-fresco-3.jpg",
+      "author": "Original uploader was Ivelin Mincov at bg.wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kazanlak-tomb-fresco-3.jpg — Original uploader was Ivelin Mincov at bg.wikipedia, CC BY-SA 3.0",
+      "features": [
+        "standing attendant beside the couple"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

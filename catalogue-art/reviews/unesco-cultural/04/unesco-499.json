@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-499",
+  "placeSha256": "6d34a167216fe455380a75a86fa91d63daf01691de94b1bf66e5cf6cf5f438a5",
+  "briefSha256": "5f344c5c9d719e6b02fee78db71614b5aee26ffab9df42c422d4263ad5c116c7",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "499-001",
+    "rationale": "La Médina et ses Faubourgs (499bis-001; pinned 499-001) — The square stages diminish rapidly toward a compact domed crown."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_of_the_courtyard_of_the_Great_Mosque_of_Kairouan.jpg",
+      "title": "Panorama of the courtyard of the Great Mosque of Kairouan.jpg",
+      "author": "YiTe LAI from Joensuu, Finland",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Panorama of the courtyard of the Great Mosque of Kairouan.jpg — YiTe LAI from Joensuu, Finland, CC BY-SA 2.0",
+      "features": [
+        "three receding square stages of the minaret",
+        "low courtyard arcades"
+      ],
+      "representativeComponent": "La Médina et ses Faubourgs (499bis-001; pinned 499-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "499-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Mosque_Minaret_-_Kairouan%2C_Tunisia.jpg",
+      "title": "Great Mosque Minaret - Kairouan, Tunisia.jpg",
+      "author": "dktroux",
+      "licence": "CC BY 2.0",
+      "attribution": "Great Mosque Minaret - Kairouan, Tunisia.jpg — dktroux, CC BY 2.0",
+      "features": [
+        "arched upper recesses beneath a small dome"
+      ],
+      "representativeComponent": "La Médina et ses Faubourgs (499bis-001; pinned 499-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "499-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Kairouan_Panorama_-_Grande_Mosqu%C3%A9e_de_Kairouan_Panorama.jpg",
+      "title": "Great Mosque of Kairouan Panorama - Grande Mosquée de Kairouan Panorama.jpg",
+      "author": "MAREK SZAREJKO from CLONMEL, IRELAND - POLAND",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Great Mosque of Kairouan Panorama - Grande Mosquée de Kairouan Panorama.jpg — MAREK SZAREJKO from CLONMEL, IRELAND - POLAND, CC BY-SA 2.0",
+      "features": [
+        "three receding square stages of the minaret",
+        "arched upper recesses beneath a small dome",
+        "low courtyard arcades"
+      ],
+      "representativeComponent": "La Médina et ses Faubourgs (499bis-001; pinned 499-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "499-001"
+    }
+  ]
+}

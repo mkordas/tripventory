@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1054",
+  "placeSha256": "b73dbd9b336bf6c2f6c2ad5dc0973933b352cb6e99676021951b10c465b27189",
+  "briefSha256": "027448eb58649d20c95ff9eecf3229c37f3b01f1d1c70dccc03dd20b7a3ce3e3",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1054-002",
+    "rationale": "Holy Trinity Church of Peace, Świdnica (1054-002) — The low projections follow the base of a much larger timber church."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:060-Swidnica-Kosciol_Pokoju%28pischmak%29.jpg",
+      "title": "060-Swidnica-Kosciol Pokoju(pischmak).jpg",
+      "author": "Paweł Schmidt",
+      "licence": "CC BY 3.0",
+      "attribution": "060-Swidnica-Kosciol Pokoju(pischmak).jpg — Paweł Schmidt, CC BY 3.0",
+      "features": [
+        "steep half-timbered gable meeting a long roof at right angles",
+        "cross-braced pale panels"
+      ],
+      "representativeComponent": "Holy Trinity Church of Peace, Świdnica (1054-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1054-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Esgl%C3%A9sia_de_la_Pau_a_%C5%9Awidnica.jpg",
+      "title": "Església de la Pau a Świdnica.jpg",
+      "author": "Josep Renalias Lohen11",
+      "licence": "CC BY 4.0",
+      "attribution": "Església de la Pau a Świdnica.jpg — Josep Renalias Lohen11, CC BY 4.0",
+      "features": [
+        "steep half-timbered gable meeting a long roof at right angles",
+        "cross-braced pale panels",
+        "low rounded projections and red doors"
+      ],
+      "representativeComponent": "Holy Trinity Church of Peace, Świdnica (1054-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1054-002"
+    }
+  ]
+}

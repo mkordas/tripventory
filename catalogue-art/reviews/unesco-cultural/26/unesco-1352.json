@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1352",
+  "placeSha256": "a98fe7a3419cc9ec7507fb5798bddb0818a6385bdba3c131921524dbc3fe1127",
+  "briefSha256": "8ef03156358cf2b88c64a9a0c287671364c9bfbc4b3a95a9c8e1074de7a29225",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pinturas_rupestres_en_el_complejo_de_cuevas_prehist%C3%B3ricas_de_Yagul_y_Mitla.jpg",
+      "title": "Pinturas rupestres en el complejo de cuevas prehistóricas de Yagul y Mitla.jpg",
+      "author": "Oicirbaf",
+      "licence": "CC BY 4.0",
+      "attribution": "Pinturas rupestres en el complejo de cuevas prehistóricas de Yagul y Mitla.jpg — Oicirbaf, CC BY 4.0",
+      "features": [
+        "long fissured cliff with a shallow projecting brow",
+        "pink recessed rock face above a deep horizontal cleft",
+        "dry scrub and sparse trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zona_Arqueol%C3%B3gica_de_Yagul.jpg",
+      "title": "Zona Arqueológica de Yagul.jpg",
+      "author": "México en Fotos",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Zona Arqueológica de Yagul.jpg — México en Fotos, CC BY-SA 2.0",
+      "features": [
+        "dry scrub and sparse trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

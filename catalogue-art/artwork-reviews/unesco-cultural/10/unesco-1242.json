@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1242",
+    "svgSha256": "0ffb211114bd4708d08db99122630c6706d52acbd846f08451ca2bdd22721708",
+    "placeSha256": "8cc92146336d509d590c4352ffab43868d5fc9b98ed9bd3255378aebe13192e7",
+    "briefSha256": "e6ab0c3889c805fd68b66310590e26a66a5dda68a6a49d11984dd4cbf5bd9a5d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f0a11ec4aa224e086ae4806a681e9b33df351c4596a455309798404d705951ef",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8213058419243986,
+        "nearestArtKey": "unesco-1662",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "split earthen mound with path climbing into the cleft",
+            "squared wall mass to the right",
+            "mountain ridges beyond"
+        ],
+        "notes": "The path climbs between the split banks into a dark cleft. Squared walls rise on the right, with higher mountain ridges behind.",
+        "inputBinding": [
+            "0ffb211114bd4708d08db99122630c6706d52acbd846f08451ca2bdd22721708",
+            "8cc92146336d509d590c4352ffab43868d5fc9b98ed9bd3255378aebe13192e7",
+            "e6ab0c3889c805fd68b66310590e26a66a5dda68a6a49d11984dd4cbf5bd9a5d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f0a11ec4aa224e086ae4806a681e9b33df351c4596a455309798404d705951ef",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall isolated rectangular portal with deep pointed recess",
+                    "split earthen mound with path climbing into the cleft",
+                    "slender brick tomb tower under a steep cone",
+                    "very tall tapering brick shaft with blunt narrow summit",
+                    "square brick body beneath a pale broad dome"
+                ],
+                "selectedCandidate": "split earthen mound with path climbing into the cleft",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "split earthen mound with path climbing into the cleft",
+                "inputBinding": [
+                    "0ffb211114bd4708d08db99122630c6706d52acbd846f08451ca2bdd22721708",
+                    "8cc92146336d509d590c4352ffab43868d5fc9b98ed9bd3255378aebe13192e7",
+                    "e6ab0c3889c805fd68b66310590e26a66a5dda68a6a49d11984dd4cbf5bd9a5d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f0a11ec4aa224e086ae4806a681e9b33df351c4596a455309798404d705951ef",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ae4b39bb0e0d2424727b367eb66a3465a05a3deb30607ec2fb4b453ac9bf1fb8"
+            }
+        ]
+    }
+}

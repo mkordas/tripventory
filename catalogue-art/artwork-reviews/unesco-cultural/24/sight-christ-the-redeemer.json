@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-christ-the-redeemer",
+    "svgSha256": "e31d26c736e8a57fc99fed953c931f46e33fb0bbaafa551ed1667db6d2822e4b",
+    "placeSha256": "cd6d9a266ded4a889f60eea8930a4f6f333b946548fc08345eae9523ad4bafea",
+    "briefSha256": "20961d931668d7c67f279baefcf9a94aabbd9fccc1f88409cf338e3a9a06f1e2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3b9960022745f5ecb2555b4bdfde4a6b7f306e57cc90a37aa378b2c9d31a5973",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6644067796610169,
+        "nearestArtKey": "unesco-1187",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Christ with open hands and horizontal arms",
+            "draped sleeves and long straight robe",
+            "dark pedestal on a narrow summit"
+        ],
+        "notes": "Open hands extend from outstretched arms with draped sleeves. The long straight robe meets a dark, broad-faced plinth on the narrow green summit.",
+        "inputBinding": [
+            "e31d26c736e8a57fc99fed953c931f46e33fb0bbaafa551ed1667db6d2822e4b",
+            "cd6d9a266ded4a889f60eea8930a4f6f333b946548fc08345eae9523ad4bafea",
+            "20961d931668d7c67f279baefcf9a94aabbd9fccc1f88409cf338e3a9a06f1e2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3b9960022745f5ecb2555b4bdfde4a6b7f306e57cc90a37aa378b2c9d31a5973",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "arching palm-like fronds above a curved pond edge",
+                    "stepped courses of exposed wharf paving",
+                    "Christ with open hands and horizontal arms",
+                    "twin capped belfries flanking a scrolling central gable",
+                    "white Santa Rita church with left belfry and circular oculus"
+                ],
+                "selectedCandidate": "Christ with open hands and horizontal arms",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Christ with open hands and horizontal arms",
+                "inputBinding": [
+                    "e31d26c736e8a57fc99fed953c931f46e33fb0bbaafa551ed1667db6d2822e4b",
+                    "cd6d9a266ded4a889f60eea8930a4f6f333b946548fc08345eae9523ad4bafea",
+                    "20961d931668d7c67f279baefcf9a94aabbd9fccc1f88409cf338e3a9a06f1e2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3b9960022745f5ecb2555b4bdfde4a6b7f306e57cc90a37aa378b2c9d31a5973",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "667d178fc543e4b4ea72e51c357567843bd304682e9623dc684d5de67a07ca55"
+            }
+        ]
+    }
+}

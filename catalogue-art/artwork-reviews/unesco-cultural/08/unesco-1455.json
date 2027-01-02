@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1455",
+    "svgSha256": "17aa01ddc4c6d5d3571232da07aade01a1364fb2890c6f756ecaa74e6592f222",
+    "placeSha256": "2f955c5db9c7b5c71c72dcbd051751edf2da90d165f88ce3baa90e0aea50faae",
+    "briefSha256": "0fb69158ee450a7ee9da30f37d50840807ff5ef58ed1d930e5924a9b040ea249",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "efc7ee6e5e2ede9d430f1146142b44c58d9e80fd1d47bc981613fd8f7ffb4446",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8125,
+        "nearestArtKey": "unesco-1207",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broken square stone block with chipped upper course",
+            "receding rows of stone bases",
+            "flat exposed palace ground"
+        ],
+        "notes": "A deep chip interrupts the upper course of the square foreground block. Smaller stone footings recede in staggered rows across flat exposed ground, with no shafts above them.",
+        "inputBinding": [
+            "17aa01ddc4c6d5d3571232da07aade01a1364fb2890c6f756ecaa74e6592f222",
+            "2f955c5db9c7b5c71c72dcbd051751edf2da90d165f88ce3baa90e0aea50faae",
+            "0fb69158ee450a7ee9da30f37d50840807ff5ef58ed1d930e5924a9b040ea249",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "efc7ee6e5e2ede9d430f1146142b44c58d9e80fd1d47bc981613fd8f7ffb4446",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a0696d68b2e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broken square stone block with chipped upper course",
+                    "water issuing from clefts in the rock",
+                    "broad receding brick terraces",
+                    "low dark cave under a sloping rock lip",
+                    "larger carved ruler facing a file of smaller figures"
+                ],
+                "selectedCandidate": "larger carved ruler facing a file of smaller figures",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "broken square stone block with chipped upper course",
+                "inputBinding": [
+                    "d23ac37f802e14e9aeb4fbf9b270b46e69559601ffeb22b959a54d8bd0fce234",
+                    "2f955c5db9c7b5c71c72dcbd051751edf2da90d165f88ce3baa90e0aea50faae",
+                    "0fb69158ee450a7ee9da30f37d50840807ff5ef58ed1d930e5924a9b040ea249",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "efc7ee6e5e2ede9d430f1146142b44c58d9e80fd1d47bc981613fd8f7ffb4446",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "71b820bdf5491b73055627f7b5398ab0c1c0a3ff053dddaa6e4d740413e0ccf1"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad receding brick terraces",
+                    "larger carved ruler facing a file of smaller figures",
+                    "low dark cave under a sloping rock lip",
+                    "water issuing from clefts in the rock",
+                    "broken square stone block with chipped upper course"
+                ],
+                "selectedCandidate": "broken square stone block with chipped upper course",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16b",
+                "testId": "g4-a0696d68b2e1",
+                "expectedAnswer": "broken square stone block with chipped upper course",
+                "inputBinding": [
+                    "17aa01ddc4c6d5d3571232da07aade01a1364fb2890c6f756ecaa74e6592f222",
+                    "2f955c5db9c7b5c71c72dcbd051751edf2da90d165f88ce3baa90e0aea50faae",
+                    "0fb69158ee450a7ee9da30f37d50840807ff5ef58ed1d930e5924a9b040ea249",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "efc7ee6e5e2ede9d430f1146142b44c58d9e80fd1d47bc981613fd8f7ffb4446",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8d93b0f89f468d573f7c0663251726d2d5dc5edceec90296b7259b82af93c3d9"
+            }
+        ]
+    }
+}

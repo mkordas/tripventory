@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gobi",
+    "svgSha256": "0a6ea48eedd3516c14fa72aa525d004d74ac4b0507c0fd4181c88f527fedb8d3",
+    "placeSha256": "01fc277c9786bec976f17ad958e613e9c37c70c61adcbdab04cd16acf66cadcf",
+    "briefSha256": "998f7c7d97e817cd43fd09d0d40aa210592a378b869bad8169591bc096149851",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e67c035faacab7b3ca003380050c491943ef5df5c54c87254a932f9de081b584",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7875,
+        "nearestArtKey": "sight-etosha",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two distinct humps on a shaggy camel",
+            "sparse vegetation on a gravel plain",
+            "low pale distant dunes"
+        ],
+        "notes": "The camel shows two clearly separated humps and a shaggy throat. Low dunes extend behind the legs in both sizes, with small tufts on either edge of the gravel plain as in Camels in Gobi Desert 02.",
+        "inputBinding": [
+            "0a6ea48eedd3516c14fa72aa525d004d74ac4b0507c0fd4181c88f527fedb8d3",
+            "01fc277c9786bec976f17ad958e613e9c37c70c61adcbdab04cd16acf66cadcf",
+            "998f7c7d97e817cd43fd09d0d40aa210592a378b869bad8169591bc096149851",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e67c035faacab7b3ca003380050c491943ef5df5c54c87254a932f9de081b584",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-3b6d19759e84",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gobi Desert",
+                    "Taklamakan Desert",
+                    "Wahiba Sands",
+                    "Thar Desert",
+                    "Great Victoria Desert"
+                ],
+                "selectedCandidate": "Gobi Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Gobi Desert",
+                "inputBinding": [
+                    "24117b6bb72b5c09777e406d6a87700fad9a907caea286964897d6e99f1ced3d",
+                    "01fc277c9786bec976f17ad958e613e9c37c70c61adcbdab04cd16acf66cadcf",
+                    "998f7c7d97e817cd43fd09d0d40aa210592a378b869bad8169591bc096149851",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e67c035faacab7b3ca003380050c491943ef5df5c54c87254a932f9de081b584",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d9edc1b124ede9b8519a55b28e7986c3f87bf1fd32229d7c9397eb82cd0e2d00"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Thar Desert",
+                    "Great Victoria Desert",
+                    "Taklamakan Desert",
+                    "Wahiba Sands",
+                    "Gobi Desert"
+                ],
+                "selectedCandidate": "Gobi Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03b",
+                "testId": "g4-3b6d19759e84",
+                "expectedAnswer": "Gobi Desert",
+                "inputBinding": [
+                    "0a6ea48eedd3516c14fa72aa525d004d74ac4b0507c0fd4181c88f527fedb8d3",
+                    "01fc277c9786bec976f17ad958e613e9c37c70c61adcbdab04cd16acf66cadcf",
+                    "998f7c7d97e817cd43fd09d0d40aa210592a378b869bad8169591bc096149851",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e67c035faacab7b3ca003380050c491943ef5df5c54c87254a932f9de081b584",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "971d9c4c5ba84e7af6964793567568f9a68b821dd4ecb4022c2974cabfdebbd3"
+            }
+        ]
+    }
+}

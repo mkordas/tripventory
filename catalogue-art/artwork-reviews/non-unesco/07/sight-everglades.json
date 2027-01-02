@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-everglades",
+    "svgSha256": "594238982509f2113c1d01741c0319c23993893a4277b25b4c2f1fd1b2e056a3",
+    "placeSha256": "6b7b712a85a2525e35aa514a1e4045207a2f4faf2b5b6b1b2661cfa8e9e03794",
+    "briefSha256": "02a2d567932d6f957a86caf43f80f35f150bea24dd6a476c21d0a97970b6de94",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d71f2ff7b73997abbab30794fc50593ec0a78777c30ea1798f02dab17bdea0e7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7981072555205048,
+        "nearestArtKey": "sight-sossusvlei",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad blunt alligator snout",
+            "raised eye ridges",
+            "marsh grasses above shallow water"
+        ],
+        "notes": "The wide blunt muzzle and raised eye ridges break the waterline. Pointed marsh grasses rise behind the head above the shallow ripples.",
+        "inputBinding": [
+            "594238982509f2113c1d01741c0319c23993893a4277b25b4c2f1fd1b2e056a3",
+            "6b7b712a85a2525e35aa514a1e4045207a2f4faf2b5b6b1b2661cfa8e9e03794",
+            "02a2d567932d6f957a86caf43f80f35f150bea24dd6a476c21d0a97970b6de94",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d71f2ff7b73997abbab30794fc50593ec0a78777c30ea1798f02dab17bdea0e7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Okefenokee National Wildlife Refuge",
+                    "Zion National Park",
+                    "Great Smoky Mountains National Park",
+                    "Everglades National Park",
+                    "Arches National Park"
+                ],
+                "selectedCandidate": "Everglades National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Everglades National Park",
+                "inputBinding": [
+                    "594238982509f2113c1d01741c0319c23993893a4277b25b4c2f1fd1b2e056a3",
+                    "6b7b712a85a2525e35aa514a1e4045207a2f4faf2b5b6b1b2661cfa8e9e03794",
+                    "02a2d567932d6f957a86caf43f80f35f150bea24dd6a476c21d0a97970b6de94",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d71f2ff7b73997abbab30794fc50593ec0a78777c30ea1798f02dab17bdea0e7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c00cc7c1bac7f922970e1d911dd953f42715007b1fedfbe0305b506b816a55e3"
+            }
+        ]
+    }
+}

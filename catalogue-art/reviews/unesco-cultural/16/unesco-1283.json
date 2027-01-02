@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1283",
+  "placeSha256": "619453cb37dfcda2550e21577f31a8b73409ad30fe1f9f9daf4948699f748e91",
+  "briefSha256": "dfaca382d4b7257e60b90755d4ce596e6f75decce30aa44fee1ee5cf99e3f394",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1283-002",
+    "rationale": "La citadelle, l’enceinte urbaine et le fort Griffon de Besançon (1283-002) — Vauban’s enclosure follows the narrow high ground above the bend of the Doubs."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Citadel_of_Besan%C3%A7on_%28view_from_the_southwest%29.jpg",
+      "title": "Aerial image of the Citadel of Besançon (view from the southwest).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of the Citadel of Besançon (view from the southwest).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "angular ramparts following a long rocky crest",
+        "low pitched roofs inside the walls",
+        "wooded drop to the river bend"
+      ],
+      "representativeComponent": "La citadelle, l’enceinte urbaine et le fort Griffon de Besançon (1283-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1283-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Besan%C3%A7on%2C_la_citadelle_depuis_Chaudanne.jpg",
+      "title": "Besançon, la citadelle depuis Chaudanne.jpg",
+      "author": "Wikipedro",
+      "licence": "CC0",
+      "attribution": "Besançon, la citadelle depuis Chaudanne.jpg — Wikipedro, CC0",
+      "features": [
+        "angular ramparts following a long rocky crest",
+        "low pitched roofs inside the walls"
+      ],
+      "representativeComponent": "La citadelle, l’enceinte urbaine et le fort Griffon de Besançon (1283-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1283-002"
+    }
+  ]
+}

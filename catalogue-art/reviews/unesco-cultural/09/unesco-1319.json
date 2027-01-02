@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1319",
+  "placeSha256": "bfaab017592fbcfb63001a3c5986fb81213411c18fab7a6c267671c4c1389551",
+  "briefSha256": "a60446d52290214e4766973a46161df3e01c30a4d65d570397d1e39c7f637945",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1319-001",
+    "rationale": "Geonwolleung, Donggureung Cluster (1319-001) — At Geonwolleung in Donggureung the ceremonial approach leads through a roofless gate to the hall."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%EA%B1%B4%EC%9B%90%EB%A6%89_%EC%A0%84%EA%B2%BD.JPG",
+      "title": "건원릉 전경.JPG",
+      "author": "Shrhd25 at Korean Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "건원릉 전경.JPG — Shrhd25 at Korean Wikipedia, Public Domain",
+      "features": [
+        "tall open red gate with a comb of uprights",
+        "projecting gable of the ritual hall",
+        "straight stone approach"
+      ],
+      "representativeComponent": "Geonwolleung, Donggureung Cluster (1319-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1319-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%EA%B1%B4%EC%9B%90%EB%A6%89_%EC%A0%95%EC%9E%90%EA%B0%81.jpeg",
+      "title": "건원릉 정자각.jpeg",
+      "author": "shrhd25",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "건원릉 정자각.jpeg — shrhd25, CC BY-SA 3.0",
+      "features": [
+        "projecting gable of the ritual hall"
+      ],
+      "representativeComponent": "Geonwolleung, Donggureung Cluster (1319-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1319-001"
+    }
+  ]
+}

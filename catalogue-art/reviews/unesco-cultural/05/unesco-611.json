@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-611",
+  "placeSha256": "95cbbf870f577f49a51787a9a5cb1746c7f0933bd62afa4362f8b418cb58d1a3",
+  "briefSha256": "e3024ec8b9f6f21efe37f9591bf35a07da13c7570f35e54d5960e341d8419ba1",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:30_Zabid_%288%29.jpg",
+      "title": "30 Zabid (8).jpg",
+      "author": "Ljuba brank",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "30 Zabid (8).jpg — Ljuba brank, CC BY-SA 3.0",
+      "features": [
+        "single tall pale minaret with a narrow crown",
+        "low pointed dome to the left",
+        "white perimeter wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Historic_Town_of_Zabid-111630.jpg",
+      "title": "Historic Town of Zabid-111630.jpg",
+      "author": "Véronique Dauge",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Historic Town of Zabid-111630.jpg — Véronique Dauge, CC BY-SA 3.0 IGO",
+      "features": [
+        "single tall pale minaret with a narrow crown",
+        "low pointed dome to the left",
+        "white perimeter wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

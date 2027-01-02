@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-818",
+    "svgSha256": "3bd3383d8ca86f7a3379e2be5f0e7352d1d67339b766625df0d01578bfa26d0b",
+    "placeSha256": "e3d23221a3b5d3c97f577155f66f1df1287ec4b8e8504d89a4b80d27a8f00649",
+    "briefSha256": "8af953da3a0f92616d6d06f7ffba9f7ef435cc4c16f030e3dddfe580ad409f29",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3978ea2302380e51e637843160e6187a547892770fab72fbd3df5460e67b1bd2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.683291770573566,
+        "nearestArtKey": "unesco-1337",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding row of windmills on one canal bank",
+            "four sails on each tapered mill",
+            "reeds at the flat water edge"
+        ],
+        "notes": "Three tapered mills recede rightward along one bank with reeds at the water edge. Four sails radiate from each hub, though the smaller downward sails partly overlap the bodies.",
+        "inputBinding": [
+            "3bd3383d8ca86f7a3379e2be5f0e7352d1d67339b766625df0d01578bfa26d0b",
+            "e3d23221a3b5d3c97f577155f66f1df1287ec4b8e8504d89a4b80d27a8f00649",
+            "8af953da3a0f92616d6d06f7ffba9f7ef435cc4c16f030e3dddfe580ad409f29",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3978ea2302380e51e637843160e6187a547892770fab72fbd3df5460e67b1bd2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mill Network at Kinderdijk-Elshout",
+                    "Rietveld Schröderhuis (Rietveld Schröder House)",
+                    "Dutch Water Defence Lines",
+                    "Van Nellefabriek",
+                    "Seventeenth-Century Canal Ring Area of Amsterdam inside the Singelgracht"
+                ],
+                "selectedCandidate": "Mill Network at Kinderdijk-Elshout",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Mill Network at Kinderdijk-Elshout",
+                "inputBinding": [
+                    "3bd3383d8ca86f7a3379e2be5f0e7352d1d67339b766625df0d01578bfa26d0b",
+                    "e3d23221a3b5d3c97f577155f66f1df1287ec4b8e8504d89a4b80d27a8f00649",
+                    "8af953da3a0f92616d6d06f7ffba9f7ef435cc4c16f030e3dddfe580ad409f29",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3978ea2302380e51e637843160e6187a547892770fab72fbd3df5460e67b1bd2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dce4c68cd637848cc573773fe4f92a8bba5384cbe373c0362ccdd15f3f251737"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-824",
+  "placeSha256": "021e3b6abf7c410cd2498fdd53bc8a2163968de1f317cea8cd670306f75c7bed",
+  "briefSha256": "3dd4332da7f8b41ec06b468cfae41179f80c80d3d7496bf7f07ddd4875c50800",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Orto_dei_semplici_PD_01.jpg",
+      "title": "Orto dei semplici PD 01.jpg",
+      "author": "By A. Tosini - G Agostini \"dis. in. pictra\" - lithographed by \"Kiev\"? in Venice - older version uploaded by User:Esculapio",
+      "licence": "Public Domain",
+      "attribution": "Orto dei semplici PD 01.jpg — By A. Tosini - G Agostini \"dis. in. pictra\" - lithographed by \"Kiev\"? in Venice - older version uploaded by User:Esculapio, Public domain",
+      "features": [
+        "round garden wall around four geometric planting quarters",
+        "crossing paths with a small polygonal basin",
+        "trees among patterned beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:OrtoBotPadova_Incrocio_viali.jpg",
+      "title": "OrtoBotPadova Incrocio viali.jpg",
+      "author": "Semolo75",
+      "licence": "Public Domain",
+      "attribution": "OrtoBotPadova Incrocio viali.jpg — Semolo75, Public domain",
+      "features": [
+        "crossing paths with a small polygonal basin",
+        "trees among patterned beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

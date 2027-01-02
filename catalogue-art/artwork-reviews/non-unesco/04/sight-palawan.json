@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-palawan",
+    "svgSha256": "7fe0e9cd58e5800cd6f4c190e036fb781c342da7f74c241ed2169ba7b10c8a5c",
+    "placeSha256": "25e6e257d35b90fa3ba11a3b02d184dd602c7c88fdf5905f4d7402184bebcaa9",
+    "briefSha256": "f2b170b496949ae623bc2d16a147958e1c3f0a034b625fe12077341780851e67",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3d82d5ce9e20fbcf60cd1999941d7a499127cdb92f2efb24f6c29c547a6a46b7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/isles4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8079800498753117,
+        "nearestArtKey": "sight-kakadu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep forested limestone walls",
+            "narrow turquoise channel between the cliffs",
+            "bright kayak on the water"
+        ],
+        "notes": "Tall limestone walls with green crowns leave a narrow opening at the back of the turquoise channel. An orange kayak and paddle sit in the foreground.",
+        "inputBinding": [
+            "7fe0e9cd58e5800cd6f4c190e036fb781c342da7f74c241ed2169ba7b10c8a5c",
+            "25e6e257d35b90fa3ba11a3b02d184dd602c7c88fdf5905f4d7402184bebcaa9",
+            "f2b170b496949ae623bc2d16a147958e1c3f0a034b625fe12077341780851e67",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3d82d5ce9e20fbcf60cd1999941d7a499127cdb92f2efb24f6c29c547a6a46b7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Palawan",
+                    "Okinawa",
+                    "Borneo",
+                    "Bali",
+                    "Komodo Island"
+                ],
+                "selectedCandidate": "Palawan",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Palawan",
+                "inputBinding": [
+                    "7fe0e9cd58e5800cd6f4c190e036fb781c342da7f74c241ed2169ba7b10c8a5c",
+                    "25e6e257d35b90fa3ba11a3b02d184dd602c7c88fdf5905f4d7402184bebcaa9",
+                    "f2b170b496949ae623bc2d16a147958e1c3f0a034b625fe12077341780851e67",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3d82d5ce9e20fbcf60cd1999941d7a499127cdb92f2efb24f6c29c547a6a46b7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d0f365f73c9e045a35c93e651142faa06f70d33f683c9d28b6db40e8232534dd"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-carthage",
+    "svgSha256": "22efcb1251071bc8809f70102a991d60007166c24e4bed918977d672cca51ab2",
+    "placeSha256": "266bbf5addf43190d263bb75118f23dac8206e1c8cbfaf74cfa2190f4cc273c6",
+    "briefSha256": "c615a3f259c937ad8cda6d166da6f43422d777fe0938abaf2c06668695deca76",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a68e280e7879f03403ec872f2c5cc48c5344d742a95827f97598b0e8fffa865b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.775,
+        "nearestArtKey": "unesco-364",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two isolated columns of unequal height",
+            "low broken masonry",
+            "sea beyond"
+        ],
+        "notes": "Two unconnected shafts of different heights rise among low broken walls against a strip of blue sea.",
+        "inputBinding": [
+            "22efcb1251071bc8809f70102a991d60007166c24e4bed918977d672cca51ab2",
+            "266bbf5addf43190d263bb75118f23dac8206e1c8cbfaf74cfa2190f4cc273c6",
+            "c615a3f259c937ad8cda6d166da6f43422d777fe0938abaf2c06668695deca76",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a68e280e7879f03403ec872f2c5cc48c5344d742a95827f97598b0e8fffa865b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two isolated columns of unequal height",
+                    "tall square minaret with a diamond lattice panel",
+                    "pink recessed bathtub with a step in its outline",
+                    "four tall front columns beneath a triangular pediment",
+                    "blue arched double door"
+                ],
+                "selectedCandidate": "two isolated columns of unequal height",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "two isolated columns of unequal height",
+                "inputBinding": [
+                    "22efcb1251071bc8809f70102a991d60007166c24e4bed918977d672cca51ab2",
+                    "266bbf5addf43190d263bb75118f23dac8206e1c8cbfaf74cfa2190f4cc273c6",
+                    "c615a3f259c937ad8cda6d166da6f43422d777fe0938abaf2c06668695deca76",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a68e280e7879f03403ec872f2c5cc48c5344d742a95827f97598b0e8fffa865b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ceaeb43353d328ce7d95193ab6ae65bc3a7319154f19f2a4a8befb44dcf4b5b4"
+            }
+        ]
+    }
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-740",
+  "placeSha256": "72a8b13aa90fb91d2088bdae7c722b4814b3e755588d5be283f8e02e04e8560d",
+  "briefSha256": "807f990fc08b8d08a241ac9fdc519af547d64ce4581cc8454c83c9eda988d7ca",
+  "author": "Codex /root/south31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "740-001",
+    "rationale": "Gough Island Wildlife Reserve — The endemic bunting perches among low island vegetation."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gough_Bunting_Male.JPG",
+      "title": "Gough Bunting Male.JPG",
+      "author": "Christopher Jones",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gough Bunting Male.JPG — Christopher Jones, CC BY-SA 4.0",
+      "features": [
+        "olive male Gough bunting with dark eye mask and throat patch",
+        "stout pointed bill",
+        "mossy perch"
+      ],
+      "representativeComponent": "Gough Island Wildlife Reserve",
+      "componentScope": "COMPONENT",
+      "componentRef": "740-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:NesospizaJessiaeGoodchild.jpg",
+      "title": "NesospizaJessiaeGoodchild.jpg",
+      "author": "Herbert Goodchild",
+      "licence": "Public Domain",
+      "attribution": "NesospizaJessiaeGoodchild.jpg — Herbert Goodchild, Public Domain",
+      "features": [
+        "stout pointed bill"
+      ],
+      "representativeComponent": "Gough Island Wildlife Reserve",
+      "componentScope": "COMPONENT",
+      "componentRef": "740-001"
+    }
+  ]
+}

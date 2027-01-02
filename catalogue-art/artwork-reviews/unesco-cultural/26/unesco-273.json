@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-273",
+    "svgSha256": "118810f3b2c105cfdbd4e193a95eb9bf97e29d14272b6acd1869906903cc3018",
+    "placeSha256": "e0d6470be01610a31f7f83426403c9425e8fd75fe5490fb0477fce97363607c7",
+    "briefSha256": "7bbb37f69667f18977d209a63ed15cdcc962e1ed0d45f77ce60a1c03773ced7c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fba0bb4f2bc927d17b4de74634899e5eabb7edfe79b1bd5df959bfe62e8cd640",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8448753462603878,
+        "nearestArtKey": "sight-western-wall-jerusalem",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large twelve-angled stone with stepped upper edge",
+            "interlocking Inca masonry with tight joints"
+        ],
+        "notes": "The broad central stone has a twelve-corner outline with stepped upper shoulders. Neighbouring stones fit the recesses along close joints.",
+        "inputBinding": [
+            "118810f3b2c105cfdbd4e193a95eb9bf97e29d14272b6acd1869906903cc3018",
+            "e0d6470be01610a31f7f83426403c9425e8fd75fe5490fb0477fce97363607c7",
+            "7bbb37f69667f18977d209a63ed15cdcc962e1ed0d45f77ce60a1c03773ced7c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fba0bb4f2bc927d17b4de74634899e5eabb7edfe79b1bd5df959bfe62e8cd640",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long pale sillar cathedral facade",
+                    "steep Huayna Picchu peak above stepped Inca terraces",
+                    "straight coastal Inka road narrowing to a distant opening",
+                    "large twelve-angled stone with stepped upper edge",
+                    "long straight hummingbird bill"
+                ],
+                "selectedCandidate": "large twelve-angled stone with stepped upper edge",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "large twelve-angled stone with stepped upper edge",
+                "inputBinding": [
+                    "118810f3b2c105cfdbd4e193a95eb9bf97e29d14272b6acd1869906903cc3018",
+                    "e0d6470be01610a31f7f83426403c9425e8fd75fe5490fb0477fce97363607c7",
+                    "7bbb37f69667f18977d209a63ed15cdcc962e1ed0d45f77ce60a1c03773ced7c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fba0bb4f2bc927d17b4de74634899e5eabb7edfe79b1bd5df959bfe62e8cd640",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c45b3d9af59858db8a15227d89f86c2795685cc0f0e8d75b438a910805d4badb"
+            }
+        ]
+    }
+}

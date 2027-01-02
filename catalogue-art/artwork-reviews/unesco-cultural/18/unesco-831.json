@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-831",
+    "svgSha256": "a60f00aee75f236ca6d2a65b7e05aa75a11155b116013e08bafaed978590d968",
+    "placeSha256": "d35d89d95958126d4e78c1a915af8117fad187154b7475d732c2edec916a57f2",
+    "briefSha256": "908ddd6c3be679eb19ceadd5b4948891d5757cd188eab4d5944223f9cc29f831",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "11ad864178257af02860cfd4294b14ea6102741891b36b1e70d2fedf6f969b4a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7886178861788617,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "six Doric columns beneath a shallow pediment",
+            "long side colonnade receding to the left",
+            "stepped stone podium"
+        ],
+        "notes": "Six distinct Doric shafts support the shallow front pediment. The long row at left recedes above a stepped podium.",
+        "inputBinding": [
+            "a60f00aee75f236ca6d2a65b7e05aa75a11155b116013e08bafaed978590d968",
+            "d35d89d95958126d4e78c1a915af8117fad187154b7475d732c2edec916a57f2",
+            "908ddd6c3be679eb19ceadd5b4948891d5757cd188eab4d5944223f9cc29f831",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "11ad864178257af02860cfd4294b14ea6102741891b36b1e70d2fedf6f969b4a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Area of Agrigento",
+                    "Arab-Norman Palermo and the Cathedral Churches of Cefalú and Monreale",
+                    "Villa Romana del Casale",
+                    "Late Baroque Towns of the Val di Noto (South-Eastern Sicily)",
+                    "Syracuse and the Rocky Necropolis of Pantalica"
+                ],
+                "selectedCandidate": "Archaeological Area of Agrigento",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Archaeological Area of Agrigento",
+                "inputBinding": [
+                    "a60f00aee75f236ca6d2a65b7e05aa75a11155b116013e08bafaed978590d968",
+                    "d35d89d95958126d4e78c1a915af8117fad187154b7475d732c2edec916a57f2",
+                    "908ddd6c3be679eb19ceadd5b4948891d5757cd188eab4d5944223f9cc29f831",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "11ad864178257af02860cfd4294b14ea6102741891b36b1e70d2fedf6f969b4a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5e3f25e891ab31f6b7880b85764eba07c17ee5425e198e99e8c89aa2ddb6bb51"
+            }
+        ]
+    }
+}

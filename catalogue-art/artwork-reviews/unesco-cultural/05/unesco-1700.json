@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1700",
+    "svgSha256": "df12cb1476360c70a1e76d6f640bbfa7cc1af3b97070e56f9ed3843e3074b282",
+    "placeSha256": "3523fb6ccdc87554505779ef1543bf15cae287d6e5b31c74b1a6a50184de000c",
+    "briefSha256": "9d035f449fd4a44edcadf365d1b541cfba7e4fff3eb4a60d16bd1c043ef08108",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9529e3ac338daa178ddb4bc3451cae54c1ed7831b91547543496a51b5db39542",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.755868544600939,
+        "nearestArtKey": "sight-torres-del-paine",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "five tall rectangular monoliths and a short sixth on the left",
+            "broad stone stair",
+            "low stepped platform"
+        ],
+        "notes": "Five tall rectangular stones stand on a low tiered platform above the broad stair. The sixth survives as a short stump at the left.",
+        "inputBinding": [
+            "df12cb1476360c70a1e76d6f640bbfa7cc1af3b97070e56f9ed3843e3074b282",
+            "3523fb6ccdc87554505779ef1543bf15cae287d6e5b31c74b1a6a50184de000c",
+            "9d035f449fd4a44edcadf365d1b541cfba7e4fff3eb4a60d16bd1c043ef08108",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9529e3ac338daa178ddb4bc3451cae54c1ed7831b91547543496a51b5db39542",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "five tall rectangular monoliths and a short sixth on the left",
+                    "single tall pale minaret with a narrow crown",
+                    "low circular masonry wellhead",
+                    "stepped tower houses with flat parapets",
+                    "dense rank of flat-topped mudbrick towers"
+                ],
+                "selectedCandidate": "five tall rectangular monoliths and a short sixth on the left",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "five tall rectangular monoliths and a short sixth on the left",
+                "inputBinding": [
+                    "df12cb1476360c70a1e76d6f640bbfa7cc1af3b97070e56f9ed3843e3074b282",
+                    "3523fb6ccdc87554505779ef1543bf15cae287d6e5b31c74b1a6a50184de000c",
+                    "9d035f449fd4a44edcadf365d1b541cfba7e4fff3eb4a60d16bd1c043ef08108",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9529e3ac338daa178ddb4bc3451cae54c1ed7831b91547543496a51b5db39542",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d6ee7bce99077b7033e6c88ccfaa912069fd2ea2bacc46176fefa88b7fd51fc"
+            }
+        ]
+    }
+}

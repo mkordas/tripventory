@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1403",
+    "svgSha256": "d0df2b9d9a2c318890b734ed3b5761bb7069414191bb5fcc1d945cb30a7c1092",
+    "placeSha256": "423b8bf50fed40e16c0c834316145c2bbef3be57cac04f0c4e9b212ab514b1a5",
+    "briefSha256": "72f8e35a390ba38028c829c5a36b598eb7e426f39085e6ff510dc5a5fabe7ee2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6e91341d5a224295c790f3c7a88746cc361943fdf703010d361e9193f9c8c932",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.533724340175953,
+        "nearestArtKey": "sight-tenerife",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "small contorted tree with exposed roots",
+            "pale forking branches beneath a low crown",
+            "dense low montane growth"
+        ],
+        "notes": "The exposed roots and crooked pale trunk fork beneath a low crown. Dense green shrubs now fill both sides behind the lower trunk in both renders.",
+        "inputBinding": [
+            "d0df2b9d9a2c318890b734ed3b5761bb7069414191bb5fcc1d945cb30a7c1092",
+            "423b8bf50fed40e16c0c834316145c2bbef3be57cac04f0c4e9b212ab514b1a5",
+            "72f8e35a390ba38028c829c5a36b598eb7e426f39085e6ff510dc5a5fabe7ee2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6e91341d5a224295c790f3c7a88746cc361943fdf703010d361e9193f9c8c932",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Puerto-Princesa Subterranean River National Park",
+                    "Gunung Mulu National Park",
+                    "Tubbataha Reefs Natural Park",
+                    "Kinabalu Park",
+                    "Mount Hamiguitan Range Wildlife Sanctuary"
+                ],
+                "selectedCandidate": "Mount Hamiguitan Range Wildlife Sanctuary",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Mount Hamiguitan Range Wildlife Sanctuary",
+                "inputBinding": [
+                    "d0df2b9d9a2c318890b734ed3b5761bb7069414191bb5fcc1d945cb30a7c1092",
+                    "423b8bf50fed40e16c0c834316145c2bbef3be57cac04f0c4e9b212ab514b1a5",
+                    "72f8e35a390ba38028c829c5a36b598eb7e426f39085e6ff510dc5a5fabe7ee2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6e91341d5a224295c790f3c7a88746cc361943fdf703010d361e9193f9c8c932",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5dfc8a9420c534218f2d46496d22547e07fe3d9c75adca9066154b31a2fa6a7b"
+            }
+        ]
+    }
+}

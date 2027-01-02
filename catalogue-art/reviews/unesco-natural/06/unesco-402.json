@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-402",
+  "placeSha256": "98ef2577e5e9be8cde8cc5537298cc9e31894f33da20684f714c65a07824d9a9",
+  "briefSha256": "fa80d7a2f33e6448b4c41d93566c08b34a6972387f71b5ca288a8aaa3a6a2e17",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ara_chloropterus_-Apenheul_Primate_Park_-Netherlands-8a.jpg",
+      "title": "Ara chloropterus -Apenheul Primate Park -Netherlands-8a.jpg",
+      "author": "Arjan Haverkamp",
+      "licence": "CC BY 2.0",
+      "attribution": "Ara chloropterus -Apenheul Primate Park -Netherlands-8a.jpg — Arjan Haverkamp, CC BY 2.0",
+      "features": [
+        "red-and-green macaw with hooked bill",
+        "layered wing and long pointed tail"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Manu_National_Park-71.jpg",
+      "title": "Manu National Park-71.jpg",
+      "author": "Corey Spruit",
+      "licence": "CC BY 2.0",
+      "attribution": "Manu National Park-71.jpg — Corey Spruit, CC BY 2.0",
+      "features": [
+        "forest-lined river bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

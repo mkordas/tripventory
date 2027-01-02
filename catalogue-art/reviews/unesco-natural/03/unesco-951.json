@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-951",
+  "placeSha256": "5e221e35de03989ba16887eb64d56103c4653c010502e520802704ed0557fefe",
+  "briefSha256": "93988f191d407f223ff7349244a4932cfe2302957f5296bed45b659185d03677",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "951-002",
+    "rationale": "Phong Nha-Ke Bang National Park, Viet Nam (951ter-001 at 17.53722 N, 106.15125 E) — A river disappears into the limestone on the Vietnamese side."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Phong_Nha_cave_entrance.jpg",
+      "title": "Phong Nha cave entrance.jpg",
+      "author": "[Tycho] talk , http://shansov.net",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Phong Nha cave entrance.jpg — [Tycho] talk , http://shansov.net, CC BY-SA 3.0",
+      "features": [
+        "low slanting Phong Nha Cave mouth",
+        "river running under the limestone roof"
+      ],
+      "representativeComponent": "Phong Nha-Ke Bang National Park, Viet Nam (951ter-001 at 17.53722 N, 106.15125 E)",
+      "componentScope": "COMPONENT",
+      "componentRef": "951-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Phongnhakebang2.jpg",
+      "title": "Phongnhakebang2.jpg",
+      "author": "Genghiskhanviet",
+      "licence": "Public Domain",
+      "attribution": "Phongnhakebang2.jpg — Genghiskhanviet, Public domain",
+      "features": [
+        "low slanting Phong Nha Cave mouth",
+        "river running under the limestone roof",
+        "trees clinging to the fractured cliff"
+      ],
+      "representativeComponent": "Phong Nha-Ke Bang National Park, Viet Nam (951ter-001 at 17.53722 N, 106.15125 E)",
+      "componentScope": "COMPONENT",
+      "componentRef": "951-002"
+    }
+  ]
+}

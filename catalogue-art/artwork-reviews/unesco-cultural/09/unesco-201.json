@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-201",
+    "svgSha256": "d1d96eadab93d20ab294e9403147a3d5c558d18dbcff93254f8ee6a6e68ee8ea",
+    "placeSha256": "512085cda16d7c4ca353c5ba2b20a99e67e90d825d693464e45411c052dad351",
+    "briefSha256": "5a46ab447278f37f1c4261cca3c4cd3ebf7f5f7997f40ce0a72b77e85b77815e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "21134e3ea9ef35bb3750462c226630b40ffeb52b2d834e703b9d58d1460d1308",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.843010752688172,
+        "nearestArtKey": "sight-victoria-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "open circular ruin split by a central stair",
+            "paired upright guardstones",
+            "semicircular moonstone at the foot"
+        ],
+        "notes": "The broken circular enclosure curves away from the head of the central stair. Paired guardstones stand either side above the semicircular moonstone.",
+        "inputBinding": [
+            "d1d96eadab93d20ab294e9403147a3d5c558d18dbcff93254f8ee6a6e68ee8ea",
+            "512085cda16d7c4ca353c5ba2b20a99e67e90d825d693464e45411c052dad351",
+            "5a46ab447278f37f1c4261cca3c4cd3ebf7f5f7997f40ce0a72b77e85b77815e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "21134e3ea9ef35bb3750462c226630b40ffeb52b2d834e703b9d58d1460d1308",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rangiri Dambulla Cave Temple",
+                    "Sacred City of Anuradhapura",
+                    "Ancient City of Polonnaruwa",
+                    "Sacred City of Kandy",
+                    "Sigiriya"
+                ],
+                "selectedCandidate": "Ancient City of Polonnaruwa",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Ancient City of Polonnaruwa",
+                "inputBinding": [
+                    "d1d96eadab93d20ab294e9403147a3d5c558d18dbcff93254f8ee6a6e68ee8ea",
+                    "512085cda16d7c4ca353c5ba2b20a99e67e90d825d693464e45411c052dad351",
+                    "5a46ab447278f37f1c4261cca3c4cd3ebf7f5f7997f40ce0a72b77e85b77815e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "21134e3ea9ef35bb3750462c226630b40ffeb52b2d834e703b9d58d1460d1308",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "61605bcff56530743e36f306b8281837b1af9c866466c75168e5b40f297e18c8"
+            }
+        ]
+    }
+}

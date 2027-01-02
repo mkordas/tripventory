@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-993",
+    "svgSha256": "74d2a9ddc191d3944afd0672856353029f5d1f4fd89283a991a492ad800bf54f",
+    "placeSha256": "cde3daba80e9af9e5513f87bffd4d18cd420772c30b71652cb9c3f5ba7b0cc15",
+    "briefSha256": "8ae3811528ce09dfe68f0ffc45c200ad479f5daac9e0ca48758c8d45a1c7fa42",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c4c0857650f3019ba3f599bf35189f8d7264bb1c4decd5ea130f65e6c3f71e35",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7962085308056872,
+        "nearestArtKey": "unesco-1438",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "slender pointed Rosário church tower",
+            "low pale houses down a cobbled slope",
+            "leafy street tree"
+        ],
+        "notes": "A leafy tree frames the left edge of the cobbled slope. Low pale houses recede toward a slender pointed church tower.",
+        "inputBinding": [
+            "74d2a9ddc191d3944afd0672856353029f5d1f4fd89283a991a492ad800bf54f",
+            "cde3daba80e9af9e5513f87bffd4d18cd420772c30b71652cb9c3f5ba7b0cc15",
+            "8ae3811528ce09dfe68f0ffc45c200ad479f5daac9e0ca48758c8d45a1c7fa42",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c4c0857650f3019ba3f599bf35189f8d7264bb1c4decd5ea130f65e6c3f71e35",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of the Town of Diamantina",
+                    "Pampulha Modern Ensemble",
+                    "Brasilia",
+                    "Historic Centre of the Town of Goiás",
+                    "Sanctuary of Bom Jesus do Congonhas"
+                ],
+                "selectedCandidate": "Historic Centre of the Town of Goiás",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Historic Centre of the Town of Goiás",
+                "inputBinding": [
+                    "74d2a9ddc191d3944afd0672856353029f5d1f4fd89283a991a492ad800bf54f",
+                    "cde3daba80e9af9e5513f87bffd4d18cd420772c30b71652cb9c3f5ba7b0cc15",
+                    "8ae3811528ce09dfe68f0ffc45c200ad479f5daac9e0ca48758c8d45a1c7fa42",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c4c0857650f3019ba3f599bf35189f8d7264bb1c4decd5ea130f65e6c3f71e35",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ae54ef529519caf6a98141c5d2f78d7073904f083ace19cdce9b477926cda590"
+            }
+        ]
+    }
+}

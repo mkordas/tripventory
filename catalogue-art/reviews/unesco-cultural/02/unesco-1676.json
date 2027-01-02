@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1676",
+  "placeSha256": "0cae2c636a2395546d6aa77e44ebefc0c93f7055b0b89859525f3f20b6b62233",
+  "briefSha256": "b90303ebf36d1ba2f2d2be5f296e2290f6ca9ce413cded05a81ab8ca5e630041",
+  "author": "Codex /root/south10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1676-009",
+    "rationale": "Constitution Hill — A preserved fragment of the former prison stands in a civic square."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Awaiting_Trial_Block_Staircase%2C_Constitution_Hill%2C_Johannesburg.jpg",
+      "title": "Awaiting Trial Block Staircase, Constitution Hill, Johannesburg.jpg",
+      "author": "Ossewa",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Awaiting Trial Block Staircase, Constitution Hill, Johannesburg.jpg — Ossewa, CC BY-SA 4.0",
+      "features": [
+        "surviving brick stair tower of the Awaiting Trial Block",
+        "rectangular glass lantern above",
+        "open paved square"
+      ],
+      "representativeComponent": "Constitution Hill",
+      "componentScope": "COMPONENT",
+      "componentRef": "1676-009"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Constitution_Square_at_Constitution_Hill.jpg",
+      "title": "Constitution Square at Constitution Hill.jpg",
+      "author": "ConstHill",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Constitution Square at Constitution Hill.jpg — ConstHill, CC BY-SA 3.0",
+      "features": [
+        "rectangular glass lantern above",
+        "open paved square"
+      ],
+      "representativeComponent": "Constitution Hill",
+      "componentScope": "COMPONENT",
+      "componentRef": "1676-009"
+    }
+  ]
+}

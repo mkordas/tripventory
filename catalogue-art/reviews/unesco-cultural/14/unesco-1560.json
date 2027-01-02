@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1560",
+  "placeSha256": "52cfdd6e2b377e8974699959be07a7f0fb4998e1166a69c6b97ea12ede97830c",
+  "briefSha256": "58d1a8e178e119bcb07418d6769d09a028838eb513f178ffa3d85681b1be14e4",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_de_Ya%CA%BBfar_ibn_%E2%80%98Abd_al-Rahm%C4%81n%2C_Mad%C4%ABnat_al-Zahr%C4%81%E2%80%99.jpg",
+      "title": "Casa de Yaʻfar ibn ‘Abd al-Rahmān, Madīnat al-Zahrā’.jpg",
+      "author": "José Luis Filpo Cabana",
+      "licence": "CC BY 4.0",
+      "attribution": "Casa de Yaʻfar ibn ‘Abd al-Rahmān, Madīnat al-Zahrā’.jpg — José Luis Filpo Cabana, CC BY 4.0",
+      "features": [
+        "three horseshoe openings carried on two slender columns",
+        "rectangular carved surround",
+        "low walls flanking the doorway"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Puerta_del_primer_ministro.JPG",
+      "title": "Puerta del primer ministro.JPG",
+      "author": "Wwal",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Puerta del primer ministro.JPG — Wwal, CC BY-SA 3.0",
+      "features": [
+        "three horseshoe openings carried on two slender columns",
+        "rectangular carved surround"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MA_Portada_de_la_vivienda_de_Ya%27far.jpg",
+      "title": "MA Portada de la vivienda de Ya'far.jpg",
+      "author": "Sombradeparra",
+      "licence": "Public Domain",
+      "attribution": "MA Portada de la vivienda de Ya'far.jpg — Sombradeparra, Public domain",
+      "features": [
+        "three horseshoe openings carried on two slender columns",
+        "rectangular carved surround",
+        "low walls flanking the doorway"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

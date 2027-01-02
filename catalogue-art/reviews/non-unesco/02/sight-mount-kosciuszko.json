@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-kosciuszko",
+  "placeSha256": "9854e1871f98fcd7a7c76f6010a3010e368174a630b67eefb401b8d81f264298",
+  "briefSha256": "726417fc979e4c3144c600775ab6b4c81406f9965186a2254f5950108bae0a1d",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/refs02",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Kosciuszko_with_snow.jpg",
+      "title": "Mount Kosciuszko with snow.jpg",
+      "author": "Martinjohnbudden",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mount Kosciuszko with snow.jpg — Martinjohnbudden, CC BY-SA 4.0",
+      "features": [
+        "broad white summit",
+        "shallow alpine saddles",
+        "dark rock outcrops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kosciusko_Mountain_view_from_the_track.jpg",
+      "title": "Kosciusko Mountain view from the track.jpg",
+      "author": "MrActiniuM",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kosciusko Mountain view from the track.jpg — MrActiniuM, CC BY-SA 4.0",
+      "features": [
+        "shallow alpine saddles",
+        "dark rock outcrops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Kosciuszko_Summit_walk%2C_Kosciuszko_National_Park_12.jpg",
+      "title": "Mount Kosciuszko Summit walk, Kosciuszko National Park 12.jpg",
+      "author": "Dhx1",
+      "licence": "CC0",
+      "attribution": "Mount Kosciuszko Summit walk, Kosciuszko National Park 12.jpg — Dhx1, CC0",
+      "features": [
+        "dark rock outcrops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

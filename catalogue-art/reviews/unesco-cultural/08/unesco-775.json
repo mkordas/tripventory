@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-775",
+  "placeSha256": "55c357115cb9bbb78bdb2778b60034a2e38ab0a4e69addd680119a1a1e801bef",
+  "briefSha256": "293dce39d1e6b9f944cdd718955e54e545c0909dae816f72a91a99eed10daea0",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Genbaku_Dome04-r.JPG",
+      "title": "Genbaku Dome04-r.JPG",
+      "author": "Oilstreet",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Genbaku Dome04-r.JPG — Oilstreet, CC BY-SA 3.0",
+      "features": [
+        "exposed iron dome ribs above the drum",
+        "broken masonry walls with empty windows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ganbaku_Dome_of_Hiroshima_from_distance.jpg",
+      "title": "Ganbaku Dome of Hiroshima from distance.jpg",
+      "author": "SElefant",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ganbaku Dome of Hiroshima from distance.jpg — SElefant, CC BY-SA 3.0",
+      "features": [
+        "exposed iron dome ribs above the drum",
+        "broken masonry walls with empty windows",
+        "plain riverbank foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-511",
+  "placeSha256": "11abc01f5ad2396b337c892f3431ca76cd840652014ad191a129b94d86fdfe6a",
+  "briefSha256": "34505cefdcd8491a3072d8169ce1689d97919081770804872485afa5379ca76c",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%CE%A0%CE%B1%CE%BD%CF%84%CE%AC%CE%BD%CE%B1%CF%83%CF%83%CE%B1_%CE%9C%CF%85%CF%83%CF%84%CF%81%CE%AC.jpg",
+      "title": "Παντάνασσα Μυστρά.jpg",
+      "author": "Meltedrainbow",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Παντάνασσα Μυστρά.jpg — Meltedrainbow, CC BY-SA 4.0",
+      "features": [
+        "lobed apses beside a tall open vault",
+        "two tiers of slender arched recesses",
+        "small tiled dome above the passage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:GR-mystras-pantanassa-kirche-aussen.jpg",
+      "title": "GR-mystras-pantanassa-kirche-aussen.jpg",
+      "author": "Bgabel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "GR-mystras-pantanassa-kirche-aussen.jpg — Bgabel, CC BY-SA 3.0",
+      "features": [
+        "lobed apses beside a tall open vault",
+        "two tiers of slender arched recesses",
+        "small tiled dome above the passage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%2B_1989_wurde_die_Ruinenstadt_Mystras_Weltkulturerbe._21.jpg",
+      "title": "+ 1989 wurde die Ruinenstadt Mystras Weltkulturerbe. 21.jpg",
+      "author": "Holger Uwe Schmitt",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "+ 1989 wurde die Ruinenstadt Mystras Weltkulturerbe. 21.jpg — Holger Uwe Schmitt, CC BY-SA 4.0",
+      "features": [
+        "small tiled dome above the passage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

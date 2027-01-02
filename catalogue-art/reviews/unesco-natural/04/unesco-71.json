@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-71",
+  "placeSha256": "3d67cd851dd0b18f18e58a77e2dbcc70896f1836a3657c96a266f94d494b3418",
+  "briefSha256": "40ee2766d7ec139946f2a1cb5e2981da646c428b8e1d66391ae1714c44412c99",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Centrosaurus_apertus_skull_and_jaws%2C_Dinosaur_Provincial_Park%2C_Alberta%2C_Canada%2C_Late_Cretaceous_-_Royal_Ontario_Museum_-_DSC00078.JPG",
+      "title": "Centrosaurus apertus skull and jaws, Dinosaur Provincial Park, Alberta, Canada, Late Cretaceous - Royal Ontario Museum - DSC00078.JPG",
+      "author": "Daderot",
+      "licence": "CC0",
+      "attribution": "Centrosaurus apertus skull and jaws, Dinosaur Provincial Park, Alberta, Canada, Late Cretaceous - Royal Ontario Museum - DSC00078.JPG — Daderot, CC0",
+      "features": [
+        "Centrosaurus skull with pierced frill and tall nasal horn"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Centrosaurus.JPG",
+      "title": "Centrosaurus.JPG",
+      "author": "Sainterx",
+      "licence": "Public Domain",
+      "attribution": "Centrosaurus.JPG — Sainterx, Public domain",
+      "features": [
+        "Centrosaurus skull with pierced frill and tall nasal horn"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dinosaur_Provincial_Park_06.jpg",
+      "title": "Dinosaur Provincial Park 06.jpg",
+      "author": "Natulive Canada",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dinosaur Provincial Park 06.jpg — Natulive Canada, CC BY-SA 4.0",
+      "features": [
+        "eroded fluted badland slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

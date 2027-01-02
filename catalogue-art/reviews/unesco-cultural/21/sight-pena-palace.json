@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-pena-palace",
+  "placeSha256": "a26ba59f072e61fb296148c543ad415bc97fac447d635ab5a75a86a5ec8b8ba7",
+  "briefSha256": "89d5c91d9552b4323294821d8c4fe953c0ee0f86989577cc7e2020217e9372e7",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sintra_-_Palacio_da_Pena_%2820332995770%29.jpg",
+      "title": "Sintra - Palacio da Pena (20332995770).jpg",
+      "author": "Singa Hitam",
+      "licence": "CC BY 2.0",
+      "attribution": "Sintra - Palacio da Pena (20332995770).jpg — Singa Hitam, CC BY 2.0",
+      "features": [
+        "yellow cylindrical tower with dark dome",
+        "pair of small capped turrets",
+        "red crenellated tower above stepped wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Courtyard_of_Pal%C3%A1cio_Nacional_da_Pena_2429.jpg",
+      "title": "Courtyard of Palácio Nacional da Pena 2429.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Courtyard of Palácio Nacional da Pena 2429.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "yellow cylindrical tower with dark dome",
+        "pair of small capped turrets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Pal%C3%A1cio_Nacional_da_Pena_0420.jpg",
+      "title": "Exterior of Palácio Nacional da Pena 0420.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Exterior of Palácio Nacional da Pena 0420.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "pair of small capped turrets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

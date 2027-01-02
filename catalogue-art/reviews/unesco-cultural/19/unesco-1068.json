@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1068",
+  "placeSha256": "feec091bf150014e242c30450231fe7aa89d7745be093f3fc35588336730bdf5",
+  "briefSha256": "a0e51ffdc9a2eabfc6a8b781e5a648a41a0c9b11f8482ce625767f1ca8d85c55",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1068-004",
+    "rationale": "Chapel IV, Sacro Monte del Rosario di Varese (1068-004) — The fourth chapel rises above the trees along the devotional ascent."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chapel_IV_of_the_Sacro_Monte_%28Varese%292.JPG",
+      "title": "Chapel IV of the Sacro Monte (Varese)2.JPG",
+      "author": "Adelchi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chapel IV of the Sacro Monte (Varese)2.JPG — Adelchi, CC BY-SA 3.0",
+      "features": [
+        "domed chapel with a projecting pedimented arch",
+        "lower arcade wrapping around the drum",
+        "wooded hillside"
+      ],
+      "representativeComponent": "Chapel IV, Sacro Monte del Rosario di Varese (1068-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1068-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Varese_Sacro_Monte_IV_Cappella_%282%29.jpg",
+      "title": "Varese Sacro Monte IV Cappella (2).jpg",
+      "author": "Torsade de Pointes",
+      "licence": "CC0",
+      "attribution": "Varese Sacro Monte IV Cappella (2).jpg — Torsade de Pointes, CC0",
+      "features": [
+        "domed chapel with a projecting pedimented arch",
+        "lower arcade wrapping around the drum"
+      ],
+      "representativeComponent": "Chapel IV, Sacro Monte del Rosario di Varese (1068-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1068-004"
+    }
+  ]
+}

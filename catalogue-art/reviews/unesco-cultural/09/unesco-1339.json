@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1339",
+  "placeSha256": "249aa92ede414c00145b837b9fcd0c62f19dbee22a63398643860d893a2dd028",
+  "briefSha256": "1bab163b983457de59a630f4a326be4e2ed16d5c04acc1af7f876846dfed4559",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bikini_2244493428_13643c6505_o.jpg",
+      "title": "Bikini 2244493428 13643c6505 o.jpg",
+      "author": "Peter Minton (EVS Island)",
+      "licence": "CC BY 2.0",
+      "attribution": "Bikini 2244493428 13643c6505 o.jpg — Peter Minton (EVS Island), CC BY 2.0",
+      "features": [
+        "elongated lagoon with a broken southern rim",
+        "low narrow islets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bikini_Atoll_Nuclear_Test_Site-115017.jpg",
+      "title": "Bikini Atoll Nuclear Test Site-115017.jpg",
+      "author": "Ron Van Oers",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Bikini Atoll Nuclear Test Site-115017.jpg — Ron Van Oers, CC BY-SA 3.0 IGO",
+      "features": [
+        "low narrow islets",
+        "curving pale reef edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Bikini_Atoll.jpg",
+      "title": "Aerial view of Bikini Atoll.jpg",
+      "author": "TTPI (Trust Territory of the Pacific Islands) Headquarters",
+      "licence": "Public Domain",
+      "attribution": "Aerial view of Bikini Atoll.jpg — TTPI (Trust Territory of the Pacific Islands) Headquarters, Public Domain",
+      "features": [
+        "low narrow islets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

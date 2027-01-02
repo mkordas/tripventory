@@ -57,6 +57,43 @@ class AirportBriefingResolverTest {
     }
 
     @Test
+    fun pragueCompoundAllowanceNeverBecomesAnUnconditionalScalarDecision() {
+        val t1 = SecurityRuleDto("t1", "t1", queue = "ALL", direction = "DEPARTURES", containerLimitMl = 100,
+            totalLimitMl = 1000, bagCapacityMl = 1000, requiresTransparentBag = true, removeLiquids = true)
+        val t2 = SecurityRuleDto("t2", "t2", queue = "ALL", direction = "DEPARTURES", containerLimitMl = 100,
+            bagCapacityMl = 1000, requiresTransparentBag = true, additionalContainerLimitMl = 2000,
+            additionalContainerCount = 1, notesEn = "One additional container; follow CT lane and staff instructions.")
+        val rules = listOf(t1, t2)
+        val first = LiquidsSecurityResolver.resolve(rules, "t1", "STANDARD", "DEPARTURES", d2027)
+        assertEquals(100, first.containerLimitMl)
+        assertEquals(true, first.removeLiquids)
+        assertNull(first.additionalContainerLimitMl)
+        for (queue in listOf(null, "STANDARD", "CT_LANES", "UNKNOWN")) {
+            val second = LiquidsSecurityResolver.resolve(rules, "t2", queue, "DEPARTURES", d2027)
+            assertEquals("RESOLVED", second.status)
+            assertEquals(100, second.containerLimitMl)
+            assertEquals(1000, second.bagCapacityMl)
+            assertEquals(true, second.requiresTransparentBag)
+            assertEquals(2000, second.additionalContainerLimitMl)
+            assertEquals(1, second.additionalContainerCount)
+            assertNull(second.removeLiquids)
+            assertNull(second.removeElectronics)
+            assertTrue(second.hasConditions)
+        }
+        assertEquals("VARIANT_SELECTION_NEEDED", LiquidsSecurityResolver.resolve(rules, null, null, "DEPARTURES", d2027).status)
+        assertEquals("UNKNOWN", LiquidsSecurityResolver.resolve(rules, "unknown", null, "DEPARTURES", d2027).status)
+        val conflict = LiquidsSecurityResolver.resolve(listOf(t2, t2.copy(id = "different", additionalContainerCount = 2)), "t2", null, "DEPARTURES", d2027)
+        assertEquals("VARIANT_SELECTION_NEEDED", conflict.status)
+        val flight = FlightContext("p", "PRG", "ALC", "CZ", "ES", "FR", Instant.parse("2027-01-04T12:00:00Z"), departureTerminal = "t2")
+        val guide = AirportBriefingDto(airportId = "prg", iata = "PRG", securityRules = rules)
+        val decision = AirportBriefingResolver.decide(flight, guide, Instant.parse("2027-01-01T12:00:00Z"))
+        assertEquals("OPEN_GUIDE", decision.reasonCode)
+        assertEquals(DecisionCertainty.CONDITIONAL, decision.certainty)
+        assertEquals("security", decision.actionTarget)
+        assertNull(decision.args["limitMl"])
+    }
+
+    @Test
     fun pergolesiNonSchengenLoungeRegression() {
         val lounges = listOf(
             LoungeProfileDto(

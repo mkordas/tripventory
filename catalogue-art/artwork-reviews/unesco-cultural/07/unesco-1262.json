@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1262",
+    "svgSha256": "dc321e2c55c090039ce6eb3b522a9d87ef163cee62a26519e10537e830559e58",
+    "placeSha256": "16d0fd974fdd5e69d57fdb3d34c57f575b093d2ff12b2f4efa55ac5f4f6f907d",
+    "briefSha256": "5d16fa942b790d9b48de13b73157b4bd53ece4d92b5d044bfd7d6b7acfb1fa75",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8c6d37dbacd649632ee3c1fd0068d3f022904d7a2c319b9270c2bf07cdb793fd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8352941176470589,
+        "nearestArtKey": "sight-etosha",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "unequal paired conical roofs on polygonal drums",
+            "horizontal dark bands on the shorter drum",
+            "stone enclosure below the church"
+        ],
+        "notes": "The taller left cone and lower right cone sit on polygonal drums above the stone enclosure. Two horizontal bands cross the shorter drum.",
+        "inputBinding": [
+            "dc321e2c55c090039ce6eb3b522a9d87ef163cee62a26519e10537e830559e58",
+            "16d0fd974fdd5e69d57fdb3d34c57f575b093d2ff12b2f4efa55ac5f4f6f907d",
+            "5d16fa942b790d9b48de13b73157b4bd53ece4d92b5d044bfd7d6b7acfb1fa75",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8c6d37dbacd649632ee3c1fd0068d3f022904d7a2c319b9270c2bf07cdb793fd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high pointed brick bazaar vault",
+                    "huge turquoise double-shell dome above octagonal brick mausoleum",
+                    "tall cylindrical Allah Allah tower with patterned brickwork",
+                    "oval spring-fed crater lake surrounded by stone sanctuary ruins",
+                    "unequal paired conical roofs on polygonal drums"
+                ],
+                "selectedCandidate": "unequal paired conical roofs on polygonal drums",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "unequal paired conical roofs on polygonal drums",
+                "inputBinding": [
+                    "dc321e2c55c090039ce6eb3b522a9d87ef163cee62a26519e10537e830559e58",
+                    "16d0fd974fdd5e69d57fdb3d34c57f575b093d2ff12b2f4efa55ac5f4f6f907d",
+                    "5d16fa942b790d9b48de13b73157b4bd53ece4d92b5d044bfd7d6b7acfb1fa75",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8c6d37dbacd649632ee3c1fd0068d3f022904d7a2c319b9270c2bf07cdb793fd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c7191bc745dd2086e5272a1aacd7261c1b42dabae0112ca08dc5e8ac97830398"
+            }
+        ]
+    }
+}

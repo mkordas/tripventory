@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-206",
+    "svgSha256": "ed8dc5071d13a98e7e2c75530f0ae8f202d458cf9b0bbdbf9da291661ccafac0",
+    "placeSha256": "4574f26bc3e800f8d5d6ac35a10155e17102eae61a39d61d28e13b780ad65c62",
+    "briefSha256": "eb295fb8530654ebd9cc464acb85b41304fd9a5dc2326f1a9467636a3b7da796",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "02a342218d98f4730eba87cf955b44774b0a81c9d16be5b16e40fccaa0a478b6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8428927680798005,
+        "nearestArtKey": "unesco-138",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad twin-humped Monte Brasil rising from the sea",
+            "dense red roofs of Angra",
+            "blue and white twin towers of Misericórdia"
+        ],
+        "notes": "The two humps of Monte Brasil stand across the water behind clustered red roofs and the paired blue and white church towers.",
+        "inputBinding": [
+            "ed8dc5071d13a98e7e2c75530f0ae8f202d458cf9b0bbdbf9da291661ccafac0",
+            "4574f26bc3e800f8d5d6ac35a10155e17102eae61a39d61d28e13b780ad65c62",
+            "eb295fb8530654ebd9cc464acb85b41304fd9a5dc2326f1a9467636a3b7da796",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "02a342218d98f4730eba87cf955b44774b0a81c9d16be5b16e40fccaa0a478b6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Pena Palace",
+                    "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)",
+                    "Central Zone of the Town of Angra do Heroismo in the Azores",
+                    "Landscape of the Pico Island Vineyard Culture",
+                    "Belém Tower"
+                ],
+                "selectedCandidate": "Central Zone of the Town of Angra do Heroismo in the Azores",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Central Zone of the Town of Angra do Heroismo in the Azores",
+                "inputBinding": [
+                    "ed8dc5071d13a98e7e2c75530f0ae8f202d458cf9b0bbdbf9da291661ccafac0",
+                    "4574f26bc3e800f8d5d6ac35a10155e17102eae61a39d61d28e13b780ad65c62",
+                    "eb295fb8530654ebd9cc464acb85b41304fd9a5dc2326f1a9467636a3b7da796",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "02a342218d98f4730eba87cf955b44774b0a81c9d16be5b16e40fccaa0a478b6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1867a9b82f6e1c50a120b790f38e0116a495d75b44bb13772513547b049e4ad1"
+            }
+        ]
+    }
+}

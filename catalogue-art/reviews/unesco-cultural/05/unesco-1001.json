@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1001",
+  "placeSha256": "076e5bc111c3dc778aac92ed37a7ff951dcba7448993e8c5da970a0c952ecd30",
+  "briefSha256": "4d091e204a237397ff824b881d1c7dc60d73af2253ed2f3132850993d3ec8111",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dujiang_Weir.jpg",
+      "title": "Dujiang Weir.jpg",
+      "author": "星星",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dujiang Weir.jpg — 星星, CC BY-SA 4.0",
+      "features": [
+        "pointed river divider splitting the Min into two channels",
+        "tree-covered embankment with stone nose",
+        "layered mountains behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E9%83%BD%E6%B1%9F%E5%A0%B0%E9%B1%BC%E5%98%B4.jpg",
+      "title": "都江堰鱼嘴.jpg",
+      "author": "星星",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "都江堰鱼嘴.jpg — 星星, CC BY-SA 4.0",
+      "features": [
+        "tree-covered embankment with stone nose",
+        "layered mountains behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

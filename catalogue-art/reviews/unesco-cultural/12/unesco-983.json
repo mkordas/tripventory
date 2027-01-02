@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-983",
+  "placeSha256": "c2e7438727a9b1ba3cc1df7c1be64a6433a93f4221cb3575f9a003fe3a5f267c",
+  "briefSha256": "88db313c24134208f59e6498923adf9d210225a3b2b33e7509ff1dd4cd39b9c9",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "983-001",
+    "rationale": "Historic Town of St George (983-001) — The projecting eaves catch light over the narrow lane of this harbour town."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tucker_House%2C_Water_Street_%26_Barber%27s_Alley%2C_St_George%27s%2C_Bermuda.jpg",
+      "title": "Tucker House, Water Street & Barber's Alley, St George's, Bermuda.jpg",
+      "author": "Seán Pòl Ó Creachmhaoil",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tucker House, Water Street & Barber's Alley, St George's, Bermuda.jpg — Seán Pòl Ó Creachmhaoil, CC BY-SA 4.0",
+      "features": [
+        "Tucker House with a pale hipped roof",
+        "dark shutters on white walls",
+        "street lantern at the corner"
+      ],
+      "representativeComponent": "Historic Town of St George (983-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "983-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:St._George%27s-1.jpg",
+      "title": "St. George's-1.jpg",
+      "author": "Captain-tucker",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "St. George's-1.jpg — Captain-tucker, CC BY-SA 3.0",
+      "features": [
+        "Tucker House with a pale hipped roof"
+      ],
+      "representativeComponent": "Historic Town of St George (983-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "983-001"
+    }
+  ]
+}

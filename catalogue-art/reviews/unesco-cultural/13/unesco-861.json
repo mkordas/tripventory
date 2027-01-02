@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-861",
+  "placeSha256": "a9b1df7702f2a64166abcc95cfdd768153179e5441b18084d3ca6a729a3c2956",
+  "briefSha256": "35ff57e71659d0e0cff29714502260e2038f0c0846474057aeffa0ff3222dbde",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hola%C5%A1ovice.jpg",
+      "title": "Holašovice.jpg",
+      "author": "Andy Hawkins",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Holašovice.jpg — Andy Hawkins, CC BY-SA 2.0",
+      "features": [
+        "curving shoulders and round cap of a folk Baroque farm gable",
+        "arched gateway joining the houses",
+        "strip of village green"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Holasovice1.jpg",
+      "title": "Holasovice1.jpg",
+      "author": "The original uploader was Sgbeer at German Wikipedia.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Holasovice1.jpg — The original uploader was Sgbeer at German Wikipedia., CC BY-SA 3.0",
+      "features": [
+        "curving shoulders and round cap of a folk Baroque farm gable",
+        "strip of village green"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1518",
+    "svgSha256": "7c4739e32a9d7358edd9169f2a8f5fe0dd3479c1d15f202ada86153048e3af7e",
+    "placeSha256": "ea7c2b71c7fd374d033b6cfc7ee6c0c259c45ea4296aaf54af86d66a6c9ad157",
+    "briefSha256": "f85d5d1e50118b1e030cacd39c3e5526d359391f59def0bcf5795a382a1a0383",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5be7bc7d4c7dd7585fed973bc486c6cc1f307aeca0072865e2c751411e8b1abc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8428184281842819,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "roofless crossing between uneven surviving gables",
+            "tall blind arches on warm masonry",
+            "open grassland and distant uplands"
+        ],
+        "notes": "The roofline drops between unequal gables with no crowning dome. Tall blind arches wrap the warm end and shaded flank above grass against uplands.",
+        "inputBinding": [
+            "7c4739e32a9d7358edd9169f2a8f5fe0dd3479c1d15f202ada86153048e3af7e",
+            "ea7c2b71c7fd374d033b6cfc7ee6c0c259c45ea4296aaf54af86d66a6c9ad157",
+            "f85d5d1e50118b1e030cacd39c3e5526d359391f59def0bcf5795a382a1a0383",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5be7bc7d4c7dd7585fed973bc486c6cc1f307aeca0072865e2c751411e8b1abc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Arslantepe Mound",
+                    "Great Mosque and Hospital of Divriği",
+                    "Archaeological Site of Ani",
+                    "Diyarbakır Fortress and Hevsel Gardens Cultural Landscape",
+                    "Nemrut Dağ"
+                ],
+                "selectedCandidate": "Archaeological Site of Ani",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Archaeological Site of Ani",
+                "inputBinding": [
+                    "7c4739e32a9d7358edd9169f2a8f5fe0dd3479c1d15f202ada86153048e3af7e",
+                    "ea7c2b71c7fd374d033b6cfc7ee6c0c259c45ea4296aaf54af86d66a6c9ad157",
+                    "f85d5d1e50118b1e030cacd39c3e5526d359391f59def0bcf5795a382a1a0383",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5be7bc7d4c7dd7585fed973bc486c6cc1f307aeca0072865e2c751411e8b1abc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2f161949a83229a6406e1c29243ac7e4f528f85ba7b59245965edf50b11b6cce"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-640",
+    "svgSha256": "73922f1b9fc8e38ace856c86e7fb814a469d9c10d32cda779e7d74857f8464a1",
+    "placeSha256": "01160ef92e6d69b15bc90c3abe9a91b975cd8e3c74728891b3ae13762fd28279",
+    "briefSha256": "d3284c3f448add0a37ce48dc6ed51b958dcf8d405b498636b2ac2c54eefb99c6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cb07d344b74dc30d67d9dc78dda4a536a49523b13654c359cbd7644c2ac1bf5d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7222222222222222,
+        "nearestArtKey": "unesco-515",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "freestanding groups of narrow sandstone pillars",
+            "wooded crowns and lower canopy",
+            "deep open clefts"
+        ],
+        "notes": "Thin sandstone pillars rise in groups over a low canopy. Green crowns top the isolated columns with deep gaps between groups.",
+        "inputBinding": [
+            "73922f1b9fc8e38ace856c86e7fb814a469d9c10d32cda779e7d74857f8464a1",
+            "01160ef92e6d69b15bc90c3abe9a91b975cd8e3c74728891b3ae13762fd28279",
+            "d3284c3f448add0a37ce48dc6ed51b958dcf8d405b498636b2ac2c54eefb99c6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cb07d344b74dc30d67d9dc78dda4a536a49523b13654c359cbd7644c2ac1bf5d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "China Danxia",
+                    "Fanjingshan",
+                    "Wulingyuan Scenic and Historic Interest Area",
+                    "Hubei Shennongjia",
+                    "South China Karst"
+                ],
+                "selectedCandidate": "Wulingyuan Scenic and Historic Interest Area",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Wulingyuan Scenic and Historic Interest Area",
+                "inputBinding": [
+                    "73922f1b9fc8e38ace856c86e7fb814a469d9c10d32cda779e7d74857f8464a1",
+                    "01160ef92e6d69b15bc90c3abe9a91b975cd8e3c74728891b3ae13762fd28279",
+                    "d3284c3f448add0a37ce48dc6ed51b958dcf8d405b498636b2ac2c54eefb99c6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cb07d344b74dc30d67d9dc78dda4a536a49523b13654c359cbd7644c2ac1bf5d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "24732dcda3ca84f6a3428d48bcf27fbdf322a07c81eaeb80af5cd4b05a4c2cb7"
+            }
+        ]
+    }
+}

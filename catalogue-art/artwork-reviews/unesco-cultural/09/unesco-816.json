@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-816",
+    "svgSha256": "19876b35d77bbd9f8d412b2f8209201510fe7dc8900a5f1cf4a3892eecc2b248",
+    "placeSha256": "2fa0f1011bef892592685d5ba535793f27542af2feecbd9efd3419dd4b2670c5",
+    "briefSha256": "aaf8b52db36ea7c5e9ce7cb238dbc060ad95e71af513aebb038fbfcd995c8597",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "914653b63f4d9c5a8bebde9b0fee5093b4adccbbcdc010e3a634704d9356cc23",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8218085106382979,
+        "nearestArtKey": "sight-waitomo",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two tiers of flared tiled eaves",
+            "five timber bays with a central opening",
+            "stepped stone terrace"
+        ],
+        "notes": "Two levels of tiled eaves flare at the corners. The open central bay has two timber bays on either side above the terrace steps.",
+        "inputBinding": [
+            "19876b35d77bbd9f8d412b2f8209201510fe7dc8900a5f1cf4a3892eecc2b248",
+            "2fa0f1011bef892592685d5ba535793f27542af2feecbd9efd3419dd4b2670c5",
+            "aaf8b52db36ea7c5e9ce7cb238dbc060ad95e71af513aebb038fbfcd995c8597",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "914653b63f4d9c5a8bebde9b0fee5093b4adccbbcdc010e3a634704d9356cc23",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jongmyo Shrine",
+                    "Gyeongbokgung Palace",
+                    "Royal Tombs of the Joseon Dynasty",
+                    "Namhansanseong",
+                    "Changdeokgung Palace Complex"
+                ],
+                "selectedCandidate": "Changdeokgung Palace Complex",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Changdeokgung Palace Complex",
+                "inputBinding": [
+                    "19876b35d77bbd9f8d412b2f8209201510fe7dc8900a5f1cf4a3892eecc2b248",
+                    "2fa0f1011bef892592685d5ba535793f27542af2feecbd9efd3419dd4b2670c5",
+                    "aaf8b52db36ea7c5e9ce7cb238dbc060ad95e71af513aebb038fbfcd995c8597",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "914653b63f4d9c5a8bebde9b0fee5093b4adccbbcdc010e3a634704d9356cc23",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "69c0993d9347b24369398404cc98ff4256f6ace7f3c3b9205055b4961f2598a9"
+            }
+        ]
+    }
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1504",
+  "placeSha256": "ecd852e565675dd460059d06b858e45751b7ff3d15b13c6a72ef3e5261b2b662",
+  "briefSha256": "899151d037701a74babbe93e00f5bfd2d7a5de180d5ddb595b29b97ebb8bc7e3",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1504-001",
+    "rationale": "Radimlja, Stolac (1504-001) — A ridged marker rises above flatter stones at the Radimlja burial ground."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BiH%2C_Radimlja_necropolis_2.jpg",
+      "title": "BiH, Radimlja necropolis 2.jpg",
+      "author": "Matěj Baťha",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "BiH, Radimlja necropolis 2.jpg — Matěj Baťha, CC BY-SA 3.0",
+      "features": [
+        "prominent chest-shaped stećak with a pitched top",
+        "slender cypresses beyond the stones"
+      ],
+      "representativeComponent": "Radimlja, Stolac (1504-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1504-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Radimlja_necropolis_near_Stolac.JPG",
+      "title": "Radimlja necropolis near Stolac.JPG",
+      "author": "Boris Maric",
+      "licence": "CC0",
+      "attribution": "Radimlja necropolis near Stolac.JPG — Boris Maric, CC0",
+      "features": [
+        "prominent chest-shaped stećak with a pitched top",
+        "low rectangular slabs nearby",
+        "slender cypresses beyond the stones"
+      ],
+      "representativeComponent": "Radimlja, Stolac (1504-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1504-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Radmilja_3.jpg",
+      "title": "Radmilja 3.jpg",
+      "author": "Bizutage",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Radmilja 3.jpg — Bizutage, CC BY-SA 3.0",
+      "features": [
+        "prominent chest-shaped stećak with a pitched top",
+        "low rectangular slabs nearby",
+        "slender cypresses beyond the stones"
+      ],
+      "representativeComponent": "Radimlja, Stolac (1504-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1504-001"
+    }
+  ]
+}

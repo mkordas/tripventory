@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-534",
+    "svgSha256": "ea762ed2fd2f7ed233e172e29d50afeb8b02f1a139e1699b6afccc1aa85011be",
+    "placeSha256": "6d4bf8635d87198f4c558d3acf3b4d10413d0f8876833b37eb0433bb307af51d",
+    "briefSha256": "404edb2ddc07229c6c1b637a7117944216307a33cb48da2cc9e118a7947d71f7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "af10e98557ba35d5ef7cfa20a203935c7f1d69d0b0bc45a7a793dd8c55880bde",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8155339805825242,
+        "nearestArtKey": "sight-borobudur",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "red Villa Hamilton on a rocky island",
+            "artificial volcano beside the villa",
+            "dark grotto opening at water level"
+        ],
+        "notes": "The red villa with light trim sits on rock to the right of a rugged artificial cone. A dark grotto opens immediately above the blue water.",
+        "inputBinding": [
+            "ea762ed2fd2f7ed233e172e29d50afeb8b02f1a139e1699b6afccc1aa85011be",
+            "6d4bf8635d87198f4c558d3acf3b4d10413d0f8876833b37eb0433bb307af51d",
+            "404edb2ddc07229c6c1b637a7117944216307a33cb48da2cc9e118a7947d71f7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "af10e98557ba35d5ef7cfa20a203935c7f1d69d0b0bc45a7a793dd8c55880bde",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall cylindrical tower with pointed open crown and slender spire",
+                    "two tall pinnacled western spires and two shorter domed eastern towers",
+                    "red Villa Hamilton on a rocky island",
+                    "St Servatius with twin pyramidal towers above a stone terrace",
+                    "Bauhaus glass workshop corner above inset supports"
+                ],
+                "selectedCandidate": "red Villa Hamilton on a rocky island",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "red Villa Hamilton on a rocky island",
+                "inputBinding": [
+                    "ea762ed2fd2f7ed233e172e29d50afeb8b02f1a139e1699b6afccc1aa85011be",
+                    "6d4bf8635d87198f4c558d3acf3b4d10413d0f8876833b37eb0433bb307af51d",
+                    "404edb2ddc07229c6c1b637a7117944216307a33cb48da2cc9e118a7947d71f7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "af10e98557ba35d5ef7cfa20a203935c7f1d69d0b0bc45a7a793dd8c55880bde",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b59657b7f7b98981c64a72b0bcba01b8048fd39a92d355c5ec7e7e952d178ea7"
+            }
+        ]
+    }
+}

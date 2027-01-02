@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1044",
+    "svgSha256": "88b0b247b9ecdcd0c9283119a3831a0cd538e05e6df0c09965323fe131ca02bb",
+    "placeSha256": "9ca56d3a7f85d6b83332842288879cb7258ae888842c7d41c00cef6068a751e9",
+    "briefSha256": "5284883af4c4b1b7293f1049aab88cb246ec964ba9e5f23bf5b90ad898d5181e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "113d465e9f19595e4fb5297493253787a0343fa8afa4355c8c8dd77fd99b1161",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.847255369928401,
+        "nearestArtKey": "unesco-1716",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long brick palace wing with pale corner bands",
+            "curving stepped weir below the wall",
+            "two rows of framed windows"
+        ],
+        "notes": "Two rows of pale-framed windows recede along the brick wing from a pale corner pier. The curved weir spills over concentric steps beside a projecting retaining wall.",
+        "inputBinding": [
+            "88b0b247b9ecdcd0c9283119a3831a0cd538e05e6df0c09965323fe131ca02bb",
+            "9ca56d3a7f85d6b83332842288879cb7258ae888842c7d41c00cef6068a751e9",
+            "5284883af4c4b1b7293f1049aab88cb246ec964ba9e5f23bf5b90ad898d5181e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "113d465e9f19595e4fb5297493253787a0343fa8afa4355c8c8dd77fd99b1161",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Aranjuez Cultural Landscape",
+                    "Historic City of Toledo",
+                    "University and Historic Precinct of Alcalá de Henares",
+                    "Monastery and Site of the Escurial, Madrid",
+                    "Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences"
+                ],
+                "selectedCandidate": "Aranjuez Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Aranjuez Cultural Landscape",
+                "inputBinding": [
+                    "88b0b247b9ecdcd0c9283119a3831a0cd538e05e6df0c09965323fe131ca02bb",
+                    "9ca56d3a7f85d6b83332842288879cb7258ae888842c7d41c00cef6068a751e9",
+                    "5284883af4c4b1b7293f1049aab88cb246ec964ba9e5f23bf5b90ad898d5181e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "113d465e9f19595e4fb5297493253787a0343fa8afa4355c8c8dd77fd99b1161",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "50f3d15f5c321c9c6700457a6417f3d3693aaa5675ad4e2d60fe30da8c4287e9"
+            }
+        ]
+    }
+}

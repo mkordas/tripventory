@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1361",
+  "placeSha256": "e25f6040eab2402532d71f34718e854f886fc293d672e162be6f6106024b46c1",
+  "briefSha256": "fb68d5120f2c431812e4f40445fc60900d497574f0cca435a7a558365a2f6c87",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Green_woodwork_in_old_Jeddah_%28Al_Balad%29_October_8_2021.jpg",
+      "title": "Green woodwork in old Jeddah (Al Balad) October 8 2021.jpg",
+      "author": "Francisco Anzola",
+      "licence": "CC BY 2.0",
+      "attribution": "Green woodwork in old Jeddah (Al Balad) October 8 2021.jpg — Francisco Anzola, CC BY 2.0",
+      "features": [
+        "stacked projecting wooden roshan bays",
+        "narrow central window stack",
+        "pale masonry strips"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Jeddah_%28Al_Balad%29_architecture_3_Feb_2022.jpg",
+      "title": "Old Jeddah (Al Balad) architecture 3 Feb 2022.jpg",
+      "author": "Francisco Anzola",
+      "licence": "CC BY 2.0",
+      "attribution": "Old Jeddah (Al Balad) architecture 3 Feb 2022.jpg — Francisco Anzola, CC BY 2.0",
+      "features": [
+        "stacked projecting wooden roshan bays",
+        "pale masonry strips"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

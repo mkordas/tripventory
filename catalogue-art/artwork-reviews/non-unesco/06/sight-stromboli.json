@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-stromboli",
+    "svgSha256": "7e8df287ae04d2e7635a69884ca30920e3b0955638cfa34ed39302417ccce26b",
+    "placeSha256": "ecd6b7938f8285267005cf33e55d53d1649ecfe99ebe41a26b0dedd980c8c6c2",
+    "briefSha256": "e12ad12b6bc2b4d645bb01ccfdd9d49b37efae573c84b37da5204bc7747b080d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "deabbea6f7588d635b2389cf1f30eeb93dbcb324de7375747499b50f845edc41",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/italy6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6871165644171779,
+        "nearestArtKey": "sight-krakatoa",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep isolated volcanic cone",
+            "summit plume",
+            "sea horizon"
+        ],
+        "notes": "The isolated dark cone slopes directly into a level sea. A pale plume begins at the summit and drifts right as in the eruption photograph.",
+        "inputBinding": [
+            "7e8df287ae04d2e7635a69884ca30920e3b0955638cfa34ed39302417ccce26b",
+            "ecd6b7938f8285267005cf33e55d53d1649ecfe99ebe41a26b0dedd980c8c6c2",
+            "e12ad12b6bc2b4d645bb01ccfdd9d49b37efae573c84b37da5204bc7747b080d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "deabbea6f7588d635b2389cf1f30eeb93dbcb324de7375747499b50f845edc41",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Ararat",
+                    "Stromboli",
+                    "Mount Etna",
+                    "Mount Vesuvius",
+                    "Teide"
+                ],
+                "selectedCandidate": "Stromboli",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Stromboli",
+                "inputBinding": [
+                    "2e157ae52640ef05155467120db082f1cfdc8f10461ad419b548ff1e1a05291f",
+                    "ecd6b7938f8285267005cf33e55d53d1649ecfe99ebe41a26b0dedd980c8c6c2",
+                    "e12ad12b6bc2b4d645bb01ccfdd9d49b37efae573c84b37da5204bc7747b080d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "deabbea6f7588d635b2389cf1f30eeb93dbcb324de7375747499b50f845edc41",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "036a612acf296872d5d994329e6d1b8cf8579a58c9e176640019bcc9dd252934"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Stromboli",
+                    "Mount Ararat",
+                    "Mount Etna",
+                    "Mount Vesuvius",
+                    "Teide"
+                ],
+                "selectedCandidate": "Stromboli",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Stromboli",
+                "inputBinding": [
+                    "7e8df287ae04d2e7635a69884ca30920e3b0955638cfa34ed39302417ccce26b",
+                    "ecd6b7938f8285267005cf33e55d53d1649ecfe99ebe41a26b0dedd980c8c6c2",
+                    "e12ad12b6bc2b4d645bb01ccfdd9d49b37efae573c84b37da5204bc7747b080d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "deabbea6f7588d635b2389cf1f30eeb93dbcb324de7375747499b50f845edc41",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "901659baea0bede8439583ed629350b1d03e0e513f2634d1d445819b522f2f76"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1224",
+    "svgSha256": "e1a21ae7c982fab8a7c50c959540c568ed0d139d34a343bfc4de039aa1151cc2",
+    "placeSha256": "c71544b00529d77ffd411832afb5d13d4cfc0054cb4b04b743413d52e8ba86e3",
+    "briefSha256": "90e309861d1788e23682f3adfad036045448cb4531c369373146e919738d5b74",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4111712ee8c95aa04aa0fd2ec20a26f9ac03ea88bfad68167fa03a2a422b80ee",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7644230769230769,
+        "nearestArtKey": "unesco-1207",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long causeway between broken stone borders",
+            "low gateway wings",
+            "central pediment with raised tips"
+        ],
+        "notes": "Broken lines of stones frame the paved approach. The pediment rises to a central peak with lifted outer tips above two low wings.",
+        "inputBinding": [
+            "e1a21ae7c982fab8a7c50c959540c568ed0d139d34a343bfc4de039aa1151cc2",
+            "c71544b00529d77ffd411832afb5d13d4cfc0054cb4b04b743413d52e8ba86e3",
+            "90e309861d1788e23682f3adfad036045448cb4531c369373146e919738d5b74",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4111712ee8c95aa04aa0fd2ec20a26f9ac03ea88bfad68167fa03a2a422b80ee",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Temple of Preah Vihear",
+                    "Koh Ker: Archaeological Site of Ancient Lingapura or Chok Gargyar",
+                    "Angkor Wat",
+                    "Cambodian Memorial Sites: From centres of repression to places of peace and reflection",
+                    "Temple Zone of Sambor Prei Kuk, Archaeological Site of Ancient Ishanapura"
+                ],
+                "selectedCandidate": "Temple of Preah Vihear",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Temple of Preah Vihear",
+                "inputBinding": [
+                    "e1a21ae7c982fab8a7c50c959540c568ed0d139d34a343bfc4de039aa1151cc2",
+                    "c71544b00529d77ffd411832afb5d13d4cfc0054cb4b04b743413d52e8ba86e3",
+                    "90e309861d1788e23682f3adfad036045448cb4531c369373146e919738d5b74",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4111712ee8c95aa04aa0fd2ec20a26f9ac03ea88bfad68167fa03a2a422b80ee",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2eb2425cab81117418c23290316c3fc567e2f39df4eb2649badd0c082edffdf8"
+            }
+        ]
+    }
+}

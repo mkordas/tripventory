@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-566",
+    "svgSha256": "7edff63514d9156972ddcb14526599d2f89e74277d356f4c9a6398111cafb664",
+    "placeSha256": "8f344d9482e74546db1a9f4e151a39eef67b4fd286c7c1c35786dd0cb5e50f70",
+    "briefSha256": "642f4b22f9328f94fa4ac2373710de5da6bd551b1a470ee27fb73bb7dacef2d0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "843d6ab2292a5c94fd8e80c1a8358d031dcbd2751050d0d5af97443adddf2ef0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7694235588972431,
+        "nearestArtKey": "unesco-1593",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two white belfries with red caps and curved connecting gable",
+            "low dome and lantern",
+            "diagonal terrace parapet with pointed finials"
+        ],
+        "notes": "Two white towers with red caps share a curved arch beside the lower dome and lantern. Pointed finials follow the diagonal parapet.",
+        "inputBinding": [
+            "7edff63514d9156972ddcb14526599d2f89e74277d356f4c9a6398111cafb664",
+            "8f344d9482e74546db1a9f4e151a39eef67b4fd286c7c1c35786dd0cb5e50f70",
+            "642f4b22f9328f94fa4ac2373710de5da6bd551b1a470ee27fb73bb7dacef2d0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "843d6ab2292a5c94fd8e80c1a8358d031dcbd2751050d0d5af97443adddf2ef0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "City of Potosí",
+                    "Historic City of Sucre",
+                    "Tiwanaku: Spiritual and Political Centre of the Tiwanaku Culture",
+                    "Fuerte de Samaipata",
+                    "Salar de Uyuni"
+                ],
+                "selectedCandidate": "Historic City of Sucre",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Historic City of Sucre",
+                "inputBinding": [
+                    "7edff63514d9156972ddcb14526599d2f89e74277d356f4c9a6398111cafb664",
+                    "8f344d9482e74546db1a9f4e151a39eef67b4fd286c7c1c35786dd0cb5e50f70",
+                    "642f4b22f9328f94fa4ac2373710de5da6bd551b1a470ee27fb73bb7dacef2d0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "843d6ab2292a5c94fd8e80c1a8358d031dcbd2751050d0d5af97443adddf2ef0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ce133280b13bfd22fa04fd0586aceb578aa42fafce3488c1df7caf1db9edbf81"
+            }
+        ]
+    }
+}

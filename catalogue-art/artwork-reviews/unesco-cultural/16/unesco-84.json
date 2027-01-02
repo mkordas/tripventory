@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-84",
+    "svgSha256": "67880c935c53ec23ecf22b826d317d7503ea5f5d969da8d2c888a86dcb41661d",
+    "placeSha256": "87089726f03d2cc569134b999737b49ae13d76f2f76b3e6ab3b65502467d8f16",
+    "briefSha256": "aabf941d313e5c3796fba4788881584c81495f4dad5081d4a5fa38b1d9d5302d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0233b66c6e44274591694ef7f002add129cff0d55f17d9f871dbd9558b6e6d43",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8202959830866807,
+        "nearestArtKey": "unesco-874",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "uneven west towers above three round portals",
+            "long pitched nave with repeated side buttresses",
+            "trees and village roofs down the hill"
+        ],
+        "notes": "The enlarged west front shows three rounded openings with a broader centre beneath unequal towers, the taller on the right. Repeated supports line the receding pitched nave above trees and village roofs down the hill.",
+        "inputBinding": [
+            "67880c935c53ec23ecf22b826d317d7503ea5f5d969da8d2c888a86dcb41661d",
+            "87089726f03d2cc569134b999737b49ae13d76f2f76b3e6ab3b65502467d8f16",
+            "aabf941d313e5c3796fba4788881584c81495f4dad5081d4a5fa38b1d9d5302d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0233b66c6e44274591694ef7f002add129cff0d55f17d9f871dbd9558b6e6d43",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e065f472134e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "five pointed portals across a broad front",
+                    "octagonal turret rising above a square keep",
+                    "uneven west towers above three round portals",
+                    "long low range with a tiny open bell gable",
+                    "parallel rows of vines converging on a twin-towered stone château"
+                ],
+                "selectedCandidate": "parallel rows of vines converging on a twin-towered stone château",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "uneven west towers above three round portals",
+                "inputBinding": [
+                    "0351109a6cdcbda15efaa2454b2c527f89a00d5d91649e12906a7d27a33f7e66",
+                    "87089726f03d2cc569134b999737b49ae13d76f2f76b3e6ab3b65502467d8f16",
+                    "aabf941d313e5c3796fba4788881584c81495f4dad5081d4a5fa38b1d9d5302d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0233b66c6e44274591694ef7f002add129cff0d55f17d9f871dbd9558b6e6d43",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "56a906e1e1d4a66f09960c731f55dbd4276d10810ccf81404a9e2d52cb94c4b7"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "octagonal turret rising above a square keep",
+                    "parallel rows of vines converging on a twin-towered stone château",
+                    "five pointed portals across a broad front",
+                    "uneven west towers above three round portals",
+                    "long low range with a tiny open bell gable"
+                ],
+                "selectedCandidate": "long low range with a tiny open bell gable",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24b",
+                "testId": "g4-c316a89cf877",
+                "expectedAnswer": "uneven west towers above three round portals",
+                "inputBinding": [
+                    "ff46ed453a3b4800894143a9ab60dff87aac943f17212b4e48e98a5dc83493ab",
+                    "87089726f03d2cc569134b999737b49ae13d76f2f76b3e6ab3b65502467d8f16",
+                    "aabf941d313e5c3796fba4788881584c81495f4dad5081d4a5fa38b1d9d5302d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0233b66c6e44274591694ef7f002add129cff0d55f17d9f871dbd9558b6e6d43",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3bdb37a2410bb9748057488c3e3fac9c26fa0f43c541756b976b2eb4d22a30b4"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "parallel rows of vines converging on a twin-towered stone château",
+                    "long low range with a tiny open bell gable",
+                    "uneven west towers above three round portals",
+                    "five pointed portals across a broad front",
+                    "octagonal turret rising above a square keep"
+                ],
+                "selectedCandidate": "uneven west towers above three round portals",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24c",
+                "testId": "g4-e065f472134e",
+                "expectedAnswer": "uneven west towers above three round portals",
+                "inputBinding": [
+                    "67880c935c53ec23ecf22b826d317d7503ea5f5d969da8d2c888a86dcb41661d",
+                    "87089726f03d2cc569134b999737b49ae13d76f2f76b3e6ab3b65502467d8f16",
+                    "aabf941d313e5c3796fba4788881584c81495f4dad5081d4a5fa38b1d9d5302d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0233b66c6e44274591694ef7f002add129cff0d55f17d9f871dbd9558b6e6d43",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "25e655ad32548f4fdc79d30e8e83e9068c3b29974c7008ddf3b87ab68f25b972"
+            }
+        ]
+    }
+}

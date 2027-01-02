@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-559",
+    "svgSha256": "6ecd720a09f53f8620f652f70858c61f74df9234d72d65e3c1c3c27b80ae6d32",
+    "placeSha256": "5606d9e5bd9fb87bc9db81760d833204e4d8036d34c093413075b7511bf22c80",
+    "briefSha256": "374d7a8c61553fbf1ab35412a5c0e778107264f1418707eb4ac1130d49a9edd6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1949a494fded46d21f3023da226250623c2fee8c14e055148c0aa5ab0c43059a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8443935926773455,
+        "nearestArtKey": "unesco-819",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high yellow central block with paired raised roof caps",
+            "lower wings ending in round domed pavilions",
+            "arched entrances above the lakeshore"
+        ],
+        "notes": "Two raised caps flank the roof of the high yellow palace block. Lower wings reach rounded domed pavilions on both sides. The central row of entrance arches faces a narrow planted terrace above the lake, matching the waterfront photographs.",
+        "inputBinding": [
+            "6ecd720a09f53f8620f652f70858c61f74df9234d72d65e3c1c3c27b80ae6d32",
+            "5606d9e5bd9fb87bc9db81760d833204e4d8036d34c093413075b7511bf22c80",
+            "374d7a8c61553fbf1ab35412a5c0e778107264f1418707eb4ac1130d49a9edd6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1949a494fded46d21f3023da226250623c2fee8c14e055148c0aa5ab0c43059a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hanseatic Town of Visby",
+                    "Birka and Hovgården",
+                    "Engelsberg Ironworks",
+                    "Skogskyrkogården",
+                    "Royal Domain of Drottningholm"
+                ],
+                "selectedCandidate": "Royal Domain of Drottningholm",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Royal Domain of Drottningholm",
+                "inputBinding": [
+                    "6ecd720a09f53f8620f652f70858c61f74df9234d72d65e3c1c3c27b80ae6d32",
+                    "5606d9e5bd9fb87bc9db81760d833204e4d8036d34c093413075b7511bf22c80",
+                    "374d7a8c61553fbf1ab35412a5c0e778107264f1418707eb4ac1130d49a9edd6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1949a494fded46d21f3023da226250623c2fee8c14e055148c0aa5ab0c43059a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "24e401171e91d854710430211acb08b1b73963292d23a9e050a94a3fdb425494"
+            }
+        ]
+    }
+}

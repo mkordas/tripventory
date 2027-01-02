@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-868",
+    "svgSha256": "ce31a712066279c3846f92e3205ec6874207614491badef18a02fb3f39ec2824",
+    "placeSha256": "d909e2dc02e1a79ace461a81964eb198ad9bacf397d8af800f1bf6c5fd760129",
+    "briefSha256": "ecb651092be3a1ec8c545b2c2b21d4352b6dab89c2fa970ff72b363f0728c0ff",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "090a2ed4ea8132edd6c0f36b4b4218bceb6b02d83c01b4c640d1b526e6cd2ecb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.787012987012987,
+        "nearestArtKey": "unesco-1438",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "five arcaded octagonal stages tapering into a slender spire",
+            "long brick nave meeting a projecting transept",
+            "round window above paired western doorways"
+        ],
+        "notes": "Five full arcaded tiers step back beneath the spire. The projecting transept meets a long brick nave leading to paired west doors under a round window.",
+        "inputBinding": [
+            "ce31a712066279c3846f92e3205ec6874207614491badef18a02fb3f39ec2824",
+            "d909e2dc02e1a79ace461a81964eb198ad9bacf397d8af800f1bf6c5fd760129",
+            "ecb651092be3a1ec8c545b2c2b21d4352b6dab89c2fa970ff72b363f0728c0ff",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "090a2ed4ea8132edd6c0f36b4b4218bceb6b02d83c01b4c640d1b526e6cd2ecb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tiered brick belfry with rounded corner shafts",
+                    "five arcaded octagonal stages tapering into a slender spire",
+                    "two opposing horned heads outlined on uneven rock",
+                    "stepped spill of water down a narrow lock",
+                    "broad sloping ring of stone surrounding a shallow watering pond"
+                ],
+                "selectedCandidate": "five arcaded octagonal stages tapering into a slender spire",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "five arcaded octagonal stages tapering into a slender spire",
+                "inputBinding": [
+                    "ce31a712066279c3846f92e3205ec6874207614491badef18a02fb3f39ec2824",
+                    "d909e2dc02e1a79ace461a81964eb198ad9bacf397d8af800f1bf6c5fd760129",
+                    "ecb651092be3a1ec8c545b2c2b21d4352b6dab89c2fa970ff72b363f0728c0ff",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "090a2ed4ea8132edd6c0f36b4b4218bceb6b02d83c01b4c640d1b526e6cd2ecb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "680837ab09dbf0f76ce83e77a07e92800ed7afc9bf37052bce27d947966b1e23"
+            }
+        ]
+    }
+}

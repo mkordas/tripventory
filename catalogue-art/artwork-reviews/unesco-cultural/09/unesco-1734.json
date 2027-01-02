@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1734",
+    "svgSha256": "a1a6a71620602d062f10d1081e2872371e3aa36db5f5d3169bed850465e00c8e",
+    "placeSha256": "67ebb38dbaf9463638ee06221f4a01a79a3d1bae556f5f80ce262c0f59060746",
+    "briefSha256": "bd6abdcdad3d65b13096ba8022fecf475d9a5bc6ed436c53722ac952c5c68569",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "495744f26e078310fa6ef1b36e49f248ec3fbf04ff6dedad40fd123d00e82cf1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7424892703862661,
+        "nearestArtKey": "unesco-1113",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "narrow suspended walkway converging on a tall tree",
+            "sagging side ropes",
+            "spreading tropical crowns"
+        ],
+        "notes": "The suspended planks narrow towards a branching trunk. Side ropes dip between supports under the spreading green canopy.",
+        "inputBinding": [
+            "a1a6a71620602d062f10d1081e2872371e3aa36db5f5d3169bed850465e00c8e",
+            "67ebb38dbaf9463638ee06221f4a01a79a3d1bae556f5f80ce262c0f59060746",
+            "bd6abdcdad3d65b13096ba8022fecf475d9a5bc6ed436c53722ac952c5c68569",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "495744f26e078310fa6ef1b36e49f248ec3fbf04ff6dedad40fd123d00e82cf1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Petronas Towers",
+                    "Forest Research Institute Malaysia Forest Park Selangor",
+                    "Archaeological Heritage of the Lenggong Valley",
+                    "Melaka and George Town, Historic Cities of the Straits of Malacca",
+                    "The Archaeological Heritage of Niah National Park’s Caves Complex"
+                ],
+                "selectedCandidate": "Forest Research Institute Malaysia Forest Park Selangor",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Forest Research Institute Malaysia Forest Park Selangor",
+                "inputBinding": [
+                    "a1a6a71620602d062f10d1081e2872371e3aa36db5f5d3169bed850465e00c8e",
+                    "67ebb38dbaf9463638ee06221f4a01a79a3d1bae556f5f80ce262c0f59060746",
+                    "bd6abdcdad3d65b13096ba8022fecf475d9a5bc6ed436c53722ac952c5c68569",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "495744f26e078310fa6ef1b36e49f248ec3fbf04ff6dedad40fd123d00e82cf1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e574c8d99c87e616931b54501198692709f3827c352d9831f0ae8ef6c6915b42"
+            }
+        ]
+    }
+}

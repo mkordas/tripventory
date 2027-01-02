@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1008",
+  "placeSha256": "f9c754285dea8061f6f5821cebe72486d87c08a40c697f922cbbd745ee70e03a",
+  "briefSha256": "70e67ebc5a176057f4c562852715f1d876bdcb084ecb26b39f6b344a812ffe73",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1008-001",
+    "rationale": "La Gran Piedra (1008-001) — The annular trough at La Isabelica records coffee processing in the La Gran Piedra component."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cuba_Cafetal_Isabelica_molino_de_pilar_P1080160.JPG",
+      "title": "Cuba Cafetal Isabelica molino de pilar P1080160.JPG",
+      "author": "Sigi Knoll (Lagaly_de)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cuba Cafetal Isabelica molino de pilar P1080160.JPG — Sigi Knoll (Lagaly_de), CC BY-SA 3.0",
+      "features": [
+        "circular masonry coffee mill with a raised central disk",
+        "wooden spindle and long lever",
+        "woodland edge"
+      ],
+      "representativeComponent": "La Gran Piedra (1008-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1008-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cuba_Cafetal_Isabelica_secadero_tendal_P1080169.JPG",
+      "title": "Cuba Cafetal Isabelica secadero tendal P1080169.JPG",
+      "author": "Sigi Knoll (Lagaly_de)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cuba Cafetal Isabelica secadero tendal P1080169.JPG — Sigi Knoll (Lagaly_de), CC BY-SA 3.0",
+      "features": [
+        "woodland edge"
+      ],
+      "representativeComponent": "La Gran Piedra (1008-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1008-001"
+    }
+  ]
+}

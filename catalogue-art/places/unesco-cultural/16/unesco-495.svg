@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="terracotta,slate">
+  <g id="backdrop">
+    <path class="t-light" d="M4 62L13 49L25 61L42 63L67 66L77 52L91 65V83L65 89L27 92L4 84Z"/>
+    <path class="t-mid" d="M6 65H22V81H6ZM76 67H90V83H76ZM12 86L48 81L82 86L42 90Z"/>
+    <path class="t-shade" d="M8 68h3v5h-3ZM14 68h3v5h-3ZM78 68h3v5h-3ZM84 68h3v5h-3ZM8 76h3v5h-3ZM14 76h3v5h-3ZM78 76h3v5h-3ZM84 76h3v5h-3Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" d="M18 85V42H22V27L31 5L40 27V43H73V85Z"/>
+    <path class="t-a1" d="M21 43V28L31 4L41 28V44Z"/>
+    <path class="t-shade" d="M31 6L40 28V43H31Z"/>
+    <path class="t-paper" d="M24 41V32Q24 28.75 26.5 27Q29 28.75 29 32V41ZM33 41V32Q33 28.75 35.5 27Q38 28.75 38 32V41Z"/>
+    <path class="t-mid" d="M20 46H72V85H20Z"/>
+    <path class="t-a1" d="M21 45H37V85H21ZM55 45H71V85H55Z"/>
+    <path class="t-ink" d="M34 46H57V85H34Z"/>
+    <path class="t-paper" d="M36.5 59C36.5 47.00 54.5 47.00 54.5 59C54.5 71.00 36.5 71.00 36.5 59ZM37 85V83Q37 71.95 45.5 66Q54 71.95 54 83V85ZM23 85V81Q23 74.5 28 71Q33 74.5 33 81V85ZM58 85V81Q58 74.5 63 71Q68 74.5 68 81V85Z"/>
+    <path class="t-shade" d="M40.0 59C40.0 51.67 51.0 51.67 51.0 59C51.0 66.33 40.0 66.33 40.0 59Z"/>
+    <path class="t-ink" d="M17 85L20 39L23 45V85ZM68 85V46L72 39L75 85Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-paper" d="M24 64V56Q24 54.05 25.5 53Q27 54.05 27 56V64ZM29 64V56Q29 54.05 30.5 53Q32 54.05 32 56V64ZM59 64V56Q59 54.05 60.5 53Q62 54.05 62 56V64ZM64 64V56Q64 54.05 65.5 53Q67 54.05 67 56V64Z"/>
+    <path class="t-paper" d="M30 13H32L35 24H27Z"/>
+    <path class="t-shade" d="M21 25H41V27H21Z"/>
+    <path class="t-mid" d="M21 43L22 28L24 25V43ZM38 43V25L40 29L42 43Z"/>
+    <path class="t-ink" d="M22 40H38V42H22Z"/>
+    <path class="t-ink" d="M30 10L33 17L29 20L34 23L32 25L27 20L31 16Z"/>
+    <path class="t-mid" d="M38 58H53V60H38ZM44 52H47V66H44ZM40 55L42 53L51 63L49 65ZM40 63L49 53L51 55L42 65Z"/>
+    <path class="t-paper" d="M43.5 59C43.5 56.33 47.5 56.33 47.5 59C47.5 61.67 43.5 61.67 43.5 59Z"/>
+    <path class="t-shade" d="M20 68L28 63L36 68L28 66ZM55 68L63 63L71 68L63 66ZM17 47H74V50H17Z"/>
+    <path class="t-ink" d="M23 47h2v4h-2ZM28 47h2v4h-2ZM33 47h2v4h-2ZM38 47h2v4h-2ZM43 47h2v4h-2ZM48 47h2v4h-2ZM53 47h2v4h-2ZM58 47h2v4h-2ZM63 47h2v4h-2ZM68 47h2v4h-2Z"/>
+    <path class="t-mid" d="M41 85V81Q41 75.15 45.5 72Q50 75.15 50 81V85ZM25 85V82Q25 78.1 28 76Q31 78.1 31 82V85ZM60 85V82Q60 78.1 63 76Q66 78.1 66 82V85Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" d="M17 42H74V45H17ZM20 26L31 23L42 26V28L31 26L20 28Z"/>
+    <path class="t-a1" d="M34 79L35 72L45 65L56 72L57 79L52 72L45 68L39 72Z"/>
+  </g>
+</svg>

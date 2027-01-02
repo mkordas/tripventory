@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-502",
+  "placeSha256": "edd44e1065fe38e5f800e91e67047e45effe2bd19c1f3b820c479918bdda85ec",
+  "briefSha256": "277550cfda60d3e123d992f0d85c5ea9e76f4f231ced0b0d89f9b129e4244c20",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Calle_Crisologo%2C_Vigan%2C_Ilocos_Sur%2C_Apr_2026_%282%29.jpg",
+      "title": "Calle Crisologo, Vigan, Ilocos Sur, Apr 2026 (2).jpg",
+      "author": "Ralff Nestor Nacor",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Calle Crisologo, Vigan, Ilocos Sur, Apr 2026 (2).jpg — Ralff Nestor Nacor, CC BY-SA 4.0",
+      "features": [
+        "narrow paved lane between two-storey trading houses",
+        "projecting upper storeys"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Calle_Crisologo%2C_Vigan_City_-_Vigan2184.jpg",
+      "title": "Calle Crisologo, Vigan City - Vigan2184.jpg",
+      "author": "lumoplank",
+      "licence": "CC0 1.0",
+      "attribution": "Calle Crisologo, Vigan City - Vigan2184.jpg — lumoplank, CC0 1.0",
+      "features": [
+        "narrow paved lane between two-storey trading houses",
+        "projecting upper storeys",
+        "gridded windows above deep shop openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shops_in_Vigan.jpg",
+      "title": "Shops in Vigan.jpg",
+      "author": "CharMel Creations",
+      "licence": "CC0 1.0",
+      "attribution": "Shops in Vigan.jpg — CharMel Creations, CC0 1.0",
+      "features": [
+        "gridded windows above deep shop openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

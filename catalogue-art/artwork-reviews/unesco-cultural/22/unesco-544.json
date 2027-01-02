@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-544",
+    "svgSha256": "05ee77e51585f254b693891df03c984b86b4cd9c1b63bfc3672696e3dcf8cb74",
+    "placeSha256": "4e42bee23725ba607126204ee2122e87d26c37be860b393e3e8803e2fcf2161e",
+    "briefSha256": "ca8fecbec3b27d0f0f9eb6b66f5b7b4bc393d1f2d9ab47a5d6eeb8e7a0c6fe4c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "17f854bad837ad72d87817f02c70cbfc86ef17af0c4a1bdba9d5a1da4be687c7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.845108695652174,
+        "nearestArtKey": "unesco-1502",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "ascending tiers of shingled onion domes",
+            "curved gables over the log church",
+            "low timber enclosure"
+        ],
+        "notes": "Successively smaller tiers of faceted onion domes crown the curved gables. A low enclosure runs diagonally across the church base.",
+        "inputBinding": [
+            "05ee77e51585f254b693891df03c984b86b4cd9c1b63bfc3672696e3dcf8cb74",
+            "4e42bee23725ba607126204ee2122e87d26c37be860b393e3e8803e2fcf2161e",
+            "ca8fecbec3b27d0f0f9eb6b66f5b7b4bc393d1f2d9ab47a5d6eeb8e7a0c6fe4c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "17f854bad837ad72d87817f02c70cbfc86ef17af0c4a1bdba9d5a1da4be687c7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cultural and Historic Ensemble of the Solovetsky Islands",
+                    "Ensemble of the Ferapontov Monastery",
+                    "Petroglyphs of Lake Onega and the White Sea",
+                    "Cultural Landscape of Kenozero Lake",
+                    "Kizhi Pogost"
+                ],
+                "selectedCandidate": "Kizhi Pogost",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Kizhi Pogost",
+                "inputBinding": [
+                    "05ee77e51585f254b693891df03c984b86b4cd9c1b63bfc3672696e3dcf8cb74",
+                    "4e42bee23725ba607126204ee2122e87d26c37be860b393e3e8803e2fcf2161e",
+                    "ca8fecbec3b27d0f0f9eb6b66f5b7b4bc393d1f2d9ab47a5d6eeb8e7a0c6fe4c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "17f854bad837ad72d87817f02c70cbfc86ef17af0c4a1bdba9d5a1da4be687c7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8b1c3974e2a0e7ffd4434811d29bbf7a9f32ea32a0ca1692971d7d1edde50a5c"
+            }
+        ]
+    }
+}

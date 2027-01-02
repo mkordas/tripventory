@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-antarctic-polar-desert",
+  "placeSha256": "f054be2d262ad0e18b6f40044e0ff940c90710585c20f0b4385fe157f574def7",
+  "briefSha256": "8f4808e1018fd79b188ca823d8cdf7bee9d32970891918c3fcbf20ba560c192a",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/peru8",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:AntarcticaDomeCSnow.jpg",
+      "title": "AntarcticaDomeCSnow.jpg",
+      "author": "Stephen Hudson",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "AntarcticaDomeCSnow.jpg — Stephen Hudson, CC BY-SA 3.0",
+      "features": [
+        "vast wind-sculpted snow plain",
+        "low ice ridges",
+        "unbroken polar horizon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Anta0183_%2819778502135%29.jpg",
+      "title": "Anta0183 (19778502135).jpg",
+      "author": "Ross Burgener, NOAA Photo Library",
+      "licence": "CC BY 2.0",
+      "attribution": "Anta0183 (19778502135).jpg — Ross Burgener, NOAA Photo Library, CC BY 2.0",
+      "features": [
+        "vast wind-sculpted snow plain",
+        "low ice ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

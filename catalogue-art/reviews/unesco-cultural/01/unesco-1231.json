@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1231",
+  "placeSha256": "ab806679b7d301e4be6c2df2f4c27acc9300f4ef728878bd1a1fa27d7cda9027",
+  "briefSha256": "dd74ef9d048a4975293a495d9541b090ed3a875496d227ede41829a4ac8f7b50",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Wooded approach shared by the sacred Mijikenda Kaya forests — A forest approach is shared across the makaya and does not identify any one settlement."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kaya-skog.jpg",
+      "title": "Kaya-skog.jpg",
+      "author": "Victor Ochieng from London, United Kingdom",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Kaya-skog.jpg — Victor Ochieng from London, United Kingdom, CC BY-SA 2.0",
+      "features": [
+        "forest path among exposed roots",
+        "enclosing tropical canopy"
+      ],
+      "representativeComponent": "Wooded approach shared by the sacred Mijikenda Kaya forests",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Kaya_(Mijikenda)",
+      "title": "Kaya (Mijikenda) (article text)",
+      "author": "Wikipedia contributors",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kaya (Mijikenda) (article text) — Wikipedia contributors, CC BY-SA 4.0, https://en.wikipedia.org/wiki/Kaya_(Mijikenda)",
+      "features": [
+        "forest path among exposed roots",
+        "enclosing tropical canopy"
+      ],
+      "representativeComponent": "Wooded approach shared by the sacred Mijikenda Kaya forests",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

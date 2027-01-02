@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1654",
+  "placeSha256": "b82b7307ff4c09b845381118e755daf6f1fb21deefb834c28fec35b461976789",
+  "briefSha256": "048aae3c22d45ec60cd555255c6b2a49e85c567e815903b85a13bf8d7ca6b42b",
+  "author": "Codex /root/west36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1654-001",
+    "rationale": "Petroglyphs of the Lake Onega (1654-001) — Geometric carvings occupy the exposed edge of Lake Onega."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B3%D0%BB%D0%B8%D1%84%D1%8B%2C_%D0%9F%D0%B5%D1%80%D0%B8_%D0%BD%D0%BE%D1%81.jpg",
+      "title": "Петроглифы, Пери нос.jpg",
+      "author": "Taksla",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Петроглифы, Пери нос.jpg — Taksla, CC BY-SA 4.0",
+      "features": [
+        "pecked disc with paired lines in flat striated rock",
+        "triangular engraving with a long line",
+        "water against a fractured stone lip"
+      ],
+      "representativeComponent": "Petroglyphs of the Lake Onega (1654-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1654-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%B5%D1%81%2C_%D0%B2%D0%B8%D0%B4_%D1%81_%D0%B2%D0%BE%D0%B4%D1%8B_2.jpg",
+      "title": "Бес, вид с воды 2.jpg",
+      "author": "Taksla",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Бес, вид с воды 2.jpg — Taksla, CC BY-SA 4.0",
+      "features": [
+        "water against a fractured stone lip"
+      ],
+      "representativeComponent": "Petroglyphs of the Lake Onega (1654-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1654-001"
+    }
+  ]
+}

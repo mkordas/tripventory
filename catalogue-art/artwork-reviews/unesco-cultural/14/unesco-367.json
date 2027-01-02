@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-367",
+    "svgSha256": "5abd9a1b3d06248f49ec3a73f971b01e42a5a5c6a3bea89855d7a8dd4d29d231",
+    "placeSha256": "5e2e91f057e0d17c79f4565033b68f3837954e67d7b7ca4a0f148739ad77e3e0",
+    "briefSha256": "9aa555a65299a3dc6bf6b4bfe84c575f252e9269f30d551fa043210c0d5f3e8b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "99954759f9980a6f7bc36d04af73c1b2e4d0e578475571efcc177b6ab72dfda4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8345864661654135,
+        "nearestArtKey": "unesco-621",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two round passages through the masonry",
+            "two rows of arched windows",
+            "extra storey on the left tower"
+        ],
+        "notes": "Two large passages sit beneath two arched galleries. The left tower rises a full extra window tier above the right.",
+        "inputBinding": [
+            "5abd9a1b3d06248f49ec3a73f971b01e42a5a5c6a3bea89855d7a8dd4d29d231",
+            "5e2e91f057e0d17c79f4565033b68f3837954e67d7b7ca4a0f148739ad77e3e0",
+            "9aa555a65299a3dc6bf6b4bfe84c575f252e9269f30d551fa043210c0d5f3e8b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "99954759f9980a6f7bc36d04af73c1b2e4d0e578475571efcc177b6ab72dfda4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high angular rusted pipe elbow beside a tall chimney",
+                    "two round passages through the masonry",
+                    "yellow Augustusburg palace with dark mansard roof",
+                    "round keep above the near castle roofs",
+                    "faceted cupola with a small lantern above gabled drum"
+                ],
+                "selectedCandidate": "two round passages through the masonry",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "two round passages through the masonry",
+                "inputBinding": [
+                    "5abd9a1b3d06248f49ec3a73f971b01e42a5a5c6a3bea89855d7a8dd4d29d231",
+                    "5e2e91f057e0d17c79f4565033b68f3837954e67d7b7ca4a0f148739ad77e3e0",
+                    "9aa555a65299a3dc6bf6b4bfe84c575f252e9269f30d551fa043210c0d5f3e8b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "99954759f9980a6f7bc36d04af73c1b2e4d0e578475571efcc177b6ab72dfda4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cfbb5bef774c5fb50592b3d607bb2806107c4423d72b3dce28d47a78694f77c4"
+            }
+        ]
+    }
+}

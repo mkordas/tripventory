@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-561",
+  "placeSha256": "2acb4c0aa3be9c945ca196e6e2f8c661a33f7e722ea67a4ed4e311266ffe63b2",
+  "briefSha256": "69850ebab9cc3fd65592024287a3a518fdf6f2c4bdbad9e04b4c464faaea84e7",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Buddha_Dambulla_1.jpg",
+      "title": "Buddha Dambulla 1.jpg",
+      "author": "Philip Nalangan",
+      "licence": "CC BY 4.0",
+      "attribution": "Buddha Dambulla 1.jpg — Philip Nalangan, CC BY 4.0",
+      "features": [
+        "receding seated Buddha sculptures",
+        "low sloping painted cave ceiling",
+        "shared raised ledge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dambulla_Cave_Temple.jpg",
+      "title": "Dambulla Cave Temple.jpg",
+      "author": "AndyWFUK",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dambulla Cave Temple.jpg — AndyWFUK, CC BY-SA 4.0",
+      "features": [
+        "receding seated Buddha sculptures",
+        "low sloping painted cave ceiling",
+        "shared raised ledge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dambulla_Cave_Temple_1.jpg",
+      "title": "Dambulla Cave Temple 1.jpg",
+      "author": "Himalka",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dambulla Cave Temple 1.jpg — Himalka, CC BY-SA 4.0",
+      "features": [
+        "receding seated Buddha sculptures",
+        "low sloping painted cave ceiling",
+        "shared raised ledge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

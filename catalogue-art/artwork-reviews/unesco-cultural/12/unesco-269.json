@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-269",
+    "svgSha256": "eaf6f36111b125ed098944a2bafab1de751da68e1a6212128eeb9a46dbd24892",
+    "placeSha256": "99a8b36127b04c7814308ab24a0f6492797677e8024e841a2fd92392efb5c872",
+    "briefSha256": "17bb71bf6adb7bffe05a197a301fdef9780659e755f0aa23d091f9c24fb9f69e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7e82da40b74bc1593dd0b44999b1ddb840245f309f55d94e7bfd61776515774c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8067415730337079,
+        "nearestArtKey": "unesco-1246",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pale square campanile with a broad arched belfry opening",
+            "round apses under the church gable",
+            "low walled enclosure"
+        ],
+        "notes": "The square clock tower at right has a broad arched belfry. Rounded apses project under the church gable behind a low continuous wall.",
+        "inputBinding": [
+            "eaf6f36111b125ed098944a2bafab1de751da68e1a6212128eeb9a46dbd24892",
+            "99a8b36127b04c7814308ab24a0f6492797677e8024e841a2fd92392efb5c872",
+            "17bb71bf6adb7bffe05a197a301fdef9780659e755f0aa23d091f9c24fb9f69e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7e82da40b74bc1593dd0b44999b1ddb840245f309f55d94e7bfd61776515774c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Prehistoric Pile Dwellings around the Alps",
+                    "Benedictine Convent of St John at Müstair",
+                    "Rhaetian Railway in the Albula / Bernina Landscapes",
+                    "Abbey of St Gall",
+                    "Three Castles, Defensive Wall and Ramparts of the Market-Town of Bellinzona"
+                ],
+                "selectedCandidate": "Benedictine Convent of St John at Müstair",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Benedictine Convent of St John at Müstair",
+                "inputBinding": [
+                    "eaf6f36111b125ed098944a2bafab1de751da68e1a6212128eeb9a46dbd24892",
+                    "99a8b36127b04c7814308ab24a0f6492797677e8024e841a2fd92392efb5c872",
+                    "17bb71bf6adb7bffe05a197a301fdef9780659e755f0aa23d091f9c24fb9f69e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7e82da40b74bc1593dd0b44999b1ddb840245f309f55d94e7bfd61776515774c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0e1a6508507b8ae5ccd29b576160d7daf1316e28f62efb111a4cb6f0b7a87c99"
+            }
+        ]
+    }
+}

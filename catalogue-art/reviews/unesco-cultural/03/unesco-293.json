@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-293",
+  "placeSha256": "333813b7a6ef4c47e3e8143e38d8f0f9580b18b8d4cb73522dbfa84e31af1640",
+  "briefSha256": "bd1eda1da194439e50c5bb5ce40611a4b1636e957c94deb9a77698fa6596496e",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Anjar_-_Cardo_vu_du_nord_2.jpg",
+      "title": "Anjar - Cardo vu du nord 2.jpg",
+      "author": "Eusebius",
+      "licence": "CC BY 3.0",
+      "attribution": "Anjar - Cardo vu du nord 2.jpg — Eusebius, CC BY 3.0",
+      "features": [
+        "receding row of stone arches",
+        "square end pier and slender interior columns",
+        "open street between ruins"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Anjar_vu_du_palais.jpg",
+      "title": "Anjar vu du palais.jpg",
+      "author": "Eusebius",
+      "licence": "CC BY 3.0",
+      "attribution": "Anjar vu du palais.jpg — Eusebius, CC BY 3.0",
+      "features": [
+        "receding row of stone arches",
+        "open street between ruins"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

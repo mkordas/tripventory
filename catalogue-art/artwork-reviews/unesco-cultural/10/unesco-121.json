@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-121",
+    "svgSha256": "d42068aaf1401bfbc4492914e1fc1c3cede7f545366dfa9d3286458cf86b5bc6",
+    "placeSha256": "d5d9befc3ce06d26986ccaeab1667be287729342d1e82739aca103a5495041a2",
+    "briefSha256": "7e8319201cf1a7a8c6360e5976d9e1e7f6e35dfaeb0c18c5c9f783d16b57ae36",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dcad72ac89b83b59abf6ecefd24d24d7348369fd915f5623f4deb680e18b7db3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8404907975460123,
+        "nearestArtKey": "unesco-574",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad white Swayambhu dome",
+            "square harmika",
+            "tapering ringed gilded spire with umbrella"
+        ],
+        "notes": "A broad white dome carries a square harmika and a narrowing stack of gold rings capped with a clearly wider umbrella above the small shrine.",
+        "inputBinding": [
+            "d42068aaf1401bfbc4492914e1fc1c3cede7f545366dfa9d3286458cf86b5bc6",
+            "d5d9befc3ce06d26986ccaeab1667be287729342d1e82739aca103a5495041a2",
+            "7e8319201cf1a7a8c6360e5976d9e1e7f6e35dfaeb0c18c5c9f783d16b57ae36",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dcad72ac89b83b59abf6ecefd24d24d7348369fd915f5623f4deb680e18b7db3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad white Swayambhu dome",
+                    "craggy south peak above a snowy headwall",
+                    "steep straight-sided tower with a tiered gold finial",
+                    "massive truncated brick shrine with a long rising stair",
+                    "low white Maya Devi Temple with stepped parapet"
+                ],
+                "selectedCandidate": "broad white Swayambhu dome",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "broad white Swayambhu dome",
+                "inputBinding": [
+                    "d42068aaf1401bfbc4492914e1fc1c3cede7f545366dfa9d3286458cf86b5bc6",
+                    "d5d9befc3ce06d26986ccaeab1667be287729342d1e82739aca103a5495041a2",
+                    "7e8319201cf1a7a8c6360e5976d9e1e7f6e35dfaeb0c18c5c9f783d16b57ae36",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dcad72ac89b83b59abf6ecefd24d24d7348369fd915f5623f4deb680e18b7db3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a8d164d61a0b4893e06af4c5468e42573edd447c5229598c7e5b18746b061eaf"
+            }
+        ]
+    }
+}

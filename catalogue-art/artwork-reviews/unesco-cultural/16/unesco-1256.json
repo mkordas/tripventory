@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1256",
+    "svgSha256": "8d3546a160c04230306c9dd09986e48414c1d5f481952b78f8e2505d30d978ed",
+    "placeSha256": "d145eaa2326c256f209a984cbab13d2813e32fbe49c465370fd045a9a4526f41",
+    "briefSha256": "fa4b13c39ec1c59bef679cb75316003e85f78d7a4e8ed36d6d68704b97834457",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "43d8a04b058f4a784e0ed832e7042b28ab3006c39d3562c7ca103521178bd1e1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9171195652173912,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8015463917525774,
+        "nearestArtKey": "sight-forbidden-city",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curved roofline ending in a pedimented pavilion",
+            "cupola above the pavilion",
+            "inverted facade in the water mirror"
+        ],
+        "notes": "The concave roof rises to a pediment and lantern on the right. Reversed window rows and fragments of roof appear below the waterline.",
+        "inputBinding": [
+            "8d3546a160c04230306c9dd09986e48414c1d5f481952b78f8e2505d30d978ed",
+            "d145eaa2326c256f209a984cbab13d2813e32fbe49c465370fd045a9a4526f41",
+            "fa4b13c39ec1c59bef679cb75316003e85f78d7a4e8ed36d6d68704b97834457",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "43d8a04b058f4a784e0ed832e7042b28ab3006c39d3562c7ca103521178bd1e1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cordouan Lighthouse",
+                    "Bordeaux, Port of the Moon",
+                    "Canal du Midi",
+                    "Jurisdiction of Saint-Emilion",
+                    "Prehistoric Sites and Decorated Caves of the Vézère Valley"
+                ],
+                "selectedCandidate": "Bordeaux, Port of the Moon",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Bordeaux, Port of the Moon",
+                "inputBinding": [
+                    "8d3546a160c04230306c9dd09986e48414c1d5f481952b78f8e2505d30d978ed",
+                    "d145eaa2326c256f209a984cbab13d2813e32fbe49c465370fd045a9a4526f41",
+                    "fa4b13c39ec1c59bef679cb75316003e85f78d7a4e8ed36d6d68704b97834457",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "43d8a04b058f4a784e0ed832e7042b28ab3006c39d3562c7ca103521178bd1e1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2f31c600d036fcf196623946350e302fbaab2c63c26acf75baf034ab1112ae52"
+            }
+        ]
+    }
+}

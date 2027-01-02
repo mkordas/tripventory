@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1696",
+  "placeSha256": "0f100b43ac3562c6ed0f44c5f0774eae429ea7c905daf75581ee48d954af625a",
+  "briefSha256": "80134ce5d5121e6f723c1289ea6025da9d6c69e3bd4275621cbd314b70dba1c0",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Khinalig_village.jpg",
+      "title": "Khinalig village.jpg",
+      "author": "Nizinuri",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Khinalig village.jpg — Nizinuri, CC BY-SA 4.0",
+      "features": [
+        "tight mass of low stone houses climbing a rounded spur",
+        "narrow winding approach below the village",
+        "folded mountain slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:X%C4%B1nal%C4%B1q_%289%29.jpg",
+      "title": "Xınalıq (9).jpg",
+      "author": "Rəcəb Həsənbəyov",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Xınalıq (9).jpg — Rəcəb Həsənbəyov, CC BY-SA 4.0",
+      "features": [
+        "tight mass of low stone houses climbing a rounded spur",
+        "narrow winding approach below the village"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Az%C9%99rbaycan%2C_X%C4%B1nal%C4%B1q._Azerbaijan%2C_Khinalug.jpg",
+      "title": "Azərbaycan, Xınalıq. Azerbaijan, Khinalug.jpg",
+      "author": "Musa Abdulragimli",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Azərbaycan, Xınalıq. Azerbaijan, Khinalug.jpg — Musa Abdulragimli, CC BY-SA 4.0",
+      "features": [
+        "tight mass of low stone houses climbing a rounded spur",
+        "folded mountain slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

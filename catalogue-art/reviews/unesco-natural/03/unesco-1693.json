@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1693",
+  "placeSha256": "fdfef8ba2ecf79922eef0543f435fa86b9d37341842d282876ba23db5262da26",
+  "briefSha256": "1d53f9e507ed200d67f96cf9b53d0724fae4e96b96e79cf5ad80dbcd3536c017",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1693-008",
+    "rationale": "Repetek — Saxaul branches spread in the wind-shaped sand of Repetek."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Haloxylon_ammodendron.jpg",
+      "title": "Haloxylon ammodendron.jpg",
+      "author": "BáthoryPéter 22:58, 9 April 2008 (UTC)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Haloxylon ammodendron.jpg — BáthoryPéter 22:58, 9 April 2008 (UTC), CC BY-SA 4.0",
+      "features": [
+        "low forked saxaul with twisted woody base",
+        "fine upright sprays"
+      ],
+      "representativeComponent": "Repetek",
+      "componentScope": "COMPONENT",
+      "componentRef": "1693-008"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Karakum_Desert%2C_Turkmenistan.jpg",
+      "title": "Karakum Desert, Turkmenistan.jpg",
+      "author": "David Stanley",
+      "licence": "CC BY 2.0",
+      "attribution": "Karakum Desert, Turkmenistan.jpg — David Stanley, CC BY 2.0",
+      "features": [
+        "rippled Karakum sand"
+      ],
+      "representativeComponent": "Repetek",
+      "componentScope": "COMPONENT",
+      "componentRef": "1693-008"
+    }
+  ]
+}

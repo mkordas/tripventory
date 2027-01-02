@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1572",
+    "svgSha256": "10664068c673e95d6c9992f5cbea633dc193a949148a844d9d13063c8234e971",
+    "placeSha256": "a058b760f3325d0cc4cc117fab7d247ae94e25f06047a7e677e7861970e03727",
+    "briefSha256": "681c131ca17c0c1eacf1c6e36e8ba67dc4d7f4c0c71b8dfa282530534cddedb5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3370c89c74ba10b61235a50070dd587a62752aff0366dbc676088be4df06856a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8077803203661327,
+        "nearestArtKey": "unesco-703",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two tall central T-shaped limestone pillars",
+            "lower standing stones embedded in a round rubble wall",
+            "small rectangular basin at floor level"
+        ],
+        "notes": "Two tall T stones stand separately within a circular broken wall containing shorter uprights. A rectangular basin is visible between their feet.",
+        "inputBinding": [
+            "10664068c673e95d6c9992f5cbea633dc193a949148a844d9d13063c8234e971",
+            "a058b760f3325d0cc4cc117fab7d247ae94e25f06047a7e677e7861970e03727",
+            "681c131ca17c0c1eacf1c6e36e8ba67dc4d7f4c0c71b8dfa282530534cddedb5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3370c89c74ba10b61235a50070dd587a62752aff0366dbc676088be4df06856a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Arslantepe Mound",
+                    "Göbekli Tepe",
+                    "Great Mosque and Hospital of Divriği",
+                    "Nemrut Dağ",
+                    "Diyarbakır Fortress and Hevsel Gardens Cultural Landscape"
+                ],
+                "selectedCandidate": "Göbekli Tepe",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Göbekli Tepe",
+                "inputBinding": [
+                    "10664068c673e95d6c9992f5cbea633dc193a949148a844d9d13063c8234e971",
+                    "a058b760f3325d0cc4cc117fab7d247ae94e25f06047a7e677e7861970e03727",
+                    "681c131ca17c0c1eacf1c6e36e8ba67dc4d7f4c0c71b8dfa282530534cddedb5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3370c89c74ba10b61235a50070dd587a62752aff0366dbc676088be4df06856a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "189beb56da03be57436c247f3a92c69f4db66595abcfbc8ebf9d10badfefb6e7"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1138",
+    "svgSha256": "c6719fd9aeadabcc637b5c66595c0c6750c88fa43fa5c6d6696072cb9aaab168",
+    "placeSha256": "84e329105acaaef7384e9011c7fecbb4924d44e18b2a5e8e08fd7fd565d3760f",
+    "briefSha256": "2d6f165c471a7e0fe7d15b17f5d85c70d167413656f5a1a01369341884015f60",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3e9cd032aa8fd8ca8b50f63d2734d602cc7e8fe0e969b9d3b47e3582599fe599",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7227488151658767,
+        "nearestArtKey": "unesco-1259",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "thick blunt branches of cauliflower coral",
+            "small reef fish above the colony",
+            "tree-covered islet at the waterline"
+        ],
+        "notes": "Thick coral branches end in blunt rounded tips under three small reef fish. A low tree-covered islet sits above the waterline.",
+        "inputBinding": [
+            "c6719fd9aeadabcc637b5c66595c0c6750c88fa43fa5c6d6696072cb9aaab168",
+            "84e329105acaaef7384e9011c7fecbb4924d44e18b2a5e8e08fd7fd565d3760f",
+            "2d6f165c471a7e0fe7d15b17f5d85c70d167413656f5a1a01369341884015f60",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3e9cd032aa8fd8ca8b50f63d2734d602cc7e8fe0e969b9d3b47e3582599fe599",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "harpy eagle with divided crest",
+                    "thick blunt branches of cauliflower coral",
+                    "crooked emergent tree with an uneven crown",
+                    "wide winding Atrato channel",
+                    "group of hammerheads with broad scalloped heads"
+                ],
+                "selectedCandidate": "thick blunt branches of cauliflower coral",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "thick blunt branches of cauliflower coral",
+                "inputBinding": [
+                    "c6719fd9aeadabcc637b5c66595c0c6750c88fa43fa5c6d6696072cb9aaab168",
+                    "84e329105acaaef7384e9011c7fecbb4924d44e18b2a5e8e08fd7fd565d3760f",
+                    "2d6f165c471a7e0fe7d15b17f5d85c70d167413656f5a1a01369341884015f60",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3e9cd032aa8fd8ca8b50f63d2734d602cc7e8fe0e969b9d3b47e3582599fe599",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2dc4c1ad84c057b12d8941260639899e20f3af64f1bb64f43f4ad3544feaf263"
+            }
+        ]
+    }
+}

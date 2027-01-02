@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1450",
+    "svgSha256": "a1cf012f87a3a169b60233b05ea5f39e35d92ffaebec95eb53ea010c31aebbb5",
+    "placeSha256": "d39ce2b495e2e0ab4ee4af21a678a3eefc708bca9a369148f8bd98e0b8e559f3",
+    "briefSha256": "abf70c1b6f20eb5f84f79cbbdb8e98d19b65a06d259d2e837a0f44f11fdf8fa4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6903be307f10264b67ebd1528c8d19916bbe2842384eb55d187a29b0823edbb6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/coast9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8451776649746193,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving dry stone enclosure wall",
+            "low lintelled entry",
+            "irregular interlocking stones"
+        ],
+        "notes": "Uneven interlocking stones form a thick curving enclosure. A broad horizontal lintel bridges the low dark entrance on the left.",
+        "inputBinding": [
+            "a1cf012f87a3a169b60233b05ea5f39e35d92ffaebec95eb53ea010c31aebbb5",
+            "d39ce2b495e2e0ab4ee4af21a678a3eefc708bca9a369148f8bd98e0b8e559f3",
+            "abf70c1b6f20eb5f84f79cbbdb8e98d19b65a06d259d2e837a0f44f11fdf8fa4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6903be307f10264b67ebd1528c8d19916bbe2842384eb55d187a29b0823edbb6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sacred Mijikenda Kaya Forests",
+                    "The Historic Town and Archaeological Site of Gedi",
+                    "Lamu Old Town",
+                    "Fort Jesus, Mombasa",
+                    "Thimlich Ohinga Archaeological Site"
+                ],
+                "selectedCandidate": "Thimlich Ohinga Archaeological Site",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Thimlich Ohinga Archaeological Site",
+                "inputBinding": [
+                    "a1cf012f87a3a169b60233b05ea5f39e35d92ffaebec95eb53ea010c31aebbb5",
+                    "d39ce2b495e2e0ab4ee4af21a678a3eefc708bca9a369148f8bd98e0b8e559f3",
+                    "abf70c1b6f20eb5f84f79cbbdb8e98d19b65a06d259d2e837a0f44f11fdf8fa4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6903be307f10264b67ebd1528c8d19916bbe2842384eb55d187a29b0823edbb6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8cbc88de7516c560da9b4c72f8e491a541f8dc0c97b83981fd8f145882bf94e9"
+            }
+        ]
+    }
+}

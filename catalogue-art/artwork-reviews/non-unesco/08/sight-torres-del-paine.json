@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-torres-del-paine",
+    "svgSha256": "9d2ad6d01f8665c123b175838972f09a7f68e24fb5bb3a0025a251090c244f95",
+    "placeSha256": "8442ccc903448e5c11dd0735a0b00a876f52036a2d2920b3d5c68d70ef84c21b",
+    "briefSha256": "e50ca471e8f7790481829c88255884a1edbcefa281e39745d4a80db9ff521ea2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2c2e78ba1a28fe32a64dced739dee37f4b3a9b7c3ef1e3d6b8c4db5e7b4e27d3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pac8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8259803921568627,
+        "nearestArtKey": "sight-k2",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three narrow granite towers",
+            "steep rock and scree bases",
+            "glacial lake foreground"
+        ],
+        "notes": "Three steep granite shafts rise above a sloping apron of rock and scree, with the shorter tower on the left. The dark valley sides frame a turquoise glacial lake.",
+        "inputBinding": [
+            "9d2ad6d01f8665c123b175838972f09a7f68e24fb5bb3a0025a251090c244f95",
+            "8442ccc903448e5c11dd0735a0b00a876f52036a2d2920b3d5c68d70ef84c21b",
+            "e50ca471e8f7790481829c88255884a1edbcefa281e39745d4a80db9ff521ea2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2c2e78ba1a28fe32a64dced739dee37f4b3a9b7c3ef1e3d6b8c4db5e7b4e27d3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Los Alerces National Park",
+                    "Torres del Paine",
+                    "Ischigualasto / Talampaya Natural Parks",
+                    "Península Valdés",
+                    "Los Glaciares National Park"
+                ],
+                "selectedCandidate": "Torres del Paine",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Torres del Paine",
+                "inputBinding": [
+                    "9d2ad6d01f8665c123b175838972f09a7f68e24fb5bb3a0025a251090c244f95",
+                    "8442ccc903448e5c11dd0735a0b00a876f52036a2d2920b3d5c68d70ef84c21b",
+                    "e50ca471e8f7790481829c88255884a1edbcefa281e39745d4a80db9ff521ea2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2c2e78ba1a28fe32a64dced739dee37f4b3a9b7c3ef1e3d6b8c4db5e7b4e27d3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "530f4c2ae40bf6304252ae91411855abacb73e9cb452a800b17c9eeb10b2bda9"
+            }
+        ]
+    }
+}

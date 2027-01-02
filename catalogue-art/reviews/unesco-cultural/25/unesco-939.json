@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-939",
+  "placeSha256": "596184c797e385da3b9aa1895d97644d71328fdd657a7485d6f5f3ca720836b7",
+  "briefSha256": "ab0f498342229e8887951428ff7e5b1036e9962fdcbed5f0c9b55a4bd5b1454b",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Xochicalcotempleofinscriptions.jpg",
+      "title": "Xochicalcotempleofinscriptions.jpg",
+      "author": "·Maunus·ƛ·",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Xochicalcotempleofinscriptions.jpg — ·Maunus·ƛ·, CC BY-SA 3.0",
+      "features": [
+        "sloping stone relief wall with undulating feathered coils",
+        "projecting rectangular panel band",
+        "broken stone crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Xochicalco_Serpiente_Emplumada_GR.jpg",
+      "title": "Xochicalco Serpiente Emplumada GR.jpg",
+      "author": "Giovani V",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Xochicalco Serpiente Emplumada GR.jpg — Giovani V, CC BY-SA 3.0",
+      "features": [
+        "sloping stone relief wall with undulating feathered coils",
+        "projecting rectangular panel band",
+        "broken stone crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

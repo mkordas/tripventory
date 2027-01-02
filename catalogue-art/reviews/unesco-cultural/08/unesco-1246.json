@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1246",
+  "placeSha256": "927036d7f9c34d0c7a3c710955f14eef28deb8d2c25e45e9267c0244721dd7c2",
+  "briefSha256": "9fc5cf946fed981a9e2dc2ee3c86ab11d68e15d3e5a5354dc44bebe49a5cdb4a",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1246-001",
+    "rationale": "Ginzan Sakunouchi (1246bis-001a, catalogue 1246-001) — A low framed entrance gives way to the squared rock passage in the mining area."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iwami_Ginzan_Silver_Mine%2C_Ryugenji_Mabu_Mine_Shaft_001.JPG",
+      "title": "Iwami Ginzan Silver Mine, Ryugenji Mabu Mine Shaft 001.JPG",
+      "author": "Yama 1009",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Iwami Ginzan Silver Mine, Ryugenji Mabu Mine Shaft 001.JPG — Yama 1009, CC BY-SA 3.0",
+      "features": [
+        "dark rectangular mine passage",
+        "low framed portal with a mossy cap",
+        "wooded banks flanking the approach"
+      ],
+      "representativeComponent": "Ginzan Sakunouchi (1246bis-001a, catalogue 1246-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1246-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iwami_Silver_Mine_Ryugenji_Tunnel_001.jpg",
+      "title": "Iwami Silver Mine Ryugenji Tunnel 001.jpg",
+      "author": "Naokijp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Iwami Silver Mine Ryugenji Tunnel 001.jpg — Naokijp, CC BY-SA 4.0",
+      "features": [
+        "dark rectangular mine passage"
+      ],
+      "representativeComponent": "Ginzan Sakunouchi (1246bis-001a, catalogue 1246-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1246-001"
+    }
+  ]
+}

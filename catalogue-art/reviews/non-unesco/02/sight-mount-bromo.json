@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-bromo",
+  "placeSha256": "8968ad7fe87fcc704c4a17ab80bdbe0b148527f9fb19eb5165a15056be3c3e7e",
+  "briefSha256": "f8c6a26f3d96b426484f76f0a3742877df73e1884ac4ecb9ecbefb90b12160a9",
+  "author": "Codex /root/south",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Bromo_at_sunrise%2C_showing_its_volcanoes_and_Mount_Semeru_%28background%29.jpg",
+      "title": "Mount Bromo at sunrise, showing its volcanoes and Mount Semeru (background).jpg",
+      "author": "Thomas Hirsch (= user Ravn)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mount Bromo at sunrise, showing its volcanoes and Mount Semeru (background).jpg — Thomas Hirsch (= user Ravn), CC BY-SA 3.0",
+      "features": [
+        "low crater of Bromo with a pale plume",
+        "fluted cone of Batok"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Bromo_panorama.jpg",
+      "title": "Mount Bromo panorama.jpg",
+      "author": "Robert Machacek (lighthunt.net)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mount Bromo panorama.jpg — Robert Machacek (lighthunt.net), CC BY-SA 3.0",
+      "features": [
+        "fluted cone of Batok",
+        "flat sandy caldera floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

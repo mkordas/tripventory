@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1026",
+    "svgSha256": "4d4e51fedbb810aeede2c1dfcc244156637621818d01576697e55c5253a12bc9",
+    "placeSha256": "7ab8cef2e024e1f02841a2b6136db19f6f19738075528c68e2d5f57bfac832cd",
+    "briefSha256": "0ecf4109b4c93cfb1bcda3699ce718ec0552a8ba6f0ff6dbfa23859963f2bf93",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6a80677c5c6d52ee1f1df7469d9f51d6b15ce1b3a15a9285d1d49484767fcf71",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8121693121693122,
+        "nearestArtKey": "unesco-1709",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rolling fields with a line of slender cypresses",
+            "small farmhouse on a separate hilltop",
+            "curving track up the slope"
+        ],
+        "notes": "A winding track climbs through rolling fields to a small hilltop house. A separate line of tall narrow cypresses follows the nearer ridge.",
+        "inputBinding": [
+            "4d4e51fedbb810aeede2c1dfcc244156637621818d01576697e55c5253a12bc9",
+            "7ab8cef2e024e1f02841a2b6136db19f6f19738075528c68e2d5f57bfac832cd",
+            "0ecf4109b4c93cfb1bcda3699ce718ec0552a8ba6f0ff6dbfa23859963f2bf93",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6a80677c5c6d52ee1f1df7469d9f51d6b15ce1b3a15a9285d1d49484767fcf71",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Florence Cathedral",
+                    "Historic Centre of Siena",
+                    "Historic Centre of the City of Pienza",
+                    "Historic Centre of San Gimignano",
+                    "Val d'Orcia"
+                ],
+                "selectedCandidate": "Val d'Orcia",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Val d'Orcia",
+                "inputBinding": [
+                    "4d4e51fedbb810aeede2c1dfcc244156637621818d01576697e55c5253a12bc9",
+                    "7ab8cef2e024e1f02841a2b6136db19f6f19738075528c68e2d5f57bfac832cd",
+                    "0ecf4109b4c93cfb1bcda3699ce718ec0552a8ba6f0ff6dbfa23859963f2bf93",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6a80677c5c6d52ee1f1df7469d9f51d6b15ce1b3a15a9285d1d49484767fcf71",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1b2d7093685071296f6348e6a8839dc5e8f0e7ddb6d505640daa2dfec00333d0"
+            }
+        ]
+    }
+}

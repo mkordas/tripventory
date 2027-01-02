@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-158",
+  "placeSha256": "b303a40fdaad433f74301709a75fe0fd843b0265b457943cfb8d6d409abb1996",
+  "briefSha256": "b70aefc2b071f6a7d352fe16c679956da23631886f21b47f9e61c77264e4cd88",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Head_Smashed_in_Buffalo_Jump_Cliffside_View.jpg",
+      "title": "Head Smashed in Buffalo Jump Cliffside View.jpg",
+      "author": "XeresNelro",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Head Smashed in Buffalo Jump Cliffside View.jpg — XeresNelro, CC BY-SA 4.0",
+      "features": [
+        "abrupt broken sandstone escarpment",
+        "long grassy rim",
+        "sloping prairie below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bottom_Cliff_Head-Smashed-In_Buffalo_Jump.jpg",
+      "title": "Bottom Cliff Head-Smashed-In Buffalo Jump.jpg",
+      "author": "Pazakui",
+      "licence": "CC BY 4.0",
+      "attribution": "Bottom Cliff Head-Smashed-In Buffalo Jump.jpg — Pazakui, CC BY 4.0",
+      "features": [
+        "abrupt broken sandstone escarpment",
+        "sloping prairie below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

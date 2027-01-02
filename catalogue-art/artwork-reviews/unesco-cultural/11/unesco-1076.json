@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1076",
+    "svgSha256": "f81dd3edb5bad40924889c62840560d9bf59601d632fa54dc11be2210f3e9f64",
+    "placeSha256": "16173d3bd7f25010ee87955be0570ad5e34b6124dbda96e86f34917f29426e52",
+    "briefSha256": "6385c38ddd9570abf47aac87dc451fa06a72b9662b46a6e2a237cf3fc142386f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1976f318eccff6a205c2cd8783d589b887c91641fe1dec35f00f1f35d856bafa",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8429561200923787,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "left-facing aurochs outline with a raised shoulder",
+            "angular muzzle and long leg grooves",
+            "rough pitted stone face"
+        ],
+        "notes": "A dark left-facing outline with a raised shoulder, sloping angular muzzle and long leg grooves crosses the pitted warm stone.",
+        "inputBinding": [
+            "f81dd3edb5bad40924889c62840560d9bf59601d632fa54dc11be2210f3e9f64",
+            "16173d3bd7f25010ee87955be0570ad5e34b6124dbda96e86f34917f29426e52",
+            "6385c38ddd9570abf47aac87dc451fa06a72b9662b46a6e2a237cf3fc142386f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1976f318eccff6a205c2cd8783d589b887c91641fe1dec35f00f1f35d856bafa",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "left-facing aurochs outline with a raised shoulder",
+                    "two tiers of broad central shebeke windows",
+                    "tight mass of low stone houses climbing a rounded spur",
+                    "round stone tower with tall projecting buttress",
+                    "massive stone Naryn-Kala fortress walls"
+                ],
+                "selectedCandidate": "left-facing aurochs outline with a raised shoulder",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "left-facing aurochs outline with a raised shoulder",
+                "inputBinding": [
+                    "f81dd3edb5bad40924889c62840560d9bf59601d632fa54dc11be2210f3e9f64",
+                    "16173d3bd7f25010ee87955be0570ad5e34b6124dbda96e86f34917f29426e52",
+                    "6385c38ddd9570abf47aac87dc451fa06a72b9662b46a6e2a237cf3fc142386f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1976f318eccff6a205c2cd8783d589b887c91641fe1dec35f00f1f35d856bafa",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "82acc5cb994f350d746796e664d556c847768be0910cb0aff5d0aec7ad9048bd"
+            }
+        ]
+    }
+}

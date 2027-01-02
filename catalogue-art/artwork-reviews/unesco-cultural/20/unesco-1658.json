@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1658",
+    "svgSha256": "aee00a5e3d6b834aca2d9c1e29ae2866ccde80d887433c6d05af0f898c1c832c",
+    "placeSha256": "53423f43bee4f1bd06dc383840b9bb093de41cab2850a5beff2866fb08383221",
+    "briefSha256": "88b4ec000d04027db8d44fe75f21983f6afaea13a2bb7456915d559af54a3863",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d4a8427ef1d6e04c4d550da67f5b32cf89890d9a33d6cd89c172b6802bde495b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8017817371937639,
+        "nearestArtKey": "unesco-1581",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "seven brick arches of Kuldīga bridge",
+            "broad stone pier feet",
+            "low rippling Venta falls"
+        ],
+        "notes": "Seven diminishing brick arches rest on spreading grey stone feet. A low diagonal strip of white water marks the Venta falls in front.",
+        "inputBinding": [
+            "aee00a5e3d6b834aca2d9c1e29ae2866ccde80d887433c6d05af0f898c1c832c",
+            "53423f43bee4f1bd06dc383840b9bb093de41cab2850a5beff2866fb08383221",
+            "88b4ec000d04027db8d44fe75f21983f6afaea13a2bb7456915d559af54a3863",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d4a8427ef1d6e04c4d550da67f5b32cf89890d9a33d6cd89c172b6802bde495b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Struve Geodetic Arc",
+                    "Hanseatic Town of Visby",
+                    "Curonian Spit",
+                    "Old town of Kuldīga",
+                    "Historic Centre of Riga"
+                ],
+                "selectedCandidate": "Old town of Kuldīga",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Old town of Kuldīga",
+                "inputBinding": [
+                    "aee00a5e3d6b834aca2d9c1e29ae2866ccde80d887433c6d05af0f898c1c832c",
+                    "53423f43bee4f1bd06dc383840b9bb093de41cab2850a5beff2866fb08383221",
+                    "88b4ec000d04027db8d44fe75f21983f6afaea13a2bb7456915d559af54a3863",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d4a8427ef1d6e04c4d550da67f5b32cf89890d9a33d6cd89c172b6802bde495b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a3ed6d21a55044576bbcc1026ea5c24adf1945a57cc818caddbee9641b67e489"
+            }
+        ]
+    }
+}

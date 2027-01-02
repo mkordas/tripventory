@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-990",
+    "svgSha256": "346680ddb4a8248e20853018f9783923ea55881d4223a8af3d40f9bd9a58ce65",
+    "placeSha256": "cea3c2a106798fac726888241a70972f5746889fce31b348228cd771d44b6776",
+    "briefSha256": "231983ea9a3db739164584b4cb1e4f95bd545f03a292007b899989c251c01ff9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f419bdb9c2ed7b6e4f93c929cbaf7a24bc466ea5211492d6893dd71653909c04",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7853658536585366,
+        "nearestArtKey": "unesco-1262",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "upper gabled church rising above a lower arched entrance",
+            "square bell tower with paired bands of openings",
+            "arcaded walks along the lower square"
+        ],
+        "notes": "A gabled church rises behind the lower arched entrance. The square tower has two bands of openings, and arcades line both sides of the square.",
+        "inputBinding": [
+            "346680ddb4a8248e20853018f9783923ea55881d4223a8af3d40f9bd9a58ce65",
+            "cea3c2a106798fac726888241a70972f5746889fce31b348228cd771d44b6776",
+            "231983ea9a3db739164584b4cb1e4f95bd545f03a292007b899989c251c01ff9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f419bdb9c2ed7b6e4f93c929cbaf7a24bc466ea5211492d6893dd71653909c04",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "horseshoe-shaped historic theatre auditorium in section",
+                    "Pienza's symmetrical Renaissance cathedral facade",
+                    "twin slender turret towers on Ducal Palace facade",
+                    "upper gabled church rising above a lower arched entrance",
+                    "small Lombard Tempietto stone and stucco interior arch"
+                ],
+                "selectedCandidate": "upper gabled church rising above a lower arched entrance",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "upper gabled church rising above a lower arched entrance",
+                "inputBinding": [
+                    "346680ddb4a8248e20853018f9783923ea55881d4223a8af3d40f9bd9a58ce65",
+                    "cea3c2a106798fac726888241a70972f5746889fce31b348228cd771d44b6776",
+                    "231983ea9a3db739164584b4cb1e4f95bd545f03a292007b899989c251c01ff9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f419bdb9c2ed7b6e4f93c929cbaf7a24bc466ea5211492d6893dd71653909c04",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8dc0ea6236c4f24b7bec31c0a82f0ac9516a95a75d886bcc906f7aa2f4837894"
+            }
+        ]
+    }
+}

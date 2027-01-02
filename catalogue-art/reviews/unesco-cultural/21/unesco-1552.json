@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1552",
+  "placeSha256": "c38eb23470a8dc3082f910a8de5a93150cfb6d665c0c869ebae0112c60649e98",
+  "briefSha256": "1fb2d9a815ecef4ab630670d9a120ec16055d77a276d77ccd00d36c458e5835d",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Catalina_monulesti.jpg",
+      "title": "Catalina monulesti.jpg",
+      "author": "RMGC",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Catalina monulesti.jpg — RMGC, CC BY-SA 4.0",
+      "features": [
+        "rough hewn trapezoidal gold gallery",
+        "broken stone on the descending floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rosia_Montana.jpg",
+      "title": "Rosia Montana.jpg",
+      "author": "Daniel Tara (eredeti feltöltő)",
+      "licence": "Public Domain",
+      "attribution": "Rosia Montana.jpg — Daniel Tara (eredeti feltöltő), Public Domain",
+      "features": [
+        "village among wooded hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

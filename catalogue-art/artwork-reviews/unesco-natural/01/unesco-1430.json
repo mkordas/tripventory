@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1430",
+    "svgSha256": "d7b8ccb2d86b252a83ad7827ad63552d074da76e55906f521260a091bfefb3ae",
+    "placeSha256": "f570a1e9308d91249a081a759ae90d0648e023d719705fba910363d515da1672",
+    "briefSha256": "73d6bd4dd6fbd8cf6fef996619170fc3555fc922c58028e5c3f471f192c0a037",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e07fcbf1325e3ac0720d5c54bd49b2b526805d780c174056a4a8a9775f232aa5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.754054054054054,
+        "nearestArtKey": "sight-namib",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "bare forked camel thorn",
+            "sweeping orange dune",
+            "pale dry pan"
+        ],
+        "notes": "A bare crooked trunk forks above the sweeping orange dune and casts a narrow shadow on the pale dry pan.",
+        "inputBinding": [
+            "d7b8ccb2d86b252a83ad7827ad63552d074da76e55906f521260a091bfefb3ae",
+            "f570a1e9308d91249a081a759ae90d0648e023d719705fba910363d515da1672",
+            "73d6bd4dd6fbd8cf6fef996619170fc3555fc922c58028e5c3f471f192c0a037",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e07fcbf1325e3ac0720d5c54bd49b2b526805d780c174056a4a8a9775f232aa5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Namib Sand Sea",
+                    "Okavango Delta",
+                    "Vredefort Dome",
+                    "Cape Floral Region Protected Areas",
+                    "Etosha National Park"
+                ],
+                "selectedCandidate": "Namib Sand Sea",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Namib Sand Sea",
+                "inputBinding": [
+                    "d7b8ccb2d86b252a83ad7827ad63552d074da76e55906f521260a091bfefb3ae",
+                    "f570a1e9308d91249a081a759ae90d0648e023d719705fba910363d515da1672",
+                    "73d6bd4dd6fbd8cf6fef996619170fc3555fc922c58028e5c3f471f192c0a037",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e07fcbf1325e3ac0720d5c54bd49b2b526805d780c174056a4a8a9775f232aa5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3ed172e948800ad39c989fe8136e830ae42479fff5adf767ca0c3b93a7451999"
+            }
+        ]
+    }
+}

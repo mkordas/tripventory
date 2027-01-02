@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1643",
+  "placeSha256": "400e3e2155a2c1443d636bc9ddf2da5d7970a50418fe956244710f8b66c6fd1a",
+  "briefSha256": "42093e04fbd0e1afa28acada29bace911eb713a4fdb726e16b33ebafca18279c",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1643-003",
+    "rationale": "Promenade along the Embankments and Bridges of the Ljubljanica River (1643bis-003; pinned 1643-003) — Plečnik widened the crossing by adding two pedestrian routes to the older stone bridge."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ljubljana%2C_triple_bridge_with_flower_shop-tempietto_to_the_right.jpg",
+      "title": "Ljubljana, triple bridge with flower shop-tempietto to the right.jpg",
+      "author": "Petar Milošević",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ljubljana, triple bridge with flower shop-tempietto to the right.jpg — Petar Milošević, CC BY-SA 4.0",
+      "features": [
+        "wide centre bridge flanked by two splayed footbridges",
+        "pale turned balustrades"
+      ],
+      "representativeComponent": "Promenade along the Embankments and Bridges of the Ljubljanica River (1643bis-003; pinned 1643-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1643-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ljubljana%2C_Tromostovje_%287%29.jpg",
+      "title": "Ljubljana, Tromostovje (7).jpg",
+      "author": "Palickap",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ljubljana, Tromostovje (7).jpg — Palickap, CC BY-SA 4.0",
+      "features": [
+        "wide centre bridge flanked by two splayed footbridges",
+        "pale turned balustrades"
+      ],
+      "representativeComponent": "Promenade along the Embankments and Bridges of the Ljubljanica River (1643bis-003; pinned 1643-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1643-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Triple_Bridge_and_Preseren_Square_fron_the_Ljubljanica.jpg",
+      "title": "Triple Bridge and Preseren Square fron the Ljubljanica.jpg",
+      "author": "Valerio2468",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Triple Bridge and Preseren Square fron the Ljubljanica.jpg — Valerio2468, CC BY-SA 4.0",
+      "features": [
+        "pale turned balustrades",
+        "river visible between decks"
+      ],
+      "representativeComponent": "Promenade along the Embankments and Bridges of the Ljubljanica River (1643bis-003; pinned 1643-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1643-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Triple_Bridge%2C_Ljubljana.jpg",
+      "title": "Triple Bridge, Ljubljana.jpg",
+      "author": "Thomas Ledl",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Triple Bridge, Ljubljana.jpg — Thomas Ledl, CC BY-SA 4.0",
+      "features": [
+        "wide centre bridge flanked by two splayed footbridges",
+        "pale turned balustrades"
+      ],
+      "representativeComponent": "Promenade along the Embankments and Bridges of the Ljubljanica River (1643bis-003; pinned 1643-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1643-003"
+    }
+  ]
+}

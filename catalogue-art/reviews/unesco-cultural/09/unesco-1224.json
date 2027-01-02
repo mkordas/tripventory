@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1224",
+  "placeSha256": "c71544b00529d77ffd411832afb5d13d4cfc0054cb4b04b743413d52e8ba86e3",
+  "briefSha256": "90e309861d1788e23682f3adfad036045448cb4531c369373146e919738d5b74",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Preah_Vihear_Temple_Cambodia_001.jpg",
+      "title": "Preah Vihear Temple Cambodia 001.jpg",
+      "author": "Tetsuya Kitahata",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Preah Vihear Temple Cambodia 001.jpg — Tetsuya Kitahata, CC BY-SA 4.0",
+      "features": [
+        "long causeway between broken stone borders",
+        "low gateway wings",
+        "central pediment with raised tips"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Prasat_Preah_Vihear1.jpg",
+      "title": "Prasat Preah Vihear1.jpg",
+      "author": "Clemens Schmillen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Prasat Preah Vihear1.jpg — Clemens Schmillen, CC BY-SA 4.0",
+      "features": [
+        "low gateway wings",
+        "central pediment with raised tips"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

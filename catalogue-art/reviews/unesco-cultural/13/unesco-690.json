@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-690",
+  "placeSha256": "94ba4d0f5b19ae37c860baaeaa7814d0b291013415d6e11a9a28774b7634b6b0",
+  "briefSha256": "84accc99a9bb9acbefb283fb6bdba1f3c6f19877e20239bbfb27d57f8e2d0bb4",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:KLG_4953_CZ_-_%C5%BD%C4%8F%C3%A1r_nad_S%C3%A1zavou%2C_Wallfahrtskirche_Zelen%C3%A1_Hora.jpg",
+      "title": "KLG 4953 CZ - Žďár nad Sázavou, Wallfahrtskirche Zelená Hora.jpg",
+      "author": "Wolkenkratzer",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "KLG 4953 CZ - Žďár nad Sázavou, Wallfahrtskirche Zelená Hora.jpg — Wolkenkratzer, CC BY-SA 4.0",
+      "features": [
+        "scalloped star-like cloister ring",
+        "central many-sided church with dark domed roof and lantern"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kostel_svat%C3%A9ho_Jana_Nepomuck%C3%A9ho_%283%29.jpg",
+      "title": "Kostel svatého Jana Nepomuckého (3).jpg",
+      "author": "Aqalexor",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kostel svatého Jana Nepomuckého (3).jpg — Aqalexor, CC BY-SA 4.0",
+      "features": [
+        "scalloped star-like cloister ring",
+        "central many-sided church with dark domed roof and lantern",
+        "pointed openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kostel_sv._Jana_Nepomuck%C3%A9ho_%28%C5%BD%C4%8F%C3%A1r_nad_S%C3%A1zavou%29%2C_Zelen%C3%A1_hora%2C_%C5%BD%C4%8F%C3%A1r_nad_S%C3%A1zavou_1.JPG",
+      "title": "Kostel sv. Jana Nepomuckého (Žďár nad Sázavou), Zelená hora, Žďár nad Sázavou 1.JPG",
+      "author": "Bjalek Michal",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kostel sv. Jana Nepomuckého (Žďár nad Sázavou), Zelená hora, Žďár nad Sázavou 1.JPG — Bjalek Michal, CC BY-SA 3.0",
+      "features": [
+        "scalloped star-like cloister ring",
+        "pointed openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

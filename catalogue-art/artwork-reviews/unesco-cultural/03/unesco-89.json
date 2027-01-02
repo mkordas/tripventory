@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-89",
+    "svgSha256": "1c8db82d5340b0c82786849a1f4ecc218ca2a71fcb9a2cd0d2ae0eebe7b66a9e",
+    "placeSha256": "1d198a6f0e186eb89cf3d6eacb1ca97b3feb5851b85645bedfe6387945501bef",
+    "briefSha256": "1f78f87ea4ecb9988b6949b08c95ae6aaff57a2904df70ee2ee45d813384d26b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7ef81601e479b5d40e8e010b77fb97e8c46145ed38831152f52082ac642b9eb3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8047138047138047,
+        "nearestArtKey": "unesco-1268",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "square lower tower and cylindrical shaft with outside stair",
+            "open upper lantern with rounded cap",
+            "low mosque wall"
+        ],
+        "notes": "A diagonal external stair wraps the transition from square base to rounded shaft. The open lantern has a rounded cap far above the low wall.",
+        "inputBinding": [
+            "1c8db82d5340b0c82786849a1f4ecc218ca2a71fcb9a2cd0d2ae0eebe7b66a9e",
+            "1d198a6f0e186eb89cf3d6eacb1ca97b3feb5851b85645bedfe6387945501bef",
+            "1f78f87ea4ecb9988b6949b08c95ae6aaff57a2904df70ee2ee45d813384d26b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7ef81601e479b5d40e8e010b77fb97e8c46145ed38831152f52082ac642b9eb3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three overlapping main pyramids",
+                    "square lower tower and cylindrical shaft with outside stair",
+                    "small rectangular tomb opening",
+                    "high buttressed enclosure wall",
+                    "single surviving arch across a narrow street"
+                ],
+                "selectedCandidate": "square lower tower and cylindrical shaft with outside stair",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "square lower tower and cylindrical shaft with outside stair",
+                "inputBinding": [
+                    "1c8db82d5340b0c82786849a1f4ecc218ca2a71fcb9a2cd0d2ae0eebe7b66a9e",
+                    "1d198a6f0e186eb89cf3d6eacb1ca97b3feb5851b85645bedfe6387945501bef",
+                    "1f78f87ea4ecb9988b6949b08c95ae6aaff57a2904df70ee2ee45d813384d26b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7ef81601e479b5d40e8e010b77fb97e8c46145ed38831152f52082ac642b9eb3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d573c570a5f9cc77d77624c567d73e6097b85cd4c9a49d1eceeb27dd0eb27a49"
+            }
+        ]
+    }
+}

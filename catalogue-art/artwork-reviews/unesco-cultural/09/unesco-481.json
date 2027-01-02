@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-481",
+    "svgSha256": "2b158225d41a80ba083614a05aa7eff0ad693905ad4d991ca0a33e701791c535",
+    "placeSha256": "dca71f2a1e94b9edc55c03b30ad49b0a692f336035f5c91d7d51d210e4fe1e8e",
+    "briefSha256": "bb22b81583caed64d9b930d42f9d9558b602756748859fb3e2cad2520f7f4be8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4e71f7969667e300f6c2083ad1c4d1095207130ff5f2993ba6b13cd4e6010af3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.821656050955414,
+        "nearestArtKey": "unesco-1194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "avenue of stone posts diminishing into the distance",
+            "long straight paved path",
+            "mountain rising behind stepped terraces"
+        ],
+        "notes": "The straight line of paving passes between diminishing ranks of stone posts. The stepped ascent nestles below a peak at upper right.",
+        "inputBinding": [
+            "2b158225d41a80ba083614a05aa7eff0ad693905ad4d991ca0a33e701791c535",
+            "dca71f2a1e94b9edc55c03b30ad49b0a692f336035f5c91d7d51d210e4fe1e8e",
+            "bb22b81583caed64d9b930d42f9d9558b602756748859fb3e2cad2520f7f4be8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4e71f7969667e300f6c2083ad1c4d1095207130ff5f2993ba6b13cd4e6010af3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Temple of Preah Vihear",
+                    "Koh Ker: Archaeological Site of Ancient Lingapura or Chok Gargyar",
+                    "Vat Phou and Associated Ancient Settlements within the Champasak Cultural Landscape",
+                    "Megalithic Jar Sites in Xiengkhuang – Plain of Jars",
+                    "Town of Luang Prabang"
+                ],
+                "selectedCandidate": "Vat Phou and Associated Ancient Settlements within the Champasak Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Vat Phou and Associated Ancient Settlements within the Champasak Cultural Landscape",
+                "inputBinding": [
+                    "2b158225d41a80ba083614a05aa7eff0ad693905ad4d991ca0a33e701791c535",
+                    "dca71f2a1e94b9edc55c03b30ad49b0a692f336035f5c91d7d51d210e4fe1e8e",
+                    "bb22b81583caed64d9b930d42f9d9558b602756748859fb3e2cad2520f7f4be8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4e71f7969667e300f6c2083ad1c4d1095207130ff5f2993ba6b13cd4e6010af3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7535a75546febced26a6c446180e575abc387eefb7c21578b55addef6d5842ec"
+            }
+        ]
+    }
+}

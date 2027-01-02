@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1435",
+    "svgSha256": "cf408aaf1f693d01f915fefca4ee9e0bb46b08cb1f02a3b557ff17e4ac7ea456",
+    "placeSha256": "1ac553c83e2b4b00bd9db89dc28b2170978ce1d6198ad4f502212f9aa1799a00",
+    "briefSha256": "b2d3368ecc9b2d85009c0d5d30838441fc8a23561513a0f12b6b2f3e9acdaad2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c465bb5e809e37bc42fd39c242640f96e9d0366ec1dafba5ec4c8da93f1cc3c0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.843400447427293,
+        "nearestArtKey": "unesco-1730",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "six concentric C-shaped earthen ridges",
+            "large Mound A beyond the outer arc",
+            "winding bayou edge"
+        ],
+        "notes": "Six segmented C-shaped bands open toward the winding blue edge. A distinct raised mound sits beyond the outer bank on the left.",
+        "inputBinding": [
+            "cf408aaf1f693d01f915fefca4ee9e0bb46b08cb1f02a3b557ff17e4ac7ea456",
+            "1ac553c83e2b4b00bd9db89dc28b2170978ce1d6198ad4f502212f9aa1799a00",
+            "b2d3368ecc9b2d85009c0d5d30838441fc8a23561513a0f12b6b2f3e9acdaad2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c465bb5e809e37bc42fd39c242640f96e9d0366ec1dafba5ec4c8da93f1cc3c0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cahokia Mounds State Historic Site",
+                    "Hopewell Ceremonial Earthworks",
+                    "The 20th-Century Architecture of Frank Lloyd Wright",
+                    "San Antonio Missions",
+                    "Monumental Earthworks of Poverty Point"
+                ],
+                "selectedCandidate": "Monumental Earthworks of Poverty Point",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Monumental Earthworks of Poverty Point",
+                "inputBinding": [
+                    "cf408aaf1f693d01f915fefca4ee9e0bb46b08cb1f02a3b557ff17e4ac7ea456",
+                    "1ac553c83e2b4b00bd9db89dc28b2170978ce1d6198ad4f502212f9aa1799a00",
+                    "b2d3368ecc9b2d85009c0d5d30838441fc8a23561513a0f12b6b2f3e9acdaad2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c465bb5e809e37bc42fd39c242640f96e9d0366ec1dafba5ec4c8da93f1cc3c0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "389e569b02b2aa761a9c17f5a0ccf344a2c575b7c334b5b30c54941cddc20d76"
+            }
+        ]
+    }
+}

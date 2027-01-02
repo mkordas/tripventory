@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-585",
+    "svgSha256": "0f3f84ddb7e3526642c65f4154f317444cebf499f000edc970df61b59cbfed5b",
+    "placeSha256": "5191b5d9fb46c396526cc8d1402012695138fe5de767e547743ed14e8aec7fb7",
+    "briefSha256": "548febab10a37fa8958aef164940d33c1a552b2c9904b420dbcdd9e33c2cfc03",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "de1653a5038282c229b343a2fdf7403bcdfccf81d387bc608d8e8e16af146c11",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.76,
+        "nearestArtKey": "unesco-811",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "twin pink stone towers with octagonal upper lanterns",
+            "paired clock faces below bell openings",
+            "three portals facing an open forecourt"
+        ],
+        "notes": "Two pink towers have faceted upper stages and matching clocks below bell openings. Three portals face an open forecourt.",
+        "inputBinding": [
+            "0f3f84ddb7e3526642c65f4154f317444cebf499f000edc970df61b59cbfed5b",
+            "5191b5d9fb46c396526cc8d1402012695138fe5de767e547743ed14e8aec7fb7",
+            "548febab10a37fa8958aef164940d33c1a552b2c9904b420dbcdd9e33c2cfc03",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "de1653a5038282c229b343a2fdf7403bcdfccf81d387bc608d8e8e16af146c11",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Monuments Zone of Querétaro",
+                    "Historic Centre of Morelia",
+                    "Historic Town of Guanajuato and Adjacent Mines",
+                    "Protective town of San Miguel and the Sanctuary of Jesús Nazareno de Atotonilco",
+                    "Luis Barragán House and Studio"
+                ],
+                "selectedCandidate": "Historic Centre of Morelia",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Historic Centre of Morelia",
+                "inputBinding": [
+                    "0f3f84ddb7e3526642c65f4154f317444cebf499f000edc970df61b59cbfed5b",
+                    "5191b5d9fb46c396526cc8d1402012695138fe5de767e547743ed14e8aec7fb7",
+                    "548febab10a37fa8958aef164940d33c1a552b2c9904b420dbcdd9e33c2cfc03",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "de1653a5038282c229b343a2fdf7403bcdfccf81d387bc608d8e8e16af146c11",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "39d3f4119f7bdffbe39c287eba506a88150c9c649908ce011311b9b4c88f1baa"
+            }
+        ]
+    }
+}

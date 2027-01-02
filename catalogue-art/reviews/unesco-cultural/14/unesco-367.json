@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-367",
+  "placeSha256": "5e2e91f057e0d17c79f4565033b68f3837954e67d7b7ca4a0f148739ad77e3e0",
+  "briefSha256": "9aa555a65299a3dc6bf6b4bfe84c575f252e9269f30d551fa043210c0d5f3e8b",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "367-005",
+    "rationale": "Porta Nigra (367-005) — The Porta Nigra preserves the twin traffic openings and unequal height of its Roman towers."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trier_Porta_Nigra_BW_3.JPG",
+      "title": "Trier Porta Nigra BW 3.JPG",
+      "author": "Berthold Werner",
+      "licence": "Public Domain",
+      "attribution": "Trier Porta Nigra BW 3.JPG — Berthold Werner, Public domain",
+      "features": [
+        "two round passages through the masonry",
+        "two rows of arched windows",
+        "extra storey on the left tower"
+      ],
+      "representativeComponent": "Porta Nigra (367-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "367-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Porta_Nigra_2023_%28S%C3%BCdseite%29.jpg",
+      "title": "Porta Nigra 2023 (Südseite).jpg",
+      "author": "HirschBen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Porta Nigra 2023 (Südseite).jpg — HirschBen, CC BY-SA 4.0",
+      "features": [
+        "two round passages through the masonry",
+        "two rows of arched windows",
+        "extra storey on the left tower"
+      ],
+      "representativeComponent": "Porta Nigra (367-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "367-005"
+    }
+  ]
+}

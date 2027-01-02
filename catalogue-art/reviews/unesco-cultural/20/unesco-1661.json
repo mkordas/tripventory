@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1661",
+  "placeSha256": "c30933c444f8e76c855f49149c276fbb1062b7a846a1e1fc92380ba77378571e",
+  "briefSha256": "31b2f948d8c70d70eb4187e907c06a07873d286a902499165e428e59394f89e0",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2020%2C_Kaunas._Centrinis_pa%C5%A1tas.JPG",
+      "title": "2020, Kaunas. Centrinis paštas.JPG",
+      "author": "Vilensija",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "2020, Kaunas. Centrinis paštas.JPG — Vilensija, CC BY-SA 3.0",
+      "features": [
+        "paired rounded bays with dark ribbon windows",
+        "raised square central section with vertical piers",
+        "narrow tall end pavilions"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Central_Post_of_Kaunas_exterior_%28September_10%2C_2017%29.jpg",
+      "title": "Central Post of Kaunas exterior (September 10, 2017).jpg",
+      "author": "MateoPoznań",
+      "licence": "CC BY 2.0",
+      "attribution": "Central Post of Kaunas exterior (September 10, 2017).jpg — MateoPoznań, CC BY 2.0",
+      "features": [
+        "paired rounded bays with dark ribbon windows",
+        "raised square central section with vertical piers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

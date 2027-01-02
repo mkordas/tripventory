@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1207",
+  "placeSha256": "17fe61ba0804eee7f5f2d373435ee94ef9caf28713d63c1708d22709e01e34cb",
+  "briefSha256": "ac1cdcce18da4eda4f5349a6f9f8936e4de1a49990f845be015bec277251358c",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1207-001",
+    "rationale": "Falaj Al-Khatmeen (1207-001) — Two pale dividers guide the flow past square openings in stone."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Oman%2C_Birkat_Al-Mawz%2C_Falaj_Al_Khatmeen.jpg",
+      "title": "Oman, Birkat Al-Mawz, Falaj Al Khatmeen.jpg",
+      "author": "Dr. Thomas Liptak",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Oman, Birkat Al-Mawz, Falaj Al Khatmeen.jpg — Dr. Thomas Liptak, CC BY-SA 4.0",
+      "features": [
+        "three parallel open watercourses",
+        "rounded stone dividers",
+        "pierced retaining wall"
+      ],
+      "representativeComponent": "Falaj Al-Khatmeen (1207-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1207-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:14_Nizva_Aflad%C5%BE_%287%29.jpg",
+      "title": "14 Nizva Afladž (7).jpg",
+      "author": "Ljuba brank",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "14 Nizva Afladž (7).jpg — Ljuba brank, CC BY-SA 4.0",
+      "features": [
+        "three parallel open watercourses",
+        "rounded stone dividers",
+        "pierced retaining wall"
+      ],
+      "representativeComponent": "Falaj Al-Khatmeen (1207-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1207-001"
+    }
+  ]
+}

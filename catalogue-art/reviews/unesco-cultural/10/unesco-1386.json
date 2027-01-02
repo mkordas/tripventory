@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1386",
+  "placeSha256": "ac5fa669e40b3cffd17f70d9dbd784eeae8021b634056b2a49470c5687bcb5c0",
+  "briefSha256": "26fe540df0ce8318aca37d38c45b71a8f656eab92ea3ae03b59e66f511a66e24",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rock-Islands-Palau-1-2016-aerial-view-Luka-Peternel.jpg",
+      "title": "Rock-Islands-Palau-1-2016-aerial-view-Luka-Peternel.jpg",
+      "author": "Luka Peternel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rock-Islands-Palau-1-2016-aerial-view-Luka-Peternel.jpg — Luka Peternel, CC BY-SA 4.0",
+      "features": [
+        "rounded forest caps on separate islands",
+        "turquoise channels between islets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rock-Islands-Palau-1-2016-sea-view-Luka-Peternel.jpg",
+      "title": "Rock-Islands-Palau-1-2016-sea-view-Luka-Peternel.jpg",
+      "author": "Luka Peternel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rock-Islands-Palau-1-2016-sea-view-Luka-Peternel.jpg — Luka Peternel, CC BY-SA 4.0",
+      "features": [
+        "rounded forest caps on separate islands",
+        "undercut rock at the waterline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ngerukewid-2016-aerial-view-Luka-Peternel.jpg",
+      "title": "Ngerukewid-2016-aerial-view-Luka-Peternel.jpg",
+      "author": "Luka Peternel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ngerukewid-2016-aerial-view-Luka-Peternel.jpg — Luka Peternel, CC BY-SA 4.0",
+      "features": [
+        "rounded forest caps on separate islands",
+        "turquoise channels between islets"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

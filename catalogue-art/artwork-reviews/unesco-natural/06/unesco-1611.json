@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1611",
+    "svgSha256": "93331fcf92d0f6ea833f9bcebfe3e3a177652746d435d46811c09e500bc3c7f2",
+    "placeSha256": "f918522da6d9f2e8d2fd63384cec77e92e38d94e558382d21896d85f0919b840",
+    "briefSha256": "b7cdfd2a8560ed2414b4cd4a7f48fd96a19e972c3042a84d8d64146c60f31bc9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3d5c6a4ce30abe9d626dc121709a1aee6011ed0a79df8a3170e2e0426469d736",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8240223463687151,
+        "nearestArtKey": "sight-eyjafjallajokull",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "sweeping pale sand crescents",
+            "irregular lagoons between dune horns",
+            "steep shaded slip faces"
+        ],
+        "notes": "Pale crescents overlap in depth. Shaded inner banks curve around uneven blue lagoons that taper between the sand horns.",
+        "inputBinding": [
+            "93331fcf92d0f6ea833f9bcebfe3e3a177652746d435d46811c09e500bc3c7f2",
+            "f918522da6d9f2e8d2fd63384cec77e92e38d94e558382d21896d85f0919b840",
+            "b7cdfd2a8560ed2414b4cd4a7f48fd96a19e972c3042a84d8d64146c60f31bc9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3d5c6a4ce30abe9d626dc121709a1aee6011ed0a79df8a3170e2e0426469d736",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lençóis Maranhenses National Park",
+                    "Discovery Coast Atlantic Forest Reserves",
+                    "Brazilian Atlantic Islands: Fernando de Noronha and Atol das Rocas Reserves",
+                    "Peruaçu River Canyon",
+                    "Cerrado Protected Areas: Chapada dos Veadeiros and Emas National Parks"
+                ],
+                "selectedCandidate": "Lençóis Maranhenses National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "Lençóis Maranhenses National Park",
+                "inputBinding": [
+                    "93331fcf92d0f6ea833f9bcebfe3e3a177652746d435d46811c09e500bc3c7f2",
+                    "f918522da6d9f2e8d2fd63384cec77e92e38d94e558382d21896d85f0919b840",
+                    "b7cdfd2a8560ed2414b4cd4a7f48fd96a19e972c3042a84d8d64146c60f31bc9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3d5c6a4ce30abe9d626dc121709a1aee6011ed0a79df8a3170e2e0426469d736",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4e357fbcb566ed0b4164c96b9b3609e0cade3f5be92d64550ead90a1204bed53"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-24",
+    "svgSha256": "a750a6f6cdae9f5b39a5a2efe384bafa498ce916e65a413755bc9a9320cc453a",
+    "placeSha256": "af578db476b85acaf9c63c39a9791e683a8fb3f41179d3ec34ce656d2b9b9f35",
+    "briefSha256": "6dc748db9d759632ed9b0af5f383b12cf61f2d39a93aeee78e7c07ad2d9bb2be",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3946ff459e61281ee859a22317e1f4bfd5ed321bd86c536e945ccbccc0c7f26e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.813953488372093,
+        "nearestArtKey": "sight-alhambra",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Mason’s Rock separating two falls",
+            "wide main curtain and smaller side drop",
+            "spray below the pillar"
+        ],
+        "notes": "Mason’s Rock rises between the broad left waterfall and a narrow right drop. White spray spreads across the water below the pillar.",
+        "inputBinding": [
+            "a750a6f6cdae9f5b39a5a2efe384bafa498ce916e65a413755bc9a9320cc453a",
+            "af578db476b85acaf9c63c39a9791e683a8fb3f41179d3ec34ce656d2b9b9f35",
+            "6dc748db9d759632ed9b0af5f383b12cf61f2d39a93aeee78e7c07ad2d9bb2be",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3946ff459e61281ee859a22317e1f4bfd5ed321bd86c536e945ccbccc0c7f26e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Mason’s Rock separating two falls",
+                    "turquoise Lake Louise between forested spurs",
+                    "broad fractured tidewater front of Margerie Glacier",
+                    "small wooded point on a low spit",
+                    "wood bison with high shoulder hump and lowered head"
+                ],
+                "selectedCandidate": "Mason’s Rock separating two falls",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Mason’s Rock separating two falls",
+                "inputBinding": [
+                    "a750a6f6cdae9f5b39a5a2efe384bafa498ce916e65a413755bc9a9320cc453a",
+                    "af578db476b85acaf9c63c39a9791e683a8fb3f41179d3ec34ce656d2b9b9f35",
+                    "6dc748db9d759632ed9b0af5f383b12cf61f2d39a93aeee78e7c07ad2d9bb2be",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3946ff459e61281ee859a22317e1f4bfd5ed321bd86c536e945ccbccc0c7f26e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e19185c6b9e866d3ce9dda3abca5be164765c2f46a2fa61088e798acffc04429"
+            }
+        ]
+    }
+}

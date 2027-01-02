@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1359",
+  "placeSha256": "5d8cbc9e4f7a61035977bd370ec7e387d7f3a441159e6f3bcc0015b2da439bb4",
+  "briefSha256": "95224ed1367f5d4a27b7703e2e8b6c4913e588edcf5710303128d41e15677f5c",
+  "author": "Codex /root/east10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%8Ele_aux_coquillages_de_Diorom_Boumak_dans_le_delta_du_Saloum%2C_F%C3%A9vrier_2023_02.jpg",
+      "title": "Île aux coquillages de Diorom Boumak dans le delta du Saloum, Février 2023 02.jpg",
+      "author": "Ousmane Goudiaby 95",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Île aux coquillages de Diorom Boumak dans le delta du Saloum, Février 2023 02.jpg — Ousmane Goudiaby 95, CC BY-SA 4.0",
+      "features": [
+        "pale low shell bank",
+        "mangrove fringe"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%8Ele_aux_coquillages_de_Diorom_Boumak_dans_le_delta_du_Saloum%2C_F%C3%A9vrier_2023_03.jpg",
+      "title": "Île aux coquillages de Diorom Boumak dans le delta du Saloum, Février 2023 03.jpg",
+      "author": "Ousmane Goudiaby 95",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Île aux coquillages de Diorom Boumak dans le delta du Saloum, Février 2023 03.jpg — Ousmane Goudiaby 95, CC BY-SA 4.0",
+      "features": [
+        "pale low shell bank",
+        "mangrove fringe"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%8Ele_aux_coquillages_de_Diorom_Boumak_dans_le_delta_du_Saloum%2C_F%C3%A9vrier_2023_04.jpg",
+      "title": "Île aux coquillages de Diorom Boumak dans le delta du Saloum, Février 2023 04.jpg",
+      "author": "Ousmane Goudiaby 95",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Île aux coquillages de Diorom Boumak dans le delta du Saloum, Février 2023 04.jpg — Ousmane Goudiaby 95, CC BY-SA 4.0",
+      "features": [
+        "pale low shell bank",
+        "mangrove fringe"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dans_le_Delta_du_sine_saloum.jpg",
+      "title": "Dans le Delta du sine saloum.jpg",
+      "author": "Issiaga0",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dans le Delta du sine saloum.jpg — Issiaga0, CC BY-SA 4.0",
+      "features": [
+        "mangrove fringe",
+        "branching delta channels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A_hyperspectral_image_of_Senegal%27s_Saloum_Delta_from_Pixxel.jpg",
+      "title": "A hyperspectral image of Senegal's Saloum Delta from Pixxel.jpg",
+      "author": "Rishi2605",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "A hyperspectral image of Senegal's Saloum Delta from Pixxel.jpg — Rishi2605, CC BY-SA 4.0",
+      "features": [
+        "branching delta channels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

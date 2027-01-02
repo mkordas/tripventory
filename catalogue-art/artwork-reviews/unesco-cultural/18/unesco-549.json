@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-549",
+    "svgSha256": "889bf1b11865ca2bf26c9ac21d6aba134fab4b2a29da13b559b1c69c2878ff52",
+    "placeSha256": "918bd107e1120f92f932f499b3638c754b8197b005faf962416a6d1acdffca96",
+    "briefSha256": "4874d96ddefd4a1ce934f3a3b4495fee4d023a804972aaea246f5b01655015ed",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "eb29342380e49057a866fe17a39e690322b6bd5753815a2127f56d6cdb4b8b9c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8203309692671394,
+        "nearestArtKey": "unesco-732",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long descending sequence of rectangular pools",
+            "paired paths bordered by trees",
+            "distant horizontal palace at the head of the view"
+        ],
+        "notes": "Three rectangular pools diminish between paired tree-lined paths toward the long palace spanning the distant axis.",
+        "inputBinding": [
+            "889bf1b11865ca2bf26c9ac21d6aba134fab4b2a29da13b559b1c69c2878ff52",
+            "918bd107e1120f92f932f499b3638c754b8197b005faf962416a6d1acdffca96",
+            "4874d96ddefd4a1ce934f3a3b4495fee4d023a804972aaea246f5b01655015ed",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "eb29342380e49057a866fe17a39e690322b6bd5753815a2127f56d6cdb4b8b9c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Costiera Amalfitana",
+                    "Historic Centre of Naples",
+                    "Via Appia. Regina Viarum",
+                    "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+                    "Pompeii"
+                ],
+                "selectedCandidate": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+                "inputBinding": [
+                    "889bf1b11865ca2bf26c9ac21d6aba134fab4b2a29da13b559b1c69c2878ff52",
+                    "918bd107e1120f92f932f499b3638c754b8197b005faf962416a6d1acdffca96",
+                    "4874d96ddefd4a1ce934f3a3b4495fee4d023a804972aaea246f5b01655015ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "eb29342380e49057a866fe17a39e690322b6bd5753815a2127f56d6cdb4b8b9c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1ef2cb31d68ac8205c4083a96c3cc5d7e152049d1710e87de1b25957fd358a08"
+            }
+        ]
+    }
+}

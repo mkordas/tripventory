@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-burj-khalifa",
-    "svgSha256": "b7e3fd6074c3aec7bd1f7a098330015161eca9539fa002cfcd5f0e29de79822a",
+    "svgSha256": "e35a01379698a8d370b54ee4669f342faad949dcaa4b8686ad2b3cc5ed33cdaf",
     "placeSha256": "e68e3c947975bb3f549960088f14045402603f9516aff0c03a0113ac6c929db2",
     "briefSha256": "934849ecbc64a8757df3d18fc836248edc0e98862d6f475557ab853845c9495c",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -10,28 +10,28 @@
     "author": "Codex TV-837",
     "g1": {
         "passed": true,
-        "occupancyRatio": 0.8378623188405796,
+        "occupancyRatio": 0.8605072463768115,
         "legibleAt24dp": true,
         "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.4970588235294118,
-        "nearestArtKey": "sight-yosemite",
+        "maxIoU": 0.5026455026455027,
+        "nearestArtKey": "sight-machu-picchu",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
-        "reviewer": "Codex factual_review",
+        "reviewer": "Codex /root/fidelity4",
         "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "stepped narrowing tower",
             "needle spire",
             "lower towers at the base"
         ],
-        "notes": "Setbacks lead to a needle spire above a much lower skyline.",
+        "notes": "The setbacks alternate up the tower and leave the slender spire clear of the skyline at every dark preview size. Much shorter towers flank the base above a strip of water, consistent with the Dubai skyline reference.",
         "inputBinding": [
-            "b7e3fd6074c3aec7bd1f7a098330015161eca9539fa002cfcd5f0e29de79822a",
+            "e35a01379698a8d370b54ee4669f342faad949dcaa4b8686ad2b3cc5ed33cdaf",
             "e68e3c947975bb3f549960088f14045402603f9516aff0c03a0113ac6c929db2",
             "934849ecbc64a8757df3d18fc836248edc0e98862d6f475557ab853845c9495c",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-refresh-blind-837",
+        "reviewer": "Codex /root/recognition4",
         "reviewedOn": "2026-12-31",
-        "testId": "g4-68180ed8a978",
+        "testId": "g4-00be7cbe7bb8",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -96,6 +96,32 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "4b24a4acd1a147e0be75d344635273bc5584af57d647e0e5aa2e14a0449816ec"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cultural Sites of Al Ain (Hafit, Hili, Bidaa Bint Saud and Oases Areas)",
+                    "Sheikh Zayed Grand Mosque",
+                    "Burj Khalifa",
+                    "Archaeological Sites of Bat, Al-Khutm and Al-Ayn",
+                    "Faya Palaeolandscape"
+                ],
+                "selectedCandidate": "Burj Khalifa",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/recognition4",
+                "testId": "g4-00be7cbe7bb8",
+                "expectedAnswer": "Burj Khalifa",
+                "inputBinding": [
+                    "e35a01379698a8d370b54ee4669f342faad949dcaa4b8686ad2b3cc5ed33cdaf",
+                    "e68e3c947975bb3f549960088f14045402603f9516aff0c03a0113ac6c929db2",
+                    "934849ecbc64a8757df3d18fc836248edc0e98862d6f475557ab853845c9495c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7046b7ba625220f34eb8a22f1b3fa3370c4820fbf1065ea296c7b985b0ad7bad",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "65f6cfb3f4ca75f97bf974c91f509ff2f38a089ce38039b639b8c37c623abb3d"
             }
         ]
     }

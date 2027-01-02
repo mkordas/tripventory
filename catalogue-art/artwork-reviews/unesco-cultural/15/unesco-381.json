@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-381",
+    "svgSha256": "8c568b7c3323f32218334ff77d02776ca9e51e31a5f3004775e5ecc26d7d9ae6",
+    "placeSha256": "a372f3f13426121b118425a649058f0f75ef31ebcf17845bcb9ce9b4f20ed0e0",
+    "briefSha256": "a39d79f77daf85169eb7f743f0a2d44b7b790c9b38933959232142bd7e205921",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cafe1187c5a01c8c0ea7028cdcf3484cded3f698a43a3fcf1b4fd76e67f5e650",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8333333333333334,
+        "nearestArtKey": "sight-kaieteur-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "twin shallow arched doorways",
+            "three stacked carved registers with a central medallion in the lowest",
+            "two tall carved pinnacles"
+        ],
+        "notes": "Twin low arches support three relief bands, with a circular medallion centered in the bottom band. Two tall pinnacles flank the crest.",
+        "inputBinding": [
+            "8c568b7c3323f32218334ff77d02776ca9e51e31a5f3004775e5ecc26d7d9ae6",
+            "a372f3f13426121b118425a649058f0f75ef31ebcf17845bcb9ce9b4f20ed0e0",
+            "a39d79f77daf85169eb7f743f0a2d44b7b790c9b38933959232142bd7e205921",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cafe1187c5a01c8c0ea7028cdcf3484cded3f698a43a3fcf1b4fd76e67f5e650",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "twin shallow arched doorways",
+                    "receding round towers projecting from a battlemented wall",
+                    "two aligned tiers of round aqueduct arches",
+                    "right-facing engraved bull profile on a slanting stone face",
+                    "large ribbed dome behind a long dormered roof"
+                ],
+                "selectedCandidate": "twin shallow arched doorways",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "twin shallow arched doorways",
+                "inputBinding": [
+                    "8c568b7c3323f32218334ff77d02776ca9e51e31a5f3004775e5ecc26d7d9ae6",
+                    "a372f3f13426121b118425a649058f0f75ef31ebcf17845bcb9ce9b4f20ed0e0",
+                    "a39d79f77daf85169eb7f743f0a2d44b7b790c9b38933959232142bd7e205921",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cafe1187c5a01c8c0ea7028cdcf3484cded3f698a43a3fcf1b4fd76e67f5e650",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d09754ac183b92778b7159dd7c3761ac1a3be0ecea9edc7f0d313cf9e6559356"
+            }
+        ]
+    }
+}

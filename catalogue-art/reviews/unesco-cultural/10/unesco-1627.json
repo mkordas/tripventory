@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1627",
+  "placeSha256": "cb8a026f514fda02f2060ab9474dec4fa710d714c01bf67fd983b09892b70e08",
+  "briefSha256": "32579d29ff38a02c9b9154b5e9a346fbaaa61e0ac4b3bc655b64a1c78ff0a1cf",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1627-002",
+    "rationale": "Kalai Hulbuk (1627-002) — Hulbuk’s reconstructed outer defences still show the contrast between a delicate lookout and the thick corner drum."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hulbuk%2CSW1.jpg",
+      "title": "Hulbuk,SW1.jpg",
+      "author": "Bertramz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hulbuk,SW1.jpg — Bertramz, CC BY-SA 3.0",
+      "features": [
+        "long pink wall turning at a broad round tower",
+        "slender blue-capped turret beside a tall entrance block",
+        "sloping buttresses"
+      ],
+      "representativeComponent": "Kalai Hulbuk (1627-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1627-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ancient_Town_Khulbuk%2C_Tajikistan_%2828912837737%29.jpg",
+      "title": "Ancient Town Khulbuk, Tajikistan (28912837737).jpg",
+      "author": "Ninara from Helsinki, Finland",
+      "licence": "CC BY 2.0",
+      "attribution": "Ancient Town Khulbuk, Tajikistan (28912837737).jpg — Ninara from Helsinki, Finland, CC BY 2.0",
+      "features": [
+        "slender blue-capped turret beside a tall entrance block",
+        "sloping buttresses"
+      ],
+      "representativeComponent": "Kalai Hulbuk (1627-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1627-002"
+    }
+  ]
+}

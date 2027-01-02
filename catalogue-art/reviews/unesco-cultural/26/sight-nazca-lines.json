@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-nazca-lines",
+  "placeSha256": "f658039a27fc04250ee11af24135cf26ae8fe656b77f2b0283bbdbbe2ea7e4d1",
+  "briefSha256": "36ab6cbf951be8928266f70eb5930bfdeb9e4f246404c09c80797efc4c954819",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:L%C3%ADneas_de_Nazca%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_52.JPG",
+      "title": "Líneas de Nazca, Nazca, Perú, 2015-07-29, DD 52.JPG",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Líneas de Nazca, Nazca, Perú, 2015-07-29, DD 52.JPG — Diego Delso, CC BY-SA 4.0",
+      "features": [
+        "long straight hummingbird bill",
+        "two comb-like spread wings",
+        "narrow parallel tail loops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:04-Nazca_Lines-nX-21.jpg",
+      "title": "04-Nazca Lines-nX-21.jpg",
+      "author": "PsamatheM",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "04-Nazca Lines-nX-21.jpg — PsamatheM, CC BY-SA 4.0",
+      "features": [
+        "long straight hummingbird bill",
+        "two comb-like spread wings",
+        "narrow parallel tail loops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

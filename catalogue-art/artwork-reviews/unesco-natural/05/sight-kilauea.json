@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-kilauea",
+    "svgSha256": "fd82b6a752ec4db1aa4ea3184e96f8cc9f9ee0014fe6fffba51aced817d9656a",
+    "placeSha256": "4f27728c2673f565c0a121be8c6ba0b4d93c6592176cbff9c10522a11635f005",
+    "briefSha256": "b5840736fda877a2a6beb6e116c7491440cee9dc5ef99fa6f5f88b5edf7d404d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cbc3004d5ea32679d0282c7014542da24aab5adc289dbd644d83c002e97b6518",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8272251308900523,
+        "nearestArtKey": "unesco-956",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired lava fountains on the floor of Halemaʻumaʻu",
+            "low broad caldera wall",
+            "dark crust crossed by a narrow glowing flow"
+        ],
+        "notes": "Two separate orange bursts rise inside the broad low rim. A thin glowing zigzag crosses the dark foreground crust.",
+        "inputBinding": [
+            "fd82b6a752ec4db1aa4ea3184e96f8cc9f9ee0014fe6fffba51aced817d9656a",
+            "4f27728c2673f565c0a121be8c6ba0b4d93c6592176cbff9c10522a11635f005",
+            "b5840736fda877a2a6beb6e116c7491440cee9dc5ef99fa6f5f88b5edf7d404d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cbc3004d5ea32679d0282c7014542da24aab5adc289dbd644d83c002e97b6518",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "white telescope domes",
+                    "open horseshoe crater",
+                    "long asymmetrical volcanic ridge",
+                    "paired lava fountains on the floor of Halemaʻumaʻu",
+                    "broad snow-covered volcanic crown"
+                ],
+                "selectedCandidate": "paired lava fountains on the floor of Halemaʻumaʻu",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "paired lava fountains on the floor of Halemaʻumaʻu",
+                "inputBinding": [
+                    "fd82b6a752ec4db1aa4ea3184e96f8cc9f9ee0014fe6fffba51aced817d9656a",
+                    "4f27728c2673f565c0a121be8c6ba0b4d93c6592176cbff9c10522a11635f005",
+                    "b5840736fda877a2a6beb6e116c7491440cee9dc5ef99fa6f5f88b5edf7d404d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cbc3004d5ea32679d0282c7014542da24aab5adc289dbd644d83c002e97b6518",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fd15061ac097c990f9856482782a355f83da738d10ff17c8a9ecfa0e873bc356"
+            }
+        ]
+    }
+}

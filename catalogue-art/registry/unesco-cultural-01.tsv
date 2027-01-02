@@ -1,42 +1,42 @@
 # Living Atlas place-art registry shard unesco-cultural/01 (TV-812; ticket TV-845).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-1511	1511	unesco-cultural/01	false	BRIEFED		
-unesco-1140	1140	unesco-cultural/01	false	BRIEFED		
-unesco-323	323	unesco-cultural/01	false	BRIEFED		
-unesco-1602	1602	unesco-cultural/01	false	BRIEFED		
-unesco-1713	1713	unesco-cultural/01	false	BRIEFED		
-unesco-1225	1225	unesco-cultural/01	false	BRIEFED		
-unesco-1021	1021	unesco-cultural/01	false	BRIEFED		
-unesco-1322	1322	unesco-cultural/01	false	BRIEFED		
-unesco-1648	1648	unesco-cultural/01	false	BRIEFED		
-unesco-1745	1745	unesco-cultural/01	false	BRIEFED		
-unesco-1768	1768	unesco-cultural/01	false	BRIEFED		
-unesco-1310	1310	unesco-cultural/01	false	BRIEFED		
-unesco-1550	1550	unesco-cultural/01	false	BRIEFED		
-unesco-15	15	unesco-cultural/01	false	BRIEFED		
-unesco-19	19	unesco-cultural/01	false	BRIEFED		
-unesco-1189	1189	unesco-cultural/01	false	BRIEFED		
-unesco-1333	1333	unesco-cultural/01	false	BRIEFED		
-unesco-10	10	unesco-cultural/01	false	BRIEFED		
-unesco-17	17	unesco-cultural/01	false	BRIEFED		
-unesco-13	13	unesco-cultural/01	false	BRIEFED		
-unesco-1641	1641	unesco-cultural/01	false	BRIEFED		
-unesco-12	12	unesco-cultural/01	false	BRIEFED		
-unesco-1147	1147	unesco-cultural/01	false	BRIEFED		
-unesco-35	35	unesco-cultural/01	false	BRIEFED		
-unesco-34	34	unesco-cultural/01	false	BRIEFED		
-unesco-761	761	unesco-cultural/01	false	BRIEFED		
-unesco-1226	1226	unesco-cultural/01	false	BRIEFED		
-unesco-1295	1295	unesco-cultural/01	false	BRIEFED		
-unesco-1055	1055	unesco-cultural/01	false	BRIEFED		
-unesco-1231	1231	unesco-cultural/01	false	BRIEFED		
-unesco-1720	1720	unesco-cultural/01	false	BRIEFED		
-unesco-1450	1450	unesco-cultural/01	false	BRIEFED		
-unesco-985	985	unesco-cultural/01	false	BRIEFED		
-unesco-950	950	unesco-cultural/01	false	BRIEFED		
-unesco-516	516	unesco-cultural/01	false	BRIEFED		
-sight-great-mosque-djenne	great-mosque-djenne	unesco-cultural/01	false	BRIEFED		
-unesco-119	119	unesco-cultural/01	false	BRIEFED		
-unesco-1139	1139	unesco-cultural/01	false	BRIEFED		
-unesco-599	599	unesco-cultural/01	false	BRIEFED		
+unesco-1511	1511	unesco-cultural/01	false	REVIEWED	1245e09b1506693b2c37c124c04249f941955727ce12120de5aa3e58720d6b76	
+unesco-1140	1140	unesco-cultural/01	false	REVIEWED	e35033f5e257a823c0a99048051dcb1415ab2a40aa2dc252d083f7565719e92c	
+unesco-323	323	unesco-cultural/01	false	REVIEWED	52f83efffbea570582fa01abf1c530860a4c9421fd37cc9b2c552e5719c82370	
+unesco-1602	1602	unesco-cultural/01	false	REVIEWED	9deb33eb75907a49822609856ec94e9468b40da8804b92e91800ccd1f8ef828b	
+unesco-1713	1713	unesco-cultural/01	false	REVIEWED	6ec5fa9824c95bc5cf278e76c70c3425b1637e374adadba8bc696196266ff9dd	
+unesco-1225	1225	unesco-cultural/01	false	REVIEWED	4202071f7b67f85084518e76ec462fbfe44fb462ba4d5f1ab9c05ac6891b7fb2	
+unesco-1021	1021	unesco-cultural/01	false	REVIEWED	07fab5e84e2444874789ef43b5e8e9b889aa78ac7c1c50f434d5826b10facd97	
+unesco-1322	1322	unesco-cultural/01	false	REVIEWED	26d0cbe3bb46ed8abd60b09d77d64bd04be484a6191efd95d36f2a9fbf2743dd	
+unesco-1648	1648	unesco-cultural/01	false	REVIEWED	fcb6fb5d56936bd80f3418ef8f5c6e288d6479bb94433139419bac5abe2fc66d	
+unesco-1745	1745	unesco-cultural/01	false	REVIEWED	3fa6ca9ac471602909b100a6dd795de008e11f600e114c4b60ed5fa7dc153043	
+unesco-1768	1768	unesco-cultural/01	false	REVIEWED	4e613e6fcdd17053b6820045c12f9da0e9fddd19f8b879cb174bb8c34d11ce55	
+unesco-1310	1310	unesco-cultural/01	false	REVIEWED	f1e0163aa9c229ebb1be1a83d15ef6d76ec2f0f4a86956ae8668e00b208f95ef	
+unesco-1550	1550	unesco-cultural/01	false	REVIEWED	e69ecaee973416263c6d1358fe641a60e7ea7ea2b17edede397079ec849ac868	
+unesco-15	15	unesco-cultural/01	false	REVIEWED	9be969fcb875e7950d490f09e6322dba4a41218dfe321fbee1e5c1b87d1d3c8d	
+unesco-19	19	unesco-cultural/01	false	REVIEWED	68f7ef959484f78e4f8fa94e1286288d39cc7e3066594f37805092699cd89ac1	
+unesco-1189	1189	unesco-cultural/01	false	REVIEWED	8ee8598b767e15e1bf88a6e6c6a715470b5e001d575e6f231ba36b32af0d1253	
+unesco-1333	1333	unesco-cultural/01	false	REVIEWED	03a201bac6112f690d573f417ca2d4e0c9f613feff5c0e277393378ebffee316	
+unesco-10	10	unesco-cultural/01	false	REVIEWED	8017883dd25d2cd8f84fd221936867035315d7dab6eea07fe9fa3adcad620fa6	
+unesco-17	17	unesco-cultural/01	false	REVIEWED	a20d4a5d602c223e9f1538503fc33b1037658f7187f642edd054153459ad3441	
+unesco-13	13	unesco-cultural/01	false	REVIEWED	1e274cff77d109df6df9fa2291af12882699909252045f4921460ec34f513ed3	
+unesco-1641	1641	unesco-cultural/01	false	REVIEWED	e05304043d371b60b97d4b5c5a8eac5cd5bb7394c7a473eb1de87800a6b9e7cd	
+unesco-12	12	unesco-cultural/01	false	REVIEWED	d97ec83ba906a24b1ecdbb067f98331dbec31a5d14a4dc83aa7e9f6a72cc4acf	
+unesco-1147	1147	unesco-cultural/01	false	REVIEWED	3f23c81a6b642498555b9dfe77cda1ce068361c1babfade8e57bd07670615bca	
+unesco-35	35	unesco-cultural/01	false	REVIEWED	360e2a0a79e9dd5979cf9284b81da647936ec21534455ac5a93c768ec4a01ea0	
+unesco-34	34	unesco-cultural/01	false	REVIEWED	36a0000abc2b8f149b416da8de9531bea2dc393b2c61e37229e105e03fc144dd	
+unesco-761	761	unesco-cultural/01	false	REVIEWED	9ed9a8531850ee491de19fe65b7de61f2ce48c128861a204fb743231d5c4a1e1	
+unesco-1226	1226	unesco-cultural/01	false	REVIEWED	20a070900e4d7350041f69fedf8a9cb8d2f434f3149af78163c2f44f407c60d2	
+unesco-1295	1295	unesco-cultural/01	false	REVIEWED	270e0a00393e07daac688e95840a9b788933671cf95423a876bfae4966ae190e	
+unesco-1055	1055	unesco-cultural/01	false	REVIEWED	4266160751ed66acffa7657ee3198710d2cb1363d93812ccd65ee701dece9574	
+unesco-1231	1231	unesco-cultural/01	false	REVIEWED	4a46bfbc1d2ebe14923c855f0f2ec47933107a90ede18f94342fe6a546fa6bcf	
+unesco-1720	1720	unesco-cultural/01	false	REVIEWED	fe6c397271947fa53f549faa161be33114248254c0825c8f977010bb9a32a564	
+unesco-1450	1450	unesco-cultural/01	false	REVIEWED	a1cf012f87a3a169b60233b05ea5f39e35d92ffaebec95eb53ea010c31aebbb5	
+unesco-985	985	unesco-cultural/01	false	REVIEWED	684a8654e1e12405a128d71e1799d932a132070406c679a2c2547475f3591c14	
+unesco-950	950	unesco-cultural/01	false	REVIEWED	7929a725cec8f80e1dcf253a167e04bcc11df0150f79ddce38885bd02315a124	
+unesco-516	516	unesco-cultural/01	false	REVIEWED	4abb0fd79fa89bdc2da981f0045bf9da65a9d78c8e430e948ff8433e41c08adc	
+sight-great-mosque-djenne	great-mosque-djenne	unesco-cultural/01	false	REVIEWED	3f6e573fbf4524beb8f0efef6f187c64d1ae1531395c0229a24cd9035a0fefa8	
+unesco-119	119	unesco-cultural/01	false	REVIEWED	7b51f0a31e542609ae02692d3b9edbcd383d8d50c635791859ec345a1d8ba5a9	
+unesco-1139	1139	unesco-cultural/01	false	REVIEWED	b755b32bd2d815d442bf1395930380196512b26700c767f95aa1eb654f54a9d0	
+unesco-599	599	unesco-cultural/01	false	REVIEWED	b081739cfa53abed6817a5e4a6fd9fa9ecf1b9e7e2fb3f52b23c945e95aa45c2	

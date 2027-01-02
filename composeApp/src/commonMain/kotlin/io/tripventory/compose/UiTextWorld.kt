@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 /** Country, overview, road-trip, timeline and distance UI string keys (TV-201 split of `UiText`). */
 object UiTextWorld {
+    const val A11Y_EXPLORE_MAP = "a11y.explore_map"
+    const val A11Y_SOCKET_TYPE = "a11y.socket_type"
     const val TRAVEL_LOG = "app.travel_log"
     const val DATE_ISO = "date.iso"
     const val SELECT_ORIGIN = "error.select_origin"

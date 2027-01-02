@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-434",
+  "placeSha256": "a459131cd8cba9dc6658b76c886410afc9330aa7b4914e67ee24cdf0c0e3054c",
+  "briefSha256": "e8266655c591e97df1e6f37a9793f83df0bea6e3a373296f3a9cd1af1c900c15",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:World_Heritage_Grave_Al_Ayn_Oman.JPG",
+      "title": "World Heritage Grave Al Ayn Oman.JPG",
+      "author": "F igy",
+      "licence": "Public Domain",
+      "attribution": "World Heritage Grave Al Ayn Oman.JPG — F igy, Public domain",
+      "features": [
+        "low dark openings",
+        "loose rock apron"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Al_Ayn%2C_tombs_%286871088461%29.jpg",
+      "title": "Al Ayn, tombs (6871088461).jpg",
+      "author": "Arian Zwegers",
+      "licence": "CC BY 2.0",
+      "attribution": "Al Ayn, tombs (6871088461).jpg — Arian Zwegers, CC BY 2.0",
+      "features": [
+        "blunt tapering dry-stone tombs",
+        "low dark openings",
+        "loose rock apron"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:World_Heritage_Graves_Al_Ayn_Oman.JPG",
+      "title": "World Heritage Graves Al Ayn Oman.JPG",
+      "author": "F igy",
+      "licence": "Public Domain",
+      "attribution": "World Heritage Graves Al Ayn Oman.JPG — F igy, Public domain",
+      "features": [
+        "blunt tapering dry-stone tombs",
+        "low dark openings",
+        "loose rock apron"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

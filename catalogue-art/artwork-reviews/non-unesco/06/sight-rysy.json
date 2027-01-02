@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-rysy",
+    "svgSha256": "f9ba9628f1244892eee6513c94aafc113f6d038b8413290a9cbaebc761b195a5",
+    "placeSha256": "759ca547f7c4b5b37ea08fddb2f0662135e3ba79bff2dbd5859804fa29526c5a",
+    "briefSha256": "ca11e082bc791c461b7245ac2f6e760be23e194c31e937643b153c95400f41de",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "aaf32a051caf292da6d85678a8c2f8e4f7b74c42bd7c54c008fcffb316b3f486",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8199445983379502,
+        "nearestArtKey": "sight-nanga-parbat",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two lakes at different heights",
+            "steep enclosing cliffs",
+            "broken summit rocks"
+        ],
+        "notes": "Broken foreground summit rocks frame a downward view between steep cliffs. The nearer high tarn overlaps the view toward a second lower basin farther away.",
+        "inputBinding": [
+            "f9ba9628f1244892eee6513c94aafc113f6d038b8413290a9cbaebc761b195a5",
+            "759ca547f7c4b5b37ea08fddb2f0662135e3ba79bff2dbd5859804fa29526c5a",
+            "ca11e082bc791c461b7245ac2f6e760be23e194c31e937643b153c95400f41de",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "aaf32a051caf292da6d85678a8c2f8e4f7b74c42bd7c54c008fcffb316b3f486",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rysy",
+                    "Jungfrau",
+                    "Eiger",
+                    "Gerlach Peak",
+                    "Grossglockner"
+                ],
+                "selectedCandidate": "Rysy",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Rysy",
+                "inputBinding": [
+                    "57d347b8e8a73b0545444f730c285cc6d4d350b2a313209340e0e56d15341028",
+                    "759ca547f7c4b5b37ea08fddb2f0662135e3ba79bff2dbd5859804fa29526c5a",
+                    "ca11e082bc791c461b7245ac2f6e760be23e194c31e937643b153c95400f41de",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "aaf32a051caf292da6d85678a8c2f8e4f7b74c42bd7c54c008fcffb316b3f486",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "05f92068bc0ab1209c52e98f54be16c75a34e0d0014dd84125ee9506c39f0115"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jungfrau",
+                    "Grossglockner",
+                    "Rysy",
+                    "Eiger",
+                    "Gerlach Peak"
+                ],
+                "selectedCandidate": "Rysy",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Rysy",
+                "inputBinding": [
+                    "f9ba9628f1244892eee6513c94aafc113f6d038b8413290a9cbaebc761b195a5",
+                    "759ca547f7c4b5b37ea08fddb2f0662135e3ba79bff2dbd5859804fa29526c5a",
+                    "ca11e082bc791c461b7245ac2f6e760be23e194c31e937643b153c95400f41de",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "aaf32a051caf292da6d85678a8c2f8e4f7b74c42bd7c54c008fcffb316b3f486",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a61c52984744444d8ef1f120679719071767624dbf25f517f191ce0a05053147"
+            }
+        ]
+    }
+}

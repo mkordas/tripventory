@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1461",
+    "svgSha256": "fcbad77de737c060c7fda45a86aa316485b1b0ab33b1b139037c2e968c232e33",
+    "placeSha256": "ee7a65dab38b58208c72c545542f7f32851491569eeddf7c228fd1ef7215c5e3",
+    "briefSha256": "969ed485d7976595bdc2e83e650685317520d524c14f7998d4f8cc555225ca8c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cfadc16d352c16ce878576e49d7753112828f6905f0e406333efd403e815dbb0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5872576177285319,
+        "nearestArtKey": "sight-angel-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "great hornbill with oversize downcurved bill",
+            "raised casque above black eye mask and pale neck"
+        ],
+        "notes": "The long left-facing bill hooks downward beneath a separate high casque. A black eye patch contrasts with the curved pale neck.",
+        "inputBinding": [
+            "fcbad77de737c060c7fda45a86aa316485b1b0ab33b1b139037c2e968c232e33",
+            "ee7a65dab38b58208c72c545542f7f32851491569eeddf7c228fd1ef7215c5e3",
+            "969ed485d7976595bdc2e83e650685317520d524c14f7998d4f8cc555225ca8c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cfadc16d352c16ce878576e49d7753112828f6905f0e406333efd403e815dbb0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kaeng Krachan Forest Complex",
+                    "Dong Phayayen-Khao Yai Forest Complex",
+                    "Chengjiang Fossil Site",
+                    "Phong Nha-Ke Bang National Park and Hin Nam No National Park",
+                    "Thungyai-Huai Kha Khaeng Wildlife Sanctuaries"
+                ],
+                "selectedCandidate": "Kaeng Krachan Forest Complex",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Kaeng Krachan Forest Complex",
+                "inputBinding": [
+                    "fcbad77de737c060c7fda45a86aa316485b1b0ab33b1b139037c2e968c232e33",
+                    "ee7a65dab38b58208c72c545542f7f32851491569eeddf7c228fd1ef7215c5e3",
+                    "969ed485d7976595bdc2e83e650685317520d524c14f7998d4f8cc555225ca8c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cfadc16d352c16ce878576e49d7753112828f6905f0e406333efd403e815dbb0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "089a5779246a925874c711a77806d9f4c5d9f5fff5f1c79528132213c623f2b5"
+            }
+        ]
+    }
+}

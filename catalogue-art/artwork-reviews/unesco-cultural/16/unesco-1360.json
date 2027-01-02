@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1360",
+    "svgSha256": "5910b2f8667a3fedd314310bba4940c4146fbedff61443a752b84d9567add98e",
+    "placeSha256": "a2d0c66f211473ebbc01ee049373add11218f827908cc42714ea8f6f18387799",
+    "briefSha256": "28a2185d6f23940498f664ed317c4ef4315c043e17b679e9be7197eddb716f4d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "926a7a633246a84976b2da0cbe66989bb20bfae23977852927f123510e765922",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8282442748091603,
+        "nearestArtKey": "unesco-1230",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired conical spoil heaps with a deep saddle",
+            "patches of scrub across dark slopes",
+            "low cultivated foreground"
+        ],
+        "notes": "Two steep dark cones of unequal height frame a deep saddle. Patches of green climb their flanks above conspicuous converging field strips.",
+        "inputBinding": [
+            "5910b2f8667a3fedd314310bba4940c4146fbedff61443a752b84d9567add98e",
+            "a2d0c66f211473ebbc01ee049373add11218f827908cc42714ea8f6f18387799",
+            "28a2185d6f23940498f664ed317c4ef4315c043e17b679e9be7197eddb716f4d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "926a7a633246a84976b2da0cbe66989bb20bfae23977852927f123510e765922",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square belfry stages stepping back to an octagonal lantern",
+                    "paired conical spoil heaps with a deep saddle",
+                    "matching openwork towers with blunt tops",
+                    "receding ranks of plain pale headstones",
+                    "unequal open west towers with the left taller"
+                ],
+                "selectedCandidate": "paired conical spoil heaps with a deep saddle",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "paired conical spoil heaps with a deep saddle",
+                "inputBinding": [
+                    "5910b2f8667a3fedd314310bba4940c4146fbedff61443a752b84d9567add98e",
+                    "a2d0c66f211473ebbc01ee049373add11218f827908cc42714ea8f6f18387799",
+                    "28a2185d6f23940498f664ed317c4ef4315c043e17b679e9be7197eddb716f4d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "926a7a633246a84976b2da0cbe66989bb20bfae23977852927f123510e765922",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c844a06ba02f73b71e22403dfad9e06eb90438cbaaa8779253f5decba33cb8fe"
+            }
+        ]
+    }
+}

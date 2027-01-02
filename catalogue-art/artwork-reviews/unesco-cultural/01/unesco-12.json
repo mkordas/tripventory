@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-12",
+    "svgSha256": "d97ec83ba906a24b1ecdbb067f98331dbec31a5d14a4dc83aa7e9f6a72cc4acf",
+    "placeSha256": "705cc58683a83476e2b6c186fb5c7959e4881f076e30246eab8b68fd59e133b4",
+    "briefSha256": "acf3670be4318240e8dee0537e372ea014d4dfeedb5487374628250d65c2b535",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fce2c0b20391c3b26cd8af3567501b9bed6ff4061abf37121e9887fed6378662",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/coast9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7628032345013477,
+        "nearestArtKey": "sight-sonoran",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "row of irregular upright stelae",
+            "incised sword",
+            "grassy slope"
+        ],
+        "notes": "Irregular upright slabs recede along a grassy slope. The large near slab bears a vertical sword with a clear crossguard.",
+        "inputBinding": [
+            "d97ec83ba906a24b1ecdbb067f98331dbec31a5d14a4dc83aa7e9f6a72cc4acf",
+            "705cc58683a83476e2b6c186fb5c7959e4881f076e30246eab8b68fd59e133b4",
+            "acf3670be4318240e8dee0537e372ea014d4dfeedb5487374628250d65c2b535",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fce2c0b20391c3b26cd8af3567501b9bed6ff4061abf37121e9887fed6378662",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia",
+                    "Tiya",
+                    "The Gedeo Cultural Landscape",
+                    "Lower Valley of the Awash",
+                    "Konso Cultural Landscape"
+                ],
+                "selectedCandidate": "Tiya",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Tiya",
+                "inputBinding": [
+                    "d97ec83ba906a24b1ecdbb067f98331dbec31a5d14a4dc83aa7e9f6a72cc4acf",
+                    "705cc58683a83476e2b6c186fb5c7959e4881f076e30246eab8b68fd59e133b4",
+                    "acf3670be4318240e8dee0537e372ea014d4dfeedb5487374628250d65c2b535",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fce2c0b20391c3b26cd8af3567501b9bed6ff4061abf37121e9887fed6378662",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e1e797bea574ee613efe93e5b7434715d08e8b71a14d95420b4d83679552507d"
+            }
+        ]
+    }
+}

@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-876",
+    "svgSha256": "a789e20bddd5401272008705534a28411efccc2c6fa1e5b312b1f486f46666d8",
+    "placeSha256": "813d25c44315ebd85e6569a08add802b038f647578543fc1db30105e8eb7b12e",
+    "briefSha256": "c8248fc86f7a099941470e8a4a7ca456a531da6720a0546a91aef4d12c39b287",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "100aaf68dfaef2e382148e5113bb3fbd400561f0609f47c7da72f761e9a183e2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8220502901353965,
+        "nearestArtKey": "sight-skocjan-caves",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad stone front stepping up to a central pediment",
+            "paired groups of five arched gallery windows",
+            "round entrance beneath a sculpted central bay"
+        ],
+        "notes": "The central pediment and shield rise above the lower wings, flanked by five arched gallery windows per side. The round double door below the decorated bay aligns with the path between the garden beds.",
+        "inputBinding": [
+            "a789e20bddd5401272008705534a28411efccc2c6fa1e5b312b1f486f46666d8",
+            "813d25c44315ebd85e6569a08add802b038f647578543fc1db30105e8eb7b12e",
+            "c8248fc86f7a099941470e8a4a7ca456a531da6720a0546a91aef4d12c39b287",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "100aaf68dfaef2e382148e5113bb3fbd400561f0609f47c7da72f761e9a183e2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-672f6a04af1e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "University and Historic Precinct of Alcalá de Henares",
+                    "Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences",
+                    "Old Town of Segovia and its Aqueduct",
+                    "Aranjuez Cultural Landscape",
+                    "Monastery and Site of the Escurial, Madrid"
+                ],
+                "selectedCandidate": "Aranjuez Cultural Landscape",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "University and Historic Precinct of Alcalá de Henares",
+                "inputBinding": [
+                    "3026651d8d271ceb3700722a5909e3dc5a7ddfcd3032ebdd3061be018cde9f96",
+                    "813d25c44315ebd85e6569a08add802b038f647578543fc1db30105e8eb7b12e",
+                    "c8248fc86f7a099941470e8a4a7ca456a531da6720a0546a91aef4d12c39b287",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "100aaf68dfaef2e382148e5113bb3fbd400561f0609f47c7da72f761e9a183e2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fe24356b01006d5599c666d83b8b65990f12db6b005a840708bf6f2f426dbdc6"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Aranjuez Cultural Landscape",
+                    "Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences",
+                    "Monastery and Site of the Escurial, Madrid",
+                    "University and Historic Precinct of Alcalá de Henares",
+                    "Old Town of Segovia and its Aqueduct"
+                ],
+                "selectedCandidate": "University and Historic Precinct of Alcalá de Henares",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23b",
+                "testId": "g4-672f6a04af1e",
+                "expectedAnswer": "University and Historic Precinct of Alcalá de Henares",
+                "inputBinding": [
+                    "a789e20bddd5401272008705534a28411efccc2c6fa1e5b312b1f486f46666d8",
+                    "813d25c44315ebd85e6569a08add802b038f647578543fc1db30105e8eb7b12e",
+                    "c8248fc86f7a099941470e8a4a7ca456a531da6720a0546a91aef4d12c39b287",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "100aaf68dfaef2e382148e5113bb3fbd400561f0609f47c7da72f761e9a183e2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1e733ce596ba52a00806153892a3ee99e58f4f2930846e5c9f8a84dd22465df1"
+            }
+        ]
+    }
+}

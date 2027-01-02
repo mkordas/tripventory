@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1452",
+    "svgSha256": "8cc01c029be724dac18f513a64c4aa4588d3292001959cf90585b20ac1285dad",
+    "placeSha256": "8dc857560fd306213b01c1741b7ae356ffb00c080a6efa2b8ce3a487b481f1b0",
+    "briefSha256": "942172c8eae337bf83fc7c0d36848a4ae6fa0ee86f0f610a9f2e81a0ab47a5d0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e0258414eae1b80551cf8d92a0b8eb7f5b4a15262ca55cb1e496708135de3cf7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7568181818181818,
+        "nearestArtKey": "unesco-502",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "coloured timber-framed upper floors projecting above stone bases",
+            "narrow cobbled lane",
+            "broad timber eaves"
+        ],
+        "notes": "Ochre and blue upper bays overhang the stone base and tight lane. Timber divisions, wide eaves and irregular paving marks survive at icon size.",
+        "inputBinding": [
+            "8cc01c029be724dac18f513a64c4aa4588d3292001959cf90585b20ac1285dad",
+            "8dc857560fd306213b01c1741b7ae356ffb00c080a6efa2b8ce3a487b481f1b0",
+            "942172c8eae337bf83fc7c0d36848a4ae6fa0ee86f0f610a9f2e81a0ab47a5d0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e0258414eae1b80551cf8d92a0b8eb7f5b4a15262ca55cb1e496708135de3cf7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "coloured timber-framed upper floors projecting above stone bases",
+                    "shallow ribbed dome above massive buttressed walls",
+                    "two complete Ionic columns with scroll capitals",
+                    "six slender minarets",
+                    "steep curved banks of stone seating descending to the right"
+                ],
+                "selectedCandidate": "coloured timber-framed upper floors projecting above stone bases",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "coloured timber-framed upper floors projecting above stone bases",
+                "inputBinding": [
+                    "8cc01c029be724dac18f513a64c4aa4588d3292001959cf90585b20ac1285dad",
+                    "8dc857560fd306213b01c1741b7ae356ffb00c080a6efa2b8ce3a487b481f1b0",
+                    "942172c8eae337bf83fc7c0d36848a4ae6fa0ee86f0f610a9f2e81a0ab47a5d0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e0258414eae1b80551cf8d92a0b8eb7f5b4a15262ca55cb1e496708135de3cf7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1c2824898a893d2d946e82f85cc15cc807fe1fd3a67e9c73bd2e99f9522d3916"
+            }
+        ]
+    }
+}

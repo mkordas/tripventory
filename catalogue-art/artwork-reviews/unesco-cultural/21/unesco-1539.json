@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1539",
+    "svgSha256": "3a39b5029e114d41516496862e506417ee2509cef28d92cabc5f3b6e9905f15c",
+    "placeSha256": "3437fc1efe1dfc8fd3a14f5f0f49630ab5c25054b72404391d5e4e3e2bcddec7",
+    "briefSha256": "b5492a1e3b1795e1a2c8b116d207efa5ef5b8ae05edc6d061f87298875850042",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9b66ba741f18fbc6f60847fc1f102bb20a3eaf4e3b22e476c442b05631451997",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8482142857142857,
+        "nearestArtKey": "unesco-454",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low masonry vault around a dark channel",
+            "water reflecting the gallery walls"
+        ],
+        "notes": "Radiating stone courses turn into a dark low opening. Broken bands of reflected wall colour widen across the channel.",
+        "inputBinding": [
+            "3a39b5029e114d41516496862e506417ee2509cef28d92cabc5f3b6e9905f15c",
+            "3437fc1efe1dfc8fd3a14f5f0f49630ab5c25054b72404391d5e4e3e2bcddec7",
+            "b5492a1e3b1795e1a2c8b116d207efa5ef5b8ae05edc6d061f87298875850042",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9b66ba741f18fbc6f60847fc1f102bb20a3eaf4e3b22e476c442b05631451997",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wawel Castle",
+                    "Auschwitz-Birkenau Memorial",
+                    "Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park",
+                    "Tarnowskie Góry Lead-Silver-Zinc Mine and its Underground Water Management System",
+                    "Wieliczka Salt Mine"
+                ],
+                "selectedCandidate": "Tarnowskie Góry Lead-Silver-Zinc Mine and its Underground Water Management System",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Tarnowskie Góry Lead-Silver-Zinc Mine and its Underground Water Management System",
+                "inputBinding": [
+                    "3a39b5029e114d41516496862e506417ee2509cef28d92cabc5f3b6e9905f15c",
+                    "3437fc1efe1dfc8fd3a14f5f0f49630ab5c25054b72404391d5e4e3e2bcddec7",
+                    "b5492a1e3b1795e1a2c8b116d207efa5ef5b8ae05edc6d061f87298875850042",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9b66ba741f18fbc6f60847fc1f102bb20a3eaf4e3b22e476c442b05631451997",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "eec674ba52385d9ac2631acbf794a9a2a77da5ee7a0350d3abbdfc944c38e656"
+            }
+        ]
+    }
+}

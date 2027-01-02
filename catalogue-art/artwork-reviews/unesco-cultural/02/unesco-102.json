@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-102",
+    "svgSha256": "df5e33fc1c1b75ae474d28256376f2cdb95e808f94d486a1c88900aa7188274e",
+    "placeSha256": "8799d8fd405a1ac5735c6d1da398f5e2a1d0921f19098997c7687f99b8dd5c0d",
+    "briefSha256": "4d9e9f621304819fc69cb0a6241e2e45e9563bf48470231621227aefc9a5b7c1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6c53105b1477f14ec16e925e653ab4dbba11655c2b410c8a4d300798722fcd34",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7981927710843374,
+        "nearestArtKey": "unesco-1676",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "isolated square minaret",
+            "stacked arched recesses",
+            "ruined stone foundations"
+        ],
+        "notes": "The solitary square tower has stacked arched recesses on its tall front face. Low broken foundations spread at its foot.",
+        "inputBinding": [
+            "df5e33fc1c1b75ae474d28256376f2cdb95e808f94d486a1c88900aa7188274e",
+            "8799d8fd405a1ac5735c6d1da398f5e2a1d0921f19098997c7687f99b8dd5c0d",
+            "4d9e9f621304819fc69cb0a6241e2e45e9563bf48470231621227aefc9a5b7c1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6c53105b1477f14ec16e925e653ab4dbba11655c2b410c8a4d300798722fcd34",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Djémila",
+                    "Kasbah of Algiers",
+                    "Al Qal'a of Beni Hammad",
+                    "Timgad",
+                    "Tipasa"
+                ],
+                "selectedCandidate": "Al Qal'a of Beni Hammad",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Al Qal'a of Beni Hammad",
+                "inputBinding": [
+                    "df5e33fc1c1b75ae474d28256376f2cdb95e808f94d486a1c88900aa7188274e",
+                    "8799d8fd405a1ac5735c6d1da398f5e2a1d0921f19098997c7687f99b8dd5c0d",
+                    "4d9e9f621304819fc69cb0a6241e2e45e9563bf48470231621227aefc9a5b7c1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6c53105b1477f14ec16e925e653ab4dbba11655c2b410c8a4d300798722fcd34",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c1a925cf6df8cb360ce2a0279fd8434abaca8de4945b5bf065d6521a89b90715"
+            }
+        ]
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1058",
+  "placeSha256": "ce0dd6b463578624caacfd88c30bebfcd687ef6ef8f5c2f20f7323f60bba6549",
+  "briefSha256": "d196f3eac09498aa746ed221a3af9edcaacdbde380c664f18ed0c18e2eb0a211",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Forteresse_Jadida_01.JPG",
+      "title": "Forteresse Jadida 01.JPG",
+      "author": "M.Rais",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Forteresse Jadida 01.JPG — M.Rais, CC BY-SA 3.0",
+      "features": [
+        "round projecting corner on two long stone walls",
+        "small arched water gate",
+        "water against the masonry"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:El_Jadida_DSCF8913.jpg",
+      "title": "El Jadida DSCF8913.jpg",
+      "author": "R Prazeres",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "El Jadida DSCF8913.jpg — R Prazeres, CC BY-SA 4.0",
+      "features": [
+        "round projecting corner on two long stone walls",
+        "small arched water gate",
+        "water against the masonry"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

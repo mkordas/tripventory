@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-584",
+    "svgSha256": "14ac056ff7bb6076b94240824a1222f10118f4d06265bf486d99d5037a19734a",
+    "placeSha256": "94debbaf87e0c9d7c15af09451a1e2740412640003858cb787a305e5c778545b",
+    "briefSha256": "b0e8f5173acc8e11746208689b975e6ae2c302ccfb5e0b62ce771ff1ce4cfa52",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1b5d310a5d52fe5f844267c5bd622aded6b6e41f2699d13c98129230eb04c31e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7617801047120419,
+        "nearestArtKey": "unesco-367",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tapered bell tower with a pale upper stage at left",
+            "intersecting steep shingle roofs on a dark log church",
+            "low covered link between the two"
+        ],
+        "notes": "A tapered tower with a pale bell stage rises at left. A low covered link connects it to the log church under intersecting steep roofs.",
+        "inputBinding": [
+            "14ac056ff7bb6076b94240824a1222f10118f4d06265bf486d99d5037a19734a",
+            "94debbaf87e0c9d7c15af09451a1e2740412640003858cb787a305e5c778545b",
+            "b0e8f5173acc8e11746208689b975e6ae2c302ccfb5e0b62ce771ff1ce4cfa52",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1b5d310a5d52fe5f844267c5bd622aded6b6e41f2699d13c98129230eb04c31e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Petäjävesi Old Church",
+                    "Verla Groundwood and Board Mill",
+                    "Aalto Works",
+                    "Bronze Age Burial Site of Sammallahdenmäki",
+                    "Old Rauma"
+                ],
+                "selectedCandidate": "Petäjävesi Old Church",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Petäjävesi Old Church",
+                "inputBinding": [
+                    "14ac056ff7bb6076b94240824a1222f10118f4d06265bf486d99d5037a19734a",
+                    "94debbaf87e0c9d7c15af09451a1e2740412640003858cb787a305e5c778545b",
+                    "b0e8f5173acc8e11746208689b975e6ae2c302ccfb5e0b62ce771ff1ce4cfa52",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1b5d310a5d52fe5f844267c5bd622aded6b6e41f2699d13c98129230eb04c31e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fe5a96dc932c42aa64dfe9401193ed6a1e648f5b9eded07c63db0832523305e0"
+            }
+        ]
+    }
+}

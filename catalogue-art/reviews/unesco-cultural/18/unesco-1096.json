@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1096",
+  "placeSha256": "87c2a3089047fafc3854e84f2fa3c9e3ad96121506d1bbb440073dfd9a03f8db",
+  "briefSha256": "ddd621ebc634fe7d4573ef8948bfa55bc43b6124744dcf95197b651d6274574c",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hotel_Cinema_3.JPG",
+      "title": "Hotel Cinema 3.JPG",
+      "author": "Robinbagon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hotel Cinema 3.JPG — Robinbagon, CC BY-SA 3.0",
+      "features": [
+        "white horizontal bands sweeping around a rounded corner",
+        "flat parapet above the curved facade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hotel_Cinema_2.JPG",
+      "title": "Hotel Cinema 2.JPG",
+      "author": "Robinbagon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hotel Cinema 2.JPG — Robinbagon, CC BY-SA 3.0",
+      "features": [
+        "white horizontal bands sweeping around a rounded corner",
+        "deep shaded ground floor on thin columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dizengoff_Square_Tel_Aviv3.jpg",
+      "title": "Dizengoff Square Tel Aviv3.jpg",
+      "author": "Matson Photo Service",
+      "licence": "Public Domain",
+      "attribution": "Dizengoff Square Tel Aviv3.jpg — Matson Photo Service, Public domain",
+      "features": [
+        "white horizontal bands sweeping around a rounded corner",
+        "flat parapet above the curved facade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

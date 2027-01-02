@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-515",
+    "svgSha256": "7d4700fc7a7450c00c7705372a7a8cdd55957540995ce76ca232b076e7855f3a",
+    "placeSha256": "fd50901088163f9e4d9e1d513eb9969b43b55df978f6e4e13dab028c40d59a6a",
+    "briefSha256": "c7e36ae3d767bcd8e7e0d8ced9dfbc4b564f38f9e0ee6f6ee1aadcf9bf21f0c2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8bbe43a22d1bec329d1042d233451cfa0f30d6056617a6a23cfbd18841c6b682",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8486842105263158,
+        "nearestArtKey": "unesco-732",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three open round arches",
+            "red and pale geometric upper wall",
+            "steep roof between low flanking turrets"
+        ],
+        "notes": "Three round archways open below the red and pale diamond pattern. The steep roof sits between low side turrets with more of the right one visible.",
+        "inputBinding": [
+            "7d4700fc7a7450c00c7705372a7a8cdd55957540995ce76ca232b076e7855f3a",
+            "fd50901088163f9e4d9e1d513eb9969b43b55df978f6e4e13dab028c40d59a6a",
+            "c7e36ae3d767bcd8e7e0d8ced9dfbc4b564f38f9e0ee6f6ee1aadcf9bf21f0c2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8bbe43a22d1bec329d1042d233451cfa0f30d6056617a6a23cfbd18841c6b682",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three open round arches",
+                    "deep receding aisle of paired classical columns",
+                    "massive Romanesque cathedral with four towers",
+                    "documented medieval synagogue stone arch or ritual bath entrance",
+                    "five rounded copper roof fingers stepping up to a tall centre"
+                ],
+                "selectedCandidate": "three open round arches",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "three open round arches",
+                "inputBinding": [
+                    "7d4700fc7a7450c00c7705372a7a8cdd55957540995ce76ca232b076e7855f3a",
+                    "fd50901088163f9e4d9e1d513eb9969b43b55df978f6e4e13dab028c40d59a6a",
+                    "c7e36ae3d767bcd8e7e0d8ced9dfbc4b564f38f9e0ee6f6ee1aadcf9bf21f0c2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8bbe43a22d1bec329d1042d233451cfa0f30d6056617a6a23cfbd18841c6b682",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8b393cc631e8403af6725740f50c3bcf1436a5d4e98430b1d9c05cf76e035fa6"
+            }
+        ]
+    }
+}

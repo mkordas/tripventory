@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sydney-opera-house",
+  "placeSha256": "81dc8c71306571ac391d1a930de579a3f6d39b617bf29458e448fb9922ac9966",
+  "briefSha256": "c423c3951055477c45e3284f5cd2b7fd9a5288f7736c9dd1aebdae42b86828b8",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sydney_opera_house_side_view.jpg",
+      "title": "Sydney opera house side view.jpg",
+      "author": "Mfield, Matthew Field, http://www.photography.mattfield.com",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sydney opera house side view.jpg — Mfield, Matthew Field, http://www.photography.mattfield.com, CC BY-SA 3.0",
+      "features": [
+        "overlapping pointed roof shells with an off-centre high crest",
+        "dark glazed recesses",
+        "stepped podium above harbour water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_mid-morning_b.jpg",
+      "title": "Sydney Opera House mid-morning b.jpg",
+      "author": "File:Sydney Opera House mid-morning.jpg: Cabrils derivative work: Georgfotoart",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sydney Opera House mid-morning b.jpg — File:Sydney Opera House mid-morning.jpg: Cabrils derivative work: Georgfotoart, CC BY-SA 4.0",
+      "features": [
+        "overlapping pointed roof shells with an off-centre high crest",
+        "dark glazed recesses",
+        "stepped podium above harbour water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_2018-08-22_hires.jpg",
+      "title": "Sydney Opera House 2018-08-22 hires.jpg",
+      "author": "Cabrils",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sydney Opera House 2018-08-22 hires.jpg — Cabrils, CC BY-SA 4.0",
+      "features": [
+        "overlapping pointed roof shells with an off-centre high crest",
+        "dark glazed recesses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

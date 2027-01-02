@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-337",
+  "placeSha256": "405c8ec0d6badef4e029417519280a96de27d0506369457d6371a25f5a47f753",
+  "briefSha256": "d9bf283c2bd9897c1e403687e3982d3695be6bb7a2ebf3675e7752f3dbca82ae",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beauty_of_Kaziranga_National_Park.jpg",
+      "title": "Beauty of Kaziranga National Park.jpg",
+      "author": "Diganta Talukdar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Beauty of Kaziranga National Park.jpg — Diganta Talukdar, CC BY-SA 4.0",
+      "features": [
+        "greater one-horned rhinoceros with folded skin and raised muzzle",
+        "grassy high ground above floodwater"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Assam_042.jpg",
+      "title": "Assam 042.jpg",
+      "author": "Peter Andersen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Assam 042.jpg — Peter Andersen, CC BY-SA 3.0",
+      "features": [
+        "grassy high ground above floodwater"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

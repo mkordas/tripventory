@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-565",
+  "placeSha256": "e09e9be94e7b2c0a3283d9766ac93b7f4585d0ca4df36c2b868462a36316eae9",
+  "briefSha256": "39226301b3219aacd83508f14c7e7c21e393157987d2c51e2dea06e0296995b6",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/south10",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ketchaoua_Mosque.jpg",
+      "title": "Ketchaoua Mosque.jpg",
+      "author": "TCHOKETCH-KEBIR Faiza (Rosy Picture)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ketchaoua Mosque.jpg — TCHOKETCH-KEBIR Faiza (Rosy Picture), CC BY-SA 4.0",
+      "features": [
+        "two tiered minarets",
+        "three entrance arches",
+        "rounded decorated gable"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ketchaoua_Mosque_-_Architectural_and_Cultural_Heritage_of_the_Casbah_of_Algiers_3.jpg",
+      "title": "Ketchaoua Mosque - Architectural and Cultural Heritage of the Casbah of Algiers 3.jpg",
+      "author": "Rachid Hamatou",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ketchaoua Mosque - Architectural and Cultural Heritage of the Casbah of Algiers 3.jpg — Rachid Hamatou, CC BY-SA 4.0",
+      "features": [
+        "two tiered minarets",
+        "three entrance arches",
+        "rounded decorated gable"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

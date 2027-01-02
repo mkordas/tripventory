@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-58",
+    "svgSha256": "995c39635bbdb7f716a864cbca35ba93982ae9a5b834563442695cc0cc27683c",
+    "placeSha256": "bb8cc2273c8ce13f9a582643b4483436d69c26b8b2c67270fa3967913cf8cfcc",
+    "briefSha256": "782d58acac0eed14de880526ca7ace3b3dc36e8538e2e660a7d2f5e8f5d1e524",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a22e827328127a760d519c3c03e143604584e22c83d825b8701d0701a6e3fd79",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.826865671641791,
+        "nearestArtKey": "unesco-99",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "staggered dark stave church roofs and pointed turret",
+            "interlaced relief at the north portal",
+            "grassy slope above the fjord"
+        ],
+        "notes": "Dark staggered roofs rise to a pointed turret. A small looping interlace marks the side portal above grass with fjord water behind.",
+        "inputBinding": [
+            "995c39635bbdb7f716a864cbca35ba93982ae9a5b834563442695cc0cc27683c",
+            "bb8cc2273c8ce13f9a582643b4483436d69c26b8b2c67270fa3967913cf8cfcc",
+            "782d58acac0eed14de880526ca7ace3b3dc36e8538e2e660a7d2f5e8f5d1e524",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a22e827328127a760d519c3c03e143604584e22c83d825b8701d0701a6e3fd79",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Røros Mining Town and the Circumference",
+                    "Urnes Stave Church",
+                    "Rjukan-Notodden Industrial Heritage Site",
+                    "Vegaøyan – The Vega Archipelago",
+                    "Bryggen"
+                ],
+                "selectedCandidate": "Urnes Stave Church",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Urnes Stave Church",
+                "inputBinding": [
+                    "995c39635bbdb7f716a864cbca35ba93982ae9a5b834563442695cc0cc27683c",
+                    "bb8cc2273c8ce13f9a582643b4483436d69c26b8b2c67270fa3967913cf8cfcc",
+                    "782d58acac0eed14de880526ca7ace3b3dc36e8538e2e660a7d2f5e8f5d1e524",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a22e827328127a760d519c3c03e143604584e22c83d825b8701d0701a6e3fd79",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f06e4242d6614aae6672592ce1e555d686fb82651d95d8b2c4f208ba0216da78"
+            }
+        ]
+    }
+}

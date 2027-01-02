@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-761",
+    "svgSha256": "9ed9a8531850ee491de19fe65b7de61f2ce48c128861a204fb743231d5c4a1e1",
+    "placeSha256": "9e2b47ec70df8444fe768918474c8b8c5e71b47f5635cd5290c5e3854c0b3a4f",
+    "briefSha256": "ff75369fc7b4f4db9ade08139c629240b5a88200c3851da8e7a7175aac8a024a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "600daaacc3450754b6cf522698c057b9e377a58fc70d73872f062b76c4df6134",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/coast9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7554179566563467,
+        "nearestArtKey": "unesco-34",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broken fort walls on a low river island",
+            "baobabs rising above ruins",
+            "broad river"
+        ],
+        "notes": "Broken fort walls rise only slightly above a low island in a wide river. Thick baobab trunks and spreading crowns stand well above the masonry.",
+        "inputBinding": [
+            "9ed9a8531850ee491de19fe65b7de61f2ce48c128861a204fb743231d5c4a1e1",
+            "9e2b47ec70df8444fe768918474c8b8c5e71b47f5635cd5290c5e3854c0b3a4f",
+            "ff75369fc7b4f4db9ade08139c629240b5a88200c3851da8e7a7175aac8a024a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "600daaacc3450754b6cf522698c057b9e377a58fc70d73872f062b76c4df6134",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ring of upright laterite pillars",
+                    "broken fort walls on a low river island",
+                    "pastel historic waterfront houses",
+                    "long rows of colonial balconied houses",
+                    "low shell mound silhouette beside branching tidal channels"
+                ],
+                "selectedCandidate": "broken fort walls on a low river island",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "broken fort walls on a low river island",
+                "inputBinding": [
+                    "9ed9a8531850ee491de19fe65b7de61f2ce48c128861a204fb743231d5c4a1e1",
+                    "9e2b47ec70df8444fe768918474c8b8c5e71b47f5635cd5290c5e3854c0b3a4f",
+                    "ff75369fc7b4f4db9ade08139c629240b5a88200c3851da8e7a7175aac8a024a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "600daaacc3450754b6cf522698c057b9e377a58fc70d73872f062b76c4df6134",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "27dbc546aa3617da143e3efe3ce21a894980fbdf53887fef542fc5039cf12b81"
+            }
+        ]
+    }
+}

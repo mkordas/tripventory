@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-wieliczka-salt-mine",
+  "placeSha256": "5283e7c17695c6a37907320dab223f6f9d358c860ef0c7cfabd7d557edfb0a1c",
+  "briefSha256": "e8fb67617776a59b85fc604ec355a45b3b3a1b3499a7605484eafa2f67d068a3",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "32-001",
+    "rationale": "St Kinga’s Chapel in the Salt Mine in Wieliczka (32bis-001) — The crystal lights reveal the carved walls deep in Wieliczka."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%CE%91%CE%BB%CE%B1%CF%84%CF%89%CF%81%CF%85%CF%87%CE%B5%CE%AF%CE%B1_%CE%92%CE%B9%CE%B5%CE%BB%CE%AF%CF%84%CF%83%CE%BA%CE%B1_5021.jpg",
+      "title": "Αλατωρυχεία Βιελίτσκα 5021.jpg",
+      "author": "C messier",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Αλατωρυχεία Βιελίτσκα 5021.jpg — C messier, CC BY-SA 4.0",
+      "features": [
+        "broad hewn salt chamber with carved wall recesses",
+        "line of suspended crystal chandeliers"
+      ],
+      "representativeComponent": "St Kinga’s Chapel in the Salt Mine in Wieliczka (32bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "32-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Saint_Kingas_Chapel_%287822141968%29.jpg",
+      "title": "Saint Kingas Chapel (7822141968).jpg",
+      "author": "Mark Healey from Brough, UK",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Saint Kingas Chapel (7822141968).jpg — Mark Healey from Brough, UK, CC BY-SA 2.0",
+      "features": [
+        "broad hewn salt chamber with carved wall recesses",
+        "line of suspended crystal chandeliers"
+      ],
+      "representativeComponent": "St Kinga’s Chapel in the Salt Mine in Wieliczka (32bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "32-001"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1425",
+    "svgSha256": "e3428dbcfc7173e2d7241490cf61ce5bb8a8a3e833b9a2289df8f1db9ce04af2",
+    "placeSha256": "cd570b9a66d62f90b6ef39cd309a932fa43763ddcc38d12daa5363ad2b8157ae",
+    "briefSha256": "6858a531ebf449085579f6b4ae80964256f5d515ec695be89a8dc49ea76145f8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8c8801b6e8a6cde141eaff49ef1ba7a39fff44432f0deff6edc7c3ee3e70d25e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8211382113821138,
+        "nearestArtKey": "sight-santorini-oia",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "parallel rows of vines converging on a twin-towered stone château",
+            "low vineyard wall following the edge of the vines",
+            "sloping parcels behind the roofs"
+        ],
+        "notes": "The converging rows lead to the arched entrance between two château towers. The low right wall parallels the vines and sloping plots flank the roofs.",
+        "inputBinding": [
+            "e3428dbcfc7173e2d7241490cf61ce5bb8a8a3e833b9a2289df8f1db9ce04af2",
+            "cd570b9a66d62f90b6ef39cd309a932fa43763ddcc38d12daa5363ad2b8157ae",
+            "6858a531ebf449085579f6b4ae80964256f5d515ec695be89a8dc49ea76145f8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8c8801b6e8a6cde141eaff49ef1ba7a39fff44432f0deff6edc7c3ee3e70d25e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "uneven west towers above three round portals",
+                    "parallel rows of vines converging on a twin-towered stone château",
+                    "long low range with a tiny open bell gable",
+                    "cluster of narrow basilica towers behind a rounded apse",
+                    "six rusticated columns with alternating projecting blocks"
+                ],
+                "selectedCandidate": "parallel rows of vines converging on a twin-towered stone château",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "parallel rows of vines converging on a twin-towered stone château",
+                "inputBinding": [
+                    "e3428dbcfc7173e2d7241490cf61ce5bb8a8a3e833b9a2289df8f1db9ce04af2",
+                    "cd570b9a66d62f90b6ef39cd309a932fa43763ddcc38d12daa5363ad2b8157ae",
+                    "6858a531ebf449085579f6b4ae80964256f5d515ec695be89a8dc49ea76145f8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8c8801b6e8a6cde141eaff49ef1ba7a39fff44432f0deff6edc7c3ee3e70d25e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a5441b3aa872ddf157cc4b058826b935068987edff1210664e4677f073bdb2ae"
+            }
+        ]
+    }
+}

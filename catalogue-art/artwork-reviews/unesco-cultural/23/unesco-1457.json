@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1457",
+    "svgSha256": "dfaa4aac5982545d9e3b9abf20618892b33f0c1374de5fab9915745a8a24b648",
+    "placeSha256": "6daaec7e5e0cc6728aaf0c3df834238b03a5ec596439f4ec73e476c5f267d574",
+    "briefSha256": "3d6894abe155df66a0b6a9cc3e92dfd538bf2a7e2f5da0ae400ec768eb9e47df",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4a24a1661c2dbab04c0aeda12c207c5e5a6dd9f20d5dae303744406f54b9e3d3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8174386920980926,
+        "nearestArtKey": "unesco-1201",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep curved banks of stone seating descending to the right",
+            "radial aisles crossing the rows",
+            "lone tall masonry ruin at the rim"
+        ],
+        "notes": "Strongly tilted seating arcs fall to the right and radial aisles cut across them. One tall masonry fragment stands alone at the upper rim.",
+        "inputBinding": [
+            "dfaa4aac5982545d9e3b9abf20618892b33f0c1374de5fab9915745a8a24b648",
+            "6daaec7e5e0cc6728aaf0c3df834238b03a5ec596439f4ec73e476c5f267d574",
+            "3d6894abe155df66a0b6a9cc3e92dfd538bf2a7e2f5da0ae400ec768eb9e47df",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4a24a1661c2dbab04c0aeda12c207c5e5a6dd9f20d5dae303744406f54b9e3d3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two complete Ionic columns with scroll capitals",
+                    "two tiers of paired columns",
+                    "coloured timber-framed upper floors projecting above stone bases",
+                    "steep curved banks of stone seating descending to the right",
+                    "long battered wall of small stone courses"
+                ],
+                "selectedCandidate": "steep curved banks of stone seating descending to the right",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "steep curved banks of stone seating descending to the right",
+                "inputBinding": [
+                    "dfaa4aac5982545d9e3b9abf20618892b33f0c1374de5fab9915745a8a24b648",
+                    "6daaec7e5e0cc6728aaf0c3df834238b03a5ec596439f4ec73e476c5f267d574",
+                    "3d6894abe155df66a0b6a9cc3e92dfd538bf2a7e2f5da0ae400ec768eb9e47df",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4a24a1661c2dbab04c0aeda12c207c5e5a6dd9f20d5dae303744406f54b9e3d3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7dc848a1d9d91974aab8166e53c7858510168edbcaf29bd31eb31df4d617c43e"
+            }
+        ]
+    }
+}

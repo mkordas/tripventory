@@ -1,5 +1,7 @@
 package io.tripventory.compose.explore.map
 
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.map.mapPinchRegion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
@@ -162,11 +164,12 @@ fun ExploreMap(
     val placeHitRadiusPx = with(density) { 24.dp.toPx() }
     val clusterHitRadiusPx = with(density) { 24.dp.toPx() }
 
+    val mapDescription = LocalUiStrings.current.text(UiTextWorld.A11Y_EXPLORE_MAP)
     Box(
         modifier = modifier
             .clipToBounds()
             .mapPinchRegion()
-            .semantics { contentDescription = "Explore map" }
+            .semantics { contentDescription = mapDescription }
             .focusable()
             .onSizeChanged { size ->
                 val wasEmpty = camera.viewportSize.width <= 0 || camera.viewportSize.height <= 0

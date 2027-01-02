@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1570",
+    "svgSha256": "3f4c406e41b9a48d1e1c94a81cdd11d4d30c48b5b1bfe3657081696db4a61fcb",
+    "placeSha256": "3f2a28d8cbad05e72e363858c3ab394deb8b07f84da4128106e23f194a330368",
+    "briefSha256": "70c6d0a5e26721ed9a58e01bc59b95e2630102bb3705b4298b54c6f3bc3c94c3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cddca8e4e5c737675a32e6f3141997911e23ba584cb49f8ec4513524addd377c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8106666666666666,
+        "nearestArtKey": "sight-santorini-oia",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad zigzag platform beneath a projecting pillared porch",
+            "deep folded eaves",
+            "pale tiered tower at right"
+        ],
+        "notes": "The stepped platform follows the folds of the deep eaves around a projecting porch with paired supports. A pale tiered tower rises behind it on the right.",
+        "inputBinding": [
+            "3f4c406e41b9a48d1e1c94a81cdd11d4d30c48b5b1bfe3657081696db4a61fcb",
+            "3f2a28d8cbad05e72e363858c3ab394deb8b07f84da4128106e23f194a330368",
+            "70c6d0a5e26721ed9a58e01bc59b95e2630102bb3705b4298b54c6f3bc3c94c3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cddca8e4e5c737675a32e6f3141997911e23ba584cb49f8ec4513524addd377c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mountain Railways of India",
+                    "Group of Monuments at Hampi",
+                    "Kakatiya Rudreshwara (Ramappa) Temple, Telangana",
+                    "Ajanta Caves",
+                    "Group of Monuments at Pattadakal"
+                ],
+                "selectedCandidate": "Kakatiya Rudreshwara (Ramappa) Temple, Telangana",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Kakatiya Rudreshwara (Ramappa) Temple, Telangana",
+                "inputBinding": [
+                    "3f4c406e41b9a48d1e1c94a81cdd11d4d30c48b5b1bfe3657081696db4a61fcb",
+                    "3f2a28d8cbad05e72e363858c3ab394deb8b07f84da4128106e23f194a330368",
+                    "70c6d0a5e26721ed9a58e01bc59b95e2630102bb3705b4298b54c6f3bc3c94c3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cddca8e4e5c737675a32e6f3141997911e23ba584cb49f8ec4513524addd377c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "df7bbf38eb577ca6302b8219333dd7545c56776d940c8a3caa7a16293fa9a909"
+            }
+        ]
+    }
+}

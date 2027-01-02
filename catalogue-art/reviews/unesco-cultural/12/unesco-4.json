@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-4",
+  "placeSha256": "8fcbb0ffe33de73611e9b9c61e09024a4ee87231b06a5a8eff03d1ef59276dd5",
+  "briefSha256": "6e91646d903b8d99de92e0957202d981f6f8e2b7d3e11cee8e438e831ed36835",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Authentic_Viking_recreation.jpg",
+      "title": "Authentic Viking recreation.jpg",
+      "author": "Dylan Kereluk from White Rock, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Authentic Viking recreation.jpg — Dylan Kereluk from White Rock, Canada, CC BY 2.0",
+      "features": [
+        "long turf roof merging into grass walls",
+        "low dark timber entrance",
+        "woven fence and rocky shore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2022-08-27_05_View_of_L%27Anse_aux_Meadows%2C_NFL_CAN.jpg",
+      "title": "2022-08-27 05 View of L'Anse aux Meadows, NFL CAN.jpg",
+      "author": "Gordon Leggett",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2022-08-27 05 View of L'Anse aux Meadows, NFL CAN.jpg — Gordon Leggett, CC BY-SA 4.0",
+      "features": [
+        "woven fence and rocky shore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

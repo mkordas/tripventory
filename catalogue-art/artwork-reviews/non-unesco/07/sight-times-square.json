@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-times-square",
+    "svgSha256": "50b36dc5864ea1a94f225a16c2bab328f5eca5647017244c492398b8d243e318",
+    "placeSha256": "19b39f0cc3fb4378d85e7c3bc3009ffe8ae9863d48bb5175c3eb062bfe938d80",
+    "briefSha256": "d482bce6c2de7a4421f67d1b6bcc6b369b1de99380570989f7a79c76dc2df1b8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8fdba606478c1d339baf9bf4999f7ec280e1c1e7d0a2ca88ef84c1ec955b1a17",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/cities7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7726465364120781,
+        "nearestArtKey": "sight-petra",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stacked illuminated billboard rectangles",
+            "diagonal Broadway intersection",
+            "tall building walls"
+        ],
+        "notes": "Stacked bright rectangular panels cover the slim central tower and tall flanking building walls. Diagonal street edges diverge around the foot of the central stack.",
+        "inputBinding": [
+            "50b36dc5864ea1a94f225a16c2bab328f5eca5647017244c492398b8d243e318",
+            "19b39f0cc3fb4378d85e7c3bc3009ffe8ae9863d48bb5175c3eb062bfe938d80",
+            "d482bce6c2de7a4421f67d1b6bcc6b369b1de99380570989f7a79c76dc2df1b8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8fdba606478c1d339baf9bf4999f7ec280e1c1e7d0a2ca88ef84c1ec955b1a17",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Statue of Liberty",
+                    "Times Square",
+                    "The White House",
+                    "Independence Hall",
+                    "Lincoln Memorial"
+                ],
+                "selectedCandidate": "Times Square",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Times Square",
+                "inputBinding": [
+                    "50b36dc5864ea1a94f225a16c2bab328f5eca5647017244c492398b8d243e318",
+                    "19b39f0cc3fb4378d85e7c3bc3009ffe8ae9863d48bb5175c3eb062bfe938d80",
+                    "d482bce6c2de7a4421f67d1b6bcc6b369b1de99380570989f7a79c76dc2df1b8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8fdba606478c1d339baf9bf4999f7ec280e1c1e7d0a2ca88ef84c1ec955b1a17",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "82598c632f22fb5251d7f09fba722ee3b4a1c48c6cdbe6d984be5e35f07352e1"
+            }
+        ]
+    }
+}

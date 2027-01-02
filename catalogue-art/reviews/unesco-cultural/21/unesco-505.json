@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-505",
+  "placeSha256": "364cb5782347ced0f35cdb047fab5eded5a84e86f147a843498c5db0811327fa",
+  "briefSha256": "015605d89c53bf4c0122912b9436734837c8892143cd1d7a61551b0aa6dc08c7",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alcoba%C3%A7a_October_2021-1.jpg",
+      "title": "Alcobaça October 2021-1.jpg",
+      "author": "Alvesgaspar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Alcobaça October 2021-1.jpg — Alvesgaspar, CC BY-SA 4.0",
+      "features": [
+        "large circular rose over a pointed recessed portal",
+        "two belfries flanking a smaller central niche",
+        "low white convent wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mosteiro_de_Alcoba%C3%A7a_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2854590074011%29.jpg",
+      "title": "Mosteiro de Alcobaça - Portugal 🇵🇹 (54590074011).jpg",
+      "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Mosteiro de Alcobaça - Portugal 🇵🇹 (54590074011).jpg — Vitor Oliveira from Torres Vedras, PORTUGAL, CC BY-SA 2.0",
+      "features": [
+        "low white convent wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

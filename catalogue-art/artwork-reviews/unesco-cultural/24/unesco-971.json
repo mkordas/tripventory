@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-971",
+    "svgSha256": "ca3fd00fba78541ae3c415db21f80eb58eb4517b6b60486e8d4ddbe632ccf655",
+    "placeSha256": "681271f6cb6c463ccd41264f556b429ce223f3c48534839e03dd0860214d06b3",
+    "briefSha256": "df42cc2adf08ba5d94f4c36c2c483260e3dd56e06e42830dc3af74b1204b3604",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0b65d214d076a9c2d040742107056a400078d024e332e07cc7f02ea479f2ba1d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8061538461538461,
+        "nearestArtKey": "unesco-58",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single stepped timber tower with a slender cross",
+            "broad shingled gable above five arched bays",
+            "long low nave receding to the left"
+        ],
+        "notes": "A narrow cross-topped belfry rises from a wider square stage. Shingle courses mark the broad gable above five open arches and a long left nave.",
+        "inputBinding": [
+            "ca3fd00fba78541ae3c415db21f80eb58eb4517b6b60486e8d4ddbe632ccf655",
+            "681271f6cb6c463ccd41264f556b429ce223f3c48534839e03dd0860214d06b3",
+            "df42cc2adf08ba5d94f4c36c2c483260e3dd56e06e42830dc3af74b1204b3604",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0b65d214d076a9c2d040742107056a400078d024e332e07cc7f02ea479f2ba1d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall industrial stack enclosed in metal latticework",
+                    "red multistorey block beside a blue gabled entrance",
+                    "stacked gabled houses on a steep hill",
+                    "single stepped timber tower with a slender cross",
+                    "dry rising north slope ending in the steep blunt face of Morro de Arica"
+                ],
+                "selectedCandidate": "single stepped timber tower with a slender cross",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "single stepped timber tower with a slender cross",
+                "inputBinding": [
+                    "ca3fd00fba78541ae3c415db21f80eb58eb4517b6b60486e8d4ddbe632ccf655",
+                    "681271f6cb6c463ccd41264f556b429ce223f3c48534839e03dd0860214d06b3",
+                    "df42cc2adf08ba5d94f4c36c2c483260e3dd56e06e42830dc3af74b1204b3604",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0b65d214d076a9c2d040742107056a400078d024e332e07cc7f02ea479f2ba1d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "74e9a6e30195e3785556e95f3819b036bc8cdbc84ca04019f70fe3ae37323821"
+            }
+        ]
+    }
+}

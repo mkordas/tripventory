@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-koh-phi-phi",
+  "placeSha256": "e33b38d0264614314c5e64b520c9dffaf19c9555e17101e5f6c530c2d6ee02f4",
+  "briefSha256": "f001f3ce46575817e664831eaeea7e4eb2d0d484fba47a8da94925cdebbc70eb",
+  "author": "Codex /root/isles4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maya_beach_tropical_paradise%2C_Koh_Phi_Phi_Leh%2C_Thailand.jpg",
+      "title": "Maya beach tropical paradise, Koh Phi Phi Leh, Thailand.jpg",
+      "author": "Vyacheslav Argenberg",
+      "licence": "CC BY 4.0",
+      "attribution": "Maya beach tropical paradise, Koh Phi Phi Leh, Thailand.jpg — Vyacheslav Argenberg, CC BY 4.0",
+      "features": [
+        "steep vegetated karst walls",
+        "broad pale beach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maya_Bay_panoramic_view.jpg",
+      "title": "Maya Bay panoramic view.jpg",
+      "author": "Maksym Kozlenko",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Maya Bay panoramic view.jpg — Maksym Kozlenko, CC BY-SA 4.0",
+      "features": [
+        "steep vegetated karst walls",
+        "offshore gap opening onto turquoise water",
+        "broad pale beach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-986",
+    "svgSha256": "8941ce1f6e0b8e13454ceb1e0c3785c2e4475c665c67ca78b92ffd6e445e492a",
+    "placeSha256": "462710698b182da0176ce24db00d6052bf43481cc53b096a27c2e2fdc63a0ba7",
+    "briefSha256": "49eb6c4801d29e0a7d70c17c1f05970b9d47ba82bbfcadbaa4bc66073cdbcbd1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3a39199015ea36c7641f4eabdcb17b6c4fa4244f78f10f99d40303aeae91512e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8186528497409327,
+        "nearestArtKey": "unesco-1453",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall gridded red library slab",
+            "dark horizontal bands high on the tower",
+            "low glazed wing in front"
+        ],
+        "notes": "The red slab has a pale grid and two dark upper bands. A low glazed wing extends left across its foot.",
+        "inputBinding": [
+            "8941ce1f6e0b8e13454ceb1e0c3785c2e4475c665c67ca78b92ffd6e445e492a",
+            "462710698b182da0176ce24db00d6052bf43481cc53b096a27c2e2fdc63a0ba7",
+            "49eb6c4801d29e0a7d70c17c1f05970b9d47ba82bbfcadbaa4bc66073cdbcbd1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3a39199015ea36c7641f4eabdcb17b6c4fa4244f78f10f99d40303aeae91512e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Coro and its Port",
+                    "Historic Centre of Santa Cruz de Mompox",
+                    "Ciudad Universitaria de Caracas",
+                    "Brimstone Hill Fortress National Park",
+                    "Historic Bridgetown and its Garrison"
+                ],
+                "selectedCandidate": "Ciudad Universitaria de Caracas",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Ciudad Universitaria de Caracas",
+                "inputBinding": [
+                    "8941ce1f6e0b8e13454ceb1e0c3785c2e4475c665c67ca78b92ffd6e445e492a",
+                    "462710698b182da0176ce24db00d6052bf43481cc53b096a27c2e2fdc63a0ba7",
+                    "49eb6c4801d29e0a7d70c17c1f05970b9d47ba82bbfcadbaa4bc66073cdbcbd1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3a39199015ea36c7641f4eabdcb17b6c4fa4244f78f10f99d40303aeae91512e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3372eae85fc6d9ea5a05dc0f3b7ad5f709ed6d28ac44c3a489f76a1d7c25f8a9"
+            }
+        ]
+    }
+}

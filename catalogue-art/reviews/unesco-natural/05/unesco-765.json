@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-765",
+  "placeSha256": "01e59fbaa89720180bb76f06d59e0a8daf19fbbc5c7dadb018c19f4c34d86edd",
+  "briefSha256": "5c3684f0afeee3571e75d5326bdeaa38d7c1c9c9adab4e769f5e8b70c16a408d",
+  "author": "Codex /root/south31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "765-001",
+    "rationale": "Kronotsky Strict Nature Reserve (two parcels) — The isolated volcano rises above a strip of tawny reeds."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kronotsky_volcano.jpg",
+      "title": "Kronotsky volcano.jpg",
+      "author": "Игорь Шпиленок",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kronotsky volcano.jpg — Игорь Шпиленок, CC BY-SA 3.0",
+      "features": [
+        "steep snow-covered cone of Kronotsky",
+        "long radial gullies",
+        "reflection in reed-fringed water"
+      ],
+      "representativeComponent": "Kronotsky Strict Nature Reserve (two parcels)",
+      "componentScope": "COMPONENT",
+      "componentRef": "765-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kamchatka_Volcanoes.JPG",
+      "title": "Kamchatka Volcanoes.JPG",
+      "author": "ISS Expedition 25 crew",
+      "licence": "Public Domain",
+      "attribution": "Kamchatka Volcanoes.JPG — ISS Expedition 25 crew, Public Domain",
+      "features": [
+        "steep snow-covered cone of Kronotsky",
+        "long radial gullies"
+      ],
+      "representativeComponent": "Kronotsky Strict Nature Reserve (two parcels)",
+      "componentScope": "COMPONENT",
+      "componentRef": "765-001"
+    }
+  ]
+}

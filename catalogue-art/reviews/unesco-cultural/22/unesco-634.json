@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-634",
+  "placeSha256": "330e730c5b23b3e7daa0bce779275ddb6aba6c191808f2eb9063362f25e90be3",
+  "briefSha256": "7ab6403e8838290011bf1747976936301ce971a54ee5a79e9555f03a4e517be3",
+  "author": "Codex /root/west36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kolomenskoe_Ascension_Church_and_the_bell_tower_of_the_George_Church.jpg",
+      "title": "Kolomenskoe Ascension Church and the bell tower of the George Church.jpg",
+      "author": "A.Savin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kolomenskoe Ascension Church and the bell tower of the George Church.jpg — A.Savin, CC BY-SA 3.0",
+      "features": [
+        "steep faceted tent of the Ascension Church",
+        "pointed gable tiers above the raised arched gallery"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Moscow_Kolomenskoye_Ascension_Church_%285651%29.jpg",
+      "title": "Moscow Kolomenskoye Ascension Church (5651).jpg",
+      "author": "Ludvig14",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Moscow Kolomenskoye Ascension Church (5651).jpg — Ludvig14, CC BY-SA 4.0",
+      "features": [
+        "steep faceted tent of the Ascension Church",
+        "pointed gable tiers above the raised arched gallery"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

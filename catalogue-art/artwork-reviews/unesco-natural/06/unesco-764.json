@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-764",
+    "svgSha256": "525a504102fe4ce9a46f8665a0438fa6df30d454c4d90318efeb779d61635726",
+    "placeSha256": "6fd789f441e705012be913bc0ff6d2d7a329398366a13571f2aaf9a4dbd43451",
+    "briefSha256": "36dd901881e7f31ad62bd9748236934acfc1ed09fc597c0dfb032a09f9187059",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "236ec723d3fc8acd7f7f43e9a00c2fa9bdbedff2bacb0db626540dfbb04bd946",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7359601449275361,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7993421052631579,
+        "nearestArtKey": "unesco-1545",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "round dark centre of the Great Blue Hole",
+            "uneven pale reef ring with a narrow break",
+            "turquoise shallows"
+        ],
+        "notes": "A dark rounded basin is encircled by a broken pale coral rim. The near gap opens into turquoise shallows.",
+        "inputBinding": [
+            "525a504102fe4ce9a46f8665a0438fa6df30d454c4d90318efeb779d61635726",
+            "6fd789f441e705012be913bc0ff6d2d7a329398366a13571f2aaf9a4dbd43451",
+            "36dd901881e7f31ad62bd9748236934acfc1ed09fc597c0dfb032a09f9187059",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "236ec723d3fc8acd7f7f43e9a00c2fa9bdbedff2bacb0db626540dfbb04bd946",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "roseate spoonbill in flight",
+                    "white-faced capuchin with dark crown and limbs",
+                    "round dark centre of the Great Blue Hole",
+                    "crooked emergent tree with an uneven crown",
+                    "tight looping river bend"
+                ],
+                "selectedCandidate": "round dark centre of the Great Blue Hole",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "round dark centre of the Great Blue Hole",
+                "inputBinding": [
+                    "525a504102fe4ce9a46f8665a0438fa6df30d454c4d90318efeb779d61635726",
+                    "6fd789f441e705012be913bc0ff6d2d7a329398366a13571f2aaf9a4dbd43451",
+                    "36dd901881e7f31ad62bd9748236934acfc1ed09fc597c0dfb032a09f9187059",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "236ec723d3fc8acd7f7f43e9a00c2fa9bdbedff2bacb0db626540dfbb04bd946",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "769aea8811ff24a2e7cdfce1326d151674b948b053ac406a65ae2774ca6ae74f"
+            }
+        ]
+    }
+}

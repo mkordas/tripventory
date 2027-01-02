@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-554",
+    "svgSha256": "fe3eb9d3a37461fcbda5b2b8b553e4959744f0659a94f9f60a49c7b6da26eb44",
+    "placeSha256": "cbd104fead12366f6a9fc9c8be1b252fed846bf81cf3d32acc55cef022661dd8",
+    "briefSha256": "9c7121b486a02dbb89a913e60b5877a4c4658711c2018689a8da393b3ef51416",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "32ee593384620f463f32d09efefe3530191665a0525a2a1803aa88761a51871f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7891891891891892,
+        "nearestArtKey": "unesco-569",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "gray whale rising snout first",
+            "calf at the surface alongside",
+            "low dry shore beyond the water"
+        ],
+        "notes": "The mottled adult snout rises vertically beside a smaller horizontal calf. Separate ripples sit below a low barren shoreline.",
+        "inputBinding": [
+            "fe3eb9d3a37461fcbda5b2b8b553e4959744f0659a94f9f60a49c7b6da26eb44",
+            "cbd104fead12366f6a9fc9c8be1b252fed846bf81cf3d32acc55cef022661dd8",
+            "9c7121b486a02dbb89a913e60b5877a4c4658711c2018689a8da393b3ef51416",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "32ee593384620f463f32d09efefe3530191665a0525a2a1803aa88761a51871f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "banking oceanic manta with pointed wings",
+                    "California sea lion with raised muzzle",
+                    "single open monarch butterfly",
+                    "gray whale rising snout first",
+                    "wide oval opening of the maar"
+                ],
+                "selectedCandidate": "gray whale rising snout first",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "gray whale rising snout first",
+                "inputBinding": [
+                    "fe3eb9d3a37461fcbda5b2b8b553e4959744f0659a94f9f60a49c7b6da26eb44",
+                    "cbd104fead12366f6a9fc9c8be1b252fed846bf81cf3d32acc55cef022661dd8",
+                    "9c7121b486a02dbb89a913e60b5877a4c4658711c2018689a8da393b3ef51416",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "32ee593384620f463f32d09efefe3530191665a0525a2a1803aa88761a51871f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "efb98740d7de1fc3e72f63c19a4a1afefaac20e675d023bf47eaf09d3d216ed2"
+            }
+        ]
+    }
+}

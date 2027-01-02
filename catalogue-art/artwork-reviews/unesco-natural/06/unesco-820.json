@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-820",
+    "svgSha256": "0432a0e520518290403dd291ad0c6bea42f6f8d935da54020a2906c78233736e",
+    "placeSha256": "9bb1db4c277ab9905e2db0088dce04f48f731bb1183378d15bc1fcfc1b5d1f15",
+    "briefSha256": "1aaf75a3b7b1143859231f434be02af70b016939a11cf56616562aa683acd92e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "16ac34d84edd77ee9879925bb1ce941245f04b36cedd4ee0e8604f1d11532c5e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.84375,
+        "nearestArtKey": "unesco-228",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "threadlike waterfall in a deep notch",
+            "steep wooded shoulders above exposed rock",
+            "rough sea at the foot"
+        ],
+        "notes": "A thin white fall drops through a wooded notch between exposed rock faces. White wave marks break across the sea at their foot.",
+        "inputBinding": [
+            "0432a0e520518290403dd291ad0c6bea42f6f8d935da54020a2906c78233736e",
+            "9bb1db4c277ab9905e2db0088dce04f48f731bb1183378d15bc1fcfc1b5d1f15",
+            "1aaf75a3b7b1143859231f434be02af70b016939a11cf56616562aa683acd92e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "16ac34d84edd77ee9879925bb1ce941245f04b36cedd4ee0e8604f1d11532c5e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Talamanca Range-La Amistad Reserves / La Amistad National Park",
+                    "Cocos Island National Park",
+                    "Coiba National Park and its Special Zone of Marine Protection",
+                    "Malpelo Fauna and Flora Sanctuary",
+                    "Area de Conservación Guanacaste"
+                ],
+                "selectedCandidate": "Cocos Island National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "Cocos Island National Park",
+                "inputBinding": [
+                    "0432a0e520518290403dd291ad0c6bea42f6f8d935da54020a2906c78233736e",
+                    "9bb1db4c277ab9905e2db0088dce04f48f731bb1183378d15bc1fcfc1b5d1f15",
+                    "1aaf75a3b7b1143859231f434be02af70b016939a11cf56616562aa683acd92e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "16ac34d84edd77ee9879925bb1ce941245f04b36cedd4ee0e8604f1d11532c5e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "79a490d8ae421f61a6b2ed637b5748dc683514691cccc71ab6bad4b7100d8f37"
+            }
+        ]
+    }
+}

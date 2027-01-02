@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-524",
+    "svgSha256": "a3d880f5f414f44721d62b5dbfd3d2c1e8cf224c8e630faf150067344164827e",
+    "placeSha256": "6a411a43edd12d537bab7528ab857146925ae27a04c40d79fb4254a8965f3af8",
+    "briefSha256": "3a192698b485bd0231478173370593c1fda7784d037a43dd6ea212cc1d0daa8e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a3ed442f1ffaf12d8caa6965f2591e8d294c01cad1d01e8d791e9573483f115c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8236658932714617,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "hemispherical mound with a fenced summit and parasol",
+            "torana with three crossbars",
+            "balustrade wrapping the mound"
+        ],
+        "notes": "A fenced crown and parasol top the hemispherical mound. The railing curves around its base and three distinct crossbars span the gateway posts.",
+        "inputBinding": [
+            "a3d880f5f414f44721d62b5dbfd3d2c1e8cf224c8e630faf150067344164827e",
+            "6a411a43edd12d537bab7528ab857146925ae27a04c40d79fb4254a8965f3af8",
+            "3a192698b485bd0231478173370593c1fda7784d037a43dd6ea212cc1d0daa8e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a3ed442f1ffaf12d8caa6965f2591e8d294c01cad1d01e8d791e9573483f115c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Khajuraho Group of Monuments",
+                    "Rock Shelters of Bhimbetka",
+                    "Ajanta Caves",
+                    "Mountain Railways of India",
+                    "Buddhist Monuments at Sanchi"
+                ],
+                "selectedCandidate": "Buddhist Monuments at Sanchi",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Buddhist Monuments at Sanchi",
+                "inputBinding": [
+                    "a3d880f5f414f44721d62b5dbfd3d2c1e8cf224c8e630faf150067344164827e",
+                    "6a411a43edd12d537bab7528ab857146925ae27a04c40d79fb4254a8965f3af8",
+                    "3a192698b485bd0231478173370593c1fda7784d037a43dd6ea212cc1d0daa8e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a3ed442f1ffaf12d8caa6965f2591e8d294c01cad1d01e8d791e9573483f115c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c03ce26985b553aa9552c2af4d3e7b2f90e6f6a90a658fe6930e71236467e701"
+            }
+        ]
+    }
+}

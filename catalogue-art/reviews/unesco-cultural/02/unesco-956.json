@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-956",
+  "placeSha256": "546dd7e560d30947f5465b17b3295c751be0cb118e7548866dcd26f7bd65e84d",
+  "briefSha256": "f6a2d96ad597e583d370b813fa55646fbad37bd19cd7cc796e99787bd1d7da1c",
+  "author": "Codex /root/east10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Island_of_Saint-Louis-113799.jpg",
+      "title": "Island of Saint-Louis-113799.jpg",
+      "author": "Jim Williams",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Island of Saint-Louis-113799.jpg — Jim Williams, CC BY-SA 3.0 IGO",
+      "features": [
+        "balconied riverside houses",
+        "low river quay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Saintlouis_pont_Faidherbe.jpg",
+      "title": "Saintlouis pont Faidherbe.jpg",
+      "author": "Manu25",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Saintlouis pont Faidherbe.jpg — Manu25, CC BY-SA 4.0",
+      "features": [
+        "arched steel spans of Faidherbe Bridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

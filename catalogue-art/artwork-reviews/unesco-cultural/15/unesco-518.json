@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-518",
+    "svgSha256": "3ac492979416a3c88d9d89dae2f008e87d08a0b00a1d4edbe8bdc9ae2b9d12f1",
+    "placeSha256": "520c146a41e151172b474cc708f06f9f4dc18dbe9fb0a12c5f66b01af75be3e0",
+    "briefSha256": "fd1829b25abd6e4c4eaf6cfcddf9793731723d2693b9a8422c8a96eb6707e1fb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c74a072184eb32a147db10078d8fa72ecede1e74c33787816bd5807421e9c680",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7976190476190477,
+        "nearestArtKey": "unesco-621",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pair of broad projecting towers with overhanging crowns",
+            "arched gate between the towers",
+            "ornate church doorway in a long stone wall"
+        ],
+        "notes": "Two broad towers project beside an arched gate with overhanging corbelled crowns above. A tiered ornamental doorway punctuates the long wall at right.",
+        "inputBinding": [
+            "3ac492979416a3c88d9d89dae2f008e87d08a0b00a1d4edbe8bdc9ae2b9d12f1",
+            "520c146a41e151172b474cc708f06f9f4dc18dbe9fb0a12c5f66b01af75be3e0",
+            "fd1829b25abd6e4c4eaf6cfcddf9793731723d2693b9a8422c8a96eb6707e1fb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c74a072184eb32a147db10078d8fa72ecede1e74c33787816bd5807421e9c680",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sagrada Família",
+                    "Archaeological Ensemble of Tarraco",
+                    "Palau de la Música Catalana and Hospital de Sant Pau, Barcelona",
+                    "Park Güell",
+                    "Poblet Monastery"
+                ],
+                "selectedCandidate": "Poblet Monastery",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Poblet Monastery",
+                "inputBinding": [
+                    "3ac492979416a3c88d9d89dae2f008e87d08a0b00a1d4edbe8bdc9ae2b9d12f1",
+                    "520c146a41e151172b474cc708f06f9f4dc18dbe9fb0a12c5f66b01af75be3e0",
+                    "fd1829b25abd6e4c4eaf6cfcddf9793731723d2693b9a8422c8a96eb6707e1fb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c74a072184eb32a147db10078d8fa72ecede1e74c33787816bd5807421e9c680",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "657300b74956672575bebaed28af0080228393859d0e75e316be71fab09597ae"
+            }
+        ]
+    }
+}

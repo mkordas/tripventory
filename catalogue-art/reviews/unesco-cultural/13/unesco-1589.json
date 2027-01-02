@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1589",
+  "placeSha256": "71b527798626da5a9829e5465ed1b33cde48400b4eb3d220b2a33b3f2461a837",
+  "briefSha256": "077e526671a5185fa29f412073b11f7fa6f49812336184c4b90bf4590a54b111",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kladruby_1.jpg",
+      "title": "Kladruby 1.jpg",
+      "author": "Lubomír Havrda",
+      "licence": "CC BY 3.0",
+      "attribution": "Kladruby 1.jpg — Lubomír Havrda, CC BY 3.0",
+      "features": [
+        "paired pale Kladruber horses with upright ears and long faces",
+        "dark bridles and chest harness",
+        "low stable range with tiled roof behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:H%C5%99eb%C4%8D%C3%ADn_Kladruby_%282017%29_02.jpg",
+      "title": "Hřebčín Kladruby (2017) 02.jpg",
+      "author": "Michal Louč",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hřebčín Kladruby (2017) 02.jpg — Michal Louč, CC BY-SA 4.0",
+      "features": [
+        "low stable range with tiled roof behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

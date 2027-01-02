@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1770",
+  "placeSha256": "0a4cccfad7c4e90773f2e760f04937974f821a6a11914f6818ec848cbcd63c2d",
+  "briefSha256": "8e40b895febffbe4638809858087c98241b4e2bbe8b79f1882f989646bbddd4c",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1770-001",
+    "rationale": "Alamūt Castle (1770-001) — Only a short run of rough walls survives above the precipitous slope."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alamut.JPG",
+      "title": "Alamut.JPG",
+      "author": "Payampak at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Alamut.JPG — Payampak at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "broken masonry on the crest of a steep rock fin",
+        "smooth sloping rock spur"
+      ],
+      "representativeComponent": "Alamūt Castle (1770-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1770-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iran_-_Qazvin_-_Alamout_Castle_-_panoramio_%281%29.jpg",
+      "title": "Iran - Qazvin - Alamout Castle - panoramio (1).jpg",
+      "author": "Alireza Javaheri",
+      "licence": "CC BY 3.0",
+      "attribution": "Iran - Qazvin - Alamout Castle - panoramio (1).jpg — Alireza Javaheri, CC BY 3.0",
+      "features": [
+        "broken masonry on the crest of a steep rock fin"
+      ],
+      "representativeComponent": "Alamūt Castle (1770-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1770-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qazvin_-_Alamout_Castle2.jpg",
+      "title": "Qazvin - Alamout Castle2.jpg",
+      "author": "Alireza Javaheri",
+      "licence": "CC BY 3.0",
+      "attribution": "Qazvin - Alamout Castle2.jpg — Alireza Javaheri, CC BY 3.0",
+      "features": [
+        "smooth sloping rock spur",
+        "folds of the mountain valley"
+      ],
+      "representativeComponent": "Alamūt Castle (1770-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1770-001"
+    }
+  ]
+}

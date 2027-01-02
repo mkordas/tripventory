@@ -7,6 +7,7 @@ import java.util.regex.Pattern
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
+import io.tripventory.shared.art.PlaceArtPack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -45,6 +46,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
             page.locator("#explore-place-open-$id").clickComposeInMainList()
             assertThat(page.locator("#entity-name")).isVisible()
+            assertThat(page.locator("#entity-place-art-ready-ghost, #entity-place-art-ready-inked")).isVisible()
+            assertThat(page.locator("#approved-place-photo")).hasCount(0)
             val score = page.locator("#sight-score-profile")
             assertThat(score).isVisible()
             assertThat(page.getByText("Tripventory Score", Page.GetByTextOptions().setExact(true))).hasCount(1)
@@ -61,6 +64,12 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `canonical Iguazu detail renders its approved offline photo with credit`() = withFailureArtifact {
+        // A valid older index without this drawing exercises the photo fallback
+        // without injecting network errors or suppressing browser diagnostics.
+        val index = PlaceArtPack.write(emptyList()).indexBytes
+        page.route("**/files/art/places-index.bin") { route ->
+            route.fulfill(Route.FulfillOptions().setContentType("application/octet-stream").setBodyBytes(index))
+        }
         page.navigate("$webBaseUrl/#/explore")
         // The photo contract is independent of the map viewport. Use the public global list
         // instead of trying to scroll a nested desktop result pane via the outer map gutter.

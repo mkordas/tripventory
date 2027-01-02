@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1061",
+    "svgSha256": "cd6a0a338b74db7ab535514bbda8ceeabef72c866820968e6d9055d459cb780f",
+    "placeSha256": "15d6f5cb270f1b89dd839570fb2edc6490f1507c964f6fb25f3ea30f75afc5f5",
+    "briefSha256": "a64134c2537fbef4bc88e2ef37b1bbdcdd54e2cee1b0b54a8719639b6511aef6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "34cd0349eac268e80c3610888e30506c05f8aa0f8f0de3858008e3a07ad77499",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8141592920353983,
+        "nearestArtKey": "sight-borobudur",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad stone steps rising to a broken line of summit blocks",
+            "offset stepped terraces",
+            "forest enveloping the flanks"
+        ],
+        "notes": "Wide lower steps narrow into offset higher flights between terraces and trees. Broken blocks interrupt the summit line.",
+        "inputBinding": [
+            "cd6a0a338b74db7ab535514bbda8ceeabef72c866820968e6d9055d459cb780f",
+            "15d6f5cb270f1b89dd839570fb2edc6490f1507c964f6fb25f3ea30f75afc5f5",
+            "a64134c2537fbef4bc88e2ef37b1bbdcdd54e2cee1b0b54a8719639b6511aef6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "34cd0349eac268e80c3610888e30506c05f8aa0f8f0de3858008e3a07ad77499",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient Maya City and Protected Tropical Forests of Calakmul, Campeche",
+                    "Pre-Hispanic Town of Uxmal",
+                    "Historic Fortified Town of Campeche",
+                    "Chichén Itzá",
+                    "Pre-Hispanic City and National Park of Palenque"
+                ],
+                "selectedCandidate": "Ancient Maya City and Protected Tropical Forests of Calakmul, Campeche",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Ancient Maya City and Protected Tropical Forests of Calakmul, Campeche",
+                "inputBinding": [
+                    "cd6a0a338b74db7ab535514bbda8ceeabef72c866820968e6d9055d459cb780f",
+                    "15d6f5cb270f1b89dd839570fb2edc6490f1507c964f6fb25f3ea30f75afc5f5",
+                    "a64134c2537fbef4bc88e2ef37b1bbdcdd54e2cee1b0b54a8719639b6511aef6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "34cd0349eac268e80c3610888e30506c05f8aa0f8f0de3858008e3a07ad77499",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3bcadf5f88dfcdc8dead562c63fb8da2d10799f0e6d1083c9ba0f7bb40e6c107"
+            }
+        ]
+    }
+}

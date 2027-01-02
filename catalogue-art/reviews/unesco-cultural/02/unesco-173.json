@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-173",
+  "placeSha256": "06c2995a4af5b0cf9df5db0a850e658604e5af09c992aa5e1e5e56ba574c61aa",
+  "briefSha256": "6d6008c02c75f59cd61e057989ff088a5e628001feae5a73cced5a34a5e9d31c",
+  "author": "Codex /root/east10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Door_in_the_Corner_-_Old_building_in_Zanzibar_Stone_Town.jpg",
+      "title": "Door in the Corner - Old building in Zanzibar Stone Town.jpg",
+      "author": "Eric Kilby",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Door in the Corner - Old building in Zanzibar Stone Town.jpg — Eric Kilby, CC BY-SA 2.0",
+      "features": [
+        "arched studded double door",
+        "rows of projecting metal studs",
+        "pale plaster wall with raised threshold"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rectangular_Carved_Door_Stone_Town_Oct26_A7CR_14405.jpg",
+      "title": "Rectangular Carved Door Stone Town Oct26 A7CR 14405.jpg",
+      "author": "Timothy A. Gonsalves",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rectangular Carved Door Stone Town Oct26 A7CR 14405.jpg — Timothy A. Gonsalves, CC BY-SA 4.0",
+      "features": [
+        "rows of projecting metal studs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Red_Steps_-_Zanzibar_Stone_Town.jpg",
+      "title": "Red Steps - Zanzibar Stone Town.jpg",
+      "author": "Eric Kilby",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Red Steps - Zanzibar Stone Town.jpg — Eric Kilby, CC BY-SA 2.0",
+      "features": [
+        "pale plaster wall with raised threshold"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

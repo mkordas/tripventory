@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-631",
+    "svgSha256": "31992fb8ec361ada6785cb67c7e00c09bcf82a339e3c2d84f10177ad76ebb556",
+    "placeSha256": "90433128822773f49472fba6530e7403b59dd108b36fdb71484d8c9c8fbd7013",
+    "briefSha256": "6d91b8d8ad6160ab469cb68337c7c553b436cb7f88b036dfe89f677b6f0b3164",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7d70feee080821160694e9f33dc8080b4136ef61a72e209596b801af19579565",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8156565656565656,
+        "nearestArtKey": "unesco-711",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "six receding tiers with rows of square shadow niches",
+            "broad stone stair interrupted by paired recesses",
+            "green field"
+        ],
+        "notes": "Six receding tiers carry rows of dark square niches. Paired recesses interrupt the broad stair above a strip of grass.",
+        "inputBinding": [
+            "31992fb8ec361ada6785cb67c7e00c09bcf82a339e3c2d84f10177ad76ebb556",
+            "90433128822773f49472fba6530e7403b59dd108b36fdb71484d8c9c8fbd7013",
+            "6d91b8d8ad6160ab469cb68337c7c553b436cb7f88b036dfe89f677b6f0b3164",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7d70feee080821160694e9f33dc8080b4136ef61a72e209596b801af19579565",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Puebla",
+                    "El Tajin, Pre-Hispanic City",
+                    "Aqueduct of Padre Tembleque Hydraulic System",
+                    "Teotihuacan",
+                    "Historic Centre of Mexico City and Xochimilco"
+                ],
+                "selectedCandidate": "El Tajin, Pre-Hispanic City",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "El Tajin, Pre-Hispanic City",
+                "inputBinding": [
+                    "31992fb8ec361ada6785cb67c7e00c09bcf82a339e3c2d84f10177ad76ebb556",
+                    "90433128822773f49472fba6530e7403b59dd108b36fdb71484d8c9c8fbd7013",
+                    "6d91b8d8ad6160ab469cb68337c7c553b436cb7f88b036dfe89f677b6f0b3164",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7d70feee080821160694e9f33dc8080b4136ef61a72e209596b801af19579565",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "91c09227e4503aa5381e01fefd862a5f518830ca14c6acf5de064cb27096e9cc"
+            }
+        ]
+    }
+}

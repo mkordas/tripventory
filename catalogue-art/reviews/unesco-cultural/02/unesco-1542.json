@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1542",
+  "placeSha256": "d29a004fc11104e22b8bb5e86c2a9a3be7089cf01fb06e5c301657864048cfb9",
+  "briefSha256": "c1de77edffaa0bd9dff5b908777e62b7e8f082114672d5c123808d830bf33eab",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/south10",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Rounded tumuli shared by the Dilmun burial mound fields — The burial fields share a repeated rounded profile across bare ground."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A%27ali_Burial_Mounds.jpg",
+      "title": "A'ali Burial Mounds.jpg",
+      "author": "Step",
+      "licence": "CC BY 2.0",
+      "attribution": "A'ali Burial Mounds.jpg — Step, CC BY 2.0",
+      "features": [
+        "clusters of rounded burial mounds",
+        "low dusty plain"
+      ],
+      "representativeComponent": "Rounded tumuli shared by the Dilmun burial mound fields",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Burial_Mounds_in_Bahrain_1918.jpg",
+      "title": "Burial Mounds in Bahrain 1918.jpg",
+      "author": "Storrs-Fox, Edwin Aubrey",
+      "licence": "Public Domain",
+      "attribution": "Burial Mounds in Bahrain 1918.jpg — Storrs-Fox, Edwin Aubrey, Public domain",
+      "features": [
+        "clusters of rounded burial mounds"
+      ],
+      "representativeComponent": "Rounded tumuli shared by the Dilmun burial mound fields",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

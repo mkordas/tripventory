@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-marina-bay-sands",
+    "svgSha256": "f2e2b74befda0bb36558db621c392ea479ae23138a189dd86f87fdd13dcb3910",
+    "placeSha256": "b083556f24c6b2767714164f67c167df608aba8671d75865e1a6436d7dce7181",
+    "briefSha256": "6a223feb90e96d97a672b4885d759be622c45cc2ab025f9eda76c354ca119e79",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c6793d641db7270fc5a536bdda3945c8145f525afc68028baa57a0a3bc382a58",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/isles4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6627906976744186,
+        "nearestArtKey": "sight-gyeongbokgung",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three separate pale glazed towers",
+            "long curved roof deck projecting left",
+            "bay reflections beneath a low podium"
+        ],
+        "notes": "Two clear gaps separate three glazed towers. The long curved deck extends beyond the left tower and broken reflections lie below the low waterfront podium.",
+        "inputBinding": [
+            "f2e2b74befda0bb36558db621c392ea479ae23138a189dd86f87fdd13dcb3910",
+            "b083556f24c6b2767714164f67c167df608aba8671d75865e1a6436d7dce7181",
+            "6a223feb90e96d97a672b4885d759be622c45cc2ab025f9eda76c354ca119e79",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c6793d641db7270fc5a536bdda3945c8145f525afc68028baa57a0a3bc382a58",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Marina Bay Sands",
+                    "Gardens by the Bay",
+                    "Petronas Towers",
+                    "Forest Research Institute Malaysia Forest Park Selangor",
+                    "Singapore Botanic Gardens"
+                ],
+                "selectedCandidate": "Marina Bay Sands",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Marina Bay Sands",
+                "inputBinding": [
+                    "f2e2b74befda0bb36558db621c392ea479ae23138a189dd86f87fdd13dcb3910",
+                    "b083556f24c6b2767714164f67c167df608aba8671d75865e1a6436d7dce7181",
+                    "6a223feb90e96d97a672b4885d759be622c45cc2ab025f9eda76c354ca119e79",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c6793d641db7270fc5a536bdda3945c8145f525afc68028baa57a0a3bc382a58",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3b17c86e1c441104a3cc6d8b8456c9a3ec2c86c186caeedd904b7a9a3e0950d6"
+            }
+        ]
+    }
+}

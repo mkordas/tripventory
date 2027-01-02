@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-910",
+  "placeSha256": "50df0f259c3fba639f952de7ef014596bcb787bd4eb90d6ac53603b1c2b3a113",
+  "briefSha256": "3fcb98afb02a6cce174c7e1af903af32ec65cdffae92e5ce6824b184cd96f85e",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BrimstoneHill01.jpg",
+      "title": "BrimstoneHill01.jpg",
+      "author": "Ukexpat",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "BrimstoneHill01.jpg — Ukexpat, CC BY-SA 3.0",
+      "features": [
+        "angular seaward battery around a grassy court",
+        "central sloping ramp between low dark blocks",
+        "curving outer road above blue water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Brimstone_Hill_from_the_sea%2C_St._Kitts.JPG",
+      "title": "Brimstone Hill from the sea, St. Kitts.JPG",
+      "author": "Invertzoo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Brimstone Hill from the sea, St. Kitts.JPG — Invertzoo, CC BY-SA 3.0",
+      "features": [
+        "curving outer road above blue water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

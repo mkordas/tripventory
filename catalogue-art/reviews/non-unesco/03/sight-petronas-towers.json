@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-petronas-towers",
+  "placeSha256": "8323c1f20a83aa8e9db878fc10cbf663fd9cf1adec45eb4ec4be89537547b34a",
+  "briefSha256": "07ed7c2c47f4798291cad656fa8279c8a314f88fc3a394795feee6bb9fe8206c",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/pacific3",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Twins_SE_Asia_2019_%2849171985716%29_%28cropped%29_2.jpg",
+      "title": "The Twins SE Asia 2019 (49171985716) (cropped) 2.jpg",
+      "author": "James Kerwin from Tbilisi",
+      "licence": "CC BY 2.0",
+      "attribution": "The Twins SE Asia 2019 (49171985716) (cropped) 2.jpg — James Kerwin from Tbilisi, CC BY 2.0",
+      "features": [
+        "paired silver towers with stepped crowns",
+        "mid-height skybridge with diagonal supports",
+        "slender spires above round collars"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Petronas_Panorama_II_%284to3%29.jpg",
+      "title": "Petronas Panorama II (4to3).jpg",
+      "author": "Someformofhuman",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Petronas Panorama II (4to3).jpg — Someformofhuman, CC BY-SA 4.0",
+      "features": [
+        "paired silver towers with stepped crowns",
+        "mid-height skybridge with diagonal supports"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Petronas_Tower_spire.JPG",
+      "title": "Petronas Tower spire.JPG",
+      "author": "Descon7",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Petronas Tower spire.JPG — Descon7, CC BY-SA 3.0",
+      "features": [
+        "slender spires above round collars"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

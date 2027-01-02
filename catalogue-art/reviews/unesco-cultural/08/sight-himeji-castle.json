@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-himeji-castle",
+  "placeSha256": "a41f0f242235ce122860dac28c29785c0ed07ca1c45c95ca827b62c8c688a918",
+  "briefSha256": "9146f64dffadcec418cdfa76500022e3a68289909adc68b1ca10d621ae31a3c5",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Himeji_castle_in_may_2015.jpg",
+      "title": "Himeji castle in may 2015.jpg",
+      "author": "Nikos Kitsakis",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Himeji castle in may 2015.jpg — Nikos Kitsakis, CC BY-SA 4.0",
+      "features": [
+        "white multi-tiered main keep",
+        "overlapping curved and triangular gables",
+        "battered stone walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Himeji01.jpg",
+      "title": "Château de Himeji01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Château de Himeji01.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "white multi-tiered main keep",
+        "overlapping curved and triangular gables",
+        "battered stone walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Himeji_Castle_Japan.jpg",
+      "title": "Himeji Castle Japan.jpg",
+      "author": "Gilles Desjardins",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Himeji Castle Japan.jpg — Gilles Desjardins, CC BY-SA 4.0",
+      "features": [
+        "white multi-tiered main keep",
+        "overlapping curved and triangular gables"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1591",
+    "svgSha256": "50cc13609c6377cf8c29ee581ce01d7da7e90e61b30d985c50c42f1d9c4c3b23",
+    "placeSha256": "8734aa5df47ae00a7abc7f1ba1b15414326454f72fb670bc0abda3a7a80b237f",
+    "briefSha256": "39766b54bb28a91bcdc4bd01760a99bf9b93d8d6c745616ed1fa7d243fb432c8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b32ae5077a32964d6733d386c0f2866316f8b06d6c1f071e5c233099127eb0ad",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5792682926829268,
+        "nearestArtKey": "sight-white-desert",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "spoon-billed sandpiper with flattened expanded bill tip",
+            "short legs and mottled back",
+            "shallow runnels across tidal mud"
+        ],
+        "notes": "A long downward bill widens into a distinct paddle. The mottled bird stands on short legs above blue runnels through exposed mud.",
+        "inputBinding": [
+            "50cc13609c6377cf8c29ee581ce01d7da7e90e61b30d985c50c42f1d9c4c3b23",
+            "8734aa5df47ae00a7abc7f1ba1b15414326454f72fb670bc0abda3a7a80b237f",
+            "39766b54bb28a91bcdc4bd01760a99bf9b93d8d6c745616ed1fa7d243fb432c8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b32ae5077a32964d6733d386c0f2866316f8b06d6c1f071e5c233099127eb0ad",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two red-crowned cranes in flight with trailing legs",
+                    "spoon-billed sandpiper with flattened expanded bill tip",
+                    "massive twisted Jōmon Sugi trunk",
+                    "compact Amami rabbit with short rounded ears",
+                    "Seongsan Ilchulbong tuff cone with a broad grassy bowl"
+                ],
+                "selectedCandidate": "spoon-billed sandpiper with flattened expanded bill tip",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "spoon-billed sandpiper with flattened expanded bill tip",
+                "inputBinding": [
+                    "50cc13609c6377cf8c29ee581ce01d7da7e90e61b30d985c50c42f1d9c4c3b23",
+                    "8734aa5df47ae00a7abc7f1ba1b15414326454f72fb670bc0abda3a7a80b237f",
+                    "39766b54bb28a91bcdc4bd01760a99bf9b93d8d6c745616ed1fa7d243fb432c8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b32ae5077a32964d6733d386c0f2866316f8b06d6c1f071e5c233099127eb0ad",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8ca4a276676edbf99357dd2b9934e42eb281590b68f98429de70a76d566987b2"
+            }
+        ]
+    }
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-65",
+  "placeSha256": "bf5572d4652ccdb5170fd1e95064704d2f22f1315e4ec4be59d3b830bc4bf3ee",
+  "briefSha256": "c319eb059c1e5bd41906eb809a69f83d598212f963fd6d5d64cf812fc9316a0f",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "65-001",
+    "rationale": "Antigua Guatemala — A small lantern crowns the yellow crossing between convent buildings."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Antigua_-_Arco.jpg",
+      "title": "Antigua - Arco.jpg",
+      "author": "Juan Francisco",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Antigua - Arco.jpg — Juan Francisco, CC BY-SA 2.0",
+      "features": [
+        "yellow Santa Catalina Arch with a clock turret",
+        "broad single span edged in pale trim"
+      ],
+      "representativeComponent": "Antigua Guatemala",
+      "componentScope": "COMPONENT",
+      "componentRef": "65-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Calles-Antigua-Guatemala.jpg",
+      "title": "Calles-Antigua-Guatemala.jpg",
+      "author": "Titanium Zem",
+      "licence": "CC0",
+      "attribution": "Calles-Antigua-Guatemala.jpg — Titanium Zem, CC0",
+      "features": [
+        "cobbled street"
+      ],
+      "representativeComponent": "Antigua Guatemala",
+      "componentScope": "COMPONENT",
+      "componentRef": "65-001"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-737",
+  "placeSha256": "b0e1453f840c3d2904d2670a86f3eb5ad75cf51ac1836a3d2d1770b94b3ae424",
+  "briefSha256": "2fd2acc2765ad10d6f83528e9dab237ec47a5a0e224eb62add73da9db7155325",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tripitaka_Koreana_02.jpg",
+      "title": "Tripitaka Koreana 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC0 1.0",
+      "attribution": "Tripitaka Koreana 02.jpg — Bernard Gagnon, CC0 1.0",
+      "features": [
+        "three deep rows of upright printing blocks",
+        "raised timber racks receding down the aisle",
+        "light across the passage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tripitaka_Koreana_03.jpg",
+      "title": "Tripitaka Koreana 03.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC0 1.0",
+      "attribution": "Tripitaka Koreana 03.jpg — Bernard Gagnon, CC0 1.0",
+      "features": [
+        "three deep rows of upright printing blocks",
+        "raised timber racks receding down the aisle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

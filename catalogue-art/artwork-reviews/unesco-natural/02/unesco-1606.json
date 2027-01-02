@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1606",
+    "svgSha256": "b29b3be9cbddbb1334e73f65fd74fdad8ea125bc2bfb25f5c6e366bdaaa624c0",
+    "placeSha256": "07b33349f4feb22e05be7ea7547ef0f652b06a75291e30c95bc5393394c00b2f",
+    "briefSha256": "d38f7d8a91a3ab997ef1cb5be3f80d0e98d1c2b081319744fed1bfb7d7068f5c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6fa360917e32edd9a035d9d39ccc000738332f3f06332bf4cce43bb913813e64",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.398989898989899,
+        "nearestArtKey": "unesco-171",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two red-crowned cranes in flight with trailing legs",
+            "dark inner flight feathers against pale wings",
+            "broad tidal flat"
+        ],
+        "notes": "Two staggered cranes show red crowns, dark inner wing panels and trailing legs above horizontal bands of tidal flat.",
+        "inputBinding": [
+            "b29b3be9cbddbb1334e73f65fd74fdad8ea125bc2bfb25f5c6e366bdaaa624c0",
+            "07b33349f4feb22e05be7ea7547ef0f652b06a75291e30c95bc5393394c00b2f",
+            "d38f7d8a91a3ab997ef1cb5be3f80d0e98d1c2b081319744fed1bfb7d7068f5c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6fa360917e32edd9a035d9d39ccc000738332f3f06332bf4cce43bb913813e64",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "blade of granite tilted above a bulky outcrop",
+                    "two red-crowned cranes in flight with trailing legs",
+                    "golden snub-nosed monkey cradling an infant",
+                    "freestanding groups of narrow sandstone pillars",
+                    "broad red cliffs with rounded wooded caps"
+                ],
+                "selectedCandidate": "two red-crowned cranes in flight with trailing legs",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "two red-crowned cranes in flight with trailing legs",
+                "inputBinding": [
+                    "b29b3be9cbddbb1334e73f65fd74fdad8ea125bc2bfb25f5c6e366bdaaa624c0",
+                    "07b33349f4feb22e05be7ea7547ef0f652b06a75291e30c95bc5393394c00b2f",
+                    "d38f7d8a91a3ab997ef1cb5be3f80d0e98d1c2b081319744fed1bfb7d7068f5c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6fa360917e32edd9a035d9d39ccc000738332f3f06332bf4cce43bb913813e64",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dcfcaf21d4d914baa89586f08928bbdafdc009aa2b4a80b8b3e0eb5da3e10749"
+            }
+        ]
+    }
+}

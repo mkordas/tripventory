@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1321",
+  "placeSha256": "88acaba6df6996f054058ce9dca5ef791277345482339fc0db60a9922b37d6ac",
+  "briefSha256": "4b6675ca3eb466b3ff3dad75a11390bc7a7ce5aebfbb1dc8b04cdd6efe295189",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1321-005",
+    "rationale": "Maisons de la Weissenhof-Siedlung (1321-005) — The recessed ground level lets the white volume project over the steep street in Stuttgart."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:WeissenhofMuseum-pjt.jpg",
+      "title": "WeissenhofMuseum-pjt.jpg",
+      "author": "Pjt56",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "WeissenhofMuseum-pjt.jpg — Pjt56, CC BY-SA 4.0",
+      "features": [
+        "long white double house on slim pilotis",
+        "continuous ribbon window",
+        "open rooftop loggia"
+      ],
+      "representativeComponent": "Maisons de la Weissenhof-Siedlung (1321-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1321-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Weissenhof_Corbusier_03.jpg",
+      "title": "Weissenhof Corbusier 03.jpg",
+      "author": "Photo: Andreas Praefcke",
+      "licence": "CC BY 3.0",
+      "attribution": "Weissenhof Corbusier 03.jpg — Photo: Andreas Praefcke, CC BY 3.0",
+      "features": [
+        "long white double house on slim pilotis",
+        "continuous ribbon window",
+        "open rooftop loggia"
+      ],
+      "representativeComponent": "Maisons de la Weissenhof-Siedlung (1321-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1321-005"
+    }
+  ]
+}

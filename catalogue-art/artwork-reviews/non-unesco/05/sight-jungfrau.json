@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-jungfrau",
+    "svgSha256": "996e92654e0a6d107945704b8414fcdd1bf997f8ab43028a57cf2c34606a9e0b",
+    "placeSha256": "56ead35da3cc48f3a9c202e1b04cc7a025bb079d372a423d9f251024280509fc",
+    "briefSha256": "5afaf42f982ed1493fb33f3e9df1fd32cbb300cb1f3bca7bf570ca0f2e66f08e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4139899176035fd872b1c3c5fd55a5f89307cc6d3f20899c2b58e0a1a1ae7b23",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/alps5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8450704225352113,
+        "nearestArtKey": "sight-lalibela",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad white crest with steep flanks",
+            "glacier below the summit",
+            "dark subsidiary ridges"
+        ],
+        "notes": "A broad snowy crown breaks into steep fluted sides. Pale ice flows down and to the right between darker subsidiary ridges.",
+        "inputBinding": [
+            "996e92654e0a6d107945704b8414fcdd1bf997f8ab43028a57cf2c34606a9e0b",
+            "56ead35da3cc48f3a9c202e1b04cc7a025bb079d372a423d9f251024280509fc",
+            "5afaf42f982ed1493fb33f3e9df1fd32cbb300cb1f3bca7bf570ca0f2e66f08e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4139899176035fd872b1c3c5fd55a5f89307cc6d3f20899c2b58e0a1a1ae7b23",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jungfrau",
+                    "Mont Blanc",
+                    "Eiger",
+                    "Grossglockner",
+                    "Matterhorn"
+                ],
+                "selectedCandidate": "Jungfrau",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Jungfrau",
+                "inputBinding": [
+                    "996e92654e0a6d107945704b8414fcdd1bf997f8ab43028a57cf2c34606a9e0b",
+                    "56ead35da3cc48f3a9c202e1b04cc7a025bb079d372a423d9f251024280509fc",
+                    "5afaf42f982ed1493fb33f3e9df1fd32cbb300cb1f3bca7bf570ca0f2e66f08e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4139899176035fd872b1c3c5fd55a5f89307cc6d3f20899c2b58e0a1a1ae7b23",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a9f44b968d434b0c4afd50553a72393341ac4cffc45f6c221c9fb998b4c42f27"
+            }
+        ]
+    }
+}

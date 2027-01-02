@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-773",
+    "svgSha256": "83b0c73d8e21d572ec017fb5f1d21026ec2767effb9964153c69848715453e80",
+    "placeSha256": "338fb60cbfa102282dcb0e68fd53a9d71f34705103a304f5291e1a7e3555adc5",
+    "briefSha256": "dd96e03bbc6d5b7fc4d1d402c350c8212673b9a40acae8cbc2b45c32a7c0990d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "74a70c04fde8d849024a1dc55abfcc52e1ae80f8e84949d8b9eac4ebc9457b1e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8355555555555556,
+        "nearestArtKey": "unesco-1581",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped amphitheatre between steep valley shoulders",
+            "snow bands along high ledges",
+            "narrow waterfall at the left"
+        ],
+        "notes": "Snow bands follow the stepped amphitheatre between steep valley sides. A narrow white fall descends the left wall.",
+        "inputBinding": [
+            "83b0c73d8e21d572ec017fb5f1d21026ec2767effb9964153c69848715453e80",
+            "338fb60cbfa102282dcb0e68fd53a9d71f34705103a304f5291e1a7e3555adc5",
+            "dd96e03bbc6d5b7fc4d1d402c350c8212673b9a40acae8cbc2b45c32a7c0990d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "74a70c04fde8d849024a1dc55abfcc52e1ae80f8e84949d8b9eac4ebc9457b1e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tree-lined canal crossing masonry lock",
+                    "tall square bell tower on the left with six levels of openings",
+                    "stepped amphitheatre between steep valley shoulders",
+                    "elongated ruined hilltop fortress wall following ridge",
+                    "pair of broad projecting towers with overhanging crowns"
+                ],
+                "selectedCandidate": "stepped amphitheatre between steep valley shoulders",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "stepped amphitheatre between steep valley shoulders",
+                "inputBinding": [
+                    "83b0c73d8e21d572ec017fb5f1d21026ec2767effb9964153c69848715453e80",
+                    "338fb60cbfa102282dcb0e68fd53a9d71f34705103a304f5291e1a7e3555adc5",
+                    "dd96e03bbc6d5b7fc4d1d402c350c8212673b9a40acae8cbc2b45c32a7c0990d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "74a70c04fde8d849024a1dc55abfcc52e1ae80f8e84949d8b9eac4ebc9457b1e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cbbb221f88a2bfd634c0a5a6a8dae6a2d65a267c44ad306343aa1c54161453f7"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-856",
+    "svgSha256": "20b9a1ccef93c7e6b488cda5dc57238d3af1b4ebcbb4e96c007e37c21fad50cf",
+    "placeSha256": "19a1dcb24be5c7189a41b879f6a6f5895fa986e76e0f291fcd52ea133674304d",
+    "briefSha256": "7364ed54a8f2edc12ac2d7c64e3589376c3027b8c80aa31b4215a3f1d9e485ed",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3dc12cb816baf507528ee0c57e52dedaecd89251cbbb1940cf3f4cdbd9e946ef",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.767590618336887,
+        "nearestArtKey": "unesco-1696",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three lattice uprights forming two lifting bays",
+            "overhead steel truss",
+            "canal basin below"
+        ],
+        "notes": "Three lattice uprights divide two clear lifting bays under one continuous overhead truss. The centre support reflects in the canal basin.",
+        "inputBinding": [
+            "20b9a1ccef93c7e6b488cda5dc57238d3af1b4ebcbb4e96c007e37c21fad50cf",
+            "19a1dcb24be5c7189a41b879f6a6f5895fa986e76e0f291fcd52ea133674304d",
+            "7364ed54a8f2edc12ac2d7c64e3589376c3027b8c80aa31b4215a3f1d9e485ed",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3dc12cb816baf507528ee0c57e52dedaecd89251cbbb1940cf3f4cdbd9e946ef",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Neolithic Flint Mines at Spiennes (Mons)",
+                    "The Four Lifts on the Canal du Centre and their Environs, La Louvière and Le Roeulx (Hainaut)",
+                    "La Grand-Place, Brussels",
+                    "Major Town Houses of the Architect Victor Horta (Brussels)",
+                    "Major Mining Sites of Wallonia"
+                ],
+                "selectedCandidate": "The Four Lifts on the Canal du Centre and their Environs, La Louvière and Le Roeulx (Hainaut)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "The Four Lifts on the Canal du Centre and their Environs, La Louvière and Le Roeulx (Hainaut)",
+                "inputBinding": [
+                    "20b9a1ccef93c7e6b488cda5dc57238d3af1b4ebcbb4e96c007e37c21fad50cf",
+                    "19a1dcb24be5c7189a41b879f6a6f5895fa986e76e0f291fcd52ea133674304d",
+                    "7364ed54a8f2edc12ac2d7c64e3589376c3027b8c80aa31b4215a3f1d9e485ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3dc12cb816baf507528ee0c57e52dedaecd89251cbbb1940cf3f4cdbd9e946ef",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f9884edb846790ad0b82969c38c48062a2baa2d9e8ea4b3ecb52b6389ceca225"
+            }
+        ]
+    }
+}

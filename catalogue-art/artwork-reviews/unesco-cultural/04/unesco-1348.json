@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1348",
+    "svgSha256": "a266c4833b7380cda1eb38a22fd5947b61097a709c4d9d49379b4b31e76709e0",
+    "placeSha256": "ac8229233a8bdb633dc1c5b6efb21aa0c36b32078d718a412b85bb0456d12b4d",
+    "briefSha256": "dd465955769130d9ea7a488c8b5a51a03f5e9bb68ea13160dcb0dd0f60b92915",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7c8b5c6169ddc31e0bb099f95c94d4ee9b51ecfd0171ef96494ddeaa2d38b378",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8485576923076923,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "roofless stone baths with standing gables",
+            "three little openings in the near gable",
+            "low projecting enclosure"
+        ],
+        "notes": "Three dark openings pierce the near triangular gable. A second standing gable rises across a roofless gap behind the low projecting enclosure.",
+        "inputBinding": [
+            "a266c4833b7380cda1eb38a22fd5947b61097a709c4d9d49379b4b31e76709e0",
+            "ac8229233a8bdb633dc1c5b6efb21aa0c36b32078d718a412b85bb0456d12b4d",
+            "dd465955769130d9ea7a488c8b5a51a03f5e9bb68ea13160dcb0dd0f60b92915",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7c8b5c6169ddc31e0bb099f95c94d4ee9b51ecfd0171ef96494ddeaa2d38b378",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high gatehouse on a steep mound",
+                    "receding line of columns beneath a broken lintel course",
+                    "roofless stone baths with standing gables",
+                    "high round towers over a sloping stone apron",
+                    "faceted Treasury raised on slender columns"
+                ],
+                "selectedCandidate": "roofless stone baths with standing gables",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "roofless stone baths with standing gables",
+                "inputBinding": [
+                    "a266c4833b7380cda1eb38a22fd5947b61097a709c4d9d49379b4b31e76709e0",
+                    "ac8229233a8bdb633dc1c5b6efb21aa0c36b32078d718a412b85bb0456d12b4d",
+                    "dd465955769130d9ea7a488c8b5a51a03f5e9bb68ea13160dcb0dd0f60b92915",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7c8b5c6169ddc31e0bb099f95c94d4ee9b51ecfd0171ef96494ddeaa2d38b378",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "26305bf0ff6dfe4519e644daffa8ac830605cdcd5a4bdec9052c25d3e6b54a5f"
+            }
+        ]
+    }
+}

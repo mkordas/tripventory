@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-hungarian-parliament",
+    "svgSha256": "67825bb13db24798a07fffa358150627613fd6bf0d9998e40cf17165cb925d0e",
+    "placeSha256": "3bb6bc0a001418d48c4970cae54b04e1feda9cd5ed3616a7c0a9115b656f0c72",
+    "briefSha256": "cb3c96ebc07131ce27934d0cfa82d8e4e605d25e422d46ac81b9a5eb82516903",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "44d90bbb45a14a0e8f76de6fb95d3067064b230a69a120fba7d84a2ce5860c13",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/ice6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8208955223880597,
+        "nearestArtKey": "sight-newfoundland",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "central ribbed dome",
+            "symmetrical pinnacled wings",
+            "Danube waterline"
+        ],
+        "notes": "White ribs divide the central dome above the entrance. Two pairs of pinnacled bays balance across the facade over a straight Danube bank.",
+        "inputBinding": [
+            "67825bb13db24798a07fffa358150627613fd6bf0d9998e40cf17165cb925d0e",
+            "3bb6bc0a001418d48c4970cae54b04e1feda9cd5ed3616a7c0a9115b656f0c72",
+            "cb3c96ebc07131ce27934d0cfa82d8e4e605d25e422d46ac81b9a5eb82516903",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "44d90bbb45a14a0e8f76de6fb95d3067064b230a69a120fba7d84a2ce5860c13",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Old Village of Hollókő and its Surroundings",
+                    "Hungarian Parliament Building",
+                    "Hortobágy National Park - the Puszta",
+                    "Millenary Benedictine Abbey of Pannonhalma and its Natural Environment",
+                    "Buda Castle"
+                ],
+                "selectedCandidate": "Hungarian Parliament Building",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Hungarian Parliament Building",
+                "inputBinding": [
+                    "aa122b07869d9da9d967df255359fb4cface7423d011af1c812c6497facddd2b",
+                    "3bb6bc0a001418d48c4970cae54b04e1feda9cd5ed3616a7c0a9115b656f0c72",
+                    "cb3c96ebc07131ce27934d0cfa82d8e4e605d25e422d46ac81b9a5eb82516903",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "44d90bbb45a14a0e8f76de6fb95d3067064b230a69a120fba7d84a2ce5860c13",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f58c0f98700d70239961e6c05f689c8297b210fb9cee6b667bdba662886bb801"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Millenary Benedictine Abbey of Pannonhalma and its Natural Environment",
+                    "Hungarian Parliament Building",
+                    "Hortobágy National Park - the Puszta",
+                    "Buda Castle",
+                    "Old Village of Hollókő and its Surroundings"
+                ],
+                "selectedCandidate": "Hungarian Parliament Building",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Hungarian Parliament Building",
+                "inputBinding": [
+                    "67825bb13db24798a07fffa358150627613fd6bf0d9998e40cf17165cb925d0e",
+                    "3bb6bc0a001418d48c4970cae54b04e1feda9cd5ed3616a7c0a9115b656f0c72",
+                    "cb3c96ebc07131ce27934d0cfa82d8e4e605d25e422d46ac81b9a5eb82516903",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "44d90bbb45a14a0e8f76de6fb95d3067064b230a69a120fba7d84a2ce5860c13",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0b21639dfadbe33e6674fc9e1964198b4e008f0cf1994eb6040fc8a39969e8d1"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-salar-de-uyuni",
+  "placeSha256": "f99bd3d6535ca539731ea0a12d838a0874e525b9f3ed5ea35d7bdb575d6eddb7",
+  "briefSha256": "e9f7b587b10f8024192d7dd88142bf2697364b0c38429a7c8885eccdf6aa18f1",
+  "author": "Codex /root/andes8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Salar_de_Uyuni-5_%2853641294827%29.jpg",
+      "title": "Salar de Uyuni-5 (53641294827).jpg",
+      "author": "Otávio Nogueira from Fortaleza, BR",
+      "licence": "CC BY 2.0",
+      "attribution": "Salar de Uyuni-5 (53641294827).jpg — Otávio Nogueira from Fortaleza, BR, CC BY 2.0",
+      "features": [
+        "hexagonal salt crust pattern",
+        "vast flat white horizon",
+        "distant low mountain ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bolivia_-_Salar_de_Uyuni_-_Wiki_Commons.jpg",
+      "title": "Bolivia - Salar de Uyuni - Wiki Commons.jpg",
+      "author": "Mario Falcetti",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bolivia - Salar de Uyuni - Wiki Commons.jpg — Mario Falcetti, CC BY-SA 4.0",
+      "features": [
+        "vast flat white horizon",
+        "distant low mountain ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

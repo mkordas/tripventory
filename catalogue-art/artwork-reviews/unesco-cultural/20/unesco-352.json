@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-352",
+    "svgSha256": "4d6f97e470301c2915f70e931a6a17d33b56d128ba629fe2e49a99ef4bae88bf",
+    "placeSha256": "3ace842e5fae6d2f088490dc8dbe6447717b5a16949cbeff93c7a421040d2242",
+    "briefSha256": "4002e99d55f064ed3f3974ef1b61c85ed3696b36f66025243e6f7f05f39e7959",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "17c1603b6f5bb3e14c71e9a206305c08c5bbc75afe43d38b26033b04b1fc87f7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8198433420365535,
+        "nearestArtKey": "sight-lhotse",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "antlered reindeer profile with slender pecked legs on an open rock slab",
+            "fissures across the sloping stone",
+            "fjord edge beneath a low hill"
+        ],
+        "notes": "A left-facing antlered reindeer has a marked angular body and narrow bent legs on sloping rock. Fissures enter from the slab edges below the fjord and low hill.",
+        "inputBinding": [
+            "4d6f97e470301c2915f70e931a6a17d33b56d128ba629fe2e49a99ef4bae88bf",
+            "3ace842e5fae6d2f088490dc8dbe6447717b5a16949cbeff93c7a421040d2242",
+            "4002e99d55f064ed3f3974ef1b61c85ed3696b36f66025243e6f7f05f39e7959",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "17c1603b6f5bb3e14c71e9a206305c08c5bbc75afe43d38b26033b04b1fc87f7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "large globe on a projecting square capital",
+                    "antlered reindeer profile with slender pecked legs on an open rock slab",
+                    "female common eider with long wedge bill and barred flanks",
+                    "staggered dark stave church roofs and pointed turret",
+                    "square pale church tower with dark framing and needle spire"
+                ],
+                "selectedCandidate": "antlered reindeer profile with slender pecked legs on an open rock slab",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "antlered reindeer profile with slender pecked legs on an open rock slab",
+                "inputBinding": [
+                    "4d6f97e470301c2915f70e931a6a17d33b56d128ba629fe2e49a99ef4bae88bf",
+                    "3ace842e5fae6d2f088490dc8dbe6447717b5a16949cbeff93c7a421040d2242",
+                    "4002e99d55f064ed3f3974ef1b61c85ed3696b36f66025243e6f7f05f39e7959",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "17c1603b6f5bb3e14c71e9a206305c08c5bbc75afe43d38b26033b04b1fc87f7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "461a8deed6adff3fd2fac0d2654781fc3f0e5f75835c6a1cdfbf65811b8db644"
+            }
+        ]
+    }
+}

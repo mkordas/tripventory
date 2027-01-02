@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-cyprus",
+    "svgSha256": "a65d8058fdf6bdea1c54e2d5056c3f0f92dca64f0bde9aa5895bc6505f00016e",
+    "placeSha256": "7754c63bac14d8bebb67cee1d86509d55f4a9dadcbb28bb380bec290c61c1cde",
+    "briefSha256": "f30dade65e546137e59e018c2a8c3ab0c41e82a86caeb0c29f6ab3e8810ff125",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "de31a52c89a0d2e9be04f4233fd539c88b091d90b9b5c94b8d0a515940510685",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/alps5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7866666666666666,
+        "nearestArtKey": "sight-annapurna",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pale coastal stacks with a dominant block and smaller outliers",
+            "blue Mediterranean water",
+            "curved shingle beach"
+        ],
+        "notes": "A large pale block and smaller detached rock rise beside blue water. A curling strip of white surf follows the pebbled ochre beach.",
+        "inputBinding": [
+            "a65d8058fdf6bdea1c54e2d5056c3f0f92dca64f0bde9aa5895bc6505f00016e",
+            "7754c63bac14d8bebb67cee1d86509d55f4a9dadcbb28bb380bec290c61c1cde",
+            "f30dade65e546137e59e018c2a8c3ab0c41e82a86caeb0c29f6ab3e8810ff125",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "de31a52c89a0d2e9be04f4233fd539c88b091d90b9b5c94b8d0a515940510685",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall natural coastal sea arch above luminous blue water",
+                    "curved ancient Greek theatre seating",
+                    "dark volcanic caldera cliff crowned by a white settlement ribbon",
+                    "pale coastal stacks with a dominant block and smaller outliers",
+                    "red tapered columns"
+                ],
+                "selectedCandidate": "pale coastal stacks with a dominant block and smaller outliers",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "pale coastal stacks with a dominant block and smaller outliers",
+                "inputBinding": [
+                    "a65d8058fdf6bdea1c54e2d5056c3f0f92dca64f0bde9aa5895bc6505f00016e",
+                    "7754c63bac14d8bebb67cee1d86509d55f4a9dadcbb28bb380bec290c61c1cde",
+                    "f30dade65e546137e59e018c2a8c3ab0c41e82a86caeb0c29f6ab3e8810ff125",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "de31a52c89a0d2e9be04f4233fd539c88b091d90b9b5c94b8d0a515940510685",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e5048e61bad77e8d20a0e597642c0a1bb31954a62006c128a184b43c3eed12c4"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-823",
+    "svgSha256": "694e4f10c56661f32e8f37b87e0212ced2c8b5043bb6f8a7706f68180a579275",
+    "placeSha256": "07986fb007e72b59f9fc41ba37b523c13850baaba4e01f1b6cdeec794bf3087d",
+    "briefSha256": "e4e45963642e368e58deb61fb5b7b6c07b6e0baccbc0fed484a56476a1784da9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3c5d5bd7dc94579401f63da2fccc447951e50c3bf2e85375e20d63170dd694ad",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7189054726368159,
+        "nearestArtKey": "unesco-1196",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rounded central pavilion with a stag on the roof",
+            "three entrance arches beneath tall windows",
+            "splayed wings bordering an axial garden path"
+        ],
+        "notes": "An antlered stag crowns the rounded pavilion. Three arches sit below tall windows and splayed wings frame the central garden walk.",
+        "inputBinding": [
+            "694e4f10c56661f32e8f37b87e0212ced2c8b5043bb6f8a7706f68180a579275",
+            "07986fb007e72b59f9fc41ba37b523c13850baaba4e01f1b6cdeec794bf3087d",
+            "e4e45963642e368e58deb61fb5b7b6c07b6e0baccbc0fed484a56476a1784da9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3c5d5bd7dc94579401f63da2fccc447951e50c3bf2e85375e20d63170dd694ad",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "rounded central pavilion with a stag on the roof",
+                    "curving vineyard rows beneath ridge-top settlement",
+                    "domed chapel with a projecting pedimented arch",
+                    "arched stone portal under a triangular pediment",
+                    "long glass factory wall turning a square corner"
+                ],
+                "selectedCandidate": "rounded central pavilion with a stag on the roof",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "rounded central pavilion with a stag on the roof",
+                "inputBinding": [
+                    "694e4f10c56661f32e8f37b87e0212ced2c8b5043bb6f8a7706f68180a579275",
+                    "07986fb007e72b59f9fc41ba37b523c13850baaba4e01f1b6cdeec794bf3087d",
+                    "e4e45963642e368e58deb61fb5b7b6c07b6e0baccbc0fed484a56476a1784da9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3c5d5bd7dc94579401f63da2fccc447951e50c3bf2e85375e20d63170dd694ad",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "09a1f1d884da0813b137856bedd14596106b0188072de179d54ad3cfe49a9851"
+            }
+        ]
+    }
+}

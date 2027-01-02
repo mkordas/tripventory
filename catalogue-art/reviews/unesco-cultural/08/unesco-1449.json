@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1449",
+  "placeSha256": "a754da14cca47910059e752e17706a2b4a4b13670734c62a5aa95055654dcb85",
+  "briefSha256": "6a776e9d2ef36832b380291a571dcfcb250393fec93d35f6c05169a20c6e86a8",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1449-001",
+    "rationale": "Tomioka Silk Mill (1449-001) — The arch pierces a long band of brick below the upper walkway at Tomioka."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tomioka_Silk_Mill_East_Cocoon_Warehouse04.jpg",
+      "title": "Tomioka Silk Mill East Cocoon Warehouse04.jpg",
+      "author": "Hasec",
+      "licence": "Public Domain",
+      "attribution": "Tomioka Silk Mill East Cocoon Warehouse04.jpg — Hasec, Public Domain",
+      "features": [
+        "long two-storey brick warehouse crossed by pale timber framing",
+        "arched passage below an upper gallery",
+        "repeated pale shutters"
+      ],
+      "representativeComponent": "Tomioka Silk Mill (1449-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1449-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tomioka_Silk_Mill_East_Cocoon_Warehouse05.jpg",
+      "title": "Tomioka Silk Mill East Cocoon Warehouse05.jpg",
+      "author": "Hasec",
+      "licence": "Public Domain",
+      "attribution": "Tomioka Silk Mill East Cocoon Warehouse05.jpg — Hasec, Public Domain",
+      "features": [
+        "long two-storey brick warehouse crossed by pale timber framing",
+        "repeated pale shutters"
+      ],
+      "representativeComponent": "Tomioka Silk Mill (1449-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1449-001"
+    }
+  ]
+}

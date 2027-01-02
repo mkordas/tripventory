@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-shwedagon-pagoda",
+    "svgSha256": "89c2c2f9a74def1e1b806d77dc90b5a4df4036d4b7c6d00e3b4e34759eb4ddce",
+    "placeSha256": "ba82d05ee0b5a434243d8f4b53332a249374e1a3288b47fa51d021f9c7d8eff6",
+    "briefSha256": "c327b27e4bcdf97301943259746e2f81e2d455d78bf7d76d390cebe00910129e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "46d111edfeba43e1cb190fa3bcc7b00f6ba3da35c7e605fddda3a01b4f33a3f4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8141891891891891,
+        "nearestArtKey": "sight-krakatoa",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "gilded bell stupa on a terraced base",
+            "tall ribbed tapering spire with finial",
+            "smaller ornate shrines around the base"
+        ],
+        "notes": "A golden bell flares onto stepped terraces between two smaller pointed shrines. The spire narrows through a few projecting bands to a distinct finial, simplifying the closely spaced rings in the night photograph.",
+        "inputBinding": [
+            "89c2c2f9a74def1e1b806d77dc90b5a4df4036d4b7c6d00e3b4e34759eb4ddce",
+            "ba82d05ee0b5a434243d8f4b53332a249374e1a3288b47fa51d021f9c7d8eff6",
+            "c327b27e4bcdf97301943259746e2f81e2d455d78bf7d76d390cebe00910129e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "46d111edfeba43e1cb190fa3bcc7b00f6ba3da35c7e605fddda3a01b4f33a3f4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Town of Sukhothai and Associated Historic Towns",
+                    "Bagan Temples",
+                    "Historic City of Ayutthaya",
+                    "Shwedagon Pagoda",
+                    "Pyu Ancient Cities"
+                ],
+                "selectedCandidate": "Shwedagon Pagoda",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Shwedagon Pagoda",
+                "inputBinding": [
+                    "89c2c2f9a74def1e1b806d77dc90b5a4df4036d4b7c6d00e3b4e34759eb4ddce",
+                    "ba82d05ee0b5a434243d8f4b53332a249374e1a3288b47fa51d021f9c7d8eff6",
+                    "c327b27e4bcdf97301943259746e2f81e2d455d78bf7d76d390cebe00910129e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "46d111edfeba43e1cb190fa3bcc7b00f6ba3da35c7e605fddda3a01b4f33a3f4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "068448c7f233810be42dc19ac633b08b2450d1d291e17e6b5e960b70f27ae09f"
+            }
+        ]
+    }
+}

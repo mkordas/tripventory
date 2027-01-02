@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-sonoran",
+    "svgSha256": "932400863e1c32f95abcaf5f4ebccba208f7ff1d51e88ec8d2c2858d5c93e210",
+    "placeSha256": "3caaf087efadf5dd9379c5f26c58863d99fb825acf7773b2b0b8ff2d329c00b7",
+    "briefSha256": "5d8832affbdaed2c353ef8438d8d09b41d2215acd12d023332d3e38338de328a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "22e83003d7937909bbb5ceb21599c711b02e8e6aad032a96b7265abcdb780d83",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/cities7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7717391304347826,
+        "nearestArtKey": "sight-sagarmatha",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall branching saguaro cacti",
+            "rocky hills",
+            "dry open ground"
+        ],
+        "notes": "Tall green saguaros have ribbed trunks and arms curving upward. The open dry foreground has scattered scrub and stones below angular rocky hills.",
+        "inputBinding": [
+            "932400863e1c32f95abcaf5f4ebccba208f7ff1d51e88ec8d2c2858d5c93e210",
+            "3caaf087efadf5dd9379c5f26c58863d99fb825acf7773b2b0b8ff2d329c00b7",
+            "5d8832affbdaed2c353ef8438d8d09b41d2215acd12d023332d3e38338de328a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "22e83003d7937909bbb5ceb21599c711b02e8e6aad032a96b7265abcdb780d83",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sonoran Desert",
+                    "Mojave Desert",
+                    "Death Valley",
+                    "Gobi Desert",
+                    "Atacama Desert"
+                ],
+                "selectedCandidate": "Sonoran Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Sonoran Desert",
+                "inputBinding": [
+                    "932400863e1c32f95abcaf5f4ebccba208f7ff1d51e88ec8d2c2858d5c93e210",
+                    "3caaf087efadf5dd9379c5f26c58863d99fb825acf7773b2b0b8ff2d329c00b7",
+                    "5d8832affbdaed2c353ef8438d8d09b41d2215acd12d023332d3e38338de328a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "22e83003d7937909bbb5ceb21599c711b02e8e6aad032a96b7265abcdb780d83",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b8eaceb6232ac443c2bab99eda9b6c3f1b94c4cfd9291053c595233ca47793a3"
+            }
+        ]
+    }
+}

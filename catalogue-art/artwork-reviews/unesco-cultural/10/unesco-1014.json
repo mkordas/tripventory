@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1014",
+    "svgSha256": "af774c30ecad0f5fdad9a3a57eddd51503541290ab789ae5a5b6932601b61e4c",
+    "placeSha256": "d6e2b74a18eb03968263156a2b2090b96d291e1c1b749c84bed7fbfd20fdcf01",
+    "briefSha256": "25aaab9b79699c494b8d5ba59996131fd4a9363e95caa8b0136eb2166d4ad482",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "479f089c9aa28d9d6596324db8cd7cd103fb4db3997cdf3f6f1a7a7d5206823b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7272727272727273,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "wide low opening beneath an irregular limestone vault",
+            "hanging teeth along the lip",
+            "forest beyond the entrance"
+        ],
+        "notes": "Uneven limestone teeth hang over a low, wide opening. Green tree crowns show behind the rising cave floor.",
+        "inputBinding": [
+            "af774c30ecad0f5fdad9a3a57eddd51503541290ab789ae5a5b6932601b61e4c",
+            "d6e2b74a18eb03968263156a2b2090b96d291e1c1b749c84bed7fbfd20fdcf01",
+            "25aaab9b79699c494b8d5ba59996131fd4a9363e95caa8b0136eb2166d4ad482",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "479f089c9aa28d9d6596324db8cd7cd103fb4db3997cdf3f6f1a7a7d5206823b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "forested saddle between unequal rounded hills",
+                    "narrow suspended walkway converging on a tall tree",
+                    "wide low opening beneath an irregular limestone vault",
+                    "paired silver towers with stepped crowns",
+                    "paired two-storey George Town shophouses"
+                ],
+                "selectedCandidate": "wide low opening beneath an irregular limestone vault",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "wide low opening beneath an irregular limestone vault",
+                "inputBinding": [
+                    "af774c30ecad0f5fdad9a3a57eddd51503541290ab789ae5a5b6932601b61e4c",
+                    "d6e2b74a18eb03968263156a2b2090b96d291e1c1b749c84bed7fbfd20fdcf01",
+                    "25aaab9b79699c494b8d5ba59996131fd4a9363e95caa8b0136eb2166d4ad482",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "479f089c9aa28d9d6596324db8cd7cd103fb4db3997cdf3f6f1a7a7d5206823b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c100ee105c1cea8e08af0541fa5eef0caba6068693afe6e52abddd7fcfbd5507"
+            }
+        ]
+    }
+}

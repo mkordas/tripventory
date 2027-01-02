@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-505",
+    "svgSha256": "0dab38507bc03aa49a5c9ce77c996be36a2971982b6a895a8ad3ef5dfd6008b1",
+    "placeSha256": "364cb5782347ced0f35cdb047fab5eded5a84e86f147a843498c5db0811327fa",
+    "briefSha256": "015605d89c53bf4c0122912b9436734837c8892143cd1d7a61551b0aa6dc08c7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "486f2fae74cc3603851861ef65a563b6ee7a074176777dd03ed3356564ac6440",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7995169082125604,
+        "nearestArtKey": "unesco-1262",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large circular rose over a pointed recessed portal",
+            "two belfries flanking a smaller central niche",
+            "low white convent wings"
+        ],
+        "notes": "A large radial rose sits above the recessed pointed door. Twin belfries flank a smaller niche above the low white wings.",
+        "inputBinding": [
+            "0dab38507bc03aa49a5c9ce77c996be36a2971982b6a895a8ad3ef5dfd6008b1",
+            "364cb5782347ced0f35cdb047fab5eded5a84e86f147a843498c5db0811327fa",
+            "015605d89c53bf4c0122912b9436734837c8892143cd1d7a61551b0aa6dc08c7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "486f2fae74cc3603851861ef65a563b6ee7a074176777dd03ed3356564ac6440",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "University of Coimbra – Alta and Sofia",
+                    "Convent of Christ in Tomar",
+                    "Monastery of Batalha",
+                    "Monastery of Alcobaça",
+                    "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)"
+                ],
+                "selectedCandidate": "Monastery of Alcobaça",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Monastery of Alcobaça",
+                "inputBinding": [
+                    "0dab38507bc03aa49a5c9ce77c996be36a2971982b6a895a8ad3ef5dfd6008b1",
+                    "364cb5782347ced0f35cdb047fab5eded5a84e86f147a843498c5db0811327fa",
+                    "015605d89c53bf4c0122912b9436734837c8892143cd1d7a61551b0aa6dc08c7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "486f2fae74cc3603851861ef65a563b6ee7a074176777dd03ed3356564ac6440",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4fca073717d9fa9634e0948184624af36af67edc8eadab4158b37e80c47262ff"
+            }
+        ]
+    }
+}

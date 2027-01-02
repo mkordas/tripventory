@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-905",
+    "svgSha256": "e46fe1bd72afdec05190f8eeb0e192c9d78311b85d4a360eb1399c6e47e922cc",
+    "placeSha256": "05ddd0b829cf4e9830f8bdba5297656db4a89e7f43be481f32d9248780dcddc1",
+    "briefSha256": "47c21f16dc9d09baf60a1bc2a70d494cef6ab7656f2ff5c8fe43286b010d9867",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a64bd532bdb1cb563d6868b928e2a464ce0e3a4616acb6bf184d6218b094ea54",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8111888111888111,
+        "nearestArtKey": "unesco-347",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired tiered bulbous tower caps",
+            "triangular pediment with round eye",
+            "clock on the left tower"
+        ],
+        "notes": "The left tower alone carries a clock. Two bulbous lantern crowns flank a triangular front with a dark round eye.",
+        "inputBinding": [
+            "e46fe1bd72afdec05190f8eeb0e192c9d78311b85d4a360eb1399c6e47e922cc",
+            "05ddd0b829cf4e9830f8bdba5297656db4a89e7f43be481f32d9248780dcddc1",
+            "47c21f16dc9d09baf60a1bc2a70d494cef6ab7656f2ff5c8fe43286b010d9867",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a64bd532bdb1cb563d6868b928e2a464ce0e3a4616acb6bf184d6218b094ea54",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park",
+                    "Wawel Castle",
+                    "Wieliczka Salt Mine",
+                    "Auschwitz-Birkenau Memorial",
+                    "Tarnowskie Góry Lead-Silver-Zinc Mine and its Underground Water Management System"
+                ],
+                "selectedCandidate": "Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park",
+                "inputBinding": [
+                    "e46fe1bd72afdec05190f8eeb0e192c9d78311b85d4a360eb1399c6e47e922cc",
+                    "05ddd0b829cf4e9830f8bdba5297656db4a89e7f43be481f32d9248780dcddc1",
+                    "47c21f16dc9d09baf60a1bc2a70d494cef6ab7656f2ff5c8fe43286b010d9867",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a64bd532bdb1cb563d6868b928e2a464ce0e3a4616acb6bf184d6218b094ea54",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dcf8ebf159457e9ff50185062690959f97eebc499df7c0e13f5709493dd22730"
+            }
+        ]
+    }
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-353",
+  "placeSha256": "cc01d841f03758dc1b02df1af293f8dfd8c0490a332ae62ddbed273adb0e58aa",
+  "briefSha256": "d12fa0db6c37362cd877c31a9f421d454aef35d0ed2aca289e1ecc8bfbfe7134",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "353-001",
+    "rationale": "Pueblo Bonito in Chaco Culture National Historical Park - Contiguous unit (353-001) — The fine masonry grid meets round sunken chambers below the sandstone bluff."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pueblo_Bonito_Aerial.JPG",
+      "title": "Pueblo Bonito Aerial.JPG",
+      "author": "Bob Adams, Albuquerque, NM",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pueblo Bonito Aerial.JPG — Bob Adams, Albuquerque, NM, CC BY-SA 3.0",
+      "features": [
+        "D-shaped great house ruins",
+        "circular kiva depressions among rectangular rooms",
+        "dry canyon bluff"
+      ],
+      "representativeComponent": "Pueblo Bonito in Chaco Culture National Historical Park - Contiguous unit (353-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "353-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pueblo_Bonito_Cliff_View.jpg",
+      "title": "Pueblo Bonito Cliff View.jpg",
+      "author": "James Q. Jacobs",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pueblo Bonito Cliff View.jpg — James Q. Jacobs, CC BY-SA 3.0",
+      "features": [
+        "D-shaped great house ruins",
+        "circular kiva depressions among rectangular rooms"
+      ],
+      "representativeComponent": "Pueblo Bonito in Chaco Culture National Historical Park - Contiguous unit (353-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "353-001"
+    }
+  ]
+}

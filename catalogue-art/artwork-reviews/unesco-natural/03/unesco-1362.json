@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1362",
+    "svgSha256": "b7845d11045546a5c3775e0e0da33546ef620a980f0e044d3df9b34214d1c684",
+    "placeSha256": "580f4b16a63fc7e1d15b737426ae45ff72eb97d481c15473974935fb5207efb2",
+    "briefSha256": "e5ae437ee76e7586d10042197249d3d3b7ca0f9a7513ea4c5444102bf7348a5d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "09b78129cbc273ac5fdddff58a401956f3bad85d39cc0d4ccebb7e162a082a3e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5073313782991202,
+        "nearestArtKey": "unesco-977",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Bonin flying fox with broad arched wings",
+            "small furred face between jointed membranes",
+            "curving bay below"
+        ],
+        "notes": "The small dark face lies between ribbed arched wings, one lifted higher, over the curved blue inlet.",
+        "inputBinding": [
+            "b7845d11045546a5c3775e0e0da33546ef620a980f0e044d3df9b34214d1c684",
+            "580f4b16a63fc7e1d15b737426ae45ff72eb97d481c15473974935fb5207efb2",
+            "e5ae437ee76e7586d10042197249d3d3b7ca0f9a7513ea4c5444102bf7348a5d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "09b78129cbc273ac5fdddff58a401956f3bad85d39cc0d4ccebb7e162a082a3e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive twisted Jōmon Sugi trunk",
+                    "Steller’s sea eagle with massive hooked bill",
+                    "Siebold beech twig bearing bristly fruit husks",
+                    "Bonin flying fox with broad arched wings",
+                    "compact Amami rabbit with short rounded ears"
+                ],
+                "selectedCandidate": "Bonin flying fox with broad arched wings",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Bonin flying fox with broad arched wings",
+                "inputBinding": [
+                    "b7845d11045546a5c3775e0e0da33546ef620a980f0e044d3df9b34214d1c684",
+                    "580f4b16a63fc7e1d15b737426ae45ff72eb97d481c15473974935fb5207efb2",
+                    "e5ae437ee76e7586d10042197249d3d3b7ca0f9a7513ea4c5444102bf7348a5d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "09b78129cbc273ac5fdddff58a401956f3bad85d39cc0d4ccebb7e162a082a3e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "021e46f57d5b7f1bc4e758f57c95b76ef8b4e08d0ba514868c8f6959d5179122"
+            }
+        ]
+    }
+}

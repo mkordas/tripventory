@@ -62,10 +62,16 @@ internal fun GlobalCaptureDock(
                 Spacer(Modifier.weight(1f))
             }
             if (showCapture) {
-                FloatingActionButton(onClick = onCapture, modifier = Modifier.testTag("global-quick-capture")) {
-                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                }
+                GlobalCaptureButton(onCapture, strings)
             }
         }
+    }
+}
+
+/** Same capture action, semantics and styling in the dock and the floating overlay. */
+@Composable
+internal fun GlobalCaptureButton(onCapture: () -> Unit, strings: UiStrings, modifier: Modifier = Modifier) {
+    FloatingActionButton(onClick = onCapture, modifier = modifier.testTag("global-quick-capture")) {
+        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
     }
 }

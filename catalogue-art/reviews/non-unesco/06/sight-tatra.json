@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-tatra",
+  "placeSha256": "6f9583361a61af48125eec9e408f4046c140dd4c022b2756de4aabc0f15f06a4",
+  "briefSha256": "a3df85d3fddb6f40424efc074e22b81f4208de565426a0bf1b027c22ceff0118",
+  "author": "Codex /root/peaks6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Morskie_Oko_o_poranku.jpg",
+      "title": "Morskie Oko o poranku.jpg",
+      "author": "Aneta Pawska",
+      "licence": "CC BY 3.0",
+      "attribution": "Morskie Oko o poranku.jpg — Aneta Pawska, CC BY 3.0",
+      "features": [
+        "granite ridge with sharp subsidiary pinnacle",
+        "single reflective lake",
+        "wooded lower slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama-Morskiego-Oka.jpg",
+      "title": "Panorama-Morskiego-Oka.jpg",
+      "author": "Tamerlan",
+      "licence": "Public Domain",
+      "attribution": "Panorama-Morskiego-Oka.jpg — Tamerlan, Public Domain",
+      "features": [
+        "single reflective lake",
+        "wooded lower slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

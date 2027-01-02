@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-657",
+    "svgSha256": "dc0f06c303fc43f882808f4d4db9036d11f3d57f31a9f3a3f8a3c70b99f14c07",
+    "placeSha256": "8580ad63fc8881d2d3cb55ac9803a8542c1c493893ff9ee6e76400bd2f1c1741",
+    "briefSha256": "65de8f33ef9e091809ba2808799537d4590ce6bfd5cec4033c0a2bac3c6ea4e2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "03d78e9c9efd13efe841ecce64359236a6e107ae38272934eeb59a0394c08a97",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8279569892473119,
+        "nearestArtKey": "unesco-181",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "gold central onion dome among starry blue cupolas",
+            "scalloped white cathedral walls",
+            "tiered bell tower"
+        ],
+        "notes": "Four gold-speckled blue cupolas surround a central gold onion dome over scalloped white walls. The tiered belfry stands left.",
+        "inputBinding": [
+            "dc0f06c303fc43f882808f4d4db9036d11f3d57f31a9f3a3f8a3c70b99f14c07",
+            "8580ad63fc8881d2d3cb55ac9803a8542c1c493893ff9ee6e76400bd2f1c1741",
+            "65de8f33ef9e091809ba2808799537d4590ce6bfd5cec4033c0a2bac3c6ea4e2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "03d78e9c9efd13efe841ecce64359236a6e107ae38272934eeb59a0394c08a97",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Architectural Ensemble of the Trinity Sergius Lavra in Sergiev Posad",
+                    "Ensemble of the Novodevichy Convent",
+                    "Red Square and the Kremlin",
+                    "Church of the Ascension, Kolomenskoye",
+                    "White Monuments of Vladimir and Suzdal"
+                ],
+                "selectedCandidate": "Architectural Ensemble of the Trinity Sergius Lavra in Sergiev Posad",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Architectural Ensemble of the Trinity Sergius Lavra in Sergiev Posad",
+                "inputBinding": [
+                    "dc0f06c303fc43f882808f4d4db9036d11f3d57f31a9f3a3f8a3c70b99f14c07",
+                    "8580ad63fc8881d2d3cb55ac9803a8542c1c493893ff9ee6e76400bd2f1c1741",
+                    "65de8f33ef9e091809ba2808799537d4590ce6bfd5cec4033c0a2bac3c6ea4e2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "03d78e9c9efd13efe841ecce64359236a6e107ae38272934eeb59a0394c08a97",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f1b7688d387e0496007ecf7e97a2b9a2556ed140a7c316804d8c66654953be83"
+            }
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-136",
+  "placeSha256": "825ec80ae4d54f2ef198478fec907cf0e339aa6d263b50013e9c30d317e3e809",
+  "briefSha256": "7d0f8812633c195659bda8fdb887f1def244f7b07c6fd3ffbeef90b3b0d97832",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kordofan_giraffe_in_Garamba_National_Park.jpg",
+      "title": "Kordofan giraffe in Garamba National Park.jpg",
+      "author": "Matthew Luizza / U.S. Fish and Wildlife Service",
+      "licence": "Public Domain",
+      "attribution": "Kordofan giraffe in Garamba National Park.jpg — Matthew Luizza / U.S. Fish and Wildlife Service, Public domain",
+      "features": [
+        "long upright neck ending in paired ossicones",
+        "irregular patches down the neck and rump",
+        "tall grass parting around the legs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Elephants_in_garamba_national_park.jpg",
+      "title": "Elephants in garamba national park.jpg",
+      "author": "USAID",
+      "licence": "Public Domain",
+      "attribution": "Elephants in garamba national park.jpg — USAID, Public domain",
+      "features": [
+        "tall grass parting around the legs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

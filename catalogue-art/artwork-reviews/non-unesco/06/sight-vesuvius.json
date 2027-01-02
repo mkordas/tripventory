@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-vesuvius",
+    "svgSha256": "1b007137ca1b46d18834061edc5737e2d66ad5850c3f698f64d680981b87c080",
+    "placeSha256": "8082e69f5caac85777dac31f7bbcda05d47b541dbc06cfa8cef02a1b2c9aee8d",
+    "briefSha256": "c860375baa90a4235795c1a1e36e49f2e909dfe0e92082bb7da159062cd30c85",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5a08fb80a3b8ccd7ea3e7f462d37444e1d9006c62fb04f60cdbd2db140e5aeb6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/italy6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8468468468468469,
+        "nearestArtKey": "sight-jeju",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad truncated cone",
+            "lower Monte Somma ridge",
+            "built-up bay shore"
+        ],
+        "notes": "The broad right cone has a short flat summit above the lower Monte Somma ridge on the left. A continuous row of buildings separates the slopes from the blue bay.",
+        "inputBinding": [
+            "1b007137ca1b46d18834061edc5737e2d66ad5850c3f698f64d680981b87c080",
+            "8082e69f5caac85777dac31f7bbcda05d47b541dbc06cfa8cef02a1b2c9aee8d",
+            "c860375baa90a4235795c1a1e36e49f2e909dfe0e92082bb7da159062cd30c85",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5a08fb80a3b8ccd7ea3e7f462d37444e1d9006c62fb04f60cdbd2db140e5aeb6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ede096322d2e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Teide",
+                    "Mount Etna",
+                    "Mount Vesuvius",
+                    "Stromboli",
+                    "Mount Ararat"
+                ],
+                "selectedCandidate": "Mount Vesuvius",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Mount Vesuvius",
+                "inputBinding": [
+                    "4f1fae56ed55b8738cee59b97f25f42ec8f02b5735b6460defb4faf2fe4388b7",
+                    "8082e69f5caac85777dac31f7bbcda05d47b541dbc06cfa8cef02a1b2c9aee8d",
+                    "c860375baa90a4235795c1a1e36e49f2e909dfe0e92082bb7da159062cd30c85",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5a08fb80a3b8ccd7ea3e7f462d37444e1d9006c62fb04f60cdbd2db140e5aeb6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4dbe29f07561eb4302f83ffbfb6372fc5d9d46a3d1f611a91dde0a8dc8429632"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Vesuvius",
+                    "Mount Etna",
+                    "Teide",
+                    "Mount Ararat",
+                    "Stromboli"
+                ],
+                "selectedCandidate": "Mount Vesuvius",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Mount Vesuvius",
+                "inputBinding": [
+                    "c3399ee90aa2418aa5600b4026fb6896b844eeed178f110e8cddcb7f9cd8585a",
+                    "8082e69f5caac85777dac31f7bbcda05d47b541dbc06cfa8cef02a1b2c9aee8d",
+                    "c860375baa90a4235795c1a1e36e49f2e909dfe0e92082bb7da159062cd30c85",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5a08fb80a3b8ccd7ea3e7f462d37444e1d9006c62fb04f60cdbd2db140e5aeb6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f40c08a7aa089d8b75401988c4eba38bc8073318d962b4167f2cbf4ca67561fa"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Teide",
+                    "Stromboli",
+                    "Mount Etna",
+                    "Mount Vesuvius",
+                    "Mount Ararat"
+                ],
+                "selectedCandidate": "Mount Vesuvius",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06d",
+                "testId": "g4-ede096322d2e",
+                "expectedAnswer": "Mount Vesuvius",
+                "inputBinding": [
+                    "1b007137ca1b46d18834061edc5737e2d66ad5850c3f698f64d680981b87c080",
+                    "8082e69f5caac85777dac31f7bbcda05d47b541dbc06cfa8cef02a1b2c9aee8d",
+                    "c860375baa90a4235795c1a1e36e49f2e909dfe0e92082bb7da159062cd30c85",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5a08fb80a3b8ccd7ea3e7f462d37444e1d9006c62fb04f60cdbd2db140e5aeb6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "79080b8ff65320db46f2f48545f811663e7a9f30970b9f46e181cc008b195d49"
+            }
+        ]
+    }
+}

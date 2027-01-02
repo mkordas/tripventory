@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-966",
+    "svgSha256": "5b5c6c2e2f5f05c8f3410ef6fc57718d2ab5fe0bc95ed2814ed3e9b80ca0daa6",
+    "placeSha256": "10154b22da48887907169adb16af2d3a20e1d92fa571fdb7106a5e79603fa7a4",
+    "briefSha256": "de2211b7acc7170201cb1d94c7065c1aa16780a327da6a0c4bfb3e9ba3bdf8eb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5a069e48af4ba0d5900d542e951a6f6796fd27d5d139f4672e4cbea2ffc8de12",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7806603773584906,
+        "nearestArtKey": "unesco-1259",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad sloping capstone of El Hongo",
+            "pinched layered pedestal on a flaring base",
+            "fluted red escarpment"
+        ],
+        "notes": "El Hongo has a broad left-high cap, narrow banded neck and spreading foot against a grooved red wall.",
+        "inputBinding": [
+            "5b5c6c2e2f5f05c8f3410ef6fc57718d2ab5fe0bc95ed2814ed3e9b80ca0daa6",
+            "10154b22da48887907169adb16af2d3a20e1d92fa571fdb7106a5e79603fa7a4",
+            "de2211b7acc7170201cb1d94c7065c1aa16780a327da6a0c4bfb3e9ba3bdf8eb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5a069e48af4ba0d5900d542e951a6f6796fd27d5d139f4672e4cbea2ffc8de12",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "breaching southern right whale with pale head callosities",
+                    "jagged Perito Moreno ice wall",
+                    "broad sloping capstone of El Hongo",
+                    "massive alerce trunk with long bark furrows",
+                    "horseshoe lip of Devil’s Throat"
+                ],
+                "selectedCandidate": "broad sloping capstone of El Hongo",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "broad sloping capstone of El Hongo",
+                "inputBinding": [
+                    "5b5c6c2e2f5f05c8f3410ef6fc57718d2ab5fe0bc95ed2814ed3e9b80ca0daa6",
+                    "10154b22da48887907169adb16af2d3a20e1d92fa571fdb7106a5e79603fa7a4",
+                    "de2211b7acc7170201cb1d94c7065c1aa16780a327da6a0c4bfb3e9ba3bdf8eb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5a069e48af4ba0d5900d542e951a6f6796fd27d5d139f4672e4cbea2ffc8de12",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dc88be44b4c8ff6418a22a26b4779f8d0f7414853dc2eb0a3dce767f3714fdb3"
+            }
+        ]
+    }
+}

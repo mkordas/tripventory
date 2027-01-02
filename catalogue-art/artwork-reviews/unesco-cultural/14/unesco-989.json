@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-989",
+    "svgSha256": "e7981159510fcecb79be3298ba556fcf4bc08ce49c2ea2ba5b6a26aee8ef4ff7",
+    "placeSha256": "f4513663f689bef82354627c154be7fd6e537c7581965a008198b1a6f4fa117b",
+    "briefSha256": "d5503f2a478c1937ceef2b25e0e9fef0ff5691a96a6e4239c74755009b62821f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "60f37c9a95689bd86376d9c702177c45e2997bcd4309b622de6f1877cb02338d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8417721518987342,
+        "nearestArtKey": "unesco-43",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "red sediment face between pale rock shoulders",
+            "broad protective canopy",
+            "work platforms below the exposed strata"
+        ],
+        "notes": "A broad gridded canopy spans red strata framed by pale rock. The raised work platform and its supports run across the foot of the cut.",
+        "inputBinding": [
+            "e7981159510fcecb79be3298ba556fcf4bc08ce49c2ea2ba5b6a26aee8ef4ff7",
+            "f4513663f689bef82354627c154be7fd6e537c7581965a008198b1a6f4fa117b",
+            "d5503f2a478c1937ceef2b25e0e9fef0ff5691a96a6e4239c74755009b62821f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "60f37c9a95689bd86376d9c702177c45e2997bcd4309b622de6f1877cb02338d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "right-facing red bison with high shoulders and lowered head",
+                    "red sediment face between pale rock shoulders",
+                    "stone Suso monastery against hillside",
+                    "twin pierced stone spires on square towers",
+                    "two tall iron lattice towers supporting high horizontal span"
+                ],
+                "selectedCandidate": "red sediment face between pale rock shoulders",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "red sediment face between pale rock shoulders",
+                "inputBinding": [
+                    "e7981159510fcecb79be3298ba556fcf4bc08ce49c2ea2ba5b6a26aee8ef4ff7",
+                    "f4513663f689bef82354627c154be7fd6e537c7581965a008198b1a6f4fa117b",
+                    "d5503f2a478c1937ceef2b25e0e9fef0ff5691a96a6e4239c74755009b62821f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "60f37c9a95689bd86376d9c702177c45e2997bcd4309b622de6f1877cb02338d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7d6ad937daa36be64571ec415c3a5c9d03117c4f3520f6e895e29927a4db3464"
+            }
+        ]
+    }
+}

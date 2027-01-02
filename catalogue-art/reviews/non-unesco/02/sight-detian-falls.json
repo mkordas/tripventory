@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-detian-falls",
+  "placeSha256": "778153c4b4a7c99192ec508bebb5fc75c673c7e157160f90ab55fe869a80b4fc",
+  "briefSha256": "d74b41773113a2d2dcbc9d17bb2ca9b9747024b4d056e77ad2942b7e498ccf3b",
+  "author": "Codex /root/east",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bangioc9tam.jpg",
+      "title": "Bangioc9tam.jpg",
+      "author": "Lê Minh Phát",
+      "licence": "CC BY 2.0",
+      "attribution": "Bangioc9tam.jpg — Lê Minh Phát, CC BY 2.0",
+      "features": [
+        "broad stair of split white cascades",
+        "wooded ledges between the drops",
+        "green karst peaks behind the river"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DeTianWaterFall.jpg",
+      "title": "DeTianWaterFall.jpg",
+      "author": "Emit Chan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "DeTianWaterFall.jpg — Emit Chan, CC BY-SA 3.0",
+      "features": [
+        "broad stair of split white cascades",
+        "wooded ledges between the drops",
+        "green karst peaks behind the river"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ban_Gioc_-_Detian_Falls2.jpg",
+      "title": "Ban Gioc - Detian Falls2.jpg",
+      "author": "jankgo",
+      "licence": "CC BY 2.0",
+      "attribution": "Ban Gioc - Detian Falls2.jpg — jankgo, CC BY 2.0",
+      "features": [
+        "broad stair of split white cascades",
+        "wooded ledges between the drops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

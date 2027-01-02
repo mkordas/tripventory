@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1441",
+    "svgSha256": "825cbc8b83a45b8353b598c977fad27c881dd34bc356dd4d62e1b2eae1587746",
+    "placeSha256": "d6b85056aeb526ee87f9fe298e1e49b33f9645bd5f8f6493618657f5508d52ad",
+    "briefSha256": "96825fc49a291de52c2df76ddb016a6cd015b0bba9b9e5b7917153174c0675ed",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "52eb498dd46e7b99db98f927868f4b0d200237b0b19a434dc79ba12138e41bca",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7463768115942029,
+        "nearestArtKey": "unesco-1067",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "inclined enclosed conveyor bridges across the street",
+            "banded glass curtain wall",
+            "projecting round rooftop room"
+        ],
+        "notes": "Two enclosed glazed spans descend from the banded factory across the street. A rounded room projects above the taller roofline.",
+        "inputBinding": [
+            "825cbc8b83a45b8353b598c977fad27c881dd34bc356dd4d62e1b2eae1587746",
+            "d6b85056aeb526ee87f9fe298e1e49b33f9645bd5f8f6493618657f5508d52ad",
+            "96825fc49a291de52c2df76ddb016a6cd015b0bba9b9e5b7917153174c0675ed",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "52eb498dd46e7b99db98f927868f4b0d200237b0b19a434dc79ba12138e41bca",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mill Network at Kinderdijk-Elshout",
+                    "Seventeenth-Century Canal Ring Area of Amsterdam inside the Singelgracht",
+                    "Rietveld Schröderhuis (Rietveld Schröder House)",
+                    "Dutch Water Defence Lines",
+                    "Van Nellefabriek"
+                ],
+                "selectedCandidate": "Van Nellefabriek",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Van Nellefabriek",
+                "inputBinding": [
+                    "825cbc8b83a45b8353b598c977fad27c881dd34bc356dd4d62e1b2eae1587746",
+                    "d6b85056aeb526ee87f9fe298e1e49b33f9645bd5f8f6493618657f5508d52ad",
+                    "96825fc49a291de52c2df76ddb016a6cd015b0bba9b9e5b7917153174c0675ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "52eb498dd46e7b99db98f927868f4b0d200237b0b19a434dc79ba12138e41bca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e41f4e7ba965cf9ce553e43aa5a05c1a2f3403a176e1d43b8674f1e9704a6612"
+            }
+        ]
+    }
+}

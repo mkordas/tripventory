@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-959",
+    "svgSha256": "ceac0ad08fd17653d83a9c2ef666bd77838be637a14feaeaa7ca677c154e35fd",
+    "placeSha256": "c7b3a57e520eb1fcb3e689488b6c69a1f2363b874f8ba6706378c4c6362c0d83",
+    "briefSha256": "b36ae09360113ac7f172b0ef27cba2cb5d8d8c6c629c8b7f54689c9bbedaae21",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1522b843ae45d76f54ef474b7eec39ded5c436fd09117ea272d620d719e21fc2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8163716814159292,
+        "nearestArtKey": "unesco-902",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stacked gabled houses on a steep hill",
+            "two-tone box car on the inclined ascensor",
+            "slender church spire above the Pacific bay"
+        ],
+        "notes": "A two-colour box car sits on diagonal tracks among stepped gabled houses. A narrow church spire rises above the bay visible on the right.",
+        "inputBinding": [
+            "ceac0ad08fd17653d83a9c2ef666bd77838be637a14feaeaa7ca677c154e35fd",
+            "c7b3a57e520eb1fcb3e689488b6c69a1f2363b874f8ba6706378c4c6362c0d83",
+            "b36ae09360113ac7f172b0ef27cba2cb5d8d8c6c629c8b7f54689c9bbedaae21",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1522b843ae45d76f54ef474b7eec39ded5c436fd09117ea272d620d719e21fc2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Settlement and Artificial Mummification of the Chinchorro Culture in the Arica and Parinacota Region",
+                    "Sewell Mining Town",
+                    "Churches of Chiloé",
+                    "Historic Quarter of the Seaport City of Valparaíso",
+                    "Humberstone and Santa Laura Saltpeter Works"
+                ],
+                "selectedCandidate": "Historic Quarter of the Seaport City of Valparaíso",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Historic Quarter of the Seaport City of Valparaíso",
+                "inputBinding": [
+                    "ceac0ad08fd17653d83a9c2ef666bd77838be637a14feaeaa7ca677c154e35fd",
+                    "c7b3a57e520eb1fcb3e689488b6c69a1f2363b874f8ba6706378c4c6362c0d83",
+                    "b36ae09360113ac7f172b0ef27cba2cb5d8d8c6c629c8b7f54689c9bbedaae21",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1522b843ae45d76f54ef474b7eec39ded5c436fd09117ea272d620d719e21fc2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "503cda4d927b631e3a9d86a9a32c40bc85366714f302056c1f1934689dd118e3"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-266",
+    "svgSha256": "e9ef381ea8d96658449bdbb665098bb24083f26ff3d91ff0c7e9ade73baf46cb",
+    "placeSha256": "31b0bcd48cd2f097449df26f57764e491f71b4f2739c4e5d419455dc669c95be",
+    "briefSha256": "62785e93c0143d18a3bcaec6567ad2e1451232ebd6672c1427d0c68373d0b938",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7ae9ce15a1d97149a8a09c48e993f88f8b1ddc5939b744c87ae2fb01dcf412cf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7962466487935657,
+        "nearestArtKey": "unesco-1161",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped El Morro ramparts on the rocky point",
+            "domed sentry box",
+            "square lighthouse above"
+        ],
+        "notes": "Stepped batteries rise from a rocky waterline, with a domed lookout forward on the left and a square lighthouse above the rear wall.",
+        "inputBinding": [
+            "e9ef381ea8d96658449bdbb665098bb24083f26ff3d91ff0c7e9ade73baf46cb",
+            "31b0bcd48cd2f097449df26f57764e491f71b4f2739c4e5d419455dc669c95be",
+            "62785e93c0143d18a3bcaec6567ad2e1451232ebd6672c1427d0c68373d0b938",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7ae9ce15a1d97149a8a09c48e993f88f8b1ddc5939b744c87ae2fb01dcf412cf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low central dome over white-columned Monticello portico",
+                    "stepped El Morro ramparts on the rocky point",
+                    "rectangular Doric temple colonnade",
+                    "tight waterfront row with unequal gables and flat parapets",
+                    "Tucker House with a pale hipped roof"
+                ],
+                "selectedCandidate": "stepped El Morro ramparts on the rocky point",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "stepped El Morro ramparts on the rocky point",
+                "inputBinding": [
+                    "e9ef381ea8d96658449bdbb665098bb24083f26ff3d91ff0c7e9ade73baf46cb",
+                    "31b0bcd48cd2f097449df26f57764e491f71b4f2739c4e5d419455dc669c95be",
+                    "62785e93c0143d18a3bcaec6567ad2e1451232ebd6672c1427d0c68373d0b938",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7ae9ce15a1d97149a8a09c48e993f88f8b1ddc5939b744c87ae2fb01dcf412cf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9ce1d2e3a72141bba984f1b23ecaf70f1e2fc69ba250b2a0834ed778ce49171d"
+            }
+        ]
+    }
+}

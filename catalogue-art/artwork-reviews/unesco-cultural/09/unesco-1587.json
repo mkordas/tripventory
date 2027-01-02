@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1587",
+    "svgSha256": "f60a41af3c9fd85ab63d2cf95b92381e8d287a85bdeb855f0a4a540a5d3d7ffc",
+    "placeSha256": "c02435882f95af355ed6682b7b86412a313e310d59eaaf5f9e81f66d0f015bb8",
+    "briefSha256": "edb0a7bba8df8785ba0728c111b86c8d380002d53b80723a5042b36f49deaf74",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f758c755eda0cf0a2212c0bad3a59d022aaba0072671515f017c306c1b10bcb0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8251121076233184,
+        "nearestArtKey": "unesco-778",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "massive weathered stone jar with a hollow rim",
+            "smaller neighbouring jars",
+            "grassy slope"
+        ],
+        "notes": "Two smaller hollow jars flank a tall jar with a rough weathered side. The three dark openings stand out against the grassy slope.",
+        "inputBinding": [
+            "f60a41af3c9fd85ab63d2cf95b92381e8d287a85bdeb855f0a4a540a5d3d7ffc",
+            "c02435882f95af355ed6682b7b86412a313e310d59eaaf5f9e81f66d0f015bb8",
+            "edb0a7bba8df8785ba0728c111b86c8d380002d53b80723a5042b36f49deaf74",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f758c755eda0cf0a2212c0bad3a59d022aaba0072671515f017c306c1b10bcb0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep overlapping roof sweeps descending nearly to earth",
+                    "avenue of stone posts diminishing into the distance",
+                    "documented red spiral-painted ceramic vessel",
+                    "balanced sandstone shelter with thick flat overhang",
+                    "massive weathered stone jar with a hollow rim"
+                ],
+                "selectedCandidate": "massive weathered stone jar with a hollow rim",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "massive weathered stone jar with a hollow rim",
+                "inputBinding": [
+                    "f60a41af3c9fd85ab63d2cf95b92381e8d287a85bdeb855f0a4a540a5d3d7ffc",
+                    "c02435882f95af355ed6682b7b86412a313e310d59eaaf5f9e81f66d0f015bb8",
+                    "edb0a7bba8df8785ba0728c111b86c8d380002d53b80723a5042b36f49deaf74",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f758c755eda0cf0a2212c0bad3a59d022aaba0072671515f017c306c1b10bcb0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cf38f8122259d283bcbc95318c51b3be769980e80bb853bb8b192a857468f42a"
+            }
+        ]
+    }
+}

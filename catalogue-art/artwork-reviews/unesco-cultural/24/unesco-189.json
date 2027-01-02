@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-189",
+    "svgSha256": "79cdfef2219d6dfdf00367338451b140e3d83541917dbb7265dedd4c04f4df86",
+    "placeSha256": "d50d60488845b89a04db1091c96d0f3006da5511af40093fb58dc41ca63c62f6",
+    "briefSha256": "a9dd04e4adcc7759193db9658ff7a666ac803e0f1063f61f2de2b4885edb4c22",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8fb196d13ce57e506b7a41f02fa022a1e27bb0fed87077d42f2bfa83bbc45789",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8266666666666667,
+        "nearestArtKey": "unesco-231",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three-arched convent front with one tower on the left",
+            "tiled roofs among palms",
+            "sea beyond the hill"
+        ],
+        "notes": "Three arches and one left tower mark the convent. Tiled roofs and palms stand against a visible strip of sea.",
+        "inputBinding": [
+            "79cdfef2219d6dfdf00367338451b140e3d83541917dbb7265dedd4c04f4df86",
+            "d50d60488845b89a04db1091c96d0f3006da5511af40093fb58dc41ca63c62f6",
+            "a9dd04e4adcc7759193db9658ff7a666ac803e0f1063f61f2de2b4885edb4c22",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8fb196d13ce57e506b7a41f02fa022a1e27bb0fed87077d42f2bfa83bbc45789",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Salvador de Bahia",
+                    "Serra da Capivara National Park",
+                    "São Francisco Square in the Town of São Cristóvão",
+                    "Historic Centre of São Luís",
+                    "Historic Centre of the Town of Olinda"
+                ],
+                "selectedCandidate": "Historic Centre of the Town of Olinda",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Historic Centre of the Town of Olinda",
+                "inputBinding": [
+                    "79cdfef2219d6dfdf00367338451b140e3d83541917dbb7265dedd4c04f4df86",
+                    "d50d60488845b89a04db1091c96d0f3006da5511af40093fb58dc41ca63c62f6",
+                    "a9dd04e4adcc7759193db9658ff7a666ac803e0f1063f61f2de2b4885edb4c22",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8fb196d13ce57e506b7a41f02fa022a1e27bb0fed87077d42f2bfa83bbc45789",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d2d55f86b6625c368002b8b49207992e1619ab7c6f064d98d4d6b85c30c746e5"
+            }
+        ]
+    }
+}

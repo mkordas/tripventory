@@ -140,6 +140,9 @@ data class SecurityRuleDto(
     val validFrom: String? = null,
     val validTo: String? = null,
     val evidenceIds: List<String> = emptyList(),
+    // Separate allowance; never interpret it as the universal individual-container limit.
+    val additionalContainerLimitMl: Int? = null,
+    val additionalContainerCount: Int? = null,
 )
 
 @Serializable

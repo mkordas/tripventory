@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1647",
+    "svgSha256": "5667e3c50d6687febf4bae3d3b68a8644ee3f0dd402f68268f68e6ff101ff1f0",
+    "placeSha256": "1292792e575ca3511b9fef5b049ee6c4a4919e436b370c4f543bc3e50d1c02fa",
+    "briefSha256": "011a0742ec84291a2d3c2ff8d20b433ef66238b9eb19646fb85542ba57200e4b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "75f80fd7be50db41f66cd6e0f8c14411a819908257156c4fc01eccc86a6bd97e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7928388746803069,
+        "nearestArtKey": "unesco-1570",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tiers of flat-roofed stone houses climbing to the right",
+            "broad horizontal roof ledges",
+            "trees between rocky slopes"
+        ],
+        "notes": "Staggered flat-roofed houses climb to the right in tiers with broad horizontal ledges. Green trees punctuate the terraces between the dark rocky slopes.",
+        "inputBinding": [
+            "5667e3c50d6687febf4bae3d3b68a8644ee3f0dd402f68268f68e6ff101ff1f0",
+            "1292792e575ca3511b9fef5b049ee6c4a4919e436b370c4f543bc3e50d1c02fa",
+            "011a0742ec84291a2d3c2ff8d20b433ef66238b9eb19646fb85542ba57200e4b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "75f80fd7be50db41f66cd6e0f8c14411a819908257156c4fc01eccc86a6bd97e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "dark limestone cave mouth beneath broad rock overhang",
+                    "long straight passage dividing low mudbrick room walls",
+                    "tiers of flat-roofed stone houses climbing to the right",
+                    "oval spring-fed crater lake surrounded by stone sanctuary ruins",
+                    "larger carved ruler facing a file of smaller figures"
+                ],
+                "selectedCandidate": "tiers of flat-roofed stone houses climbing to the right",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "tiers of flat-roofed stone houses climbing to the right",
+                "inputBinding": [
+                    "5667e3c50d6687febf4bae3d3b68a8644ee3f0dd402f68268f68e6ff101ff1f0",
+                    "1292792e575ca3511b9fef5b049ee6c4a4919e436b370c4f543bc3e50d1c02fa",
+                    "011a0742ec84291a2d3c2ff8d20b433ef66238b9eb19646fb85542ba57200e4b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "75f80fd7be50db41f66cd6e0f8c14411a819908257156c4fc01eccc86a6bd97e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "46964674d94814854dc0a4085ac2be9c5245c164c5686f55e638ad3262637100"
+            }
+        ]
+    }
+}

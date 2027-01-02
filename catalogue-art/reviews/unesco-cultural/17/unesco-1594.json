@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1594",
+  "placeSha256": "54ca4729eb5dc62c1e4e95f6f1be7c055342f7387eb5710f875206cda2896dca",
+  "briefSha256": "838a90cf211fcf86a3d3d9f076629fb513467c610d6826179bb7590cdc67552a",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lovell_Telescope_1.jpg",
+      "title": "Lovell Telescope 1.jpg",
+      "author": "Mike Peel; Jodrell Bank Centre for Astrophysics, University of Manchester",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lovell Telescope 1.jpg — Mike Peel; Jodrell Bank Centre for Astrophysics, University of Manchester, CC BY-SA 4.0",
+      "features": [
+        "steeply tilted dish with deep curved lattice back",
+        "splayed tower supports",
+        "central feed projecting beyond the dish"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lovell_Telescope_2.jpg",
+      "title": "Lovell Telescope 2.jpg",
+      "author": "Mike Peel; Jodrell Bank Centre for Astrophysics, University of Manchester",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lovell Telescope 2.jpg — Mike Peel; Jodrell Bank Centre for Astrophysics, University of Manchester, CC BY-SA 4.0",
+      "features": [
+        "splayed tower supports",
+        "central feed projecting beyond the dish"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lovell_Telescope_5.jpg",
+      "title": "Lovell Telescope 5.jpg",
+      "author": "Mike Peel; Jodrell Bank Centre for Astrophysics, University of Manchester",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lovell Telescope 5.jpg — Mike Peel; Jodrell Bank Centre for Astrophysics, University of Manchester, CC BY-SA 4.0",
+      "features": [
+        "steeply tilted dish with deep curved lattice back",
+        "splayed tower supports"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1552",
+    "svgSha256": "fd311c7bc7e757a4ded1198004a0cfd2948879865a522234f0fbd435c09a78cd",
+    "placeSha256": "c38eb23470a8dc3082f910a8de5a93150cfb6d665c0c869ebae0112c60649e98",
+    "briefSha256": "1fb2d9a815ecef4ab630670d9a120ec16055d77a276d77ccd00d36c458e5835d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8343dcdfc3429bc0b460e458e93f322240ff1c388e7c481da3f0fc0e43fc228c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8232189973614775,
+        "nearestArtKey": "unesco-10",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rough hewn trapezoidal gold gallery",
+            "broken stone on the descending floor",
+            "village among wooded hills"
+        ],
+        "notes": "A band of hillside village roofs sits above a roughly cut trapezoidal tunnel. Angular rubble marks the descending floor.",
+        "inputBinding": [
+            "fd311c7bc7e757a4ded1198004a0cfd2948879865a522234f0fbd435c09a78cd",
+            "c38eb23470a8dc3082f910a8de5a93150cfb6d665c0c869ebae0112c60649e98",
+            "1fb2d9a815ecef4ab630670d9a120ec16055d77a276d77ccd00d36c458e5835d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8343dcdfc3429bc0b460e458e93f322240ff1c388e7c481da3f0fc0e43fc228c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Roșia Montană Mining Landscape",
+                    "Dacian Fortresses of the Orastie Mountains",
+                    "Frontiers of the Roman Empire – Dacia",
+                    "Villages with Fortified Churches in Transylvania",
+                    "Historic Centre of Sighişoara"
+                ],
+                "selectedCandidate": "Roșia Montană Mining Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Roșia Montană Mining Landscape",
+                "inputBinding": [
+                    "fd311c7bc7e757a4ded1198004a0cfd2948879865a522234f0fbd435c09a78cd",
+                    "c38eb23470a8dc3082f910a8de5a93150cfb6d665c0c869ebae0112c60649e98",
+                    "1fb2d9a815ecef4ab630670d9a120ec16055d77a276d77ccd00d36c458e5835d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8343dcdfc3429bc0b460e458e93f322240ff1c388e7c481da3f0fc0e43fc228c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "455cf9ebd1ee17c1ca181066e732fb35243b73db183bb669bc77bfebf4bf2ce0"
+            }
+        ]
+    }
+}

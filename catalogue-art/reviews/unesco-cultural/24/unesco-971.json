@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-971",
+  "placeSha256": "681271f6cb6c463ccd41264f556b429ce223f3c48534839e03dd0860214d06b3",
+  "briefSha256": "df42cc2adf08ba5d94f4c36c2c483260e3dd56e06e42830dc3af74b1204b3604",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "971-001",
+    "rationale": "Iglesia de Achao — At Achao the tower emerges directly from the wide shingled front."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iglesia_de_Achao-fachada.jpg",
+      "title": "Iglesia de Achao-fachada.jpg",
+      "author": "Rodrigo Basaure",
+      "licence": "CC BY 2.0",
+      "attribution": "Iglesia de Achao-fachada.jpg — Rodrigo Basaure, CC BY 2.0",
+      "features": [
+        "single stepped timber tower with a slender cross",
+        "broad shingled gable above five arched bays"
+      ],
+      "representativeComponent": "Iglesia de Achao",
+      "componentScope": "COMPONENT",
+      "componentRef": "971-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:08._Achao%2C_Isla_de_Quinchao_%2834%29.JPG",
+      "title": "08. Achao, Isla de Quinchao (34).JPG",
+      "author": "Elemaki",
+      "licence": "CC BY 3.0",
+      "attribution": "08. Achao, Isla de Quinchao (34).JPG — Elemaki, CC BY 3.0",
+      "features": [
+        "single stepped timber tower with a slender cross",
+        "broad shingled gable above five arched bays",
+        "long low nave receding to the left"
+      ],
+      "representativeComponent": "Iglesia de Achao",
+      "componentScope": "COMPONENT",
+      "componentRef": "971-001"
+    }
+  ]
+}

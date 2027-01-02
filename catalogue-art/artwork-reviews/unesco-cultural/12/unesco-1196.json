@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1196",
+    "svgSha256": "ed119491f28170ec6e4f7eeb8a71b349bfc50445421042265c96c447a3cc7359",
+    "placeSha256": "131dce2b8f9fb0187b70cd8246e1d48dfa15b30303c0c88b46af8fb4a6a8e21c",
+    "briefSha256": "0f43b3887007f2833e1789d4c1a3f5b7a186601ee0f292132d424de4362ae09d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "16eee3c64b6e21944cf14a7f975fd98474ecaa2bc447349b89940a9a70d3f3fb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7801047120418848,
+        "nearestArtKey": "unesco-945",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall tiered tower behind a pedimented gateway",
+            "arched access bridge",
+            "grassy fortification above the moat"
+        ],
+        "notes": "A tiered tower rises behind the triangular gate front. A two-arch bridge crosses the moat beside the grassy rampart. The lantern cap is stylized in gold.",
+        "inputBinding": [
+            "ed119491f28170ec6e4f7eeb8a71b349bfc50445421042265c96c447a3cc7359",
+            "131dce2b8f9fb0187b70cd8246e1d48dfa15b30303c0c88b46af8fb4a6a8e21c",
+            "0f43b3887007f2833e1789d4c1a3f5b7a186601ee0f292132d424de4362ae09d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "16eee3c64b6e21944cf14a7f975fd98474ecaa2bc447349b89940a9a70d3f3fb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Architectural, Residential and Cultural Complex of the Radziwill Family at Nesvizh",
+                    "Struve Geodetic Arc",
+                    "Kernavė Archaeological Site (Cultural Reserve of Kernavė)",
+                    "Vilnius Historic Centre",
+                    "Mir Castle Complex"
+                ],
+                "selectedCandidate": "Architectural, Residential and Cultural Complex of the Radziwill Family at Nesvizh",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Architectural, Residential and Cultural Complex of the Radziwill Family at Nesvizh",
+                "inputBinding": [
+                    "ed119491f28170ec6e4f7eeb8a71b349bfc50445421042265c96c447a3cc7359",
+                    "131dce2b8f9fb0187b70cd8246e1d48dfa15b30303c0c88b46af8fb4a6a8e21c",
+                    "0f43b3887007f2833e1789d4c1a3f5b7a186601ee0f292132d424de4362ae09d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "16eee3c64b6e21944cf14a7f975fd98474ecaa2bc447349b89940a9a70d3f3fb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bcb01d769e280eed1c0722b9fdce7d2ac429c03e5b5ecc1fa4c7cd1ad22e3779"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1067",
+    "svgSha256": "6f700924142b6ba023009c1f01e896a66878fdac9434834c050479ed17ba358f",
+    "placeSha256": "7dd89ee995930adea8f7a4eaf798fd681b1ea16c839d8ff888231aeb8ba4a475",
+    "briefSha256": "4e84dadeb128fb4db728390c45ec2d92a14d0e39f8989274c09979ac3f983b81",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0851a449793fde179bcbff71545bee79612d084169c238f84f270f1b3f3f5634",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8261851015801355,
+        "nearestArtKey": "unesco-1739",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "six peaked brick bays with circular openings on the town hall screen",
+            "pointed ground arcade",
+            "square flat-topped church tower to the left"
+        ],
+        "notes": "Six peaked brick bays recede to the right above a pointed street arcade. Each contains a circular opening, with a square flat-topped church tower at left.",
+        "inputBinding": [
+            "6f700924142b6ba023009c1f01e896a66878fdac9434834c050479ed17ba358f",
+            "7dd89ee995930adea8f7a4eaf798fd681b1ea16c839d8ff888231aeb8ba4a475",
+            "4e84dadeb128fb4db728390c45ec2d92a14d0e39f8989274c09979ac3f983b81",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0851a449793fde179bcbff71545bee79612d084169c238f84f270f1b3f3f5634",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "sweeping grass-covered bank open on the water side",
+                    "six peaked brick bays with circular openings on the town hall screen",
+                    "Lübeck brick town hall screen with five narrow pinnacles",
+                    "ornate golden-roofed Schwerin Castle on lake island",
+                    "sharp ship-like corner of Chilehaus"
+                ],
+                "selectedCandidate": "six peaked brick bays with circular openings on the town hall screen",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "six peaked brick bays with circular openings on the town hall screen",
+                "inputBinding": [
+                    "6f700924142b6ba023009c1f01e896a66878fdac9434834c050479ed17ba358f",
+                    "7dd89ee995930adea8f7a4eaf798fd681b1ea16c839d8ff888231aeb8ba4a475",
+                    "4e84dadeb128fb4db728390c45ec2d92a14d0e39f8989274c09979ac3f983b81",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0851a449793fde179bcbff71545bee79612d084169c238f84f270f1b3f3f5634",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2210577664cd239a2761c3073487f67da7b8bafd9299fb9956e334bdcd0492a0"
+            }
+        ]
+    }
+}

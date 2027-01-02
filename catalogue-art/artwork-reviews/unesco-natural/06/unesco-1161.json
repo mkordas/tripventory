@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1161",
+    "svgSha256": "82a103d2426fdb4835d538217eea3964719eb78d60f927d670f7caf7da35c645",
+    "placeSha256": "0a37df217e21520699e3207355a244e2603d9c95a5ca1b7fcdc5c8d3cfd3f7b7",
+    "briefSha256": "d9f8dfd6c77ac0670582b79f23c10862f05ce35cf0a373de11d19e9472f56fc0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "608bbc377f32361737f7da954611270d6f5800e8802d1908c7ac6435a031c87d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8379120879120879,
+        "nearestArtKey": "unesco-239",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep narrow Petit Piton",
+            "broader Gros Piton",
+            "wooded saddle and curving shore"
+        ],
+        "notes": "The left spire is narrower and lower than the right peak. A green saddle and foreground spur follow the curving shore.",
+        "inputBinding": [
+            "82a103d2426fdb4835d538217eea3964719eb78d60f927d670f7caf7da35c645",
+            "0a37df217e21520699e3207355a244e2603d9c95a5ca1b7fcdc5c8d3cfd3f7b7",
+            "d9f8dfd6c77ac0670582b79f23c10862f05ce35cf0a373de11d19e9472f56fc0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "608bbc377f32361737f7da954611270d6f5800e8802d1908c7ac6435a031c87d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tabular summit of Auyán-tepui",
+                    "steep narrow Petit Piton",
+                    "arched tunnel of leaning mangrove branches",
+                    "steaming crater lake with pale bubbling centre",
+                    "two-lobed granite crown of Voltzberg"
+                ],
+                "selectedCandidate": "steep narrow Petit Piton",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "steep narrow Petit Piton",
+                "inputBinding": [
+                    "82a103d2426fdb4835d538217eea3964719eb78d60f927d670f7caf7da35c645",
+                    "0a37df217e21520699e3207355a244e2603d9c95a5ca1b7fcdc5c8d3cfd3f7b7",
+                    "d9f8dfd6c77ac0670582b79f23c10862f05ce35cf0a373de11d19e9472f56fc0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "608bbc377f32361737f7da954611270d6f5800e8802d1908c7ac6435a031c87d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "febc0d821b63842c46ffd4b4481fbed110a13088d103b9ad2690c1c1f69b9ce7"
+            }
+        ]
+    }
+}

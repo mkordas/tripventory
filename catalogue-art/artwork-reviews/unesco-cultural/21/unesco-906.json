@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-906",
+    "svgSha256": "6ef85b828510a8b1212085fae469b88f53532b71a0a25b8cbfd6ff5878292150",
+    "placeSha256": "37f88489f2c1b3bfe1b000026fd919195830a79d26828a9744388c1eec23037f",
+    "briefSha256": "7045b8453ead4b142408a8377c03aa340a292cb531b4f43b4ee528404a5333cc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ff8a321db79bb4e092f9f5d1110872a1a6816c6fe6ecbd920aa5b8907ed24e81",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7880794701986755,
+        "nearestArtKey": "unesco-1449",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "great circular sanctuary with stone perimeter and upright timber posts",
+            "parallel rows of low stone bases",
+            "wooded clearing"
+        ],
+        "notes": "A pale segmented stone ring surrounds upright posts in the clearing. Two short offset rows of low bases occupy the foreground below the trees.",
+        "inputBinding": [
+            "6ef85b828510a8b1212085fae469b88f53532b71a0a25b8cbfd6ff5878292150",
+            "37f88489f2c1b3bfe1b000026fd919195830a79d26828a9744388c1eec23037f",
+            "7045b8453ead4b142408a8377c03aa340a292cb531b4f43b4ee528404a5333cc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ff8a321db79bb4e092f9f5d1110872a1a6816c6fe6ecbd920aa5b8907ed24e81",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Hurezi church with a five-arched porch and tall central drum",
+                    "rough hewn trapezoidal gold gallery",
+                    "Endless Column with repeating faceted spindle modules",
+                    "great circular sanctuary with stone perimeter and upright timber posts",
+                    "paired openings of the present reconstructed Porta Praetoria"
+                ],
+                "selectedCandidate": "great circular sanctuary with stone perimeter and upright timber posts",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "great circular sanctuary with stone perimeter and upright timber posts",
+                "inputBinding": [
+                    "6ef85b828510a8b1212085fae469b88f53532b71a0a25b8cbfd6ff5878292150",
+                    "37f88489f2c1b3bfe1b000026fd919195830a79d26828a9744388c1eec23037f",
+                    "7045b8453ead4b142408a8377c03aa340a292cb531b4f43b4ee528404a5333cc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ff8a321db79bb4e092f9f5d1110872a1a6816c6fe6ecbd920aa5b8907ed24e81",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0fa6019003f1d1893ef4215460e7820820e00a808ee3af8820fb37113685d11e"
+            }
+        ]
+    }
+}

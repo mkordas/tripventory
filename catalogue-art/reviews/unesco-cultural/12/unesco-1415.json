@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1415",
+  "placeSha256": "07d7f11760afe37e1781f8a5f38d011d9fc55cbc3db8179257d4e47838f2ecff",
+  "briefSha256": "1aa7c92d0f851df63eba1e73f22107f8d83702a665358f3139fb227cab95b065",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Woodland_Caribou_Provincial_Park.jpg",
+      "title": "Woodland Caribou Provincial Park.jpg",
+      "author": "Kate Ming-Sun",
+      "licence": "CC BY 2.0",
+      "attribution": "Woodland Caribou Provincial Park.jpg — Kate Ming-Sun, CC BY 2.0",
+      "features": [
+        "conifers rooted above a fractured rock wall",
+        "irregular wooded lake edge",
+        "trees reflected in still water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ISS017-E-21620_-_View_of_Manitoba.jpg",
+      "title": "ISS017-E-21620 - View of Manitoba.jpg",
+      "author": "Earth Science and Remote Sensing Unit, Lyndon B. Johnson Space Center",
+      "licence": "Public Domain",
+      "attribution": "ISS017-E-21620 - View of Manitoba.jpg — Earth Science and Remote Sensing Unit, Lyndon B. Johnson Space Center, Public domain",
+      "features": [
+        "irregular wooded lake edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

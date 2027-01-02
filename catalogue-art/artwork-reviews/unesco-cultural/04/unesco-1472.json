@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1472",
+    "svgSha256": "b97a268f3faf3197fc58d8c99c01fb8d9e2a742f21cb4fd9a9d365dd332ce46d",
+    "placeSha256": "7feaa41fec5b29a517e46cb206556dc1b9a061ada2fe768697a79063387a804f",
+    "briefSha256": "ab4a606dd2dc921fb740713ede5df1b48327ca14180643bf2bde7a079598d462",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6d0d7b5521deb9c85514a32dcac329737192081696ff6682b999ae0d81af3639",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8385093167701864,
+        "nearestArtKey": "sight-eisriesenwelt",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "dark split sandstone face",
+            "single pale camel engraving cue",
+            "low eroded desert rocks"
+        ],
+        "notes": "A single light camel spans the dark face to the left of a deep fissure. Low weathered stones lie along the base.",
+        "inputBinding": [
+            "b97a268f3faf3197fc58d8c99c01fb8d9e2a742f21cb4fd9a9d365dd332ce46d",
+            "7feaa41fec5b29a517e46cb206556dc1b9a061ada2fe768697a79063387a804f",
+            "ab4a606dd2dc921fb740713ede5df1b48327ca14180643bf2bde7a079598d462",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6d0d7b5521deb9c85514a32dcac329737192081696ff6682b999ae0d81af3639",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "isolated rounded outcrop with a tall carved facade",
+                    "single slender minaret with a dark projecting balcony",
+                    "stepped mudbrick palace walls with scooped crests",
+                    "stacked projecting wooden roshan bays",
+                    "dark split sandstone face"
+                ],
+                "selectedCandidate": "dark split sandstone face",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "dark split sandstone face",
+                "inputBinding": [
+                    "b97a268f3faf3197fc58d8c99c01fb8d9e2a742f21cb4fd9a9d365dd332ce46d",
+                    "7feaa41fec5b29a517e46cb206556dc1b9a061ada2fe768697a79063387a804f",
+                    "ab4a606dd2dc921fb740713ede5df1b48327ca14180643bf2bde7a079598d462",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6d0d7b5521deb9c85514a32dcac329737192081696ff6682b999ae0d81af3639",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f4535146c9a64f0aa77d2bde78bcf0e840ebcabb30d4e6fa2080cd32e8fbbe51"
+            }
+        ]
+    }
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1076",
+  "placeSha256": "16173d3bd7f25010ee87955be0570ad5e34b6124dbda96e86f34917f29426e52",
+  "briefSha256": "6385c38ddd9570abf47aac87dc451fa06a72b9662b46a6e2a237cf3fc142386f",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1076-002",
+    "rationale": "Boyukdash mountain, Stone 117 (1076rev-002, pinned 1076-002) — Two views of the same panel on Stone 117 show the shallow grooves of the lower animal emerging from rough stone."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Petroglyph_of_a_aurochs_%28a_large_ox%29_from_that_era_%2837074580146%29.jpg",
+      "title": "Petroglyph of a aurochs (a large ox) from that era (37074580146).jpg",
+      "author": "shankar s. from Dubai, united arab emirates",
+      "licence": "CC BY 2.0",
+      "attribution": "Petroglyph of a aurochs (a large ox) from that era (37074580146).jpg — shankar s. from Dubai, united arab emirates, CC BY 2.0",
+      "features": [
+        "left-facing aurochs outline with a raised shoulder",
+        "angular muzzle and long leg grooves",
+        "rough pitted stone face"
+      ],
+      "representativeComponent": "Boyukdash mountain, Stone 117 (1076rev-002, pinned 1076-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1076-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qobustan_giri%C5%9F_da%C5%9F%C4%B1_2026_%28444%29.jpg",
+      "title": "Qobustan giriş daşı 2026 (444).jpg",
+      "author": "Rəcəb Yaxşı",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Qobustan giriş daşı 2026 (444).jpg — Rəcəb Yaxşı, CC BY-SA 4.0",
+      "features": [
+        "left-facing aurochs outline with a raised shoulder",
+        "angular muzzle and long leg grooves",
+        "rough pitted stone face"
+      ],
+      "representativeComponent": "Boyukdash mountain, Stone 117 (1076rev-002, pinned 1076-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1076-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qobustan_15_25_09_710000.jpeg",
+      "title": "Qobustan 15 25 09 710000.jpeg",
+      "author": "Robot8A",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Qobustan 15 25 09 710000.jpeg — Robot8A, CC BY-SA 4.0",
+      "features": [
+        "rough pitted stone face"
+      ],
+      "representativeComponent": "Boyukdash mountain, Stone 117 (1076rev-002, pinned 1076-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1076-002"
+    }
+  ]
+}

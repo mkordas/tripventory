@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-958",
+    "svgSha256": "1f53dfec9b8e68493172e1e022df2355ab2f954bd26f6f1c648eb6d40f81f535",
+    "placeSha256": "de327bd0c53c9888823ef832d55de59eb15f4d53af784258edd1a2d44c99c839",
+    "briefSha256": "b71dcca2e3ace1c41a9998bd110b1ada7b213b46266fedf246c7cb1edbc127ea",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8a857ee7d62be9ce4c8fa2d1e06be0ba55bad85fb07ceda7538ac3e4797fe867",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8228941684665226,
+        "nearestArtKey": "unesco-576",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "round stone tower with tall projecting buttress",
+            "horizontal ribbing across the upper wall",
+            "narrow openings in the cylinder"
+        ],
+        "notes": "A cylindrical left wall with narrow openings joins a high projecting buttress at right. Horizontal ribs wrap the upper masonry.",
+        "inputBinding": [
+            "1f53dfec9b8e68493172e1e022df2355ab2f954bd26f6f1c648eb6d40f81f535",
+            "de327bd0c53c9888823ef832d55de59eb15f4d53af784258edd1a2d44c99c839",
+            "b71dcca2e3ace1c41a9998bd110b1ada7b213b46266fedf246c7cb1edbc127ea",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8a857ee7d62be9ce4c8fa2d1e06be0ba55bad85fb07ceda7538ac3e4797fe867",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cultural Landscape of Khinalig People and “Köç Yolu” Transhumance Route",
+                    "Citadel, Ancient City and Fortress Buildings of Derbent",
+                    "Historic Centre of Sheki with the Khan’s Palace",
+                    "Walled City of Baku with the Shirvanshah's Palace and Maiden Tower",
+                    "Gobustan Rock Art Cultural Landscape"
+                ],
+                "selectedCandidate": "Walled City of Baku with the Shirvanshah's Palace and Maiden Tower",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Walled City of Baku with the Shirvanshah's Palace and Maiden Tower",
+                "inputBinding": [
+                    "1f53dfec9b8e68493172e1e022df2355ab2f954bd26f6f1c648eb6d40f81f535",
+                    "de327bd0c53c9888823ef832d55de59eb15f4d53af784258edd1a2d44c99c839",
+                    "b71dcca2e3ace1c41a9998bd110b1ada7b213b46266fedf246c7cb1edbc127ea",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8a857ee7d62be9ce4c8fa2d1e06be0ba55bad85fb07ceda7538ac3e4797fe867",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "763ddb62133ca12129010f329725713e5b589cee3fddbde6a0b1270278cbe26f"
+            }
+        ]
+    }
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-873",
+  "placeSha256": "66d7eb6fe846d360db6595e6cfd4a6dcd79d1026e96b4bca65e0a92163ea6982",
+  "briefSha256": "fafbb99c50ec08cef26144c15d39072d78bbf1f85a99e6b2e762c87f04002a4a",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:0_Provins_-_Tour_C%C3%A9sar_%283%29.JPG",
+      "title": "0 Provins - Tour César (3).JPG",
+      "author": "Jean-Pol GRANDMONT",
+      "licence": "CC BY 4.0",
+      "attribution": "0 Provins - Tour César (3).JPG — Jean-Pol GRANDMONT, CC BY 4.0",
+      "features": [
+        "octagonal turret rising above a square keep",
+        "slim round corner towers under pointed caps",
+        "curving stone outwork below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:0_Provins_-_Tour_C%C3%A9sar_%286%29.JPG",
+      "title": "0 Provins - Tour César (6).JPG",
+      "author": "Jean-Pol GRANDMONT",
+      "licence": "CC BY 4.0",
+      "attribution": "0 Provins - Tour César (6).JPG — Jean-Pol GRANDMONT, CC BY 4.0",
+      "features": [
+        "octagonal turret rising above a square keep",
+        "slim round corner towers under pointed caps",
+        "curving stone outwork below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tour_C%C3%A9sar_de_nuit.jpg",
+      "title": "Tour César de nuit.jpg",
+      "author": "VautrinThomas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tour César de nuit.jpg — VautrinThomas, CC BY-SA 4.0",
+      "features": [
+        "octagonal turret rising above a square keep",
+        "slim round corner towers under pointed caps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-996",
+    "svgSha256": "ed196e30978198caa580037f8a6434c77e1bd3f50b714fd191b3026ca59867cb",
+    "placeSha256": "f2aea8c9a70b112fa9886c7f73a3c5d58acf5d6eeff90939681e858944003f20",
+    "briefSha256": "e4b9e22b1435aedf11f82551893b0827db38519d6a057a18598fae5a81b82d38",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ee9e6610eb161a5c32fd23a1181405ff3f921bebba7dad4d4fc374e0eccdbac3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.794344473007712,
+        "nearestArtKey": "unesco-1709",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "gable fronts meeting the water at a bend",
+            "broken reflections below the houses",
+            "upper belfry rising behind the roofs"
+        ],
+        "notes": "Gabled buildings flank a canal bend, with broken reflections drawn into the foreground. The upper belfry projects above the taller left bank.",
+        "inputBinding": [
+            "ed196e30978198caa580037f8a6434c77e1bd3f50b714fd191b3026ca59867cb",
+            "f2aea8c9a70b112fa9886c7f73a3c5d58acf5d6eeff90939681e858944003f20",
+            "e4b9e22b1435aedf11f82551893b0827db38519d6a057a18598fae5a81b82d38",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ee9e6610eb161a5c32fd23a1181405ff3f921bebba7dad4d4fc374e0eccdbac3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Belfries of Belgium and France",
+                    "Plantin-Moretus House-Workshops-Museum Complex",
+                    "Funerary and memory sites of the First World War (Western Front)",
+                    "Notre-Dame Cathedral in Tournai",
+                    "Historic Centre of Brugge"
+                ],
+                "selectedCandidate": "Historic Centre of Brugge",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Historic Centre of Brugge",
+                "inputBinding": [
+                    "ed196e30978198caa580037f8a6434c77e1bd3f50b714fd191b3026ca59867cb",
+                    "f2aea8c9a70b112fa9886c7f73a3c5d58acf5d6eeff90939681e858944003f20",
+                    "e4b9e22b1435aedf11f82551893b0827db38519d6a057a18598fae5a81b82d38",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ee9e6610eb161a5c32fd23a1181405ff3f921bebba7dad4d4fc374e0eccdbac3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "24c5a17f3e2fe561cca3caba7d7df65fb297490f892e1c6139129b42c407f0c6"
+            }
+        ]
+    }
+}

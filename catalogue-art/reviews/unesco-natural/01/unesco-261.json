@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-261",
+  "placeSha256": "e8ffd90a1c00b1f040bfd31c371e043520b652356afc26f57fd8dac08f4e4501",
+  "briefSha256": "8d0757c66f7c87cac0bc31c5be410eab94e379159a9da9257ef048710ea31fe2",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Coco_de_mer-js.jpg",
+      "title": "Coco de mer-js.jpg",
+      "author": "Jerzy Strzelecki",
+      "licence": "CC BY 3.0",
+      "attribution": "Coco de mer-js.jpg — Jerzy Strzelecki, CC BY 3.0",
+      "features": [
+        "huge paired lobes of the coco de mer seed",
+        "deep median cleft"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seychelles_2010_259.jpg",
+      "title": "Seychelles 2010 259.jpg",
+      "author": "Sunshine lady",
+      "licence": "CC BY 3.0",
+      "attribution": "Seychelles 2010 259.jpg — Sunshine lady, CC BY 3.0",
+      "features": [
+        "huge paired lobes of the coco de mer seed",
+        "deep median cleft"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Coco_de_mer_male_flower.jpg",
+      "title": "Coco de mer male flower.jpg",
+      "author": "Marion Schneider & Christoph Aistleitner",
+      "licence": "Public Domain",
+      "attribution": "Coco de mer male flower.jpg — Marion Schneider & Christoph Aistleitner, Public Domain",
+      "features": [
+        "pleated fan of palm foliage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

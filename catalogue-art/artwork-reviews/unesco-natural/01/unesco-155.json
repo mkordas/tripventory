@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-155",
+    "svgSha256": "d7a7d22aa05635355799b2e96740d95f1b36ebfd2658b284597c32485afb2067",
+    "placeSha256": "9a74b9113afb5ed2191404d659dbb02ca75b646afd4026dc3558ab414ddc8806",
+    "briefSha256": "f5fa284705cae230c3db2b1d6da2b119f9b11e1aa8128961a9acf6935c3920f5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "00b28a1832d6e3dba804649ea06b86242ce2f82ee409df1ee3160a2b0a1a63d7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8192090395480226,
+        "nearestArtKey": "sight-eyjafjallajokull",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long uneven ridge with a high rounded crest",
+            "lower forested folds",
+            "tall grass in the foreground"
+        ],
+        "notes": "An uneven ridge climbs to a softened high crest at right above overlapping wooded slopes and tall golden grass clumps.",
+        "inputBinding": [
+            "d7a7d22aa05635355799b2e96740d95f1b36ebfd2658b284597c32485afb2067",
+            "9a74b9113afb5ed2191404d659dbb02ca75b646afd4026dc3558ab414ddc8806",
+            "f5fa284705cae230c3db2b1d6da2b119f9b11e1aa8128961a9acf6935c3920f5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "00b28a1832d6e3dba804649ea06b86242ce2f82ee409df1ee3160a2b0a1a63d7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Nimba Strict Nature Reserve",
+                    "Niokolo-Koba National Park",
+                    "Taï National Park",
+                    "Gola-Tiwai Complex",
+                    "Comoé National Park"
+                ],
+                "selectedCandidate": "Mount Nimba Strict Nature Reserve",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Mount Nimba Strict Nature Reserve",
+                "inputBinding": [
+                    "d7a7d22aa05635355799b2e96740d95f1b36ebfd2658b284597c32485afb2067",
+                    "9a74b9113afb5ed2191404d659dbb02ca75b646afd4026dc3558ab414ddc8806",
+                    "f5fa284705cae230c3db2b1d6da2b119f9b11e1aa8128961a9acf6935c3920f5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "00b28a1832d6e3dba804649ea06b86242ce2f82ee409df1ee3160a2b0a1a63d7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d54bc8fab4b12ed6ee12d553248e984979133cebf1c29f77f125b90ef0b71906"
+            }
+        ]
+    }
+}

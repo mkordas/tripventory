@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1312",
+    "svgSha256": "b98c769f782b0d37e8b64c08a8a45155d44d287cf36b87d459ed82ae0bb6faca",
+    "placeSha256": "25656ba75fae46ab9626783545e0d5ecd7450bdb56597944c0153175e134508b",
+    "briefSha256": "fe8e235cc820130caf00d734ed2cc327a806a6e2fa9c959d7ff63219fbcb9336",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8358228c078ed62e1a712028e9d80ba1498f5824c5b1d2b64e4353cf5c0d453c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.788961038961039,
+        "nearestArtKey": "unesco-276",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall square lighthouse with diagonal masonry bands",
+            "stepped octagonal lantern above a projecting cornice",
+            "low enclosed terrace on a grassy rise"
+        ],
+        "notes": "Diagonal bands cross the square shaft below a projecting cornice and stepped faceted lantern. A low terrace wall encloses the base on a grassy mound.",
+        "inputBinding": [
+            "b98c769f782b0d37e8b64c08a8a45155d44d287cf36b87d459ed82ae0bb6faca",
+            "25656ba75fae46ab9626783545e0d5ecd7450bdb56597944c0153175e134508b",
+            "fe8e235cc820130caf00d734ed2cc327a806a6e2fa9c959d7ff63219fbcb9336",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8358228c078ed62e1a712028e9d80ba1498f5824c5b1d2b64e4353cf5c0d453c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tower of Hercules",
+                    "Santiago de Compostela (Old Town)",
+                    "Roman Walls of Lugo",
+                    "Monuments of Oviedo and the Kingdom of the Asturias",
+                    "Las Médulas"
+                ],
+                "selectedCandidate": "Tower of Hercules",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Tower of Hercules",
+                "inputBinding": [
+                    "b98c769f782b0d37e8b64c08a8a45155d44d287cf36b87d459ed82ae0bb6faca",
+                    "25656ba75fae46ab9626783545e0d5ecd7450bdb56597944c0153175e134508b",
+                    "fe8e235cc820130caf00d734ed2cc327a806a6e2fa9c959d7ff63219fbcb9336",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8358228c078ed62e1a712028e9d80ba1498f5824c5b1d2b64e4353cf5c0d453c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6d38eea973187dedcfa5d0486cfae29d1538a99c06d180fafd2dcbf02dad74d8"
+            }
+        ]
+    }
+}

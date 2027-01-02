@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1749",
+    "svgSha256": "f0bfe53d8fd390c62eac1d64d190f35107dbe518e06914d8f13c875dc10c04f7",
+    "placeSha256": "a38e02a56115a623d276d88e12d97de81a9328f5e7aa13c7a98229ad5e3fc435",
+    "briefSha256": "f97495aa05145fb70a5efbcf193f36c4f5cb175c660ba555972c096527cb8005",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3e5c64ecf5901a526abb1da8e1fdb4bd76a1822dd84b034ee47809b42ccb7c54",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7736318407960199,
+        "nearestArtKey": "unesco-1207",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low walls around a pale mosaic pavement",
+            "circular mosaic medallion and scattered diamond groups",
+            "fallen column shaft beyond"
+        ],
+        "notes": "Low walls border a light pavement with a central ring and groups of dark diamonds. A fallen shaft lies across the far side.",
+        "inputBinding": [
+            "f0bfe53d8fd390c62eac1d64d190f35107dbe518e06914d8f13c875dc10c04f7",
+            "a38e02a56115a623d276d88e12d97de81a9328f5e7aa13c7a98229ad5e3fc435",
+            "f97495aa05145fb70a5efbcf193f36c4f5cb175c660ba555972c096527cb8005",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3e5c64ecf5901a526abb1da8e1fdb4bd76a1822dd84b034ee47809b42ccb7c54",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hebron/Al-Khalil Old Town",
+                    "Saint Hilarion Monastery/ Tell Umm Amer",
+                    "Dead Sea",
+                    "Birthplace of Jesus: Church of the Nativity and the Pilgrimage Route, Bethlehem",
+                    "Palestine: Land of Olives and Vines – Cultural Landscape of Southern Jerusalem, Battir"
+                ],
+                "selectedCandidate": "Saint Hilarion Monastery/ Tell Umm Amer",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Saint Hilarion Monastery/ Tell Umm Amer",
+                "inputBinding": [
+                    "f0bfe53d8fd390c62eac1d64d190f35107dbe518e06914d8f13c875dc10c04f7",
+                    "a38e02a56115a623d276d88e12d97de81a9328f5e7aa13c7a98229ad5e3fc435",
+                    "f97495aa05145fb70a5efbcf193f36c4f5cb175c660ba555972c096527cb8005",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3e5c64ecf5901a526abb1da8e1fdb4bd76a1822dd84b034ee47809b42ccb7c54",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "730be09afe8687fba1ee90e3d40d9cf0c4f0b7ce1a18966ffd518d0b4639d483"
+            }
+        ]
+    }
+}

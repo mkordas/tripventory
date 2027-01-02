@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-985",
+  "placeSha256": "efae6d27e3523af9f8af30d67b83f3397bc8e3758b24eead5fc929dd5d3d6658",
+  "briefSha256": "ee3f8941678107ae2b9d884d3c94569e8481cc186467798a95fdd059342370f8",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/coast9",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "985-002",
+    "rationale": "uKhahlamba Drakensberg — The Amphitheatre wall closes the head of the valley in the South African park."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:South_Africa_-_Drakensberg_%2816261357780%29.jpg",
+      "title": "South Africa - Drakensberg (16261357780).jpg",
+      "author": "Diriye Amey from Locarno, Switzerland",
+      "licence": "CC BY 2.0",
+      "attribution": "South Africa - Drakensberg (16261357780).jpg — Diriye Amey from Locarno, Switzerland, CC BY 2.0",
+      "features": [
+        "long curving basalt escarpment",
+        "steep grass-covered slopes",
+        "deep valleys"
+      ],
+      "representativeComponent": "uKhahlamba Drakensberg",
+      "componentScope": "COMPONENT",
+      "componentRef": "985-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ukhahlamba_Drakensburg_Cliffs.jpg",
+      "title": "Ukhahlamba Drakensburg Cliffs.jpg",
+      "author": "Cwawebber",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ukhahlamba Drakensburg Cliffs.jpg — Cwawebber, CC BY-SA 3.0",
+      "features": [
+        "long curving basalt escarpment"
+      ],
+      "representativeComponent": "uKhahlamba Drakensberg",
+      "componentScope": "COMPONENT",
+      "componentRef": "985-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cathedral_Valley.jpg",
+      "title": "Cathedral Valley.jpg",
+      "author": "Cwawebber",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cathedral Valley.jpg — Cwawebber, CC BY-SA 3.0",
+      "features": [
+        "steep grass-covered slopes",
+        "deep valleys"
+      ],
+      "representativeComponent": "uKhahlamba Drakensberg",
+      "componentScope": "COMPONENT",
+      "componentRef": "985-002"
+    }
+  ]
+}

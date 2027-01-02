@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-72",
+    "svgSha256": "830237624dc47301bc32d829f162f8c0cd1005263afd4a2342a9a84c9723e963",
+    "placeSha256": "23ede768d9f1fe270c70e24e168f58dfc0c34297418d9b493f099c0793f8c6e9",
+    "briefSha256": "641a28a7af6bd7ab6608f3532e47ed4c736129346501754e7c4209cb43bf7515",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a80a424f9a9e4c47ef8bbd95ac653f655bebdf3e163052edfd1aed5ac5107101",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8076923076923077,
+        "nearestArtKey": "sight-valley-of-the-kings",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad fractured tidewater front of Margerie Glacier",
+            "floating ice on the inlet",
+            "rock shoulders framing a snowy skyline"
+        ],
+        "notes": "Blue fissures divide the broad glacier front above scattered floes. Rocky shoulders frame the snowy peaks behind the ice.",
+        "inputBinding": [
+            "830237624dc47301bc32d829f162f8c0cd1005263afd4a2342a9a84c9723e963",
+            "23ede768d9f1fe270c70e24e168f58dfc0c34297418d9b493f099c0793f8c6e9",
+            "641a28a7af6bd7ab6608f3532e47ed4c736129346501754e7c4209cb43bf7515",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a80a424f9a9e4c47ef8bbd95ac653f655bebdf3e163052edfd1aed5ac5107101",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "small wooded point on a low spit",
+                    "broad fractured tidewater front of Margerie Glacier",
+                    "wood bison with high shoulder hump and lowered head",
+                    "braided river",
+                    "Mason’s Rock separating two falls"
+                ],
+                "selectedCandidate": "broad fractured tidewater front of Margerie Glacier",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "broad fractured tidewater front of Margerie Glacier",
+                "inputBinding": [
+                    "830237624dc47301bc32d829f162f8c0cd1005263afd4a2342a9a84c9723e963",
+                    "23ede768d9f1fe270c70e24e168f58dfc0c34297418d9b493f099c0793f8c6e9",
+                    "641a28a7af6bd7ab6608f3532e47ed4c736129346501754e7c4209cb43bf7515",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a80a424f9a9e4c47ef8bbd95ac653f655bebdf3e163052edfd1aed5ac5107101",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3b04a5fb6da7f60dc3caf7ea9a259466f3e0bf7392aae4f3906ee3d55f2822bf"
+            }
+        ]
+    }
+}

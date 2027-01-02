@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1595",
+  "placeSha256": "951708abee3bf942f422221950622bc4c62e2f840acab235cb7623dda6d2d75b",
+  "briefSha256": "4e996159ace5dc035a4df66bbf6ab3808ee43a62afe4a336543dc76f83150a50",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Port_Royal_Jamaica.JPG",
+      "title": "Aerial view of Port Royal Jamaica.JPG",
+      "author": "Raychristofer",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial view of Port Royal Jamaica.JPG — Raychristofer, CC BY-SA 4.0",
+      "features": [
+        "receding round brick gun arches at Fort Charles",
+        "square notches above the arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Port_Royal_Fort_defenses.JPG",
+      "title": "Port Royal Fort defenses.JPG",
+      "author": "Raychristofer",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Port Royal Fort defenses.JPG — Raychristofer, CC BY-SA 4.0",
+      "features": [
+        "receding round brick gun arches at Fort Charles",
+        "square notches above the arcade",
+        "short dark barrels over paving"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

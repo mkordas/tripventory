@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-seychelles-la-digue",
-    "svgSha256": "c11306682ee6bd42c2103f56f42b16158574b2c5d2edba5a6ebc41c9ffb46757",
+    "svgSha256": "dfa64fa36e38e6563bb9bb4f79beaa1143a8b87c4d88c0011c4c8c7958e706ad",
     "placeSha256": "21b27e7345c859eb6b398a11c69d152badf960ee2a763365f1c80909aa354dff",
     "briefSha256": "2f8d1863fc17ba1687dfd67a941c977c26b7a4077b93889bcd680a51e7260272",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -16,22 +16,22 @@
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.7835820895522388,
-        "nearestArtKey": "sight-lalibela",
+        "maxIoU": 0.835990888382688,
+        "nearestArtKey": "sight-masai-mara",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
-        "reviewer": "Codex factual_review",
+        "reviewer": "Codex /root/fidelity4",
         "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "cluster of rounded granite boulders",
             "narrow pale beach",
             "clear shallow water"
         ],
-        "notes": "Rounded boulders cluster on a narrow beach beside shallow water.",
+        "notes": "Separate rounded granite masses overlap above a thin curving strip of pale sand, as in the aerial views. Teal shallows wrap around the left and foreground, with a small rock breaking the surface on the plate.",
         "inputBinding": [
-            "c11306682ee6bd42c2103f56f42b16158574b2c5d2edba5a6ebc41c9ffb46757",
+            "dfa64fa36e38e6563bb9bb4f79beaa1143a8b87c4d88c0011c4c8c7958e706ad",
             "21b27e7345c859eb6b398a11c69d152badf960ee2a763365f1c80909aa354dff",
             "2f8d1863fc17ba1687dfd67a941c977c26b7a4077b93889bcd680a51e7260272",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-refresh-blind-837",
+        "reviewer": "Codex /root/recognition5",
         "reviewedOn": "2026-12-31",
-        "testId": "g4-68180ed8a978",
+        "testId": "g4-9539f839ded2",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -96,6 +96,32 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "687a2d473161e8b109e07eaf56a21e6abc90de8b9da423e7024b25a493ad1610"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "La Digue, Seychelles",
+                    "Zanzibar",
+                    "Madagascar",
+                    "Maldives",
+                    "Mauritius"
+                ],
+                "selectedCandidate": "La Digue, Seychelles",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/recognition5",
+                "testId": "g4-9539f839ded2",
+                "expectedAnswer": "La Digue, Seychelles",
+                "inputBinding": [
+                    "dfa64fa36e38e6563bb9bb4f79beaa1143a8b87c4d88c0011c4c8c7958e706ad",
+                    "21b27e7345c859eb6b398a11c69d152badf960ee2a763365f1c80909aa354dff",
+                    "2f8d1863fc17ba1687dfd67a941c977c26b7a4077b93889bcd680a51e7260272",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5dd214f13c54275c147125b2ab8016b899aaacfa30ba20700c1953a438471cbc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "92a79d2232263e0a5b9758746c1e0c9380a569aa11e2cb57a9ecfe4798d33388"
             }
         ]
     }

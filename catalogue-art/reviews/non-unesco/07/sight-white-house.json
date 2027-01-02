@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-white-house",
+  "placeSha256": "4546c86a6c25c1e2d9da01dd30407c1f150c3642f6568793370462d8275ede85",
+  "briefSha256": "f776bd7bd5d98752910107656cbec258cace43f83575d178c80c0f9b5daf3fe8",
+  "author": "Codex /root/cities7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:White_House_north_and_south_sides.jpg",
+      "title": "White House north and south sides.jpg",
+      "author": "(top)Cezary p(bottom)MattWade",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "White House north and south sides.jpg — (top)Cezary p(bottom)MattWade, CC BY-SA 4.0",
+      "features": [
+        "white neoclassical residence",
+        "columned triangular portico",
+        "balanced wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:North-lawn-1987.jpg",
+      "title": "North-lawn-1987.jpg",
+      "author": "P.H.C C.M. Fitzpatrick",
+      "licence": "Public Domain",
+      "attribution": "North-lawn-1987.jpg — P.H.C C.M. Fitzpatrick, Public domain",
+      "features": [
+        "white neoclassical residence",
+        "columned triangular portico",
+        "balanced wings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:NorthLawnFall.jpg",
+      "title": "NorthLawnFall.jpg",
+      "author": "Tina Hager",
+      "licence": "Public Domain",
+      "attribution": "NorthLawnFall.jpg — Tina Hager, Public domain",
+      "features": [
+        "white neoclassical residence",
+        "columned triangular portico"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

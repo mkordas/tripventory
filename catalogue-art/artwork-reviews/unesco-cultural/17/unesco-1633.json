@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1633",
+    "svgSha256": "6f3ca3473f02630e767bdef00b7bed65c34921cf2ffb30ecbc84894753d8959f",
+    "placeSha256": "fe142d79750baa559838557ada9f8bf096e1b6f68299ece6145922dce3102cbf",
+    "briefSha256": "63ca92498eacc1e50c01b3f1b88c3db064eee655af3419f1982ec19384d336b1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7b135b4c90a8227b5961e2a2b74c978c0029d1802e885c37af6d3456a821f721",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8093994778067886,
+        "nearestArtKey": "unesco-1745",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "quarry benches stepping into the mountainside",
+            "steep fractured slate faces",
+            "sloping spoil banks"
+        ],
+        "notes": "Broken benches climb to the right above fractured steep faces, with triangular fans of spoil at the foot.",
+        "inputBinding": [
+            "6f3ca3473f02630e767bdef00b7bed65c34921cf2ffb30ecbc84894753d8959f",
+            "fe142d79750baa559838557ada9f8bf096e1b6f68299ece6145922dce3102cbf",
+            "63ca92498eacc1e50c01b3f1b88c3db064eee655af3419f1982ec19384d336b1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7b135b4c90a8227b5961e2a2b74c978c0029d1802e885c37af6d3456a821f721",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow iron trough on tall tapering masonry piers",
+                    "steeply tilted dish with deep curved lattice back",
+                    "polygonal Eagle Tower crowned with three turrets",
+                    "single open cast-iron arch",
+                    "quarry benches stepping into the mountainside"
+                ],
+                "selectedCandidate": "quarry benches stepping into the mountainside",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "quarry benches stepping into the mountainside",
+                "inputBinding": [
+                    "6f3ca3473f02630e767bdef00b7bed65c34921cf2ffb30ecbc84894753d8959f",
+                    "fe142d79750baa559838557ada9f8bf096e1b6f68299ece6145922dce3102cbf",
+                    "63ca92498eacc1e50c01b3f1b88c3db064eee655af3419f1982ec19384d336b1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7b135b4c90a8227b5961e2a2b74c978c0029d1802e885c37af6d3456a821f721",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c84ff16714c5c04162d1bdfefe6f0c90f686d1866d3959955578fdb4388de961"
+            }
+        ]
+    }
+}

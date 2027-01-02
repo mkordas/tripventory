@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1757",
+    "svgSha256": "e850c52bdb179b3b40c0abc8e5df9cccbd63c352d49ef5f79761c39a15d98b5d",
+    "placeSha256": "450202e1d6b7db5da63fd1ae4d3aa266db72433828148aab759f5514ac9a6534",
+    "briefSha256": "bc436f949f06f74d070db11837da42bd062f62cde2714c7bb1207f622619b5f2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9a21a3312ab688b036e182e73a16d7659e5b45308dbe47bd4524930967d6afa5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.825,
+        "nearestArtKey": "unesco-34",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "short round red posts in receding rows",
+            "pale circular footings",
+            "open grass field"
+        ],
+        "notes": "Short red cylinders stand on separate pale round bases in staggered rows across open grass. Clear gaps separate the nearest markers.",
+        "inputBinding": [
+            "e850c52bdb179b3b40c0abc8e5df9cccbd63c352d49ef5f79761c39a15d98b5d",
+            "450202e1d6b7db5da63fd1ae4d3aa266db72433828148aab759f5514ac9a6534",
+            "bc436f949f06f74d070db11837da42bd062f62cde2714c7bb1207f622619b5f2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9a21a3312ab688b036e182e73a16d7659e5b45308dbe47bd4524930967d6afa5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "short round red posts in receding rows",
+                    "three-storey pagoda with slender spire",
+                    "two immense swept roofs over a broad timber hall",
+                    "five flared pagoda roofs tapering to a slim finial",
+                    "keyhole mound with broad squared toe and round rear"
+                ],
+                "selectedCandidate": "short round red posts in receding rows",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "short round red posts in receding rows",
+                "inputBinding": [
+                    "e850c52bdb179b3b40c0abc8e5df9cccbd63c352d49ef5f79761c39a15d98b5d",
+                    "450202e1d6b7db5da63fd1ae4d3aa266db72433828148aab759f5514ac9a6534",
+                    "bc436f949f06f74d070db11837da42bd062f62cde2714c7bb1207f622619b5f2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9a21a3312ab688b036e182e73a16d7659e5b45308dbe47bd4524930967d6afa5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "98f59739ed855febfe06a7396fba383194855293df4b3984e66a49be00a8c589"
+            }
+        ]
+    }
+}

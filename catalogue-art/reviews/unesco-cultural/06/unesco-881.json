@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-881",
+  "placeSha256": "7190a976d310b35d0ae637dc28b37c032bbd5e67fed0825317d59773eaeb9aac",
+  "briefSha256": "57355210b415f63b52d7bcc6e8b7ebc2125548ddba25b53bdf473693cc453f25",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_of_Heaven_20160323_01.jpg",
+      "title": "Temple of Heaven 20160323 01.jpg",
+      "author": "Shujianyang",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Temple of Heaven 20160323 01.jpg — Shujianyang, CC BY-SA 4.0",
+      "features": [
+        "three circular blue roof tiers",
+        "red cylindrical base",
+        "white stepped terraces with axial stair"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests_03.jpg",
+      "title": "Temple of Heaven - Hall of Prayer for Good Harvests 03.jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "Temple of Heaven - Hall of Prayer for Good Harvests 03.jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "three circular blue roof tiers",
+        "red cylindrical base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_of_Heaven%2C_Beijing%2C_China_-_010_edit.jpg",
+      "title": "Temple of Heaven, Beijing, China - 010 edit.jpg",
+      "author": "Maros M r a z (Maros)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Temple of Heaven, Beijing, China - 010 edit.jpg — Maros M r a z (Maros), CC BY-SA 3.0",
+      "features": [
+        "three circular blue roof tiers",
+        "white stepped terraces with axial stair"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

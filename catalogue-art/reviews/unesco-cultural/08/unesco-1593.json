@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1593",
+  "placeSha256": "ba847e2a3e216b762b025257822a417525fa92d99003683c6f06c8ee7b0ee1d8",
+  "briefSha256": "db034b646d32e73d62473a24f74b99bf7c8ea7ec5eb8c28af6c7d4964d920103",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1593-002",
+    "rationale": "Nintoku-tenno-ryo Kofun in component 1593bis-002 — The flooded perimeter separates the dense crown of the tomb from the city around it."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Daisenryo_Kofun_from_balloon.jpg",
+      "title": "Daisenryo Kofun from balloon.jpg",
+      "author": "Sakai Yayoi",
+      "licence": "CC0",
+      "attribution": "Daisenryo Kofun from balloon.jpg — Sakai Yayoi, CC0",
+      "features": [
+        "keyhole mound with broad squared toe and round rear",
+        "wooded banks around an inner moat",
+        "low urban horizon"
+      ],
+      "representativeComponent": "Nintoku-tenno-ryo Kofun in component 1593bis-002",
+      "componentScope": "COMPONENT",
+      "componentRef": "1593-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Daisenryo_Kofun_from_Sakai_City_Hall.jpg",
+      "title": "Daisenryo Kofun from Sakai City Hall.jpg",
+      "author": "Sakai Yayoi",
+      "licence": "CC0",
+      "attribution": "Daisenryo Kofun from Sakai City Hall.jpg — Sakai Yayoi, CC0",
+      "features": [
+        "wooded banks around an inner moat",
+        "low urban horizon"
+      ],
+      "representativeComponent": "Nintoku-tenno-ryo Kofun in component 1593bis-002",
+      "componentScope": "COMPONENT",
+      "componentRef": "1593-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Daisenryo_Kofun_zenkei-2.jpg",
+      "title": "Daisenryo Kofun zenkei-2.jpg",
+      "author": "Saigen Jiro",
+      "licence": "CC0",
+      "attribution": "Daisenryo Kofun zenkei-2.jpg — Saigen Jiro, CC0",
+      "features": [
+        "low urban horizon"
+      ],
+      "representativeComponent": "Nintoku-tenno-ryo Kofun in component 1593bis-002",
+      "componentScope": "COMPONENT",
+      "componentRef": "1593-002"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-870",
+  "placeSha256": "2d0e82568da078e05848bcae65b6b68bcc92b6424d6397733cf0bb4f59c57d70",
+  "briefSha256": "f06daebde2287ba72d22cd5b36ea475305bdcda058f970e4adb0e8b5403f3942",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "870-001",
+    "rationale": "Tôdai-ji (870-001) — The paired raised ornaments stand well inside the lifted ends of the upper roof."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:T%C5%8Ddai-ji_Kon-d%C5%8D.jpg",
+      "title": "Tōdai-ji Kon-dō.jpg",
+      "author": "Wiiii",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tōdai-ji Kon-dō.jpg — Wiiii, CC BY-SA 3.0",
+      "features": [
+        "two immense swept roofs over a broad timber hall",
+        "curved central gable",
+        "paired golden ridge ornaments"
+      ],
+      "representativeComponent": "Tôdai-ji (870-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "870-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Todaiji02s3200.jpg",
+      "title": "Todaiji02s3200.jpg",
+      "author": "663highland",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Todaiji02s3200.jpg — 663highland, CC BY-SA 3.0",
+      "features": [
+        "two immense swept roofs over a broad timber hall",
+        "curved central gable",
+        "paired golden ridge ornaments"
+      ],
+      "representativeComponent": "Tôdai-ji (870-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "870-001"
+    }
+  ]
+}

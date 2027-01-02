@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-876",
+  "placeSha256": "813d25c44315ebd85e6569a08add802b038f647578543fc1db30105e8eb7b12e",
+  "briefSha256": "c8248fc86f7a099941470e8a4a7ca456a531da6720a0546a91aef4d12c39b287",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Universidad-Alcala-180819.jpg",
+      "title": "Universidad-Alcala-180819.jpg",
+      "author": "FDV",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Universidad-Alcala-180819.jpg — FDV, CC BY-SA 4.0",
+      "features": [
+        "broad stone front stepping up to a central pediment",
+        "paired groups of five arched gallery windows",
+        "round entrance beneath a sculpted central bay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Universidad_de_Alcala.jpg",
+      "title": "Universidad de Alcala.jpg",
+      "author": "Michael.chlistalla",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Universidad de Alcala.jpg — Michael.chlistalla, CC BY-SA 3.0",
+      "features": [
+        "broad stone front stepping up to a central pediment",
+        "paired groups of five arched gallery windows",
+        "round entrance beneath a sculpted central bay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Detalle_fachada_6_mnemorino.jpg",
+      "title": "Detalle fachada 6 mnemorino.jpg",
+      "author": "Mnemorino",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Detalle fachada 6 mnemorino.jpg — Mnemorino, CC BY-SA 3.0",
+      "features": [
+        "broad stone front stepping up to a central pediment"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

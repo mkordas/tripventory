@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-139",
+    "svgSha256": "d317606eab24150bbd72545cfdf02446b3d5ed45bf8aa33a336265c9ed5b5c9d",
+    "placeSha256": "3dde4e49125d9128c2323ae841959d1b9fdf6b8f0feb538a00ea88b1fde4c995",
+    "briefSha256": "477409c26f150a42edd3fbd47bfcd6aedf25c192cf5e485b9f2179f5182e9d1e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c8bdd0877d57a61af073fac03e10402cc54225d8d204cf3691b4df6edfd9e8b0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8155619596541787,
+        "nearestArtKey": "unesco-1698",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad round stupa ruin with a truncated grassy crown",
+            "curved masonry base",
+            "low rectangular foundations in front"
+        ],
+        "notes": "The stupa has a flattened green crest and a broad curved band of masonry. Low rectangular footings cross the foreground.",
+        "inputBinding": [
+            "d317606eab24150bbd72545cfdf02446b3d5ed45bf8aa33a336265c9ed5b5c9d",
+            "3dde4e49125d9128c2323ae841959d1b9fdf6b8f0feb538a00ea88b1fde4c995",
+            "477409c26f150a42edd3fbd47bfcd6aedf25c192cf5e485b9f2179f5182e9d1e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c8bdd0877d57a61af073fac03e10402cc54225d8d204cf3691b4df6edfd9e8b0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "terraced cluster of stone courts",
+                    "paired round fluted bastions of Alamgiri Gate",
+                    "high square gate block with a pointed passage",
+                    "sunken rectangular brick bath",
+                    "broad round stupa ruin with a truncated grassy crown"
+                ],
+                "selectedCandidate": "broad round stupa ruin with a truncated grassy crown",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "broad round stupa ruin with a truncated grassy crown",
+                "inputBinding": [
+                    "d317606eab24150bbd72545cfdf02446b3d5ed45bf8aa33a336265c9ed5b5c9d",
+                    "3dde4e49125d9128c2323ae841959d1b9fdf6b8f0feb538a00ea88b1fde4c995",
+                    "477409c26f150a42edd3fbd47bfcd6aedf25c192cf5e485b9f2179f5182e9d1e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c8bdd0877d57a61af073fac03e10402cc54225d8d204cf3691b4df6edfd9e8b0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "74751c1035ad39e72b6af5ec77ab6ec5e0aaea250682d8f59bd8ea09f8235d02"
+            }
+        ]
+    }
+}

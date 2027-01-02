@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-amber-fort",
+    "svgSha256": "e0927e23a75a94a2f09cb4a0f9431a98a689224635776d08167056f5b6b243b2",
+    "placeSha256": "83176592c72c677af27cfef32944c51e01470e3cd2ebb9a479fe1aa424fe17fa",
+    "briefSha256": "3d9db62643548d28cf6f5d29aac022c923b16afec26b106781b4e09cd5e8f5ef",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "32119dc5470b71cbd9b1709fcbd0783704e602d87e92bc32eb00bda4254bd215",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8260869565217391,
+        "nearestArtKey": "sight-faroe-islands",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long honey-coloured hilltop ramparts",
+            "small roof pavilions above stepped terraces",
+            "lake reflection"
+        ],
+        "notes": "Small pavilions rise above the long honey-coloured ramparts. The terraces step down to the lake, where gold reflections break across the surface.",
+        "inputBinding": [
+            "e0927e23a75a94a2f09cb4a0f9431a98a689224635776d08167056f5b6b243b2",
+            "83176592c72c677af27cfef32944c51e01470e3cd2ebb9a479fe1aa424fe17fa",
+            "3d9db62643548d28cf6f5d29aac022c923b16afec26b106781b4e09cd5e8f5ef",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "32119dc5470b71cbd9b1709fcbd0783704e602d87e92bc32eb00bda4254bd215",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tapering fluted red sandstone Qutb Minar",
+                    "giant triangular masonry sundial gnomon",
+                    "huge pointed gateway",
+                    "long honey-coloured hilltop ramparts",
+                    "Hawa Mahal honeycomb façade"
+                ],
+                "selectedCandidate": "long honey-coloured hilltop ramparts",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "long honey-coloured hilltop ramparts",
+                "inputBinding": [
+                    "e0927e23a75a94a2f09cb4a0f9431a98a689224635776d08167056f5b6b243b2",
+                    "83176592c72c677af27cfef32944c51e01470e3cd2ebb9a479fe1aa424fe17fa",
+                    "3d9db62643548d28cf6f5d29aac022c923b16afec26b106781b4e09cd5e8f5ef",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "32119dc5470b71cbd9b1709fcbd0783704e602d87e92bc32eb00bda4254bd215",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6bd041150c1e346f49776feda5a2b8da5e49c87c15bd9f99e03d39229c7b00a8"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1248",
+    "svgSha256": "9952e4c4c1ab1c31f0debb50f1071508ab84e1ba1a6cbc7aac7af0577a2e307d",
+    "placeSha256": "070e3dd87f0e732b3ba976289b41bf75e08252038d0d6dec06ee84cad8016f48",
+    "briefSha256": "f045aba84703afc563a25ddff9359bd7c5c88d5b6a224617c1f8fe1f417c4981",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e41fce4ac5aeeac6ba76ad4c03bd60b2a9cbfebcd66bd4f61ff81e91c5453447",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7682403433476395,
+        "nearestArtKey": "unesco-493",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "massive natural arch cut into a high cliff",
+            "ledges above the vault",
+            "dense vegetation on the gorge sides"
+        ],
+        "notes": "A high natural arch opens under thick layered ledges with masses of foliage descending on both sides of the gorge.",
+        "inputBinding": [
+            "9952e4c4c1ab1c31f0debb50f1071508ab84e1ba1a6cbc7aac7af0577a2e307d",
+            "070e3dd87f0e732b3ba976289b41bf75e08252038d0d6dec06ee84cad8016f48",
+            "f045aba84703afc563a25ddff9359bd7c5c88d5b6a224617c1f8fe1f417c4981",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e41fce4ac5aeeac6ba76ad4c03bd60b2a9cbfebcd66bd4f61ff81e91c5453447",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "freestanding groups of narrow sandstone pillars",
+                    "massive natural arch cut into a high cliff",
+                    "steep blunt tower rising from a spur",
+                    "curved segmented Leanchoilia impression",
+                    "golden snub-nosed monkey cradling an infant"
+                ],
+                "selectedCandidate": "massive natural arch cut into a high cliff",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "massive natural arch cut into a high cliff",
+                "inputBinding": [
+                    "9952e4c4c1ab1c31f0debb50f1071508ab84e1ba1a6cbc7aac7af0577a2e307d",
+                    "070e3dd87f0e732b3ba976289b41bf75e08252038d0d6dec06ee84cad8016f48",
+                    "f045aba84703afc563a25ddff9359bd7c5c88d5b6a224617c1f8fe1f417c4981",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e41fce4ac5aeeac6ba76ad4c03bd60b2a9cbfebcd66bd4f61ff81e91c5453447",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "31c874e63b024c71ac4f35565091dc4e3ef110420f59b8238cd271751fd0a39d"
+            }
+        ]
+    }
+}

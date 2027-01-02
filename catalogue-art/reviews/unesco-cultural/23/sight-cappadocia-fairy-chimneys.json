@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-cappadocia-fairy-chimneys",
+  "placeSha256": "89de986f5a726ce224e72fa8aaa13d0b4803f753d5c3f9937ac7f34877e79c93",
+  "briefSha256": "e78292941cb3904a947467b119fc608915e2f48dd2713b7021dba3495ffad792",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "357-001",
+    "rationale": "Göreme National Park (357-001) — The tuff narrows at the necks and spreads into a common eroded foot."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monks_Valley.jpg",
+      "title": "Monks Valley.jpg",
+      "author": "Theugursevinc",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Monks Valley.jpg — Theugursevinc, CC BY-SA 4.0",
+      "features": [
+        "joined flaring tuff shafts under a split dark cap",
+        "smaller isolated capped pillar",
+        "rolling eroded slopes"
+      ],
+      "representativeComponent": "Göreme National Park (357-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "357-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:G%C3%B6reme-12.jpg",
+      "title": "Göreme-12.jpg",
+      "author": "Esenezihe",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Göreme-12.jpg — Esenezihe, CC BY-SA 4.0",
+      "features": [
+        "rolling eroded slopes"
+      ],
+      "representativeComponent": "Göreme National Park (357-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "357-001"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-reed-flute-cave",
+  "placeSha256": "80bacdd3de309304d06787c0521482febc7948b875f0b8bb9a7c8970600ca9f0",
+  "briefSha256": "f61267385338630c2cc0efc8f1ffd6259ba49265a4436aeafe5aa704dfbdf8ec",
+  "author": "Codex /root/east",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reed_Flute_Cave_89121-Guilin_%2844072192645%29.jpg",
+      "title": "Reed Flute Cave 89121-Guilin (44072192645).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "Reed Flute Cave 89121-Guilin (44072192645).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "fluted limestone curtains",
+        "tall irregular columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reed_Flute_Cave%2C_Guilin%2C_Guangxi%2C_China_-_%E6%A1%82%E6%9E%97%EF%BC%8C%E5%B9%BF%E8%A5%BF%EF%BC%8C%E4%B8%AD%E5%9B%BD_%2810226061256%29.jpg",
+      "title": "Reed Flute Cave, Guilin, Guangxi, China - 桂林，广西，中国 (10226061256).jpg",
+      "author": "Romain Pontida",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Reed Flute Cave, Guilin, Guangxi, China - 桂林，广西，中国 (10226061256).jpg — Romain Pontida, CC BY-SA 2.0",
+      "features": [
+        "blue-lit formations mirrored in a still pool"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ReedFluteCave.jpg",
+      "title": "ReedFluteCave.jpg",
+      "author": "Flickr user: Bernt Rostad https://www.flickr.com/photos/brostad/",
+      "licence": "CC BY 2.0",
+      "attribution": "ReedFluteCave.jpg — Flickr user: Bernt Rostad https://www.flickr.com/photos/brostad/, CC BY 2.0",
+      "features": [
+        "fluted limestone curtains",
+        "tall irregular columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

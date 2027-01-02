@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-neuschwanstein",
+    "svgSha256": "c554406371799619335b9452ad85a7b9730bf067fa33fc22fc21df91863bda1e",
+    "placeSha256": "3ce3223fa3cc06eacc17ecc7547f2f321f22bb917a132f03c0014a4b442e870e",
+    "briefSha256": "286a2ef1838ba72de31f4a38219b91da7ba526cb959fdc5254967b2142a3056b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "63321d7a03fa62e8c4a803a161b00ed71c113ba6faea745ce780c974ba3909e8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8072289156626506,
+        "nearestArtKey": "unesco-911",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall gabled palace with slender pointed turrets",
+            "separate square tower under a shallow cap",
+            "wooded crag"
+        ],
+        "notes": "The pointed turrets rise above a gabled palace on a wooded rock spur. The lower right wing leads to the distinct shallow-capped square tower.",
+        "inputBinding": [
+            "c554406371799619335b9452ad85a7b9730bf067fa33fc22fc21df91863bda1e",
+            "3ce3223fa3cc06eacc17ecc7547f2f321f22bb917a132f03c0014a4b442e870e",
+            "286a2ef1838ba72de31f4a38219b91da7ba526cb959fdc5254967b2142a3056b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "63321d7a03fa62e8c4a803a161b00ed71c113ba6faea745ce780c974ba3909e8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall gabled palace with slender pointed turrets",
+                    "square crossing tower with a steep pyramidal cap",
+                    "narrow onion capped bell tower",
+                    "taller faceted water tower with oval recesses and a flat balustrade",
+                    "upright ivory figurine with raised feline muzzle"
+                ],
+                "selectedCandidate": "tall gabled palace with slender pointed turrets",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "tall gabled palace with slender pointed turrets",
+                "inputBinding": [
+                    "c554406371799619335b9452ad85a7b9730bf067fa33fc22fc21df91863bda1e",
+                    "3ce3223fa3cc06eacc17ecc7547f2f321f22bb917a132f03c0014a4b442e870e",
+                    "286a2ef1838ba72de31f4a38219b91da7ba526cb959fdc5254967b2142a3056b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63321d7a03fa62e8c4a803a161b00ed71c113ba6faea745ce780c974ba3909e8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ff7d507e9b9891326f995cee6863333172b1381c5ad8306af122b7b98034f9d0"
+            }
+        ]
+    }
+}

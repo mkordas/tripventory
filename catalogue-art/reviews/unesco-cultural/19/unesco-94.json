@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-94",
+  "placeSha256": "d81fb4ac568ddb18de81400f1680a76b7dc3940ede339b8b830ab3c938cc6268",
+  "briefSha256": "f691d3f14eebca216a903283c9bcd487b758628c9b06267c3ed22f182443ecc0",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "94-003",
+    "rationale": "Seradina Rock 12, Parco Archeologico Comunale di Seradina-Bedolina (94-003) — The elongated deer emerges from the weathered surface of Rock 12."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Scena_di_caccia_al_cervo_-_Seradina_R_12_-_Capo_di_Ponte_%28Foto_Luca_Giarelli%29.jpg",
+      "title": "Scena di caccia al cervo - Seradina R 12 - Capo di Ponte (Foto Luca Giarelli).jpg",
+      "author": "Luca Giarelli",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Scena di caccia al cervo - Seradina R 12 - Capo di Ponte (Foto Luca Giarelli).jpg — Luca Giarelli, CC BY-SA 3.0",
+      "features": [
+        "engraved running stag with tall branched antlers",
+        "pitted stone cut by thin fissures"
+      ],
+      "representativeComponent": "Seradina Rock 12, Parco Archeologico Comunale di Seradina-Bedolina (94-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "94-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Scena_di_aratura_-_Seradina_R_12_-_Capo_di_Ponte_%28Foto_Luca_Giarelli%29.jpg",
+      "title": "Scena di aratura - Seradina R 12 - Capo di Ponte (Foto Luca Giarelli).jpg",
+      "author": "Luca Giarelli",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Scena di aratura - Seradina R 12 - Capo di Ponte (Foto Luca Giarelli).jpg — Luca Giarelli, CC BY-SA 3.0",
+      "features": [
+        "pitted stone cut by thin fissures"
+      ],
+      "representativeComponent": "Seradina Rock 12, Parco Archeologico Comunale di Seradina-Bedolina (94-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "94-003"
+    }
+  ]
+}

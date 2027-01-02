@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1368",
+  "placeSha256": "d2972b8b642b160cc34862afc0e7d5f93e44c46cf167678295afe34250d8a50b",
+  "briefSha256": "4a181a0dc78c374436a6d3a6c03bb0e45450b9a5176fdf35388cfdb58401c755",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fagus-Werk_zu_Alfeld_an_der_Leine%2C_UNESCO-Welterbe.jpg",
+      "title": "Fagus-Werk zu Alfeld an der Leine, UNESCO-Welterbe.jpg",
+      "author": "Barbara Arand",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Fagus-Werk zu Alfeld an der Leine, UNESCO-Welterbe.jpg — Barbara Arand, CC BY-SA 4.0",
+      "features": [
+        "projecting yellow brick clock entrance beside a glass corner",
+        "brick piers dividing three glazed storeys",
+        "slender factory chimney"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fagus-Werke-01.jpg",
+      "title": "Fagus-Werke-01.jpg",
+      "author": "Traveler100",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fagus-Werke-01.jpg — Traveler100, CC BY-SA 3.0",
+      "features": [
+        "projecting yellow brick clock entrance beside a glass corner",
+        "brick piers dividing three glazed storeys",
+        "slender factory chimney"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fagus-Werke-03.jpg",
+      "title": "Fagus-Werke-03.jpg",
+      "author": "Traveler100",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fagus-Werke-03.jpg — Traveler100, CC BY-SA 3.0",
+      "features": [
+        "brick piers dividing three glazed storeys"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

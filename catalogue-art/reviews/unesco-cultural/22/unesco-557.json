@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-557",
+  "placeSha256": "a24f38d6018d84d8c87046913f0d6a86d0c2fb1152ad1ba0f654a3c5e36f5c49",
+  "briefSha256": "1b4cfe7d6730b28d57d29a9b1e073cf48fabf32aa174360c22d4e884d1121bf3",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tanumshede_2005_rock_carvings_3.jpg",
+      "title": "Tanumshede 2005 rock carvings 3.jpg",
+      "author": "Fred J",
+      "licence": "Public Domain",
+      "attribution": "Tanumshede 2005 rock carvings 3.jpg — Fred J, Public domain",
+      "features": [
+        "long double-line ship with upswept ends",
+        "row of short upright crew marks",
+        "weathered low granite surface"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Felsritzung_Wal_Vitlycke.jpg",
+      "title": "Felsritzung Wal Vitlycke.jpg",
+      "author": "Tine",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Felsritzung Wal Vitlycke.jpg — Tine, CC BY-SA 4.0",
+      "features": [
+        "weathered low granite surface"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

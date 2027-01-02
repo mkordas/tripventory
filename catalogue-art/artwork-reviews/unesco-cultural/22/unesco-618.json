@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-618",
+    "svgSha256": "0ca803496563d48c6ad8bcda8b49bf8b27e3abed89e712ea0a765b1446ce4bbc",
+    "placeSha256": "ab07ec794a5ba72ffbe475e95c486c44084ee2d96bb9e4bb4963cd3a4e892ebb",
+    "briefSha256": "a99b6b4aa664d78692a05172df97ff87a2a0c927a505ddee53c411beb489de96",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a6929180df06a2fe6cbc349bc1d5a98529686157478563aeb43c5d006158ef7e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7672413793103449,
+        "nearestArtKey": "sight-nanga-parbat",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep church roof with an onion turret",
+            "round stair tower with a low cap",
+            "tiered clock spire beyond"
+        ],
+        "notes": "A bulb turret rises above the steep church roof. A small capped stair turret overlaps the taller tiered clock spire on the right.",
+        "inputBinding": [
+            "0ca803496563d48c6ad8bcda8b49bf8b27e3abed89e712ea0a765b1446ce4bbc",
+            "ab07ec794a5ba72ffbe475e95c486c44084ee2d96bb9e4bb4963cd3a4e892ebb",
+            "a99b6b4aa664d78692a05172df97ff87a2a0c927a505ddee53c411beb489de96",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a6929180df06a2fe6cbc349bc1d5a98529686157478563aeb43c5d006158ef7e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Town of Banská Štiavnica and the Technical Monuments in its Vicinity",
+                    "Vlkolínec",
+                    "Bardejov Town Conservation Reserve",
+                    "Wooden Churches of the Slovak part of the Carpathian Mountain Area",
+                    "Levoča, Spišský Hrad and the Associated Cultural Monuments"
+                ],
+                "selectedCandidate": "Historic Town of Banská Štiavnica and the Technical Monuments in its Vicinity",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Historic Town of Banská Štiavnica and the Technical Monuments in its Vicinity",
+                "inputBinding": [
+                    "0ca803496563d48c6ad8bcda8b49bf8b27e3abed89e712ea0a765b1446ce4bbc",
+                    "ab07ec794a5ba72ffbe475e95c486c44084ee2d96bb9e4bb4963cd3a4e892ebb",
+                    "a99b6b4aa664d78692a05172df97ff87a2a0c927a505ddee53c411beb489de96",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a6929180df06a2fe6cbc349bc1d5a98529686157478563aeb43c5d006158ef7e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9532fdf3302bf3037c518627caa2dd52ca4c4bb0e431efc886b526c6dfff1e13"
+            }
+        ]
+    }
+}

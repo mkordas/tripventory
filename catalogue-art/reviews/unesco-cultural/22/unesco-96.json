@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-96",
+  "placeSha256": "649e54e534b70fa9593dcaa88146c822fc3f449a233827d6f0195e26d8b10d12",
+  "briefSha256": "8765e773882e93e9e5e08496ac69888d616491dfd5738b60e9949285087477b8",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "96-002",
+    "rationale": "Sopoćani Monastery — A short arcade links the tall bell tower to the body of the church."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BE%D0%BF%D0%BE%D1%9B%D0%B0%D0%BD%D0%B8%2C_%D0%BF%D0%BE%D0%BD%D0%BE%D1%81_%D0%9D%D0%B5%D0%BC%D0%B0%D1%9A%D0%B8%D1%9B%D0%B0.jpg",
+      "title": "Сопоћани, понос Немањића.jpg",
+      "author": "MarkoDekic",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Сопоћани, понос Немањића.jpg — MarkoDekic, CC BY-SA 4.0",
+      "features": [
+        "square bell tower with stacked openings",
+        "low rounded drum above a long nave",
+        "open porch arcade beside the tower"
+      ],
+      "representativeComponent": "Sopoćani Monastery",
+      "componentScope": "COMPONENT",
+      "componentRef": "96-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sopocani_monastery_2.jpg",
+      "title": "Sopocani monastery 2.jpg",
+      "author": "Lordlazar98",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sopocani monastery 2.jpg — Lordlazar98, CC BY-SA 3.0",
+      "features": [
+        "square bell tower with stacked openings",
+        "low rounded drum above a long nave"
+      ],
+      "representativeComponent": "Sopoćani Monastery",
+      "componentScope": "COMPONENT",
+      "componentRef": "96-002"
+    }
+  ]
+}

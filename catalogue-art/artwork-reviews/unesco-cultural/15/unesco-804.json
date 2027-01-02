@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-804",
+    "svgSha256": "4d684216b0c76e32d688f0721dec9580f82f77957bdfa31a6779beba4b578ef2",
+    "placeSha256": "744f644e1b82136c7e35e50fa299312bf966efc815f949a2efc94b35fff96a1b",
+    "briefSha256": "a1d50484a72a616359e1eb818a4ca184e40ac01db80bcf268702798d2f3dc332",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f8075fe0e44867340d108f3b765621404b3764d297a213c7e133abfb6c5caf6f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8415300546448088,
+        "nearestArtKey": "sight-vinson-massif",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "red brick corner with a projecting pale sculpture group",
+            "patterned columns",
+            "arched openings"
+        ],
+        "notes": "Pale sculpted figures project from the brick corner above a patterned central support. Large arches open to either side.",
+        "inputBinding": [
+            "4d684216b0c76e32d688f0721dec9580f82f77957bdfa31a6779beba4b578ef2",
+            "744f644e1b82136c7e35e50fa299312bf966efc815f949a2efc94b35fff96a1b",
+            "a1d50484a72a616359e1eb818a4ca184e40ac01db80bcf268702798d2f3dc332",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f8075fe0e44867340d108f3b765621404b3764d297a213c7e133abfb6c5caf6f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "serpentine Gaudí mosaic bench silhouette",
+                    "pair of broad projecting towers with overhanging crowns",
+                    "four tall perforated spindle towers of the Nativity facade",
+                    "low elliptical banks of seats with a straight central trench",
+                    "red brick corner with a projecting pale sculpture group"
+                ],
+                "selectedCandidate": "red brick corner with a projecting pale sculpture group",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "red brick corner with a projecting pale sculpture group",
+                "inputBinding": [
+                    "4d684216b0c76e32d688f0721dec9580f82f77957bdfa31a6779beba4b578ef2",
+                    "744f644e1b82136c7e35e50fa299312bf966efc815f949a2efc94b35fff96a1b",
+                    "a1d50484a72a616359e1eb818a4ca184e40ac01db80bcf268702798d2f3dc332",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f8075fe0e44867340d108f3b765621404b3764d297a213c7e133abfb6c5caf6f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f0276c8b2d3eab901b1906201406f85b68d07a26bfa732130eafe3587ffe923c"
+            }
+        ]
+    }
+}

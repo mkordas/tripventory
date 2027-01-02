@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-914",
+  "placeSha256": "f9467b786c6a3bc2e98f2ce3bdc84faa8cd7f0b25fe3d792643aa6264a5be17c",
+  "briefSha256": "290964936b7a2502f73e5fe324cbac96a3884b301fc8cf2bd135a852941cb869",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "914-002",
+    "rationale": "iSimangaliso Wetland Park, Lake St Lucia (914bis-001) — Lake St Lucia lies in the South African park. UNESCO lists it as 914bis-001 and its coordinates match catalogue pin 914-002."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hippopotamus_at_St.Lucia.jpg",
+      "title": "Hippopotamus at St.Lucia.jpg",
+      "author": "Petter Lindgren",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hippopotamus at St.Lucia.jpg — Petter Lindgren, CC BY-SA 3.0",
+      "features": [
+        "surfacing hippopotamus",
+        "raised eyes and small ears",
+        "broad muzzle breaking the water"
+      ],
+      "representativeComponent": "iSimangaliso Wetland Park, Lake St Lucia (914bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "914-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:GreaterStLucia.jpg",
+      "title": "GreaterStLucia.jpg",
+      "author": "inkie1010",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "GreaterStLucia.jpg — inkie1010, CC BY-SA 3.0",
+      "features": [
+        "broad muzzle breaking the water"
+      ],
+      "representativeComponent": "iSimangaliso Wetland Park, Lake St Lucia (914bis-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "914-002"
+    }
+  ]
+}

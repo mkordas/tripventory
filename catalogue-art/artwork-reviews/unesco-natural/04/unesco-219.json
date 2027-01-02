@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-219",
+    "svgSha256": "8ab29d52f7dd765e7288200079ef053429e7ade2b0acae476f3b2b7a7b5808e0",
+    "placeSha256": "b23d025e4129e5a7589abf1f1c5dd57db3c4c2719e7548c7ef830c547bd54c87",
+    "briefSha256": "78f4394dded29d82db5dcb9e5d1bdea8e94fbea91478daeb3cbb5ec64d4b33c4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "12b47d5d55429600b54cb75ff632f6aeaf8accf17c82a8335684033dd89a784f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6973293768545994,
+        "nearestArtKey": "unesco-1636",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Dalmatian pelican with shaggy nape and long pouched bill",
+            "open water edged by reeds"
+        ],
+        "notes": "A shaggy nape and long orange pouch stand out above open water. Tall reed heads rise at left with shorter leaves at the opposite edge.",
+        "inputBinding": [
+            "8ab29d52f7dd765e7288200079ef053429e7ade2b0acae476f3b2b7a7b5808e0",
+            "b23d025e4129e5a7589abf1f1c5dd57db3c4c2719e7548c7ef830c547bd54c87",
+            "78f4394dded29d82db5dcb9e5d1bdea8e94fbea91478daeb3cbb5ec64d4b33c4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "12b47d5d55429600b54cb75ff632f6aeaf8accf17c82a8335684033dd89a784f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Srebarna Nature Reserve",
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+                    "Pirin National Park",
+                    "Danube Delta",
+                    "Durmitor National Park"
+                ],
+                "selectedCandidate": "Srebarna Nature Reserve",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Srebarna Nature Reserve",
+                "inputBinding": [
+                    "8ab29d52f7dd765e7288200079ef053429e7ade2b0acae476f3b2b7a7b5808e0",
+                    "b23d025e4129e5a7589abf1f1c5dd57db3c4c2719e7548c7ef830c547bd54c87",
+                    "78f4394dded29d82db5dcb9e5d1bdea8e94fbea91478daeb3cbb5ec64d4b33c4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "12b47d5d55429600b54cb75ff632f6aeaf8accf17c82a8335684033dd89a784f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "01d4066a9b19e6c6797f284f25576b7566615633397f05f8714bf6affe719528"
+            }
+        ]
+    }
+}

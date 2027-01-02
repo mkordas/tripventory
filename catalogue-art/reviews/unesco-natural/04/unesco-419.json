@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-419",
+  "placeSha256": "2e9c956f6ef62702a4e14ae7cd80923eb3dc3f73a92a058e30d31d23d2aa644f",
+  "briefSha256": "94bc72b91855c9882d73cd2432bb7b7f3df24bb7640740a6713ec6a5c86a12cb",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Western_Brook_Pond_Newfoundland_Canada_DSC_6405.jpg",
+      "title": "Western Brook Pond Newfoundland Canada DSC 6405.jpg",
+      "author": "Adavyd",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Western Brook Pond Newfoundland Canada DSC 6405.jpg — Adavyd, CC BY-SA 4.0",
+      "features": [
+        "flat-topped cliffs framing the narrow throat of Western Brook Pond",
+        "wooded lower slopes",
+        "stones emerging from still water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gros_Morne_National_Park_-_Western_Brook_Pond.jpg",
+      "title": "Gros Morne National Park - Western Brook Pond.jpg",
+      "author": "David W Enstrom",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gros Morne National Park - Western Brook Pond.jpg — David W Enstrom, CC BY-SA 4.0",
+      "features": [
+        "flat-topped cliffs framing the narrow throat of Western Brook Pond",
+        "wooded lower slopes",
+        "stones emerging from still water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-rushmore",
+    "svgSha256": "9112279a440f9f545a3412b6df68f59686ed4871de82692df205ace2a8939ae0",
+    "placeSha256": "4d7ddc0e2b36e38ba8a0bc8b7aa186dca76fe7f268ef4812bf0359c9924d6c57",
+    "briefSha256": "bfb99cf2c61bf135030e4e82529e714f4d8743c7ce253b9271651293b0f82796",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "edbb3774c9d79051d3856e3bd9374e7903b88c5219f892c0d1677d9c6b9ea7af",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/cities7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8129675810473815,
+        "nearestArtKey": "sight-banff",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "four carved presidential faces in granite",
+            "uneven natural cliff edge",
+            "scattered rocky base"
+        ],
+        "notes": "Four light carved faces share one jagged granite ridge. The large left head sits highest, the third is recessed and the rightmost has a dark beard above the broken rock slope.",
+        "inputBinding": [
+            "9112279a440f9f545a3412b6df68f59686ed4871de82692df205ace2a8939ae0",
+            "4d7ddc0e2b36e38ba8a0bc8b7aa186dca76fe7f268ef4812bf0359c9924d6c57",
+            "bfb99cf2c61bf135030e4e82529e714f4d8743c7ce253b9271651293b0f82796",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "edbb3774c9d79051d3856e3bd9374e7903b88c5219f892c0d1677d9c6b9ea7af",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Rushmore",
+                    "Mesa Verde National Park",
+                    "Taos Pueblo",
+                    "The 20th-Century Architecture of Frank Lloyd Wright",
+                    "Chaco Culture"
+                ],
+                "selectedCandidate": "Mount Rushmore",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Mount Rushmore",
+                "inputBinding": [
+                    "9112279a440f9f545a3412b6df68f59686ed4871de82692df205ace2a8939ae0",
+                    "4d7ddc0e2b36e38ba8a0bc8b7aa186dca76fe7f268ef4812bf0359c9924d6c57",
+                    "bfb99cf2c61bf135030e4e82529e714f4d8743c7ce253b9271651293b0f82796",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "edbb3774c9d79051d3856e3bd9374e7903b88c5219f892c0d1677d9c6b9ea7af",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2b37ed2248e0e90513f48bd4c289d7e7e0d9e0f08d43fa5a65cd6c7a280849a1"
+            }
+        ]
+    }
+}

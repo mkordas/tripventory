@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-torres-del-paine",
+  "placeSha256": "8442ccc903448e5c11dd0735a0b00a876f52036a2d2920b3d5c68d70ef84c21b",
+  "briefSha256": "e50ca471e8f7790481829c88255884a1edbcefa281e39745d4a80db9ff521ea2",
+  "author": "Codex /root/pac8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:TorresDelPaineOctober.jpg",
+      "title": "TorresDelPaineOctober.jpg",
+      "author": "AndrewDeAngelo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "TorresDelPaineOctober.jpg — AndrewDeAngelo, CC BY-SA 4.0",
+      "features": [
+        "three narrow granite towers",
+        "steep rock and scree bases",
+        "glacial lake foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torres_del_Paine%2C_Chile_by_Karen_Chan_16.jpg",
+      "title": "Torres del Paine, Chile by Karen Chan 16.jpg",
+      "author": "Karen Chan 16",
+      "licence": "CC BY 2.0",
+      "attribution": "Torres del Paine, Chile by Karen Chan 16.jpg — Karen Chan 16, CC BY 2.0",
+      "features": [
+        "three narrow granite towers",
+        "steep rock and scree bases"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mirador_Base_de_Las_Torres.jpg",
+      "title": "Mirador Base de Las Torres.jpg",
+      "author": "RobertTarantino",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mirador Base de Las Torres.jpg — RobertTarantino, CC BY-SA 4.0",
+      "features": [
+        "three narrow granite towers",
+        "steep rock and scree bases"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

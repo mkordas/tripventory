@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-jemaa-el-fnaa",
+  "placeSha256": "ff8a4645a999e8751e4fdca8f9974535176bd6712c5e3efc97a451befc6b8c97",
+  "briefSha256": "ee0c36e307485a6bb401f674b52272eabe59bdda4f5574b0d404c706440c93a4",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "331-001",
+    "rationale": "Médina et le jardin d'Agdal (331-001) — Lit awnings spread through the market beneath a distant off-centre minaret."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Djemaa_el_Fna.jpg",
+      "title": "Djemaa el Fna.jpg",
+      "author": "Boris Macek",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Djemaa el Fna.jpg — Boris Macek, CC BY-SA 3.0",
+      "features": [
+        "cluster of low market awnings",
+        "rows of stall lights",
+        "distant square minaret"
+      ],
+      "representativeComponent": "Médina et le jardin d'Agdal (331-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "331-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%22Ein_lebendiger_Ort%2C_der_von_Touristen_und_Einheimischen_gleicherma%C3%9Fen_gesch%C3%A4tzt_wird%22._08.jpg",
+      "title": "\"Ein lebendiger Ort, der von Touristen und Einheimischen gleichermaßen geschätzt wird\". 08.jpg",
+      "author": "Holger Uwe Schmitt",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "\"Ein lebendiger Ort, der von Touristen und Einheimischen gleichermaßen geschätzt wird\". 08.jpg — Holger Uwe Schmitt, CC BY-SA 4.0",
+      "features": [
+        "cluster of low market awnings",
+        "rows of stall lights"
+      ],
+      "representativeComponent": "Médina et le jardin d'Agdal (331-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "331-001"
+    }
+  ]
+}

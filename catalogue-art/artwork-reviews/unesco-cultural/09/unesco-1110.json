@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1110",
+    "svgSha256": "9f43db357d885586f8f5b0e923187bfe50d956aa9817b3432d3cb768529a104d",
+    "placeSha256": "ab500692273933cc4315c436121dee563ac680d5c53c2129777f65872d3ba817",
+    "briefSha256": "f9378e1e47686c9a6e487ece3c77f4b3c41936a2a89d68dff44e5e03380032dd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "35151754f508e4abc77d435c1572347fb6dc7676d528c94ff0d7be5d70e6e809",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8298507462686567,
+        "nearestArtKey": "unesco-1667",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stepped stone façade rising to a triangular pediment",
+            "three doorways below three tall windows",
+            "broad flight of stairs"
+        ],
+        "notes": "Three doors below three tall window openings face a wide stair. The stone front steps up to a triangular pediment with a cross above it.",
+        "inputBinding": [
+            "9f43db357d885586f8f5b0e923187bfe50d956aa9817b3432d3cb768529a104d",
+            "ab500692273933cc4315c436121dee563ac680d5c53c2129777f65872d3ba817",
+            "f9378e1e47686c9a6e487ece3c77f4b3c41936a2a89d68dff44e5e03380032dd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "35151754f508e4abc77d435c1572347fb6dc7676d528c94ff0d7be5d70e6e809",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-749beef4f0fa",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stepped stone façade rising to a triangular pediment",
+                    "domed mansion on a windowed polygonal drum",
+                    "long straight slab deck with stone balustrade",
+                    "tall square diaolou with a projecting rooftop balcony",
+                    "round earth house with an open ring of tiled eaves"
+                ],
+                "selectedCandidate": "domed mansion on a windowed polygonal drum",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "stepped stone façade rising to a triangular pediment",
+                "inputBinding": [
+                    "a27a9060ceae10a2ac1c60ab1ddd685e4aa093c7e63e7f4a9871d2290a4e8923",
+                    "ab500692273933cc4315c436121dee563ac680d5c53c2129777f65872d3ba817",
+                    "f9378e1e47686c9a6e487ece3c77f4b3c41936a2a89d68dff44e5e03380032dd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "35151754f508e4abc77d435c1572347fb6dc7676d528c94ff0d7be5d70e6e809",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b3d4430b27ac457e8390fcb00c93af060a57864ab91ed19fda0f47c3b138caef"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long straight slab deck with stone balustrade",
+                    "round earth house with an open ring of tiled eaves",
+                    "stepped stone façade rising to a triangular pediment",
+                    "tall square diaolou with a projecting rooftop balcony",
+                    "domed mansion on a windowed polygonal drum"
+                ],
+                "selectedCandidate": "stepped stone façade rising to a triangular pediment",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17b",
+                "testId": "g4-749beef4f0fa",
+                "expectedAnswer": "stepped stone façade rising to a triangular pediment",
+                "inputBinding": [
+                    "9f43db357d885586f8f5b0e923187bfe50d956aa9817b3432d3cb768529a104d",
+                    "ab500692273933cc4315c436121dee563ac680d5c53c2129777f65872d3ba817",
+                    "f9378e1e47686c9a6e487ece3c77f4b3c41936a2a89d68dff44e5e03380032dd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "35151754f508e4abc77d435c1572347fb6dc7676d528c94ff0d7be5d70e6e809",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e0c5b7f871241cbd79c2940230908b2e5aa66b8d2213808e5b73a011d54c02e0"
+            }
+        ]
+    }
+}

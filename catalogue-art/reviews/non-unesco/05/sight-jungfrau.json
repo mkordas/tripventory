@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-jungfrau",
+  "placeSha256": "56ead35da3cc48f3a9c202e1b04cc7a025bb079d372a423d9f251024280509fc",
+  "briefSha256": "5afaf42f982ed1493fb33f3e9df1fd32cbb300cb1f3bca7bf570ca0f2e66f08e",
+  "author": "Codex /root/alps5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2008_Jungfrau.jpg",
+      "title": "2008 Jungfrau.jpg",
+      "author": "Earth explorer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "2008 Jungfrau.jpg — Earth explorer, CC BY-SA 3.0",
+      "features": [
+        "broad white crest with steep flanks",
+        "glacier below the summit",
+        "dark subsidiary ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jungfrau03.jpg",
+      "title": "Jungfrau03.jpg",
+      "author": "4000er",
+      "licence": "Public Domain",
+      "attribution": "Jungfrau03.jpg — 4000er, Public domain",
+      "features": [
+        "broad white crest with steep flanks",
+        "dark subsidiary ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

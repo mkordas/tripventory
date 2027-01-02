@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-744",
+    "svgSha256": "a7c56533584244889022af49b8fc4d5d622388f176c74ff741dc82bfecd420a3",
+    "placeSha256": "550873c120ad1ff5c02b791b0f0a4c744ba49bcc169504e2f8ebf9c643612750",
+    "briefSha256": "f3f26a7e47941df279374f413648965ea5d5f54fe80dac63ccd44720516776c8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bdfe758ca33bfdbd1003dcd0a211009f75cb961562044171723105af52215975",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7511627906976744,
+        "nearestArtKey": "unesco-1379",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad stone figure between two narrow carved supports",
+            "overhanging flat capstone",
+            "hands gathered in front"
+        ],
+        "notes": "A wide frontal carving holds its hands inward between two narrower carved uprights. One slab projects beyond both supports.",
+        "inputBinding": [
+            "a7c56533584244889022af49b8fc4d5d622388f176c74ff741dc82bfecd420a3",
+            "550873c120ad1ff5c02b791b0f0a4c744ba49bcc169504e2f8ebf9c643612750",
+            "f3f26a7e47941df279374f413648965ea5d5f54fe80dac63ccd44720516776c8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bdfe758ca33bfdbd1003dcd0a211009f75cb961562044171723105af52215975",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad stone figure between two narrow carved supports",
+                    "spiral rock steps descending into a hypogeum",
+                    "flat sandstone table above Amazon forest",
+                    "Santa Bárbara tower with projecting covered balcony",
+                    "steep coffee hills with planted rows"
+                ],
+                "selectedCandidate": "broad stone figure between two narrow carved supports",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "broad stone figure between two narrow carved supports",
+                "inputBinding": [
+                    "a7c56533584244889022af49b8fc4d5d622388f176c74ff741dc82bfecd420a3",
+                    "550873c120ad1ff5c02b791b0f0a4c744ba49bcc169504e2f8ebf9c643612750",
+                    "f3f26a7e47941df279374f413648965ea5d5f54fe80dac63ccd44720516776c8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bdfe758ca33bfdbd1003dcd0a211009f75cb961562044171723105af52215975",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "be53d21bff46338ea59aeb822d99a664a9e26de6df6c9395195e73b2eb6a47f5"
+            }
+        ]
+    }
+}

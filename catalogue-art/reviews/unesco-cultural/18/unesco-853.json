@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-853",
+  "placeSha256": "322ecbedf01bbe76cd8d8568aaa63344cdc617d8a2d42207c18915c72b48af84",
+  "briefSha256": "6e96cef628dd20758cf57ba0244c46e45cd7c95ea70b2853612eb8dd08564947",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:P%C3%A9cs_-_Early_Christian_Mausoleum_01.JPG",
+      "title": "Pécs - Early Christian Mausoleum 01.JPG",
+      "author": "Lestat (Jan Mehlich)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pécs - Early Christian Mausoleum 01.JPG — Lestat (Jan Mehlich), CC BY-SA 3.0",
+      "features": [
+        "low rectangular chapel outline with rounded apse",
+        "projecting masonry buttresses",
+        "open tiled floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fr%C3%BChchristlicher_Mausoleum%2C_O%2C_2022_P%C3%A9cs.jpg",
+      "title": "Frühchristlicher Mausoleum, O, 2022 Pécs.jpg",
+      "author": "Globetrotter19",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Frühchristlicher Mausoleum, O, 2022 Pécs.jpg — Globetrotter19, CC BY-SA 3.0",
+      "features": [
+        "low rectangular chapel outline with rounded apse",
+        "projecting masonry buttresses",
+        "open tiled floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Oker_mauz1_szentistvanter.jpg",
+      "title": "Oker mauz1 szentistvanter.jpg",
+      "author": "Pecsituke",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Oker mauz1 szentistvanter.jpg — Pecsituke, CC BY-SA 3.0",
+      "features": [
+        "low rectangular chapel outline with rounded apse",
+        "projecting masonry buttresses",
+        "open tiled floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

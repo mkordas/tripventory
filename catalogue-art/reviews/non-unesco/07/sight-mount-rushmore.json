@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-rushmore",
+  "placeSha256": "4d7ddc0e2b36e38ba8a0bc8b7aa186dca76fe7f268ef4812bf0359c9924d6c57",
+  "briefSha256": "bfb99cf2c61bf135030e4e82529e714f4d8743c7ce253b9271651293b0f82796",
+  "author": "Codex /root/cities7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Rushmore_detail_view_%28100MP%29.jpg",
+      "title": "Mount Rushmore detail view (100MP).jpg",
+      "author": "Thomas Wolf, www.foto-tw.de",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mount Rushmore detail view (100MP).jpg — Thomas Wolf, www.foto-tw.de, CC BY-SA 3.0",
+      "features": [
+        "four carved presidential faces in granite",
+        "uneven natural cliff edge",
+        "scattered rocky base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Rushmore_Closeup_2017.jpg",
+      "title": "Mount Rushmore Closeup 2017.jpg",
+      "author": "Winkelvi",
+      "licence": "CC BY 4.0",
+      "attribution": "Mount Rushmore Closeup 2017.jpg — Winkelvi, CC BY 4.0",
+      "features": [
+        "four carved presidential faces in granite",
+        "uneven natural cliff edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Rushmore_distant_view.jpg",
+      "title": "Mount Rushmore distant view.jpg",
+      "author": "Grahampurse",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mount Rushmore distant view.jpg — Grahampurse, CC BY-SA 4.0",
+      "features": [
+        "four carved presidential faces in granite",
+        "uneven natural cliff edge",
+        "scattered rocky base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-alcatraz",
+  "placeSha256": "3cc36a45af354750f6fa420180737b8adeb773b8d65d55d80e99df3e9d124b18",
+  "briefSha256": "8992a65f0d712b560fdc0beb12b6dd624a19633e3afc31226dc4d3fdd65f9180",
+  "author": "Codex /root/west7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alcatraz_2021.jpg",
+      "title": "Alcatraz 2021.jpg",
+      "author": "Chris6d",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Alcatraz 2021.jpg — Chris6d, CC BY-SA 4.0",
+      "features": [
+        "long hilltop prison cellhouse",
+        "tapered lighthouse",
+        "rocky island shoreline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alcatraz_Island_Lighthouse_Tower.jpg",
+      "title": "Alcatraz Island Lighthouse Tower.jpg",
+      "author": "Centpacrr (Digital image)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Alcatraz Island Lighthouse Tower.jpg — Centpacrr (Digital image), CC BY-SA 3.0",
+      "features": [
+        "tapered lighthouse"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-111",
+    "svgSha256": "70a8494cdbff64371994378c43a2aeb3ed766bea23394c5f154446790aef4930",
+    "placeSha256": "22a83231f181522a7af2be02e8584b9c12e03ffbb262a77fb9b012580b1f90f0",
+    "briefSha256": "0ca4a0192c96ab5b1f95551f20a20997f151f714189a1c7618cddc9ae42b0b79",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d75a5fd90e0b36edf81dfc6b1b96666451c3557ba0f46fd8568e35342bdc3090",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5892857142857143,
+        "nearestArtKey": "unesco-1255",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long-muzzled Ethiopian wolf",
+            "upright ears and pale throat",
+            "low alpine scrub"
+        ],
+        "notes": "The wolf has a thin projecting muzzle, upright ears and a pale throat. Low scrub surrounds the walking feet.",
+        "inputBinding": [
+            "70a8494cdbff64371994378c43a2aeb3ed766bea23394c5f154446790aef4930",
+            "22a83231f181522a7af2be02e8584b9c12e03ffbb262a77fb9b012580b1f90f0",
+            "0ca4a0192c96ab5b1f95551f20a20997f151f714189a1c7618cddc9ae42b0b79",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d75a5fd90e0b36edf81dfc6b1b96666451c3557ba0f46fd8568e35342bdc3090",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Simien National Park",
+                    "Bale Mountains National Park",
+                    "Kenya Lake System in the Great Rift Valley",
+                    "Lake Turkana National Parks",
+                    "Boma–Badingilo Migratory Landscape"
+                ],
+                "selectedCandidate": "Bale Mountains National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Bale Mountains National Park",
+                "inputBinding": [
+                    "70a8494cdbff64371994378c43a2aeb3ed766bea23394c5f154446790aef4930",
+                    "22a83231f181522a7af2be02e8584b9c12e03ffbb262a77fb9b012580b1f90f0",
+                    "0ca4a0192c96ab5b1f95551f20a20997f151f714189a1c7618cddc9ae42b0b79",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d75a5fd90e0b36edf81dfc6b1b96666451c3557ba0f46fd8568e35342bdc3090",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "850c57047ff0e7e211769679ae0206e8c7d527b41daeee1973bb51d1d159381d"
+            }
+        ]
+    }
+}

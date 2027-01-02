@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-stonehenge",
+    "svgSha256": "035a55843c6650921c72cbcee7d18b34abd15227ac71bd9a31dc337d3c9a4ad5",
+    "placeSha256": "729b044f3aed4a94b2e030f0b610f276fdd0a4e0640d88912512d6969d6604f0",
+    "briefSha256": "c43015b77e0b5e962c250766eae89ef11af8d2529d8309a08c86278809a85792",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9b683aeceff151dd1cea13660340deb2be475f65908f051b86e60deab0c4c56f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6968911917098446,
+        "nearestArtKey": "unesco-1443",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad upright sarsens carrying horizontal lintels",
+            "separate stones with uneven tops",
+            "open grassland"
+        ],
+        "notes": "Massive sarsens carry uneven horizontal lintels across open gaps. Detached irregular stones break the line above open grass.",
+        "inputBinding": [
+            "035a55843c6650921c72cbcee7d18b34abd15227ac71bd9a31dc337d3c9a4ad5",
+            "729b044f3aed4a94b2e030f0b610f276fdd0a4e0640d88912512d6969d6604f0",
+            "c43015b77e0b5e962c250766eae89ef11af8d2529d8309a08c86278809a85792",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9b683aeceff151dd1cea13660340deb2be475f65908f051b86e60deab0c4c56f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "concave Georgian frontage with projecting ends",
+                    "broad raised centre between two square corner pavilions",
+                    "raised curved glass roof above lower barrel wings",
+                    "broad upright sarsens carrying horizontal lintels",
+                    "stepped masonry furnace with a deep arched mouth"
+                ],
+                "selectedCandidate": "broad upright sarsens carrying horizontal lintels",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "broad upright sarsens carrying horizontal lintels",
+                "inputBinding": [
+                    "035a55843c6650921c72cbcee7d18b34abd15227ac71bd9a31dc337d3c9a4ad5",
+                    "729b044f3aed4a94b2e030f0b610f276fdd0a4e0640d88912512d6969d6604f0",
+                    "c43015b77e0b5e962c250766eae89ef11af8d2529d8309a08c86278809a85792",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9b683aeceff151dd1cea13660340deb2be475f65908f051b86e60deab0c4c56f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b6c87c39f2a1d34eb7b5640c181aa74645d9d8b903aa88d650feef7e2bcc74de"
+            }
+        ]
+    }
+}

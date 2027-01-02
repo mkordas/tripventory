@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-527",
+  "placeSha256": "267871a738861f13292ca71f3a1d104aa1cf0ca73d98e87cef6e1ef9fe4035af",
+  "briefSha256": "7b708e46cd9790cbf2823754beb0e81e09c613aedd331e02138925d273d0626a",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "527-001",
+    "rationale": "Saint-Sophia Cathedral (527ter-001; pinned 527-001) — Gold crowns and green roofs step down toward the exposed brick of the cathedral."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:80-391-0151_Kyiv_St.Sophia%27s_Cathedral_RB_18_2_%28cropped%29.jpg",
+      "title": "80-391-0151 Kyiv St.Sophia's Cathedral RB 18 2 (cropped).jpg",
+      "author": "Rbrechko",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "80-391-0151 Kyiv St.Sophia's Cathedral RB 18 2 (cropped).jpg — Rbrechko, CC BY-SA 4.0",
+      "features": [
+        "tall central gold cupola among green domes with gold tips",
+        "stepped white walls and tall arched windows",
+        "exposed brick apse"
+      ],
+      "representativeComponent": "Saint-Sophia Cathedral (527ter-001; pinned 527-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "527-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BE%D1%84%D1%96%D0%B9%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%8012.jpg",
+      "title": "Софійський собор12.jpg",
+      "author": "Wildcatjane",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Софійський собор12.jpg — Wildcatjane, CC BY-SA 4.0",
+      "features": [
+        "stepped white walls and tall arched windows",
+        "exposed brick apse"
+      ],
+      "representativeComponent": "Saint-Sophia Cathedral (527ter-001; pinned 527-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "527-001"
+    }
+  ]
+}

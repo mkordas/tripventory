@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-910",
+    "svgSha256": "c009ee245a27de5477282dc45e99090c1fce89ba807b18ad48dbb576644666a8",
+    "placeSha256": "50df0f259c3fba639f952de7ef014596bcb787bd4eb90d6ac53603b1c2b3a113",
+    "briefSha256": "3fcb98afb02a6cce174c7e1af903af32ec65cdffae92e5ce6824b184cd96f85e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0bfeb74fdfe3436c3db024a349bd4ec5e4316e857dce2ccc3ae38c19136a7926",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8472222222222222,
+        "nearestArtKey": "unesco-94",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "angular seaward battery around a grassy court",
+            "central sloping ramp between low dark blocks",
+            "curving outer road above blue water"
+        ],
+        "notes": "An angular seaward parapet surrounds a grassy court. A central ramp lies between low blocks and an outer road curves along the water.",
+        "inputBinding": [
+            "c009ee245a27de5477282dc45e99090c1fce89ba807b18ad48dbb576644666a8",
+            "50df0f259c3fba639f952de7ef014596bcb787bd4eb90d6ac53603b1c2b3a113",
+            "3fcb98afb02a6cce174c7e1af903af32ec65cdffae92e5ce6824b184cd96f85e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0bfeb74fdfe3436c3db024a349bd4ec5e4316e857dce2ccc3ae38c19136a7926",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Antigua Naval Dockyard and Related Archaeological Sites",
+                    "Brimstone Hill Fortress National Park",
+                    "Colonial City of Santo Domingo",
+                    "Ciudad Universitaria de Caracas",
+                    "Historic Bridgetown and its Garrison"
+                ],
+                "selectedCandidate": "Brimstone Hill Fortress National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Brimstone Hill Fortress National Park",
+                "inputBinding": [
+                    "c009ee245a27de5477282dc45e99090c1fce89ba807b18ad48dbb576644666a8",
+                    "50df0f259c3fba639f952de7ef014596bcb787bd4eb90d6ac53603b1c2b3a113",
+                    "3fcb98afb02a6cce174c7e1af903af32ec65cdffae92e5ce6824b184cd96f85e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0bfeb74fdfe3436c3db024a349bd4ec5e4316e857dce2ccc3ae38c19136a7926",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cd803533f33a994ee20601ae3fceb4bf8f50b16c28395dc2dc06b0bc6c213a2e"
+            }
+        ]
+    }
+}

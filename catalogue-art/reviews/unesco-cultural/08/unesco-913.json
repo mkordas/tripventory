@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-913",
+  "placeSha256": "2a957cf98ccd030a3ca1fc2e3eb0f9dc16c227e325fe37c32ee5740229671373",
+  "briefSha256": "40ad9bea37972166ef4618cf55ec892ab2bb0456f890f9eea42013878c122c39",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nikko_Toshogu_Yomeimon_Gate_2024.jpg",
+      "title": "Nikko Toshogu Yomeimon Gate 2024.jpg",
+      "author": "Jpatokal",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nikko Toshogu Yomeimon Gate 2024.jpg — Jpatokal, CC BY-SA 4.0",
+      "features": [
+        "swept roof with a central curved gable",
+        "dense bands of carved brackets above pale columns",
+        "central passage between side bays"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nikko_Yomeimon_M3135.jpg",
+      "title": "Nikko Yomeimon M3135.jpg",
+      "author": "Fg2 (attributed by Commons)",
+      "licence": "Public Domain",
+      "attribution": "Nikko Yomeimon M3135.jpg — Fg2 (attributed by Commons), Public Domain",
+      "features": [
+        "swept roof with a central curved gable",
+        "dense bands of carved brackets above pale columns",
+        "central passage between side bays"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

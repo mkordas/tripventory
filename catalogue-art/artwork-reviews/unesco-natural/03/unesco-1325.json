@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1325",
+    "svgSha256": "4b5e047d14d644f1db95133da482705f621f3edf0ae27f0d743c2f2dbcae5b75",
+    "placeSha256": "23a75cdded51feb9a34bf7f5eb38325a655ccf1a4c3db565b1e77d9d6c2e4c91",
+    "briefSha256": "663efda18c156322368bd6a440cd0cafdf040b9638a470ad6e003f811e735a03",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c091459a5368c1f2611767e37d44ba250b95c8e1999317b55306d64ae67ada5a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6111111111111112,
+        "nearestArtKey": "unesco-387",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "vampire snapper with reddish forked tail",
+            "fine stripes tapering toward a yellow cheek",
+            "branching coral below"
+        ],
+        "notes": "The tapered flank stripes now meet a golden yellow cheek distinct from the reddish forked tail. Coral fingers branch below the tail at both sizes.",
+        "inputBinding": [
+            "4b5e047d14d644f1db95133da482705f621f3edf0ae27f0d743c2f2dbcae5b75",
+            "23a75cdded51feb9a34bf7f5eb38325a655ccf1a4c3db565b1e77d9d6c2e4c91",
+            "663efda18c156322368bd6a440cd0cafdf040b9638a470ad6e003f811e735a03",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c091459a5368c1f2611767e37d44ba250b95c8e1999317b55306d64ae67ada5a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "K’gari",
+                    "East Rennell",
+                    "Tongariro National Park",
+                    "Phoenix Islands Protected Area",
+                    "Lord Howe Island Group"
+                ],
+                "selectedCandidate": "Phoenix Islands Protected Area",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Phoenix Islands Protected Area",
+                "inputBinding": [
+                    "4b5e047d14d644f1db95133da482705f621f3edf0ae27f0d743c2f2dbcae5b75",
+                    "23a75cdded51feb9a34bf7f5eb38325a655ccf1a4c3db565b1e77d9d6c2e4c91",
+                    "663efda18c156322368bd6a440cd0cafdf040b9638a470ad6e003f811e735a03",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c091459a5368c1f2611767e37d44ba250b95c8e1999317b55306d64ae67ada5a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2d1f35599b9efe12331137db894079608cc3b4db06fb3db7b8bb6fa5113a67be"
+            }
+        ]
+    }
+}

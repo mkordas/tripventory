@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-greenland",
+    "svgSha256": "98b2514076b0022201a956fcf151c5354b5579979a4bfb49cd36f7bbfe0f6f12",
+    "placeSha256": "6a82606921dce896f911d5e20c0e79e581f9b4a62661712c5b04a447f2e0ad8a",
+    "briefSha256": "74420d6fe1e3e204a52b0593a9b4875868c7da5e7dc4a2db3b902ac24bbc4544",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3c3ce1041ccb38abf7c763ecc10b8f87f9d9c6c185a547ad43d96eb5781e29e0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8333333333333334,
+        "nearestArtKey": "sight-ben-nevis",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "large floating icebergs",
+            "glacier-fed fjord",
+            "low bare Arctic mountains"
+        ],
+        "notes": "A high faceted berg and smaller floating ice masses sit apart from the low bare coastal ridges. Dark fjord channels divide the broken floes in front.",
+        "inputBinding": [
+            "98b2514076b0022201a956fcf151c5354b5579979a4bfb49cd36f7bbfe0f6f12",
+            "6a82606921dce896f911d5e20c0e79e581f9b4a62661712c5b04a447f2e0ad8a",
+            "74420d6fe1e3e204a52b0593a9b4875868c7da5e7dc4a2db3b902ac24bbc4544",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3c3ce1041ccb38abf7c763ecc10b8f87f9d9c6c185a547ad43d96eb5781e29e0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Svalbard",
+                    "Iceland",
+                    "Greenland",
+                    "Lofoten",
+                    "Faroe Islands"
+                ],
+                "selectedCandidate": "Greenland",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Greenland",
+                "inputBinding": [
+                    "98b2514076b0022201a956fcf151c5354b5579979a4bfb49cd36f7bbfe0f6f12",
+                    "6a82606921dce896f911d5e20c0e79e581f9b4a62661712c5b04a447f2e0ad8a",
+                    "74420d6fe1e3e204a52b0593a9b4875868c7da5e7dc4a2db3b902ac24bbc4544",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3c3ce1041ccb38abf7c763ecc10b8f87f9d9c6c185a547ad43d96eb5781e29e0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "eaeaf8849ddcd5feb9de83314bea13d3e6b0c3b6e887958fe47b703b03bde8be"
+            }
+        ]
+    }
+}

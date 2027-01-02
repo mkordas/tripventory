@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-738",
+  "placeSha256": "9e13c938b30e83b9647331f1d181be5b8288ed5b980d2fabb4bc5a4e1200390c",
+  "briefSha256": "c4b9bcdf7d37e31c81d827f025f45fbc800a47989f63f64bec764cb0b67906c4",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jongmyo-Jeongjeon.jpg",
+      "title": "Jongmyo-Jeongjeon.jpg",
+      "author": "João Trindade",
+      "licence": "CC BY 2.0",
+      "attribution": "Jongmyo-Jeongjeon.jpg — João Trindade, CC BY 2.0",
+      "features": [
+        "very long single roof over the shrine hall",
+        "rhythm of red posts and closed bays",
+        "broad stone court"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jongmyo3.jpg",
+      "title": "Jongmyo3.jpg",
+      "author": "d'n'c (a flickr user)",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Jongmyo3.jpg — d'n'c (a flickr user), CC BY-SA 2.0",
+      "features": [
+        "very long single roof over the shrine hall",
+        "rhythm of red posts and closed bays"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jongmyo.jpg",
+      "title": "Jongmyo.jpg",
+      "author": "Oskar Alexanderson",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Jongmyo.jpg — Oskar Alexanderson, CC BY-SA 2.0",
+      "features": [
+        "very long single roof over the shrine hall",
+        "rhythm of red posts and closed bays",
+        "broad stone court"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

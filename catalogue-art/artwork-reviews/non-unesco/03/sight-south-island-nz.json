@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-south-island-nz",
+    "svgSha256": "f0e3d85aa1e26fcb76d6e54c47b29323f18544c89d927f7cfc3306e97df3d2db",
+    "placeSha256": "5b0fb9047aff237b77fe65375c2f39579a4d14f73ef22a5a20fcc8edea42f6f5",
+    "briefSha256": "96b8faddeaa0ea9a174eafcd8e64ce6e9ef4b0d7d3816c62e18e1ce3400361e1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1b0c78a5d09aeaedb450ec146fe2addf89488aacb7f16cc6e2b6d948661c4e04",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pacific3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8181818181818182,
+        "nearestArtKey": "sight-jog-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long turquoise Lake Tekapo",
+            "snowy alpine ranges above the river mouth",
+            "smaller dark Lake Alexandria beside it"
+        ],
+        "notes": "The long turquoise lake leads towards snowy ranges and pale river channels. A much smaller dark lake lies alongside it on the left in this view towards the mountains, consistent with the paired lakes seen from orbit.",
+        "inputBinding": [
+            "f0e3d85aa1e26fcb76d6e54c47b29323f18544c89d927f7cfc3306e97df3d2db",
+            "5b0fb9047aff237b77fe65375c2f39579a4d14f73ef22a5a20fcc8edea42f6f5",
+            "96b8faddeaa0ea9a174eafcd8e64ce6e9ef4b0d7d3816c62e18e1ce3400361e1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1b0c78a5d09aeaedb450ec146fe2addf89488aacb7f16cc6e2b6d948661c4e04",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tasmania",
+                    "Tongatapu",
+                    "South Island, New Zealand",
+                    "Bora Bora",
+                    "Viti Levu"
+                ],
+                "selectedCandidate": "South Island, New Zealand",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "South Island, New Zealand",
+                "inputBinding": [
+                    "f0e3d85aa1e26fcb76d6e54c47b29323f18544c89d927f7cfc3306e97df3d2db",
+                    "5b0fb9047aff237b77fe65375c2f39579a4d14f73ef22a5a20fcc8edea42f6f5",
+                    "96b8faddeaa0ea9a174eafcd8e64ce6e9ef4b0d7d3816c62e18e1ce3400361e1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1b0c78a5d09aeaedb450ec146fe2addf89488aacb7f16cc6e2b6d948661c4e04",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e571c609d80ec65118836f4a733d73ff07e929488a31af279e4acada96a2baa5"
+            }
+        ]
+    }
+}

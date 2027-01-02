@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1603",
+    "svgSha256": "d054497548d0fe082467dcfdd75966ad50637727352b084ad564ee77db047a8e",
+    "placeSha256": "da6c1fa9ce4b5a2c8ec4e5c4879725a8a9d9870289f59a8de5fdd34f550f2bae",
+    "briefSha256": "688919b125a3d96f22f6f44092486db22889e98033f4e6962771df136a2d9c6c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8bc5c02396bc5f94267f06295e2cae6fb46305b27bc3abf1b6d230c0a168df13",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8118279569892473,
+        "nearestArtKey": "unesco-232",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "group of upright king penguins",
+            "long narrow bills and bright patches behind dark heads"
+        ],
+        "notes": "Three upright penguins overlap at different heights. A long narrow bill projects left and bright gold patches mark the backs of the black heads.",
+        "inputBinding": [
+            "d054497548d0fe082467dcfdd75966ad50637727352b084ad564ee77db047a8e",
+            "da6c1fa9ce4b5a2c8ec4e5c4879725a8a9d9870289f59a8de5fdd34f550f2bae",
+            "688919b125a3d96f22f6f44092486db22889e98033f4e6962771df136a2d9c6c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8bc5c02396bc5f94267f06295e2cae6fb46305b27bc3abf1b6d230c0a168df13",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "group of upright king penguins",
+                    "Persian leopard with spotted face and rosetted shoulder",
+                    "steep enclosing walls of volcanic cirque",
+                    "bright coral reef mosaic surrounding turquoise lagoon",
+                    "steep grassy volcanic island cliffs"
+                ],
+                "selectedCandidate": "group of upright king penguins",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "group of upright king penguins",
+                "inputBinding": [
+                    "d054497548d0fe082467dcfdd75966ad50637727352b084ad564ee77db047a8e",
+                    "da6c1fa9ce4b5a2c8ec4e5c4879725a8a9d9870289f59a8de5fdd34f550f2bae",
+                    "688919b125a3d96f22f6f44092486db22889e98033f4e6962771df136a2d9c6c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8bc5c02396bc5f94267f06295e2cae6fb46305b27bc3abf1b6d230c0a168df13",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d58a572719e984c0cc17ea7399cc8310c8e98d64ec3e75913513640578a6fc5f"
+            }
+        ]
+    }
+}

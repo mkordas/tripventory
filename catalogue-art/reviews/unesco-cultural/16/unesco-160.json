@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-160",
+  "placeSha256": "d8e982cbfa7cb6ffb2c341555f9afbc4ebf7b405ce1f54afe7e76e5c4acb2d4c",
+  "briefSha256": "ffe7a343fb1b90fc7633cdc089763f4bcef1bdeb4f8e10638a041b7281e43ffe",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Fontainebleau_-_escalier_%28Fontainebleau%29.jpg",
+      "title": "Château de Fontainebleau - escalier (Fontainebleau).jpg",
+      "author": "Gzen92",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Château de Fontainebleau - escalier (Fontainebleau).jpg — Gzen92, CC BY-SA 4.0",
+      "features": [
+        "paired horseshoe flights curling around an arched opening",
+        "raised central doorway",
+        "palace walls with tall window bays"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Fontainebleau_%28Fontainebleau%29_edited_%281%29.jpg",
+      "title": "Château de Fontainebleau (Fontainebleau) edited (1).jpg",
+      "author": "Gzen92",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Château de Fontainebleau (Fontainebleau) edited (1).jpg — Gzen92, CC BY-SA 4.0",
+      "features": [
+        "raised central doorway",
+        "palace walls with tall window bays"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

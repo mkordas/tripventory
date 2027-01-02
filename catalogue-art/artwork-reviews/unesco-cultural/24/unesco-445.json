@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-445",
+    "svgSha256": "573dbb06122e676bd4584b370c699b09d6c8d988e8f78cd71d966da73c2a3667",
+    "placeSha256": "68e156fae649186d5a57b7c8a653ce77896fc4221bcec0377fda358325d05531",
+    "briefSha256": "c75f0076cfa1e498f0633b069386b53a3f1859610173a568eef5be9b6e8a6337",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "618a56f0a274af7e676969a55ad2247e5a89108649fee37a5b73ccbf0a31a481",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7468030690537084,
+        "nearestArtKey": "unesco-286",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "unequal opposing bowls beside twin slab towers",
+            "broad horizontal podium",
+            "diagonal approach ramp"
+        ],
+        "notes": "Two tall slabs separate the low left dome from the wider upturned right bowl. An angled ramp meets the long podium.",
+        "inputBinding": [
+            "573dbb06122e676bd4584b370c699b09d6c8d988e8f78cd71d966da73c2a3667",
+            "68e156fae649186d5a57b7c8a653ce77896fc4221bcec0377fda358325d05531",
+            "c75f0076cfa1e498f0633b069386b53a3f1859610173a568eef5be9b6e8a6337",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "618a56f0a274af7e676969a55ad2247e5a89108649fee37a5b73ccbf0a31a481",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sanctuary of Bom Jesus do Congonhas",
+                    "Historic Centre of the Town of Diamantina",
+                    "Historic Centre of the Town of Goiás",
+                    "Brasilia",
+                    "Pampulha Modern Ensemble"
+                ],
+                "selectedCandidate": "Brasilia",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Brasilia",
+                "inputBinding": [
+                    "573dbb06122e676bd4584b370c699b09d6c8d988e8f78cd71d966da73c2a3667",
+                    "68e156fae649186d5a57b7c8a653ce77896fc4221bcec0377fda358325d05531",
+                    "c75f0076cfa1e498f0633b069386b53a3f1859610173a568eef5be9b6e8a6337",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "618a56f0a274af7e676969a55ad2247e5a89108649fee37a5b73ccbf0a31a481",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "eb0ae35ddc340b067072d32ee2104264fb622472dd4d4cc5fe862a733957430b"
+            }
+        ]
+    }
+}

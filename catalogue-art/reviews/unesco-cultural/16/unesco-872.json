@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-872",
+  "placeSha256": "6b54cf9bc12b72a65ceb2683ede9a6f3e05d84b93f2e367eb4d213b1d22edd55",
+  "briefSha256": "dd997ccf1bbe29a631f0d118370a71bb3b7af7c17f3c9817f94574d41f7072ea",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fourviere_Lyon.jpg",
+      "title": "Fourviere Lyon.jpg",
+      "author": "Elwood j blues",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fourviere Lyon.jpg — Elwood j blues, CC BY-SA 3.0",
+      "features": [
+        "cluster of narrow basilica towers behind a rounded apse",
+        "wooded hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilique_de_Fourvi%C3%A8re_from_Saone_%28Lyon%29.jpg",
+      "title": "Basilique de Fourvière from Saone (Lyon).jpg",
+      "author": "MickaëlG",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Basilique de Fourvière from Saone (Lyon).jpg — MickaëlG, CC BY-SA 3.0",
+      "features": [
+        "cluster of narrow basilica towers behind a rounded apse",
+        "wooded hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vieuxlyon_saintjean_toits.jpg",
+      "title": "Vieuxlyon saintjean toits.jpg",
+      "author": "Karldupart",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vieuxlyon saintjean toits.jpg — Karldupart, CC BY-SA 3.0",
+      "features": [
+        "lower quarter of pitched tile roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

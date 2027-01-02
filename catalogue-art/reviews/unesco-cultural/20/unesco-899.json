@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-899",
+  "placeSha256": "b1f4147e8a4e5272ffae9f7346a249cefeb803c0527e6681747c461f7c441f2c",
+  "briefSha256": "e5a4250a63a51e99e7c07ffd3305e4eb6d91203e5e239a664ec3a9a1013bf330",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gem-Beemster-OpenTopo.jpg",
+      "title": "Gem-Beemster-OpenTopo.jpg",
+      "author": "Janwillemvanaalst",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gem-Beemster-OpenTopo.jpg — Janwillemvanaalst, CC BY-SA 4.0",
+      "features": [
+        "rectangular fields cut by straight ditches",
+        "crossing farm roads"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beemster_Hobrederweg_20220324_150035.jpg",
+      "title": "Beemster Hobrederweg 20220324 150035.jpg",
+      "author": "Hobbema",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Beemster Hobrederweg 20220324 150035.jpg — Hobbema, CC BY-SA 4.0",
+      "features": [
+        "tree avenue beside a pitched farmhouse"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

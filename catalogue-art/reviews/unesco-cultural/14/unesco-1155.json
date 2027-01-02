@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1155",
+  "placeSha256": "afaa51fbcb9a863d3c36782d1a060f4bf5550940998ac5e8b5102bbdd810caa4",
+  "briefSha256": "ca71e60793d3be41517bfa3558f6d0e7b6aaf8198c52936486f61820c3bd134e",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Regensburg_Uferpanorama_06_2006.jpg",
+      "title": "Regensburg Uferpanorama 06 2006.jpg",
+      "author": "Karsten Dörre (grizurgbg)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Regensburg Uferpanorama 06 2006.jpg — Karsten Dörre (grizurgbg), CC BY-SA 3.0",
+      "features": [
+        "receding round arches of the Stone Bridge",
+        "twin pointed cathedral spires",
+        "riverside roofs below a square gate tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Regensburg%2C_die_Steinerne_Br%C3%BCcke.jpg",
+      "title": "Regensburg, die Steinerne Brücke.jpg",
+      "author": "Dguendel",
+      "licence": "CC BY 3.0",
+      "attribution": "Regensburg, die Steinerne Brücke.jpg — Dguendel, CC BY 3.0",
+      "features": [
+        "receding round arches of the Stone Bridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

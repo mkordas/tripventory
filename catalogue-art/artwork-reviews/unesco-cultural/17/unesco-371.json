@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-371",
+    "svgSha256": "59c06ea714cf3e47be6f8f53aa2253994f2c52c2f6442d77ed05982173946904",
+    "placeSha256": "5bf752638f91a9abd46e60128ca39c0020f931288231ae3c4dc15d93790daabe",
+    "briefSha256": "17c7bb3c3583adb27e9d24e3ff00ffaddae7ec1f10393a919702f0a1848e44ac",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "753244af1d8ccd0e3a5260a7cd6de54cbb0e1738d35eff6e17fd72553c1761e5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5465686274509803,
+        "nearestArtKey": "unesco-428",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single open cast-iron arch",
+            "circular iron inserts at the shoulders",
+            "stone abutments"
+        ],
+        "notes": "A single open span carries a crowned deck between masonry abutments. Round inserts sit on both shoulders among the braces.",
+        "inputBinding": [
+            "59c06ea714cf3e47be6f8f53aa2253994f2c52c2f6442d77ed05982173946904",
+            "5bf752638f91a9abd46e60128ca39c0020f931288231ae3c4dc15d93790daabe",
+            "17c7bb3c3583adb27e9d24e3ff00ffaddae7ec1f10393a919702f0a1848e44ac",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "753244af1d8ccd0e3a5260a7cd6de54cbb0e1738d35eff6e17fd72553c1761e5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow iron trough on tall tapering masonry piers",
+                    "three-storey stone frontage of the first mill",
+                    "steeply tilted dish with deep curved lattice back",
+                    "single open cast-iron arch",
+                    "stepped masonry furnace with a deep arched mouth"
+                ],
+                "selectedCandidate": "single open cast-iron arch",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "single open cast-iron arch",
+                "inputBinding": [
+                    "59c06ea714cf3e47be6f8f53aa2253994f2c52c2f6442d77ed05982173946904",
+                    "5bf752638f91a9abd46e60128ca39c0020f931288231ae3c4dc15d93790daabe",
+                    "17c7bb3c3583adb27e9d24e3ff00ffaddae7ec1f10393a919702f0a1848e44ac",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "753244af1d8ccd0e3a5260a7cd6de54cbb0e1738d35eff6e17fd72553c1761e5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4b56b6f2c575dd8ff8703abad2a6903001045ca925ca654885bc25512bfdcf55"
+            }
+        ]
+    }
+}

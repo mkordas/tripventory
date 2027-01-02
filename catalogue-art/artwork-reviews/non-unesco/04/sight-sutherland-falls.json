@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-sutherland-falls",
+    "svgSha256": "cbaf1b6f809bb5e8bde34a37efb8cd8b2cc8b535096f1be88193100cd46eb4df",
+    "placeSha256": "662ab477144e5fd33874f56d7b403ed1bb9d34527c3ee698e47c131dd7c12b68",
+    "briefSha256": "5d6350984bfca06ea3cde62990cac6b40fadd5276f01222eab9317907890a7f1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "39685a36a49f2005227a6e543ddcf38f9497dadaa64284875193eb9441107e54",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8244444444444444,
+        "nearestArtKey": "sight-nanga-parbat",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three successive white drops",
+            "steep enclosing mountain walls",
+            "wet forest at the foot"
+        ],
+        "notes": "Two ledges interrupt the white ribbon into three drops. Steep walls close in on both sides and dense green forest reaches the pool at the foot.",
+        "inputBinding": [
+            "cbaf1b6f809bb5e8bde34a37efb8cd8b2cc8b535096f1be88193100cd46eb4df",
+            "662ab477144e5fd33874f56d7b403ed1bb9d34527c3ee698e47c131dd7c12b68",
+            "5d6350984bfca06ea3cde62990cac6b40fadd5276f01222eab9317907890a7f1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "39685a36a49f2005227a6e543ddcf38f9497dadaa64284875193eb9441107e54",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jog Falls",
+                    "Iguazú Falls",
+                    "Detian-Ban Gioc Falls",
+                    "Kuang Si Falls",
+                    "Sutherland Falls"
+                ],
+                "selectedCandidate": "Sutherland Falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Sutherland Falls",
+                "inputBinding": [
+                    "cbaf1b6f809bb5e8bde34a37efb8cd8b2cc8b535096f1be88193100cd46eb4df",
+                    "662ab477144e5fd33874f56d7b403ed1bb9d34527c3ee698e47c131dd7c12b68",
+                    "5d6350984bfca06ea3cde62990cac6b40fadd5276f01222eab9317907890a7f1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "39685a36a49f2005227a6e543ddcf38f9497dadaa64284875193eb9441107e54",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "29436a9db8b619cc33484302a2b24fb094f6afd39d1c82ad87afc0a0144ce02e"
+            }
+        ]
+    }
+}

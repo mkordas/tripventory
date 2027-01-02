@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-567",
+    "svgSha256": "ff0ef16665cd85d3e04ccfd06f67f62ef68fbab6b631dc54d961bee47d704ef1",
+    "placeSha256": "704299d01f728a4ceccbc0a42a94125cd6d0b085b8e2015837bc9938030fe5b2",
+    "briefSha256": "0780197efbcacd8ffd2576998800b3a5831c4a2311cb791cf05721d6e25cff48",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7af3037dbde4bf7411afac553360d2d9bcb2a3ffc37c1b6f016b3c0ab7cd918d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8211920529801324,
+        "nearestArtKey": "unesco-1318",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad stone gate with narrow rectangular opening",
+            "fracture beside a central relief",
+            "paired lateral recesses"
+        ],
+        "notes": "The narrow rectangular doorway has paired side recesses. A fracture descends to the right jamb beside the central carved face.",
+        "inputBinding": [
+            "ff0ef16665cd85d3e04ccfd06f67f62ef68fbab6b631dc54d961bee47d704ef1",
+            "704299d01f728a4ceccbc0a42a94125cd6d0b085b8e2015837bc9938030fe5b2",
+            "0780197efbcacd8ffd2576998800b3a5831c4a2311cb791cf05721d6e25cff48",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7af3037dbde4bf7411afac553360d2d9bcb2a3ffc37c1b6f016b3c0ab7cd918d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic City of Sucre",
+                    "City of Potosí",
+                    "Salar de Uyuni",
+                    "Lake Titicaca",
+                    "Tiwanaku: Spiritual and Political Centre of the Tiwanaku Culture"
+                ],
+                "selectedCandidate": "Tiwanaku: Spiritual and Political Centre of the Tiwanaku Culture",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Tiwanaku: Spiritual and Political Centre of the Tiwanaku Culture",
+                "inputBinding": [
+                    "ff0ef16665cd85d3e04ccfd06f67f62ef68fbab6b631dc54d961bee47d704ef1",
+                    "704299d01f728a4ceccbc0a42a94125cd6d0b085b8e2015837bc9938030fe5b2",
+                    "0780197efbcacd8ffd2576998800b3a5831c4a2311cb791cf05721d6e25cff48",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7af3037dbde4bf7411afac553360d2d9bcb2a3ffc37c1b6f016b3c0ab7cd918d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6385c55cbf715278fe4d95ebd844d3f4c0ea73814f3016706a0b6118d87c75b3"
+            }
+        ]
+    }
+}

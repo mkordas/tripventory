@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="olive,crimson">
+  <g id="backdrop">
+    <path class="t-light" d="M4 37L9 31L10 34L22 29L32 32L45 25L50 28L54 21L58 28L67 26L71 31L79 29L92 32V74L78 78L23 80L4 73Z"/>
+    <path class="t-mid" d="M4 39L23 32L40 36L55 30L81 35L89 33V53L20 58Z"/>
+    <path class="t-shade" d="M32 33L37 29H55L59 33V39H32Z"/>
+    <path class="t-light" d="M35 33H58V39H35Z"/>
+    <path class="t-mid" d="M7 81L37 78L77 80L54 85ZM81 76L92 73L88 77Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a1" d="M9 49L13 39L22 35L27 29L37 31L40 28L57 29L60 35L74 32L82 39L88 39V54L51 62Z"/>
+    <path class="t-mid" d="M9 51L14 44L43 43L53 40L68 42L75 39L88 42V54L75 56L67 63L64 68L49 68L12 60Z"/>
+    <path class="t-ink" d="M8 44L61 51V68L34 64L9 59Z"/>
+    <path class="t-shade" d="M7 64L14 58L20 60L29 59L38 64L54 63L65 67L71 59L83 55L89 58L84 64L70 68L64 74L45 76L32 68L21 70Z"/>
+    <path class="t-mid" d="M7 70L22 69L32 67L49 73L64 73L78 67L89 66V72L70 74L61 80L38 78L22 73Z"/>
+    <path class="t-paper" d="M11 68L21 66L30 66L37 70L22 68ZM65 73L79 65L88 65L76 69Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M8 46L61 53V55L8 48ZM12 56Q15 49 19 57ZM24 57Q27 50 31 58ZM38 59Q41 52 45 60ZM49 61Q52 54 56 62Z"/>
+    <path class="t-paper" d="M12 42L20 35L36 37L46 34L53 36L39 37L42 47H39L34 39L19 37ZM60 49L71 44L86 46L85 48L73 46Z"/>
+    <path class="t-shade" d="M20 34L28 29L44 31L55 29L49 33H30ZM43 39L62 36L71 38L58 40L48 43ZM8 43L38 46L40 49L8 45Z"/>
+    <path class="t-ink" d="M43 39L58 38L67 39L55 40ZM24 32L31 31L41 33H26ZM14 59L21 61L11 64ZM40 66L51 65L44 70Z"/>
+    <path class="t-mid" d="M16 64L22 62L29 63L25 66ZM46 71L54 67L62 70L55 73ZM71 65L80 57L85 60L79 62Z"/>
+    <path class="t-paper" d="M69 50H74V54H69ZM78 49H82V52H78Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-ink" d="M56 70L57 56H55L60 51L65 56H64L65 70Z"/>
+    <path class="t-a2" d="M57 61H64V70H57ZM56 55L60 51L65 56Z"/>
+    <path class="t-ink" d="M59 61H61V70H59Z"/>
+    <path class="t-paper" d="M58 57H62V59H58Z"/>
+  </g>
+</svg>

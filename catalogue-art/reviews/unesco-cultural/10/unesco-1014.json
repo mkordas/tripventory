@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1014",
+  "placeSha256": "d6e2b74a18eb03968263156a2b2090b96d291e1c1b749c84bed7fbfd20fdcf01",
+  "briefSha256": "25aaab9b79699c494b8d5ba59996131fd4a9363e95caa8b0136eb2166d4ad482",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_main_entrance_to_the_Niah_Caves_at_sunset..jpg",
+      "title": "The main entrance to the Niah Caves at sunset..jpg",
+      "author": "Starlightchild",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The main entrance to the Niah Caves at sunset..jpg — Starlightchild, CC BY-SA 3.0",
+      "features": [
+        "wide low opening beneath an irregular limestone vault",
+        "hanging teeth along the lip",
+        "forest beyond the entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Great_Cave_%2815047958943%29.jpg",
+      "title": "The Great Cave (15047958943).jpg",
+      "author": "Bernard DUPONT from FRANCE",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "The Great Cave (15047958943).jpg — Bernard DUPONT from FRANCE, CC BY-SA 2.0",
+      "features": [
+        "wide low opening beneath an irregular limestone vault",
+        "hanging teeth along the lip"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

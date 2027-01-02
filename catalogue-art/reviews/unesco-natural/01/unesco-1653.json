@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1653",
+  "placeSha256": "84d45e9a662d69a4017d1cffb55adb23e3385f06826e2af78811a88aaa04de80",
+  "briefSha256": "8377b6f8472642c5c799434f203ed013856d2edd641d2acc960e580eca2db010",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DIGITAL_CROSSING_-_KONGOU_03.jpg",
+      "title": "DIGITAL CROSSING - KONGOU 03.jpg",
+      "author": "Lengai101",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "DIGITAL CROSSING - KONGOU 03.jpg — Lengai101, CC BY-SA 3.0",
+      "features": [
+        "broad cascade broken by wooded rock spurs",
+        "spray over turbulent water",
+        "dense forest at the lip"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Waterfall_ivindo_gabon.jpg",
+      "title": "Waterfall ivindo gabon.jpg",
+      "author": "Jefe Le Gran",
+      "licence": "CC BY 2.0",
+      "attribution": "Waterfall ivindo gabon.jpg — Jefe Le Gran, CC BY 2.0",
+      "features": [
+        "dense forest at the lip"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

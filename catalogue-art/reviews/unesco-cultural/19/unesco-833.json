@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-833",
+  "placeSha256": "ae1ae4f77f463afd2bd52bd8fe7ae5423808412fbcd05d32cc9bf4ce56dd12ac",
+  "briefSha256": "6d453dce7877d0c0ee0244c5da440fd31c6f6b6334e3b5b02a36cc2d5c0a2cb8",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nuraghe_Su_Nuraxi_-_Barumini_-_Sardinia_-_Italy_-_30.jpg",
+      "title": "Nuraghe Su Nuraxi - Barumini - Sardinia - Italy - 30.jpg",
+      "author": "Norbert Nagel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Nuraghe Su Nuraxi - Barumini - Sardinia - Italy - 30.jpg — Norbert Nagel, CC BY-SA 3.0",
+      "features": [
+        "broad truncated mass of the nuraghe"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Barumini-Pano_11.jpg",
+      "title": "Barumini-Pano 11.jpg",
+      "author": "© Michel Royon / Wikimedia Commons",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Barumini-Pano 11.jpg — © Michel Royon / Wikimedia Commons, CC BY-SA 3.0",
+      "features": [
+        "uneven courses of large stone blocks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Su_Nuraxi_2.jpg",
+      "title": "Su Nuraxi 2.jpg",
+      "author": "Ciamabue",
+      "licence": "CC BY 2.0",
+      "attribution": "Su Nuraxi 2.jpg — Ciamabue, CC BY 2.0",
+      "features": [
+        "low circular hut foundations"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

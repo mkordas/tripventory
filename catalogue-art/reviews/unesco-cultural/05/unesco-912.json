@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-912",
+  "placeSha256": "7af5b27dcec822651a865e42869e11776a4151df70b7032939d9181c74c31af6",
+  "briefSha256": "8da720d437f445f2925ce1ced6a3680ac5189fb2a795232936234d487fde7b8b",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "912-002",
+    "rationale": "Baodingshan Cliffside Carvings (catalogue 912-002) — The guardians share one recess at Baodingshan, matched by coordinates 29°45′ N 105°47′ E to catalogue 912-002 and WHC map 912-001."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dazu_2007_685_full_view.jpg",
+      "title": "Dazu 2007 685 full view.jpg",
+      "author": "G41rn8",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dazu 2007 685 full view.jpg — G41rn8, CC BY-SA 4.0",
+      "features": [
+        "recessed row of standing guardian reliefs under a continuous rock shelf",
+        "projecting carved ledge at their feet",
+        "vegetation above the overhang"
+      ],
+      "representativeComponent": "Baodingshan Cliffside Carvings (catalogue 912-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "912-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dazu-Baoding_Shan-128-No2-Waechter-2012-gje.jpg",
+      "title": "Dazu-Baoding Shan-128-No2-Waechter-2012-gje.jpg",
+      "author": "Gerd Eichmann",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dazu-Baoding Shan-128-No2-Waechter-2012-gje.jpg — Gerd Eichmann, CC BY-SA 4.0",
+      "features": [
+        "recessed row of standing guardian reliefs under a continuous rock shelf",
+        "projecting carved ledge at their feet"
+      ],
+      "representativeComponent": "Baodingshan Cliffside Carvings (catalogue 912-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "912-002"
+    }
+  ]
+}

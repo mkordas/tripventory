@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-94",
+    "svgSha256": "b3b22611d2d128aad55fdc7d69d1d8b90fdc32ae8c83265339e3d03f70c6f561",
+    "placeSha256": "d81fb4ac568ddb18de81400f1680a76b7dc3940ede339b8b830ab3c938cc6268",
+    "briefSha256": "f691d3f14eebca216a903283c9bcd487b758628c9b06267c3ed22f182443ecc0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6d81acbb94b0a58f846219f1d6da6c3258dd38d8c370130a660c0f8dc13a7218",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8404494382022472,
+        "nearestArtKey": "unesco-1474",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "engraved running stag with tall branched antlers",
+            "pitted stone cut by thin fissures"
+        ],
+        "notes": "A right-facing stag extends its legs in a leap beneath branching antlers. Small pits and thin cracks interrupt the broken stone surface.",
+        "inputBinding": [
+            "b3b22611d2d128aad55fdc7d69d1d8b90fdc32ae8c83265339e3d03f70c6f561",
+            "d81fb4ac568ddb18de81400f1680a76b7dc3940ede339b8b830ab3c938cc6268",
+            "f691d3f14eebca216a903283c9bcd487b758628c9b06267c3ed22f182443ecc0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6d81acbb94b0a58f846219f1d6da6c3258dd38d8c370130a660c0f8dc13a7218",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low irregular Ducal Palace frontage beside the lake",
+                    "repeated two-storey houses with hipped roofs at Crespi d’Adda",
+                    "low curving double arcade of Verona Arena",
+                    "train rounding a high curved deck",
+                    "engraved running stag with tall branched antlers"
+                ],
+                "selectedCandidate": "engraved running stag with tall branched antlers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "engraved running stag with tall branched antlers",
+                "inputBinding": [
+                    "b3b22611d2d128aad55fdc7d69d1d8b90fdc32ae8c83265339e3d03f70c6f561",
+                    "d81fb4ac568ddb18de81400f1680a76b7dc3940ede339b8b830ab3c938cc6268",
+                    "f691d3f14eebca216a903283c9bcd487b758628c9b06267c3ed22f182443ecc0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6d81acbb94b0a58f846219f1d6da6c3258dd38d8c370130a660c0f8dc13a7218",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8d4a934fb9e0c81fbf55eb1c238272f9c05043f743faf22801c48e263df32bfc"
+            }
+        ]
+    }
+}

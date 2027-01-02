@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1004",
+  "placeSha256": "48830c9ace1e22fc64d3c91d581b81faba96a5b74ecb3f846e3c780543721797",
+  "briefSha256": "db4b1ee562dbdf7dafc6a9318dcc17f0988618b6c6845fdf067ac2cc2ac83910",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1004-004",
+    "rationale": "Ming Tombs (1004-004) — Stone animals face across the central walk at the Ming Tombs."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ming_tombs_beijing_spirit_way_animal_figures.jpg",
+      "title": "Ming tombs beijing spirit way animal figures.jpg",
+      "author": "Richard Chambers",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ming tombs beijing spirit way animal figures.jpg — Richard Chambers, CC BY-SA 3.0",
+      "features": [
+        "facing pair of stone elephants",
+        "straight avenue between trees"
+      ],
+      "representativeComponent": "Ming Tombs (1004-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1004-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Noel_2005_P%C3%A9kin_tombeaux_Ming_voie_des_%C3%A2mes_16.jpg",
+      "title": "Noel 2005 Pékin tombeaux Ming voie des âmes 16.jpg",
+      "author": "ofol",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Noel 2005 Pékin tombeaux Ming voie des âmes 16.jpg — ofol, CC BY-SA 3.0",
+      "features": [
+        "facing pair of stone elephants",
+        "long tusks beside curled trunks"
+      ],
+      "representativeComponent": "Ming Tombs (1004-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1004-004"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1106",
+  "placeSha256": "a8338a5eb98620809ee9f113e9fe4a5354bced65f037219da8b4690a67d3e7a9",
+  "briefSha256": "524bf1a27941bb4741050d05dc2bc559cf5e55f3dac07d6a71595f2b53f96e83",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pasargad_Tomb_Cyrus3.jpg",
+      "title": "Pasargad Tomb Cyrus3.jpg",
+      "author": "Bernd81",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pasargad Tomb Cyrus3.jpg — Bernd81, CC BY-SA 4.0",
+      "features": [
+        "small gabled stone chamber on six diminishing stone tiers",
+        "low rectangular doorway",
+        "open plain with distant hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_tomb_of_Cyrus_the_Great.jpg",
+      "title": "The tomb of Cyrus the Great.jpg",
+      "author": "Hossein Khosravi",
+      "licence": "CC BY 4.0",
+      "attribution": "The tomb of Cyrus the Great.jpg — Hossein Khosravi, CC BY 4.0",
+      "features": [
+        "small gabled stone chamber on six diminishing stone tiers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pasargadae_CyrustheGreatTomb_22061.jpg",
+      "title": "Pasargadae CyrustheGreatTomb 22061.jpg",
+      "author": "Truth Seeker",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pasargadae CyrustheGreatTomb 22061.jpg — Truth Seeker, CC BY-SA 3.0",
+      "features": [
+        "open plain with distant hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

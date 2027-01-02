@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-801",
+  "placeSha256": "66ced4f2ef0a92868556314c9b67c96f6ee23a50e608bd0415b10e7749b8d076",
+  "briefSha256": "3267373f664805be140da4ee71308ddb9ab83691e7addf06d4d3e5899ca75fd2",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "801-002",
+    "rationale": "Central Island (801-002) — The nested waters reveal the volcanic origin of Central Island."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kenya_Aerial_2009-08-27_14-27-32.JPG",
+      "title": "Kenya Aerial 2009-08-27 14-27-32.JPG",
+      "author": "Hansueli Krapf",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kenya Aerial 2009-08-27 14-27-32.JPG — Hansueli Krapf, CC BY-SA 3.0",
+      "features": [
+        "three crater lakes within a volcanic island",
+        "dry broken crater rims",
+        "surrounding Lake Turkana"
+      ],
+      "representativeComponent": "Central Island (801-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "801-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Flamingo_Lake_01.jpg",
+      "title": "Flamingo Lake 01.jpg",
+      "author": "Phil H.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Flamingo Lake 01.jpg — Phil H., CC BY-SA 3.0 de",
+      "features": [
+        "dry broken crater rims"
+      ],
+      "representativeComponent": "Central Island (801-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "801-002"
+    }
+  ]
+}

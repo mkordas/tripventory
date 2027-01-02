@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-717",
+  "placeSha256": "fdcc21c23974d6099786a8268d2cf87c72c1f4f839ca2b332bc1739d4a080835",
+  "briefSha256": "ce2567581eb577f468e291faa8223aba6a597f459e477c92c91f906d42caf2bb",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Siena5.jpg",
+      "title": "Siena5.jpg",
+      "author": "Ricardo André Frantz (User:Tetraktys)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Siena5.jpg — Ricardo André Frantz (User:Tetraktys), CC BY-SA 3.0",
+      "features": [
+        "shell of paving divided by radial seams",
+        "slender Torre del Mangia with a pale double crown",
+        "stepped brick Palazzo Pubblico"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Il_campo_view_from_torre.jpg",
+      "title": "Il campo view from torre.jpg",
+      "author": "Mark Sehnert",
+      "licence": "Public Domain",
+      "attribution": "Il campo view from torre.jpg — Mark Sehnert, Public domain",
+      "features": [
+        "shell of paving divided by radial seams"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:470SienaPalPubblico.JPG",
+      "title": "470SienaPalPubblico.JPG",
+      "author": "MarkusMark",
+      "licence": "Public Domain",
+      "attribution": "470SienaPalPubblico.JPG — MarkusMark, Public domain",
+      "features": [
+        "slender Torre del Mangia with a pale double crown",
+        "stepped brick Palazzo Pubblico"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

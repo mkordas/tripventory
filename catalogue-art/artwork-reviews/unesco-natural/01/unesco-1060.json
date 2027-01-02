@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1060",
+    "svgSha256": "0a4e99b24b02821a3e8e17f64c0ce4dcbdd66433d5b36a05e586475907fb4f6a",
+    "placeSha256": "99858e910c4f0a218838ce5792b8db36b0163cab993cb32c5058e7affc72e98e",
+    "briefSha256": "4d02d9e32897d922293c4193cf489c6fcb314eb84d8ba10c1e4e334b66781837",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "061de7451031140fbc65053634d2ee09164474b1f308634597eee98d30e78d15",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.4410958904109589,
+        "nearestArtKey": "unesco-1502",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "wading lesser flamingos",
+            "curled necks and dark bent bills",
+            "flock band across the shallows"
+        ],
+        "notes": "Two waders stand in shallow ripples before a pink flock band. One neck curls up to a hooked dark bill and the other bends down.",
+        "inputBinding": [
+            "0a4e99b24b02821a3e8e17f64c0ce4dcbdd66433d5b36a05e586475907fb4f6a",
+            "99858e910c4f0a218838ce5792b8db36b0163cab993cb32c5058e7affc72e98e",
+            "4d02d9e32897d922293c4193cf489c6fcb314eb84d8ba10c1e4e334b66781837",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "061de7451031140fbc65053634d2ee09164474b1f308634597eee98d30e78d15",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three crater lakes within a volcanic island",
+                    "single spreading flat-crowned tree",
+                    "line of elephants",
+                    "wildebeest gathered into a winding herd",
+                    "wading lesser flamingos"
+                ],
+                "selectedCandidate": "wading lesser flamingos",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "wading lesser flamingos",
+                "inputBinding": [
+                    "0a4e99b24b02821a3e8e17f64c0ce4dcbdd66433d5b36a05e586475907fb4f6a",
+                    "99858e910c4f0a218838ce5792b8db36b0163cab993cb32c5058e7affc72e98e",
+                    "4d02d9e32897d922293c4193cf489c6fcb314eb84d8ba10c1e4e334b66781837",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "061de7451031140fbc65053634d2ee09164474b1f308634597eee98d30e78d15",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9ec47e69d8915d4ac00f10de8a06ab9d8d881ee559b52e516584fd56505f4149"
+            }
+        ]
+    }
+}

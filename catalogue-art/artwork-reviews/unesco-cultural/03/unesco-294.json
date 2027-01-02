@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-294",
+    "svgSha256": "e099b6fceaf987f945ef19ff27553d2c6df2442f27d06ebcf6ab0f10d393e3d2",
+    "placeSha256": "58fcdd7097e2b2ba25d601e7a13722de4611f84e9c6274a0ecf1167a00e630da",
+    "briefSha256": "023ed3fe982e0b49ccf2680c94136d9803b3111a9e8150e7012d9ee86706ad60",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a585c6c687591349355d7a3700cfc8d1a0d14ae3f3dfe7265e74ba40df9401f2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6146993318485523,
+        "nearestArtKey": "sight-gyeongbokgung",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "six surviving columns",
+            "heavy entablature on flared capitals",
+            "massive stone platform"
+        ],
+        "notes": "Six distinct shafts with widening capitals carry a thick uninterrupted entablature. A deep course of large blocks supports the row.",
+        "inputBinding": [
+            "e099b6fceaf987f945ef19ff27553d2c6df2442f27d06ebcf6ab0f10d393e3d2",
+            "58fcdd7097e2b2ba25d601e7a13722de4611f84e9c6274a0ecf1167a00e630da",
+            "023ed3fe982e0b49ccf2680c94136d9803b3111a9e8150e7012d9ee86706ad60",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a585c6c687591349355d7a3700cfc8d1a0d14ae3f3dfe7265e74ba40df9401f2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high square keep with recessed arch",
+                    "six surviving columns",
+                    "receding row of stone arches",
+                    "slim soaring concrete arch",
+                    "pale monastery beneath a cliff recess"
+                ],
+                "selectedCandidate": "six surviving columns",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "six surviving columns",
+                "inputBinding": [
+                    "e099b6fceaf987f945ef19ff27553d2c6df2442f27d06ebcf6ab0f10d393e3d2",
+                    "58fcdd7097e2b2ba25d601e7a13722de4611f84e9c6274a0ecf1167a00e630da",
+                    "023ed3fe982e0b49ccf2680c94136d9803b3111a9e8150e7012d9ee86706ad60",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a585c6c687591349355d7a3700cfc8d1a0d14ae3f3dfe7265e74ba40df9401f2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fd91cbbccb3ade92794b202866aae610fdab03fe671220500d27549e9af5e7a2"
+            }
+        ]
+    }
+}

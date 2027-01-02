@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1532",
+  "placeSha256": "a0f0c0ed0ef18419992e38c65e90e82a237c02cae957c0f1b86d5ee7235601a5",
+  "briefSha256": "ca30910721511589727ee8798c2e6ffdd7ef0f851110a612aaaadafee616cbca",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Yeai_Poeun_Temple_group_S_en_2014_%286%29.jpg",
+      "title": "Yeai Poeun Temple group S en 2014 (6).jpg",
+      "author": "© Pierre André",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Yeai Poeun Temple group S en 2014 (6).jpg — © Pierre André, CC BY-SA 4.0",
+      "features": [
+        "tapering brick tower with eroded crown",
+        "deep narrow doorway with carved lintel",
+        "short entrance steps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Yeai_Poeun_Temple_group_S_en_2014_%288%29.jpg",
+      "title": "Yeai Poeun Temple group S en 2014 (8).jpg",
+      "author": "© Pierre André",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Yeai Poeun Temple group S en 2014 (8).jpg — © Pierre André, CC BY-SA 4.0",
+      "features": [
+        "deep narrow doorway with carved lintel",
+        "short entrance steps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

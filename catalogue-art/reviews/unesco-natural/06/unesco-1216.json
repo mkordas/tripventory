@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1216",
+  "placeSha256": "d2a83d5439618831a50a581e6e02b17ba11f132706ca7c00e6f9c63d0e2bd7f9",
+  "briefSha256": "2ac8c65bf364c12e50fd5748003a6afdde27f8884cb07b092f2134d728589350",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Scalloped_Hammerhead_Shark_Sphyrna_Lewini_%28226845659%29.jpeg",
+      "title": "Scalloped Hammerhead Shark Sphyrna Lewini (226845659).jpeg",
+      "author": "Kris Mikael Krister",
+      "licence": "CC BY 3.0",
+      "attribution": "Scalloped Hammerhead Shark Sphyrna Lewini (226845659).jpeg — Kris Mikael Krister, CC BY 3.0",
+      "features": [
+        "group of hammerheads with broad scalloped heads",
+        "swept pectoral fins and tapering tails"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Scalloped_hammerhead_cocos.jpg",
+      "title": "Scalloped hammerhead cocos.jpg",
+      "author": "Barry Peters",
+      "licence": "CC BY 2.0",
+      "attribution": "Scalloped hammerhead cocos.jpg — Barry Peters, CC BY 2.0",
+      "features": [
+        "group of hammerheads with broad scalloped heads",
+        "swept pectoral fins and tapering tails"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Malpelo_island_NOAA.jpg",
+      "title": "Malpelo island NOAA.jpg",
+      "author": "NOAA",
+      "licence": "Public Domain",
+      "attribution": "Malpelo island NOAA.jpg — NOAA, Public Domain",
+      "features": [
+        "isolated blocky island with steep sides"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-965",
+    "svgSha256": "0e7493b2e21e7548c47278b8e14a43ecf532f9b4b348acde168e53ddaea2545c",
+    "placeSha256": "cc0b7e0056f5ffdebdf47e37c28dc26ad8c28bcfc734423f19a08baa0c7e4faf",
+    "briefSha256": "4a680f65fbac94a87a7639d2ee8dd72df5b3c9824b24b8a15277bfe74f1be11a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1e2b214f41f36ca1000e045a35f0ea9a456601aeebc3edee3d112ed9845aea56",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.825531914893617,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "interlocking pale wall planes and projecting roof slab",
+            "dark corner window grid",
+            "thin coloured vertical and horizontal members"
+        ],
+        "notes": "Pale walls interlock beneath an overhanging slab. Dark glazing turns the corner with thin red horizontal rails and a yellow vertical member.",
+        "inputBinding": [
+            "0e7493b2e21e7548c47278b8e14a43ecf532f9b4b348acde168e53ddaea2545c",
+            "cc0b7e0056f5ffdebdf47e37c28dc26ad8c28bcfc734423f19a08baa0c7e4faf",
+            "4a680f65fbac94a87a7639d2ee8dd72df5b3c9824b24b8a15277bfe74f1be11a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1e2b214f41f36ca1000e045a35f0ea9a456601aeebc3edee3d112ed9845aea56",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Seventeenth-Century Canal Ring Area of Amsterdam inside the Singelgracht",
+                    "Mill Network at Kinderdijk-Elshout",
+                    "Dutch Water Defence Lines",
+                    "Rietveld Schröderhuis (Rietveld Schröder House)",
+                    "Van Nellefabriek"
+                ],
+                "selectedCandidate": "Rietveld Schröderhuis (Rietveld Schröder House)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Rietveld Schröderhuis (Rietveld Schröder House)",
+                "inputBinding": [
+                    "0e7493b2e21e7548c47278b8e14a43ecf532f9b4b348acde168e53ddaea2545c",
+                    "cc0b7e0056f5ffdebdf47e37c28dc26ad8c28bcfc734423f19a08baa0c7e4faf",
+                    "4a680f65fbac94a87a7639d2ee8dd72df5b3c9824b24b8a15277bfe74f1be11a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1e2b214f41f36ca1000e045a35f0ea9a456601aeebc3edee3d112ed9845aea56",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7cbafd5b1f2fc21aab728540c229a56beb056017e10fc63bd367c87240a98ade"
+            }
+        ]
+    }
+}

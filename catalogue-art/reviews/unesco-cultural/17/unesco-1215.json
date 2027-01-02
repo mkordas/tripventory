@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1215",
+  "placeSha256": "02cae34e5108e0cb58a0b2538d1ba36472478c32df759f664f2dc7144db489d9",
+  "briefSha256": "970df9b5e130f8f51f1e0c78f41dafd6f585d086520c31d0086175c984e0b84a",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1215-001",
+    "rationale": "St Just Mining District (A1) (1215-001), Levant Mine — The brick crown and skeletal frame rise side by side over Levant’s workings in the St Just district."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Levant_Mine_4.jpg",
+      "title": "Levant Mine 4.jpg",
+      "author": "Tom Corser www.tomcorser.com",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Levant Mine 4.jpg — Tom Corser www.tomcorser.com, CC BY-SA 3.0",
+      "features": [
+        "tapering chimney with brick upper courses",
+        "open mine headframe with diagonal brace",
+        "low mine buildings"
+      ],
+      "representativeComponent": "St Just Mining District (A1) (1215-001), Levant Mine",
+      "componentScope": "COMPONENT",
+      "componentRef": "1215-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Levant_Mine_3.jpg",
+      "title": "Levant Mine 3.jpg",
+      "author": "Tom Corser www.tomcorser.com",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Levant Mine 3.jpg — Tom Corser www.tomcorser.com, CC BY-SA 3.0",
+      "features": [
+        "tapering chimney with brick upper courses",
+        "open mine headframe with diagonal brace",
+        "low mine buildings"
+      ],
+      "representativeComponent": "St Just Mining District (A1) (1215-001), Levant Mine",
+      "componentScope": "COMPONENT",
+      "componentRef": "1215-001"
+    }
+  ]
+}

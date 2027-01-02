@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1252",
+    "svgSha256": "5aec17cf4805f63df42a5c49aaeaefc3060d3d455abd454031fbead27f6186e5",
+    "placeSha256": "d1363b8c901a1f704f241020f99af92c9bcfec4ba1a12676f0cb5a1c6abf2d45",
+    "briefSha256": "3d9a892488846a2b627d1d0f3034f800825ce22510c20300739e489cfb3a4663",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "27a2e33d18e1a2e4f1a8fd73dfed06d262de9d3b359b07b77b5a2139fc3f0622",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8097826086956522,
+        "nearestArtKey": "unesco-1633",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "blunt summit block of Ismoil Somoni Peak",
+            "steep banded rock face adjoining a wide snow shoulder",
+            "dark outcrops breaking through snow"
+        ],
+        "notes": "The blunt right summit rises steeply above a broad left snow shoulder. Repeated crosswise seams break the dark wall and rock spurs project into the snow.",
+        "inputBinding": [
+            "5aec17cf4805f63df42a5c49aaeaefc3060d3d455abd454031fbead27f6186e5",
+            "d1363b8c901a1f704f241020f99af92c9bcfec4ba1a12676f0cb5a1c6abf2d45",
+            "3d9a892488846a2b627d1d0f3034f800825ce22510c20300739e489cfb3a4663",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "27a2e33d18e1a2e4f1a8fd73dfed06d262de9d3b359b07b77b5a2139fc3f0622",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Western Tien-Shan",
+                    "Tajik National Park (Mountains of the Pamirs)",
+                    "Cold Winter Deserts of Turan",
+                    "Great Himalayan National Park Conservation Area",
+                    "Tugay forests of the Tigrovaya Balka Nature Reserve"
+                ],
+                "selectedCandidate": "Tajik National Park (Mountains of the Pamirs)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Tajik National Park (Mountains of the Pamirs)",
+                "inputBinding": [
+                    "5aec17cf4805f63df42a5c49aaeaefc3060d3d455abd454031fbead27f6186e5",
+                    "d1363b8c901a1f704f241020f99af92c9bcfec4ba1a12676f0cb5a1c6abf2d45",
+                    "3d9a892488846a2b627d1d0f3034f800825ce22510c20300739e489cfb3a4663",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "27a2e33d18e1a2e4f1a8fd73dfed06d262de9d3b359b07b77b5a2139fc3f0622",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "de2ba88aea880e1b4ef2fe96c88823a264a6442c289dd0a5de6d83707f74b319"
+            }
+        ]
+    }
+}

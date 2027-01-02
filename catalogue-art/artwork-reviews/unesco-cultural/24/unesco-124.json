@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-124",
+    "svgSha256": "450283b181d8ad7238df17eb03c960c69ed0ac02705c18b2dd818e961f471683",
+    "placeSha256": "0d773b59adccb89155857c4c12730960df193c68551784da320b98359edd8120",
+    "briefSha256": "79f684594d11bd3a116d2b34459153632b33e45ae126c189fd255c8e1c89b62f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b09e35f29f7ca043c9fc7cd80d8bfb7406fb61d947ad12e8641e033a530545d0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8076923076923077,
+        "nearestArtKey": "unesco-347",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired rounded belfries with pointed finials",
+            "curving front with round relief over ornate portal",
+            "layered hillside houses"
+        ],
+        "notes": "Rounded belfries with pointed tips flank a curved front. A round relief crowns the framed entrance above tiers of hillside roofs.",
+        "inputBinding": [
+            "450283b181d8ad7238df17eb03c960c69ed0ac02705c18b2dd818e961f471683",
+            "0d773b59adccb89155857c4c12730960df193c68551784da320b98359edd8120",
+            "79f684594d11bd3a116d2b34459153632b33e45ae126c189fd255c8e1c89b62f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b09e35f29f7ca043c9fc7cd80d8bfb7406fb61d947ad12e8641e033a530545d0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sanctuary of Bom Jesus do Congonhas",
+                    "Historic Centre of the Town of Diamantina",
+                    "Valongo Wharf Archaeological Site",
+                    "Pampulha Modern Ensemble",
+                    "Historic Town of Ouro Preto"
+                ],
+                "selectedCandidate": "Historic Town of Ouro Preto",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Historic Town of Ouro Preto",
+                "inputBinding": [
+                    "450283b181d8ad7238df17eb03c960c69ed0ac02705c18b2dd818e961f471683",
+                    "0d773b59adccb89155857c4c12730960df193c68551784da320b98359edd8120",
+                    "79f684594d11bd3a116d2b34459153632b33e45ae126c189fd255c8e1c89b62f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b09e35f29f7ca043c9fc7cd80d8bfb7406fb61d947ad12e8641e033a530545d0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cd5ae53119c674fb5b07f4340283abfa1cca7c920056fa903a6c35809256690d"
+            }
+        ]
+    }
+}

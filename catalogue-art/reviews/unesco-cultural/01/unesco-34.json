@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-34",
+  "placeSha256": "9c287a1c8d0da7f8c147be3630c4ca8a78eeaf4d43ffea5a5e074119b177215e",
+  "briefSha256": "ee4c6da34161a6aac70d56a68e641eb14bb3dea086740d3fdc0ec161d76cec40",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cape_Coast_Slave_Castle_-_panoramio.jpg",
+      "title": "Cape Coast Slave Castle - panoramio.jpg",
+      "author": "Gonzo Gooner",
+      "licence": "CC BY 3.0",
+      "attribution": "Cape Coast Slave Castle - panoramio.jpg — Gonzo Gooner, CC BY 3.0",
+      "features": [
+        "whitewashed fort with round end tower",
+        "gun line above beach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cape_Coast_Castle%2C_Cape_Coast%2C_Ghana.JPG",
+      "title": "Cape Coast Castle, Cape Coast, Ghana.JPG",
+      "author": "Rjruiziii",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cape Coast Castle, Cape Coast, Ghana.JPG — Rjruiziii, CC BY-SA 3.0",
+      "features": [
+        "whitewashed fort with round end tower",
+        "gun line above beach",
+        "Atlantic shoreline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cape_Coast_Castle_3.jpg",
+      "title": "Cape Coast Castle 3.jpg",
+      "author": "Kwameghana",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cape Coast Castle 3.jpg — Kwameghana, CC BY-SA 4.0",
+      "features": [
+        "gun line above beach",
+        "Atlantic shoreline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

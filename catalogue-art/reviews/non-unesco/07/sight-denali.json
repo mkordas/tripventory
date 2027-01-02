@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-denali",
+  "placeSha256": "495fcbc652e96b03cfc1ee77237ab945b1e5733e03347ef15748a21b92b33aa4",
+  "briefSha256": "c1f2e10cc99a93a73875280ac636b00bf9de77cec3dc2692a35b8bb29a72090e",
+  "author": "Codex /root/west7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wonder_Lake_and_Denali.jpg",
+      "title": "Wonder Lake and Denali.jpg",
+      "author": "Denali National Park and Preserve",
+      "licence": "CC BY 2.0",
+      "attribution": "Wonder Lake and Denali.jpg — Denali National Park and Preserve, CC BY 2.0",
+      "features": [
+        "double snow summit",
+        "steep glaciated flanks",
+        "low tundra foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Denali3.jpg",
+      "title": "Denali3.jpg",
+      "author": "ArcticHokie",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Denali3.jpg — ArcticHokie, CC BY-SA 3.0",
+      "features": [
+        "double snow summit",
+        "steep glaciated flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

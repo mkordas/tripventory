@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1642",
+  "placeSha256": "a4958a8face52746ef7dc3dfcf79385dcc49f2aa7546e50d2c904471399df5d9",
+  "briefSha256": "f86786d448931560421ed5900b05fc8d5d57657be29554e21857b39d49998c31",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1642-001",
+    "rationale": "Outer Kumgang-Inner Kumgang Area (1642-001) — Rough granite faces rise above a deep green corridor inside the mountain component."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kumgangsan_National_Park_%2814720065038%29.jpg",
+      "title": "Kumgangsan National Park (14720065038).jpg",
+      "author": "Clay Gilliland",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Kumgangsan National Park (14720065038).jpg — Clay Gilliland, CC BY-SA 2.0",
+      "features": [
+        "jagged pale granite spires above wooded slopes",
+        "converging ridges",
+        "boulder strewn valley bed"
+      ],
+      "representativeComponent": "Outer Kumgang-Inner Kumgang Area (1642-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1642-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:L9992134-2.jpg",
+      "title": "L9992134-2.jpg",
+      "author": "Oldmanisold",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "L9992134-2.jpg — Oldmanisold, CC BY-SA 4.0",
+      "features": [
+        "jagged pale granite spires above wooded slopes",
+        "converging ridges",
+        "boulder strewn valley bed"
+      ],
+      "representativeComponent": "Outer Kumgang-Inner Kumgang Area (1642-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1642-001"
+    }
+  ]
+}

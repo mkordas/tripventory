@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-hekla",
+  "placeSha256": "3f4725f01ba86e07ccfd0c8c1938bb250d97cce1d086334e46f06601f40baca7",
+  "briefSha256": "ba35f677dd6b10b6d35a3e9a2a71b138488eca6b14e2003ca7806b48954d514d",
+  "author": "Codex /root/ice6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2006-05-21-153901_Iceland_St%C3%B3rin%C3%BApur.jpg",
+      "title": "2006-05-21-153901 Iceland Stórinúpur.jpg",
+      "author": "Hansueli Krapf",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "2006-05-21-153901 Iceland Stórinúpur.jpg — Hansueli Krapf, CC BY-SA 3.0",
+      "features": [
+        "long asymmetrical volcanic ridge",
+        "patches of summit snow",
+        "dark lava flank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hekla_sideview.jpg",
+      "title": "Hekla sideview.jpg",
+      "author": "World's landscape",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Hekla sideview.jpg — World's landscape, CC BY-SA 2.0",
+      "features": [
+        "long asymmetrical volcanic ridge",
+        "patches of summit snow",
+        "dark lava flank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

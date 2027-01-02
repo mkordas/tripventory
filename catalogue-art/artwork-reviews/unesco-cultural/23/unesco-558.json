@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-558",
+    "svgSha256": "569da2ae58ba7c02c7dc0958408d596829a5bcaeb5632196445d498654883e1e",
+    "placeSha256": "1af442f513b82ca45f465276c972ddafe2a2cd7e00a02c0ce51b53de43a04879",
+    "briefSha256": "c4c032bd6ea40667907bddfa073fdba9c1fa3aefb6d3d443388eb924efe7e604",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a20ae3ffa4b4e475e825c22584af56fca325625b69f6550138a721a6ea0fee3c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7471264367816092,
+        "nearestArtKey": "unesco-551",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep dark pyramid roof over a pale open portico",
+            "straight pine trunks",
+            "small gold figure above the entrance"
+        ],
+        "notes": "The broad pyramid has a dark right face and deep eaves over pale posts. A gold winged mark sits above the door and a straight foreground pine crosses the eave.",
+        "inputBinding": [
+            "569da2ae58ba7c02c7dc0958408d596829a5bcaeb5632196445d498654883e1e",
+            "1af442f513b82ca45f465276c972ddafe2a2cd7e00a02c0ce51b53de43a04879",
+            "c4c032bd6ea40667907bddfa073fdba9c1fa3aefb6d3d443388eb924efe7e604",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a20ae3ffa4b4e475e825c22584af56fca325625b69f6550138a721a6ea0fee3c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Skogskyrkogården",
+                    "Engelsberg Ironworks",
+                    "Hanseatic Town of Visby",
+                    "Birka and Hovgården",
+                    "Royal Domain of Drottningholm"
+                ],
+                "selectedCandidate": "Skogskyrkogården",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Skogskyrkogården",
+                "inputBinding": [
+                    "569da2ae58ba7c02c7dc0958408d596829a5bcaeb5632196445d498654883e1e",
+                    "1af442f513b82ca45f465276c972ddafe2a2cd7e00a02c0ce51b53de43a04879",
+                    "c4c032bd6ea40667907bddfa073fdba9c1fa3aefb6d3d443388eb924efe7e604",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a20ae3ffa4b4e475e825c22584af56fca325625b69f6550138a721a6ea0fee3c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "26f6b5e986f923865c40975f62152153f899a3959bc30b5e487fcb2f7b10bbbd"
+            }
+        ]
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1565",
+  "placeSha256": "080caf5613fd906f847d9083cce0ba50317a09846cfc19516268459751f53263",
+  "briefSha256": "8dee40b9e10eb27f2bfdafc74638c1228b8c3ef157ed96e120320d156ef958fb",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hebron-%28Abraham%29-Mosche.JPG",
+      "title": "Hebron-(Abraham)-Mosche.JPG",
+      "author": "Hwilde at German Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Hebron-(Abraham)-Mosche.JPG — Hwilde at German Wikipedia, Public domain",
+      "features": [
+        "high rectangular stone enclosure with projecting pilasters",
+        "two square minarets with capped galleries",
+        "crenellated rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cave_of_the_Patriarchs%2C_Hebron_2007.jpg",
+      "title": "Cave of the Patriarchs, Hebron 2007.jpg",
+      "author": "eman",
+      "licence": "Public Domain",
+      "attribution": "Cave of the Patriarchs, Hebron 2007.jpg — eman, Public domain",
+      "features": [
+        "high rectangular stone enclosure with projecting pilasters",
+        "two square minarets with capped galleries",
+        "crenellated rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

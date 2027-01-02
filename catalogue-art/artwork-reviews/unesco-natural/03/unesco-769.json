@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-769",
+    "svgSha256": "17d35f48796a3237c31adb18dc0fce09533d99609028b07347a7d395d2dc1e66",
+    "placeSha256": "f5d8147139e942bcd0d2acbbf0bb79b497576e93c6ab377010d85739b6ef7c14",
+    "briefSha256": "a869224e32bf0ead2430a2a59a21fee16ef56dfa10e598cc2b7b2c470c7cfcb4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "02e06b6ff7e3cc73d657be49d40bff0d09cf823d2f5590a4b4d03af3f94039c3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7934508816120907,
+        "nearestArtKey": "unesco-1222",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single broad Uvs lake basin with an angled northeast arm",
+            "dry low shore",
+            "rugged surrounding uplands"
+        ],
+        "notes": "A single broad blue basin projects toward the upper right within an ochre shore. Angular gray uplands line the far side.",
+        "inputBinding": [
+            "17d35f48796a3237c31adb18dc0fce09533d99609028b07347a7d395d2dc1e66",
+            "f5d8147139e942bcd0d2acbbf0bb79b497576e93c6ab377010d85739b6ef7c14",
+            "a869224e32bf0ead2430a2a59a21fee16ef56dfa10e598cc2b7b2c470c7cfcb4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "02e06b6ff7e3cc73d657be49d40bff0d09cf823d2f5590a4b4d03af3f94039c3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "clear blue lake ice with intersecting cracks",
+                    "single broad Uvs lake basin with an angled northeast arm",
+                    "high Altai glacial peaks",
+                    "paired Torey lake basins across open steppe",
+                    "flat-topped basalt plateau incised by deep canyon"
+                ],
+                "selectedCandidate": "single broad Uvs lake basin with an angled northeast arm",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "single broad Uvs lake basin with an angled northeast arm",
+                "inputBinding": [
+                    "17d35f48796a3237c31adb18dc0fce09533d99609028b07347a7d395d2dc1e66",
+                    "f5d8147139e942bcd0d2acbbf0bb79b497576e93c6ab377010d85739b6ef7c14",
+                    "a869224e32bf0ead2430a2a59a21fee16ef56dfa10e598cc2b7b2c470c7cfcb4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "02e06b6ff7e3cc73d657be49d40bff0d09cf823d2f5590a4b4d03af3f94039c3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0592a5a5d5abb5d5c6a6a2e3d836924b7f397e74cf41009cc2e0b1528c0b6064"
+            }
+        ]
+    }
+}

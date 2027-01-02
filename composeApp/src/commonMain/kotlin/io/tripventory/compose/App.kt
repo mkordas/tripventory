@@ -172,6 +172,13 @@ fun App(
     var publicShare by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot) }
     // A Live Odyssey link (#/live/<token>, TV-1053) is public in the same way; its token stays in the fragment.
     var publicLive by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.LiveOdyssey) }
+    // A Fly Together link (#/fly/<token>) works for guests and signed-in users alike.
+    var publicFly by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.FlyTogether) }
+    val pendingDeepLink by io.tripventory.compose.platform.FlightDeepLinkBridge.pendingToken.collectAsState()
+    LaunchedEffect(pendingDeepLink) {
+        val token = io.tripventory.compose.platform.FlightDeepLinkBridge.consumePendingToken()
+        if (token != null) publicFly = AppRoute.FlyTogether(token)
+    }
     LaunchedEffect(Unit) {
         while (true) {
             delay(250)
@@ -180,7 +187,33 @@ fun App(
             if (parsed != publicShare) publicShare = parsed
             val live = route as? AppRoute.LiveOdyssey
             if (live != publicLive) publicLive = live
+            val fly = route as? AppRoute.FlyTogether
+            if (fly != publicFly) publicFly = fly
         }
+    }
+    publicFly?.let { fly ->
+        val flyLoginGen = googleAuthProvider?.loginGeneration?.collectAsState()?.value
+        val signedIn = remember(googleAuthProvider, flyLoginGen, accessTokenProvider) {
+            googleAuthProvider?.currentAccountOrNull() != null || accessTokenProvider != null
+        }
+        val shareApi = remember(googleAuthProvider, flyLoginGen, accessTokenProvider, displayLanguage.tag) {
+            io.tripventory.compose.flight.share.KtorFlightShareApi.create(googleAuthProvider ?: accessTokenProvider, displayLanguage.tag)
+        }
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+            TripventoryTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    // A change of login generation/account or route cancels all in-flight
+                    // preview/claim effects and destroys their account-specific UI state.
+                    androidx.compose.runtime.key(fly.token, shareApi, signedIn) {
+                        io.tripventory.compose.flight.share.FlyTogetherRouteScreen(
+                            token = fly.token, api = shareApi, signedIn = signedIn, strings = uiStrings,
+                            onDone = { platformSetRouteHash(AppRoutes.toHash(AppRoute.Flights)); publicFly = null },
+                        )
+                    }
+                }
+            }
+        }
+        return
     }
     publicLive?.let { live ->
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
@@ -884,6 +917,9 @@ fun App(
         accountNamespace = accountNamespace,
         motionExportController = motionExportController.takeUnless { demoRestricted },
         activeAircraftTypeApi = activeAircraftTypeApi,
+        flightShareApi = remember(tokenProvider, activeLanguageTag) {
+            io.tripventory.compose.flight.share.KtorFlightShareApi.create(tokenProvider, activeLanguageTag)
+        },
         activeAirportDirectoryApi = activeAirportDirectoryApi,
         activeFlightApi = activeFlightApi,
         activeLanguageTag = activeLanguageTag,

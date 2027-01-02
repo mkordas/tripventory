@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-265",
+  "placeSha256": "f07a20aaeae57bdcf2917397b384a85e4e73cd8c07c7e8f75d72ea87f52d5bb4",
+  "briefSha256": "6b4594592704fc61e1192e32feb1b5e550630d51690a522924e89ea617f2920e",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chapterhouse_window_of_the_Convent_of_Christ_%28Tomar%29_74.jpg",
+      "title": "Chapterhouse window of the Convent of Christ (Tomar) 74.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Chapterhouse window of the Convent of Christ (Tomar) 74.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "Manueline window between carved trunk-like shafts",
+        "looped stone cord above the grille",
+        "knotted carving below the sill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chapterhouse_window_of_the_Convent_of_Christ_%28Tomar%29_68.jpg",
+      "title": "Chapterhouse window of the Convent of Christ (Tomar) 68.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Chapterhouse window of the Convent of Christ (Tomar) 68.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "Manueline window between carved trunk-like shafts",
+        "looped stone cord above the grille",
+        "knotted carving below the sill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

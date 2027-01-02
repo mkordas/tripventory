@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-407",
+    "svgSha256": "d897b23264fc6f228f394e6bbd398a79b53be56008e174b56731df4b1dc25238",
+    "placeSha256": "76d9093da9cead77af8088a59e1ee28367edc8f045e77514ecc8e05588eff97e",
+    "briefSha256": "61136f0c6a3951aefbf83a1eb648a98ccc2d347b9d410b92ded13cfc849611a0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fa90e22f22310cae9555655c25c7ec00fc7c3ec8b131480e589496d0b5771cd9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6945701357466063,
+        "nearestArtKey": "unesco-1553",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long hollowed pirogue seen obliquely",
+            "continuous rainforest on the opposite bank",
+            "dark broken reflection on the river"
+        ],
+        "notes": "An oblique dugout with a dark hollow and raised left prow lies across the river below a continuous canopy and broken dark reflection.",
+        "inputBinding": [
+            "d897b23264fc6f228f394e6bbd398a79b53be56008e174b56731df4b1dc25238",
+            "76d9093da9cead77af8088a59e1ee28367edc8f045e77514ecc8e05588eff97e",
+            "61136f0c6a3951aefbf83a1eb648a98ccc2d347b9d410b92ded13cfc849611a0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fa90e22f22310cae9555655c25c7ec00fc7c3ec8b131480e589496d0b5771cd9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Salonga National Park",
+                    "Dja Faunal Reserve",
+                    "Forest Massif of Odzala-Kokoua",
+                    "Sangha Trinational",
+                    "Ivindo National Park"
+                ],
+                "selectedCandidate": "Dja Faunal Reserve",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Dja Faunal Reserve",
+                "inputBinding": [
+                    "d897b23264fc6f228f394e6bbd398a79b53be56008e174b56731df4b1dc25238",
+                    "76d9093da9cead77af8088a59e1ee28367edc8f045e77514ecc8e05588eff97e",
+                    "61136f0c6a3951aefbf83a1eb648a98ccc2d347b9d410b92ded13cfc849611a0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fa90e22f22310cae9555655c25c7ec00fc7c3ec8b131480e589496d0b5771cd9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "47d974b44ecb07c287b8c6c5fec26266c356a559c7d4afa2f5d85a99f14a03e0"
+            }
+        ]
+    }
+}

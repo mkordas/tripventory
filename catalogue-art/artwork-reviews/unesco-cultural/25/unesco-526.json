@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-526",
+    "svgSha256": "d96746b33e11e31f8c6e18e04f6ed787066cf2d07bd9f307d53a6f63c405c7f9",
+    "placeSha256": "4d73d61d9795ce3921fd12aa196aa4e5f0efe595cd97b5c4c4419e6bc64ed948",
+    "briefSha256": "eb5baa676efc1fcaf16dd5b8a1073e71af6de92cccb28cf7554a66379880fe3f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b31b0aabdf1bee760d3c6cd8f6fb9bac57591358b3c9149abe69aff0944de83c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8438356164383561,
+        "nearestArtKey": "sight-blue-nile-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad stone cathedral portal between narrower arches",
+            "paired upper openings and toothed parapet",
+            "trees edging the plaza"
+        ],
+        "notes": "A large recessed arch sits between narrower openings beneath paired windows and a toothed parapet. Trees flank the paved square.",
+        "inputBinding": [
+            "d96746b33e11e31f8c6e18e04f6ed787066cf2d07bd9f307d53a6f63c405c7f9",
+            "4d73d61d9795ce3921fd12aa196aa4e5f0efe595cd97b5c4c4419e6bc64ed948",
+            "eb5baa676efc1fcaf16dd5b8a1073e71af6de92cccb28cf7554a66379880fe3f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b31b0aabdf1bee760d3c6cd8f6fb9bac57591358b3c9149abe69aff0944de83c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "San Pedro de la Roca Castle, Santiago de Cuba",
+                    "Colonial City of Santo Domingo",
+                    "Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba",
+                    "National History Park – Citadel, Sans Souci, Ramiers",
+                    "Blue and John Crow Mountains"
+                ],
+                "selectedCandidate": "Colonial City of Santo Domingo",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Colonial City of Santo Domingo",
+                "inputBinding": [
+                    "d96746b33e11e31f8c6e18e04f6ed787066cf2d07bd9f307d53a6f63c405c7f9",
+                    "4d73d61d9795ce3921fd12aa196aa4e5f0efe595cd97b5c4c4419e6bc64ed948",
+                    "eb5baa676efc1fcaf16dd5b8a1073e71af6de92cccb28cf7554a66379880fe3f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b31b0aabdf1bee760d3c6cd8f6fb9bac57591358b3c9149abe69aff0944de83c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d5a45a4d06c6320703b9535f40e88eeaed033e19e839488ee83fa9e4fb77d3ed"
+            }
+        ]
+    }
+}

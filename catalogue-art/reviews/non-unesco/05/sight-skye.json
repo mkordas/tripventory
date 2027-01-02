@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-skye",
+  "placeSha256": "2a1d103302dfc6859a06af893849034346f75aea14b12b2e0025b9141d8adad9",
+  "briefSha256": "d82debaca87e769e5fa77f6b1c129af274ddad44437d8275d419e6d463ad6d59",
+  "author": "Codex /root/north5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Isle_of_Skye_-_Old_Man_of_Storr_-_2020_-_by_Sanshiro_Kubota.jpg",
+      "title": "Isle of Skye - Old Man of Storr - 2020 - by Sanshiro Kubota.jpg",
+      "author": "Sanshiro KUBOTA from London, UK",
+      "licence": "CC BY 2.0",
+      "attribution": "Isle of Skye - Old Man of Storr - 2020 - by Sanshiro Kubota.jpg — Sanshiro KUBOTA from London, UK, CC BY 2.0",
+      "features": [
+        "tall isolated rock pinnacle",
+        "steep green slope",
+        "distant water and ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Old_Man_of_Storr_-_geograph.org.uk_-_88057.jpg",
+      "title": "The Old Man of Storr - geograph.org.uk - 88057.jpg",
+      "author": "Nigel Homer",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "The Old Man of Storr - geograph.org.uk - 88057.jpg — Nigel Homer, CC BY-SA 2.0",
+      "features": [
+        "tall isolated rock pinnacle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

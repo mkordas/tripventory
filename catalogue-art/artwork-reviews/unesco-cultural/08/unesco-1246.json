@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1246",
+    "svgSha256": "d8f3604250e162c1e577c0ff8064e24bf055a21555b4ff3192a581a2cb3dccf4",
+    "placeSha256": "927036d7f9c34d0c7a3c710955f14eef28deb8d2c25e45e9267c0244721dd7c2",
+    "briefSha256": "9fc5cf946fed981a9e2dc2ee3c86ab11d68e15d3e5a5354dc44bebe49a5cdb4a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "64b7e3b1e734b8504390f59750142e3208fd1771b3fa2bd7491aee23d6397909",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8175965665236051,
+        "nearestArtKey": "unesco-1513",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "dark rectangular mine passage",
+            "low framed portal with a mossy cap",
+            "wooded banks flanking the approach"
+        ],
+        "notes": "A short path between wooded banks narrows to a rectangular black opening. A low frame supports the mossy ledge immediately above it.",
+        "inputBinding": [
+            "d8f3604250e162c1e577c0ff8064e24bf055a21555b4ff3192a581a2cb3dccf4",
+            "927036d7f9c34d0c7a3c710955f14eef28deb8d2c25e45e9267c0244721dd7c2",
+            "9fc5cf946fed981a9e2dc2ee3c86ab11d68e15d3e5a5354dc44bebe49a5cdb4a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "64b7e3b1e734b8504390f59750142e3208fd1771b3fa2bd7491aee23d6397909",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "dark rectangular mine passage",
+                    "exposed iron dome ribs above the drum",
+                    "broad upturned cap over vermilion uprights",
+                    "stepped skyline of abandoned concrete apartment blocks",
+                    "white multi-tiered main keep"
+                ],
+                "selectedCandidate": "dark rectangular mine passage",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "dark rectangular mine passage",
+                "inputBinding": [
+                    "d8f3604250e162c1e577c0ff8064e24bf055a21555b4ff3192a581a2cb3dccf4",
+                    "927036d7f9c34d0c7a3c710955f14eef28deb8d2c25e45e9267c0244721dd7c2",
+                    "9fc5cf946fed981a9e2dc2ee3c86ab11d68e15d3e5a5354dc44bebe49a5cdb4a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "64b7e3b1e734b8504390f59750142e3208fd1771b3fa2bd7491aee23d6397909",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cf12b4fb0733a5ac3225bfb10096e57d8ae3e0a21f57d93402964df515413a06"
+            }
+        ]
+    }
+}

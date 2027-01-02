@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-tasmania",
+    "svgSha256": "1197af25a1bbc5f91d5ff4f1db25db43dce17d0025a627f0a3211167bda80a34",
+    "placeSha256": "b62610947093c2d6753d0e7847eb26f1bf22aeb7ca6783a05355163955917ef5",
+    "briefSha256": "bb94fea5837b0ce0257a2bf5e0f9583a00564944a61b7c751eea9d2a135db241",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ba95dab7e8873997648fb0b76673361f58c4d72ed136fc656913f26f9f9e41b5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8453947368421053,
+        "nearestArtKey": "sight-mount-kosciuszko",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rocky Cradle Mountain skyline",
+            "timber boatshed",
+            "still mountain lake"
+        ],
+        "notes": "The broader rocky crowns now flank a pronounced dip like the Cradle Mountain profile above Dove Lake. The right-hand gabled timber boatshed and strips of reflected light on still water agree with the Stevage photograph.",
+        "inputBinding": [
+            "1197af25a1bbc5f91d5ff4f1db25db43dce17d0025a627f0a3211167bda80a34",
+            "b62610947093c2d6753d0e7847eb26f1bf22aeb7ca6783a05355163955917ef5",
+            "bb94fea5837b0ce0257a2bf5e0f9583a00564944a61b7c751eea9d2a135db241",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ba95dab7e8873997648fb0b76673361f58c4d72ed136fc656913f26f9f9e41b5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "seawater blowhole plume from low coral limestone shore",
+                    "long narrow glacial lake bordered by Southern Alps",
+                    "rocky Cradle Mountain skyline",
+                    "Komodo dragon silhouette",
+                    "long curving shore beside a broad reef flat"
+                ],
+                "selectedCandidate": "rocky Cradle Mountain skyline",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "rocky Cradle Mountain skyline",
+                "inputBinding": [
+                    "1197af25a1bbc5f91d5ff4f1db25db43dce17d0025a627f0a3211167bda80a34",
+                    "b62610947093c2d6753d0e7847eb26f1bf22aeb7ca6783a05355163955917ef5",
+                    "bb94fea5837b0ce0257a2bf5e0f9583a00564944a61b7c751eea9d2a135db241",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ba95dab7e8873997648fb0b76673361f58c4d72ed136fc656913f26f9f9e41b5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dbada64e12bf079de9e08232e88994616ad7a967f2ee4bb2fd061ade403f15aa"
+            }
+        ]
+    }
+}

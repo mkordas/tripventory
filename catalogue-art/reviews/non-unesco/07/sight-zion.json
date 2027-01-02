@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-zion",
+  "placeSha256": "99344dd4c746e48c45f2c72780e1bd61c4fa3c41111ee2caf6f4b841415e4953",
+  "briefSha256": "01928364ab6efa28df1ccf54bb69f55f8f01af0991253b7e62bbb0f4b4dfd1aa",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/cities7",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zion_1_bg_110302.jpg",
+      "title": "Zion 1 bg 110302.jpg",
+      "author": "The original uploader was Y6y6y6 at English Wikipedia.",
+      "licence": "Public Domain",
+      "attribution": "Zion 1 bg 110302.jpg — The original uploader was Y6y6y6 at English Wikipedia., Public domain",
+      "features": [
+        "towering red sandstone walls",
+        "narrow river corridor",
+        "layered cliff bands"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zion_Narrows.jpg",
+      "title": "Zion Narrows.jpg",
+      "author": "Jon Sullivan",
+      "licence": "Public Domain",
+      "attribution": "Zion Narrows.jpg — Jon Sullivan, Public domain",
+      "features": [
+        "towering red sandstone walls",
+        "narrow river corridor",
+        "layered cliff bands"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zion_Narrows_2013.jpg",
+      "title": "Zion Narrows 2013.jpg",
+      "author": "Redditaddict69",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Zion Narrows 2013.jpg — Redditaddict69, CC BY-SA 4.0",
+      "features": [
+        "towering red sandstone walls",
+        "layered cliff bands"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

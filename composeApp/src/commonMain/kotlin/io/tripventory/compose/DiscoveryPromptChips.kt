@@ -421,8 +421,6 @@ internal fun SightChipDialog(
                     card.rarityBecause?.let {
                         Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     }
-                } else {
-                    Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                 }
             }
             failed -> Text(strings.text(UiTextEntity.LOAD_FAILED), color = MaterialTheme.colorScheme.error)

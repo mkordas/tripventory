@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-740",
+    "svgSha256": "6f843e41abbe71f79c70cb046da19059c0d3dc89a81758600cb29289faf04f8c",
+    "placeSha256": "72a8b13aa90fb91d2088bdae7c722b4814b3e755588d5be283f8e02e04e8560d",
+    "briefSha256": "807f990fc08b8d08a241ac9fdc519af547d64ce4581cc8454c83c9eda988d7ca",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7a80a6e8f7bb0a0d9bbac515f911fa38c7c5d3f38097515e170ebd7006f1b00d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7194444444444444,
+        "nearestArtKey": "unesco-881",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "olive male Gough bunting with dark eye mask and throat patch",
+            "stout pointed bill",
+            "mossy perch"
+        ],
+        "notes": "The rounded olive bird has a dark mask extending into the throat, a thick pointed bill and a low mossy perch.",
+        "inputBinding": [
+            "6f843e41abbe71f79c70cb046da19059c0d3dc89a81758600cb29289faf04f8c",
+            "72a8b13aa90fb91d2088bdae7c722b4814b3e755588d5be283f8e02e04e8560d",
+            "807f990fc08b8d08a241ac9fdc519af547d64ce4581cc8454c83c9eda988d7ca",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7a80a6e8f7bb0a0d9bbac515f911fa38c7c5d3f38097515e170ebd7006f1b00d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "twisting moss-clad trunks arching across a path",
+                    "olive male Gough bunting with dark eye mask and throat patch",
+                    "notched volcanic walls around Marla",
+                    "steep pointed forest dome beside a rounded summit",
+                    "group of upright king penguins"
+                ],
+                "selectedCandidate": "olive male Gough bunting with dark eye mask and throat patch",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "olive male Gough bunting with dark eye mask and throat patch",
+                "inputBinding": [
+                    "6f843e41abbe71f79c70cb046da19059c0d3dc89a81758600cb29289faf04f8c",
+                    "72a8b13aa90fb91d2088bdae7c722b4814b3e755588d5be283f8e02e04e8560d",
+                    "807f990fc08b8d08a241ac9fdc519af547d64ce4581cc8454c83c9eda988d7ca",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7a80a6e8f7bb0a0d9bbac515f911fa38c7c5d3f38097515e170ebd7006f1b00d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ee5c1cdee33dc762749caa37b5356481bdcc0d850b042a73493fe8a7361b278e"
+            }
+        ]
+    }
+}

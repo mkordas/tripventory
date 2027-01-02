@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1117",
+  "placeSha256": "d4e050ea464dc1502bef72aa17940f56c2d8d72f86bba9f0daf1c60693523eec",
+  "briefSha256": "fdf4108f2209ae0f17aeb006327090eca89ba0a45d7a3712b53ff1483e3225e3",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Property-wide pattern of basalt vineyard enclosures — The repeated currais stand for the cultivation system across the inscribed vineyard landscape."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lajido_da_Cria%C3%A7%C3%A3o_Velha%2C_vista_para_o_Faial.jpg",
+      "title": "Lajido da Criação Velha, vista para o Faial.jpg",
+      "author": "Manuel Silveira",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lajido da Criação Velha, vista para o Faial.jpg — Manuel Silveira, CC BY-SA 4.0",
+      "features": [
+        "basalt walls dividing narrow vineyard cells",
+        "Atlantic strip beyond the shore"
+      ],
+      "representativeComponent": "Property-wide pattern of basalt vineyard enclosures",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Centuries_Old_Vineyards_%2814762533930%29.jpg",
+      "title": "Centuries Old Vineyards (14762533930).jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Centuries Old Vineyards (14762533930).jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "basalt walls dividing narrow vineyard cells",
+        "low green vine patches"
+      ],
+      "representativeComponent": "Property-wide pattern of basalt vineyard enclosures",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

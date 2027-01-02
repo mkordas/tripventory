@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1405",
+  "placeSha256": "b5dac91dc08afadc389c1b5cdf9da5a9f8d4128181810085b5814753fcf333ec",
+  "briefSha256": "a946ea81c486a7295f93ebd0333a2809873d90219bc1adfd6c6e691563b4be63",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MUFT_-_Catal_H%C3%B6y%C3%BCk_Modell.jpg",
+      "title": "MUFT - Catal Höyük Modell.jpg",
+      "author": "Wolfgang Sauber",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "MUFT - Catal Höyük Modell.jpg — Wolfgang Sauber, CC BY-SA 4.0",
+      "features": [
+        "compact adjoining flat mudbrick roofs at different levels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Catal_H%C3%BCy%C3%BCk_EL.JPG",
+      "title": "Catal Hüyük EL.JPG",
+      "author": "Elelicht",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Catal Hüyük EL.JPG — Elelicht, CC BY-SA 3.0",
+      "features": [
+        "roof hatch with projecting ladder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%87atalh%C3%B6y%C3%BCk%2C_7400_BC%2C_Konya%2C_Turkey_-_UNESCO_World_Heritage_Site%2C_08.jpg",
+      "title": "Çatalhöyük, 7400 BC, Konya, Turkey - UNESCO World Heritage Site, 08.jpg",
+      "author": "Murat Özsoy 1958",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Çatalhöyük, 7400 BC, Konya, Turkey - UNESCO World Heritage Site, 08.jpg — Murat Özsoy 1958, CC BY-SA 4.0",
+      "features": [
+        "compact adjoining flat mudbrick roofs at different levels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

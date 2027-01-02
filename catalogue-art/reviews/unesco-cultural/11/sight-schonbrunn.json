@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-schonbrunn",
+  "placeSha256": "6d283f85b5e10047a4e3845b00b757aad5c95423f072971632bd3d2873307ece",
+  "briefSha256": "0f92c3b9d09e0736821198e0a4843c143305a6843588065f74b9a759d01cb340",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wien_-_Schloss_Sch%C3%B6nbrunn.JPG",
+      "title": "Wien - Schloss Schönbrunn.JPG",
+      "author": "C.Stadler/Bwag",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wien - Schloss Schönbrunn.JPG — C.Stadler/Bwag, CC BY-SA 4.0",
+      "features": [
+        "long yellow palace with raised central block",
+        "paired exterior stairs at the garden entrance",
+        "symmetrical parterre beds flanking a broad walk"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schoenbrunn_Palace_as_seen_from_Neptune_Fountain%2C_September_2016.jpg",
+      "title": "Schoenbrunn Palace as seen from Neptune Fountain, September 2016.jpg",
+      "author": "Martin Falbisoner",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Schoenbrunn Palace as seen from Neptune Fountain, September 2016.jpg — Martin Falbisoner, CC BY-SA 4.0",
+      "features": [
+        "long yellow palace with raised central block",
+        "symmetrical parterre beds flanking a broad walk"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

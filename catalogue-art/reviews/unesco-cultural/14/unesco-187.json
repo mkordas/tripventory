@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-187",
+  "placeSha256": "5d39689813acd2e694266723223f813c47870252eaeaef8f3dfd6f342cb4f9ad",
+  "briefSha256": "fc3b33b3c9628a587ef91a6dac332834c5b4e8151b389978a721ffdd4bd24189",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "187-001",
+    "rationale": "St Michael's Lutheran Church (187bis-001; pinned 187-001) — St Michael's balances two crossing masses along a common axis above the lawn."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:L1040847Michaelis_HI%2C_Ostquerhaus_v_WNW.JPG",
+      "title": "L1040847Michaelis HI, Ostquerhaus v WNW.JPG",
+      "author": "Ulamm (talk)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "L1040847Michaelis HI, Ostquerhaus v WNW.JPG — Ulamm (talk), CC BY-SA 4.0",
+      "features": [
+        "slim round stair towers in front"
+      ],
+      "representativeComponent": "St Michael's Lutheran Church (187bis-001; pinned 187-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "187-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_St._Michael%27s_Church%2C_Hildesheim_%28view_from_the_south%29.jpg",
+      "title": "Aerial image of St. Michael's Church, Hildesheim (view from the south).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of St. Michael's Church, Hildesheim (view from the south).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "two broad square crossing towers with low pyramidal caps",
+        "slim round stair towers in front",
+        "long nave roof between the crossings"
+      ],
+      "representativeComponent": "St Michael's Lutheran Church (187bis-001; pinned 187-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "187-001"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1774",
+  "placeSha256": "89288ba162641314c3422a3173502414ae8366c9a797fe8706ac2b7997873493",
+  "briefSha256": "3665ba76e5794b5ab3afc5a35d4874cb22502ece8c2714d25b0b8c427aa001bf",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1774-002",
+    "rationale": "Teatro Amazonas — The tiled dome rises above a classical theatre front in Manaus."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Noite_no_Teatro_Amazonas_%28cropped%29.jpg",
+      "title": "Noite no Teatro Amazonas (cropped).jpg",
+      "author": "Susan Valentim",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Noite no Teatro Amazonas (cropped).jpg — Susan Valentim, CC BY-SA 4.0",
+      "features": [
+        "patterned dome behind a segmental pediment",
+        "pink theatre with pale colonnade",
+        "five entrance arches"
+      ],
+      "representativeComponent": "Teatro Amazonas",
+      "componentScope": "COMPONENT",
+      "componentRef": "1774-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amazon_Theatre_%28Manaus%2C_Brazil%29_%28edited%29.jpg",
+      "title": "Amazon Theatre (Manaus, Brazil) (edited).jpg",
+      "author": "Ivo Brasil",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Amazon Theatre (Manaus, Brazil) (edited).jpg — Ivo Brasil, CC BY-SA 4.0",
+      "features": [
+        "patterned dome behind a segmental pediment",
+        "pink theatre with pale colonnade",
+        "five entrance arches"
+      ],
+      "representativeComponent": "Teatro Amazonas",
+      "componentScope": "COMPONENT",
+      "componentRef": "1774-002"
+    }
+  ]
+}

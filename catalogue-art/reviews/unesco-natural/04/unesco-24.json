@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-24",
+  "placeSha256": "af578db476b85acaf9c63c39a9791e683a8fb3f41179d3ec34ce656d2b9b9f35",
+  "briefSha256": "6dc748db9d759632ed9b0af5f383b12cf61f2d39a93aeee78e7c07ad2d9bb2be",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Virginia_Falls%2C_Northwest_Territories.jpg",
+      "title": "Virginia Falls, Northwest Territories.jpg",
+      "author": "Josh Steinitz",
+      "licence": "CC BY 2.0",
+      "attribution": "Virginia Falls, Northwest Territories.jpg — Josh Steinitz, CC BY 2.0",
+      "features": [
+        "Mason’s Rock separating two falls",
+        "wide main curtain and smaller side drop",
+        "spray below the pillar"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nahanni_-_VirginiaFalls.jpg",
+      "title": "Nahanni - VirginiaFalls.jpg",
+      "author": "Paul Gierszewski",
+      "licence": "Public Domain",
+      "attribution": "Nahanni - VirginiaFalls.jpg — Paul Gierszewski, Public domain",
+      "features": [
+        "Mason’s Rock separating two falls",
+        "wide main curtain and smaller side drop",
+        "spray below the pillar"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mason%27s_Rock.jpg",
+      "title": "Mason's Rock.jpg",
+      "author": "subarcticmike - https://www.flickr.com/photos/31856336@N03/",
+      "licence": "CC BY 2.0",
+      "attribution": "Mason's Rock.jpg — subarcticmike - https://www.flickr.com/photos/31856336@N03/, CC BY 2.0",
+      "features": [
+        "Mason’s Rock separating two falls",
+        "spray below the pillar"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

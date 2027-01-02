@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-754",
+    "svgSha256": "ae7db5a74f5d0ee27974040a7611e1d52cf6045736dffab65f9d1f7f5cd275f9",
+    "placeSha256": "a9e2ca49f7740e44d783945f1a1240aff5cd1f380c6e20a08f3bde3b178815e8",
+    "briefSha256": "a07eaa8154e0e7bc89688ca33f7b1c0f2371951f1ae841abe6230ff1ca43b975",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "18d1592905a0c7d4c0566be7d2f0bcf6c4c3535c7827cd2612b925e0e36e209f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8191214470284238,
+        "nearestArtKey": "sight-denali-national-park",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "blue lake ice with intersecting fissures",
+            "rocky headland",
+            "rounded ridge behind"
+        ],
+        "notes": "Crossing pale fractures fan over blue lake ice toward the viewer. An angular dark point projects in front of a rounded rear ridge.",
+        "inputBinding": [
+            "ae7db5a74f5d0ee27974040a7611e1d52cf6045736dffab65f9d1f7f5cd275f9",
+            "a9e2ca49f7740e44d783945f1a1240aff5cd1f380c6e20a08f3bde3b178815e8",
+            "a07eaa8154e0e7bc89688ca33f7b1c0f2371951f1ae841abe6230ff1ca43b975",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "18d1592905a0c7d4c0566be7d2f0bcf6c4c3535c7827cd2612b925e0e36e209f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Uvs Nuur Basin",
+                    "Golden Mountains of Altai",
+                    "Landscapes of Dauria",
+                    "Lena Pillars Nature Park",
+                    "Lake Baikal"
+                ],
+                "selectedCandidate": "Lake Baikal",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Lake Baikal",
+                "inputBinding": [
+                    "ae7db5a74f5d0ee27974040a7611e1d52cf6045736dffab65f9d1f7f5cd275f9",
+                    "a9e2ca49f7740e44d783945f1a1240aff5cd1f380c6e20a08f3bde3b178815e8",
+                    "a07eaa8154e0e7bc89688ca33f7b1c0f2371951f1ae841abe6230ff1ca43b975",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "18d1592905a0c7d4c0566be7d2f0bcf6c4c3535c7827cd2612b925e0e36e209f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "677d16ec1f2870bef5ec802645f2b3782e6270f89bdf58e94a8cc7aee0017a7f"
+            }
+        ]
+    }
+}

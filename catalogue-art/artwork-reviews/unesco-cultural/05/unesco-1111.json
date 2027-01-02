@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1111",
+    "svgSha256": "f97f46b06fed2f43b10e98b25a5099950872e6f3ea2deb822f3220928fc36496",
+    "placeSha256": "2eefc44acbfde11d971ab5c2028d5aa685c086635d95308011c06d0eaafcdf7d",
+    "briefSha256": "fb2b5989aef46551f290428ffdc86dff5da93c64ba79c778248bccddf10a0fc3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e3ef559295b2e87afafa700257be526969851fd070ac2db31fb1b43e8d837dc7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8,
+        "nearestArtKey": "unesco-1592",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving ribbons of water wrapped around a projecting ridge",
+            "contrasting reflections divided by narrow banks",
+            "clumps of trees between fields"
+        ],
+        "notes": "Pale and teal flooded terraces sweep around the projecting ridge. Thin banks separate reflections and small groups of trees break up the curves.",
+        "inputBinding": [
+            "f97f46b06fed2f43b10e98b25a5099950872e6f3ea2deb822f3220928fc36496",
+            "2eefc44acbfde11d971ab5c2028d5aa685c086635d95308011c06d0eaafcdf7d",
+            "fb2b5989aef46551f290428ffdc86dff5da93c64ba79c778248bccddf10a0fc3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e3ef559295b2e87afafa700257be526969851fd070ac2db31fb1b43e8d837dc7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cultural Landscape of Honghe Hani Rice Terraces",
+                    "Mount Emei Scenic Area, including Leshan Giant Buddha Scenic Area",
+                    "Zuojiang Huashan Rock Art Cultural Landscape",
+                    "Cultural Landscape of Old Tea Forests of the Jingmai Mountain in Pu’er",
+                    "Old Town of Lijiang"
+                ],
+                "selectedCandidate": "Cultural Landscape of Honghe Hani Rice Terraces",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "Cultural Landscape of Honghe Hani Rice Terraces",
+                "inputBinding": [
+                    "f97f46b06fed2f43b10e98b25a5099950872e6f3ea2deb822f3220928fc36496",
+                    "2eefc44acbfde11d971ab5c2028d5aa685c086635d95308011c06d0eaafcdf7d",
+                    "fb2b5989aef46551f290428ffdc86dff5da93c64ba79c778248bccddf10a0fc3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e3ef559295b2e87afafa700257be526969851fd070ac2db31fb1b43e8d837dc7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "303a88586855aceeed21c4925bf41cdde88ba6087fe9b7333c879f7f74dd9b24"
+            }
+        ]
+    }
+}

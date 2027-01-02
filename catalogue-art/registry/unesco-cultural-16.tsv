@@ -1,43 +1,43 @@
 # Living Atlas place-art registry shard unesco-cultural/16 (TV-812; ticket TV-860).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-1256	1256	unesco-cultural/16	false	BRIEFED		
-unesco-635	635	unesco-cultural/16	false	BRIEFED		
-unesco-770	770	unesco-cultural/16	false	BRIEFED		
-unesco-601	601	unesco-cultural/16	false	BRIEFED		
-unesco-1465	1465	unesco-cultural/16	false	BRIEFED		
-unesco-81	81	unesco-cultural/16	false	BRIEFED		
-unesco-165	165	unesco-cultural/16	false	BRIEFED		
-unesco-1625	1625	unesco-cultural/16	false	BRIEFED		
-unesco-1426	1426	unesco-cultural/16	false	BRIEFED		
-unesco-1337	1337	unesco-cultural/16	false	BRIEFED		
-unesco-1283	1283	unesco-cultural/16	false	BRIEFED		
-unesco-203	203	unesco-cultural/16	false	BRIEFED		
-unesco-228	228	unesco-cultural/16	false	BRIEFED		
-unesco-345	345	unesco-cultural/16	false	BRIEFED		
-unesco-872	872	unesco-cultural/16	false	BRIEFED		
-unesco-932	932	unesco-cultural/16	false	BRIEFED		
-unesco-1181	1181	unesco-cultural/16	false	BRIEFED		
-unesco-1725	1725	unesco-cultural/16	false	BRIEFED		
-sight-mont-saint-michel	mont-saint-michel	unesco-cultural/16	true	BRIEFED		
-unesco-1635	1635	unesco-cultural/16	false	BRIEFED		
-unesco-1360	1360	unesco-cultural/16	false	BRIEFED		
-unesco-160	160	unesco-cultural/16	false	BRIEFED		
-sight-versailles	versailles	unesco-cultural/16	true	BRIEFED		
-unesco-600	600	unesco-cultural/16	false	BRIEFED		
-unesco-229	229	unesco-cultural/16	false	BRIEFED		
-unesco-344	344	unesco-cultural/16	false	BRIEFED		
-unesco-85	85	unesco-cultural/16	false	BRIEFED		
-unesco-873	873	unesco-cultural/16	false	BRIEFED		
-unesco-163	163	unesco-cultural/16	false	BRIEFED		
-unesco-868	868	unesco-cultural/16	false	BRIEFED		
-unesco-1755	1755	unesco-cultural/16	false	BRIEFED		
-unesco-495	495	unesco-cultural/16	false	BRIEFED		
-unesco-1153	1153	unesco-cultural/16	false	BRIEFED		
-unesco-1425	1425	unesco-cultural/16	false	BRIEFED		
-unesco-933	933	unesco-cultural/16	false	BRIEFED		
-unesco-1569	1569	unesco-cultural/16	false	BRIEFED		
-unesco-84	84	unesco-cultural/16	false	BRIEFED		
-sight-big-ben	big-ben	unesco-cultural/16	true	BRIEFED		
-unesco-984	984	unesco-cultural/16	false	BRIEFED		
-unesco-425	425	unesco-cultural/16	false	BRIEFED		
+unesco-1256	1256	unesco-cultural/16	false	REVIEWED	8d3546a160c04230306c9dd09986e48414c1d5f481952b78f8e2505d30d978ed	
+unesco-635	635	unesco-cultural/16	false	REVIEWED	460405c3db339baea75ab981c88998ca85381a3fa0e4bb0fcbaf83be81b0e886	
+unesco-770	770	unesco-cultural/16	false	REVIEWED	96d3240eba2b4f406158a7c7b391ec5e59bffbf59ad4345c949621397eae0c1d	
+unesco-601	601	unesco-cultural/16	false	REVIEWED	e07d94ff93bb6cecdc418c77572d73e9c822fe878bec4deff0a1f24c5fcf8124	
+unesco-1465	1465	unesco-cultural/16	false	REVIEWED	cb9325f010911e4382c6c3df719269a5f09dc3cdeb05645beb2ae6987546df15	
+unesco-81	81	unesco-cultural/16	false	REVIEWED	bc0c7a7d7520855c9bf7f6156808da9bf8b648d46930b4ba7d05b362e5b7399a	
+unesco-165	165	unesco-cultural/16	false	REVIEWED	26581ee45e3eca16de4ecda881a6e6545c36cc922f8341321ec261854e3b3048	
+unesco-1625	1625	unesco-cultural/16	false	REVIEWED	22a61423c7f17937605d2148a51f04486e27617f033e6e70312d430582e67117	
+unesco-1426	1426	unesco-cultural/16	false	REVIEWED	4a571fa3a0c0439b2c38c53662f83018949bc40c628134bf9afa7872347c1a8b	
+unesco-1337	1337	unesco-cultural/16	false	REVIEWED	a2e26d04fe77ee436af350d70354f1e137fda7543aea3b58ecc733f81fda31aa	
+unesco-1283	1283	unesco-cultural/16	false	REVIEWED	f3ec36d8e653a675ee3c3b17e1a1f2e58acd258cdf0f107da9a4565fe263a7fd	
+unesco-203	203	unesco-cultural/16	false	REVIEWED	f33bb9675da0ded5d8ffac426fd0cf17056fcb226cba18b6e90c4e5a5341ce49	
+unesco-228	228	unesco-cultural/16	false	REVIEWED	9c1a7455d51c04d7200dadc72084a577d62acb2931e38211f2f3f433ed680cfa	
+unesco-345	345	unesco-cultural/16	false	REVIEWED	c09249f2b74310090a34014cd24471a1efe3be2af6d1f80ab996903c0b306353	
+unesco-872	872	unesco-cultural/16	false	REVIEWED	5607a1c4e0dab4f677032fcc2d99afde4c8289b9fac626bdfbe57a5d64bcce2f	
+unesco-932	932	unesco-cultural/16	false	REVIEWED	31428ebd0ff941fa0fc882bc3def11ff5f42b59bb6859ac83d4820a0dffffcbe	
+unesco-1181	1181	unesco-cultural/16	false	REVIEWED	19a7c865733ca9613312d569064a5ac762820f5640c712a3be34f6c5bd529fa6	
+unesco-1725	1725	unesco-cultural/16	false	REVIEWED	0a8a546b7a259f2981491d32a2555d10cac55368c3b25e252364c7e056d1ef4f	
+sight-mont-saint-michel	mont-saint-michel	unesco-cultural/16	true	REVIEWED	c706f5ee081f08e9fb88a4ac63da795aa08ef70623b6d0cfbcb5cb5661816993	
+unesco-1635	1635	unesco-cultural/16	false	REVIEWED	2625a6b00e25dd2fcb0c55c8c3fd532836c79f8fdcfb9520199f32c5af420a38	
+unesco-1360	1360	unesco-cultural/16	false	REVIEWED	5910b2f8667a3fedd314310bba4940c4146fbedff61443a752b84d9567add98e	
+unesco-160	160	unesco-cultural/16	false	REVIEWED	0d7b21ea29e0d6308a455e8af9832e950975ff0e1b9c51ca15654435f563604a	
+sight-versailles	versailles	unesco-cultural/16	true	REVIEWED	dc5b8578b70585cd58d26d8d27956caf6e606562100f63dc8ff4fc4ff5380d79	
+unesco-600	600	unesco-cultural/16	false	REVIEWED	df36f26d6d773098d3079ce5be43d0c6fb51f53c14a51b38f7b4c2d51d97aac2	
+unesco-229	229	unesco-cultural/16	false	REVIEWED	dc44ed6b9eefb680b8b999a25bee8e9defaeca66aa2709081551222de3486446	
+unesco-344	344	unesco-cultural/16	false	REVIEWED	8978da64329e208666aafb7d92bb256e8b356bf7b23c3f9357d79fdde6a3bbdd	
+unesco-85	85	unesco-cultural/16	false	REVIEWED	1e2af3fe4df1d2f5cb26368999259068999fbdc167558aaa76eeae9db0243396	
+unesco-873	873	unesco-cultural/16	false	REVIEWED	573ec5debe5ce561de8d23318f9657dcffbc8b22a7576f77b362bc56f4c225b2	
+unesco-163	163	unesco-cultural/16	false	REVIEWED	839ed55d83ac276c2949d3841a819f0059126be8ea2f2ebe756c94b052832dce	
+unesco-868	868	unesco-cultural/16	false	REVIEWED	ce31a712066279c3846f92e3205ec6874207614491badef18a02fb3f39ec2824	
+unesco-1755	1755	unesco-cultural/16	false	REVIEWED	36afba3577f5a7862db91ecf7711060c6969a7ec8a6956c159860f5ec22667df	
+unesco-495	495	unesco-cultural/16	false	REVIEWED	90200bc3bbc48f6ef3477f5e96daec75073ba75aaa1c2d65f85b697cda5866f9	
+unesco-1153	1153	unesco-cultural/16	false	REVIEWED	a46a8d05f246d6ed82e08ac6dc28e25022bda1f3d0a8e23f611787a856801a77	
+unesco-1425	1425	unesco-cultural/16	false	REVIEWED	e3428dbcfc7173e2d7241490cf61ce5bb8a8a3e833b9a2289df8f1db9ce04af2	
+unesco-933	933	unesco-cultural/16	false	REVIEWED	30abc38e9538eb76ca905cb43f5acba01e3c226726ceeb5bb1810b14d41f73a7	
+unesco-1569	1569	unesco-cultural/16	false	REVIEWED	6a73dc874eac4b62d7c34a6c93b6498e78d66d0e7d6c49366e294bd728c64dc7	
+unesco-84	84	unesco-cultural/16	false	REVIEWED	67880c935c53ec23ecf22b826d317d7503ea5f5d969da8d2c888a86dcb41661d	
+sight-big-ben	big-ben	unesco-cultural/16	true	REVIEWED	3acaa7ee353944c08aabd188e54838fb940c6c4fd1f8fab01e9a5e3892a6326c	
+unesco-984	984	unesco-cultural/16	false	REVIEWED	a8432a8c2ea947a300c10d698ed2844459e40b62c21bdceb9678cb180d1be443	
+unesco-425	425	unesco-cultural/16	false	REVIEWED	a6c237080b5561e01430f013d7ef91f75e424939f4a403d2a94d2ebc9f996caa	

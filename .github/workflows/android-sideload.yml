@@ -126,4 +126,4 @@ jobs:
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/compare/$SHA...main" --jq .status | grep -Ex 'ahead|identical' >/dev/null
           gh release create "phone-$NUMBER" Tripventory.apk SHA256SUMS --prerelease --latest=false --target "$SHA" \
-            --title "Tripventory Android $NUMBER" --notes "Public Android test build · Tripventory CI #$NUMBER · $SHA · test backend · use synthetic data only"
+            --title "Tripventory Android $NUMBER" --notes "Public direct Android production build · Tripventory CI #$NUMBER · $SHA · existing production backend · signed phone distribution; not a Play Store release"

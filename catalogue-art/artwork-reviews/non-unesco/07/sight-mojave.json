@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mojave",
+    "svgSha256": "4c97abd424c00388f27579764c683904f5aea7d19b6547d13f38a25040549cdc",
+    "placeSha256": "1fe1ca1b95fcbe2b08781a2e93be0f95bd9d5b75f3384ee1a7492b3142538e8d",
+    "briefSha256": "f09ea4d69a5ee745c97049682c25466a84379216efd0942a00bd711ed1b81b96",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5265586cde808c6b8c95e68e57f74d8ebb92c18d92671c17707f1f091610ace1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6473684210526316,
+        "nearestArtKey": "sight-sonoran",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "branching Joshua trees",
+            "rounded rock piles",
+            "dry desert ground"
+        ],
+        "notes": "Two irregularly forked Joshua trees carry spiky leaf clusters at their branch tips. Rounded boulders rise behind them on dry sandy ground.",
+        "inputBinding": [
+            "4c97abd424c00388f27579764c683904f5aea7d19b6547d13f38a25040549cdc",
+            "1fe1ca1b95fcbe2b08781a2e93be0f95bd9d5b75f3384ee1a7492b3142538e8d",
+            "f09ea4d69a5ee745c97049682c25466a84379216efd0942a00bd711ed1b81b96",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5265586cde808c6b8c95e68e57f74d8ebb92c18d92671c17707f1f091610ace1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Atacama Desert",
+                    "Death Valley",
+                    "Gobi Desert",
+                    "Sonoran Desert",
+                    "Mojave Desert"
+                ],
+                "selectedCandidate": "Mojave Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Mojave Desert",
+                "inputBinding": [
+                    "4c97abd424c00388f27579764c683904f5aea7d19b6547d13f38a25040549cdc",
+                    "1fe1ca1b95fcbe2b08781a2e93be0f95bd9d5b75f3384ee1a7492b3142538e8d",
+                    "f09ea4d69a5ee745c97049682c25466a84379216efd0942a00bd711ed1b81b96",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5265586cde808c6b8c95e68e57f74d8ebb92c18d92671c17707f1f091610ace1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1dfb4942f3cce3fc95503c6023866c495a71f726b2f23f15e960522ae28126dd"
+            }
+        ]
+    }
+}

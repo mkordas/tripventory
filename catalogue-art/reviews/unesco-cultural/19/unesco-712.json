@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-712",
+  "placeSha256": "af65d90979da84112914b7bcf7538a96d216bb7000747937649702a59a38ac40",
+  "briefSha256": "cbd3b85d787d939e327173d1f8bfb4d67c5a2a4cc1c284f5a1ec2d86c50b719a",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "712-004",
+    "rationale": "Villa Almerico Capra — The villa’s repeated porticoes open onto the Veneto countryside."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Larotonda2009.JPG",
+      "title": "Larotonda2009.JPG",
+      "author": "Marco Bagarella",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Larotonda2009.JPG — Marco Bagarella, CC BY-SA 3.0",
+      "features": [
+        "two visible pedimented porticoes of Villa Almerico Capra",
+        "shallow central dome over a square block",
+        "tree-lined lawn"
+      ],
+      "representativeComponent": "Villa Almerico Capra",
+      "componentScope": "COMPONENT",
+      "componentRef": "712-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sitting_under_the_shade_in_front_of_Villa_Capra_detta_La_Rotonda.jpg",
+      "title": "Sitting under the shade in front of Villa Capra detta La Rotonda.jpg",
+      "author": "Mark Beston",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sitting under the shade in front of Villa Capra detta La Rotonda.jpg — Mark Beston, CC BY-SA 3.0",
+      "features": [
+        "two visible pedimented porticoes of Villa Almerico Capra",
+        "shallow central dome over a square block",
+        "tree-lined lawn"
+      ],
+      "representativeComponent": "Villa Almerico Capra",
+      "componentScope": "COMPONENT",
+      "componentRef": "712-004"
+    }
+  ]
+}

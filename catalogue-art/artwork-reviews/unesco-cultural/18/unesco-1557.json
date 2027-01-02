@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1557",
+    "svgSha256": "c293d56a2a59957212af4227fb055f0925d6047ece7ba58520d248f3ae189e69",
+    "placeSha256": "e1821a2fe3a546afe4a869d7f99d3633a2698a9bfa62e5d8270b52cbefbb717f",
+    "briefSha256": "1e26989b6deb983c7d97a6aa0f7cd1bc086c49871c9e684b537813e3dbc04170",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "85d41dd08f26829522536077b40c0d74a6cd7a13b83fad8791f84e2a0333f02c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.84,
+        "nearestArtKey": "sight-hokkaido",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low tundra flats cut by sinuous water channels",
+            "long inlet between projecting shoulders",
+            "rounded rocky ridges"
+        ],
+        "notes": "A winding channel crosses the tundra flats toward the narrow inlet between overlapping rocky slopes and low distant ridges.",
+        "inputBinding": [
+            "c293d56a2a59957212af4227fb055f0925d6047ece7ba58520d248f3ae189e69",
+            "e1821a2fe3a546afe4a869d7f99d3633a2698a9bfa62e5d8270b52cbefbb717f",
+            "1e26989b6deb983c7d97a6aa0f7cd1bc086c49871c9e684b537813e3dbc04170",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "85d41dd08f26829522536077b40c0d74a6cd7a13b83fad8791f84e2a0333f02c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single pale fall over a long fractured cliff",
+                    "open tapered Basque chalupa remains",
+                    "roofless stone church with a broken high end wall",
+                    "long turf roof merging into grass walls",
+                    "low tundra flats cut by sinuous water channels"
+                ],
+                "selectedCandidate": "low tundra flats cut by sinuous water channels",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "low tundra flats cut by sinuous water channels",
+                "inputBinding": [
+                    "c293d56a2a59957212af4227fb055f0925d6047ece7ba58520d248f3ae189e69",
+                    "e1821a2fe3a546afe4a869d7f99d3633a2698a9bfa62e5d8270b52cbefbb717f",
+                    "1e26989b6deb983c7d97a6aa0f7cd1bc086c49871c9e684b537813e3dbc04170",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "85d41dd08f26829522536077b40c0d74a6cd7a13b83fad8791f84e2a0333f02c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d0bdeef8f57c6bc3ed537afcce90c9be88506cb34f616e607741e68df020f5d8"
+            }
+        ]
+    }
+}

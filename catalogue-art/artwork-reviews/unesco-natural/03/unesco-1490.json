@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1490",
+    "svgSha256": "b14d1a8c2f417f6a62f5141be4c286f83416575811bb52eacb47b7ed2343204a",
+    "placeSha256": "6994b6c6b10109706f41bee4a833c5a9148cd1bf179da1304ea36c78cd319517",
+    "briefSha256": "843b4a6757457435a33ab2a89e6f11a5365ef6db36d01adb3ced2665771db3a7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3dff65965ac74d9ca12cc845a8d0f71840863b23322fa7d1d97e63e2339d9dd2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8241469816272966,
+        "nearestArtKey": "unesco-1745",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "juniper scrub scattered across a sloping meadow",
+            "snow streaks descending from a high crest",
+            "open mountain valley"
+        ],
+        "notes": "Dark juniper clumps scatter across the meadow falling from the left. Both views keep the valley open beneath streaks of snow descending from the high broken crest at right.",
+        "inputBinding": [
+            "b14d1a8c2f417f6a62f5141be4c286f83416575811bb52eacb47b7ed2343204a",
+            "6994b6c6b10109706f41bee4a833c5a9148cd1bf179da1304ea36c78cd319517",
+            "843b4a6757457435a33ab2a89e6f11a5365ef6db36d01adb3ced2665771db3a7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3dff65965ac74d9ca12cc845a8d0f71840863b23322fa7d1d97e63e2339d9dd2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-28c367ecd106",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired greater flamingos with long sinuous necks",
+                    "low forked saxaul with twisted woody base",
+                    "Bactrian deer silhouette beside riverine woodland",
+                    "juniper scrub scattered across a sloping meadow",
+                    "massive snowy Pamir peak above high plateau"
+                ],
+                "selectedCandidate": "massive snowy Pamir peak above high plateau",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "juniper scrub scattered across a sloping meadow",
+                "inputBinding": [
+                    "f96c552f315cad05ab082cd8c75975634fa558a3b593f497e402102a2324a042",
+                    "6994b6c6b10109706f41bee4a833c5a9148cd1bf179da1304ea36c78cd319517",
+                    "843b4a6757457435a33ab2a89e6f11a5365ef6db36d01adb3ced2665771db3a7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3dff65965ac74d9ca12cc845a8d0f71840863b23322fa7d1d97e63e2339d9dd2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c56d823b73f7cb720e1ddf2bb760f0c14dab7ab7af965965de6a9a1be68e3459"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "juniper scrub scattered across a sloping meadow",
+                    "massive snowy Pamir peak above high plateau",
+                    "Bactrian deer silhouette beside riverine woodland",
+                    "low forked saxaul with twisted woody base",
+                    "paired greater flamingos with long sinuous necks"
+                ],
+                "selectedCandidate": "juniper scrub scattered across a sloping meadow",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29b",
+                "testId": "g4-28c367ecd106",
+                "expectedAnswer": "juniper scrub scattered across a sloping meadow",
+                "inputBinding": [
+                    "b14d1a8c2f417f6a62f5141be4c286f83416575811bb52eacb47b7ed2343204a",
+                    "6994b6c6b10109706f41bee4a833c5a9148cd1bf179da1304ea36c78cd319517",
+                    "843b4a6757457435a33ab2a89e6f11a5365ef6db36d01adb3ced2665771db3a7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3dff65965ac74d9ca12cc845a8d0f71840863b23322fa7d1d97e63e2339d9dd2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5a989a44d208f4a478b0f9593e5dea6d8bfdf61e2513784601652f0fedeb2c70"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1501",
+    "svgSha256": "2bf83ea5c4d3a86791d18d27d220e123b1d0ecf7b271b596e5b98bb05d791142",
+    "placeSha256": "70c06ad802cb82c4d5dfafce049cc578f08bd2797c710d2b0f8f30b32fb00da9",
+    "briefSha256": "2e6e0aac6ef8baa403a9a8ee5528b808ed790ec64780ac193b59fe4bcf0ff1aa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "17adfb16d6f390f659e12f5eda4fdb84e99c5da4ade81b1e085cfdc19319ae0b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8356481481481481,
+        "nearestArtKey": "unesco-1103",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "massive irregular lintel over a dark portal",
+            "upright support slabs",
+            "low earth banks flanking the passage"
+        ],
+        "notes": "An irregular heavy cap spans upright slabs around a dark passage. Low sloping banks and projecting stones frame the approach.",
+        "inputBinding": [
+            "2bf83ea5c4d3a86791d18d27d220e123b1d0ecf7b271b596e5b98bb05d791142",
+            "70c06ad802cb82c4d5dfafce049cc578f08bd2797c710d2b0f8f30b32fb00da9",
+            "2e6e0aac6ef8baa403a9a8ee5528b808ed790ec64780ac193b59fe4bcf0ff1aa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "17adfb16d6f390f659e12f5eda4fdb84e99c5da4ade81b1e085cfdc19319ae0b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "repeating red-and-white voussoir horseshoe arches",
+                    "square Giralda shaft with a stepped belfry at right",
+                    "long Alhambra ridge of red walls and square towers",
+                    "massive irregular lintel over a dark portal",
+                    "three horseshoe openings carried on two slender columns"
+                ],
+                "selectedCandidate": "massive irregular lintel over a dark portal",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "massive irregular lintel over a dark portal",
+                "inputBinding": [
+                    "2bf83ea5c4d3a86791d18d27d220e123b1d0ecf7b271b596e5b98bb05d791142",
+                    "70c06ad802cb82c4d5dfafce049cc578f08bd2797c710d2b0f8f30b32fb00da9",
+                    "2e6e0aac6ef8baa403a9a8ee5528b808ed790ec64780ac193b59fe4bcf0ff1aa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "17adfb16d6f390f659e12f5eda4fdb84e99c5da4ade81b1e085cfdc19319ae0b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "56a1875b0c6139d182b138edfe221257166d3cfd573db250c02418fc5f67926e"
+            }
+        ]
+    }
+}

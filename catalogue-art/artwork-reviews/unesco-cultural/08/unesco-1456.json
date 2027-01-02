@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1456",
+    "svgSha256": "315fe6504691eb6c97c376d62b14e298774820aa1a59b3c82d2e682dad1d91dd",
+    "placeSha256": "ce616d31bf4d2a3073c335916f6dabb9293486f9cc66f09ada0f6b1f1304b84b",
+    "briefSha256": "a003cc4f9d0dfa7a87f54f565fffc83abdf107578796761e0da36261758b39fd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bd218dfc5af4f302f5f3a0f2c9224faaac0fbdf57aa297c35ebde5aab9ef2a89",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8138888888888889,
+        "nearestArtKey": "sight-jeju",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low rounded mudbrick partitions",
+            "deep angular room hollows",
+            "flat arid ground"
+        ],
+        "notes": "Rounded earthen ridges enclose angular pits. The front partition runs diagonally toward a broken end on the level, bare ground.",
+        "inputBinding": [
+            "315fe6504691eb6c97c376d62b14e298774820aa1a59b3c82d2e682dad1d91dd",
+            "ce616d31bf4d2a3073c335916f6dabb9293486f9cc66f09ada0f6b1f1304b84b",
+            "a003cc4f9d0dfa7a87f54f565fffc83abdf107578796761e0da36261758b39fd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bd218dfc5af4f302f5f3a0f2c9224faaac0fbdf57aa297c35ebde5aab9ef2a89",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic City of Yazd",
+                    "Shahr-i Sokhta",
+                    "Bam and its Cultural Landscape",
+                    "The Persian Qanat",
+                    "Cultural Landscape of Maymand"
+                ],
+                "selectedCandidate": "Shahr-i Sokhta",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "Shahr-i Sokhta",
+                "inputBinding": [
+                    "315fe6504691eb6c97c376d62b14e298774820aa1a59b3c82d2e682dad1d91dd",
+                    "ce616d31bf4d2a3073c335916f6dabb9293486f9cc66f09ada0f6b1f1304b84b",
+                    "a003cc4f9d0dfa7a87f54f565fffc83abdf107578796761e0da36261758b39fd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bd218dfc5af4f302f5f3a0f2c9224faaac0fbdf57aa297c35ebde5aab9ef2a89",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f03bff166188da81e511834c774540ea2c98688abfdaf369b966e0b75c698787"
+            }
+        ]
+    }
+}

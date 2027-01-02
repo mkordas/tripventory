@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-685",
+  "placeSha256": "6c6b4259b2c0a3a4e3b640e1c4e157be1c24065f627d06eeaf361c76dbc301a6",
+  "briefSha256": "e88990221e64083724c66288cf90561669dd68bcc69729bad42bdd4c09270324",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Female_Iberian_Lynx_%28Lynx_pardinus%29%2C_La_Lancha%2C_Parque_natural_de_la_Sierra_de_And%C3%BAjar%2C_Espa%C3%B1a_%2833022496950%29.jpg",
+      "title": "Female Iberian Lynx (Lynx pardinus), La Lancha, Parque natural de la Sierra de Andújar, España (33022496950).jpg",
+      "author": "Frank Vassen from Brussels, Belgium",
+      "licence": "CC BY 2.0",
+      "attribution": "Female Iberian Lynx (Lynx pardinus), La Lancha, Parque natural de la Sierra de Andújar, España (33022496950).jpg — Frank Vassen from Brussels, Belgium, CC BY 2.0",
+      "features": [
+        "Iberian lynx with tall ear tufts and flared cheek ruffs",
+        "spotted shoulders and pale muzzle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lynx_pardinus_-_Christoph_Moning_-_482334942.jpg",
+      "title": "Lynx pardinus - Christoph Moning - 482334942.jpg",
+      "author": "Christoph Moning",
+      "licence": "CC BY 4.0",
+      "attribution": "Lynx pardinus - Christoph Moning - 482334942.jpg — Christoph Moning, CC BY 4.0",
+      "features": [
+        "Iberian lynx with tall ear tufts and flared cheek ruffs",
+        "spotted shoulders and pale muzzle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

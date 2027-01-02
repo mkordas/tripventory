@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-231",
+  "placeSha256": "8dde42dc4a547cd65f66c34bd72025bb3134a63f148a2fbef125b40fc81def18",
+  "briefSha256": "c3fb42ed9dfa5effdb5a73e4db62c73509f0e564d42512684c623798be2f5c40",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Delhi_fort.jpg",
+      "title": "Delhi fort.jpg",
+      "author": "PerSona77",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Delhi fort.jpg — PerSona77, CC BY-SA 3.0",
+      "features": [
+        "paired domed octagonal towers above the red rampart",
+        "small white domes between slender pinnacles",
+        "crenellated outer wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lahori_Gate_with_Ramparts_-_Red_Fort_-_Delhi_2014-05-13_3126.JPG",
+      "title": "Lahori Gate with Ramparts - Red Fort - Delhi 2014-05-13 3126.JPG",
+      "author": "Biswarup Ganguly",
+      "licence": "CC BY 3.0",
+      "attribution": "Lahori Gate with Ramparts - Red Fort - Delhi 2014-05-13 3126.JPG — Biswarup Ganguly, CC BY 3.0",
+      "features": [
+        "paired domed octagonal towers above the red rampart",
+        "small white domes between slender pinnacles",
+        "crenellated outer wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

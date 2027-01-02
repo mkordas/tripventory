@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-tonga-tongatapu",
+    "svgSha256": "3de4eff22a850b9e1f1feaf110bc61220cd79266a635d4321b0f59334b3edfed",
+    "placeSha256": "bbde25168cd6c4a2cf321c3bcdd092f992919aaf0d950265e56fb588aa90dbc6",
+    "briefSha256": "b9a52d07ccb47e7a264f545dcd8a46cbdae8c5921ac0b528cc4392f053760f33",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ed85c5a2f3878459581fba6b2a4bbc84595237a2109b9d7ee7f4a79dd131ad1e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7558823529411764,
+        "nearestArtKey": "sight-milford-sound",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white plumes of seawater",
+            "low broken limestone ledges",
+            "flat wooded coast"
+        ],
+        "notes": "Three white jets recede along the broken low shelf at Mapu a Vaea. A short, rounded tree line marks the flat shore on the left, especially clear on the plate.",
+        "inputBinding": [
+            "3de4eff22a850b9e1f1feaf110bc61220cd79266a635d4321b0f59334b3edfed",
+            "bbde25168cd6c4a2cf321c3bcdd092f992919aaf0d950265e56fb588aa90dbc6",
+            "b9a52d07ccb47e7a264f545dcd8a46cbdae8c5921ac0b528cc4392f053760f33",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ed85c5a2f3878459581fba6b2a4bbc84595237a2109b9d7ee7f4a79dd131ad1e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "South Island, New Zealand",
+                    "Viti Levu",
+                    "Tahiti",
+                    "Bora Bora",
+                    "Tongatapu"
+                ],
+                "selectedCandidate": "Tongatapu",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Tongatapu",
+                "inputBinding": [
+                    "3de4eff22a850b9e1f1feaf110bc61220cd79266a635d4321b0f59334b3edfed",
+                    "bbde25168cd6c4a2cf321c3bcdd092f992919aaf0d950265e56fb588aa90dbc6",
+                    "b9a52d07ccb47e7a264f545dcd8a46cbdae8c5921ac0b528cc4392f053760f33",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ed85c5a2f3878459581fba6b2a4bbc84595237a2109b9d7ee7f4a79dd131ad1e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8442f918ec645b80828fabbf4d85c82a5863b2889d2ab442e18adf72c6207936"
+            }
+        ]
+    }
+}

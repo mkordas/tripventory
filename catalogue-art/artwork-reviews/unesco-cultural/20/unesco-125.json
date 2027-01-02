@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-125",
+    "svgSha256": "e3c77cf54776809eb735f4613e168d939c0cd766bc285fb29617f677c9a333f6",
+    "placeSha256": "0bc68d323d5019d356da26139b47bb94cc00f9dd59091424eeb80e6a7baf148a",
+    "briefSha256": "f6e4cb4e6d5137a41fc59b521db6d07eeff27771fc635052123bb9fd9615519e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "620796f2978a72b2c2b5ba3e82568a0c5fc7c2416bde219546c0b35b30a7b2da",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8387096774193549,
+        "nearestArtKey": "unesco-201",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "zigzag stone rampart descending the steep slope",
+            "red roofs far below",
+            "mountain-framed bay"
+        ],
+        "notes": "A zigzag parapet drops from the right toward a tight group of red roofs. Steep mountain silhouettes enclose the bay behind them.",
+        "inputBinding": [
+            "e3c77cf54776809eb735f4613e168d939c0cd766bc285fb29617f677c9a333f6",
+            "0bc68d323d5019d356da26139b47bb94cc00f9dd59091424eeb80e6a7baf148a",
+            "f6e4cb4e6d5137a41fc59b521db6d07eeff27771fc635052123bb9fd9615519e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "620796f2978a72b2c2b5ba3e82568a0c5fc7c2416bde219546c0b35b30a7b2da",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dubrovnik Old Town",
+                    "Old Bridge Area of the Old City of Mostar",
+                    "Stećci Medieval Tombstone Graveyards",
+                    "Natural and Culturo-Historical Region of Kotor",
+                    "Venetian Works of Defence between the 16th and 17th Centuries: Stato da Terra – Western Stato da Mar"
+                ],
+                "selectedCandidate": "Natural and Culturo-Historical Region of Kotor",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Natural and Culturo-Historical Region of Kotor",
+                "inputBinding": [
+                    "e3c77cf54776809eb735f4613e168d939c0cd766bc285fb29617f677c9a333f6",
+                    "0bc68d323d5019d356da26139b47bb94cc00f9dd59091424eeb80e6a7baf148a",
+                    "f6e4cb4e6d5137a41fc59b521db6d07eeff27771fc635052123bb9fd9615519e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "620796f2978a72b2c2b5ba3e82568a0c5fc7c2416bde219546c0b35b30a7b2da",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "21720d83f135eb620ccdc9019f5f7043d0ad9979215c5754481d9a9c093597c1"
+            }
+        ]
+    }
+}

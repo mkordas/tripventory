@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1099",
+    "svgSha256": "bd6dc161202abbbfc6f5729265db0f7443d3eb6b3d83b3b61cd3f5b103de90f0",
+    "placeSha256": "2dd9535f6b9ed609a2eb1fd64a4601277b2db1f3fa4088193501ed5d4ce9b033",
+    "briefSha256": "a3bc165ddc9afe7f35d2eb99e2ad97a3166298111fd60d90b4f08f0127f83546",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b29b66d5b6bb4c98ee3faabb1c7c98f92b1ad6bb8b5c6a6afd74331c32271d61",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7196969696969697,
+        "nearestArtKey": "sight-mount-roraima",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "golden rhinoceros artefact",
+            "single forward horn and raised tail",
+            "low rocky hill"
+        ],
+        "notes": "The single forward horn and raised tail match the golden rhinoceros. A low rocky ridge projects above its back.",
+        "inputBinding": [
+            "bd6dc161202abbbfc6f5729265db0f7443d3eb6b3d83b3b61cd3f5b103de90f0",
+            "2dd9535f6b9ed609a2eb1fd64a4601277b2db1f3fa4088193501ed5d4ce9b033",
+            "a3bc165ddc9afe7f35d2eb99e2ad97a3166298111fd60d90b4f08f0127f83546",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b29b66d5b6bb4c98ee3faabb1c7c98f92b1ad6bb8b5c6a6afd74331c32271d61",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Maloti-Drakensberg Park",
+                    "Mapungubwe Cultural Landscape",
+                    "Fossil Hominid Sites of South Africa",
+                    "Human Rights, Liberation and Reconciliation: Nelson Mandela Legacy Sites",
+                    "ǂKhomani Cultural Landscape"
+                ],
+                "selectedCandidate": "Mapungubwe Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Mapungubwe Cultural Landscape",
+                "inputBinding": [
+                    "bd6dc161202abbbfc6f5729265db0f7443d3eb6b3d83b3b61cd3f5b103de90f0",
+                    "2dd9535f6b9ed609a2eb1fd64a4601277b2db1f3fa4088193501ed5d4ce9b033",
+                    "a3bc165ddc9afe7f35d2eb99e2ad97a3166298111fd60d90b4f08f0127f83546",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b29b66d5b6bb4c98ee3faabb1c7c98f92b1ad6bb8b5c6a6afd74331c32271d61",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "961deb25d497520ff17a53df8799184fb9926636a3576d351bbdcb3f2086c357"
+            }
+        ]
+    }
+}

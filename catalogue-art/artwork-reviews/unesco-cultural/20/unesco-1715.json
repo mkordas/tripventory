@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1715",
+    "svgSha256": "e5dbf76b2e3c8657f1d174e5804de709a08be3f3ccca463e6598ce77c7c92be4",
+    "placeSha256": "bed764d8d04a96b066ef0671c93bcbb523f9bf4ee3c36d64771eeb4ac163e4c7",
+    "briefSha256": "2090541f942d0e2162c5b1296d6167c5ac1c535ca4eb348ca1a1cc4597dd0a48",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "992ac6b29572429c2b8844a2e2c854462b1003bd61f474c28d98bc2e2bfec5a9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8465011286681715,
+        "nearestArtKey": "unesco-216",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pale modernist apartment block with rounded corner beside a taller square edge",
+            "five recessed horizontal window bands",
+            "glazed shop base at the street junction"
+        ],
+        "notes": "Five window rows wrap a rounded corner beside a taller square edge. The dark glazed shop base turns with the street junction.",
+        "inputBinding": [
+            "e5dbf76b2e3c8657f1d174e5804de709a08be3f3ccca463e6598ce77c7c92be4",
+            "bed764d8d04a96b066ef0671c93bcbb523f9bf4ee3c36d64771eeb4ac163e4c7",
+            "2090541f942d0e2162c5b1296d6167c5ac1c535ca4eb348ca1a1cc4597dd0a48",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "992ac6b29572429c2b8844a2e2c854462b1003bd61f474c28d98bc2e2bfec5a9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Centennial Hall in Wrocław",
+                    "Gdynia Modernist City Centre",
+                    "Historic Centre of Warsaw",
+                    "Castle of the Teutonic Order in Malbork",
+                    "Medieval Town of Toruń"
+                ],
+                "selectedCandidate": "Gdynia Modernist City Centre",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Gdynia Modernist City Centre",
+                "inputBinding": [
+                    "e5dbf76b2e3c8657f1d174e5804de709a08be3f3ccca463e6598ce77c7c92be4",
+                    "bed764d8d04a96b066ef0671c93bcbb523f9bf4ee3c36d64771eeb4ac163e4c7",
+                    "2090541f942d0e2162c5b1296d6167c5ac1c535ca4eb348ca1a1cc4597dd0a48",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "992ac6b29572429c2b8844a2e2c854462b1003bd61f474c28d98bc2e2bfec5a9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e37f51429d410565e6260224125863fc712ad388721e24200f2e7dafe764dbfc"
+            }
+        ]
+    }
+}

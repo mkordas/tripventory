@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1290",
+  "placeSha256": "bb998cb59e2ef655b6d7080755e2a42814adde8a9a72a3094e3bfd51962f4b1b",
+  "briefSha256": "de4a8c8387ec21c9730cc24e442f02446563662376e2124e24cf6bd826b1ba89",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1290-002",
+    "rationale": "Chincua-Campanario-Chivati-Huacal — One open monarch represents the butterflies that overwinter in Chincua’s oyamel forest."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monarch_In_May.jpg",
+      "title": "Monarch In May.jpg",
+      "author": "Kenneth Dwain Harrelson",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Monarch In May.jpg — Kenneth Dwain Harrelson, CC BY-SA 3.0",
+      "features": [
+        "single open monarch butterfly",
+        "branching wing veins and spotted borders"
+      ],
+      "representativeComponent": "Chincua-Campanario-Chivati-Huacal",
+      "componentScope": "COMPONENT",
+      "componentRef": "1290-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Abies_religiosa_Chincua_5.jpg",
+      "title": "Abies religiosa Chincua 5.jpg",
+      "author": "hspauldi",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Abies religiosa Chincua 5.jpg — hspauldi, CC BY-SA 2.0",
+      "features": [
+        "oyamel fir spray"
+      ],
+      "representativeComponent": "Chincua-Campanario-Chivati-Huacal",
+      "componentScope": "COMPONENT",
+      "componentRef": "1290-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monarch_butterflies_%28Danaus_plexippus_plexippus%29_on_Oyamel_fir_%28Abies_religiosa%29_Piedra_Herrada.jpg",
+      "title": "Monarch butterflies (Danaus plexippus plexippus) on Oyamel fir (Abies religiosa) Piedra Herrada.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Monarch butterflies (Danaus plexippus plexippus) on Oyamel fir (Abies religiosa) Piedra Herrada.jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "oyamel fir spray"
+      ],
+      "representativeComponent": "Chincua-Campanario-Chivati-Huacal",
+      "componentScope": "COMPONENT",
+      "componentRef": "1290-002"
+    }
+  ]
+}

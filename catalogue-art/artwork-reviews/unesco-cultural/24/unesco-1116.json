@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1116",
+    "svgSha256": "3744c82cf4171faf916001a8a13de8c2684991d6c00d27980ef7c212ac4ba51c",
+    "placeSha256": "fe5cb937349b4677f25b262169f84e81e6f4dea6d4127e1de6d85a28d47117c8",
+    "briefSha256": "ad6a23da2a4d7bf35b3d5eb32cca5af726794a435207edfd5c419b6360fe5009",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f8d23731de4e795973bdbf99c5b624f824231540ddb059d9a6bbd249b65fccb8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8435897435897436,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "arched multicoloured beds of Cerro de los Siete Colores",
+            "dry valley below taller muted ridges",
+            "small houses among trees"
+        ],
+        "notes": "Rust and pale strata arch around a central cleft below taller muted ridges. Trees and small roofed houses occupy the dry valley floor.",
+        "inputBinding": [
+            "3744c82cf4171faf916001a8a13de8c2684991d6c00d27980ef7c212ac4ba51c",
+            "fe5cb937349b4677f25b262169f84e81e6f4dea6d4127e1de6d85a28d47117c8",
+            "ad6a23da2a4d7bf35b3d5eb32cca5af726794a435207edfd5c419b6360fe5009",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f8d23731de4e795973bdbf99c5b624f824231540ddb059d9a6bbd249b65fccb8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jesuit Missions of the Guaranis: San Ignacio Mini, Santa Ana, Nuestra Señora de Loreto and Santa Maria Mayor (Argentina), Ruins of Sao Miguel das Missoes (Brazil)",
+                    "Quebrada de Humahuaca",
+                    "Jesuit Block and Estancias of Córdoba",
+                    "ESMA Museum and Site of Memory – Former Clandestine Centre of Detention, Torture and Extermination",
+                    "Qhapaq Ñan, Andean Road System"
+                ],
+                "selectedCandidate": "Quebrada de Humahuaca",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Quebrada de Humahuaca",
+                "inputBinding": [
+                    "3744c82cf4171faf916001a8a13de8c2684991d6c00d27980ef7c212ac4ba51c",
+                    "fe5cb937349b4677f25b262169f84e81e6f4dea6d4127e1de6d85a28d47117c8",
+                    "ad6a23da2a4d7bf35b3d5eb32cca5af726794a435207edfd5c419b6360fe5009",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f8d23731de4e795973bdbf99c5b624f824231540ddb059d9a6bbd249b65fccb8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "082d199bb5fbcdb1f8b9b73e1cf508a36d63fe242e1832e13e93acc74d7d0473"
+            }
+        ]
+    }
+}

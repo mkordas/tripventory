@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1744",
+  "placeSha256": "a929f80f8fe4bdd91eb25980ccaa7e1bbfd8b72075e71faadcdf6907904bece5",
+  "briefSha256": "08cd6a3f4bd4f8527d7d88cb85a44bee8c79ad56321492620514968bb12d87e3",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1744-001",
+    "rationale": "Kaldar Cave (1744-001) — A narrow grassy shelf leads into a broad opening below the tilted layers of rock."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kaldar_Cave_13960217_01.jpg",
+      "title": "Kaldar Cave 13960217 01.jpg",
+      "author": "سعید سرشار",
+      "licence": "CC BY 4.0",
+      "attribution": "Kaldar Cave 13960217 01.jpg — سعید سرشار, CC BY 4.0",
+      "features": [
+        "low dark cave under a sloping rock lip",
+        "thick fractured beds of limestone",
+        "grassy threshold"
+      ],
+      "representativeComponent": "Kaldar Cave (1744-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1744-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kaldar_Cave_13960217_02.jpg",
+      "title": "Kaldar Cave 13960217 02.jpg",
+      "author": "سعید سرشار",
+      "licence": "CC BY 4.0",
+      "attribution": "Kaldar Cave 13960217 02.jpg — سعید سرشار, CC BY 4.0",
+      "features": [
+        "low dark cave under a sloping rock lip",
+        "thick fractured beds of limestone",
+        "grassy threshold"
+      ],
+      "representativeComponent": "Kaldar Cave (1744-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1744-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kaldar_cave_in_luristan%2C_khorramabad_valley.jpg",
+      "title": "Kaldar cave in luristan, khorramabad valley.jpg",
+      "author": "Bahareh73",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kaldar cave in luristan, khorramabad valley.jpg — Bahareh73, CC BY-SA 4.0",
+      "features": [
+        "low dark cave under a sloping rock lip",
+        "thick fractured beds of limestone",
+        "grassy threshold"
+      ],
+      "representativeComponent": "Kaldar Cave (1744-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1744-001"
+    }
+  ]
+}

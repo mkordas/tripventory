@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-tierra-del-fuego",
+    "svgSha256": "7acb81a5b0e17aef3644c54b584db45ac5c4aa9821763de1949519eff78e3413",
+    "placeSha256": "0e7788806cb0f79ca3e7a0c712a466b10de5872cb923dafba96b271eff3be205",
+    "briefSha256": "67ae3b13e70154f1df8b32ce1d5ddfafcce0f33944aba04057bfd9303525a840",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d6b744428c3ae68d789bf5f92f1a8bfde235ee675f530cb556539422fd17ccc9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/andes8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8373702422145328,
+        "nearestArtKey": "sight-atacama",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "snowy mountain shoreline",
+            "cold channel water",
+            "wind-shaped southern forest"
+        ],
+        "notes": "The tree on the left point bends sideways with its crown swept left. Cold teal water separates the rocky foreground from a distant shoreline backed by snowy peaks.",
+        "inputBinding": [
+            "7acb81a5b0e17aef3644c54b584db45ac5c4aa9821763de1949519eff78e3413",
+            "0e7788806cb0f79ca3e7a0c712a466b10de5872cb923dafba96b271eff3be205",
+            "67ae3b13e70154f1df8b32ce1d5ddfafcce0f33944aba04057bfd9303525a840",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d6b744428c3ae68d789bf5f92f1a8bfde235ee675f530cb556539422fd17ccc9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tierra del Fuego",
+                    "Galápagos Islands",
+                    "Saint Lucia",
+                    "Easter Island",
+                    "Jamaica"
+                ],
+                "selectedCandidate": "Tierra del Fuego",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Tierra del Fuego",
+                "inputBinding": [
+                    "7acb81a5b0e17aef3644c54b584db45ac5c4aa9821763de1949519eff78e3413",
+                    "0e7788806cb0f79ca3e7a0c712a466b10de5872cb923dafba96b271eff3be205",
+                    "67ae3b13e70154f1df8b32ce1d5ddfafcce0f33944aba04057bfd9303525a840",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d6b744428c3ae68d789bf5f92f1a8bfde235ee675f530cb556539422fd17ccc9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4411f0c507d636dc94702e359aa2503eaf41a55265e2d9c8e4ce9b0914eeccdc"
+            }
+        ]
+    }
+}

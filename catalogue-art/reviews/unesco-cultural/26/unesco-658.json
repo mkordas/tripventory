@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-658",
+  "placeSha256": "f9cb8bfed28b2f724e8e78606e31188b786d23d9087a87c9a9c9e1869078b6dc",
+  "briefSha256": "cd7bd2d0b8849fdef0dfe5bb03bc2aac0996209d610d133aec6adb6ca09b57ae",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "658-001",
+    "rationale": "Coro (658-001) — A red plinth turns the yellow corner opposite a long green-edged wall."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Calle_empredrada_de_Coro.JPG",
+      "title": "Calle empredrada de Coro.JPG",
+      "author": "Juan Carlo Castillo Ortega",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Calle empredrada de Coro.JPG — Juan Carlo Castillo Ortega, CC BY-SA 3.0",
+      "features": [
+        "yellow and pale low houses with tiled eaves",
+        "contrasting base bands and tall barred windows",
+        "pointed church tower down the lane"
+      ],
+      "representativeComponent": "Coro (658-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "658-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Calle_de_Coro.JPG",
+      "title": "Calle de Coro.JPG",
+      "author": "Grégory David Escobar Fernández from Caracas, Venezuela",
+      "licence": "CC BY 2.0",
+      "attribution": "Calle de Coro.JPG — Grégory David Escobar Fernández from Caracas, Venezuela, CC BY 2.0",
+      "features": [
+        "contrasting base bands and tall barred windows"
+      ],
+      "representativeComponent": "Coro (658-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "658-001"
+    }
+  ]
+}

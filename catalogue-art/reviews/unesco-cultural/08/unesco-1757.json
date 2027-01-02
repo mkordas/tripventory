@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1757",
+  "placeSha256": "450202e1d6b7db5da63fd1ae4d3aa266db72433828148aab759f5514ac9a6534",
+  "briefSha256": "bc436f949f06f74d070db11837da42bd062f62cde2714c7bb1207f622619b5f2",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1757-013",
+    "rationale": "Fujiwara Palace Site (1757-013) — Modern markers indicate the lost gate footprint on open ground."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fujiwara_Palace%2C_Choudouin_Toumon.jpg",
+      "title": "Fujiwara Palace, Choudouin Toumon.jpg",
+      "author": "Saigen Jiro",
+      "licence": "CC0 1.0",
+      "attribution": "Fujiwara Palace, Choudouin Toumon.jpg — Saigen Jiro, CC0 1.0",
+      "features": [
+        "short round red posts in receding rows",
+        "pale circular footings",
+        "open grass field"
+      ],
+      "representativeComponent": "Fujiwara Palace Site (1757-013)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1757-013"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fujiwara_Palace%2C_Choudouin_Saimon.jpg",
+      "title": "Fujiwara Palace, Choudouin Saimon.jpg",
+      "author": "Saigen Jiro",
+      "licence": "CC0 1.0",
+      "attribution": "Fujiwara Palace, Choudouin Saimon.jpg — Saigen Jiro, CC0 1.0",
+      "features": [
+        "short round red posts in receding rows",
+        "pale circular footings",
+        "open grass field"
+      ],
+      "representativeComponent": "Fujiwara Palace Site (1757-013)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1757-013"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fujiwara-kyo_Kashihara_Nara_pref_Japan03bs5.jpg",
+      "title": "Fujiwara-kyo Kashihara Nara pref Japan03bs5.jpg",
+      "author": "663highland",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fujiwara-kyo Kashihara Nara pref Japan03bs5.jpg — 663highland, CC BY-SA 3.0",
+      "features": [
+        "short round red posts in receding rows",
+        "open grass field"
+      ],
+      "representativeComponent": "Fujiwara Palace Site (1757-013)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1757-013"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1492",
+    "svgSha256": "21b660858345889c7931429888fb39033840ed7be1870d61ca4564ebef17af16",
+    "placeSha256": "a33df186fbfb534d8cf40d6b49380ceb086a430f9644b8ca7978046651825d6f",
+    "briefSha256": "23cbcf87cbbd8da2bd9f40d63ca22a163521408c221e7a5c8eac03b4151f7d42",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "23ba7d768fe8437ccf824020196c5a88125210451fd89bdb759f0013b8a1f7ed",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8489425981873112,
+        "nearestArtKey": "sight-gasherbrum-ii",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving courses of dry-stone terraces",
+            "scattered orchard trees",
+            "pale hillside houses above"
+        ],
+        "notes": "Light houses with dark windows line the hill above scattered orchard trees and sweeping bands of stone retaining walls.",
+        "inputBinding": [
+            "21b660858345889c7931429888fb39033840ed7be1870d61ca4564ebef17af16",
+            "a33df186fbfb534d8cf40d6b49380ceb086a430f9644b8ca7978046651825d6f",
+            "23cbcf87cbbd8da2bd9f40d63ca22a163521408c221e7a5c8eac03b4151f7d42",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "23ba7d768fe8437ccf824020196c5a88125210451fd89bdb759f0013b8a1f7ed",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tiny door beneath a tall blocked portal",
+                    "irregular pale salt shelf",
+                    "round stone tower remains below trench edges",
+                    "high rectangular stone enclosure with projecting pilasters",
+                    "curving courses of dry-stone terraces"
+                ],
+                "selectedCandidate": "curving courses of dry-stone terraces",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "curving courses of dry-stone terraces",
+                "inputBinding": [
+                    "21b660858345889c7931429888fb39033840ed7be1870d61ca4564ebef17af16",
+                    "a33df186fbfb534d8cf40d6b49380ceb086a430f9644b8ca7978046651825d6f",
+                    "23cbcf87cbbd8da2bd9f40d63ca22a163521408c221e7a5c8eac03b4151f7d42",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "23ba7d768fe8437ccf824020196c5a88125210451fd89bdb759f0013b8a1f7ed",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1cf7f9e5f4714bbb89d3a27f724ed08594368e93285e800731ebc10d20c214cc"
+            }
+        ]
+    }
+}

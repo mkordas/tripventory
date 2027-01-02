@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-299",
+  "placeSha256": "67818435f0ecbd853d0a6743311c38c2b62640580c89765d51bbdb33dbb3e272",
+  "briefSha256": "a86880c66b371df1dc3de7b6ea1a786ccf6afb16179af5f719f37b48f7d6af40",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Al-Bass_Arch_Site_P1010062.JPG",
+      "title": "Al-Bass Arch Site P1010062.JPG",
+      "author": "No machine-readable author provided. Matze187 assumed (based on copyright claims).",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Al-Bass Arch Site P1010062.JPG — No machine-readable author provided. Matze187 assumed (based on copyright claims)., CC BY-SA 3.0",
+      "features": [
+        "single round triumphal arch",
+        "shallow triangular pediment",
+        "road among low stone ruins"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roman_Triumphal_Arch_Tyre_Lebanon.jpg",
+      "title": "Roman Triumphal Arch Tyre Lebanon.jpg",
+      "author": "No machine-readable author provided. HusseinKefel assumed (based on copyright claims).",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Roman Triumphal Arch Tyre Lebanon.jpg — No machine-readable author provided. HusseinKefel assumed (based on copyright claims)., CC BY-SA 3.0",
+      "features": [
+        "single round triumphal arch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Al-Bass_Arch_Site_P1010056.JPG",
+      "title": "Al-Bass Arch Site P1010056.JPG",
+      "author": "No machine-readable author provided. Matze187 assumed (based on copyright claims).",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Al-Bass Arch Site P1010056.JPG — No machine-readable author provided. Matze187 assumed (based on copyright claims)., CC BY-SA 3.0",
+      "features": [
+        "road among low stone ruins"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

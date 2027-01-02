@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-974",
+  "placeSha256": "5f517c0b1925ad14313b5067b4de4f4933e134981203655fd18c48ed448fbc6f",
+  "briefSha256": "994a3fcb5ba117d688e0f37e7c1b8ca535c1992930fd209be149c822ce492ac1",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:StGeorgReichenau-pjt.jpg",
+      "title": "StGeorgReichenau-pjt.jpg",
+      "author": "Pjt56",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "StGeorgReichenau-pjt.jpg — Pjt56, CC BY-SA 4.0",
+      "features": [
+        "square crossing tower with a steep pyramidal cap",
+        "pale stepped nave and aisle under separate tiled roofs",
+        "bands of low field crops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sanktgeorgsundgem%C3%BCsefelder.jpg",
+      "title": "Sanktgeorgsundgemüsefelder.jpg",
+      "author": "Jfg284 at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Sanktgeorgsundgemüsefelder.jpg — Jfg284 at English Wikipedia, Public domain",
+      "features": [
+        "square crossing tower with a steep pyramidal cap",
+        "bands of low field crops"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

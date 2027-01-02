@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1192",
+  "placeSha256": "96307a0a2ce931078a773dac0bd8150e744991fa95849f5e2dacfdb9446b78da",
+  "briefSha256": "a20b3183fc8d37c87fd5b60b483c39e8e3631a61910352f66d88951e62d7a604",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/south10",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1192-001",
+    "rationale": "Core zone 1 (1192ter-001; pinned 1192-001) — Successive walls surround the archaeological tell at Qal’at al-Bahrain."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bahrain_Fort_March_2015.JPG",
+      "title": "Bahrain Fort March 2015.JPG",
+      "author": "Martin Falbisoner",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bahrain Fort March 2015.JPG — Martin Falbisoner, CC BY-SA 4.0",
+      "features": [
+        "projecting rounded bastion",
+        "long low fort walls",
+        "dry moat"
+      ],
+      "representativeComponent": "Core zone 1 (1192ter-001; pinned 1192-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1192-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bahrain_Fort_%28Panorama_View%29.jpg",
+      "title": "Bahrain Fort (Panorama View).jpg",
+      "author": "Jacobs - Creative Bees",
+      "licence": "CC BY 2.0",
+      "attribution": "Bahrain Fort (Panorama View).jpg — Jacobs - Creative Bees, CC BY 2.0",
+      "features": [
+        "long low fort walls"
+      ],
+      "representativeComponent": "Core zone 1 (1192ter-001; pinned 1192-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1192-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Manama_Qal%27at_al-Bahrain_Moat_3.jpg",
+      "title": "Manama Qal'at al-Bahrain Moat 3.jpg",
+      "author": "Zairon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Manama Qal'at al-Bahrain Moat 3.jpg — Zairon, CC BY-SA 4.0",
+      "features": [
+        "dry moat"
+      ],
+      "representativeComponent": "Core zone 1 (1192ter-001; pinned 1192-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1192-001"
+    }
+  ]
+}

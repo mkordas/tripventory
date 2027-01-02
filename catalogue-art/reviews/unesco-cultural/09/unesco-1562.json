@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1562",
+  "placeSha256": "df64559bc8658b7ec8729ad5f7e94ea9fb82a8741448834439b7af2d8f539993",
+  "briefSha256": "b1e63c7f68e3d5542e769228179dcc01c0994f23f173c4b5cf9034a64f4e1b1e",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1562-001",
+    "rationale": "Daeungjeon, Tongdosa Temple (1562-001) — Daeungjeon’s intersecting ridges shape the main hall at Tongdosa."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Korea-Tongdosa-09.jpg",
+      "title": "Korea-Tongdosa-09.jpg",
+      "author": "Steve46814 (talk)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Korea-Tongdosa-09.jpg — Steve46814 (talk), CC BY-SA 3.0",
+      "features": [
+        "asymmetric roof with an off-centre triangular gable",
+        "timber doors on a low stone platform",
+        "freestanding stone lantern"
+      ],
+      "representativeComponent": "Daeungjeon, Tongdosa Temple (1562-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1562-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Korea-Tongdosa-02.jpg",
+      "title": "Korea-Tongdosa-02.jpg",
+      "author": "Steve46814 (talk)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Korea-Tongdosa-02.jpg — Steve46814 (talk), CC BY-SA 3.0",
+      "features": [
+        "asymmetric roof with an off-centre triangular gable"
+      ],
+      "representativeComponent": "Daeungjeon, Tongdosa Temple (1562-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1562-001"
+    }
+  ]
+}

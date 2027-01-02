@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-850",
+  "placeSha256": "397a62f32612e444e6afa836f85f3cb331738859dc1a98dd4293cedbd91b0fbe",
+  "briefSha256": "50ce10a2ae928293af68011bff67d2b5917c999cd5bc5bf71396fb1c865e29f2",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "850-001",
+    "rationale": "Ouadi Qadisha, Mar Elisha (850-001) — Mar Elisha clings to a shelf in the steep walls of Ouadi Qadisha."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Monastery_of_Mar_Elisha_2%2C_Kadisha_Valley%2C_Lebanon.jpg",
+      "title": "The Monastery of Mar Elisha 2, Kadisha Valley, Lebanon.jpg",
+      "author": "Vyacheslav Argenberg",
+      "licence": "CC BY 4.0",
+      "attribution": "The Monastery of Mar Elisha 2, Kadisha Valley, Lebanon.jpg — Vyacheslav Argenberg, CC BY 4.0",
+      "features": [
+        "pale monastery beneath a cliff recess",
+        "rows of narrow windows",
+        "wooded terraced slopes"
+      ],
+      "representativeComponent": "Ouadi Qadisha, Mar Elisha (850-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "850-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qadisha_Valley%2C_Aerial_View_From_Qannoubine_Monastery.jpg",
+      "title": "Qadisha Valley, Aerial View From Qannoubine Monastery.jpg",
+      "author": "Evan Williams",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Qadisha Valley, Aerial View From Qannoubine Monastery.jpg — Evan Williams, CC BY-SA 4.0",
+      "features": [
+        "wooded terraced slopes"
+      ],
+      "representativeComponent": "Ouadi Qadisha, Mar Elisha (850-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "850-001"
+    }
+  ]
+}

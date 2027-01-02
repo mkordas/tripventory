@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-911",
+  "placeSha256": "0e2773efe0e99e9fcaba19e4524e4e0106789929edc83b994e2db6062d21aed2",
+  "briefSha256": "7357dcecb14a1ec7be97b3e5fddf691f5834cd717e23d744aea5215f299c0e7f",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "911-001",
+    "rationale": "Mount Wuyi (Part 1) (911bis-001, pinned 911-001) — A pale bar marks the turn where the stream doubles back beneath the cliffs."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:China_Wuyishan_River_View.jpg",
+      "title": "China Wuyishan River View.jpg",
+      "author": "Lennartbj",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "China Wuyishan River View.jpg — Lennartbj, CC BY-SA 4.0",
+      "features": [
+        "green river wrapping a steep wooded spur",
+        "rounded rock walls",
+        "pale gravel bank"
+      ],
+      "representativeComponent": "Mount Wuyi (Part 1) (911bis-001, pinned 911-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "911-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jiuqu_Brook_in_Wuyi_Mountains.jpg",
+      "title": "Jiuqu Brook in Wuyi Mountains.jpg",
+      "author": "John Lian",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jiuqu Brook in Wuyi Mountains.jpg — John Lian, CC BY-SA 4.0",
+      "features": [
+        "green river wrapping a steep wooded spur",
+        "pale gravel bank"
+      ],
+      "representativeComponent": "Mount Wuyi (Part 1) (911bis-001, pinned 911-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "911-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:China_Wuyishan_River_Rafting.jpg",
+      "title": "China Wuyishan River Rafting.jpg",
+      "author": "Lennartbj",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "China Wuyishan River Rafting.jpg — Lennartbj, CC BY-SA 4.0",
+      "features": [
+        "green river wrapping a steep wooded spur",
+        "rounded rock walls",
+        "pale gravel bank"
+      ],
+      "representativeComponent": "Mount Wuyi (Part 1) (911bis-001, pinned 911-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "911-001"
+    }
+  ]
+}

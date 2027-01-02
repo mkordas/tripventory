@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-170",
+    "svgSha256": "1c9e5b082090e6016ab6f720620563f80a4f7820db5019428a5c069d2bc232ba",
+    "placeSha256": "a3b203e92f6b1866ff24953cb60ec09718a547601eab77a66735dcb39dff5442",
+    "briefSha256": "b2a253fc151db240b11160e28749d96cb881632c4bb9a4f0fb5717ccb2f9449b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4f32ec4c44ed0f6f0d744c022f0b79b1c67f7b8b1c5bec2360ffb7715da550de",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8380462724935732,
+        "nearestArtKey": "sight-kakadu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "dense round tanning vats",
+            "straight narrow dividing aisles",
+            "pale flat-roofed buildings"
+        ],
+        "notes": "Dark circular vats with contrasting rims fill the foreground. Straight pale paths divide the groups below closely packed flat-roofed houses.",
+        "inputBinding": [
+            "1c9e5b082090e6016ab6f720620563f80a4f7820db5019428a5c069d2bc232ba",
+            "a3b203e92f6b1866ff24953cb60ec09718a547601eab77a66735dcb39dff5442",
+            "b2a253fc151db240b11160e28749d96cb881632c4bb9a4f0fb5717ccb2f9449b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4f32ec4c44ed0f6f0d744c022f0b79b1c67f7b8b1c5bec2360ffb7715da550de",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "unfinished square Hassan Tower",
+                    "receding round-arched arcade",
+                    "whitewashed houses",
+                    "dense round tanning vats",
+                    "central horseshoe gateway"
+                ],
+                "selectedCandidate": "dense round tanning vats",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "dense round tanning vats",
+                "inputBinding": [
+                    "1c9e5b082090e6016ab6f720620563f80a4f7820db5019428a5c069d2bc232ba",
+                    "a3b203e92f6b1866ff24953cb60ec09718a547601eab77a66735dcb39dff5442",
+                    "b2a253fc151db240b11160e28749d96cb881632c4bb9a4f0fb5717ccb2f9449b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4f32ec4c44ed0f6f0d744c022f0b79b1c67f7b8b1c5bec2360ffb7715da550de",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "933b345a395e83a520c75ae005c833953c38e65e6e4d31f682d494269257dc3b"
+            }
+        ]
+    }
+}

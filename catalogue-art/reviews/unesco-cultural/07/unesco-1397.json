@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1397",
+  "placeSha256": "6e504228c98f277d04e0b84bc4e38f76877fda22d6ba51dd906eadee535aa6e8",
+  "briefSha256": "c8e2b1f30edc4ab0fe1cc18840dfa3c507481fb876dd29d216f195197eee863c",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jameh_Mosque_of_Isfahan_-_Western_Iwan_01.jpg",
+      "title": "Jameh Mosque of Isfahan - Western Iwan 01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jameh Mosque of Isfahan - Western Iwan 01.jpg — Bernard Gagnon, CC BY-SA 4.0",
+      "features": [
+        "deep pointed iwan with a small roof pavilion",
+        "faceted vault within a tiled rectangular frame",
+        "two levels of smaller arches on either side"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iran_-_Ispahan_-_Mosqu%C3%A9e_du_vendredi_%289259640517%29.jpg",
+      "title": "Iran - Ispahan - Mosquée du vendredi (9259640517).jpg",
+      "author": "Jeanne Menj",
+      "licence": "CC BY 2.0",
+      "attribution": "Iran - Ispahan - Mosquée du vendredi (9259640517).jpg — Jeanne Menj, CC BY 2.0",
+      "features": [
+        "two levels of smaller arches on either side"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

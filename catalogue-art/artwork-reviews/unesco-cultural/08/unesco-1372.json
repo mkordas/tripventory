@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1372",
+    "svgSha256": "1a304b0f2e7052bd0e8d9584d063669447ace390180adc32a3ad7046829601a3",
+    "placeSha256": "0746c0090581524ef8569ff1332cff5324a7933e6ce3d30aa21ff360e960a721",
+    "briefSha256": "6562699c14276224b8de6c1cbf48c3a6dab8b3563f9084d008da212f316f3204",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ab9bfd0bb074f7d31ac554394980a8ebf03fd848a98fb2d2a44b81d489cddee6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8429203539823009,
+        "nearestArtKey": "unesco-231",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "straight fountain channel",
+            "tall trees and clipped hedges",
+            "flat-roofed pavilion with central pointed bay"
+        ],
+        "notes": "The straight channel and line of jets lead between hedges and tall trees to a pointed central bay under the pavilion's flat roof.",
+        "inputBinding": [
+            "1a304b0f2e7052bd0e8d9584d063669447ace390180adc32a3ad7046829601a3",
+            "0746c0090581524ef8569ff1332cff5324a7933e6ce3d30aa21ff360e960a721",
+            "6562699c14276224b8de6c1cbf48c3a6dab8b3563f9084d008da212f316f3204",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ab9bfd0bb074f7d31ac554394980a8ebf03fd848a98fb2d2a44b81d489cddee6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow water channel widening towards the viewer",
+                    "straight fountain channel",
+                    "rectangular windcatchers with deep vertical air slots",
+                    "small gabled stone chamber on six diminishing stone tiers",
+                    "deep pointed iwan with a small roof pavilion"
+                ],
+                "selectedCandidate": "straight fountain channel",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "straight fountain channel",
+                "inputBinding": [
+                    "1a304b0f2e7052bd0e8d9584d063669447ace390180adc32a3ad7046829601a3",
+                    "0746c0090581524ef8569ff1332cff5324a7933e6ce3d30aa21ff360e960a721",
+                    "6562699c14276224b8de6c1cbf48c3a6dab8b3563f9084d008da212f316f3204",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ab9bfd0bb074f7d31ac554394980a8ebf03fd848a98fb2d2a44b81d489cddee6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "49695435820fa37268b0128f65055aa138bee8c28b43a90923406855d170125a"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-228",
+    "svgSha256": "9c1a7455d51c04d7200dadc72084a577d62acb2931e38211f2f3f433ed680cfa",
+    "placeSha256": "a8bcf132d2c6614f867808b7930c5b2f6fc713717c5f967e6200fe4cbf869ff9",
+    "briefSha256": "53479d5180692314365ec727e8429e2be68b306381b42569dcca9970d4febd69",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ab813b9b53d8a7b09d56272ecca38e4759f6a9223c5274079b1d93574440637f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8163265306122449,
+        "nearestArtKey": "sight-forbidden-city",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "crenellated square tower at the left of a recessed court",
+            "twin pointed turrets above the entrance",
+            "tall blind arches along the walls"
+        ],
+        "notes": "The battlemented square tower anchors the left return of the recessed court. Two pointed caps mark the entry and tall recessed arches line both wings.",
+        "inputBinding": [
+            "9c1a7455d51c04d7200dadc72084a577d62acb2931e38211f2f3f433ed680cfa",
+            "a8bcf132d2c6614f867808b7930c5b2f6fc713717c5f967e6200fe4cbf869ff9",
+            "53479d5180692314365ec727e8429e2be68b306381b42569dcca9970d4febd69",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ab813b9b53d8a7b09d56272ecca38e4759f6a9223c5274079b1d93574440637f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Pont du Gard (Roman Aqueduct)",
+                    "Roman Theatre and its Surroundings and the \"Triumphal Arch\" of Orange",
+                    "Arles, Roman and Romanesque Monuments",
+                    "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge",
+                    "The Maison Carrée of Nîmes"
+                ],
+                "selectedCandidate": "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge",
+                "inputBinding": [
+                    "9c1a7455d51c04d7200dadc72084a577d62acb2931e38211f2f3f433ed680cfa",
+                    "a8bcf132d2c6614f867808b7930c5b2f6fc713717c5f967e6200fe4cbf869ff9",
+                    "53479d5180692314365ec727e8429e2be68b306381b42569dcca9970d4febd69",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ab813b9b53d8a7b09d56272ecca38e4759f6a9223c5274079b1d93574440637f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dad86dffe43f7c21f469940dfaf5d2f180b435976fb79ae70a162aaec086d29b"
+            }
+        ]
+    }
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-702",
+  "placeSha256": "b360c93fa5d8bdeec6c53bcbb44150867393bb9b9777aa1e086e67389d805c2b",
+  "briefSha256": "ea2f53e3a93d3e4c71009bebd17d30a7c6edae0fef31dd262534c964996823d9",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "702-002",
+    "rationale": "Temple and Former Convent of the Assomption, Cuernavaca Cathedral (702bis-002, catalogue 702-002) — The cathedral tower rises beside the open chapel across the historic atrium."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cuernavaca_Cathedral_%287529010768%29.jpg",
+      "title": "Cuernavaca Cathedral (7529010768).jpg",
+      "author": "Pavel Kirillov from St.Petersburg, Russia",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Cuernavaca Cathedral (7529010768).jpg — Pavel Kirillov from St.Petersburg, Russia, CC BY-SA 2.0",
+      "features": [
+        "tall tiered belfry rising from a plain square shaft",
+        "paved atrium"
+      ],
+      "representativeComponent": "Temple and Former Convent of the Assomption, Cuernavaca Cathedral (702bis-002, catalogue 702-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "702-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FacadeCatCV2.JPG",
+      "title": "FacadeCatCV2.JPG",
+      "author": "Thelmadatter",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "FacadeCatCV2.JPG — Thelmadatter, CC BY-SA 3.0",
+      "features": [
+        "tall tiered belfry rising from a plain square shaft"
+      ],
+      "representativeComponent": "Temple and Former Convent of the Assomption, Cuernavaca Cathedral (702bis-002, catalogue 702-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "702-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:OpenChapelSanJoseCV.JPG",
+      "title": "OpenChapelSanJoseCV.JPG",
+      "author": "AlejandroLinaresGarcia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "OpenChapelSanJoseCV.JPG — AlejandroLinaresGarcia, CC BY-SA 4.0",
+      "features": [
+        "three open chapel arches beneath a crenellated parapet",
+        "paved atrium"
+      ],
+      "representativeComponent": "Temple and Former Convent of the Assomption, Cuernavaca Cathedral (702bis-002, catalogue 702-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "702-002"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1348",
+  "placeSha256": "ac8229233a8bdb633dc1c5b6efb21aa0c36b32078d718a412b85bb0456d12b4d",
+  "briefSha256": "dd465955769130d9ea7a488c8b5a51a03f5e9bb68ea13160dcb0dd0f60b92915",
+  "author": "Codex /root/south12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1348-004",
+    "rationale": "Serjilla baths in Jebel Zawiyé 1 [Ba’uda] (1348-004) — Serjilla preserves bath walls and exposed gable ends above a rocky slope."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Serjilla_01.jpg",
+      "title": "Serjilla 01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Serjilla 01.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "roofless stone baths with standing gables",
+        "three little openings in the near gable",
+        "low projecting enclosure"
+      ],
+      "representativeComponent": "Serjilla baths in Jebel Zawiyé 1 [Ba’uda] (1348-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1348-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Serjilla_02_-_Village_baths.jpg",
+      "title": "Serjilla 02 - Village baths.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Serjilla 02 - Village baths.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "roofless stone baths with standing gables"
+      ],
+      "representativeComponent": "Serjilla baths in Jebel Zawiyé 1 [Ba’uda] (1348-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1348-004"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1237",
+    "svgSha256": "32ed0f04538c655b5d0aa3e2b44062ffa86f55caa9121e924bcf18b2700ffd00",
+    "placeSha256": "4c866183327d153f6a73c5c9e249f571782e569b4cc67913116620ad034b47f5",
+    "briefSha256": "b726c40b595eddb661b64d16726aff812096f61c2f0148c1b74dd444f1b2c59f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4bc7d750411b22ed1d3421d5a6eaad32c06e8d3a7b133f5386047fd9392e9052",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.815347721822542,
+        "nearestArtKey": "sight-borobudur",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three sheer towers with the tallest in the middle",
+            "split narrow left crown",
+            "overlapping scree fans"
+        ],
+        "notes": "Three near-vertical towers rise over intersecting scree fans. The middle tower is highest and the narrow left crown splits in two.",
+        "inputBinding": [
+            "32ed0f04538c655b5d0aa3e2b44062ffa86f55caa9121e924bcf18b2700ffd00",
+            "4c866183327d153f6a73c5c9e249f571782e569b4cc67913116620ad034b47f5",
+            "b726c40b595eddb661b64d16726aff812096f61c2f0148c1b74dd444f1b2c59f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4bc7d750411b22ed1d3421d5a6eaad32c06e8d3a7b133f5386047fd9392e9052",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall crooked cleft between gypsum walls",
+                    "curved Serpianosaurus skeleton with long neck and tapering tail",
+                    "three sheer towers with the tallest in the middle",
+                    "twin volcanic cones joined by a deep saddle",
+                    "tall smooth beech trunks rising into leafy crowns"
+                ],
+                "selectedCandidate": "three sheer towers with the tallest in the middle",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "three sheer towers with the tallest in the middle",
+                "inputBinding": [
+                    "32ed0f04538c655b5d0aa3e2b44062ffa86f55caa9121e924bcf18b2700ffd00",
+                    "4c866183327d153f6a73c5c9e249f571782e569b4cc67913116620ad034b47f5",
+                    "b726c40b595eddb661b64d16726aff812096f61c2f0148c1b74dd444f1b2c59f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4bc7d750411b22ed1d3421d5a6eaad32c06e8d3a7b133f5386047fd9392e9052",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "03f55506096d537ba7655262dcb3c469c408a89d433d9242fcf8c9232e6fbdae"
+            }
+        ]
+    }
+}

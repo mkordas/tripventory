@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-129",
+    "svgSha256": "0e9c933a2078bb097a1569e914e4da16bcd006375e587ecdb22d0a7cafca5dda",
+    "placeSha256": "e4322e31353ad6f2b81c691d8095d9dc02dc458fcd19ab2bea884554dddb729a",
+    "briefSha256": "f89753d4cf96414d36856db898af21fa7a4936a93198264ea604effba21c44a4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f51e490bc44730d14ded4669f903268b23a21ea54478651642c7f7bc8bf9fb26",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8137755102040817,
+        "nearestArtKey": "unesco-1410",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "sculpted Stela M standing before the broad staircase",
+            "rows of carved stair blocks",
+            "projecting stone figures along the stair axis"
+        ],
+        "notes": "A separate sculpted stela stands left of the stair. Block rows and repeated projecting sculptures run up the slope, with the latter simplified to angular forms.",
+        "inputBinding": [
+            "0e9c933a2078bb097a1569e914e4da16bcd006375e587ecdb22d0a7cafca5dda",
+            "e4322e31353ad6f2b81c691d8095d9dc02dc458fcd19ab2bea884554dddb729a",
+            "f89753d4cf96414d36856db898af21fa7a4936a93198264ea604effba21c44a4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f51e490bc44730d14ded4669f903268b23a21ea54478651642c7f7bc8bf9fb26",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tikal",
+                    "Archaeological Park and Ruins of Quirigua",
+                    "Joya de Cerén Archaeological Site",
+                    "Maya Site of Copan",
+                    "Antigua Guatemala"
+                ],
+                "selectedCandidate": "Maya Site of Copan",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Maya Site of Copan",
+                "inputBinding": [
+                    "0e9c933a2078bb097a1569e914e4da16bcd006375e587ecdb22d0a7cafca5dda",
+                    "e4322e31353ad6f2b81c691d8095d9dc02dc458fcd19ab2bea884554dddb729a",
+                    "f89753d4cf96414d36856db898af21fa7a4936a93198264ea604effba21c44a4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f51e490bc44730d14ded4669f903268b23a21ea54478651642c7f7bc8bf9fb26",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1dafc338cc50b1e42e0133ab55f9fcd77729e9b556cd14915b9bae52f2e44477"
+            }
+        ]
+    }
+}

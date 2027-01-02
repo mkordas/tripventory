@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-132",
+    "svgSha256": "fb8513fb8c4f8dd283d183d339db91b6f771bdc68d29764ace0b819ec89ab133",
+    "placeSha256": "deb615620a4fb479aeb98f59f29fbde18a180bcbcd9db838f733daabd4212480",
+    "briefSha256": "8b6718ed65c31da72b8ee2b0424df2f4c816f67901dff8a098018bd0ea59cabd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "80a949c5b68c8dd809ed6c6d63c8756497e25f5607d1e0991a2c42de2e372fca",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8328530259365994,
+        "nearestArtKey": "unesco-169",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Ħaġar Qim slab doorway beneath broad lintel",
+            "flanking limestone uprights on low ledges",
+            "single stone tip above wall"
+        ],
+        "notes": "A deep slab doorway has a wide lintel. Large limestone uprights stand on low ledges to either side and one projecting stone breaks the skyline.",
+        "inputBinding": [
+            "fb8513fb8c4f8dd283d183d339db91b6f771bdc68d29764ace0b819ec89ab133",
+            "deb615620a4fb479aeb98f59f29fbde18a180bcbcd9db838f733daabd4212480",
+            "8b6718ed65c31da72b8ee2b0424df2f4c816f67901dff8a098018bd0ea59cabd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "80a949c5b68c8dd809ed6c6d63c8756497e25f5607d1e0991a2c42de2e372fca",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ribbed Carmelite dome with lantern",
+                    "Ħaġar Qim slab doorway beneath broad lintel",
+                    "fan of stepped limestone seats cut into the slope",
+                    "nested rock-cut doorway of Ħal Saflieni",
+                    "tall central pediment joined by curved shoulders to twin towers"
+                ],
+                "selectedCandidate": "Ħaġar Qim slab doorway beneath broad lintel",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Ħaġar Qim slab doorway beneath broad lintel",
+                "inputBinding": [
+                    "fb8513fb8c4f8dd283d183d339db91b6f771bdc68d29764ace0b819ec89ab133",
+                    "deb615620a4fb479aeb98f59f29fbde18a180bcbcd9db838f733daabd4212480",
+                    "8b6718ed65c31da72b8ee2b0424df2f4c816f67901dff8a098018bd0ea59cabd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "80a949c5b68c8dd809ed6c6d63c8756497e25f5607d1e0991a2c42de2e372fca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5890bd2af85c8b005465ec29653d91fbb354129dae264a383b2c88568be899dc"
+            }
+        ]
+    }
+}

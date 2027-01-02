@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-158",
+    "svgSha256": "cc39bc0f7e1fc8f47aaeeac24e46daa0d6ba8a4be63fa08ba434f165e42922c0",
+    "placeSha256": "b303a40fdaad433f74301709a75fe0fd843b0265b457943cfb8d6d409abb1996",
+    "briefSha256": "b70aefc2b071f6a7d352fe16c679956da23631886f21b47f9e61c77264e4cd88",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1d23a881ea278fae27748861b60082cb574c32cfabbe3e75df472ab43e82a8ac",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8221024258760108,
+        "nearestArtKey": "unesco-1265",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "abrupt broken sandstone escarpment",
+            "long grassy rim",
+            "sloping prairie below"
+        ],
+        "notes": "A grassy rim runs along the fractured sandstone ledges. A dark cleft opens in front and the prairie slopes away on the right.",
+        "inputBinding": [
+            "cc39bc0f7e1fc8f47aaeeac24e46daa0d6ba8a4be63fa08ba434f165e42922c0",
+            "b303a40fdaad433f74301709a75fe0fd843b0265b457943cfb8d6d409abb1996",
+            "b70aefc2b071f6a7d352fe16c679956da23631886f21b47f9e61c77264e4cd88",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1d23a881ea278fae27748861b60082cb574c32cfabbe3e75df472ab43e82a8ac",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Head-Smashed-In Buffalo Jump",
+                    "SGang Gwaay",
+                    "Writing-on-Stone / Áísínai’pi",
+                    "Pimachiowin Aki",
+                    "Tr’ondëk-Klondike"
+                ],
+                "selectedCandidate": "Head-Smashed-In Buffalo Jump",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Head-Smashed-In Buffalo Jump",
+                "inputBinding": [
+                    "cc39bc0f7e1fc8f47aaeeac24e46daa0d6ba8a4be63fa08ba434f165e42922c0",
+                    "b303a40fdaad433f74301709a75fe0fd843b0265b457943cfb8d6d409abb1996",
+                    "b70aefc2b071f6a7d352fe16c679956da23631886f21b47f9e61c77264e4cd88",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1d23a881ea278fae27748861b60082cb574c32cfabbe3e75df472ab43e82a8ac",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "889b4a09e134cc4aea9bb7c4545341397773fb278de2e849e8230d826c56bc24"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-113",
+    "svgSha256": "81de75ea270770ee4d4a66ebee06353bb1c8ea5a91c56aa8afbc16a8bdf6a3e3",
+    "placeSha256": "35cf6b68eeaad2b79ec8fef51596e18c01d12bdb2de38d9043f1b18434301e5c",
+    "briefSha256": "14552715a321f8b3eec2781d8d0cd882e4029bd758d033004916c60f33a81219",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "be19789cb63e88594853f2378217381acded8f3259c96236bd38c9625dfd9f17",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8169014084507042,
+        "nearestArtKey": "sight-mount-damavand",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad receding brick terraces",
+            "buttressed lower walls",
+            "eroded uneven summit"
+        ],
+        "notes": "Broad brick steps recede on both sides of the projecting corner. The lowest walls have repeated buttresses and the worn crown has an uneven outline.",
+        "inputBinding": [
+            "81de75ea270770ee4d4a66ebee06353bb1c8ea5a91c56aa8afbc16a8bdf6a3e3",
+            "35cf6b68eeaad2b79ec8fef51596e18c01d12bdb2de38d9043f1b18434301e5c",
+            "14552715a321f8b3eec2781d8d0cd882e4029bd758d033004916c60f33a81219",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "be19789cb63e88594853f2378217381acded8f3259c96236bd38c9625dfd9f17",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Shushtar Historical Hydraulic System",
+                    "Prehistoric Sites of the Khorramabad Valley",
+                    "Tchogha Zanbil",
+                    "Bisotun",
+                    "Susa"
+                ],
+                "selectedCandidate": "Tchogha Zanbil",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "Tchogha Zanbil",
+                "inputBinding": [
+                    "81de75ea270770ee4d4a66ebee06353bb1c8ea5a91c56aa8afbc16a8bdf6a3e3",
+                    "35cf6b68eeaad2b79ec8fef51596e18c01d12bdb2de38d9043f1b18434301e5c",
+                    "14552715a321f8b3eec2781d8d0cd882e4029bd758d033004916c60f33a81219",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "be19789cb63e88594853f2378217381acded8f3259c96236bd38c9625dfd9f17",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b2f3fdeae8b881d928ec8e4c6b9d664a30fa267a06381fb85c2648d7b4665d0d"
+            }
+        ]
+    }
+}

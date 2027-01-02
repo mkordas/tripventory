@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-192",
+    "svgSha256": "af470f294ee66ccdafcb7a337e64d01d2666c95d5ee49b51cacda5864d758db2",
+    "placeSha256": "c13d9fd6af4ea3892eda3131f665b4afbdc36c90d4ae47ea32410cc2f6b44c9f",
+    "briefSha256": "f9267b9852b038b2ee4c13fad77e2446d528e2dfd62acf19e9ad1075a277b814",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "18a481b6f5d44da581944acbabc6263694e47021081b1a38f4ee7fffb7401bfe",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8290398126463701,
+        "nearestArtKey": "unesco-1194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "dense rank of flat-topped mudbrick towers",
+            "grids of small dark windows",
+            "low outer wall"
+        ],
+        "notes": "Closely packed flat-topped mudbrick towers rise behind a lower outer wall. Small dark window grids cover their plain faces.",
+        "inputBinding": [
+            "af470f294ee66ccdafcb7a337e64d01d2666c95d5ee49b51cacda5864d758db2",
+            "c13d9fd6af4ea3892eda3131f665b4afbdc36c90d4ae47ea32410cc2f6b44c9f",
+            "f9267b9852b038b2ee4c13fad77e2446d528e2dfd62acf19e9ad1075a277b814",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "18a481b6f5d44da581944acbabc6263694e47021081b1a38f4ee7fffb7401bfe",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Landmarks of the Ancient Kingdom of Saba, Marib",
+                    "Ḥimā Cultural Area",
+                    "Historic Town of Zabid",
+                    "Old City of Sana'a",
+                    "Old Walled City of Shibam"
+                ],
+                "selectedCandidate": "Old Walled City of Shibam",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "Old Walled City of Shibam",
+                "inputBinding": [
+                    "af470f294ee66ccdafcb7a337e64d01d2666c95d5ee49b51cacda5864d758db2",
+                    "c13d9fd6af4ea3892eda3131f665b4afbdc36c90d4ae47ea32410cc2f6b44c9f",
+                    "f9267b9852b038b2ee4c13fad77e2446d528e2dfd62acf19e9ad1075a277b814",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "18a481b6f5d44da581944acbabc6263694e47021081b1a38f4ee7fffb7401bfe",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5bd5de0e136622eebdc7fbe0623b1f3780111d7efca86ac9cbe76b636310dd76"
+            }
+        ]
+    }
+}

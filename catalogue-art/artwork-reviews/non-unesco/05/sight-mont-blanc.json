@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mont-blanc",
+    "svgSha256": "2592f209485165ddb9f87cd78040bb3196a0a2e17affb3cba1e952879f8ca4b0",
+    "placeSha256": "5cd8023e073e720a58e0e40ade9d1f5ef0a1076bbf1740db38af66dedb81d037",
+    "briefSha256": "f882f1cacd3fa0faa97a00ae3efccf850b0786196cf8d224b45db39f84f607bb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d97f2104f66f9e8d09ce6fbd1bb38fa703500e1d6da72b9b60971dda07207828",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.825136612021858,
+        "nearestArtKey": "sight-nanga-parbat",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rounded snow summit",
+            "descending glacier",
+            "dark rock ribs"
+        ],
+        "notes": "A rounded white summit rises above dark rock ribs. A broad pale glacier narrows between the ribs and bends left across the blue foreground.",
+        "inputBinding": [
+            "2592f209485165ddb9f87cd78040bb3196a0a2e17affb3cba1e952879f8ca4b0",
+            "5cd8023e073e720a58e0e40ade9d1f5ef0a1076bbf1740db38af66dedb81d037",
+            "f882f1cacd3fa0faa97a00ae3efccf850b0786196cf8d224b45db39f84f607bb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d97f2104f66f9e8d09ce6fbd1bb38fa703500e1d6da72b9b60971dda07207828",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-8d02b5b0226d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jungfrau",
+                    "Eiger",
+                    "Mont Blanc",
+                    "Grossglockner",
+                    "Matterhorn"
+                ],
+                "selectedCandidate": "Mont Blanc",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Mont Blanc",
+                "inputBinding": [
+                    "4353dfc964cf63b0611d54e17d960ceb50d47bad0d41709d040a217ae86de6f2",
+                    "5cd8023e073e720a58e0e40ade9d1f5ef0a1076bbf1740db38af66dedb81d037",
+                    "f882f1cacd3fa0faa97a00ae3efccf850b0786196cf8d224b45db39f84f607bb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d97f2104f66f9e8d09ce6fbd1bb38fa703500e1d6da72b9b60971dda07207828",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "398ceeec8d21631ef11bbb44830ba14dffac322337f06478e8be344871c4202c"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Matterhorn",
+                    "Eiger",
+                    "Jungfrau",
+                    "Grossglockner",
+                    "Mont Blanc"
+                ],
+                "selectedCandidate": "Mont Blanc",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05b",
+                "testId": "g4-8d02b5b0226d",
+                "expectedAnswer": "Mont Blanc",
+                "inputBinding": [
+                    "2592f209485165ddb9f87cd78040bb3196a0a2e17affb3cba1e952879f8ca4b0",
+                    "5cd8023e073e720a58e0e40ade9d1f5ef0a1076bbf1740db38af66dedb81d037",
+                    "f882f1cacd3fa0faa97a00ae3efccf850b0786196cf8d224b45db39f84f607bb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d97f2104f66f9e8d09ce6fbd1bb38fa703500e1d6da72b9b60971dda07207828",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "669b874f247dfea66d1d228d0563d048308435460707f993593b043f167cd574"
+            }
+        ]
+    }
+}

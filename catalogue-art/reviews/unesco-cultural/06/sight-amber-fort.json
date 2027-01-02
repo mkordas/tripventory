@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-amber-fort",
+  "placeSha256": "83176592c72c677af27cfef32944c51e01470e3cd2ebb9a479fe1aa424fe17fa",
+  "briefSha256": "3d9db62643548d28cf6f5d29aac022c923b16afec26b106781b4e09cd5e8f5ef",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "247-005",
+    "rationale": "Amber Fort (247rev-005, catalogue 247-005) — The Amber palace follows the slope above a lower arcaded wall reflected in Maota Lake."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20191219_Fort_Amber%2C_Amer%2C_Jaipur_0955_9481.jpg",
+      "title": "20191219 Fort Amber, Amer, Jaipur 0955 9481.jpg",
+      "author": "Jakub Hałun",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20191219 Fort Amber, Amer, Jaipur 0955 9481.jpg — Jakub Hałun, CC BY-SA 4.0",
+      "features": [
+        "long honey-coloured hilltop ramparts",
+        "small roof pavilions above stepped terraces",
+        "lake reflection"
+      ],
+      "representativeComponent": "Amber Fort (247rev-005, catalogue 247-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "247-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amber_Palace_Jaipur_Pano.JPG",
+      "title": "Amber Palace Jaipur Pano.JPG",
+      "author": "Skmalladi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Amber Palace Jaipur Pano.JPG — Skmalladi, CC BY-SA 3.0",
+      "features": [
+        "long honey-coloured hilltop ramparts",
+        "small roof pavilions above stepped terraces"
+      ],
+      "representativeComponent": "Amber Fort (247rev-005, catalogue 247-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "247-005"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-huayna-picchu",
+  "placeSha256": "fbfa7c1c2064b44fef99a806f97f462f7178c27fe260d5927a5c830668ded748",
+  "briefSha256": "eecaffcf6db757795274c7d181a4be91ed00a5eab73a8daab3ab636b51c87b44",
+  "author": "Codex /root/peru8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Machu_Picchu%2C_2023_%28012%29.jpg",
+      "title": "Machu Picchu, 2023 (012).jpg",
+      "author": "Draceane",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Machu Picchu, 2023 (012).jpg — Draceane, CC BY-SA 4.0",
+      "features": [
+        "steep pointed Huayna Picchu",
+        "small stone terraces on slopes",
+        "Urubamba gorge below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wayna_Picchu%2C_Peru-27Oct2009.jpg",
+      "title": "Wayna Picchu, Peru-27Oct2009.jpg",
+      "author": "Sascha Wenninger",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Wayna Picchu, Peru-27Oct2009.jpg — Sascha Wenninger, CC BY-SA 2.0",
+      "features": [
+        "small stone terraces on slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Peru_Machu_Picchu_Sunrise.jpg",
+      "title": "Peru Machu Picchu Sunrise.jpg",
+      "author": "Allard Schmidt (The Netherlands)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Peru Machu Picchu Sunrise.jpg — Allard Schmidt (The Netherlands), CC BY-SA 3.0",
+      "features": [
+        "steep pointed Huayna Picchu",
+        "Urubamba gorge below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

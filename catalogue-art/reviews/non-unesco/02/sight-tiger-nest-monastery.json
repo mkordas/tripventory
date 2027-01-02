@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-tiger-nest-monastery",
+  "placeSha256": "1ece9f31ca9607347272a09982271e5e7dafd291486366dc2ade78c8ba4114df",
+  "briefSha256": "7230a25108c9d90e05c742bbb3c5a841be7262682e65625a52e738141f4b726f",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/refs02",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paro_Taktsang%2C_Bhutan_%28edited%29.jpg",
+      "title": "Paro Taktsang, Bhutan (edited).jpg",
+      "author": "Original: Nina R from Africa Derivative work: UnpetitproleX",
+      "licence": "CC BY 2.0",
+      "attribution": "Paro Taktsang, Bhutan (edited).jpg — Original: Nina R from Africa Derivative work: UnpetitproleX, CC BY 2.0",
+      "features": [
+        "white monastery stepping up a cliff",
+        "dark red roof bands",
+        "golden roof ornaments"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tigernest_%28Taktsang%29-Kloster_in_Bhutan_2.jpg",
+      "title": "Tigernest (Taktsang)-Kloster in Bhutan 2.jpg",
+      "author": "Thomas Wanhoff",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Tigernest (Taktsang)-Kloster in Bhutan 2.jpg — Thomas Wanhoff, CC BY-SA 2.0",
+      "features": [
+        "white monastery stepping up a cliff",
+        "dark red roof bands",
+        "golden roof ornaments"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

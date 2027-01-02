@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1740",
+  "placeSha256": "2b4e35b629be8a8b8f8ae36b3390dfe6f5e328475a31b28971bd9b2e1a165a44",
+  "briefSha256": "c37e5a7703230d69e4248d140eaa4b56dde5be54ed425b6eef6e9481a55dbb43",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bangudae3.jpg",
+      "title": "Bangudae3.jpg",
+      "author": "Ulsan Petroglyph Museum",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bangudae3.jpg — Ulsan Petroglyph Museum, CC BY-SA 3.0",
+      "features": [
+        "whale forms on a broad rock panel",
+        "vertical rock fissures"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amlou2518_%EC%9A%B8%EC%A3%BC_%EB%8C%80%EA%B3%A1%EB%A6%AC_%EB%B0%98%EA%B5%AC%EB%8C%80_%EC%95%94%EA%B0%81%ED%99%94.jpg",
+      "title": "Amlou2518 울주 대곡리 반구대 암각화.jpg",
+      "author": "Amlou2518",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Amlou2518 울주 대곡리 반구대 암각화.jpg — Amlou2518, CC BY-SA 4.0",
+      "features": [
+        "vertical rock fissures",
+        "narrow water edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bangudae2.jpg",
+      "title": "Bangudae2.jpg",
+      "author": "Ulsan Petroglyph Museum",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bangudae2.jpg — Ulsan Petroglyph Museum, CC BY-SA 3.0",
+      "features": [
+        "vertical rock fissures",
+        "narrow water edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

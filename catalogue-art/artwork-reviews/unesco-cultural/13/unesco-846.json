@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-846",
+    "svgSha256": "d9f757c967881ee56009a7b89a7f5b3a4bcfb58eb0cc29867c905ceb5367b01e",
+    "placeSha256": "4b2f41db267c26a21504ba041ed22f3e742c6f830c0adc7d31cfbfbcae4062b9",
+    "briefSha256": "87b4bc626354be0eea520b1d29f2a812a0e2c4d5b072add86d00231a599b826d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ecbcf734b17e5c44f33671d0231e9c165d59c31e1c18fd885b766005f02fae48",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8217054263565892,
+        "nearestArtKey": "unesco-208",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Goethe’s pale garden house beneath a steep hipped roof",
+            "trellis around six windows",
+            "small white garden gate"
+        ],
+        "notes": "A steep hipped roof with one dormer caps two rows of three windows in a fine trellis grid. A bright gate interrupts the hedge at right.",
+        "inputBinding": [
+            "d9f757c967881ee56009a7b89a7f5b3a4bcfb58eb0cc29867c905ceb5367b01e",
+            "4b2f41db267c26a21504ba041ed22f3e742c6f830c0adc7d31cfbfbcae4062b9",
+            "87b4bc626354be0eea520b1d29f2a812a0e2c4d5b072add86d00231a599b826d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ecbcf734b17e5c44f33671d0231e9c165d59c31e1c18fd885b766005f02fae48",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Naumburg Cathedral",
+                    "Collegiate Church, Castle and Old Town of Quedlinburg",
+                    "Jewish-Medieval Heritage of Erfurt",
+                    "Wartburg Castle",
+                    "Classical Weimar"
+                ],
+                "selectedCandidate": "Classical Weimar",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Classical Weimar",
+                "inputBinding": [
+                    "d9f757c967881ee56009a7b89a7f5b3a4bcfb58eb0cc29867c905ceb5367b01e",
+                    "4b2f41db267c26a21504ba041ed22f3e742c6f830c0adc7d31cfbfbcae4062b9",
+                    "87b4bc626354be0eea520b1d29f2a812a0e2c4d5b072add86d00231a599b826d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ecbcf734b17e5c44f33671d0231e9c165d59c31e1c18fd885b766005f02fae48",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b6650a8cc34cddf1eb91093079b25b3e440e1912507894fc2f9b9382cae79887"
+            }
+        ]
+    }
+}

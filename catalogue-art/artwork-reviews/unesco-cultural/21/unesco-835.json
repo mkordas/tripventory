@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-835",
+    "svgSha256": "a7a4ed058f7c32afbe0c639bade8cf98b798483bce0f4880fc415093ddcc7081",
+    "placeSha256": "c115a48f43d32caa54d2e08a38046b8233d33aba5b44bdaca236297867918f67",
+    "briefSha256": "272a8443c25bc5f883b6158c2a5fa70a520bea3f7f63bd5fdfbd3bdb33be6f2c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "77686072e6032205c0372ada487be7020ef8e772e1be05d134b1cc744d537f93",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8440860215053764,
+        "nearestArtKey": "sight-huayna-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "red brick square tower with raised corners and clock faces",
+            "two pitched wings with projecting gables"
+        ],
+        "notes": "Two visible clock faces sit beneath raised brick corners. Gabled roof slopes recede on both sides of the square tower.",
+        "inputBinding": [
+            "a7a4ed058f7c32afbe0c639bade8cf98b798483bce0f4880fc415093ddcc7081",
+            "c115a48f43d32caa54d2e08a38046b8233d33aba5b44bdaca236297867918f67",
+            "272a8443c25bc5f883b6158c2a5fa70a520bea3f7f63bd5fdfbd3bdb33be6f2c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "77686072e6032205c0372ada487be7020ef8e772e1be05d134b1cc744d537f93",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Castle of the Teutonic Order in Malbork",
+                    "Gdynia Modernist City Centre",
+                    "Centennial Hall in Wrocław",
+                    "Medieval Town of Toruń",
+                    "Historic Centre of Warsaw"
+                ],
+                "selectedCandidate": "Medieval Town of Toruń",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Medieval Town of Toruń",
+                "inputBinding": [
+                    "a7a4ed058f7c32afbe0c639bade8cf98b798483bce0f4880fc415093ddcc7081",
+                    "c115a48f43d32caa54d2e08a38046b8233d33aba5b44bdaca236297867918f67",
+                    "272a8443c25bc5f883b6158c2a5fa70a520bea3f7f63bd5fdfbd3bdb33be6f2c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "77686072e6032205c0372ada487be7020ef8e772e1be05d134b1cc744d537f93",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7570a3a972c1e6ec7e97b550ff9996291858e59992b6d9ac4f5e543e5f103810"
+            }
+        ]
+    }
+}

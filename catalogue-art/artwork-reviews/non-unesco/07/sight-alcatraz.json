@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-alcatraz",
+    "svgSha256": "cc23304abd3f8c148bff7d12ab48cdc9f485336f9007e47ead618b72afde9e70",
+    "placeSha256": "3cc36a45af354750f6fa420180737b8adeb773b8d65d55d80e99df3e9d124b18",
+    "briefSha256": "8992a65f0d712b560fdc0beb12b6dd624a19633e3afc31226dc4d3fdd65f9180",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a0d630e4907386d6cf1432b9b6f95e43c40683f4d1b27754f7c88be0cb2f2a24",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7722007722007722,
+        "nearestArtKey": "sight-danakil",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long hilltop prison cellhouse",
+            "tapered lighthouse",
+            "rocky island shoreline"
+        ],
+        "notes": "A long windowed cellhouse occupies the crest beside the tapering lantern tower. Angular rock shelves meet the bay below the lower buildings.",
+        "inputBinding": [
+            "cc23304abd3f8c148bff7d12ab48cdc9f485336f9007e47ead618b72afde9e70",
+            "3cc36a45af354750f6fa420180737b8adeb773b8d65d55d80e99df3e9d124b18",
+            "8992a65f0d712b560fdc0beb12b6dd624a19633e3afc31226dc4d3fdd65f9180",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a0d630e4907386d6cf1432b9b6f95e43c40683f4d1b27754f7c88be0cb2f2a24",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Alcatraz Island",
+                    "Space Needle",
+                    "Mesa Verde National Park",
+                    "Golden Gate Bridge",
+                    "Hollywood Sign"
+                ],
+                "selectedCandidate": "Alcatraz Island",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Alcatraz Island",
+                "inputBinding": [
+                    "cc23304abd3f8c148bff7d12ab48cdc9f485336f9007e47ead618b72afde9e70",
+                    "3cc36a45af354750f6fa420180737b8adeb773b8d65d55d80e99df3e9d124b18",
+                    "8992a65f0d712b560fdc0beb12b6dd624a19633e3afc31226dc4d3fdd65f9180",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a0d630e4907386d6cf1432b9b6f95e43c40683f4d1b27754f7c88be0cb2f2a24",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0f26c6d8892ea21f216d8fdb5a62aece1bb2e9811db763a305bf539033dfa008"
+            }
+        ]
+    }
+}

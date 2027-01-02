@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-629",
+  "placeSha256": "7921ea9f4b4e6c91d1a1943d0b4b01754c43204da0f7dd43371cb60898fcb2c4",
+  "briefSha256": "3bb8607f61a1a1d2c7687a711581a107eab119472d2a8485ed97580358be7a06",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RoyalPenguins2.JPG",
+      "title": "RoyalPenguins2.JPG",
+      "author": "M. Murphy",
+      "licence": "Public Domain",
+      "attribution": "RoyalPenguins2.JPG — M. Murphy, Public domain",
+      "features": [
+        "royal penguin with swept yellow crest",
+        "pale face and stout bill",
+        "outspread flippers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eudyptes_schlegeli_28418673.jpg",
+      "title": "Eudyptes schlegeli 28418673.jpg",
+      "author": "Ellen Rykers",
+      "licence": "CC BY 4.0",
+      "attribution": "Eudyptes schlegeli 28418673.jpg — Ellen Rykers, CC BY 4.0",
+      "features": [
+        "royal penguin with swept yellow crest",
+        "pale face and stout bill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RoyalPenguins4.JPG",
+      "title": "RoyalPenguins4.JPG",
+      "author": "M. Murphy",
+      "licence": "Public Domain",
+      "attribution": "RoyalPenguins4.JPG — M. Murphy, Public domain",
+      "features": [
+        "royal penguin with swept yellow crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1722",
+    "svgSha256": "466beacdff9d83751b4352b869d75194b9318e655587dad3bb1cae3ddfa00fe8",
+    "placeSha256": "ea92a50643ccb82eeefbf4ae4657911b01ef08ad837a4fded7f5935ae06b9496",
+    "briefSha256": "d79ddcc2dd0595916b963d5ce83a00e5f3b994f613a1c4726cade9fe2386f279",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1530fa945c2299de75739639ec028c2a624b33dd0728c4979e04f403091b3283",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8230563002680965,
+        "nearestArtKey": "unesco-848",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "lobed pools cut into blanket peat",
+            "low mossy tongues between pools",
+            "distant treeless rise"
+        ],
+        "notes": "Irregular lobed pools wind between low ochre peat tongues. A distant bare rise extends above the pools to the right.",
+        "inputBinding": [
+            "466beacdff9d83751b4352b869d75194b9318e655587dad3bb1cae3ddfa00fe8",
+            "ea92a50643ccb82eeefbf4ae4657911b01ef08ad837a4fded7f5935ae06b9496",
+            "d79ddcc2dd0595916b963d5ce83a00e5f3b994f613a1c4726cade9fe2386f279",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1530fa945c2299de75739639ec028c2a624b33dd0728c4979e04f403091b3283",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "lobed pools cut into blanket peat",
+                    "deep-bodied fossil fish with a narrow tail base",
+                    "narrow Geirangerfjord between steep green walls",
+                    "stepped cluster of interlocking hexagonal basalt columns",
+                    "irregular limestone arch reaching into the sea"
+                ],
+                "selectedCandidate": "lobed pools cut into blanket peat",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "lobed pools cut into blanket peat",
+                "inputBinding": [
+                    "466beacdff9d83751b4352b869d75194b9318e655587dad3bb1cae3ddfa00fe8",
+                    "ea92a50643ccb82eeefbf4ae4657911b01ef08ad837a4fded7f5935ae06b9496",
+                    "d79ddcc2dd0595916b963d5ce83a00e5f3b994f613a1c4726cade9fe2386f279",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1530fa945c2299de75739639ec028c2a624b33dd0728c4979e04f403091b3283",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1f4504f7619c8ebb759ccd725de1c9e6652a6e85ecec3da92df5c8bcd40cc343"
+            }
+        ]
+    }
+}

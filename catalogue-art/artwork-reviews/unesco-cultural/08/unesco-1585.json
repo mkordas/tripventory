@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1585",
+    "svgSha256": "9fd166edab16cd1d01acbac90f8a63fdc061478f8d5c24e3d66db10cf94bbe56",
+    "placeSha256": "d8fdbf7a0f2656b82f321594019a41f166b675337be8530ca8c64cd84a4cd4ae",
+    "briefSha256": "815911717c59329a5c6bf4007fb2b8ecf83cb84f9a9aba3b9fca2e7aff8f223d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c40db19703f47f733c0e439f984aa60a8e65aebdbfadc99a2857eec1ede797a1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6466942148760331,
+        "nearestArtKey": "sight-times-square",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "high broad arch joining two rock faces",
+            "graduated spandrel openings",
+            "small train on the straight deck"
+        ],
+        "notes": "One high arch spans the rocky V. Narrow openings shorten towards the centre below the level deck and small train.",
+        "inputBinding": [
+            "9fd166edab16cd1d01acbac90f8a63fdc061478f8d5c24e3d66db10cf94bbe56",
+            "d8fdbf7a0f2656b82f321594019a41f166b675337be8530ca8c64cd84a4cd4ae",
+            "815911717c59329a5c6bf4007fb2b8ecf83cb84f9a9aba3b9fca2e7aff8f223d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c40db19703f47f733c0e439f984aa60a8e65aebdbfadc99a2857eec1ede797a1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broken masonry on the crest of a steep rock fin",
+                    "round caravanserai with five projecting towers",
+                    "high broad arch joining two rock faces",
+                    "three rounded openings within a single decorated arch",
+                    "broad turquoise dome above an octagonal drum"
+                ],
+                "selectedCandidate": "high broad arch joining two rock faces",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "high broad arch joining two rock faces",
+                "inputBinding": [
+                    "9fd166edab16cd1d01acbac90f8a63fdc061478f8d5c24e3d66db10cf94bbe56",
+                    "d8fdbf7a0f2656b82f321594019a41f166b675337be8530ca8c64cd84a4cd4ae",
+                    "815911717c59329a5c6bf4007fb2b8ecf83cb84f9a9aba3b9fca2e7aff8f223d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c40db19703f47f733c0e439f984aa60a8e65aebdbfadc99a2857eec1ede797a1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b1514c424dc76643ab96d53ec7f3841d355d9db1e4e22f0f6236b6c78a65849c"
+            }
+        ]
+    }
+}

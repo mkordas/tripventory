@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-482",
+    "svgSha256": "63251dad9856d433a8cce4d287db90eb1f38c48a3cb1bac9d48d66028768be00",
+    "placeSha256": "1ceeba286d07e7e17bb6aeb2c43942d94d45dfea51ff6384ab6e2c6d943ea3e6",
+    "briefSha256": "4888852d74dec7d9272d30b6cf2f832e809f8ceacdf12eeab07b287e37b6b8df",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d8d841a3dc0d09bfeac67e5ddaf465da9ddda3acf11d632d1d247b9537a67798",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8315789473684211,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "yellow basilica with red dome",
+            "open belfry and shorter clock tower",
+            "close-packed hillside houses"
+        ],
+        "notes": "Dense rows of houses climb behind the yellow basilica and red dome. The paired open belfry arches rise above a shorter tower with a dark clock face.",
+        "inputBinding": [
+            "63251dad9856d433a8cce4d287db90eb1f38c48a3cb1bac9d48d66028768be00",
+            "1ceeba286d07e7e17bb6aeb2c43942d94d45dfea51ff6384ab6e2c6d943ea3e6",
+            "4888852d74dec7d9272d30b6cf2f832e809f8ceacdf12eeab07b287e37b6b8df",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d8d841a3dc0d09bfeac67e5ddaf465da9ddda3acf11d632d1d247b9537a67798",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Protective town of San Miguel and the Sanctuary of Jesús Nazareno de Atotonilco",
+                    "Historic Town of Guanajuato and Adjacent Mines",
+                    "Historic Centre of Morelia",
+                    "Franciscan Missions in the Sierra Gorda of Querétaro",
+                    "Historic Monuments Zone of Querétaro"
+                ],
+                "selectedCandidate": "Historic Town of Guanajuato and Adjacent Mines",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Historic Town of Guanajuato and Adjacent Mines",
+                "inputBinding": [
+                    "63251dad9856d433a8cce4d287db90eb1f38c48a3cb1bac9d48d66028768be00",
+                    "1ceeba286d07e7e17bb6aeb2c43942d94d45dfea51ff6384ab6e2c6d943ea3e6",
+                    "4888852d74dec7d9272d30b6cf2f832e809f8ceacdf12eeab07b287e37b6b8df",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d8d841a3dc0d09bfeac67e5ddaf465da9ddda3acf11d632d1d247b9537a67798",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6915737a03fb853d97b465fe1d1e72b0c49cd18a5cd706ff55a6fce0488a35fd"
+            }
+        ]
+    }
+}

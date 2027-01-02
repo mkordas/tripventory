@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-933",
+    "svgSha256": "30abc38e9538eb76ca905cb43f5acba01e3c226726ceeb5bb1810b14d41f73a7",
+    "placeSha256": "6c3d571d43bb9e6d165d32b3b6e943adec430565af731369b9d79b55ea7b00f2",
+    "briefSha256": "9a740349a395c2d838c8baa77c75f559a9d224d3400422ef8f03717ffebe3b91",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5cf45f7b030ab24ef4e733c3f7be5a66155d93378e5d8db4473cb3f4c260ceab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8406169665809768,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "crowded roof lanterns and chimneys over a central keep",
+            "outer round towers connected by lower galleries",
+            "straight bank across the water"
+        ],
+        "notes": "The central lantern and chimneys rise above a crowded keep roof. Lower galleries reach the end towers and a straight bank separates the building from the water.",
+        "inputBinding": [
+            "30abc38e9538eb76ca905cb43f5acba01e3c226726ceeb5bb1810b14d41f73a7",
+            "6c3d571d43bb9e6d165d32b3b6e943adec430565af731369b9d79b55ea7b00f2",
+            "9a740349a395c2d838c8baa77c75f559a9d224d3400422ef8f03717ffebe3b91",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5cf45f7b030ab24ef4e733c3f7be5a66155d93378e5d8db4473cb3f4c260ceab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "unequal spires above a long green roof",
+                    "crowded roof lanterns and chimneys over a central keep",
+                    "painted barrel vault divided by a pale longitudinal band",
+                    "angular ramparts following a long rocky crest",
+                    "five pointed portals across a broad front"
+                ],
+                "selectedCandidate": "crowded roof lanterns and chimneys over a central keep",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "crowded roof lanterns and chimneys over a central keep",
+                "inputBinding": [
+                    "30abc38e9538eb76ca905cb43f5acba01e3c226726ceeb5bb1810b14d41f73a7",
+                    "6c3d571d43bb9e6d165d32b3b6e943adec430565af731369b9d79b55ea7b00f2",
+                    "9a740349a395c2d838c8baa77c75f559a9d224d3400422ef8f03717ffebe3b91",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5cf45f7b030ab24ef4e733c3f7be5a66155d93378e5d8db4473cb3f4c260ceab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "54b6f7cea40e6627806656f7cbe43f29b1a81ab681136cb596a62e0b5acca591"
+            }
+        ]
+    }
+}

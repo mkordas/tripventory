@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-trevi-fountain",
+  "placeSha256": "412dd38999b898e91e4a2ad27e0c77de28f2d4f38cfcc0e4381226930beb00cf",
+  "briefSha256": "f47109a17779f009b5963dbf4daf1921fb72702526e8760830710f338afcab90",
+  "author": "Codex /root/italy6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trevi_Fountain_-_Roma_cropped.jpg",
+      "title": "Trevi Fountain - Roma cropped.jpg",
+      "author": "NikonZ7II",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Trevi Fountain - Roma cropped.jpg — NikonZ7II, CC BY-SA 4.0",
+      "features": [
+        "standing Oceanus under a tall arch",
+        "flanking rocks",
+        "curved fountain basin"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fontaine_de_Trevi_ocean.jpg",
+      "title": "Fontaine de Trevi ocean.jpg",
+      "author": "Pancrat",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fontaine de Trevi ocean.jpg — Pancrat, CC BY-SA 3.0",
+      "features": [
+        "standing Oceanus under a tall arch",
+        "flanking rocks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fontana_di_Trevi_-_Rome%2C_Italy_-_November_6%2C_2010_%286212401026%29.jpg",
+      "title": "Fontana di Trevi - Rome, Italy - November 6, 2010 (6212401026).jpg",
+      "author": "Giorgio Galeotti from Reggio Emilia, Italia",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Fontana di Trevi - Rome, Italy - November 6, 2010 (6212401026).jpg — Giorgio Galeotti from Reggio Emilia, Italia, CC BY-SA 2.0",
+      "features": [
+        "flanking rocks",
+        "curved fountain basin"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

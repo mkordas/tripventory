@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1318",
+  "placeSha256": "ff32cef9d4a1bcaa286dc70fc7c743794da4a2e71800a690f4f6bf885445d145",
+  "briefSha256": "e99a32cb00f3f788407c06e4497a1431da59cbb70a6e2bc5505d4290e56b4d25",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1318-001",
+    "rationale": "The Gastaldaga area and the Episcopal complex at Cividale del Friuli — Six stucco figures frame the high opening of the Lombard chapel."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cividale_tempietto3.JPG",
+      "title": "Cividale tempietto3.JPG",
+      "author": "Welleschik",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cividale tempietto3.JPG — Welleschik, CC BY-SA 3.0",
+      "features": [
+        "tall round-headed opening with a decorated stucco arch",
+        "three standing draped figures on each side",
+        "pierced horizontal bands"
+      ],
+      "representativeComponent": "The Gastaldaga area and the Episcopal complex at Cividale del Friuli",
+      "componentScope": "COMPONENT",
+      "componentRef": "1318-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cividale%2C_tempietto_longobardo_01.JPG",
+      "title": "Cividale, tempietto longobardo 01.JPG",
+      "author": "sailko",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cividale, tempietto longobardo 01.JPG — sailko, CC BY-SA 3.0",
+      "features": [
+        "tall round-headed opening with a decorated stucco arch",
+        "three standing draped figures on each side",
+        "pierced horizontal bands"
+      ],
+      "representativeComponent": "The Gastaldaga area and the Episcopal complex at Cividale del Friuli",
+      "componentScope": "COMPONENT",
+      "componentRef": "1318-001"
+    }
+  ]
+}

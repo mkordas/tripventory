@@ -175,7 +175,9 @@ internal fun MemoryHuntSection(
                                         // The hunt is a quick recognition task, not a catalogue specification sheet.
                                         val category = (item.categoryCode ?: item.categoryCodes.firstOrNull())?.let { code ->
                                             val labelKey = UiTextEntity.CATEGORY_PREFIX + code.lowercase()
-                                            strings.text(labelKey).takeIf { it != labelKey } ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+                                            attractionCategoryLabel(code, item.artKey, strings)
+                                                ?: strings.text(labelKey).takeIf { it != labelKey }
+                                                ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
                                         }
                                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             category?.let {

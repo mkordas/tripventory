@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1160",
+  "placeSha256": "c5c15bd3b07e97ca4b34ffaa4309310e127effa0bd78f2ffa77f12d8b12d99a1",
+  "briefSha256": "4e8a6d0518a90fda79e5e2fd82474d19511cf0f7a714fad55c508d4ed8daf42b",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Refugi_de_Perafita_-_panoramio.jpg",
+      "title": "Refugi de Perafita - panoramio.jpg",
+      "author": "simonjoan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Refugi de Perafita - panoramio.jpg — simonjoan, CC BY-SA 3.0",
+      "features": [
+        "low stone refuge with shallow pitched roof and broad chimney",
+        "recessed doorway beside a large boulder",
+        "sloping alpine pasture"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Refuge_perafita_andorra.jpg",
+      "title": "Refuge perafita andorra.jpg",
+      "author": "Aliento Más Allá",
+      "licence": "CC BY 2.0",
+      "attribution": "Refuge perafita andorra.jpg — Aliento Más Allá, CC BY 2.0",
+      "features": [
+        "low stone refuge with shallow pitched roof and broad chimney",
+        "recessed doorway beside a large boulder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Perafita.jpg",
+      "title": "Perafita.jpg",
+      "author": "Joan Simon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Perafita.jpg — Joan Simon, CC BY-SA 3.0",
+      "features": [
+        "low stone refuge with shallow pitched roof and broad chimney",
+        "sloping alpine pasture"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-999",
+  "placeSha256": "c035516ecf4df99dc5244b06be3e328d81de1a1a2a4a6147776a971ab3137234",
+  "briefSha256": "ac8b23f5a53af3ec6a8ccda520f5d8ee7b9f9ce07ef71382a0e14487895e92eb",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jaguar_%28Panthera_onca_palustris%29_male_Three_Brothers_River_2.jpg",
+      "title": "Jaguar (Panthera onca palustris) male Three Brothers River 2.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jaguar (Panthera onca palustris) male Three Brothers River 2.jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "stocky jaguar with a broad head and rounded ears",
+        "dark rosettes across the flank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jaguar_%28Panthera_onca_palustris%29_female_Piquiri_River.JPG",
+      "title": "Jaguar (Panthera onca palustris) female Piquiri River.JPG",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jaguar (Panthera onca palustris) female Piquiri River.JPG — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "stocky jaguar with a broad head and rounded ears",
+        "dark rosettes across the flank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pantanal%2C_Mato_Grosso%2C_Brasil.jpg",
+      "title": "Pantanal, Mato Grosso, Brasil.jpg",
+      "author": "Filipefrazao",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pantanal, Mato Grosso, Brasil.jpg — Filipefrazao, CC BY-SA 3.0",
+      "features": [
+        "flooded grassland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

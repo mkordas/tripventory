@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1736",
+    "svgSha256": "1435a8f92fef2c982dc2a990d5b6fd23184abce3ad052d85347352e30651bf69",
+    "placeSha256": "e7fd40c2ffd2698ea49380c121f1e03b24db1fd579e4316c23fa0a7be728826f",
+    "briefSha256": "d01eec27a03182a4e1c0fb7ab79be0c2359824d9dc7d6cf2e8d467f15bb40330",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4bb672dcb998916c8f9187a99bb4e9402b22dacfca5bb54c8c32f18819fd4d25",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8365122615803815,
+        "nearestArtKey": "sight-machu-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad earthen tomb with a rounded tapering summit",
+            "eroded horizontal ledges",
+            "low wall remnants around the foot"
+        ],
+        "notes": "Irregular horizontal ledges interrupt the broad earthen mound as it narrows to a rounded crown. Low broken wall segments flank its foot.",
+        "inputBinding": [
+            "1435a8f92fef2c982dc2a990d5b6fd23184abce3ad052d85347352e30651bf69",
+            "e7fd40c2ffd2698ea49380c121f1e03b24db1fd579e4316c23fa0a7be728826f",
+            "d01eec27a03182a4e1c0fb7ab79be0c2359824d9dc7d6cf2e8d467f15bb40330",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4bb672dcb998916c8f9187a99bb4e9402b22dacfca5bb54c8c32f18819fd4d25",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Yungang Grottoes",
+                    "Ancient City of Ping Yao",
+                    "Xixia Imperial Tombs",
+                    "Terracotta Army",
+                    "The Great Wall"
+                ],
+                "selectedCandidate": "Xixia Imperial Tombs",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Xixia Imperial Tombs",
+                "inputBinding": [
+                    "1435a8f92fef2c982dc2a990d5b6fd23184abce3ad052d85347352e30651bf69",
+                    "e7fd40c2ffd2698ea49380c121f1e03b24db1fd579e4316c23fa0a7be728826f",
+                    "d01eec27a03182a4e1c0fb7ab79be0c2359824d9dc7d6cf2e8d467f15bb40330",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4bb672dcb998916c8f9187a99bb4e9402b22dacfca5bb54c8c32f18819fd4d25",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a17270c48e08525894bc2fa83f3d41b0235618f6f76924605d80fabd9aab1b1f"
+            }
+        ]
+    }
+}

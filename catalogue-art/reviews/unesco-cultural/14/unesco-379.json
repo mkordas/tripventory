@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-379",
+  "placeSha256": "22d19b9c8e73e64f39656349f04ac2d552ec3ccc54afc4b612e73ab357e7e110",
+  "briefSha256": "f9680eb91d66da5135961ad75615780323245660c3170eda5d440ed3c2c13d64",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Toledo_%2837737041515%29.jpg",
+      "title": "Toledo (37737041515).jpg",
+      "author": "Dmitry Dzhus from London",
+      "licence": "CC BY 2.0",
+      "attribution": "Toledo (37737041515).jpg — Dmitry Dzhus from London, CC BY 2.0",
+      "features": [
+        "dense hillside houses",
+        "curving Tagus below the steep bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alc%C3%A1zar_de_Toledo_%2852142644675%29.jpg",
+      "title": "Alcázar de Toledo (52142644675).jpg",
+      "author": "ajay_suresh",
+      "licence": "CC BY 2.0",
+      "attribution": "Alcázar de Toledo (52142644675).jpg — ajay_suresh, CC BY 2.0",
+      "features": [
+        "four pointed corner roofs of the Alcázar on the right",
+        "dense hillside houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alc%C3%A1zar_of_Toledo%2C_Spain._May%2C_morning.jpg",
+      "title": "Alcázar of Toledo, Spain. May, morning.jpg",
+      "author": "Ввласенко",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Alcázar of Toledo, Spain. May, morning.jpg — Ввласенко, CC BY-SA 3.0",
+      "features": [
+        "four pointed corner roofs of the Alcázar on the right",
+        "dense hillside houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

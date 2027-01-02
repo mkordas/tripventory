@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1193",
+  "placeSha256": "3d0d98b3e2ed7e1c5d362dd81e60768d0ff79a71a1b36ded34abb44ac12bd522",
+  "briefSha256": "237824ed1687242eb2a140e3d935828d822d247f2bde056cc195e5c754ee7699",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Haliaeetus_pelagicus_%28Rausu%2C_Japan%29.jpg",
+      "title": "Haliaeetus pelagicus (Rausu, Japan).jpg",
+      "author": "Michael Pinczolits",
+      "licence": "CC BY 2.0",
+      "attribution": "Haliaeetus pelagicus (Rausu, Japan).jpg — Michael Pinczolits, CC BY 2.0",
+      "features": [
+        "Steller’s sea eagle with massive hooked bill",
+        "pale shoulder and wedge of white tail",
+        "broken sea ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Steller%27s_Sea_Eagle_hunting_a_fish.jpg",
+      "title": "Steller's Sea Eagle hunting a fish.jpg",
+      "author": "Punetor i Rregullt5",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Steller's Sea Eagle hunting a fish.jpg — Punetor i Rregullt5, CC BY-SA 4.0 (images by Julie Edgley and Jambomambo13)",
+      "features": [
+        "Steller’s sea eagle with massive hooked bill",
+        "pale shoulder and wedge of white tail"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-931",
+  "placeSha256": "8f72a998316b17dd15b176442f354e41b1e7d531fab076ec5c0cf02ff986649d",
+  "briefSha256": "bd2c3ecb1e28fdfc07b25a8e9ba27c800e84c1f69cd53352b9c74b2e0803f53d",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "931-001",
+    "rationale": "City of Graz - Historic Centre (931ter-001, pinned 931-001) — The clock faces command the slope of the Schlossberg just beneath the old watch gallery."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Graz_clock_tower.jpg",
+      "title": "Graz clock tower.jpg",
+      "author": "Diliff",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Graz clock tower.jpg — Diliff, CC BY-SA 3.0",
+      "features": [
+        "two oversized clock faces below a projecting wooden gallery",
+        "steep dark roof with hooded openings",
+        "wooded hill base"
+      ],
+      "representativeComponent": "City of Graz - Historic Centre (931ter-001, pinned 931-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "931-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Graz_-_Uhrturm_%28c%29.JPG",
+      "title": "Graz - Uhrturm (c).JPG",
+      "author": "C.Stadler/Bwag",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Graz - Uhrturm (c).JPG — C.Stadler/Bwag, CC BY-SA 4.0",
+      "features": [
+        "two oversized clock faces below a projecting wooden gallery",
+        "steep dark roof with hooded openings",
+        "wooded hill base"
+      ],
+      "representativeComponent": "City of Graz - Historic Centre (931ter-001, pinned 931-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "931-001"
+    }
+  ]
+}

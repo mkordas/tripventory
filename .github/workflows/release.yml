@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Release target (production requires an owner-approved protected environment)."
+        description: "Production delivers to the existing protected Web and Android channels; staging remains a dry-run plan."
         type: choice
         options: [staging, production]
         default: staging
@@ -25,8 +25,19 @@ env:
   JAVA_VERSION: "21"
 
 jobs:
+  validate-request:
+    name: Reject a real release from another ref
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require canonical main
+        run: |
+          [[ "$GITHUB_REPOSITORY" == mkordas/tripventory && "$GITHUB_REF" == refs/heads/main ]]
+
   dry-run-plan:
     name: Release plan (${{ inputs.target }})
+    if: ${{ inputs.dry_run }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -58,10 +69,10 @@ jobs:
           RELEASE_TARGET: ${{ inputs.target }}
         run: bash scripts/release-plan.sh plan
 
-  release:
-    name: Blocked release preflight (${{ inputs.target }})
-    needs: dry-run-plan
-    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+  unsupported-staging:
+    name: Staging provisioning remains blocked (TV-275)
+    needs: validate-request
+    if: ${{ !inputs.dry_run && inputs.target == 'staging' && github.ref == 'refs/heads/main' }}
     # Required reviewers and branch restrictions must be configured by the owner.
     environment: ${{ inputs.target }}
     runs-on: ubuntu-24.04
@@ -84,3 +95,68 @@ jobs:
           GCP_RELEASE_SERVICE_ACCOUNT: ${{ vars.GCP_RELEASE_SERVICE_ACCOUNT }}
           RELEASE_HEALTH_URL: ${{ vars.RELEASE_HEALTH_URL }}
         run: bash scripts/release-plan.sh preflight
+
+  qualify-production:
+    name: Qualify the newest deployable green main
+    needs: validate-request
+    if: ${{ !inputs.dry_run && inputs.target == 'production' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      target_sha: ${{ steps.select.outputs.target_sha }}
+      run_id: ${{ steps.select.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Test release selection and receipt verification without network writes
+        run: cd deploy/test && python3 -m unittest -v test_revision.py test_release_existing.py
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TARGET: ${{ inputs.target }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          TEST_DEPLOY_ENABLED: ${{ vars.TEST_DEPLOY_ENABLED }}
+          PHONE_APK_ENABLED: ${{ vars.PHONE_APK_ENABLED }}
+        run: python3 deploy/test/release_existing.py plan
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.select.outputs.target_sha }}
+          path: qualified
+          persist-credentials: false
+      - name: Verify release asset rights on the qualified revision
+        working-directory: qualified
+        run: |
+          python3 scripts/prepare-airline-brand-rasters.py --check-release
+          python3 scripts/prepare-airline-quality.py --check
+
+  production-delivery:
+    name: Deliver and verify existing production channels
+    needs: qualify-production
+    if: ${{ !inputs.dry_run && inputs.target == 'production' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    # Dispatch the existing workflows separately, preserving their protected
+    # environments, OIDC workflow identity, signing key and concurrency.
+    # This job receives no cloud credentials or Android signing secrets.
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy/test
+      - name: Deliver only missing current versions and verify live receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TARGET: ${{ inputs.target }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          TEST_DEPLOY_ENABLED: ${{ vars.TEST_DEPLOY_ENABLED }}
+          PHONE_APK_ENABLED: ${{ vars.PHONE_APK_ENABLED }}
+          TARGET_SHA: ${{ needs.qualify-production.outputs.target_sha }}
+          CI_RUN_ID: ${{ needs.qualify-production.outputs.run_id }}
+        run: python3 deploy/test/release_existing.py release "$TARGET_SHA" "$CI_RUN_ID"

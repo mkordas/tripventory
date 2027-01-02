@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-897",
+    "svgSha256": "a327d0b80c39be2c43b31d29bf43db4df980d32dccf9524dfa3bac8d042a5271",
+    "placeSha256": "a30dd1b5118c034f1133e7d7c0569ba8e761c04631047d33fe5d09cca926349e",
+    "briefSha256": "e1dc98275b619463d7a6498ec3e771bbea6ffe51f9cb0c07571348ae44374d55",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "591b55d51f528ccb6208ec68b077b0b21062dbe561c1af4e24f3fc9264dbaa4f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8391089108910891,
+        "nearestArtKey": "sight-colosseum",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Wartburg square keep with overhanging crown",
+            "arcaded palace on the left",
+            "long white wall above a wooded slope"
+        ],
+        "notes": "A projecting crown caps the square keep above the left palace arcade. The long pale timbered wall runs right above a wooded slope.",
+        "inputBinding": [
+            "a327d0b80c39be2c43b31d29bf43db4df980d32dccf9524dfa3bac8d042a5271",
+            "a30dd1b5118c034f1133e7d7c0569ba8e761c04631047d33fe5d09cca926349e",
+            "e1dc98275b619463d7a6498ec3e771bbea6ffe51f9cb0c07571348ae44374d55",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "591b55d51f528ccb6208ec68b077b0b21062dbe561c1af4e24f3fc9264dbaa4f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jewish-Medieval Heritage of Erfurt",
+                    "Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Management System",
+                    "Classical Weimar",
+                    "Bergpark Wilhelmshöhe",
+                    "Wartburg Castle"
+                ],
+                "selectedCandidate": "Wartburg Castle",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Wartburg Castle",
+                "inputBinding": [
+                    "a327d0b80c39be2c43b31d29bf43db4df980d32dccf9524dfa3bac8d042a5271",
+                    "a30dd1b5118c034f1133e7d7c0569ba8e761c04631047d33fe5d09cca926349e",
+                    "e1dc98275b619463d7a6498ec3e771bbea6ffe51f9cb0c07571348ae44374d55",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "591b55d51f528ccb6208ec68b077b0b21062dbe561c1af4e24f3fc9264dbaa4f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b48371b1d8cf25d563ac8a5373c41d12f30de7efd9e351bab69383c141d9eb3b"
+            }
+        ]
+    }
+}

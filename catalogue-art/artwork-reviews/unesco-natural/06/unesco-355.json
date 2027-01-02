@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-355",
+    "svgSha256": "a5ea198b7cc6cb87d0c9419148e905977c1c3537a82d93c22b3113951f4afae2",
+    "placeSha256": "e09e37b3ef076998de8258b2a388d2315e1ceced70d5cd5b67e6ba1f8fe96397",
+    "briefSha256": "41d10aa89a7e0b8bfc49854cf3c2518e088bffb367893fa24015b5e2b6366933",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3150937f799c24f215b1d3dba78394c3fcde8b205e45fbff086446cc4244fd26",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8364928909952607,
+        "nearestArtKey": "unesco-1194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad panorama of separated cascades",
+            "forested ledges above river mist",
+            "coati with long muzzle and ringed tail"
+        ],
+        "notes": "White falls descend in separate groups from green ledges into mist behind a long-muzzled coati with an upright banded tail.",
+        "inputBinding": [
+            "a5ea198b7cc6cb87d0c9419148e905977c1c3537a82d93c22b3113951f4afae2",
+            "e09e37b3ef076998de8258b2a388d2315e1ceced70d5cd5b67e6ba1f8fe96397",
+            "41d10aa89a7e0b8bfc49854cf3c2518e088bffb367893fa24015b5e2b6366933",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3150937f799c24f215b1d3dba78394c3fcde8b205e45fbff086446cc4244fd26",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ragged tapering daylight opening at Timimina",
+                    "giant anteater with long snout and sweeping bushy tail",
+                    "tall irregular limestone opening",
+                    "broad panorama of separated cascades",
+                    "stocky jaguar with a broad head and rounded ears"
+                ],
+                "selectedCandidate": "broad panorama of separated cascades",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "broad panorama of separated cascades",
+                "inputBinding": [
+                    "a5ea198b7cc6cb87d0c9419148e905977c1c3537a82d93c22b3113951f4afae2",
+                    "e09e37b3ef076998de8258b2a388d2315e1ceced70d5cd5b67e6ba1f8fe96397",
+                    "41d10aa89a7e0b8bfc49854cf3c2518e088bffb367893fa24015b5e2b6366933",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3150937f799c24f215b1d3dba78394c3fcde8b205e45fbff086446cc4244fd26",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2db6bd2f497801001e7474a217e714f072ae5ae8fd0751dee27c0593254b08e6"
+            }
+        ]
+    }
+}

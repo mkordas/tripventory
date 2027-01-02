@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1260",
+    "svgSha256": "6bd88733d91559f106b95b50bc9a9afa08236e004d417cb84fb5fe91cfa97027",
+    "placeSha256": "19012d634f4bd1c93d8db2227a0f77fb4b0a161dfb45fd35d0cedd026588ad64",
+    "briefSha256": "a5d74fa423837c41309da5d5e9fb627c6568a6b272fdf5364b87d664c9238ef8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9d9c076f152b5162bd95e8b046498cf3d56ab42b9f7e8c17b00b202f919b6919",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5973597359735974,
+        "nearestArtKey": "unesco-1358",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long nearly level stone deck on repeated pointed arches",
+            "upright inscription panel near the centre",
+            "Drina River under the spans"
+        ],
+        "notes": "A central upright panel projects above the gently crowned deck. Four pointed spans and the central pier stand in the blue Drina.",
+        "inputBinding": [
+            "6bd88733d91559f106b95b50bc9a9afa08236e004d417cb84fb5fe91cfa97027",
+            "19012d634f4bd1c93d8db2227a0f77fb4b0a161dfb45fd35d0cedd026588ad64",
+            "a5d74fa423837c41309da5d5e9fb627c6568a6b272fdf5364b87d664c9238ef8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9d9c076f152b5162bd95e8b046498cf3d56ab42b9f7e8c17b00b202f919b6919",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Stećci Medieval Tombstone Graveyards",
+                    "Studenica Monastery",
+                    "Old Bridge Area of the Old City of Mostar",
+                    "Mehmed Paša Sokolović Bridge in Višegrad",
+                    "Stari Ras and Sopoćani"
+                ],
+                "selectedCandidate": "Mehmed Paša Sokolović Bridge in Višegrad",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Mehmed Paša Sokolović Bridge in Višegrad",
+                "inputBinding": [
+                    "6bd88733d91559f106b95b50bc9a9afa08236e004d417cb84fb5fe91cfa97027",
+                    "19012d634f4bd1c93d8db2227a0f77fb4b0a161dfb45fd35d0cedd026588ad64",
+                    "a5d74fa423837c41309da5d5e9fb627c6568a6b272fdf5364b87d664c9238ef8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9d9c076f152b5162bd95e8b046498cf3d56ab42b9f7e8c17b00b202f919b6919",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7b062b80984a57c2125d5887db29af69b435abf16dae60962a8fa9bc26faa74a"
+            }
+        ]
+    }
+}

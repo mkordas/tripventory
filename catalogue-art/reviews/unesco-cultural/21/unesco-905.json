@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-905",
+  "placeSha256": "05ddd0b829cf4e9830f8bdba5297656db4a89e7f43be481f32d9248780dcddc1",
+  "briefSha256": "47c21f16dc9d09baf60a1bc2a70d494cef6ab7656f2ff5c8fe43286b010d9867",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monastery_in_Kalwaria_Zebrzydowska_02.JPG",
+      "title": "Monastery in Kalwaria Zebrzydowska 02.JPG",
+      "author": "Piotrus (assumed by Commons)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Monastery in Kalwaria Zebrzydowska 02.JPG — Piotrus (assumed by Commons), CC BY-SA 3.0",
+      "features": [
+        "paired tiered bulbous tower caps",
+        "triangular pediment with round eye",
+        "clock on the left tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kalwaria_Zebrzydowska_-_klasztor.jpg",
+      "title": "Kalwaria Zebrzydowska - klasztor.jpg",
+      "author": "Mirosław Drozd",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kalwaria Zebrzydowska - klasztor.jpg — Mirosław Drozd, CC BY-SA 3.0",
+      "features": [
+        "paired tiered bulbous tower caps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:POL_Kalwaria_Zebrzydowska.jpg",
+      "title": "POL Kalwaria Zebrzydowska.jpg",
+      "author": "Ludwig Schneider / Wikimedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "POL Kalwaria Zebrzydowska.jpg — Ludwig Schneider / Wikimedia, CC BY-SA 3.0",
+      "features": [
+        "paired tiered bulbous tower caps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1058",
+    "svgSha256": "bb6ec9d8141a42afe073b7f65a7cb93f3f732ca37fa9524bc340a910db94bd1f",
+    "placeSha256": "ce0dd6b463578624caacfd88c30bebfcd687ef6ef8f5c2f20f7323f60bba6549",
+    "briefSha256": "d196f3eac09498aa746ed221a3af9edcaacdbde380c664f18ed0c18e2eb0a211",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e7998136175f0efe19380b5ea4e1a982703c468604ebaff97a6ddc92453a50a9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8471760797342193,
+        "nearestArtKey": "sight-great-victoria-desert",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "round projecting corner on two long stone walls",
+            "small arched water gate",
+            "water against the masonry"
+        ],
+        "notes": "The two long walls turn at a projecting rounded bastion. A low dark arch opens directly onto the teal water.",
+        "inputBinding": [
+            "bb6ec9d8141a42afe073b7f65a7cb93f3f732ca37fa9524bc340a910db94bd1f",
+            "ce0dd6b463578624caacfd88c30bebfcd687ef6ef8f5c2f20f7323f60bba6549",
+            "d196f3eac09498aa746ed221a3af9edcaacdbde380c664f18ed0c18e2eb0a211",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e7998136175f0efe19380b5ea4e1a982703c468604ebaff97a6ddc92453a50a9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Medina of Essaouira (formerly Mogador)",
+                    "Rabat, Modern Capital and Historic City: a Shared Heritage",
+                    "Jemaa el-Fnaa",
+                    "Hassan II Mosque",
+                    "Portuguese City of Mazagan (El Jadida)"
+                ],
+                "selectedCandidate": "Portuguese City of Mazagan (El Jadida)",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Portuguese City of Mazagan (El Jadida)",
+                "inputBinding": [
+                    "bb6ec9d8141a42afe073b7f65a7cb93f3f732ca37fa9524bc340a910db94bd1f",
+                    "ce0dd6b463578624caacfd88c30bebfcd687ef6ef8f5c2f20f7323f60bba6549",
+                    "d196f3eac09498aa746ed221a3af9edcaacdbde380c664f18ed0c18e2eb0a211",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e7998136175f0efe19380b5ea4e1a982703c468604ebaff97a6ddc92453a50a9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a5b9d50a9e8086efda69159cb14c5a7242d43628086065bf76339c180aac5e8c"
+            }
+        ]
+    }
+}

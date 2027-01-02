@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-803",
+    "svgSha256": "64da68e55156f9c92d460b8e1580c75a16e887ebf768ca2e4eccd33db2301b5d",
+    "placeSha256": "f27ee74eee030ccc1099d7a0c450667ec7aa412e2fca2ef733ef14b4e7767a9f",
+    "briefSha256": "2f9782cbc5d3ceda8568efeb5c24fed8ff2e56c3bafd4fc7564b793e95b970c2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "81aa1b31e089ff04505f733279bc470aab4a32b884964f38bd2937a256fbe0a8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8149100257069408,
+        "nearestArtKey": "sight-bund-shanghai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "ragged red mining pinnacles with deeply cut saddles",
+            "layered rock faces above dense woodland"
+        ],
+        "notes": "Deep dark saddles divide the red pinnacles. Ledges cross the faces above overlapping green woodland crowns.",
+        "inputBinding": [
+            "64da68e55156f9c92d460b8e1580c75a16e887ebf768ca2e4eccd33db2301b5d",
+            "f27ee74eee030ccc1099d7a0c450667ec7aa412e2fca2ef733ef14b4e7767a9f",
+            "2f9782cbc5d3ceda8568efeb5c24fed8ff2e56c3bafd4fc7564b793e95b970c2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "81aa1b31e089ff04505f733279bc470aab4a32b884964f38bd2937a256fbe0a8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three tall loggia arches under a small triple opening",
+                    "ragged red mining pinnacles with deeply cut saddles",
+                    "receding sequence of round Roman wall towers",
+                    "twin stepped Baroque towers with narrow lanterns",
+                    "right-facing engraved bull profile on a slanting stone face"
+                ],
+                "selectedCandidate": "ragged red mining pinnacles with deeply cut saddles",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "ragged red mining pinnacles with deeply cut saddles",
+                "inputBinding": [
+                    "64da68e55156f9c92d460b8e1580c75a16e887ebf768ca2e4eccd33db2301b5d",
+                    "f27ee74eee030ccc1099d7a0c450667ec7aa412e2fca2ef733ef14b4e7767a9f",
+                    "2f9782cbc5d3ceda8568efeb5c24fed8ff2e56c3bafd4fc7564b793e95b970c2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "81aa1b31e089ff04505f733279bc470aab4a32b884964f38bd2937a256fbe0a8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "126b500f05e93e417e4c9d664f66e5eb3bf690ad26515307305ab402629311ba"
+            }
+        ]
+    }
+}

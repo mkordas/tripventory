@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-638",
+    "svgSha256": "48fedd0b2b29e4b86245267ab1c682c416e07272b8a84354095f353948bad56c",
+    "placeSha256": "a3ed98e49f2af2259e961c309a25da9b7df2976b2bf4f0799415f63192bebec2",
+    "briefSha256": "ed52e8164b816c5b471d34c967102a54030a6507d4f90c81fb226b4b96fae8f7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c87da936e70dfbd71d73e7d01febfc1fdc42600c6597ac2328e487b48d693c57",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8375,
+        "nearestArtKey": "unesco-449",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "staircase of scalloped travertine rims",
+            "blue green pool interiors",
+            "conifers along the banks"
+        ],
+        "notes": "Blue-green pools widen downhill behind scalloped pale rims between pointed conifers on both banks.",
+        "inputBinding": [
+            "48fedd0b2b29e4b86245267ab1c682c416e07272b8a84354095f353948bad56c",
+            "a3ed98e49f2af2259e961c309a25da9b7df2976b2bf4f0799415f63192bebec2",
+            "ed52e8164b816c5b471d34c967102a54030a6507d4f90c81fb226b4b96fae8f7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c87da936e70dfbd71d73e7d01febfc1fdc42600c6597ac2328e487b48d693c57",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sichuan Giant Panda Sanctuaries - Wolong, Mt Siguniang and Jiajin Mountains",
+                    "Jiuzhaigou Valley Scenic and Historic Interest Area",
+                    "Hubei Shennongjia",
+                    "Fanjingshan",
+                    "Huanglong Scenic and Historic Interest Area"
+                ],
+                "selectedCandidate": "Huanglong Scenic and Historic Interest Area",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Huanglong Scenic and Historic Interest Area",
+                "inputBinding": [
+                    "48fedd0b2b29e4b86245267ab1c682c416e07272b8a84354095f353948bad56c",
+                    "a3ed98e49f2af2259e961c309a25da9b7df2976b2bf4f0799415f63192bebec2",
+                    "ed52e8164b816c5b471d34c967102a54030a6507d4f90c81fb226b4b96fae8f7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c87da936e70dfbd71d73e7d01febfc1fdc42600c6597ac2328e487b48d693c57",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c5ec17c32e1ca634cc350d1cc31cd90fb962a7728f1ea245aa94050e9f6686be"
+            }
+        ]
+    }
+}

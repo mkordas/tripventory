@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1322",
+    "svgSha256": "26d0cbe3bb46ed8abd60b09d77d64bd04be484a6191efd95d36f2a9fbf2743dd",
+    "placeSha256": "e93cfdc933e535b869c4e0d409b7d2c96126bd079f2f26ea0d43c201e653137b",
+    "briefSha256": "860c161d459a48357d9ac5849e9bdbf593ac90244b42904489bd5856c9d9cc05",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0a948ebb29a7bd6674e5fc3de6f05e486305c9a5b07804a310cc0a5142fcd799",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8465346534653465,
+        "nearestArtKey": "unesco-516",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long two-storey street frontage",
+            "deep shaded verandas",
+            "repeated broad arches"
+        ],
+        "notes": "Two levels of deep shade behind a repeated row of broad arches turn the corner of the long street frontage under a hipped roof.",
+        "inputBinding": [
+            "26d0cbe3bb46ed8abd60b09d77d64bd04be484a6191efd95d36f2a9fbf2743dd",
+            "e93cfdc933e535b869c4e0d409b7d2c96126bd079f2f26ea0d43c201e653137b",
+            "860c161d459a48357d9ac5849e9bdbf593ac90244b42904489bd5856c9d9cc05",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0a948ebb29a7bd6674e5fc3de6f05e486305c9a5b07804a310cc0a5142fcd799",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long two-storey street frontage",
+                    "steep thatched eaves",
+                    "tall rough dry-stone enclosure walls",
+                    "earthen mosque with tapering minarets",
+                    "whitewashed fort with round end tower"
+                ],
+                "selectedCandidate": "long two-storey street frontage",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "long two-storey street frontage",
+                "inputBinding": [
+                    "26d0cbe3bb46ed8abd60b09d77d64bd04be484a6191efd95d36f2a9fbf2743dd",
+                    "e93cfdc933e535b869c4e0d409b7d2c96126bd079f2f26ea0d43c201e653137b",
+                    "860c161d459a48357d9ac5849e9bdbf593ac90244b42904489bd5856c9d9cc05",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0a948ebb29a7bd6674e5fc3de6f05e486305c9a5b07804a310cc0a5142fcd799",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1386a7a4a6cbf6c0b17666edba412f1a903e99d895c53e81c75bbaeb43fc8329"
+            }
+        ]
+    }
+}

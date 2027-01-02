@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-370",
+    "svgSha256": "025afaa5ae34ec3cd1b328c8a8efc38e3caf55edbbd7b0d072600a77efb55075",
+    "placeSha256": "c3a32684aa22e1c61cabe35ee720a28d19ad886699bccd1db7639001c0b9f881",
+    "briefSha256": "1c1cfff26e11a21cb4381b5ff63e59a21c3846d6b71a3d93aca8b11f114d9ff9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7fff6c647cecb5fed47b53bcdae69dd7063e134b1ce9f3b86abd39e1a1b032ca",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8394793926247288,
+        "nearestArtKey": "unesco-1513",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad flat-topped crossing tower",
+            "small pointed eastern turrets",
+            "paired square west towers"
+        ],
+        "notes": "Two pointed eastern turrets stand left of the broad flat crossing tower, with twin square western towers to the right above trees.",
+        "inputBinding": [
+            "025afaa5ae34ec3cd1b328c8a8efc38e3caf55edbbd7b0d072600a77efb55075",
+            "c3a32684aa22e1c61cabe35ee720a28d19ad886699bccd1db7639001c0b9f881",
+            "1c1cfff26e11a21cb4381b5ff63e59a21c3846d6b71a3d93aca8b11f114d9ff9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7fff6c647cecb5fed47b53bcdae69dd7063e134b1ce9f3b86abd39e1a1b032ca",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad flat-topped crossing tower",
+                    "square ornate chimney with a small lantern",
+                    "two uneven summits along the Cat Bells ridge",
+                    "roofless church with an empty arched west window",
+                    "steep broken rock face beneath the castle"
+                ],
+                "selectedCandidate": "broad flat-topped crossing tower",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "broad flat-topped crossing tower",
+                "inputBinding": [
+                    "025afaa5ae34ec3cd1b328c8a8efc38e3caf55edbbd7b0d072600a77efb55075",
+                    "c3a32684aa22e1c61cabe35ee720a28d19ad886699bccd1db7639001c0b9f881",
+                    "1c1cfff26e11a21cb4381b5ff63e59a21c3846d6b71a3d93aca8b11f114d9ff9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7fff6c647cecb5fed47b53bcdae69dd7063e134b1ce9f3b86abd39e1a1b032ca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b37223dae8e981c64c903e27485927baa9844d8883e16848b0abcc0f5e94ca76"
+            }
+        ]
+    }
+}

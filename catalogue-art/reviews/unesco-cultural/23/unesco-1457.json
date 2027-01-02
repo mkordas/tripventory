@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1457",
+  "placeSha256": "6daaec7e5e0cc6728aaf0c3df834238b03a5ec596439f4ec73e476c5f267d574",
+  "briefSha256": "3d6894abe155df66a0b6a9cc3e92dfd538bf2a7e2f5da0ae400ec768eb9e47df",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1457-001",
+    "rationale": "Pergamon, the Multi-Layered City (1457-001) — The hillside theatre falls away below the ruined acropolis."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Theatre_of_Pergamon.jpg",
+      "title": "Theatre of Pergamon.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Theatre of Pergamon.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "steep curved banks of stone seating descending to the right",
+        "radial aisles crossing the rows",
+        "lone tall masonry ruin at the rim"
+      ],
+      "representativeComponent": "Pergamon, the Multi-Layered City (1457-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1457-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Acropolis_amphitheatre_of_Pergamon_%282020%29.jpg",
+      "title": "Acropolis amphitheatre of Pergamon (2020).jpg",
+      "author": "Antoloji",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Acropolis amphitheatre of Pergamon (2020).jpg — Antoloji, CC BY-SA 4.0",
+      "features": [
+        "steep curved banks of stone seating descending to the right",
+        "radial aisles crossing the rows",
+        "lone tall masonry ruin at the rim"
+      ],
+      "representativeComponent": "Pergamon, the Multi-Layered City (1457-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1457-001"
+    }
+  ]
+}

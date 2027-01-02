@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1750",
+    "svgSha256": "db69a7741201dbfbea81c9fe3e06e4966651f54dfcd60e5b0b90e5e0ea9451f8",
+    "placeSha256": "d76da67cf9050f426c9bd20280bf783303b6e20c49d249aae927c6ef85a344a0",
+    "briefSha256": "b76039d17cf5bd3b87bf1929ce3781be3bb0cccb3ce903d3c1873f0b908792b9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3f1dd4b3233ceb59f90cf2f0ed10b8d2885b2af9eaddc2992b75eaf04263cfab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.845679012345679,
+        "nearestArtKey": "sight-eisriesenwelt",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "triple gable with elevated central bay",
+            "pale estate walls",
+            "long roof over vertical slats"
+        ],
+        "notes": "Three pale gables step up at the center. A long roofline on either side shelters rows of close vertical slats.",
+        "inputBinding": [
+            "db69a7741201dbfbea81c9fe3e06e4966651f54dfcd60e5b0b90e5e0ea9451f8",
+            "d76da67cf9050f426c9bd20280bf783303b6e20c49d249aae927c6ef85a344a0",
+            "b76039d17cf5bd3b87bf1929ce3781be3bb0cccb3ce903d3c1873f0b908792b9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3f1dd4b3233ceb59f90cf2f0ed10b8d2885b2af9eaddc2992b75eaf04263cfab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow suspension footbridge",
+                    "low red earthen enclosure",
+                    "whitewashed fort with round end tower",
+                    "curving forest margins",
+                    "triple gable with elevated central bay"
+                ],
+                "selectedCandidate": "triple gable with elevated central bay",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "triple gable with elevated central bay",
+                "inputBinding": [
+                    "db69a7741201dbfbea81c9fe3e06e4966651f54dfcd60e5b0b90e5e0ea9451f8",
+                    "d76da67cf9050f426c9bd20280bf783303b6e20c49d249aae927c6ef85a344a0",
+                    "b76039d17cf5bd3b87bf1929ce3781be3bb0cccb3ce903d3c1873f0b908792b9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3f1dd4b3233ceb59f90cf2f0ed10b8d2885b2af9eaddc2992b75eaf04263cfab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c2256ac1603e7edab6cf8329a5534d3de77161b2712be7a6c1b7f44d26f805f7"
+            }
+        ]
+    }
+}

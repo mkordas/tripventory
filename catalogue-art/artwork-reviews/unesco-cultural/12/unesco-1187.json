@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1187",
+    "svgSha256": "5d29a9008a33f6c5fcaa1efe4015047d9dca209ee73d01592e15ebc2cda35fd9",
+    "placeSha256": "f6da5f8df58ca962ae4d82dcc3243c80e29b8fc2b3bfe28747491107a22c069e",
+    "briefSha256": "55c90ea237e65e6cfbf84e01a96757b80869c3f67859738c7b6a7ab7663d5b6b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3b34feb9cd53460e97d9c78793802aef080767a26011a6d89cd0869da5ea47f7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7985347985347986,
+        "nearestArtKey": "unesco-976",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large globe on a projecting square capital",
+            "tapering stone column",
+            "broad stepped pedestal"
+        ],
+        "notes": "A large sphere rests on the projecting square cap. The shaft narrows upward from a broad stepped stone plinth.",
+        "inputBinding": [
+            "5d29a9008a33f6c5fcaa1efe4015047d9dca209ee73d01592e15ebc2cda35fd9",
+            "f6da5f8df58ca962ae4d82dcc3243c80e29b8fc2b3bfe28747491107a22c069e",
+            "55c90ea237e65e6cfbf84e01a96757b80869c3f67859738c7b6a7ab7663d5b6b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3b34feb9cd53460e97d9c78793802aef080767a26011a6d89cd0869da5ea47f7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "red brick mill buildings with tall chimney",
+                    "Tallinn's red-roofed old town and slender spires",
+                    "large globe on a projecting square capital",
+                    "star-shaped coastal fortress bastions",
+                    "sweeping curved modernist building volume"
+                ],
+                "selectedCandidate": "large globe on a projecting square capital",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "large globe on a projecting square capital",
+                "inputBinding": [
+                    "5d29a9008a33f6c5fcaa1efe4015047d9dca209ee73d01592e15ebc2cda35fd9",
+                    "f6da5f8df58ca962ae4d82dcc3243c80e29b8fc2b3bfe28747491107a22c069e",
+                    "55c90ea237e65e6cfbf84e01a96757b80869c3f67859738c7b6a7ab7663d5b6b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3b34feb9cd53460e97d9c78793802aef080767a26011a6d89cd0869da5ea47f7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "939b36a903d4110844e3fc88446fcf692b7a356d9e7159676ba556a3eb4174d4"
+            }
+        ]
+    }
+}

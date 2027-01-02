@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-929",
+  "placeSha256": "f3e4da1fc60f8576d75958d40cfaedba948f8341cc6c9a645657a38fd52d8012",
+  "briefSha256": "c70e9bd0dc89acc413b24bbd086f56f24787d9ad7931b170aff6f1739ecd23a5",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_de_la_Concepci%C3%B3n._La_Laguna%2C_Tenerife._Espa%C3%B1a%2C_Spain.jpg",
+      "title": "Torre de la Concepción. La Laguna, Tenerife. España, Spain.jpg",
+      "author": "CARLOS TEIXIDOR CADENAS",
+      "licence": "CC BY 4.0",
+      "attribution": "Torre de la Concepción. La Laguna, Tenerife. España, Spain.jpg — CARLOS TEIXIDOR CADENAS, CC BY 4.0",
+      "features": [
+        "tiered square church tower with an open polygonal crown",
+        "stacked projecting balconies",
+        "low white church and palms"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iglesia_de_la_Inmaculada_Concepci%C3%B3n%2C_San_Crist%C3%B3bal_de_La_Laguna%2C_Tenerife%2C_Espa%C3%B1a%2C_2012-12-15%2C_DD_01.jpg",
+      "title": "Iglesia de la Inmaculada Concepción, San Cristóbal de La Laguna, Tenerife, España, 2012-12-15, DD 01.jpg",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Iglesia de la Inmaculada Concepción, San Cristóbal de La Laguna, Tenerife, España, 2012-12-15, DD 01.jpg — Diego Delso, delso.photo, CC BY-SA 3.0",
+      "features": [
+        "tiered square church tower with an open polygonal crown",
+        "low white church and palms"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

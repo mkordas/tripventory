@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1634",
+    "svgSha256": "993297a46dc04e15e1d0429ae37528203d70a34dd7d5538852abd408095457da",
+    "placeSha256": "995bff2efb7e91403bb29c6aa0b70b05b31c83d14803c769e513bc616f410914",
+    "briefSha256": "e3dd3117a18039c8f0ca0ef3d43cef55363c5e86588e274c17aebfdad8c4f3ce",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e12b01c56c42bd16839658638276ad6901f3a9376dfc9a10030af3228d4e9184",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8475,
+        "nearestArtKey": "unesco-295",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "dry rising north slope ending in the steep blunt face of Morro de Arica",
+            "low urban strip at the foot",
+            "Pacific shoreline in front"
+        ],
+        "notes": "A dry slope rises to a blunt right-hand cliff. A narrow band of buildings separates its base from the Pacific surf.",
+        "inputBinding": [
+            "993297a46dc04e15e1d0429ae37528203d70a34dd7d5538852abd408095457da",
+            "995bff2efb7e91403bb29c6aa0b70b05b31c83d14803c769e513bc616f410914",
+            "e3dd3117a18039c8f0ca0ef3d43cef55363c5e86588e274c17aebfdad8c4f3ce",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e12b01c56c42bd16839658638276ad6901f3a9376dfc9a10030af3228d4e9184",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stacked gabled houses on a steep hill",
+                    "straight coastal Inka road narrowing to a distant opening",
+                    "dry rising north slope ending in the steep blunt face of Morro de Arica",
+                    "tall industrial stack enclosed in metal latticework",
+                    "red multistorey block beside a blue gabled entrance"
+                ],
+                "selectedCandidate": "dry rising north slope ending in the steep blunt face of Morro de Arica",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "dry rising north slope ending in the steep blunt face of Morro de Arica",
+                "inputBinding": [
+                    "993297a46dc04e15e1d0429ae37528203d70a34dd7d5538852abd408095457da",
+                    "995bff2efb7e91403bb29c6aa0b70b05b31c83d14803c769e513bc616f410914",
+                    "e3dd3117a18039c8f0ca0ef3d43cef55363c5e86588e274c17aebfdad8c4f3ce",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e12b01c56c42bd16839658638276ad6901f3a9376dfc9a10030af3228d4e9184",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c54ca3bb2bded118fea28ed1211430c2d26c895a48e901d0c6170d6fdd7e9346"
+            }
+        ]
+    }
+}

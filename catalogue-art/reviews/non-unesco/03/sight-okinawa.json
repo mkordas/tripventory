@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-okinawa",
+  "placeSha256": "46c24e4fd57cf717f15676c2d5818bdee921174c925aecec75c965978b537efe",
+  "briefSha256": "d90c197b7a6b655ddf01ca960b7bb0cedd1dc0c21e75549a85ee62bcf3ed1213",
+  "author": "Codex /root/asia3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Manzamo6.jpg",
+      "title": "Manzamo6.jpg",
+      "author": "MOILIP",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Manzamo6.jpg — MOILIP, CC BY-SA 3.0",
+      "features": [
+        "undercut limestone cliff projecting over the sea",
+        "clear turquoise water at the cliff foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cliff_of_Cape_Manzamo_2.JPG",
+      "title": "Cliff of Cape Manzamo 2.JPG",
+      "author": "そらみみ (Soramimi)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cliff of Cape Manzamo 2.JPG — そらみみ (Soramimi), CC BY-SA 4.0",
+      "features": [
+        "undercut limestone cliff projecting over the sea",
+        "low grassy cap"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cliff_of_Cape_Manzamo_3.JPG",
+      "title": "Cliff of Cape Manzamo 3.JPG",
+      "author": "そらみみ (Soramimi)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cliff of Cape Manzamo 3.JPG — そらみみ (Soramimi), CC BY-SA 4.0",
+      "features": [
+        "undercut limestone cliff projecting over the sea",
+        "low grassy cap"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

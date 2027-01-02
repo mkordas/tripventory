@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-annapurna",
+  "placeSha256": "546cd1590138f68f604a68de3fab43307f842f9ea9d080ad94b76afca7470da8",
+  "briefSha256": "8e825c618ba09d4c295f576be653c9764d56521b9e4fc24a7c914577bab2990f",
+  "author": "Codex /root/himal3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:South_Face_of_Annapurna_I_%28Main%29.jpg",
+      "title": "South Face of Annapurna I (Main).jpg",
+      "author": "PrajwalMohan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "South Face of Annapurna I (Main).jpg — PrajwalMohan, CC BY-SA 4.0",
+      "features": [
+        "broad sloping south wall",
+        "long ribs of exposed rock dividing snowfields",
+        "glacial apron at the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Annapurna_I_during_sunrise.jpg",
+      "title": "Annapurna I during sunrise.jpg",
+      "author": "Tanweer Morshed",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Annapurna I during sunrise.jpg — Tanweer Morshed, CC BY-SA 4.0",
+      "features": [
+        "broad sloping south wall",
+        "long ribs of exposed rock dividing snowfields",
+        "glacial apron at the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

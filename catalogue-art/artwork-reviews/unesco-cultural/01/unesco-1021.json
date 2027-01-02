@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1021",
+    "svgSha256": "07fab5e84e2444874789ef43b5e8e9b889aa78ac7c1c50f434d5826b10facd97",
+    "placeSha256": "778d641a0bb9cc9d8cef90036ca00532faa847f4050d3694ac6a355f72014e8c",
+    "briefSha256": "6339a64df1941a4714193e0637aa0606b16b0e9fa412e5ee257c9f8b1d943036",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ee947be1c6827485c35f88e0beaa02fc953f7a5668d12a4461e133e6401a2e17",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8455598455598455,
+        "nearestArtKey": "sight-galapagos-santa-cruz",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "isolated low rock massif",
+            "broken vertical cliff faces",
+            "level scrub plain"
+        ],
+        "notes": "A single broad rocky hill stands on a level green scrub line. Dark vertical clefts split its steep face below the uneven low crest.",
+        "inputBinding": [
+            "07fab5e84e2444874789ef43b5e8e9b889aa78ac7c1c50f434d5826b10facd97",
+            "778d641a0bb9cc9d8cef90036ca00532faa847f4050d3694ac6a355f72014e8c",
+            "6339a64df1941a4714193e0637aa0606b16b0e9fa412e5ee257c9f8b1d943036",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ee947be1c6827485c35f88e0beaa02fc953f7a5668d12a4461e133e6401a2e17",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Matobo Hills",
+                    "Tsodilo",
+                    "Khami Ruins National Monument",
+                    "Twyfelfontein or /Ui-//aes",
+                    "ǂKhomani Cultural Landscape"
+                ],
+                "selectedCandidate": "Tsodilo",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Tsodilo",
+                "inputBinding": [
+                    "07fab5e84e2444874789ef43b5e8e9b889aa78ac7c1c50f434d5826b10facd97",
+                    "778d641a0bb9cc9d8cef90036ca00532faa847f4050d3694ac6a355f72014e8c",
+                    "6339a64df1941a4714193e0637aa0606b16b0e9fa412e5ee257c9f8b1d943036",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ee947be1c6827485c35f88e0beaa02fc953f7a5668d12a4461e133e6401a2e17",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "acd6ec08dee3ad7e5e15ec45a3ed53dfa936a8b836ba86e577d03fe617e56291"
+            }
+        ]
+    }
+}

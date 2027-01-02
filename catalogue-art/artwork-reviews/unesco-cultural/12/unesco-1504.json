@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1504",
+    "svgSha256": "3e651a2602109a525a8fa351cedef4154aa9264f71e16b91c9f1bf2ce3d25c61",
+    "placeSha256": "ecd852e565675dd460059d06b858e45751b7ff3d15b13c6a72ef3e5261b2b662",
+    "briefSha256": "899151d037701a74babbe93e00f5bfd2d7a5de180d5ddb595b29b97ebb8bc7e3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cdfd380957d298e79f0221357a25b6c1cfc1bfa5c86bc088803c302954e414a2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7810026385224275,
+        "nearestArtKey": "unesco-1748",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "prominent chest-shaped stećak with a pitched top",
+            "low rectangular slabs nearby",
+            "slender cypresses beyond the stones"
+        ],
+        "notes": "The gabled stone chest shows its end and long ridge. Lower rectangular slabs sit in grass in front of tall narrow cypresses.",
+        "inputBinding": [
+            "3e651a2602109a525a8fa351cedef4154aa9264f71e16b91c9f1bf2ce3d25c61",
+            "ecd852e565675dd460059d06b858e45751b7ff3d15b13c6a72ef3e5261b2b662",
+            "899151d037701a74babbe93e00f5bfd2d7a5de180d5ddb595b29b97ebb8bc7e3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cdfd380957d298e79f0221357a25b6c1cfc1bfa5c86bc088803c302954e414a2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Kotor stone town walls climbing steep mountain",
+                    "prominent chest-shaped stećak with a pitched top",
+                    "thick seaside limestone fortifications enclosing pitched rooftops",
+                    "long nearly level stone deck on repeated pointed arches",
+                    "one high arch rising to a pointed deck crest"
+                ],
+                "selectedCandidate": "prominent chest-shaped stećak with a pitched top",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "prominent chest-shaped stećak with a pitched top",
+                "inputBinding": [
+                    "3e651a2602109a525a8fa351cedef4154aa9264f71e16b91c9f1bf2ce3d25c61",
+                    "ecd852e565675dd460059d06b858e45751b7ff3d15b13c6a72ef3e5261b2b662",
+                    "899151d037701a74babbe93e00f5bfd2d7a5de180d5ddb595b29b97ebb8bc7e3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cdfd380957d298e79f0221357a25b6c1cfc1bfa5c86bc088803c302954e414a2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a42d6a539454cc3863f429cdca5a8f94b009b40b7a5d419d15fc27f41685327a"
+            }
+        ]
+    }
+}

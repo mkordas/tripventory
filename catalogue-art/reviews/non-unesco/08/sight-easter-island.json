@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-easter-island",
+  "placeSha256": "190a3af3b48bc2eebb2414fb9f9ca30d1de5b5acf8f892cb243002d3901cc990",
+  "briefSha256": "fbbf96bad62cfe0e076cd8caaeb66a3376e239e79b436b9a885601649273abea",
+  "author": "Codex /root/pac8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Easter_Island_5.jpg",
+      "title": "Easter Island 5.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Easter Island 5.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "foreground moai in profile",
+        "grassy volcanic coastline",
+        "Pacific horizon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Moai_Rano_raraku.jpg",
+      "title": "Moai Rano raraku.jpg",
+      "author": "Aurbina",
+      "licence": "Public Domain",
+      "attribution": "Moai Rano raraku.jpg — Aurbina, Public domain",
+      "features": [
+        "foreground moai in profile"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

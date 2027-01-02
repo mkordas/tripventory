@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1114",
+  "placeSha256": "cb830b81d66435409bf40ce158633e3e1c31c56a578b88f5eea2b05831ae1fcd",
+  "briefSha256": "08eddcad4e1fe61da843ace3764b7e265f1b0db4b88730cb1d314541a308570c",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1114-001",
+    "rationale": "Palace and Royal Ancestral Shrines Area (1114-001), oracle shells — Pit YH127 in the palace area anchors this study of Yinxu oracle shells. The photographed forms are from Yinxu without a specific pit attribution."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20260408_Oracle_Turtoise_Shell_03.jpg",
+      "title": "20260408 Oracle Turtoise Shell 03.jpg",
+      "author": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20260408 Oracle Turtoise Shell 03.jpg — Windmemories, CC BY-SA 4.0",
+      "features": [
+        "broad oracle shell with projecting sides and a notched lower edge",
+        "central seam and crosswise divisions",
+        "fine patches of incisions"
+      ],
+      "representativeComponent": "Palace and Royal Ancestral Shrines Area (1114-001), oracle shells",
+      "componentScope": "COMPONENT",
+      "componentRef": "1114-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20260408_Oracle_Turtoise_Shell_02.jpg",
+      "title": "20260408 Oracle Turtoise Shell 02.jpg",
+      "author": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20260408 Oracle Turtoise Shell 02.jpg — Windmemories, CC BY-SA 4.0",
+      "features": [
+        "central seam and crosswise divisions",
+        "fine patches of incisions"
+      ],
+      "representativeComponent": "Palace and Royal Ancestral Shrines Area (1114-001), oracle shells",
+      "componentScope": "COMPONENT",
+      "componentRef": "1114-001"
+    }
+  ]
+}

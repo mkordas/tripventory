@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1063",
+  "placeSha256": "4bfbbacb9a3f11a67f761b3fbb8bba0f127c3e800310eba214156f4373a6aa66",
+  "briefSha256": "4fb651058c59209d652e0ca5d2e5a89bdf07280152e5c95452f8f0a6436c1bef",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1063-001",
+    "rationale": "Tokaj Wine Region (1063-001) — The long cultivated flank of Tokaj Hill rises behind the vines."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tokaj_Hetszolo_vineyard.jpg",
+      "title": "Tokaj Hetszolo vineyard.jpg",
+      "author": "Jerzy Kociatkiewicz from Colchester, United Kingdom",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Tokaj Hetszolo vineyard.jpg — Jerzy Kociatkiewicz from Colchester, United Kingdom, CC BY-SA 2.0",
+      "features": [
+        "long vineyard slopes",
+        "pale tracks dividing the plantings"
+      ],
+      "representativeComponent": "Tokaj Wine Region (1063-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1063-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Tokaj_mountain_3.JPG",
+      "title": "The Tokaj mountain 3.JPG",
+      "author": "JezW",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The Tokaj mountain 3.JPG — JezW, CC BY-SA 3.0",
+      "features": [
+        "long vineyard slopes",
+        "leafy vines on posts"
+      ],
+      "representativeComponent": "Tokaj Wine Region (1063-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1063-001"
+    }
+  ]
+}

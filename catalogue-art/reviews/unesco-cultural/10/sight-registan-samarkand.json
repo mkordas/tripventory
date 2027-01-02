@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-registan-samarkand",
+  "placeSha256": "c4e70563c4fcffbaf8d089da51bcbe03d728aa7dbf845c888aaf44f234e99e5a",
+  "briefSha256": "8289c85d27d2f0de070be1ca706c1c47bfd65fd67216d09a0027c73dd7e14d37",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "603-002",
+    "rationale": "Medieval Timurid and European Cities (603rev-002; pinned 603-002) — The three schools turn toward one shared space in Samarkand."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RegistanSquare_Samarkand.jpg",
+      "title": "RegistanSquare Samarkand.jpg",
+      "author": "Registan_-_Gusjer.jpg: Gustavo Jeronimo from Aranjuez, Spain derivative work: MrPanyGoff",
+      "licence": "CC BY 2.0",
+      "attribution": "RegistanSquare Samarkand.jpg — Registan_-_Gusjer.jpg: Gustavo Jeronimo from Aranjuez, Spain derivative work: MrPanyGoff, CC BY 2.0",
+      "features": [
+        "three tall pointed madrasa portals around an open square",
+        "slender side towers",
+        "blue domes beside the middle and right portals"
+      ],
+      "representativeComponent": "Medieval Timurid and European Cities (603rev-002; pinned 603-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "603-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Registan_02.jpg",
+      "title": "Registan 02.jpg",
+      "author": "Bgag",
+      "licence": "CC0",
+      "attribution": "Registan 02.jpg — Bgag, CC0",
+      "features": [
+        "three tall pointed madrasa portals around an open square",
+        "slender side towers",
+        "blue domes beside the middle and right portals"
+      ],
+      "representativeComponent": "Medieval Timurid and European Cities (603rev-002; pinned 603-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "603-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sher-Dor_Madrasa_02.jpg",
+      "title": "Sher-Dor Madrasa 02.jpg",
+      "author": "Bgag",
+      "licence": "CC0",
+      "attribution": "Sher-Dor Madrasa 02.jpg — Bgag, CC0",
+      "features": [
+        "slender side towers",
+        "blue domes beside the middle and right portals"
+      ],
+      "representativeComponent": "Medieval Timurid and European Cities (603rev-002; pinned 603-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "603-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tilya-Kori_Madrasa_01.jpg",
+      "title": "Tilya-Kori Madrasa 01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC0",
+      "attribution": "Tilya-Kori Madrasa 01.jpg — Bernard Gagnon, CC0",
+      "features": [
+        "slender side towers",
+        "blue domes beside the middle and right portals"
+      ],
+      "representativeComponent": "Medieval Timurid and European Cities (603rev-002; pinned 603-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "603-002"
+    }
+  ]
+}

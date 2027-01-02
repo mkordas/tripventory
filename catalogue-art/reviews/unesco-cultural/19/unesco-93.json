@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-93",
+  "placeSha256": "60d499fdc2fcf7fe2947a8e5f1b99dfa6b9fbf6edaba3da9833026b3ae21146e",
+  "briefSha256": "cf1f9256501d9f9dfd8a23f7aa1e5fb46a670fe15820c8d6c0590eb6056a5e5f",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Da_Vinci_Last_Supper_Milan_04_2024_7011.jpg",
+      "title": "Da Vinci Last Supper Milan 04 2024 7011.jpg",
+      "author": "Mariordo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Da Vinci Last Supper Milan 04 2024 7011.jpg — Mariordo, CC BY-SA 4.0",
+      "features": [
+        "long cloth-covered table with thirteen seated silhouettes",
+        "central figure flanked by four groups of three",
+        "three rear openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%22The_Last_Supper%22_by_Leonardo_da_Vinci_-_Joy_of_Museums.jpg",
+      "title": "\"The Last Supper\" by Leonardo da Vinci - Joy of Museums.jpg",
+      "author": "Joyofmuseums",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "\"The Last Supper\" by Leonardo da Vinci - Joy of Museums.jpg — Joyofmuseums, CC BY-SA 4.0",
+      "features": [
+        "long cloth-covered table with thirteen seated silhouettes",
+        "central figure flanked by four groups of three",
+        "three rear openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

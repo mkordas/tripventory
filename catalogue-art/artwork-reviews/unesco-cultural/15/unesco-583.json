@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-583",
+    "svgSha256": "84046e861d12c364439e67cc04babc7753535f75600ed4cd4889ee1b357aec71",
+    "placeSha256": "50d4cdab3e050ae046a3d9a699b15091be63f42847e88262f53582506e2efdee",
+    "briefSha256": "983d5092e758afa7dfcbaf71ec920ba79980b0c9668b81967ea305c803e5e703",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f5208f046d8dbaa87139c99411bf1c694ec5f42f5f8415c13e023c9a58186ca1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8439306358381503,
+        "nearestArtKey": "unesco-887",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "angled bastion wall above a rocky point",
+            "grassy banks between successive parapets",
+            "small striped beacon beside the water"
+        ],
+        "notes": "Grass separates the stepped parapets above the angled bastion. A small red and white beacon stands on the projecting rocks at the gray waterline.",
+        "inputBinding": [
+            "84046e861d12c364439e67cc04babc7753535f75600ed4cd4889ee1b357aec71",
+            "50d4cdab3e050ae046a3d9a699b15091be63f42847e88262f53582506e2efdee",
+            "983d5092e758afa7dfcbaf71ec920ba79980b0c9668b81967ea305c803e5e703",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f5208f046d8dbaa87139c99411bf1c694ec5f42f5f8415c13e023c9a58186ca1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Verla Groundwood and Board Mill",
+                    "Fortress of Suomenlinna",
+                    "Struve Geodetic Arc",
+                    "Aalto Works",
+                    "Bronze Age Burial Site of Sammallahdenmäki"
+                ],
+                "selectedCandidate": "Fortress of Suomenlinna",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Fortress of Suomenlinna",
+                "inputBinding": [
+                    "84046e861d12c364439e67cc04babc7753535f75600ed4cd4889ee1b357aec71",
+                    "50d4cdab3e050ae046a3d9a699b15091be63f42847e88262f53582506e2efdee",
+                    "983d5092e758afa7dfcbaf71ec920ba79980b0c9668b81967ea305c803e5e703",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f5208f046d8dbaa87139c99411bf1c694ec5f42f5f8415c13e023c9a58186ca1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b20e8791ec4f2ac89797620ae96d1369f04abe1b55229e7637105997c4b98f69"
+            }
+        ]
+    }
+}

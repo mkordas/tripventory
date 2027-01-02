@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-304",
+  "placeSha256": "26a75ef20f05595accf6ae03b80939208b07833b2260df7b5004fdb0f3705bb4",
+  "briefSha256": "7b9a6397a6a321c962e1dafe75dc23a5410ca6fdd66dbcb7200e7520358c9b2e",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lake_Louise%2C_Alberta%2C_Canada.jpg",
+      "title": "Lake Louise, Alberta, Canada.jpg",
+      "author": "Edwardwexler",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lake Louise, Alberta, Canada.jpg — Edwardwexler, CC BY-SA 4.0",
+      "features": [
+        "turquoise Lake Louise between forested spurs",
+        "mountain reflections"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mt_Victoria_from_FM_2011.jpg",
+      "title": "Mt Victoria from FM 2011.jpg",
+      "author": "RedWolf",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mt Victoria from FM 2011.jpg — RedWolf, CC BY-SA 3.0",
+      "features": [
+        "broad snowfields across the head of the valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_lake_louise_pano_2019.jpg",
+      "title": "1 lake louise pano 2019.jpg",
+      "author": "Chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 lake louise pano 2019.jpg — Chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "turquoise Lake Louise between forested spurs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

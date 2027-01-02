@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1223",
+    "svgSha256": "3d8a9d553bb80bd464b96e159c0edb1c86dd3da293b2f0a32f885d9be701d22a",
+    "placeSha256": "bd2ac4a966ef845a708098c4b0ac90bdd94135f6a1eac12bf77a6451974d6f1f",
+    "briefSha256": "48635a24a6f724640ddda166da1afa4cb344badbcdc38f4b1d9ddf744be5bc7f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1e74cac9d54dc0ddf3754425b6a45ca37a3e05d4a55b965b25be3c95dbeb45eb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8282352941176471,
+        "nearestArtKey": "sight-reed-flute-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired two-storey George Town shophouses",
+            "tall shuttered upper bays",
+            "recessed five-foot way beneath projecting floors"
+        ],
+        "notes": "Two adjoining two-storey fronts each have three tall split shutters. Pale piers stand forward of the dark recessed shopfronts under the upper floors, preserving the covered way.",
+        "inputBinding": [
+            "3d8a9d553bb80bd464b96e159c0edb1c86dd3da293b2f0a32f885d9be701d22a",
+            "bd2ac4a966ef845a708098c4b0ac90bdd94135f6a1eac12bf77a6451974d6f1f",
+            "48635a24a6f724640ddda166da1afa4cb344badbcdc38f4b1d9ddf744be5bc7f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1e74cac9d54dc0ddf3754425b6a45ca37a3e05d4a55b965b25be3c95dbeb45eb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired silver towers with stepped crowns",
+                    "forested saddle between unequal rounded hills",
+                    "wide low opening beneath an irregular limestone vault",
+                    "paired two-storey George Town shophouses",
+                    "narrow suspended walkway converging on a tall tree"
+                ],
+                "selectedCandidate": "paired two-storey George Town shophouses",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "paired two-storey George Town shophouses",
+                "inputBinding": [
+                    "3d8a9d553bb80bd464b96e159c0edb1c86dd3da293b2f0a32f885d9be701d22a",
+                    "bd2ac4a966ef845a708098c4b0ac90bdd94135f6a1eac12bf77a6451974d6f1f",
+                    "48635a24a6f724640ddda166da1afa4cb344badbcdc38f4b1d9ddf744be5bc7f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1e74cac9d54dc0ddf3754425b6a45ca37a3e05d4a55b965b25be3c95dbeb45eb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1d0c816b3d45ccaa10d7dcf4e70625d023818efc15feb9ddb68f22164f475c7b"
+            }
+        ]
+    }
+}

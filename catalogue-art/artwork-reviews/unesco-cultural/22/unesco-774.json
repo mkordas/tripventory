@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-774",
+    "svgSha256": "46db55c9e51d8e2bd8650816a2cca0b271be11252478197dd8e7ef7bc5ededf9",
+    "placeSha256": "1f14685e51e053cff19deb046a80e403cce0a29f650d547ad1d292b6607c123f",
+    "briefSha256": "bf1e03a997b2d7dd2604c3bce29d81d907935edf4587ac27b7402a468ab7e170",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "82fe417aeb999dfb60f2966bb09b37cb732a93c4374b3af453c995569d1ffcd2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8271889400921659,
+        "nearestArtKey": "unesco-768",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "reindeer herd with branching antlers",
+            "steep glacial valley",
+            "braided river channels"
+        ],
+        "notes": "Blue channels split around elongated green islands between steep valley walls. A large reindeer with forked antlers and two smaller companions occupy the near bank.",
+        "inputBinding": [
+            "46db55c9e51d8e2bd8650816a2cca0b271be11252478197dd8e7ef7bc5ededf9",
+            "1f14685e51e053cff19deb046a80e403cce0a29f650d547ad1d292b6607c123f",
+            "bf1e03a997b2d7dd2604c3bce29d81d907935edf4587ac27b7402a468ab7e170",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "82fe417aeb999dfb60f2966bb09b37cb732a93c4374b3af453c995569d1ffcd2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mining Area of the Great Copper Mountain in Falun",
+                    "Decorated Farmhouses of Hälsingland",
+                    "Church Town of Gammelstad, Luleå",
+                    "Engelsberg Ironworks",
+                    "Laponian Area"
+                ],
+                "selectedCandidate": "Laponian Area",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Laponian Area",
+                "inputBinding": [
+                    "46db55c9e51d8e2bd8650816a2cca0b271be11252478197dd8e7ef7bc5ededf9",
+                    "1f14685e51e053cff19deb046a80e403cce0a29f650d547ad1d292b6607c123f",
+                    "bf1e03a997b2d7dd2604c3bce29d81d907935edf4587ac27b7402a468ab7e170",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "82fe417aeb999dfb60f2966bb09b37cb732a93c4374b3af453c995569d1ffcd2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "47a297558bf5a429cc96b1a31590f7af1bfb569036037db67126667c923c1745"
+            }
+        ]
+    }
+}

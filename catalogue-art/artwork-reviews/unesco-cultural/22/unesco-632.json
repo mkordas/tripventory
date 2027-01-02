@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-632",
+    "svgSha256": "dfae32ba171e7f0dba738050b00a29ca3c0cf56d9090726d8339c8c383a4ca89",
+    "placeSha256": "758c505a1c542bc87f4a456e4112094d0233982f910b83dc38ddd3821d3b23bc",
+    "briefSha256": "b3a9b8c0e556f160ea99ce4855728a2c086b0a8916a020e2b307310294e911b1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "547902f6741968db16e388ddab6bac83a93f7c601329006db7252ae7be1b8a48",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8377581120943953,
+        "nearestArtKey": "unesco-4",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "massive round stone towers under steep conical roofs",
+            "white domed monastery skyline above the enclosure",
+            "reflecting water"
+        ],
+        "notes": "Broad faceted stone towers carry steep cones. The white domed skyline rises behind them and broken reflections lie in the inlet.",
+        "inputBinding": [
+            "dfae32ba171e7f0dba738050b00a29ca3c0cf56d9090726d8339c8c383a4ca89",
+            "758c505a1c542bc87f4a456e4112094d0233982f910b83dc38ddd3821d3b23bc",
+            "b3a9b8c0e556f160ea99ce4855728a2c086b0a8916a020e2b307310294e911b1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "547902f6741968db16e388ddab6bac83a93f7c601329006db7252ae7be1b8a48",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Saint Nicholas Chapel with a steep plank roof and small onion crown",
+                    "three rounded apses below shallow blind arches",
+                    "massive round stone towers under steep conical roofs",
+                    "ascending tiers of shingled onion domes",
+                    "pecked disc with paired lines in flat striated rock"
+                ],
+                "selectedCandidate": "massive round stone towers under steep conical roofs",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "massive round stone towers under steep conical roofs",
+                "inputBinding": [
+                    "dfae32ba171e7f0dba738050b00a29ca3c0cf56d9090726d8339c8c383a4ca89",
+                    "758c505a1c542bc87f4a456e4112094d0233982f910b83dc38ddd3821d3b23bc",
+                    "b3a9b8c0e556f160ea99ce4855728a2c086b0a8916a020e2b307310294e911b1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "547902f6741968db16e388ddab6bac83a93f7c601329006db7252ae7be1b8a48",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "63bbba094d4ea0fac131299b308beb10c99b6db1908fa7b97e9033a1975664eb"
+            }
+        ]
+    }
+}

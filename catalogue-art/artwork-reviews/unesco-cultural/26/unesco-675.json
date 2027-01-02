@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-675",
+    "svgSha256": "dc0f5edbe4e015bd9e6451cc1ec1bd344ba2a855aa8665b8a1efe4ccff664b59",
+    "placeSha256": "9aeb575c94eada764da9f83a09515aefe02836b6e423ba6c708ed981c4b28d85",
+    "briefSha256": "fbd3d1aad510b35b8b696943962e619f1fbd466947c872c52cbeaaaafe723dc9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "db5b2a846f15a0b79cdfdef25cae053439899a3791ebdbc9291ac8486cb7da5e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8409090909090909,
+        "nearestArtKey": "sight-waitomo",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long rectangular earthen ruin",
+            "parallel chambers divided lengthwise",
+            "stepped plinth within the excavation"
+        ],
+        "notes": "The overhead view exposes two long parallel chamber floors on either side of the central earthen partition. The short broken wall reveals the stepped rectangular base within the dig.",
+        "inputBinding": [
+            "dc0f5edbe4e015bd9e6451cc1ec1bd344ba2a855aa8665b8a1efe4ccff664b59",
+            "9aeb575c94eada764da9f83a09515aefe02836b6e423ba6c708ed981c4b28d85",
+            "fbd3d1aad510b35b8b696943962e619f1fbd466947c872c52cbeaaaafe723dc9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "db5b2a846f15a0b79cdfdef25cae053439899a3791ebdbc9291ac8486cb7da5e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9ac46a56d8f1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "National Archaeological Park Tak’alik Ab’aj",
+                    "Archaeological Park and Ruins of Quirigua",
+                    "Antigua Guatemala",
+                    "Joya de Cerén Archaeological Site",
+                    "Maya Site of Copan"
+                ],
+                "selectedCandidate": "Maya Site of Copan",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Joya de Cerén Archaeological Site",
+                "inputBinding": [
+                    "bc43a502ea628bfb1791533391cbbd1d43b5092b2b685e808cdee8b3a4f95203",
+                    "9aeb575c94eada764da9f83a09515aefe02836b6e423ba6c708ed981c4b28d85",
+                    "fbd3d1aad510b35b8b696943962e619f1fbd466947c872c52cbeaaaafe723dc9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "db5b2a846f15a0b79cdfdef25cae053439899a3791ebdbc9291ac8486cb7da5e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "57da4938036f18aac09878a34ba2b188ecea2c8f2885a912c2142610993b36aa"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Park and Ruins of Quirigua",
+                    "Antigua Guatemala",
+                    "National Archaeological Park Tak’alik Ab’aj",
+                    "Maya Site of Copan",
+                    "Joya de Cerén Archaeological Site"
+                ],
+                "selectedCandidate": "Joya de Cerén Archaeological Site",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40c",
+                "testId": "g4-9ac46a56d8f1",
+                "expectedAnswer": "Joya de Cerén Archaeological Site",
+                "inputBinding": [
+                    "dc0f5edbe4e015bd9e6451cc1ec1bd344ba2a855aa8665b8a1efe4ccff664b59",
+                    "9aeb575c94eada764da9f83a09515aefe02836b6e423ba6c708ed981c4b28d85",
+                    "fbd3d1aad510b35b8b696943962e619f1fbd466947c872c52cbeaaaafe723dc9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "db5b2a846f15a0b79cdfdef25cae053439899a3791ebdbc9291ac8486cb7da5e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a70efc7b6e765138287958ee68a4311b1657742e82af5860fd80b049c072e094"
+            }
+        ]
+    }
+}

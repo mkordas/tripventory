@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1188",
+    "svgSha256": "f023a8a808fb6749e96845ea9a30429987b81a995d4130320dfe3f6e16387d1c",
+    "placeSha256": "813f8201e3afda832f9765a34494dabf514164a1dc428cad7e1a466248e57a0c",
+    "briefSha256": "4d61b143835f05a7b7456e864dd6c647abc2255c52060c268f3eb016e51bbc5f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8d603a69259c4dc6a6c49ee60bf918f98b7679c812fc80e780ddeef585c16f8a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8329571106094809,
+        "nearestArtKey": "sight-gyeongbokgung",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad turquoise dome above an octagonal drum",
+            "triple arched galleries",
+            "slender corner towers"
+        ],
+        "notes": "The broad turquoise dome spans several angled faces. Groups of three arches turn the corner below the dome, with slender towers rising to different heights.",
+        "inputBinding": [
+            "f023a8a808fb6749e96845ea9a30429987b81a995d4130320dfe3f6e16387d1c",
+            "813f8201e3afda832f9765a34494dabf514164a1dc428cad7e1a466248e57a0c",
+            "4d61b143835f05a7b7456e864dd6c647abc2255c52060c268f3eb016e51bbc5f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8d603a69259c4dc6a6c49ee60bf918f98b7679c812fc80e780ddeef585c16f8a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "oval blue lake",
+                    "long straight passage dividing low mudbrick room walls",
+                    "broad turquoise dome above an octagonal drum",
+                    "cylindrical tower under a tiled dome",
+                    "broken masonry on the crest of a steep rock fin"
+                ],
+                "selectedCandidate": "broad turquoise dome above an octagonal drum",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "broad turquoise dome above an octagonal drum",
+                "inputBinding": [
+                    "f023a8a808fb6749e96845ea9a30429987b81a995d4130320dfe3f6e16387d1c",
+                    "813f8201e3afda832f9765a34494dabf514164a1dc428cad7e1a466248e57a0c",
+                    "4d61b143835f05a7b7456e864dd6c647abc2255c52060c268f3eb016e51bbc5f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8d603a69259c4dc6a6c49ee60bf918f98b7679c812fc80e780ddeef585c16f8a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "14292166e6b62f5dfda9604f63f8cac046f8859acc9ec887d1ac9b7b2e4db5cc"
+            }
+        ]
+    }
+}

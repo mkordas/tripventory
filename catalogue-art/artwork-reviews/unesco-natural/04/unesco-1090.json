@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1090",
+    "svgSha256": "bd0c9b78adbe032d0d241f2f216063801a0a11964582bea22042eb8483332893",
+    "placeSha256": "581e56e752928f302c5eea64d209d455ad29df538822fc88731b0293967fa4ba",
+    "briefSha256": "c211c57f07cc531267630e9cea303b0431a1c7f6f6aafa341ebd1912a32319bf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6ca1550d96bf3734f799b4dc1950c649e0a2103974553cef0ccf4df23e144bbf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7486772486772487,
+        "nearestArtKey": "unesco-1632",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curved Serpianosaurus skeleton with long neck and tapering tail",
+            "four splayed limbs beside rib cage",
+            "rock matrix around the bones"
+        ],
+        "notes": "Four limbs splay about a curved ribbed torso between an extended neck and fine tail. A dark rock matrix surrounds the bones.",
+        "inputBinding": [
+            "bd0c9b78adbe032d0d241f2f216063801a0a11964582bea22042eb8483332893",
+            "581e56e752928f302c5eea64d209d455ad29df538822fc88731b0293967fa4ba",
+            "c211c57f07cc531267630e9cea303b0431a1c7f6f6aafa341ebd1912a32319bf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6ca1550d96bf3734f799b4dc1950c649e0a2103974553cef0ccf4df23e144bbf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Glarus thrust line beneath a sawtooth crest",
+                    "three steep pale rock towers of Tre Cime",
+                    "ibex with long backward-curving horns",
+                    "long sweeping bend of the Great Aletsch Glacier",
+                    "curved Serpianosaurus skeleton with long neck and tapering tail"
+                ],
+                "selectedCandidate": "curved Serpianosaurus skeleton with long neck and tapering tail",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "curved Serpianosaurus skeleton with long neck and tapering tail",
+                "inputBinding": [
+                    "bd0c9b78adbe032d0d241f2f216063801a0a11964582bea22042eb8483332893",
+                    "581e56e752928f302c5eea64d209d455ad29df538822fc88731b0293967fa4ba",
+                    "c211c57f07cc531267630e9cea303b0431a1c7f6f6aafa341ebd1912a32319bf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6ca1550d96bf3734f799b4dc1950c649e0a2103974553cef0ccf4df23e144bbf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "481ec1788fd1bdb81b0e4eaf56f6f5172c92663fc653791bf90fdb214cdb07c7"
+            }
+        ]
+    }
+}

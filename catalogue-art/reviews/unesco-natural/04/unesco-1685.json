@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1685",
+  "placeSha256": "474b33dc4eeb6df27e3d9a6b8e85e864628511b5ae9fc0a3d98fb00e28745b31",
+  "briefSha256": "4e93d172b7b6091722bad8004fa1e8854fd1f55fc5a7a8c4a43c37ae49c0fc9a",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cervus.elaphus.bactrianus.male.jpg",
+      "title": "Cervus.elaphus.bactrianus.male.jpg",
+      "author": "Sarefo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cervus.elaphus.bactrianus.male.jpg — Sarefo, CC BY-SA 3.0",
+      "features": [
+        "Bactrian deer with long forked antlers",
+        "upright ears beside a dark tapered muzzle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bukhara_deer_pair%2C_extremely_endangered_Central_Asian_deer.jpg",
+      "title": "Bukhara deer pair, extremely endangered Central Asian deer.jpg",
+      "author": "Altaipanther",
+      "licence": "Public Domain",
+      "attribution": "Bukhara deer pair, extremely endangered Central Asian deer.jpg — Altaipanther, Public domain",
+      "features": [
+        "Bactrian deer with long forked antlers",
+        "upright ears beside a dark tapered muzzle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

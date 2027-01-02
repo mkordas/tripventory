@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-185",
+    "svgSha256": "26e25f287a2b30d894e60abf5a6b5f2187c1fe7f387c54267dcfa8b040f2ad75",
+    "placeSha256": "686511226bf8b102cfebfb5787d4dcb960a52cc9ebcada786ca63cda092fbbd8",
+    "briefSha256": "12d2a373700a25754b9fcc346edf0172de14c1b2aa9c3b0d5bdd2bd351d62c12",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a15c20c754799df17cfaeb8c4cc7038b271e5f2b207defa8348c13ab5672abd7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7648902821316614,
+        "nearestArtKey": "sight-cho-oyu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Aldabra giant tortoise with high domed shell",
+            "large polygonal scutes",
+            "extended neck and thick foreleg"
+        ],
+        "notes": "A high domed shell is divided into large polygonal scutes. A long neck and thick foreleg project beyond the rim.",
+        "inputBinding": [
+            "26e25f287a2b30d894e60abf5a6b5f2187c1fe7f387c54267dcfa8b040f2ad75",
+            "686511226bf8b102cfebfb5787d4dcb960a52cc9ebcada786ca63cda092fbbd8",
+            "12d2a373700a25754b9fcc346edf0172de14c1b2aa9c3b0d5bdd2bd351d62c12",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a15c20c754799df17cfaeb8c4cc7038b271e5f2b207defa8348c13ab5672abd7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rainforests of the Atsinanana",
+                    "Selous Game Reserve",
+                    "Aldabra Atoll",
+                    "Vallée de Mai Nature Reserve",
+                    "Andrefana Dry Forests"
+                ],
+                "selectedCandidate": "Aldabra Atoll",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Aldabra Atoll",
+                "inputBinding": [
+                    "26e25f287a2b30d894e60abf5a6b5f2187c1fe7f387c54267dcfa8b040f2ad75",
+                    "686511226bf8b102cfebfb5787d4dcb960a52cc9ebcada786ca63cda092fbbd8",
+                    "12d2a373700a25754b9fcc346edf0172de14c1b2aa9c3b0d5bdd2bd351d62c12",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a15c20c754799df17cfaeb8c4cc7038b271e5f2b207defa8348c13ab5672abd7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8909dda46c458a08b86003381f0b5c555fbe4a58472ae8a7b9321ddc899e2efb"
+            }
+        ]
+    }
+}

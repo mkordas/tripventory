@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-galapagos-santa-cruz",
+  "placeSha256": "6bd154ab28d451ef2d36feef5c28e6a00cad70d48687998448e8e0aa285baec9",
+  "briefSha256": "11da87c3693e81dbfe1ca9266dd9fe56857e36ec3d4c63404dec87968c976b38",
+  "author": "Codex /root/pac8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gigantic_Turtle_on_the_Island_of_Santa_Cruz_in_the_Galapagos.JPG",
+      "title": "Gigantic Turtle on the Island of Santa Cruz in the Galapagos.JPG",
+      "author": "David Adam Kess",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gigantic Turtle on the Island of Santa Cruz in the Galapagos.JPG — David Adam Kess, CC BY-SA 3.0",
+      "features": [
+        "domed giant tortoise",
+        "lush highland vegetation"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A_gigantic_galapagos_tortuga_on_the_island_of_santa_cruz.JPG",
+      "title": "A gigantic galapagos tortuga on the island of santa cruz.JPG",
+      "author": "David Adam Kess",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "A gigantic galapagos tortuga on the island of santa cruz.JPG — David Adam Kess, CC BY-SA 3.0",
+      "features": [
+        "domed giant tortoise",
+        "lush highland vegetation"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Los_Gemelos%2C_Isla_Santa_Cruz%2C_Galapagos_Islands.jpg",
+      "title": "Los Gemelos, Isla Santa Cruz, Galapagos Islands.jpg",
+      "author": "Pi3.124",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Los Gemelos, Isla Santa Cruz, Galapagos Islands.jpg — Pi3.124, CC BY-SA 4.0",
+      "features": [
+        "low volcanic terrain",
+        "lush highland vegetation"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

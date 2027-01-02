@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-tasmania",
+  "placeSha256": "b62610947093c2d6753d0e7847eb26f1bf22aeb7ca6783a05355163955917ef5",
+  "briefSha256": "bb94fea5837b0ce0257a2bf5e0f9583a00564944a61b7c751eea9d2a135db241",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/refs02",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cradle_Mountain_Behind_Dove_Lake.jpg",
+      "title": "Cradle Mountain Behind Dove Lake.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cradle Mountain Behind Dove Lake.jpg — Bjørn Christian Tørrissen, CC BY-SA 3.0",
+      "features": [
+        "rocky Cradle Mountain skyline",
+        "still mountain lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cradle_Mountain_Dove_Lake_HDR_Stevage.jpg",
+      "title": "Cradle Mountain Dove Lake HDR Stevage.jpg",
+      "author": "Stevage",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cradle Mountain Dove Lake HDR Stevage.jpg — Stevage, CC BY-SA 3.0",
+      "features": [
+        "rocky Cradle Mountain skyline",
+        "timber boatshed",
+        "still mountain lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

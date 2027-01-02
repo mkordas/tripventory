@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-yosemite-falls",
+    "svgSha256": "9a71994179e7d977ef1ad7e325a82853021df197d345bb9b8d6e93b154365614",
+    "placeSha256": "40c8912ad1516454da57d99c04468f681fe3f26ad1364eb50e301202c78ace50",
+    "briefSha256": "0e6e887d7ba0a7f14f3eef952019579200cd7cc1cd6d19eb23ddf739dff87c77",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2fcecd4374a303cfb6c40f838ea6f1392e96757b44c054b249d00c817f05df32",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8458244111349036,
+        "nearestArtKey": "sight-masai-mara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "upper and lower waterfall drops",
+            "tall granite wall",
+            "forest at base"
+        ],
+        "notes": "A long upper fall drops down the high granite face, then shifts left over a ledge to a shorter lower plunge. Conifers enclose the foot of the falls.",
+        "inputBinding": [
+            "9a71994179e7d977ef1ad7e325a82853021df197d345bb9b8d6e93b154365614",
+            "40c8912ad1516454da57d99c04468f681fe3f26ad1364eb50e301202c78ace50",
+            "0e6e887d7ba0a7f14f3eef952019579200cd7cc1cd6d19eb23ddf739dff87c77",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2fcecd4374a303cfb6c40f838ea6f1392e96757b44c054b249d00c817f05df32",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gullfoss",
+                    "Skógafoss",
+                    "Rhine Falls",
+                    "Niagara Falls",
+                    "Yosemite Falls"
+                ],
+                "selectedCandidate": "Yosemite Falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Yosemite Falls",
+                "inputBinding": [
+                    "9a71994179e7d977ef1ad7e325a82853021df197d345bb9b8d6e93b154365614",
+                    "40c8912ad1516454da57d99c04468f681fe3f26ad1364eb50e301202c78ace50",
+                    "0e6e887d7ba0a7f14f3eef952019579200cd7cc1cd6d19eb23ddf739dff87c77",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2fcecd4374a303cfb6c40f838ea6f1392e96757b44c054b249d00c817f05df32",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "febe5986271b40930e193e7e960e05a840a9a9d6ddb12b43d2aa984a150759ed"
+            }
+        ]
+    }
+}

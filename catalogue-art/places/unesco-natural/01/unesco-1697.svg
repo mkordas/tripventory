@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="forest,copper">
+  <g id="backdrop">
+    <path class="t-light" d="M7 12Q18 7 28 25Q15 26 7 12M14 30Q24 24 33 32Q26 36 14 30M8 51Q18 41 25 44L19 58Z"/>
+    <path class="t-mid" d="M11 7Q28 22 29 44L26 48Q26 27 11 7M65 70L82 42L88 43L68 76Z"/>
+    <path class="t-a1" d="M74 62Q78 46 92 48Q91 58 74 62M74 63Q62 55 68 45Q76 51 74 63M15 44Q4 44 3 28Q14 31 15 44"/>
+    <path class="t-shade" d="M75 62L90 49L81 59ZM14 43L6 32L9 40Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-shade" d="M9 77Q35 75 54 68L83 57L85 63Q50 81 13 85Z"/>
+    <path class="t-ink" d="M31 72Q21 64 25 51Q25 37 37 31Q32 17 45 13Q56 10 60 19L65 23L64 29L56 35L51 36Q59 42 65 39L73 29L80 34Q70 52 60 51L51 49L50 56Q61 48 64 56Q66 62 57 70L55 76L47 76L47 70Q39 77 31 72Z"/>
+    <path class="t-mid" d="M38 72Q27 69 28 55L34 50L50 56Q61 48 64 56Q58 54 54 62L48 68Z"/>
+    <path class="t-paper" d="M43 22Q46 16 54 17L60 23L65 23L64 29L56 35L49 33Q43 30 43 22M45 42L36 46L49 52L50 56L30 49L34 41Z"/>
+    <path class="t-a2" d="M35 26C30 17 43 17 44 26Q42 35 35 26M50 29L57 23L64 22Q69 23 66 29L59 33Z"/>
+    <path class="t-a1" d="M74 32L88 7L89 13L78 35Z M81 22Q68 20 68 7Q79 6 81 22M82 21Q89 15 93 19Q90 26 82 24Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M49 18L55 17L59 21L53 20L47 24Z M53 25L60 22L58 25Z"/>
+    <path class="t-ink" d="M50 23Q51 19 55 21L52 24Z M57 28L67 25L61 28ZM36 24Q37 19 41 23L39 27Z"/>
+    <path class="t-shade" d="M31 39L40 34L36 42L30 46L48 54L41 58L28 50ZM50 60Q55 54 61 55L55 58L49 67Z"/>
+    <path class="t-paper" d="M49 54L53 55L53 62L49 60L47 55M51 69L54 68L52 74Z"/>
+    <path class="t-a2" d="M11 79L27 76L42 76L14 82ZM62 68L84 59L76 65Z"/>
+    <path class="t-mid" d="M75 28L81 27L83 30L80 35L72 32Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-ink" d="M71 31L73 25L81 26L83 30L81 34L75 35Z"/>
+    <path class="t-paper" d="M74 27L81 28L80 29ZM73 30L81 31L80 32Z"/>
+    <path class="t-a1" d="M24 78Q12 72 8 57Q21 58 24 78M23 77Q22 65 29 61Q33 74 23 77"/>
+  </g>
+</svg>

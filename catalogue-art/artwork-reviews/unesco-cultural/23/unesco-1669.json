@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1669",
+    "svgSha256": "0f954ed04c4004579287f2d2a334ffd869ae6e201ef3dbb76184e1369843cdf3",
+    "placeSha256": "49856ea0d7de337900c3064d421a43a65447b03b68a3e4db11fe8ad699ab8e69",
+    "briefSha256": "f7ea13444fd280cd1e05f3ab941441b3d50231cd0ef0386358e8d57748a0d7f5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9e9edad52ac3a8280550c8c03983f5787bb624a8b962e729b9471b7f66260f8e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8436724565756824,
+        "nearestArtKey": "sight-palawan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two thick stone gate flanks with exposed rubble cores",
+            "descending central passage",
+            "low Tumulus W across the plain"
+        ],
+        "notes": "Angular rubble breaks the tops of both thick masonry sides. A descending ochre passage leads toward the small isolated hump across the plain.",
+        "inputBinding": [
+            "0f954ed04c4004579287f2d2a334ffd869ae6e201ef3dbb76184e1369843cdf3",
+            "49856ea0d7de337900c3064d421a43a65447b03b68a3e4db11fe8ad699ab8e69",
+            "f7ea13444fd280cd1e05f3ab941441b3d50231cd0ef0386358e8d57748a0d7f5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9e9edad52ac3a8280550c8c03983f5787bb624a8b962e729b9471b7f66260f8e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "City of Safranbolu",
+                    "Hattusha: the Hittite Capital",
+                    "Gordion",
+                    "Wooden Hypostyle Mosques of Medieval Anatolia",
+                    "Neolithic Site of Çatalhöyük"
+                ],
+                "selectedCandidate": "Gordion",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Gordion",
+                "inputBinding": [
+                    "0f954ed04c4004579287f2d2a334ffd869ae6e201ef3dbb76184e1369843cdf3",
+                    "49856ea0d7de337900c3064d421a43a65447b03b68a3e4db11fe8ad699ab8e69",
+                    "f7ea13444fd280cd1e05f3ab941441b3d50231cd0ef0386358e8d57748a0d7f5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9e9edad52ac3a8280550c8c03983f5787bb624a8b962e729b9471b7f66260f8e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "19ef44c874d7948c9364bac1a69c274023f2ecf3e011f64445e58804d97bdc29"
+            }
+        ]
+    }
+}

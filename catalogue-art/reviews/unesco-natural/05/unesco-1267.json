@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1267",
+  "placeSha256": "f8b83177a31f6702f472be2428242cb0ee28e0ab7f41a3bba8c3f059632ab185",
+  "briefSha256": "a27e211eca49520d84e346f4ebd4443adb1688a95d156abb9e1634121da5522b",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Surtsey_from_plane%2C_1999.jpg",
+      "title": "Surtsey from plane, 1999.jpg",
+      "author": "The original uploader was Worldtraveller at English Wikipedia.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Surtsey from plane, 1999.jpg — The original uploader was Worldtraveller at English Wikipedia., CC BY-SA 3.0",
+      "features": [
+        "long tapered spit beside a blunt volcanic cliff",
+        "low notched crater rim with layered flanks",
+        "surf edging the spit and outer shelf"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Surtsey_Island1.jpg",
+      "title": "Surtsey Island1.jpg",
+      "author": "CanonS2",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Surtsey Island1.jpg — CanonS2, CC BY-SA 2.0",
+      "features": [
+        "low notched crater rim with layered flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

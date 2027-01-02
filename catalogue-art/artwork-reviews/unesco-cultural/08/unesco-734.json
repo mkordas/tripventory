@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-734",
+    "svgSha256": "1ac2c8ea9089618a6993ef2d67c1c30251dcf419da219baa00caf45a154fa6ed",
+    "placeSha256": "e7f7aa8659c1d6377afc6c9ca5b84a849b0b8fa6b9a16dbc41095e5e94133f2a",
+    "briefSha256": "45b8cec9ff4d398f9ff136ce619b043c9c02b36ccc4f4ed2700e9f98ee5b3e67",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bd8e6d3d0ee96a5b4dbae75530711d546da7a1bec63d5b2d3d83e6fcc8b1d106",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.831081081081081,
+        "nearestArtKey": "sight-trevi-fountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep thick triangular thatch",
+            "stacked timber gable windows",
+            "smaller roofs against wooded hills"
+        ],
+        "notes": "The steep thick thatch surrounds stacked rows of timber windows. Smaller gables stand against wooded hills behind the main house.",
+        "inputBinding": [
+            "1ac2c8ea9089618a6993ef2d67c1c30251dcf419da219baa00caf45a154fa6ed",
+            "e7f7aa8659c1d6377afc6c9ca5b84a849b0b8fa6b9a16dbc41095e5e94133f2a",
+            "45b8cec9ff4d398f9ff136ce619b043c9c02b36ccc4f4ed2700e9f98ee5b3e67",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bd8e6d3d0ee96a5b4dbae75530711d546da7a1bec63d5b2d3d83e6fcc8b1d106",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep thick triangular thatch",
+                    "long two-storey brick warehouse crossed by pale timber framing",
+                    "two immense swept roofs over a broad timber hall",
+                    "three-storey pavilion with two sweeping roofs",
+                    "repeating vermilion torii gates"
+                ],
+                "selectedCandidate": "steep thick triangular thatch",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "steep thick triangular thatch",
+                "inputBinding": [
+                    "1ac2c8ea9089618a6993ef2d67c1c30251dcf419da219baa00caf45a154fa6ed",
+                    "e7f7aa8659c1d6377afc6c9ca5b84a849b0b8fa6b9a16dbc41095e5e94133f2a",
+                    "45b8cec9ff4d398f9ff136ce619b043c9c02b36ccc4f4ed2700e9f98ee5b3e67",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bd8e6d3d0ee96a5b4dbae75530711d546da7a1bec63d5b2d3d83e6fcc8b1d106",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f33fb4d51240cb6e0146c9869cd474bf05e7c6a56d019f5c0c7f6f4705c00c54"
+            }
+        ]
+    }
+}

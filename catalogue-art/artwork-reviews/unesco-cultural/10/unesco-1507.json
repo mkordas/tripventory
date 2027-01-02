@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1507",
+    "svgSha256": "b1adb307ab71138efdea09651a9e0ce172c855289d0b2d019c0ca3bf9ceedd86",
+    "placeSha256": "65aefb83f5b552445bb586db9a132e1752818178a5a9ce5318ad7d37052cb9f7",
+    "briefSha256": "c459c344132c4734e9dc0886279b5dc1f390fa00933abf4f1ad265b3ccd27233",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ff41e040767e7ede2079c8765efd9f7bf47684836699e1726c5b73ef9207b6f0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7290167865707434,
+        "nearestArtKey": "unesco-516",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long tilted sandstone cap",
+            "narrow support with a dark opening",
+            "bulging weathered foot"
+        ],
+        "notes": "The tilted sandstone cap overhangs strongly on the right. The pinched support has a dark aperture above a much broader, irregular eroded foot.",
+        "inputBinding": [
+            "b1adb307ab71138efdea09651a9e0ce172c855289d0b2d019c0ca3bf9ceedd86",
+            "65aefb83f5b552445bb586db9a132e1752818178a5a9ce5318ad7d37052cb9f7",
+            "c459c344132c4734e9dc0886279b5dc1f390fa00933abf4f1ad265b3ccd27233",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ff41e040767e7ede2079c8765efd9f7bf47684836699e1726c5b73ef9207b6f0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "flared rim and raised foot on a bulbous vessel",
+                    "weathered Buddha head held within tree roots",
+                    "seated Buddha with hand lowered to the knee",
+                    "massive stepped brick platform",
+                    "long tilted sandstone cap"
+                ],
+                "selectedCandidate": "long tilted sandstone cap",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "long tilted sandstone cap",
+                "inputBinding": [
+                    "b1adb307ab71138efdea09651a9e0ce172c855289d0b2d019c0ca3bf9ceedd86",
+                    "65aefb83f5b552445bb586db9a132e1752818178a5a9ce5318ad7d37052cb9f7",
+                    "c459c344132c4734e9dc0886279b5dc1f390fa00933abf4f1ad265b3ccd27233",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ff41e040767e7ede2079c8765efd9f7bf47684836699e1726c5b73ef9207b6f0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8c68adf0d44608b2df2eac21ad08c8e7ac2a4a0a3b3d61464182eb184fdbefa6"
+            }
+        ]
+    }
+}

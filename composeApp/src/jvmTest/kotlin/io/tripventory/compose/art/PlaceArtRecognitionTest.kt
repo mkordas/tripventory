@@ -13,6 +13,36 @@ class PlaceArtRecognitionTest {
     private val lenientJson = Json { ignoreUnknownKeys = true }
 
     @Test
+    fun parkAndItsUnescoTitleCannotAppearTogetherInANameQuestion() {
+        val root = locateRepoRoot()
+        val edition = PlaceArtEditionLoader.load(root, File(root, "catalogue-art"))
+        val places = edition.placesByKey
+        val briefs = edition.shards.values.flatMap { it.briefRows }.associateBy { it.artKey }
+        val parkNames = setOf("sight-vatnajokull", "unesco-1604").map { places.getValue(it).nameEn }
+        for (key in listOf("sight-vatnajokull", "unesco-1604")) {
+            val target = places.getValue(key)
+            val choices = PlaceArtRecognitionEngine.selectNearestDistractors(
+                target, places.values.toList(), briefs, "NAME", target.nameEn
+            ) + target.nameEn
+            assertEquals(5, choices.distinct().size)
+            assertEquals(1, choices.count { it in parkNames })
+        }
+
+        // Put both park records ahead of the other three distractors by proximity.
+        val target = places.getValue("sight-tatra")
+        val nearby = listOf("sight-vatnajokull", "unesco-1604").map { key ->
+            target.copy(artKey = key, nameEn = places.getValue(key).nameEn)
+        }
+        val distant = listOf("sight-arches", "sight-everglades", "sight-zion").map { places.getValue(it) }
+        val alternatives = PlaceArtRecognitionEngine.selectNearestDistractors(
+            target, nearby + distant, briefs, "NAME", target.nameEn
+        )
+        assertEquals(4, alternatives.distinct().size)
+        assertEquals(1, alternatives.count { it in parkNames })
+        assertTrue(distant.all { it.nameEn in alternatives })
+    }
+
+    @Test
     fun blindPacketNeverLeaksAnswerByOrderOrFilenameAndShufflesAcrossSeeds() {
         val repoRoot = locateRepoRoot()
         val edition = PlaceArtEditionLoader.load(repoRoot, File(repoRoot, "catalogue-art/fixtures"))

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-428",
+  "placeSha256": "4b7aafa950cf5bc8c6d199be320aa8752e7d724d865d40ce28f6fa1df505766a",
+  "briefSha256": "dadfc2605f99635501f4c78632fb212c2eb6839a23683fd6d18c301247c91a97",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_crescent.jpg",
+      "title": "Royal crescent.jpg",
+      "author": "Wanandv22",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Royal crescent.jpg — Wanandv22, CC BY-SA 4.0",
+      "features": [
+        "concave Georgian frontage with projecting ends",
+        "crescent lawn"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Crescent_in_Bath%2C_England_-_July_2006.jpg",
+      "title": "Royal Crescent in Bath, England - July 2006.jpg",
+      "author": "Diliff",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Royal Crescent in Bath, England - July 2006.jpg — Diliff, CC BY-SA 3.0",
+      "features": [
+        "concave Georgian frontage with projecting ends",
+        "tall columns beneath a cornice",
+        "crescent lawn"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Crescent%2C_Bath_2014_07.jpg",
+      "title": "Royal Crescent, Bath 2014 07.jpg",
+      "author": "Photograph by Mike Peel (www.mikepeel.net).",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Royal Crescent, Bath 2014 07.jpg — Photograph by Mike Peel (www.mikepeel.net)., CC BY-SA 4.0",
+      "features": [
+        "tall columns beneath a cornice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

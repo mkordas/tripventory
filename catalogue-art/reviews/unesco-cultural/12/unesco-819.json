@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-819",
+  "placeSha256": "3137368d9e4b0542c8dedab9e847f65ae7b2438f727dc6de6d87bacae6407fe0",
+  "briefSha256": "0fbc4f2b74b23d04c8ccfa97a321ab962e2bd6210789f510bc84812103317350",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Handelskade_in_Willemstad.jpg",
+      "title": "Handelskade in Willemstad.jpg",
+      "author": "Coolcaesar",
+      "licence": "CC BY 4.0",
+      "attribution": "Handelskade in Willemstad.jpg — Coolcaesar, CC BY 4.0",
+      "features": [
+        "tight waterfront row with unequal gables and flat parapets",
+        "stacked galleries on the broad roofed house",
+        "open water along the quay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Curacao_Willemstad_Pano_%2836653932906%29.jpg",
+      "title": "Curacao Willemstad Pano (36653932906).jpg",
+      "author": "dronepicr",
+      "licence": "CC BY 2.0",
+      "attribution": "Curacao Willemstad Pano (36653932906).jpg — dronepicr, CC BY 2.0",
+      "features": [
+        "tight waterfront row with unequal gables and flat parapets",
+        "open water along the quay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Queen_Emma_Bridge_in_Cura%C3%A7ao.jpg",
+      "title": "Queen Emma Bridge in Curaçao.jpg",
+      "author": "John Workman",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Queen Emma Bridge in Curaçao.jpg — John Workman, CC BY-SA 4.0",
+      "features": [
+        "tight waterfront row with unequal gables and flat parapets",
+        "stacked galleries on the broad roofed house"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1528",
+    "svgSha256": "c858fb738d7a78a0a2c0a73e48c00d7cb70925af07d7c6b045daf38910aeb416",
+    "placeSha256": "2a879ec9ae104b7469a55925c274aaa3da44a6d0ce811946079b5fb4553f6214",
+    "briefSha256": "ace66c89bfd089f9c2336d5485d93cb838c2566cf91276f410d29d581ac784d6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "58d842078511979e46ab15f5ab10605022767764e5403b690d71325854411553",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8237179487179487,
+        "nearestArtKey": "unesco-1568",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tapering boat-shaped dry-stone chamber",
+            "low rectangular entrance under a heavy lintel",
+            "smaller courses above massive base stones"
+        ],
+        "notes": "The chamber narrows upward and rounds away from the short entrance end. A heavy lintel spans a low rectangular door below courses smaller than the base blocks.",
+        "inputBinding": [
+            "c858fb738d7a78a0a2c0a73e48c00d7cb70925af07d7c6b045daf38910aeb416",
+            "2a879ec9ae104b7469a55925c274aaa3da44a6d0ce811946079b5fb4553f6214",
+            "ace66c89bfd089f9c2336d5485d93cb838c2566cf91276f410d29d581ac784d6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "58d842078511979e46ab15f5ab10605022767764e5403b690d71325854411553",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "red brick corner with a projecting pale sculpture group",
+                    "serpentine Gaudí mosaic bench silhouette",
+                    "four tall perforated spindle towers of the Nativity facade",
+                    "cultivated terraces with exposed stone risers",
+                    "tapering boat-shaped dry-stone chamber"
+                ],
+                "selectedCandidate": "tapering boat-shaped dry-stone chamber",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "tapering boat-shaped dry-stone chamber",
+                "inputBinding": [
+                    "c858fb738d7a78a0a2c0a73e48c00d7cb70925af07d7c6b045daf38910aeb416",
+                    "2a879ec9ae104b7469a55925c274aaa3da44a6d0ce811946079b5fb4553f6214",
+                    "ace66c89bfd089f9c2336d5485d93cb838c2566cf91276f410d29d581ac784d6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "58d842078511979e46ab15f5ab10605022767764e5403b690d71325854411553",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e57a14a702f6ea136b0b69b6dfc1d46d7b0efca369fcef09835c92b24e20039f"
+            }
+        ]
+    }
+}

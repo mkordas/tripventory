@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-967",
+    "svgSha256": "a6c18bddd8e031f88fa4a4f412bc792c54c8abf3004f26827686d53a8c9f4ab3",
+    "placeSha256": "53ac72206454d9ff114523b82e1c8f92de62384302526e2db1ce3f48fd26053a",
+    "briefSha256": "27f754840365442527e9b83570f4f7286d09c75c18fa607cc024306ec433eac4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "650eac3ff43eb2d5fcc4a5c54165e21d8e8c818003b368bc3a757f97539d5b1a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8287292817679558,
+        "nearestArtKey": "unesco-392",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad Arco Iris plunge from a level rock shelf",
+            "steep forested walls closing around spray",
+            "rainbow crossing the fall"
+        ],
+        "notes": "A multicoloured arc crosses a broad white plunge below a flat ledge. Green-topped walls pinch in around the spray.",
+        "inputBinding": [
+            "a6c18bddd8e031f88fa4a4f412bc792c54c8abf3004f26827686d53a8c9f4ab3",
+            "53ac72206454d9ff114523b82e1c8f92de62384302526e2db1ce3f48fd26053a",
+            "27f754840365442527e9b83570f4f7286d09c75c18fa607cc024306ec433eac4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "650eac3ff43eb2d5fcc4a5c54165e21d8e8c818003b368bc3a757f97539d5b1a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stocky jaguar with a broad head and rounded ears",
+                    "broad Arco Iris plunge from a level rock shelf",
+                    "giant anteater with long snout and sweeping bushy tail",
+                    "red-and-green macaw with hooked bill",
+                    "broad giant water lily pads with raised rims"
+                ],
+                "selectedCandidate": "broad Arco Iris plunge from a level rock shelf",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "broad Arco Iris plunge from a level rock shelf",
+                "inputBinding": [
+                    "a6c18bddd8e031f88fa4a4f412bc792c54c8abf3004f26827686d53a8c9f4ab3",
+                    "53ac72206454d9ff114523b82e1c8f92de62384302526e2db1ce3f48fd26053a",
+                    "27f754840365442527e9b83570f4f7286d09c75c18fa607cc024306ec433eac4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "650eac3ff43eb2d5fcc4a5c54165e21d8e8c818003b368bc3a757f97539d5b1a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2d79a3e11b0f2cff10be2900ec8cb953fb7875ca30540117dfc905bdb4ffb932"
+            }
+        ]
+    }
+}

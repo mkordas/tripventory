@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1257",
+  "placeSha256": "5e1fad7945a21de5407f3319a120dfaf1c662469e04e25f93a9622aeb0ea6231",
+  "briefSha256": "e4ff0cfbafc5a69c73118029feb01d9c3ba9b887509ff5fa6b3f37982000ed70",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1257-009",
+    "rationale": "Parc National de Ranomafana (1257-009) — The largest Ranomafana component represents the forest habitat of the golden bamboo lemur."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hapalemur_aureus_001.jpg",
+      "title": "Hapalemur aureus 001.jpg",
+      "author": "Rachel Kramer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hapalemur aureus 001.jpg — Rachel Kramer, CC BY-SA 3.0",
+      "features": [
+        "golden bamboo lemur on a slanting stem",
+        "dark muzzle framed by golden cheeks",
+        "gripping hands"
+      ],
+      "representativeComponent": "Parc National de Ranomafana (1257-009)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1257-009"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hapalemur_aureus_455692540.jpg",
+      "title": "Hapalemur aureus 455692540.jpg",
+      "author": "Rob Foster",
+      "licence": "CC BY 4.0",
+      "attribution": "Hapalemur aureus 455692540.jpg — Rob Foster, CC BY 4.0",
+      "features": [
+        "golden bamboo lemur on a slanting stem",
+        "dark muzzle framed by golden cheeks",
+        "gripping hands"
+      ],
+      "representativeComponent": "Parc National de Ranomafana (1257-009)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1257-009"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hapalemur_aureus_338203697.jpg",
+      "title": "Hapalemur aureus 338203697.jpg",
+      "author": "amantedarmanin",
+      "licence": "CC BY 4.0",
+      "attribution": "Hapalemur aureus 338203697.jpg — amantedarmanin, CC BY 4.0",
+      "features": [
+        "golden bamboo lemur on a slanting stem",
+        "dark muzzle framed by golden cheeks",
+        "gripping hands"
+      ],
+      "representativeComponent": "Parc National de Ranomafana (1257-009)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1257-009"
+    }
+  ]
+}

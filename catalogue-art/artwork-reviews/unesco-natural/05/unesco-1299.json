@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1299",
+    "svgSha256": "f9dbb14b4fc558ea495007d32bc71c5c02cb0ebe70e7853f1e7d4d3f41d5fbc6",
+    "placeSha256": "9cb076f6428e2fb94e33ee7c48af4766b8583d17a517c3cf5b54d3abbc991c00",
+    "briefSha256": "398f9d152694c15ea20104a488b8c2fd37cc23084641d18bc2dd121f1012dfdd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bed93c47a9964b681ac400201878d0e4bda8d3d2f0e3a5e9778c6753bd2df9c1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8213333333333334,
+        "nearestArtKey": "unesco-158",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "narrow limestone towers receding along the bank",
+            "wooded foot slope",
+            "continuous river with broken reflections"
+        ],
+        "notes": "The limestone shafts diminish to the right above a green foot slope. Broken inverted gold shapes sit in a continuous strip of river.",
+        "inputBinding": [
+            "f9dbb14b4fc558ea495007d32bc71c5c02cb0ebe70e7853f1e7d4d3f41d5fbc6",
+            "9cb076f6428e2fb94e33ee7c48af4766b8583d17a517c3cf5b54d3abbc991c00",
+            "398f9d152694c15ea20104a488b8c2fd37cc23084641d18bc2dd121f1012dfdd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bed93c47a9964b681ac400201878d0e4bda8d3d2f0e3a5e9778c6753bd2df9c1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired Torey lake basins across open steppe",
+                    "narrow limestone towers receding along the bank",
+                    "flat-topped stepped basalt walls",
+                    "Amur tiger with striped flanks and pale cheeks",
+                    "blue lake ice with intersecting fissures"
+                ],
+                "selectedCandidate": "narrow limestone towers receding along the bank",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "narrow limestone towers receding along the bank",
+                "inputBinding": [
+                    "f9dbb14b4fc558ea495007d32bc71c5c02cb0ebe70e7853f1e7d4d3f41d5fbc6",
+                    "9cb076f6428e2fb94e33ee7c48af4766b8583d17a517c3cf5b54d3abbc991c00",
+                    "398f9d152694c15ea20104a488b8c2fd37cc23084641d18bc2dd121f1012dfdd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bed93c47a9964b681ac400201878d0e4bda8d3d2f0e3a5e9778c6753bd2df9c1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e1234a2a072b56fa07bc07157788e2fbc9d1414b12d784a1324f7334a5db1bdf"
+            }
+        ]
+    }
+}

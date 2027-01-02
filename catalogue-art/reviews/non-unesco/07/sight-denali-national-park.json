@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-denali-national-park",
+  "placeSha256": "e682edf21c27f74595548451042368d04bd48e7c974a64e776ef4ac0afa42669",
+  "briefSha256": "a5ec0cd851ac381b2162b2d1c2820c7903441d2238542813a767db00aabeb467",
+  "author": "Codex /root/west7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:West_Branch_of_the_Toklat_%286187308256%29.jpg",
+      "title": "West Branch of the Toklat (6187308256).jpg",
+      "author": "Denali National Park and Preserve",
+      "licence": "CC BY 2.0",
+      "attribution": "West Branch of the Toklat (6187308256).jpg — Denali National Park and Preserve, CC BY 2.0",
+      "features": [
+        "braided river",
+        "open tundra valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Denali_backcountry_surrounding_East_Fork_Toklat_River._Denali_National_Park%2C_Alaska.jpg",
+      "title": "Denali backcountry surrounding East Fork Toklat River. Denali National Park, Alaska.jpg",
+      "author": "Paxson Woelber",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Denali backcountry surrounding East Fork Toklat River. Denali National Park, Alaska.jpg — Paxson Woelber, CC BY-SA 4.0",
+      "features": [
+        "braided river",
+        "open tundra valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Every_Road-_Denali_%287945497984%29.jpg",
+      "title": "Every Road- Denali (7945497984).jpg",
+      "author": "Denali National Park and Preserve",
+      "licence": "CC BY 2.0",
+      "attribution": "Every Road- Denali (7945497984).jpg — Denali National Park and Preserve, CC BY 2.0",
+      "features": [
+        "snowy Alaska Range skyline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

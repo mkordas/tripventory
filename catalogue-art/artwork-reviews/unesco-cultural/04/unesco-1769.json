@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1769",
+    "svgSha256": "9c8150a81e8cbb2bfa2e608b504c7b87d060715cf2088d6d0e58ea0b35249464",
+    "placeSha256": "0b5f93c6636f53d11f69fdc920e3174cc608b0e9ece9d348c37d7d535bc04f18",
+    "briefSha256": "2d12a253c5672f82bd3494df2135f16054d14ed7de074127b50c5ee57b338a62",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "adbd50c448531d46baea38f21bb41c25fe77a57bdd431836ef882e411e4ce0f5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7793103448275862,
+        "nearestArtKey": "unesco-173",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "blue arched double door",
+            "alternating dark and pale arch stones",
+            "whitewashed wall"
+        ],
+        "notes": "A vertical seam divides the arched blue door into matching leaves. Alternating dark and pale stones surround it in a framed opening in the white wall.",
+        "inputBinding": [
+            "9c8150a81e8cbb2bfa2e608b504c7b87d060715cf2088d6d0e58ea0b35249464",
+            "0b5f93c6636f53d11f69fdc920e3174cc608b0e9ece9d348c37d7d535bc04f18",
+            "2d12a253c5672f82bd3494df2135f16054d14ed7de074127b50c5ee57b338a62",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "adbd50c448531d46baea38f21bb41c25fe77a57bdd431836ef882e411e4ce0f5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Medina of Tunis",
+                    "Ruins of Carthage",
+                    "Dougga / Thugga",
+                    "Punic Town of Kerkuane and its Necropolis",
+                    "Village of Sidi Bou Saïd"
+                ],
+                "selectedCandidate": "Village of Sidi Bou Saïd",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Village of Sidi Bou Saïd",
+                "inputBinding": [
+                    "9c8150a81e8cbb2bfa2e608b504c7b87d060715cf2088d6d0e58ea0b35249464",
+                    "0b5f93c6636f53d11f69fdc920e3174cc608b0e9ece9d348c37d7d535bc04f18",
+                    "2d12a253c5672f82bd3494df2135f16054d14ed7de074127b50c5ee57b338a62",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "adbd50c448531d46baea38f21bb41c25fe77a57bdd431836ef882e411e4ce0f5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "736e322334ec4dc11800fe7cdc06c5c1cd75d3789e45ea28c4a40d88a1d51714"
+            }
+        ]
+    }
+}

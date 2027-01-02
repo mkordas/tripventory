@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-99",
+  "placeSha256": "8715b2cc58ffbe16dbc320a82b24e5960ef16682c07b20786025536196a23443",
+  "briefSha256": "3dd44a26ee37d4d98ac9fe5611b4777c4f25e3061b732b35ff24f89277060c4a",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "99-001",
+    "rationale": "Natural and Cultural Heritage of the Ohrid Region, North Macedonia (99quater-001, pinned 99-001) — Saint John at Kaneo overlooks the open lake from a small terrace above the rocks."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Church_of_St._John_at_Kaneo_6.jpg",
+      "title": "Church of St. John at Kaneo 6.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Church of St. John at Kaneo 6.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "faceted drum with peaked roof edges above short tiled church arms",
+        "lake behind the rocky terrace",
+        "slender cypresses"
+      ],
+      "representativeComponent": "Natural and Cultural Heritage of the Ohrid Region, North Macedonia (99quater-001, pinned 99-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "99-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Church_of_St._John_at_Kaneo_2.jpg",
+      "title": "Church of St. John at Kaneo 2.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Church of St. John at Kaneo 2.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "faceted drum with peaked roof edges above short tiled church arms",
+        "lake behind the rocky terrace",
+        "slender cypresses"
+      ],
+      "representativeComponent": "Natural and Cultural Heritage of the Ohrid Region, North Macedonia (99quater-001, pinned 99-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "99-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:St._John_Kaneo%2C_Ohrid_003.jpg",
+      "title": "St. John Kaneo, Ohrid 003.jpg",
+      "author": "Rašo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "St. John Kaneo, Ohrid 003.jpg — Rašo, CC BY-SA 3.0",
+      "features": [
+        "faceted drum with peaked roof edges above short tiled church arms"
+      ],
+      "representativeComponent": "Natural and Cultural Heritage of the Ohrid Region, North Macedonia (99quater-001, pinned 99-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "99-001"
+    }
+  ]
+}

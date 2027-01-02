@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="teal,cobalt">
+  <g id="backdrop">
+    <path class="t-light" d="M8 54Q19 11 47 12Q84 11 88 55Z"/>
+    <path class="t-ink" d="M56 32Q55 24 63 23Q71 22 72 31Q71 40 63 39Q56 38 56 32Z"/>
+    <path class="t-shade" d="M37 28Q45 21 51 27L62 29ZM67 35L77 32L83 35Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-mid" d="M7 51Q29 46 41 41L52 37L61 37Q73 42 89 47L89 56Z"/>
+    <path class="t-light" d="M26 53L40 46L49 45L61 38L59 42L67 41L73 46L82 45L89 50V57Z"/>
+    <path class="t-a2" d="M17 51H90L87 64L76 74L49 81L15 69Z"/>
+    <path class="t-a1" d="M31 56L75 55L64 58L88 58L87 65L75 71L57 73L45 80L16 70Z"/>
+    <path class="t-ink" d="M23 55Q73 48 69 57C65 66 40 63 55 70L66 77L48 83L12 67Z"/>
+    <path class="t-paper" d="M7 55Q18 51 38 52Q66 51 66 56C65 61 24 62 61 78L41 84L15 73L6 64Z"/>
+    <path class="t-light" d="M10 58Q31 54 62 55Q19 57 29 67L41 76L22 71ZM32 67L41 69L42 73Z"/>
+    <path class="t-shade" d="M13 64Q30 34 22 25Q35 36 18 65ZM27 56Q39 42 38 33Q43 43 31 56Z"/>
+    <path class="t-foliage" d="M24 26Q8 23 7 37Q12 32 17 32L15 30L23 28Q13 33 17 46L20 39L22 40L23 32L26 29L32 39Q34 31 28 26L35 25L34 23L44 25Q37 16 26 22Q29 14 39 13Q29 9 23 19Q20 11 9 14L18 19L19 22Q9 18 6 25L15 23L14 25Z"/>
+    <path class="t-foliage" d="M39 36Q30 33 28 43L36 39L34 46L40 38L47 45Q48 39 42 36L54 37Q51 31 42 33Q42 29 49 26Q41 25 38 32L33 29L35 35Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-foliage" d="M6 56L8 48L12 51L14 45L17 53L23 48L22 54L28 50L34 52L42 47L49 51L52 49L63 54L31 54L22 57Z"/>
+    <path class="t-ink" d="M63 51L89 50L85 52ZM68 63L82 61L78 64ZM49 66L61 65L55 67ZM9 62L13 57L17 61ZM22 69L24 67L28 70Z"/>
+    <path class="t-mid" d="M17 72L19 68L23 73ZM30 76L35 73L41 78ZM45 78L50 77L54 79L48 81ZM52 38L57 37L46 42Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" d="M9 27L18 24L15 27ZM27 23L36 22L33 24ZM19 36L23 30L22 34ZM39 35L46 33L44 35Z"/>
+    <path class="t-shade" d="M24 60L37 58L31 60ZM25 64L29 62L27 65ZM37 69L47 73L42 72Z"/>
+  </g>
+</svg>

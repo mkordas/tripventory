@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-tower-of-london",
+    "svgSha256": "9ee284eb95a57bc0987b8705a48a8539a6bf3fff9cbadb20cc9c6d363dcbcd85",
+    "placeSha256": "93b127239e06330bbb253b16c6c8ea30dd017eff714996ee892525013fdb94ba",
+    "briefSha256": "4cc1df88fe706b85fb85111f16c117df68bce608f14bfbe8cfc113e606caf006",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "80952d142937c7e0ecdcd6de4d425f600f4a807878a55e7c7ebf1b7a59e7ee9a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8148148148148148,
+        "nearestArtKey": "sight-etosha",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square White Tower with four capped corner turrets",
+            "crenellated parapet",
+            "lower circuit of defensive walls"
+        ],
+        "notes": "Four separately visible capped turrets mark the corners of a crenellated square keep. A lower defensive wall turns around it.",
+        "inputBinding": [
+            "9ee284eb95a57bc0987b8705a48a8539a6bf3fff9cbadb20cc9c6d363dcbcd85",
+            "93b127239e06330bbb253b16c6c8ea30dd017eff714996ee892525013fdb94ba",
+            "4cc1df88fe706b85fb85111f16c117df68bce608f14bfbe8cfc113e606caf006",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "80952d142937c7e0ecdcd6de4d425f600f4a807878a55e7c7ebf1b7a59e7ee9a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Big Ben and Palace of Westminster",
+                    "Canterbury Cathedral, St Augustine's Abbey, and St Martin's Church",
+                    "Maritime Greenwich",
+                    "Royal Botanic Gardens, Kew",
+                    "Tower of London"
+                ],
+                "selectedCandidate": "Tower of London",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Tower of London",
+                "inputBinding": [
+                    "9ee284eb95a57bc0987b8705a48a8539a6bf3fff9cbadb20cc9c6d363dcbcd85",
+                    "93b127239e06330bbb253b16c6c8ea30dd017eff714996ee892525013fdb94ba",
+                    "4cc1df88fe706b85fb85111f16c117df68bce608f14bfbe8cfc113e606caf006",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "80952d142937c7e0ecdcd6de4d425f600f4a807878a55e7c7ebf1b7a59e7ee9a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "540d5f27bb6241c9e95c093a22965fcf71da49f0f7f4eae38def5f9c22770b96"
+            }
+        ]
+    }
+}

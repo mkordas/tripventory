@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1658",
+  "placeSha256": "53423f43bee4f1bd06dc383840b9bb093de41cab2850a5beff2866fb08383221",
+  "briefSha256": "88b4ec000d04027db8d44fe75f21983f6afaea13a2bb7456915d559af54a3863",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kuldiga_bridge.jpg",
+      "title": "Kuldiga bridge.jpg",
+      "author": "Staffan Vilcans",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Kuldiga bridge.jpg — Staffan Vilcans, CC BY-SA 2.0",
+      "features": [
+        "seven brick arches of Kuldīga bridge",
+        "broad stone pier feet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ventas_rumba%2C_13.05.2012.jpg",
+      "title": "Ventas rumba, 13.05.2012.jpg",
+      "author": "Dāvis Kļaviņš",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Ventas rumba, 13.05.2012.jpg — Dāvis Kļaviņš, CC BY-SA 2.0",
+      "features": [
+        "low rippling Venta falls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

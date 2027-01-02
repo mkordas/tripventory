@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-belem-tower",
+  "placeSha256": "50ea7f3d478f7eb65c072184413faadd3e5f37953e4121bfe7508605e532b7bc",
+  "briefSha256": "dcc9eb3be19524d1420b7210175a9bcf6e16034844cf670e2774895463bf529e",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "263-002",
+    "rationale": "Tower of Belem (263bis-002) — Carved watch turrets mark the edges of the Tagus fortification."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_Bel%C3%A9m_April_2009-4a.jpg",
+      "title": "Torre Belém April 2009-4a.jpg",
+      "author": "Alvesgaspar",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Torre Belém April 2009-4a.jpg — Alvesgaspar, CC BY-SA 3.0",
+      "features": [
+        "square Belém keep above a low broad bastion",
+        "domed corner turrets and crenellated parapets",
+        "river at the base"
+      ],
+      "representativeComponent": "Tower of Belem (263bis-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "263-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lisbon_Torre_de_Bel%C3%A9m_BW_2018-10-03_16-34-03.jpg",
+      "title": "Lisbon Torre de Belém BW 2018-10-03 16-34-03.jpg",
+      "author": "Berthold Werner",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lisbon Torre de Belém BW 2018-10-03 16-34-03.jpg — Berthold Werner, CC BY-SA 4.0",
+      "features": [
+        "square Belém keep above a low broad bastion",
+        "domed corner turrets and crenellated parapets"
+      ],
+      "representativeComponent": "Tower of Belem (263bis-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "263-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tour_de_Belem_detail_1_082006.JPG",
+      "title": "Tour de Belem detail 1 082006.JPG",
+      "author": "Patrick Clenet",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tour de Belem detail 1 082006.JPG — Patrick Clenet, CC BY-SA 3.0",
+      "features": [
+        "domed corner turrets and crenellated parapets"
+      ],
+      "representativeComponent": "Tower of Belem (263bis-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "263-002"
+    }
+  ]
+}

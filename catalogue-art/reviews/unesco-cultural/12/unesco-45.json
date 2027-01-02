@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-45",
+  "placeSha256": "49a6c0b3006f8c250f957b834a05bc9ee41f9746665a8b77da54de6c56ea16a7",
+  "briefSha256": "1177a329b36ccc7d2e5e0de7cbf5a53bcecc791026f1482bb6f080cce77e3756",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ivanovski_skalni_tsarkvi_20110714-61.JPG",
+      "title": "Ivanovski skalni tsarkvi 20110714-61.JPG",
+      "author": "Hans A. Rosbach",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ivanovski skalni tsarkvi 20110714-61.JPG — Hans A. Rosbach, CC BY-SA 3.0",
+      "features": [
+        "tall narrow entrance in a cleft in the rock",
+        "overhanging limestone beside the path",
+        "leafy drop to the right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Entry_of_church.jpg",
+      "title": "Entry of church.jpg",
+      "author": "Izvora",
+      "licence": "Public Domain",
+      "attribution": "Entry of church.jpg — Izvora, Public domain",
+      "features": [
+        "tall narrow entrance in a cleft in the rock",
+        "overhanging limestone beside the path",
+        "leafy drop to the right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

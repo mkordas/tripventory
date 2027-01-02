@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1468",
+  "placeSha256": "16930c9c2247fd0c7bcde560bb58c89b593eefe6c01590f457bdedf4ad0b6f5c",
+  "briefSha256": "cfeff541bc7cc5888545a9ade36542e5d1e2ab6ecfeef7e11c87295c62257c41",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1468-002",
+    "rationale": "Herrnhut (1468bis-002, pinned 1468-002) — The small lantern marks the prayer hall among the settled roofs of Herrnhut."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kirchsaal_%28Herrnhut%29_-_Vom_Hutberg_aus_gesehen.jpg",
+      "title": "Kirchsaal (Herrnhut) - Vom Hutberg aus gesehen.jpg",
+      "author": "ubahnverleih",
+      "licence": "CC0",
+      "attribution": "Kirchsaal (Herrnhut) - Vom Hutberg aus gesehen.jpg — ubahnverleih, CC0",
+      "features": [
+        "slim open roof lantern with a green cap",
+        "broad orange hipped roof with two ranks of dormers",
+        "trees screening the pale hall"
+      ],
+      "representativeComponent": "Herrnhut (1468bis-002, pinned 1468-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1468-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Herrnhut%2C_Gemeinsaal.jpg",
+      "title": "Herrnhut, Gemeinsaal.jpg",
+      "author": "Lysippos",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Herrnhut, Gemeinsaal.jpg — Lysippos, CC BY-SA 3.0",
+      "features": [
+        "slim open roof lantern with a green cap",
+        "broad orange hipped roof with two ranks of dormers",
+        "trees screening the pale hall"
+      ],
+      "representativeComponent": "Herrnhut (1468bis-002, pinned 1468-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1468-002"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1584",
+  "placeSha256": "7a6ef7866ef466eb3ae04853fb1899e913ed850a1e680fdb4a4e60f50b4f9719",
+  "briefSha256": "2c5457413d4dd84397825bf0e443e72418920a1765415e6f8443792717f15d4d",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Hyrcanian Forests as a whole — The Persian leopard represents wildlife of the Hyrcanian Forests as a whole. Species studies supply the pose."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Persian_Leopard_%28Panthera_pardus_saxicolor%29.jpg",
+      "title": "Persian Leopard (Panthera pardus saxicolor).jpg",
+      "author": "ThunderJag",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Persian Leopard (Panthera pardus saxicolor).jpg — ThunderJag, CC BY-SA 4.0",
+      "features": [
+        "Persian leopard with spotted face and rosetted shoulder"
+      ],
+      "representativeComponent": "Hyrcanian Forests as a whole",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Persian_Leopard_sitting.jpg",
+      "title": "Persian Leopard sitting.jpg",
+      "author": "Tamar Assaf",
+      "licence": "Public Domain",
+      "attribution": "Persian Leopard sitting.jpg — Tamar Assaf, Public domain",
+      "features": [
+        "Persian leopard with spotted face and rosetted shoulder",
+        "broad paws resting beside foliage"
+      ],
+      "representativeComponent": "Hyrcanian Forests as a whole",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1298",
+  "placeSha256": "1a9984f83efeeb85b4a5b2fc7abe381af9d6510b13dd54f0da0ebadf504734c5",
+  "briefSha256": "c1ed88e3f6e1e52c971af2b6fe7f961a3c9d5eeb1f67536a0d1a95c36b424a0e",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20120923_Brussels_PalaisStoclet_Hoffmann_DSC06725_PtrQs.jpg",
+      "title": "20120923 Brussels PalaisStoclet Hoffmann DSC06725 PtrQs.jpg",
+      "author": "PtrQs",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20120923 Brussels PalaisStoclet Hoffmann DSC06725 PtrQs.jpg — PtrQs, CC BY-SA 4.0",
+      "features": [
+        "pale flat-roofed villa in stepped rectangular volumes",
+        "slim square tower with a sculptural crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bruxelles_-_Palais_Stoclet_%283%29_%28cropped_center%29.jpg",
+      "title": "Bruxelles - Palais Stoclet (3) (cropped center).jpg",
+      "author": "Fred Romero",
+      "licence": "CC BY 2.0",
+      "attribution": "Bruxelles - Palais Stoclet (3) (cropped center).jpg — Fred Romero, CC BY 2.0",
+      "features": [
+        "pale flat-roofed villa in stepped rectangular volumes",
+        "slim square tower with a sculptural crown",
+        "long narrow gridded window on the tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

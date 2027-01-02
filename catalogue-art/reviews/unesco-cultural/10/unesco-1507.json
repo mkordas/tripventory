@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1507",
+  "placeSha256": "65aefb83f5b552445bb586db9a132e1752818178a5a9ce5318ad7d37052cb9f7",
+  "briefSha256": "c459c344132c4734e9dc0886279b5dc1f390fa00933abf4f1ad265b3ccd27233",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1507-001",
+    "rationale": "The Phu Phrabat Historical Park (1507-001) — This shelter stands on bare rock within Phu Phrabat Historical Park."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rock_formation_in_Phu_Phra_Bat.jpg",
+      "title": "Rock formation in Phu Phra Bat.jpg",
+      "author": "Theppitak Karoonboonyanan",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Rock formation in Phu Phra Bat.jpg — Theppitak Karoonboonyanan, CC BY-SA 2.0",
+      "features": [
+        "long tilted sandstone cap",
+        "narrow support with a dark opening",
+        "bulging weathered foot"
+      ],
+      "representativeComponent": "The Phu Phrabat Historical Park (1507-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1507-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2014020502_Phu_Phrabat_W.jpg",
+      "title": "2014020502 Phu Phrabat W.jpg",
+      "author": "Joachim Lutz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2014020502 Phu Phrabat W.jpg — Joachim Lutz, CC BY-SA 4.0",
+      "features": [
+        "long tilted sandstone cap",
+        "bulging weathered foot"
+      ],
+      "representativeComponent": "The Phu Phrabat Historical Park (1507-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1507-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hoh_Nang_Ussa.JPG",
+      "title": "Hoh Nang Ussa.JPG",
+      "author": "Guido Johannes Joerg (Endimione)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hoh Nang Ussa.JPG — Guido Johannes Joerg (Endimione), CC BY-SA 3.0",
+      "features": [
+        "long tilted sandstone cap",
+        "narrow support with a dark opening",
+        "bulging weathered foot"
+      ],
+      "representativeComponent": "The Phu Phrabat Historical Park (1507-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1507-001"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-jamaica",
+    "svgSha256": "0a94b7de746ac995dc97a8995333e4bf50d4c09ab29fa87dd3db2a1a2c91adc7",
+    "placeSha256": "0ba5483c6e1a9299bdf03d30e8bd0d7f7c49ccc52f7defe746abc46b4ebc0ac5",
+    "briefSha256": "f9093b4135065ff572fab402e973e51259662b07bc906d013f4d78fc788e159a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e00362557d7bd4a75c9e545c36492da674fe873aabd40d5a7e0bbceb73da1c20",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south42",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8473451327433629,
+        "nearestArtKey": "unesco-733",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch42",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad stair of rounded limestone shelves",
+            "split cascades feeding a shallow pool",
+            "overhanging tropical foliage"
+        ],
+        "notes": "At both sizes broad, staggered limestone ledges with rounded upper lips form a staircase. Separate streams drop over the ledges and spread into white foam across the shallow turquoise pool. Long green fronds lean inward from both banks.",
+        "inputBinding": [
+            "0a94b7de746ac995dc97a8995333e4bf50d4c09ab29fa87dd3db2a1a2c91adc7",
+            "0ba5483c6e1a9299bdf03d30e8bd0d7f7c49ccc52f7defe746abc46b4ebc0ac5",
+            "f9093b4135065ff572fab402e973e51259662b07bc906d013f4d78fc788e159a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e00362557d7bd4a75c9e545c36492da674fe873aabd40d5a7e0bbceb73da1c20",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind42a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a9cca3a4d417",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Easter Island",
+                    "Saint Lucia",
+                    "Jamaica",
+                    "Galápagos Islands",
+                    "Cuba"
+                ],
+                "selectedCandidate": "Jamaica",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind42a",
+                "testId": "g4-a9cca3a4d417",
+                "expectedAnswer": "Jamaica",
+                "inputBinding": [
+                    "0a94b7de746ac995dc97a8995333e4bf50d4c09ab29fa87dd3db2a1a2c91adc7",
+                    "0ba5483c6e1a9299bdf03d30e8bd0d7f7c49ccc52f7defe746abc46b4ebc0ac5",
+                    "f9093b4135065ff572fab402e973e51259662b07bc906d013f4d78fc788e159a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e00362557d7bd4a75c9e545c36492da674fe873aabd40d5a7e0bbceb73da1c20",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8312cd6c1a1492503f2707986f56f907d754fcfb4c47b8f40774ef093cd71b07"
+            }
+        ]
+    }
+}

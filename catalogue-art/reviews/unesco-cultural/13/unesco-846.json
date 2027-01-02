@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-846",
+  "placeSha256": "4b2f41db267c26a21504ba041ed22f3e742c6f830c0adc7d31cfbfbcae4062b9",
+  "briefSha256": "87b4bc626354be0eea520b1d29f2a812a0e2c4d5b072add86d00231a599b826d",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Goethes_Gartenhaus_2019_10.jpg",
+      "title": "Goethes Gartenhaus 2019 10.jpg",
+      "author": "Geolina163",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Goethes Gartenhaus 2019 10.jpg — Geolina163, CC BY-SA 4.0",
+      "features": [
+        "Goethe’s pale garden house beneath a steep hipped roof",
+        "trellis around six windows",
+        "small white garden gate"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Goethe%27s_garden_house%2C_Weimar.jpg",
+      "title": "Goethe's garden house, Weimar.jpg",
+      "author": "Zarafa at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Goethe's garden house, Weimar.jpg — Zarafa at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "Goethe’s pale garden house beneath a steep hipped roof",
+        "trellis around six windows",
+        "small white garden gate"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:150830_Goethes_Gartenhaus_Weimar.JPG",
+      "title": "150830 Goethes Gartenhaus Weimar.JPG",
+      "author": "HasBS",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "150830 Goethes Gartenhaus Weimar.JPG — HasBS, CC BY-SA 4.0",
+      "features": [
+        "Goethe’s pale garden house beneath a steep hipped roof",
+        "small white garden gate"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

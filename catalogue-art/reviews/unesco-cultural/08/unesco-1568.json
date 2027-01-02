@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1568",
+  "placeSha256": "eb9386a943885afe70c84fccb2e8bd675f385aa4809f1e7d076c831090b52a5b",
+  "briefSha256": "5d2cb50d3a21f41e1f13dcf03d6e41ef99dc1bd51332965667fb6bfd1dd5ad1d",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1568-005",
+    "rationale": "Firuzabad, Ardashir Palace (1568-005) — The arched hall opens toward the water below the domed chambers of Ardashir Palace."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ardeshir-palace-common.jpg",
+      "title": "Ardeshir-palace-common.jpg",
+      "author": "Атаман Павлюк",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ardeshir-palace-common.jpg — Атаман Павлюк, CC BY-SA 3.0",
+      "features": [
+        "deep round palace vault with stacked openings",
+        "truncated domes",
+        "row of tall blind niches"
+      ],
+      "representativeComponent": "Firuzabad, Ardashir Palace (1568-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1568-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palaceofardeshir.jpg",
+      "title": "Palaceofardeshir.jpg",
+      "author": "Stuart Dennison",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palaceofardeshir.jpg — Stuart Dennison, CC BY-SA 4.0",
+      "features": [
+        "deep round palace vault with stacked openings",
+        "truncated domes",
+        "row of tall blind niches"
+      ],
+      "representativeComponent": "Firuzabad, Ardashir Palace (1568-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1568-005"
+    }
+  ]
+}

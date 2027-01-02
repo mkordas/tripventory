@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-komodo",
+  "placeSha256": "0ede62b45a7ea080a39d9c573f94b81fc47283cf2d57ccfcb40927e3c7a0e1d0",
+  "briefSha256": "76a8fd6d59fc92fc5090d75be6cd4b9fc4f90060b412f127c729d42018c2e8b9",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Komodo_dragon_at_Komodo_National_Park.jpg",
+      "title": "Komodo dragon at Komodo National Park.jpg",
+      "author": "Adhi Rachdian from Indonesia",
+      "licence": "CC BY 2.0",
+      "attribution": "Komodo dragon at Komodo National Park.jpg — Adhi Rachdian from Indonesia, CC BY 2.0",
+      "features": [
+        "blunt head and heavy body of a Komodo dragon",
+        "long tapering tail and splayed legs",
+        "shoreline below island hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Varanus_komodoensis%2C_Komodo_Island%2C_Indonesia%2C_20250822_1331_2802_%28cropped%29.jpg",
+      "title": "Varanus komodoensis, Komodo Island, Indonesia, 20250822 1331 2802 (cropped).jpg",
+      "author": "Jakub Hałun",
+      "licence": "CC BY 4.0",
+      "attribution": "Varanus komodoensis, Komodo Island, Indonesia, 20250822 1331 2802 (cropped).jpg — Jakub Hałun, CC BY 4.0",
+      "features": [
+        "blunt head and heavy body of a Komodo dragon",
+        "long tapering tail and splayed legs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Komodo_Dragon%2C_Komodo%2C_2016_%2807%29_%28cropped%29.jpg",
+      "title": "Komodo Dragon, Komodo, 2016 (07) (cropped).jpg",
+      "author": "Bahnfrend",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Komodo Dragon, Komodo, 2016 (07) (cropped).jpg — Bahnfrend, CC BY-SA 4.0",
+      "features": [
+        "blunt head and heavy body of a Komodo dragon",
+        "long tapering tail and splayed legs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

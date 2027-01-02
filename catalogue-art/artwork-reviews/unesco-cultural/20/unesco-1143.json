@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1143",
+    "svgSha256": "c3435539698d0b7edf7de5ac624d12225d4ef526b48b3a13a2256a6a6cb5542e",
+    "placeSha256": "a7959a3128e0ec58335b26e6f733e9b87c866438eec99025be8fcf0fa62d40ec",
+    "briefSha256": "d540b8e4baff9919ab446c49378841864c1e829793a4ef9ab94c96597fa16f66",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "07dee0f37f5897735f722ecad647b5c8d3207ebb7ff69318cd586055c0e3624a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8119122257053292,
+        "nearestArtKey": "sight-broad-peak",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "female common eider with long wedge bill and barred flanks",
+            "low weathered nesting box with sloping sides and dark end opening",
+            "flat island waterline"
+        ],
+        "notes": "A wedge-billed eider with barred brown flanks floats before a low pitched nesting shelter. The dark end opening and flat island horizon remain visible.",
+        "inputBinding": [
+            "c3435539698d0b7edf7de5ac624d12225d4ef526b48b3a13a2256a6a6cb5542e",
+            "a7959a3128e0ec58335b26e6f733e9b87c866438eec99025be8fcf0fa62d40ec",
+            "d540b8e4baff9919ab446c49378841864c1e829793a4ef9ab94c96597fa16f66",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "07dee0f37f5897735f722ecad647b5c8d3207ebb7ff69318cd586055c0e3624a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Urnes Stave Church",
+                    "Rjukan-Notodden Industrial Heritage Site",
+                    "Vegaøyan – The Vega Archipelago",
+                    "Røros Mining Town and the Circumference",
+                    "Bryggen"
+                ],
+                "selectedCandidate": "Vegaøyan – The Vega Archipelago",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Vegaøyan – The Vega Archipelago",
+                "inputBinding": [
+                    "c3435539698d0b7edf7de5ac624d12225d4ef526b48b3a13a2256a6a6cb5542e",
+                    "a7959a3128e0ec58335b26e6f733e9b87c866438eec99025be8fcf0fa62d40ec",
+                    "d540b8e4baff9919ab446c49378841864c1e829793a4ef9ab94c96597fa16f66",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "07dee0f37f5897735f722ecad647b5c8d3207ebb7ff69318cd586055c0e3624a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9dcfb651772916e71e5be129e8b642b32103804e5b0ee08119eb5248fec40730"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-586",
+    "svgSha256": "e490d4edaaaa26ac99a83ad30bcd6c94807538484fd9296e7a451d2e3ecaf649",
+    "placeSha256": "3ed6ecd53579ceb847e28fb1aa8f2a33a57d685e71d10c287f7a65732916edc5",
+    "briefSha256": "ac6a67b2d25085e69b74fa23e34d67ac6834a668680a614ea136a05c7d24a3d1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f8a5a22d7e345e73c38bb78879f206847385944169adfd24ffbbc1a788041fc3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8184523809523809,
+        "nearestArtKey": "sight-tasmania",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high square gate block with a pointed passage",
+            "lower crenellated wings",
+            "single raised hood at the upper right"
+        ],
+        "notes": "The tall square gate has a shallow point to the passage arch, lower crenellated walls on both sides and just one raised hood at upper right.",
+        "inputBinding": [
+            "e490d4edaaaa26ac99a83ad30bcd6c94807538484fd9296e7a451d2e3ecaf649",
+            "3ed6ecd53579ceb847e28fb1aa8f2a33a57d685e71d10c287f7a65732916edc5",
+            "ac6a67b2d25085e69b74fa23e34d67ac6834a668680a614ea136a05c7d24a3d1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f8a5a22d7e345e73c38bb78879f206847385944169adfd24ffbbc1a788041fc3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired round fluted bastions of Alamgiri Gate",
+                    "terraced cluster of stone courts",
+                    "high square gate block with a pointed passage",
+                    "sunken rectangular brick bath",
+                    "broad round stupa ruin with a truncated grassy crown"
+                ],
+                "selectedCandidate": "high square gate block with a pointed passage",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "high square gate block with a pointed passage",
+                "inputBinding": [
+                    "e490d4edaaaa26ac99a83ad30bcd6c94807538484fd9296e7a451d2e3ecaf649",
+                    "3ed6ecd53579ceb847e28fb1aa8f2a33a57d685e71d10c287f7a65732916edc5",
+                    "ac6a67b2d25085e69b74fa23e34d67ac6834a668680a614ea136a05c7d24a3d1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f8a5a22d7e345e73c38bb78879f206847385944169adfd24ffbbc1a788041fc3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "133ebfc20cd63ccf070ad56e595e65eaf8b87ccd76e93e93d25573e55e605f23"
+            }
+        ]
+    }
+}

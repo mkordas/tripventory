@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-537",
+  "placeSha256": "b56a299ee5e8836caffb7bfffc08fae66ae2b5d1427b0a77dc1afe57b9b9d68c",
+  "briefSha256": "d75f90d2d5bfa17f3a6e51765bdfe3573e034f812597f84624c717664b7843d8",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "537-001",
+    "rationale": "Monastery of Hosios Loukas (537-001) — The roofs connect the two domed churches behind their projecting ends."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%CE%9C%CE%BF%CE%BD%CE%AE_%CE%9F%CF%83%CE%AF%CE%BF%CF%85_%CE%9B%CE%BF%CF%85%CE%BA%CE%AC_1290.jpg",
+      "title": "Μονή Οσίου Λουκά 1290.jpg",
+      "author": "C messier",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Μονή Οσίου Λουκά 1290.jpg — C messier, CC BY-SA 4.0",
+      "features": [
+        "broad low dome beside a taller narrow windowed drum",
+        "projecting gabled apses",
+        "bands of brick alternating with light stone"
+      ],
+      "representativeComponent": "Monastery of Hosios Loukas (537-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "537-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:14._Sztirisz%2C_Hosziosz_Lukasz-kolostor%2C_%28D-i%29_Theotokosz-_%C3%A9s_%28_%C3%89-i_%29_H._Lukasz_templomok%2C_10._sz._m%C3%A1sodik.jpg",
+      "title": "14. Sztirisz, Hosziosz Lukasz-kolostor, (D-i) Theotokosz- és ( É-i ) H. Lukasz templomok, 10. sz. második.jpg",
+      "author": "Wooofer",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "14. Sztirisz, Hosziosz Lukasz-kolostor, (D-i) Theotokosz- és ( É-i ) H. Lukasz templomok, 10. sz. második.jpg — Wooofer, CC BY-SA 4.0",
+      "features": [
+        "broad low dome beside a taller narrow windowed drum",
+        "projecting gabled apses"
+      ],
+      "representativeComponent": "Monastery of Hosios Loukas (537-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "537-001"
+    }
+  ]
+}

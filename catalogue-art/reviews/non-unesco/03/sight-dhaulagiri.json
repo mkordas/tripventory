@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-dhaulagiri",
+  "placeSha256": "cfc3317fe66a294e02c11495a176692c0e3706497da00b7351bfa892170f1637",
+  "briefSha256": "af2022ed8de06708ca18317e5bce50169488b10db932d155b4c608242a6f76e9",
+  "author": "Codex /root/himal3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dhaulagiri_-_view_from_aircraft.jpg",
+      "title": "Dhaulagiri - view from aircraft.jpg",
+      "author": "Sergey Ashmarin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dhaulagiri - view from aircraft.jpg — Sergey Ashmarin, CC BY-SA 3.0",
+      "features": [
+        "isolated white massif",
+        "deep triangular shadow on the left",
+        "clouds wrapping the mountain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dhaulagiri_I.jpg",
+      "title": "Dhaulagiri I.jpg",
+      "author": "User Kogo on de.wikipedia",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Dhaulagiri I.jpg — User Kogo on de.wikipedia, CC BY-SA 2.0",
+      "features": [
+        "isolated white massif",
+        "clouds wrapping the mountain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

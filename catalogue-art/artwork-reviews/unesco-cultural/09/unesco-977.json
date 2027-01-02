@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-977",
+    "svgSha256": "f41c0e3a93b459aaf5011d67be9fa76eadefb6f0e96739cb633b904fb9f832f9",
+    "placeSha256": "557300bd94cc95ce6441a0f475c5c300ec5c39e390ee45a8ba1a584cfc274e43",
+    "briefSha256": "aa307b58aeb57b0260b60095453320a5e1369ea9d961e6e5dff3108cc45fbffc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d990c0d71caab0a644ed68320f2948f3e2c6c97bcca3c3443cc0836542130a97",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6905444126074498,
+        "nearestArtKey": "sight-azores-sao-miguel",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad sloping capstone with a fractured left end",
+            "two leaning stone slabs separated by daylight",
+            "low grassy rise"
+        ],
+        "notes": "The capstone tilts up to the right and splits at the left tip. Two inclined supports leave a clear gap over the grass.",
+        "inputBinding": [
+            "f41c0e3a93b459aaf5011d67be9fa76eadefb6f0e96739cb633b904fb9f832f9",
+            "557300bd94cc95ce6441a0f475c5c300ec5c39e390ee45a8ba1a584cfc274e43",
+            "aa307b58aeb57b0260b60095453320a5e1369ea9d961e6e5dff3108cc45fbffc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d990c0d71caab0a644ed68320f2948f3e2c6c97bcca3c3443cc0836542130a97",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad sloping capstone with a fractured left end",
+                    "asymmetric roof with an off-centre triangular gable",
+                    "low grassy burial mound",
+                    "open veranda turning a corner",
+                    "three deep rows of upright printing blocks"
+                ],
+                "selectedCandidate": "broad sloping capstone with a fractured left end",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "broad sloping capstone with a fractured left end",
+                "inputBinding": [
+                    "f41c0e3a93b459aaf5011d67be9fa76eadefb6f0e96739cb633b904fb9f832f9",
+                    "557300bd94cc95ce6441a0f475c5c300ec5c39e390ee45a8ba1a584cfc274e43",
+                    "aa307b58aeb57b0260b60095453320a5e1369ea9d961e6e5dff3108cc45fbffc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d990c0d71caab0a644ed68320f2948f3e2c6c97bcca3c3443cc0836542130a97",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "908b729de217f6ded02807b135f7ad898b677de0f099551032d0fe6c173a436f"
+            }
+        ]
+    }
+}

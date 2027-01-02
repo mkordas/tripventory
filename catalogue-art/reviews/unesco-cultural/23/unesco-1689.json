@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1689",
+  "placeSha256": "5ac2e29b66137e353edfb806988f6ada5a41b508a1d5b31ab4069589c42e1a6e",
+  "briefSha256": "d79bcffb2051eceda1c70a3068719f234fcc5c32e25baf876571c46e8a78769f",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1689-001",
+    "rationale": "Octagon Earthworks (1689-001) — Parallel earthen walls link Observatory Circle to the octagonal enclosure."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Newark_Works_Squier_and_Davis_Plate_XXV.jpg",
+      "title": "Newark Works Squier and Davis Plate XXV.jpg",
+      "author": "Ephraim George Squier and Edwin Hamilton Davis",
+      "licence": "Public Domain",
+      "attribution": "Newark Works Squier and Davis Plate XXV.jpg — Ephraim George Squier and Edwin Hamilton Davis, Public Domain",
+      "features": [
+        "octagonal bank joined to a smaller circular bank",
+        "paired connector walls",
+        "openings at the octagon corners"
+      ],
+      "representativeComponent": "Octagon Earthworks (1689-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1689-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Newark_Mounds%2C20_Newark%2C_Ohio%2C_USA.jpg",
+      "title": "Newark Mounds,20 Newark, Ohio, USA.jpg",
+      "author": "Carptrash",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Newark Mounds,20 Newark, Ohio, USA.jpg — Carptrash, CC BY-SA 4.0",
+      "features": [
+        "octagonal bank joined to a smaller circular bank",
+        "paired connector walls"
+      ],
+      "representativeComponent": "Octagon Earthworks (1689-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1689-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Newark_Mounds%2C14_Newark%2C_Ohio%2C_USA.jpg",
+      "title": "Newark Mounds,14 Newark, Ohio, USA.jpg",
+      "author": "Carptrash",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Newark Mounds,14 Newark, Ohio, USA.jpg — Carptrash, CC BY-SA 4.0",
+      "features": [
+        "octagonal bank joined to a smaller circular bank",
+        "openings at the octagon corners"
+      ],
+      "representativeComponent": "Octagon Earthworks (1689-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1689-001"
+    }
+  ]
+}

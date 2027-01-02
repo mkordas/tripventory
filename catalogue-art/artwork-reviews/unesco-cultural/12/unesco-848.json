@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-848",
+    "svgSha256": "b0e7f96bb9eea17680db7f1ab9179fd34f2aa5cbb64da3286b833eba964ed167",
+    "placeSha256": "a2badcdda9d65f94f3071a61e135a58322b358ff5655a80b174538e55dc14819",
+    "briefSha256": "5de19afea481ea7724c5751cf19f157ca9c06d0edc8779153cfe56f9ea219a1a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "887244cfceeb707faf7c793af1ab88e0deb9716c284e65cd595760093c1d14b2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8455497382198953,
+        "nearestArtKey": "unesco-1310",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "cluster of round stone foundations",
+            "broken rims around sunken floors",
+            "sloping stony ground"
+        ],
+        "notes": "Broken stone rings enclose sunken floors on sloping rocky ground. The nearest opening has a thick interrupted rim and dark inner face.",
+        "inputBinding": [
+            "b0e7f96bb9eea17680db7f1ab9179fd34f2aa5cbb64da3286b833eba964ed167",
+            "a2badcdda9d65f94f3071a61e135a58322b358ff5655a80b174538e55dc14819",
+            "5de19afea481ea7724c5751cf19f157ca9c06d0edc8779153cfe56f9ea219a1a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "887244cfceeb707faf7c793af1ab88e0deb9716c284e65cd595760093c1d14b2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Paphos",
+                    "Bahá’i Holy Places in Haifa and the Western Galilee",
+                    "Old City of Acre",
+                    "Choirokoitia",
+                    "Painted Churches in the Troodos Region"
+                ],
+                "selectedCandidate": "Choirokoitia",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Choirokoitia",
+                "inputBinding": [
+                    "b0e7f96bb9eea17680db7f1ab9179fd34f2aa5cbb64da3286b833eba964ed167",
+                    "a2badcdda9d65f94f3071a61e135a58322b358ff5655a80b174538e55dc14819",
+                    "5de19afea481ea7724c5751cf19f157ca9c06d0edc8779153cfe56f9ea219a1a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "887244cfceeb707faf7c793af1ab88e0deb9716c284e65cd595760093c1d14b2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "459e217e6acd2a2523aa406d5ec36def214955ccb649eae90201efa3f8206992"
+            }
+        ]
+    }
+}

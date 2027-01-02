@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-988",
+  "placeSha256": "5741fb032e84b1fb320c93217d8e649665cd0d48cbd9f77117af1936909b0c6f",
+  "briefSha256": "52d98641546bffbbed516b48369103d21e316e04f4a3ffd39c5f1fd166823e24",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "988-004",
+    "rationale": "Eglésia de Sant Climent, Taüll (988-004) — The separate tiers of the tower rise from the low church against the Pyrenees."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Esgl%C3%A9sia_de_Sant_Climent_de_Ta%C3%BCll_%28la_Vall_de_Bo%C3%AD%29_-_4.jpg",
+      "title": "Església de Sant Climent de Taüll (la Vall de Boí) - 4.jpg",
+      "author": "Angela Llop",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Església de Sant Climent de Taüll (la Vall de Boí) - 4.jpg — Angela Llop, CC BY-SA 2.0",
+      "features": [
+        "tall square bell tower on the left with six levels of openings",
+        "lower slate roofs over rounded apses",
+        "steep mountain backdrop"
+      ],
+      "representativeComponent": "Eglésia de Sant Climent, Taüll (988-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "988-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sant_Climent_Ta%C3%BCll.JPG",
+      "title": "Sant Climent Taüll.JPG",
+      "author": "Cristina Castellà",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sant Climent Taüll.JPG — Cristina Castellà, CC BY-SA 3.0",
+      "features": [
+        "tall square bell tower on the left with six levels of openings",
+        "lower slate roofs over rounded apses"
+      ],
+      "representativeComponent": "Eglésia de Sant Climent, Taüll (988-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "988-004"
+    }
+  ]
+}

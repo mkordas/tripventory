@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-311",
+    "svgSha256": "801e0d9ff1e780408acdadad6c94bb6415bd9f3d0d6a05e9c94c0787f96a5b3b",
+    "placeSha256": "d231dc30f47201d742b8788aa094c12e679b800c90a0c48f47908dd48bcd0ec6",
+    "briefSha256": "9fb9cedfec59e226c1762be7ca7c1513f74de0a0ed1961040e70bbefe6592253",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dff7883ef4a8774c184d7716cf99521626dc54ddf2f157b691d39964a3a1a7c4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6309278350515464,
+        "nearestArtKey": "unesco-22",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two aligned tiers of round aqueduct arches",
+            "tall lower piers of large dressed blocks",
+            "old town roofs"
+        ],
+        "notes": "Two aligned rows of round arches taper into the distance. Horizontal joints break the tall piers into blocks, with peaked town roofs beyond the openings.",
+        "inputBinding": [
+            "801e0d9ff1e780408acdadad6c94bb6415bd9f3d0d6a05e9c94c0787f96a5b3b",
+            "d231dc30f47201d742b8788aa094c12e679b800c90a0c48f47908dd48bcd0ec6",
+            "9fb9cedfec59e226c1762be7ca7c1513f74de0a0ed1961040e70bbefe6592253",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dff7883ef4a8774c184d7716cf99521626dc54ddf2f157b691d39964a3a1a7c4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Old Town of Ávila with its Extra-Muros Churches",
+                    "University and Historic Precinct of Alcalá de Henares",
+                    "Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences",
+                    "Monastery and Site of the Escurial, Madrid",
+                    "Old Town of Segovia and its Aqueduct"
+                ],
+                "selectedCandidate": "Old Town of Segovia and its Aqueduct",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Old Town of Segovia and its Aqueduct",
+                "inputBinding": [
+                    "801e0d9ff1e780408acdadad6c94bb6415bd9f3d0d6a05e9c94c0787f96a5b3b",
+                    "d231dc30f47201d742b8788aa094c12e679b800c90a0c48f47908dd48bcd0ec6",
+                    "9fb9cedfec59e226c1762be7ca7c1513f74de0a0ed1961040e70bbefe6592253",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dff7883ef4a8774c184d7716cf99521626dc54ddf2f157b691d39964a3a1a7c4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8fcfbcc1fa889c5995ac5c6a63104a1dab6601e3cb18f71f8fafb6ab007976dc"
+            }
+        ]
+    }
+}

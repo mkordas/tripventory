@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mammoth-cave",
+  "placeSha256": "7ad58c4f5dfe78fe6cfc12203d3a11c2b8080a53bc2bea5d3432dec19c6bbbc8",
+  "briefSha256": "321668020df5d42974e3e70ed08b64db4a21b4fa1dd535f6ff9fbfd261397222",
+  "author": "Codex /root/south31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mammoth_cave%2C_Kentucky%2C_US%2C_tourists_inside.jpg",
+      "title": "Mammoth cave, Kentucky, US, tourists inside.jpg",
+      "author": "Jud McCranie",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mammoth cave, Kentucky, US, tourists inside.jpg — Jud McCranie, CC BY-SA 4.0",
+      "features": [
+        "low horizontal limestone corridor",
+        "layered ceiling curving into the wall",
+        "dark receding tunnel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mammoth_Cave_tour.jpg",
+      "title": "Mammoth Cave tour.jpg",
+      "author": "Daniel Schwen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mammoth Cave tour.jpg — Daniel Schwen, CC BY-SA 4.0",
+      "features": [
+        "low horizontal limestone corridor",
+        "layered ceiling curving into the wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1670",
+  "placeSha256": "66473e7261505099e05d4e0ab4deda40ea707fb6e8870fec8f4d68c450f74b5d",
+  "briefSha256": "87a6c4ab8c50ac42c7de808a99cae4e3d73a2db5d6dfc7ac09c06ad582b8e5c1",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1670-001",
+    "rationale": "Channakeshava Temple at Belur (1670-001) — The carved courses follow every angle of the shrine wall."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chennakeshava_Temple_2025_-_2.jpg",
+      "title": "Chennakeshava Temple 2025 - 2.jpg",
+      "author": "Vishal S",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Chennakeshava Temple 2025 - 2.jpg — Vishal S, CC BY-SA 4.0",
+      "features": [
+        "low temple wall folding into repeated projecting bays",
+        "deep overhanging cornice",
+        "layered carved base"
+      ],
+      "representativeComponent": "Channakeshava Temple at Belur (1670-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1670-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Belur_Main_Temple_3.jpg",
+      "title": "Belur Main Temple 3.jpg",
+      "author": "Pavvu kk",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Belur Main Temple 3.jpg — Pavvu kk, CC BY-SA 4.0",
+      "features": [
+        "low temple wall folding into repeated projecting bays",
+        "deep overhanging cornice",
+        "layered carved base"
+      ],
+      "representativeComponent": "Channakeshava Temple at Belur (1670-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1670-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BelurChennakeshavaTempel.jpg",
+      "title": "BelurChennakeshavaTempel.jpg",
+      "author": "Ziegler175",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "BelurChennakeshavaTempel.jpg — Ziegler175, CC BY-SA 3.0",
+      "features": [
+        "deep overhanging cornice",
+        "layered carved base"
+      ],
+      "representativeComponent": "Channakeshava Temple at Belur (1670-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1670-001"
+    }
+  ]
+}

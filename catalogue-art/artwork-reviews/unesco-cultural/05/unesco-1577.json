@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1577",
+    "svgSha256": "4cb6e87b716d191314aa3153ec72242b544731fe73d9e7d5fd40bd622291e650",
+    "placeSha256": "ac613deff8037d199e3c82af6701892f918240aeb40bdd8c296d2c95d2db496a",
+    "briefSha256": "93893fb00e9fe3788459eeece1353fd22672e972ad18f1a0c28db1ccc566c0fc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "249d416dde67956f66a198336d05ddfba7aa0768d617bc2364a2bc95b17114fd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8424821002386634,
+        "nearestArtKey": "unesco-1433",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "green crater lake enclosed by a steep wooded bank",
+            "exposed rock below the far trees",
+            "overhanging gum branches"
+        ],
+        "notes": "A pale branching gum frames green water enclosed by a steep wooded bank. Rock shows through beneath the trees across the crater.",
+        "inputBinding": [
+            "4cb6e87b716d191314aa3153ec72242b544731fe73d9e7d5fd40bd622291e650",
+            "ac613deff8037d199e3c82af6701892f918240aeb40bdd8c296d2c95d2db496a",
+            "93893fb00e9fe3788459eeece1353fd22672e972ad18f1a0c28db1ccc566c0fc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "249d416dde67956f66a198336d05ddfba7aa0768d617bc2364a2bc95b17114fd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ribbed dome on a windowed drum",
+                    "deep saddle between uneven craggy summits",
+                    "roofless four-storey prison block",
+                    "pale flat-capped clay remnants",
+                    "green crater lake enclosed by a steep wooded bank"
+                ],
+                "selectedCandidate": "green crater lake enclosed by a steep wooded bank",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "green crater lake enclosed by a steep wooded bank",
+                "inputBinding": [
+                    "4cb6e87b716d191314aa3153ec72242b544731fe73d9e7d5fd40bd622291e650",
+                    "ac613deff8037d199e3c82af6701892f918240aeb40bdd8c296d2c95d2db496a",
+                    "93893fb00e9fe3788459eeece1353fd22672e972ad18f1a0c28db1ccc566c0fc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "249d416dde67956f66a198336d05ddfba7aa0768d617bc2364a2bc95b17114fd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fbdd37219e18669bde528ee079f9f5d5b13ce9214dbcaf2a8a1b78bf05ed6c4d"
+            }
+        ]
+    }
+}

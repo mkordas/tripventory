@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-591",
+  "placeSha256": "7341e62cffee783524b89491d9da5a9ff26a9ed6379b67ef737ad863e2188bf6",
+  "briefSha256": "d0e4916179fa9412857eed482e5cf7c116e3e48b0aea531dac051fccb9c07a77",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panthera_tigris_corbetti_090901.jpg",
+      "title": "Panthera tigris corbetti 090901.jpg",
+      "author": "Accipiter (R. Altenkamp, Berlin)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Panthera tigris corbetti 090901.jpg — Accipiter (R. Altenkamp, Berlin), CC BY-SA 3.0",
+      "features": [
+        "broad striped tiger face with round ears",
+        "pale cheek fans and divided muzzle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panthera_tigris_corbetti_01.jpg",
+      "title": "Panthera tigris corbetti 01.jpg",
+      "author": "H. Zell",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Panthera tigris corbetti 01.jpg — H. Zell, CC BY-SA 3.0",
+      "features": [
+        "broad striped tiger face with round ears",
+        "pale cheek fans and divided muzzle"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E0%B8%AB%E0%B9%89%E0%B8%A7%E0%B8%A2%E0%B8%82%E0%B8%B2%E0%B9%81%E0%B8%82%E0%B9%89%E0%B8%87_051.jpg",
+      "title": "ห้วยขาแข้ง 051.jpg",
+      "author": "Teeradondon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "ห้วยขาแข้ง 051.jpg — Teeradondon, CC BY-SA 3.0",
+      "features": [
+        "forest margin"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

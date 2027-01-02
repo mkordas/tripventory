@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-fushimi-inari",
+  "placeSha256": "9a56b178a89a03fcbd3dbb73fa17a15f4aedf249fa79c7cdf3928c698a1ebb40",
+  "briefSha256": "d73296de4ab6bb80216a0a05244f62d0b08fe61adeb393a4a6a1f3c27e9fa721",
+  "author": "Codex /root/asia3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine%2C_Kyoto%2C_Japan.jpg",
+      "title": "Torii path with lantern at Fushimi Inari Taisha Shrine, Kyoto, Japan.jpg",
+      "author": "Basile Morin",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Torii path with lantern at Fushimi Inari Taisha Shrine, Kyoto, Japan.jpg — Basile Morin, CC BY-SA 4.0",
+      "features": [
+        "repeating vermilion torii gates",
+        "narrow receding path",
+        "dark uprights and crossbeams"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fushimi-Inari-Shrine-Senbon-Torii-2016-Luka-Peternel.jpg",
+      "title": "Fushimi-Inari-Shrine-Senbon-Torii-2016-Luka-Peternel.jpg",
+      "author": "Luka Peternel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Fushimi-Inari-Shrine-Senbon-Torii-2016-Luka-Peternel.jpg — Luka Peternel, CC BY-SA 4.0",
+      "features": [
+        "repeating vermilion torii gates",
+        "narrow receding path",
+        "dark uprights and crossbeams"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Toris_inari_3.jpg",
+      "title": "Toris inari 3.jpg",
+      "author": "Dariusz Jemielniak (\"Pundit\")",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Toris inari 3.jpg — Dariusz Jemielniak (\"Pundit\"), CC BY-SA 3.0",
+      "features": [
+        "repeating vermilion torii gates",
+        "dark uprights and crossbeams"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

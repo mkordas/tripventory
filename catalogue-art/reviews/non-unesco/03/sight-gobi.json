@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-gobi",
+  "placeSha256": "01fc277c9786bec976f17ad958e613e9c37c70c61adcbdab04cd16acf66cadcf",
+  "briefSha256": "998f7c7d97e817cd43fd09d0d40aa210592a378b869bad8169591bc096149851",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/pacific3",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Camels_in_Gobi_Desert_02.jpg",
+      "title": "Camels in Gobi Desert 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC0",
+      "attribution": "Camels in Gobi Desert 02.jpg — Bernard Gagnon, CC0",
+      "features": [
+        "two distinct humps on a shaggy camel",
+        "sparse vegetation on a gravel plain",
+        "low pale distant dunes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gobi_Desert.jpg",
+      "title": "Gobi Desert.jpg",
+      "author": "en:user:Junming",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gobi Desert.jpg — en:user:Junming, CC BY-SA 3.0",
+      "features": [
+        "low pale distant dunes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

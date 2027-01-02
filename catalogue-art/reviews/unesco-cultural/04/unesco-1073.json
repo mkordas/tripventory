@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1073",
+  "placeSha256": "e82645f9220c1cf282e9116575f2630d95776b044b83ee8dd466c685a8a44524",
+  "briefSha256": "840c6e6ce3df2e86bdb7dee113a068d4346d5038ddff581837ba795ce75dfddd",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1073-001",
+    "rationale": "Gebel Barkal (1073-001) — Gebel Barkal’s mass towers above fragments of temple masonry."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gebel_Barkal.jpg",
+      "title": "Gebel Barkal.jpg",
+      "author": "LassiHU",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gebel Barkal.jpg — LassiHU, CC BY-SA 4.0",
+      "features": [
+        "broad flat-topped mountain",
+        "prominent separated rock pinnacle"
+      ],
+      "representativeComponent": "Gebel Barkal (1073-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1073-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jebel_Barkal.jpg",
+      "title": "Jebel Barkal.jpg",
+      "author": "Laurent de Walick",
+      "licence": "CC BY 2.0",
+      "attribution": "Jebel Barkal.jpg — Laurent de Walick, CC BY 2.0",
+      "features": [
+        "broad flat-topped mountain",
+        "prominent separated rock pinnacle",
+        "low temple remains at the foot"
+      ],
+      "representativeComponent": "Gebel Barkal (1073-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1073-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gebel_Barkal_Amun_temple_%28B500%29.JPG",
+      "title": "Gebel Barkal Amun temple (B500).JPG",
+      "author": "LassiHu",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gebel Barkal Amun temple (B500).JPG — LassiHu, CC BY-SA 3.0",
+      "features": [
+        "low temple remains at the foot"
+      ],
+      "representativeComponent": "Gebel Barkal (1073-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1073-001"
+    }
+  ]
+}

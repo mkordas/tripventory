@@ -142,6 +142,8 @@ data class PublicAirport(
     val facts: List<Pair<String, String>>,
     val sourceUrl: String?,
     val lastReviewed: String?,
+    // Physical OurAirports import identity can differ from the current ICAO code.
+    val briefingSourceIdent: String? = null,
 )
 
 data class PublicAirline(

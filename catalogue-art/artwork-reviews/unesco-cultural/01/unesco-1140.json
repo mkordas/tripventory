@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1140",
+    "svgSha256": "e35033f5e257a823c0a99048051dcb1415ab2a40aa2dc252d083f7565719e92c",
+    "placeSha256": "00e2e146c4e213224c9f1ede6ec23526beb047b1153b947f52dd87e323d0d34d",
+    "briefSha256": "f4713e64b199c179093da63ad01dcaace7d253261e909d6b321bf612b182b692",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d6f9bb31c60defc13c59e009f014679a691cdcf5dea29791751b98477e412e4e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7699757869249395,
+        "nearestArtKey": "sight-sicily",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "cylindrical earthen takienta towers with conical roofs",
+            "low connecting earthen wall",
+            "projecting round central doorway volume"
+        ],
+        "notes": "Two conical thatch caps rise over cylindrical earthen towers. A lower wall links them behind a rounded entrance drum that projects towards the viewer.",
+        "inputBinding": [
+            "e35033f5e257a823c0a99048051dcb1415ab2a40aa2dc252d083f7565719e92c",
+            "00e2e146c4e213224c9f1ede6ec23526beb047b1153b947f52dd87e323d0d34d",
+            "f4713e64b199c179093da63ad01dcaace7d253261e909d6b321bf612b182b692",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d6f9bb31c60defc13c59e009f014679a691cdcf5dea29791751b98477e412e4e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "standing natural-draught furnace",
+                    "cylindrical earthen takienta towers with conical roofs",
+                    "low red earthen enclosure",
+                    "low rounded earthen compound",
+                    "dense riverside sacred forest with a small documented shrine cue"
+                ],
+                "selectedCandidate": "cylindrical earthen takienta towers with conical roofs",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "cylindrical earthen takienta towers with conical roofs",
+                "inputBinding": [
+                    "e35033f5e257a823c0a99048051dcb1415ab2a40aa2dc252d083f7565719e92c",
+                    "00e2e146c4e213224c9f1ede6ec23526beb047b1153b947f52dd87e323d0d34d",
+                    "f4713e64b199c179093da63ad01dcaace7d253261e909d6b321bf612b182b692",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d6f9bb31c60defc13c59e009f014679a691cdcf5dea29791751b98477e412e4e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2afe84324fb9fd9e6e672ae3dced820ba3c04777072977da20e68ef88f4f897a"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-kaieteur-falls",
+    "svgSha256": "e5c2ca112d417a07a1fe13f453299d93c9fc6c9d300085e5c77f7a9b3e96362e",
+    "placeSha256": "fa82fae0c1e6cc64fbb79c533476c46f0f15dbaeac76eb74ab5a4c5fdccfe1a3",
+    "briefSha256": "54280e75d5c219e57118e96df5b43718a5ced10511ab17d55c24bfeba28253aa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b1d45e7bec597183912b0b1a74060f5de326c136e1aab0ff9700de2f17838af4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pac8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8364116094986808,
+        "nearestArtKey": "sight-waitomo",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "single massive plunge curtain",
+            "flat sandstone lip",
+            "dense rainforest surrounding gorge"
+        ],
+        "notes": "A broad amber and white curtain plunges in one drop from a level sandstone lip into spray. Thick green rainforest rims both sides of the gorge.",
+        "inputBinding": [
+            "e5c2ca112d417a07a1fe13f453299d93c9fc6c9d300085e5c77f7a9b3e96362e",
+            "fa82fae0c1e6cc64fbb79c533476c46f0f15dbaeac76eb74ab5a4c5fdccfe1a3",
+            "54280e75d5c219e57118e96df5b43718a5ced10511ab17d55c24bfeba28253aa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b1d45e7bec597183912b0b1a74060f5de326c136e1aab0ff9700de2f17838af4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Angel Falls",
+                    "Niagara Falls",
+                    "Kaieteur Falls",
+                    "Gocta Falls",
+                    "Iguazú Falls"
+                ],
+                "selectedCandidate": "Kaieteur Falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Kaieteur Falls",
+                "inputBinding": [
+                    "e5c2ca112d417a07a1fe13f453299d93c9fc6c9d300085e5c77f7a9b3e96362e",
+                    "fa82fae0c1e6cc64fbb79c533476c46f0f15dbaeac76eb74ab5a4c5fdccfe1a3",
+                    "54280e75d5c219e57118e96df5b43718a5ced10511ab17d55c24bfeba28253aa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b1d45e7bec597183912b0b1a74060f5de326c136e1aab0ff9700de2f17838af4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "72bf714383f0c9fdecb131c0494664c5c487732e87f85ad86900081229b623f0"
+            }
+        ]
+    }
+}

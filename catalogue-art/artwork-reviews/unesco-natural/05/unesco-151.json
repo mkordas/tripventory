@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-151",
+    "svgSha256": "8083c871b148c882176c6980019888260e6d94b413baa9c0e72d67bf3cb14b25",
+    "placeSha256": "eafb19d21ea81d67214defb8ea119418483c3b7f5d69e8ca1ea5d359540932c3",
+    "briefSha256": "1efcbd44c78e1c81a9a3553c0ae49b9e8de984008c0b23317da04a5b36da873a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "10d95bc76724fb0c18b9dae04e4eed91f5cee51369a25acb54bbe136a219f9e0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6932668329177057,
+        "nearestArtKey": "unesco-191",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "forking moss-covered maple trunks",
+            "long moss curtains suspended from boughs",
+            "low green forest floor"
+        ],
+        "notes": "Branching trunks carry a canopy of long pointed moss drapes over the central opening. Low green plants cover the foreground.",
+        "inputBinding": [
+            "8083c871b148c882176c6980019888260e6d94b413baa9c0e72d67bf3cb14b25",
+            "eafb19d21ea81d67214defb8ea119418483c3b7f5d69e8ca1ea5d359540932c3",
+            "1efcbd44c78e1c81a9a3553c0ae49b9e8de984008c0b23317da04a5b36da873a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "10d95bc76724fb0c18b9dae04e4eed91f5cee51369a25acb54bbe136a219f9e0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "distinctive sheared Half Dome granite silhouette",
+                    "Old Faithful geyser plume",
+                    "towering straight coast redwood trunks",
+                    "elongated Lake McDonald widening toward its rounded near end",
+                    "forking moss-covered maple trunks"
+                ],
+                "selectedCandidate": "forking moss-covered maple trunks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "forking moss-covered maple trunks",
+                "inputBinding": [
+                    "8083c871b148c882176c6980019888260e6d94b413baa9c0e72d67bf3cb14b25",
+                    "eafb19d21ea81d67214defb8ea119418483c3b7f5d69e8ca1ea5d359540932c3",
+                    "1efcbd44c78e1c81a9a3553c0ae49b9e8de984008c0b23317da04a5b36da873a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "10d95bc76724fb0c18b9dae04e4eed91f5cee51369a25acb54bbe136a219f9e0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "312a30040fa9d74aeec65a9cc6d7d09ece59661155e23b4fda9aae42d0e43a42"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-259",
+  "placeSha256": "c5b6eb415cdc1c8d2e54ca5bfc1af352660cf7f67fe001de3a8dc31f71acf707",
+  "briefSha256": "bf01ed54faa9900f00570ce26bb74958fab935b6353c15c15d28c4faa2dd0eba",
+  "author": "Codex /root/south31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Newfound_Gap_-_October_2023_-_Sarah_Stierch_03.jpg",
+      "title": "Newfound Gap - October 2023 - Sarah Stierch 03.jpg",
+      "author": "Missvain",
+      "licence": "CC BY 4.0",
+      "attribution": "Newfound Gap - October 2023 - Sarah Stierch 03.jpg — Missvain, CC BY 4.0",
+      "features": [
+        "parallel rounded forest spurs in the Smokies",
+        "hazy layers of distant Appalachian ridges",
+        "autumn hardwood canopy"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sugarlands-bh1.jpg",
+      "title": "Sugarlands-bh1.jpg",
+      "author": "Brian Stansberry",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sugarlands-bh1.jpg — Brian Stansberry, CC BY-SA 3.0",
+      "features": [
+        "parallel rounded forest spurs in the Smokies",
+        "hazy layers of distant Appalachian ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

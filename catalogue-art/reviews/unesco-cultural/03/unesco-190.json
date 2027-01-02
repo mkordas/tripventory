@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-190",
+  "placeSha256": "7a361e7ca62db4fced91c2be4f1d3119384e309659d3991783c48177a3f8c2f8",
+  "briefSha256": "2b930a4a48464dfc8b792597247c9e0d379b0edfdcbdbd98c48e1929f562b528",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_of_Zeus_-_Cyrene.jpg",
+      "title": "Temple of Zeus - Cyrene.jpg",
+      "author": "David Stanley",
+      "licence": "CC BY 2.0",
+      "attribution": "Temple of Zeus - Cyrene.jpg — David Stanley, CC BY 2.0",
+      "features": [
+        "massive Doric columns",
+        "separated runs of surviving lintel",
+        "stepped stone base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:CireneTempioZeusInternoGen1999.jpg",
+      "title": "CireneTempioZeusInternoGen1999.jpg",
+      "author": "MM",
+      "licence": "Public Domain",
+      "attribution": "CireneTempioZeusInternoGen1999.jpg — MM, Public Domain",
+      "features": [
+        "massive Doric columns",
+        "separated runs of surviving lintel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

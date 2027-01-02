@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-sagarmatha",
+    "svgSha256": "246f27c40dace331753ca15ee09fb7f2c7596941527d2ae756e31e772de3e690",
+    "placeSha256": "99596f8eb247b1ec6d70892cbec3d17a46d09f65054f2aed62c7073c8f65efa7",
+    "briefSha256": "838251bcc13182e08dec272e478e980db764a0ef13bb35aaded43cd84876928a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2fd02b36dcef085ba4172cf213c94c8b30b8ad3e1ed3d8b80c7ad88d170daa8c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/himal3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.836676217765043,
+        "nearestArtKey": "sight-taklamakan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "snowy Kongde Ri skyline",
+            "steep wooded valley slopes",
+            "terraced cluster of village roofs"
+        ],
+        "notes": "The selected Namche Bazaar view places a stepped cluster of roofs on the steep green hillside below a broken snowy Kongde Ri skyline. The opposing valley wall carries a dark band of trees.",
+        "inputBinding": [
+            "246f27c40dace331753ca15ee09fb7f2c7596941527d2ae756e31e772de3e690",
+            "99596f8eb247b1ec6d70892cbec3d17a46d09f65054f2aed62c7073c8f65efa7",
+            "838251bcc13182e08dec272e478e980db764a0ef13bb35aaded43cd84876928a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2fd02b36dcef085ba4172cf213c94c8b30b8ad3e1ed3d8b80c7ad88d170daa8c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "golden langur silhouette on branch",
+                    "greater one-horned rhinoceros in tall elephant grass",
+                    "snowy Kongde Ri skyline",
+                    "greater one-horned rhinoceros",
+                    "Bengal tiger silhouette at mangrove creek"
+                ],
+                "selectedCandidate": "snowy Kongde Ri skyline",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "snowy Kongde Ri skyline",
+                "inputBinding": [
+                    "246f27c40dace331753ca15ee09fb7f2c7596941527d2ae756e31e772de3e690",
+                    "99596f8eb247b1ec6d70892cbec3d17a46d09f65054f2aed62c7073c8f65efa7",
+                    "838251bcc13182e08dec272e478e980db764a0ef13bb35aaded43cd84876928a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2fd02b36dcef085ba4172cf213c94c8b30b8ad3e1ed3d8b80c7ad88d170daa8c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f13b2a2efca8dc30b7bae01a1f29cd5f6ad127d9119a1e988e5f0a67de70da1d"
+            }
+        ]
+    }
+}

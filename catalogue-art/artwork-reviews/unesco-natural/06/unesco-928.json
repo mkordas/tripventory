@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-928",
+    "svgSha256": "f6ebddea233a6a293ee5c97f2efb9577e8608b70dac7168ef2250c42afd4e93b",
+    "placeSha256": "265566751a0f1e2de3c2443e7c9d1fbf5002cce05493d2a4acaefb48b1fa1e67",
+    "briefSha256": "1ba6ab7d5c331359ac0222afcc86a92aaeb318be6f705ffd1facf5537de363df",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "af89df2c7ada3f179b9c02dea3c9461d566b8084a82a15d6d9c043c43367acb1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7,
+        "nearestArtKey": "sight-mount-rushmore",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white-faced capuchin with dark crown and limbs",
+            "pale shoulder mantle",
+            "forked spreading tree limb"
+        ],
+        "notes": "The capuchin’s dark gray crown and limbs contrast with the white face and pale shoulder mantle. One forearm reaches down onto a spreading forked branch.",
+        "inputBinding": [
+            "f6ebddea233a6a293ee5c97f2efb9577e8608b70dac7168ef2250c42afd4e93b",
+            "265566751a0f1e2de3c2443e7c9d1fbf5002cce05493d2a4acaefb48b1fa1e67",
+            "1ba6ab7d5c331359ac0222afcc86a92aaeb318be6f705ffd1facf5537de363df",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "af89df2c7ada3f179b9c02dea3c9461d566b8084a82a15d6d9c043c43367acb1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tight looping river bend",
+                    "crooked emergent tree with an uneven crown",
+                    "thick blunt branches of cauliflower coral",
+                    "white-faced capuchin with dark crown and limbs",
+                    "threadlike waterfall in a deep notch"
+                ],
+                "selectedCandidate": "white-faced capuchin with dark crown and limbs",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "white-faced capuchin with dark crown and limbs",
+                "inputBinding": [
+                    "f6ebddea233a6a293ee5c97f2efb9577e8608b70dac7168ef2250c42afd4e93b",
+                    "265566751a0f1e2de3c2443e7c9d1fbf5002cce05493d2a4acaefb48b1fa1e67",
+                    "1ba6ab7d5c331359ac0222afcc86a92aaeb318be6f705ffd1facf5537de363df",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "af89df2c7ada3f179b9c02dea3c9461d566b8084a82a15d6d9c043c43367acb1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c48802a1cb88ed148a114c2602337a40670419a7f46b5e685b110997e711d8d7"
+            }
+        ]
+    }
+}

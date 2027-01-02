@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1648",
+  "placeSha256": "8f8fe6c57a1416813f8db48947c28114cec4707224bd3cb822cfe4733f2a83fe",
+  "briefSha256": "8a2ea2325e3a1e7cd8478d8d59cbb7051ccda1979f8258d2b18e41277051e9e2",
+  "author": "Codex /root/west9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1648-006",
+    "rationale": "Grande Mosquée de Kong — A palm rises beside the long earth wall."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kong3.jpg",
+      "title": "Kong3.jpg",
+      "author": "Ivoire8",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kong3.jpg — Ivoire8, CC BY-SA 3.0",
+      "features": [
+        "earthen mosque with tapering minarets",
+        "projecting timber beams",
+        "low buttressed prayer hall"
+      ],
+      "representativeComponent": "Grande Mosquée de Kong",
+      "componentScope": "COMPONENT",
+      "componentRef": "1648-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kong4.jpg",
+      "title": "Kong4.jpg",
+      "author": "Ivoire8",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kong4.jpg — Ivoire8, CC BY-SA 3.0",
+      "features": [
+        "earthen mosque with tapering minarets",
+        "projecting timber beams"
+      ],
+      "representativeComponent": "Grande Mosquée de Kong",
+      "componentScope": "COMPONENT",
+      "componentRef": "1648-006"
+    }
+  ]
+}

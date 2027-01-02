@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-781",
+  "placeSha256": "7267cb03178010fb47545ae1225a0ec6949c49863cfc66a671e2a3d602fb5b87",
+  "briefSha256": "e936bec43c09882f3ab81995e42f04321bc40758bb27d2882d99145f0f3ba014",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "781-001",
+    "rationale": "Recinto Intramuros (781-001) — The wooden fronts step out over the eroded rock above the gorge."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Casas_Colgadas.jpg",
+      "title": "Casas Colgadas.jpg",
+      "author": "Fernando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Casas Colgadas.jpg — Fernando, CC BY-SA 4.0",
+      "features": [
+        "stacked projecting wooden balconies on a tall house",
+        "exposed limestone cliff below",
+        "lower neighbouring houses"
+      ],
+      "representativeComponent": "Recinto Intramuros (781-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "781-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Casas_Colgadas_de_Cuenca_%28cropped%29.jpg",
+      "title": "Casas Colgadas de Cuenca (cropped).jpg",
+      "author": "Claussmoon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Casas Colgadas de Cuenca (cropped).jpg — Claussmoon, CC BY-SA 3.0",
+      "features": [
+        "stacked projecting wooden balconies on a tall house",
+        "exposed limestone cliff below",
+        "lower neighbouring houses"
+      ],
+      "representativeComponent": "Recinto Intramuros (781-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "781-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cuenca_CasasColgadas1.jpg",
+      "title": "Cuenca CasasColgadas1.jpg",
+      "author": "Håkan Svensson (Xauxa)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cuenca CasasColgadas1.jpg — Håkan Svensson (Xauxa), CC BY-SA 3.0",
+      "features": [
+        "stacked projecting wooden balconies on a tall house",
+        "exposed limestone cliff below",
+        "lower neighbouring houses"
+      ],
+      "representativeComponent": "Recinto Intramuros (781-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "781-001"
+    }
+  ]
+}

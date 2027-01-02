@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-181",
+  "placeSha256": "5d02dbd6ac373c3fec01213010dcffd3d5d6d9ceb5cd8166f64fb1f3e5d49b73",
+  "briefSha256": "48a9eae7d57d4ab51ddb643ec812a63eb5eefb4c929953f52155587ea378531b",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cradle_Mountain_Behind_Dove_Lake.jpg",
+      "title": "Cradle Mountain Behind Dove Lake.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cradle Mountain Behind Dove Lake.jpg — Bjørn Christian Tørrissen, CC BY-SA 3.0",
+      "features": [
+        "deep saddle between uneven craggy summits",
+        "dark lake below scrub-covered shoulders",
+        "low rocky shoreline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cradle_Mountain_Dove_Lake_HDR_Stevage.jpg",
+      "title": "Cradle Mountain Dove Lake HDR Stevage.jpg",
+      "author": "Stevage",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cradle Mountain Dove Lake HDR Stevage.jpg — Stevage, CC BY-SA 3.0",
+      "features": [
+        "deep saddle between uneven craggy summits",
+        "dark lake below scrub-covered shoulders",
+        "low rocky shoreline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

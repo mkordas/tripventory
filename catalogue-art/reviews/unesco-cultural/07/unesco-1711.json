@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1711",
+  "placeSha256": "14946667f45eb324c3ef0bbe19ad01993866b4226cc57a6783a472158021be68",
+  "briefSha256": "cd482419eb2df0733d51f63d44fc71b2e72ec5a92b35abfd7e1c736316652d41",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Charaideo_Maidam_of_Ahom_Kings_at_Charaideo_in_Sivasagar%2C_Assam_4.jpg",
+      "title": "Charaideo Maidam of Ahom Kings at Charaideo in Sivasagar, Assam 4.jpg",
+      "author": "Mozzworld",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Charaideo Maidam of Ahom Kings at Charaideo in Sivasagar, Assam 4.jpg — Mozzworld, CC BY-SA 4.0",
+      "features": [
+        "broad grassy burial mound topped by a tiny domed pavilion",
+        "arched brick entrance at the foot",
+        "line of slender trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sam2.JPG",
+      "title": "Sam2.JPG",
+      "author": "Samiran Kumar Das",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sam2.JPG — Samiran Kumar Das, CC BY-SA 3.0",
+      "features": [
+        "broad grassy burial mound topped by a tiny domed pavilion",
+        "arched brick entrance at the foot",
+        "line of slender trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

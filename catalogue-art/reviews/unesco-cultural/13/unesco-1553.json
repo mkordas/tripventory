@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1553",
+  "placeSha256": "8308c8c8e6b70d0586e778a1fb117581b7e6b5d6eaa709d6ff4de3a4477934e3",
+  "briefSha256": "e2a15f844e33f6a791f327cada088d59581e670be5d850d821297b08ccd83873",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1553-012",
+    "rationale": "Hedeby (1553-012) — The curve of Hedeby’s surviving earthwork encloses the landward side of the old trading settlement."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Haithabu_Wall_WT2005.jpg",
+      "title": "Haithabu Wall WT2005.jpg",
+      "author": "WikiTour",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Haithabu Wall WT2005.jpg — WikiTour, CC BY-SA 3.0",
+      "features": [
+        "sweeping grass-covered bank open on the water side",
+        "inlet against the open ends"
+      ],
+      "representativeComponent": "Hedeby (1553-012)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1553-012"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arch%C3%A4ologisches_Bodendenkmal_Haithabu_in_der_Gemeinde_Busdorf_im_Kreis_Schleswig-Flensburg_in_Schleswig-Holstein_B1.JPG",
+      "title": "Archäologisches Bodendenkmal Haithabu in der Gemeinde Busdorf im Kreis Schleswig-Flensburg in Schleswig-Holstein B1.JPG",
+      "author": "Matthias Böhm",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Archäologisches Bodendenkmal Haithabu in der Gemeinde Busdorf im Kreis Schleswig-Flensburg in Schleswig-Holstein B1.JPG — Matthias Böhm, CC BY-SA 4.0",
+      "features": [
+        "low settlement meadow",
+        "inlet against the open ends"
+      ],
+      "representativeComponent": "Hedeby (1553-012)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1553-012"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:N%C3%B6rdlicher_Wall_Haddebyer_Noor.jpg",
+      "title": "Nördlicher Wall Haddebyer Noor.jpg",
+      "author": "Alexander Leischner at de.wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Nördlicher Wall Haddebyer Noor.jpg — Alexander Leischner at de.wikipedia, CC BY-SA 3.0",
+      "features": [
+        "sweeping grass-covered bank open on the water side",
+        "low settlement meadow"
+      ],
+      "representativeComponent": "Hedeby (1553-012)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1553-012"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Haithabu_Lageplan-MJ.jpg",
+      "title": "Haithabu Lageplan-MJ.jpg",
+      "author": "Alexander Leischner (DrJunge), photograph of site plan by unknown author",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Haithabu Lageplan-MJ.jpg — Alexander Leischner (DrJunge), photograph of site plan by unknown author, CC BY-SA 3.0",
+      "features": [
+        "sweeping grass-covered bank open on the water side",
+        "low settlement meadow",
+        "inlet against the open ends"
+      ],
+      "representativeComponent": "Hedeby (1553-012)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1553-012"
+    }
+  ]
+}

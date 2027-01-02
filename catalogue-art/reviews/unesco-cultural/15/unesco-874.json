@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-874",
+  "placeSha256": "d4aa052d19cfa417ae0a6285abc39dfa757ae4fd3400a1250551e7292398efcd",
+  "briefSha256": "02ad5ae0d596c51405deb2ac6afa4ea2f91ca5b08b657f0dadc236ae7d5dd833",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "874-001",
+    "rationale": "La Pedra de les Orenetes (874-001) — Daylight on the brow reveals a deep scalloped granite face and traces of colour."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pedradelesorenetes.JPG",
+      "title": "Pedradelesorenetes.JPG",
+      "author": "Rigole",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pedradelesorenetes.JPG — Rigole, CC BY-SA 3.0",
+      "features": [
+        "scooped granite shelter beneath a projecting brow",
+        "narrow second cavity to the right"
+      ],
+      "representativeComponent": "La Pedra de les Orenetes (874-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "874-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pintures.JPG",
+      "title": "Pintures.JPG",
+      "author": "Rigole",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pintures.JPG — Rigole, CC BY-SA 3.0",
+      "features": [
+        "faint reddish pigment on the stone"
+      ],
+      "representativeComponent": "La Pedra de les Orenetes (874-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "874-001"
+    }
+  ]
+}

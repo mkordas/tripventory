@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-golden-temple-amritsar",
+  "placeSha256": "91d4a9741e9a36a17132f0e7cfdb16deb84b4e14c66f558dda636414aca3b78f",
+  "briefSha256": "1a4185c4089d7a2af0f1129eba4f20b7f102bac9277bcd6adaaa6e9f74c4f2f2",
+  "author": "Codex /root/south",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Golden_Temple_of_Amrithsar_7.jpg",
+      "title": "The Golden Temple of Amrithsar 7.jpg",
+      "author": "Shagil Kannur",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The Golden Temple of Amrithsar 7.jpg — Shagil Kannur, CC BY-SA 4.0",
+      "features": [
+        "gilded Harmandir Sahib with a broad central dome and small domed corner kiosks",
+        "pale buildings along the far bank",
+        "gold reflections in the sacred pool"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Complete_view_of_Golden_Temple_complex_09.jpg",
+      "title": "Complete view of Golden Temple complex 09.jpg",
+      "author": "Harvinder Chandigarh",
+      "licence": "CC BY 4.0",
+      "attribution": "Complete view of Golden Temple complex 09.jpg — Harvinder Chandigarh, CC BY 4.0",
+      "features": [
+        "pale buildings along the far bank",
+        "gold reflections in the sacred pool"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Golden_Temple%2C_Amritsar_03.jpg",
+      "title": "Golden Temple, Amritsar 03.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Golden Temple, Amritsar 03.jpg — Bernard Gagnon, CC BY-SA 4.0",
+      "features": [
+        "gilded Harmandir Sahib with a broad central dome and small domed corner kiosks",
+        "gold reflections in the sacred pool"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

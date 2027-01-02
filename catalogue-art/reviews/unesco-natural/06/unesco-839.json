@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-839",
+  "placeSha256": "a5353da5d362e0eb57712eb0306b0e20d16bd86c224177d896c8f024ff4c2d30",
+  "briefSha256": "34baa7cf681a3898955039a566fb547afd9d642610ef98b5de594a27d5c5381c",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cuban_tody_%28Todus_multicolor%29.JPG",
+      "title": "Cuban tody (Todus multicolor).JPG",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cuban tody (Todus multicolor).JPG — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "compact Cuban tody with a long straight bill",
+        "bright throat patch beneath a round green head"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Humbold_NP_Guantanamo_province_002.jpg",
+      "title": "Humbold NP Guantanamo province 002.jpg",
+      "author": "Christian Pirkl",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Humbold NP Guantanamo province 002.jpg — Christian Pirkl, CC BY-SA 4.0",
+      "features": [
+        "layered forested hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

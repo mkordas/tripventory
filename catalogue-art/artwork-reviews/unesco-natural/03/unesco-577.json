@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-577",
+    "svgSha256": "725ea0ce5f2d22a5f7386af51078a57b2c4d5560b621a24d7d9ab8bc9e29f3c8",
+    "placeSha256": "729a1a67082c4c0da8bf8e48e51ebbe9078de4e18a8d2f620f647f48ff2e30f1",
+    "briefSha256": "8d7625d7d7ce42ad2794742606a4c8a992b59b26eaae43d7cb365bc994a040a7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ad2ae92c3cef332820738a77497983b6691d66bfffcc8cb9b3ce70e96fc1a1fe",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8305084745762712,
+        "nearestArtKey": "unesco-1295",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad white mantle of Big Ben over dark volcanic flanks",
+            "breaking Southern Ocean swell"
+        ],
+        "notes": "A broad white cap spreads over dark volcanic shoulders above a curling white breaker in both views.",
+        "inputBinding": [
+            "725ea0ce5f2d22a5f7386af51078a57b2c4d5560b621a24d7d9ab8bc9e29f3c8",
+            "729a1a67082c4c0da8bf8e48e51ebbe9078de4e18a8d2f620f647f48ff2e30f1",
+            "8d7625d7d7ce42ad2794742606a4c8a992b59b26eaae43d7cb365bc994a040a7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ad2ae92c3cef332820738a77497983b6691d66bfffcc8cb9b3ce70e96fc1a1fe",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "knobbly columnar stromatolites",
+                    "royal penguin with swept yellow crest",
+                    "broad blunt whale shark head",
+                    "broad white mantle of Big Ben over dark volcanic flanks",
+                    "short deep Thylacoleo skull with gaping jaw and opposed incisor tips"
+                ],
+                "selectedCandidate": "broad white mantle of Big Ben over dark volcanic flanks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "broad white mantle of Big Ben over dark volcanic flanks",
+                "inputBinding": [
+                    "725ea0ce5f2d22a5f7386af51078a57b2c4d5560b621a24d7d9ab8bc9e29f3c8",
+                    "729a1a67082c4c0da8bf8e48e51ebbe9078de4e18a8d2f620f647f48ff2e30f1",
+                    "8d7625d7d7ce42ad2794742606a4c8a992b59b26eaae43d7cb365bc994a040a7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ad2ae92c3cef332820738a77497983b6691d66bfffcc8cb9b3ce70e96fc1a1fe",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7c4e6fc981a6eda95f2c71b14da8db494c563df6b519314e4cf59be1a79fed1e"
+            }
+        ]
+    }
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-popocatepetl",
+  "placeSha256": "abf40910b9d93347b7d3addc9a64af21cca13fd04d24083b9d062e24abf65c3f",
+  "briefSha256": "492cf2790eef16ba63a537f412697217c76a043ed228aa5e062c5add74e44419",
+  "author": "Codex /root/peru8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Popocat%C3%A9petl_fumarola.jpg",
+      "title": "Popocatépetl fumarola.jpg",
+      "author": "Carlos Valenzuela",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Popocatépetl fumarola.jpg — Carlos Valenzuela, CC BY-SA 4.0",
+      "features": [
+        "large conical volcano",
+        "small summit plume",
+        "highland plain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mexico-Popocatepetl.jpg",
+      "title": "Mexico-Popocatepetl.jpg",
+      "author": "Jakub Hejtmánek",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mexico-Popocatepetl.jpg — Jakub Hejtmánek, CC BY-SA 3.0",
+      "features": [
+        "large conical volcano",
+        "small summit plume",
+        "highland plain"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PopoAmeca2.JPG",
+      "title": "PopoAmeca2.JPG",
+      "author": "AlejandroLinaresGarcia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "PopoAmeca2.JPG — AlejandroLinaresGarcia, CC BY-SA 4.0",
+      "features": [
+        "large conical volcano"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

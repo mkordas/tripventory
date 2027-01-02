@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-charles-bridge",
+  "placeSha256": "f932a13e0b0833a2aa80da517f9d47e8e17edf8d446c9620dc9581fee7899d16",
+  "briefSha256": "8b7e2d16cf417a3458f1deaaedde561e4f2b918307f7f2e27a79eb05be32dff5",
+  "author": "Codex /root/alps5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Karl%C5%AFv_most2.jpg",
+      "title": "Karlův most2.jpg",
+      "author": "Ondřej Kořínek",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Karlův most2.jpg — Ondřej Kořínek, CC BY-SA 3.0",
+      "features": [
+        "Gothic Old Town Bridge Tower with a tall roof and corner turrets",
+        "statues along the parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Prag_%28Praha%2C_CZ%29_-_Karlsbr%C3%BCcke_mit_Hradschin_und_Moldau_-_Panorama.jpg",
+      "title": "Prag (Praha, CZ) - Karlsbrücke mit Hradschin und Moldau - Panorama.jpg",
+      "author": "Guido Radig",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Prag (Praha, CZ) - Karlsbrücke mit Hradschin und Moldau - Panorama.jpg — Guido Radig, CC BY-SA 3.0",
+      "features": [
+        "stone bridge arches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Charles_Bridge_St_Lutgard_056.jpg",
+      "title": "Charles Bridge St Lutgard 056.jpg",
+      "author": "Bryan",
+      "licence": "CC BY 2.0",
+      "attribution": "Charles Bridge St Lutgard 056.jpg — Bryan, CC BY 2.0",
+      "features": [
+        "statues along the parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

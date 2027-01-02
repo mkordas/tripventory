@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-506",
+    "svgSha256": "c2a3915170019f053bdd25b76ec90ce7c8dc363c4f37956e61fbaff229acf446",
+    "placeSha256": "46b80bac328f8231c949e3b855adf64af8cf7d3edf399d3d7f567f3fbe455adf",
+    "briefSha256": "247791d2b0824b991c71325d41242b7c5710d338fdae1b4d691dfedae61b132d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5e66e21e4b91304875559961293c92b12bcc3c76fe7676345b787c080641aaaf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6896551724137931,
+        "nearestArtKey": "unesco-1407",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "slender single mast fishing boats off the flats",
+            "bands of wet sand alternating with shallow tidal channels"
+        ],
+        "notes": "Two boats each carry a single bare mast. Turquoise tidal channels wind between exposed sand strips.",
+        "inputBinding": [
+            "c2a3915170019f053bdd25b76ec90ce7c8dc363c4f37956e61fbaff229acf446",
+            "46b80bac328f8231c949e3b855adf64af8cf7d3edf399d3d7f567f3fbe455adf",
+            "247791d2b0824b991c71325d41242b7c5710d338fdae1b4d691dfedae61b132d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5e66e21e4b91304875559961293c92b12bcc3c76fe7676345b787c080641aaaf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Aqaba Marine Reserve",
+                    "Wadi Al-Hitan (Whale Valley)",
+                    "Ichkeul National Park",
+                    "Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park",
+                    "Banc d'Arguin National Park"
+                ],
+                "selectedCandidate": "Banc d'Arguin National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Banc d'Arguin National Park",
+                "inputBinding": [
+                    "c2a3915170019f053bdd25b76ec90ce7c8dc363c4f37956e61fbaff229acf446",
+                    "46b80bac328f8231c949e3b855adf64af8cf7d3edf399d3d7f567f3fbe455adf",
+                    "247791d2b0824b991c71325d41242b7c5710d338fdae1b4d691dfedae61b132d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5e66e21e4b91304875559961293c92b12bcc3c76fe7676345b787c080641aaaf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "edcf50585b9ddb7615d0a48a1f02a9daee79d0392eaadc197ee5e861880f221b"
+            }
+        ]
+    }
+}

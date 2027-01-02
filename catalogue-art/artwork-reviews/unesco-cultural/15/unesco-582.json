@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-582",
+    "svgSha256": "df868e404f10edaaf011d3dfa5ca416598346e82ea022d118778d6aedce74bd4",
+    "placeSha256": "c327fb69879b10914c1d3751798230de801f6000d577ef7f526c13b50256c30a",
+    "briefSha256": "dfaa583363ddb97d5f8e8e1c2e6ad5de6cd82360f544090ff8db9b2ada8bb9d8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2579e5f26aa2173d097c145bb68e3a2b93bc9faaee774a6e30168b899636a7b4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.776824034334764,
+        "nearestArtKey": "unesco-722",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low timber houses flanking a bending lane",
+            "pale framed windows in coloured siding",
+            "irregular cobbled paving"
+        ],
+        "notes": "Pale window frames contrast with colored siding on low houses. Irregular paving narrows as the lane bends left.",
+        "inputBinding": [
+            "df868e404f10edaaf011d3dfa5ca416598346e82ea022d118778d6aedce74bd4",
+            "c327fb69879b10914c1d3751798230de801f6000d577ef7f526c13b50256c30a",
+            "dfaa583363ddb97d5f8e8e1c2e6ad5de6cd82360f544090ff8db9b2ada8bb9d8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2579e5f26aa2173d097c145bb68e3a2b93bc9faaee774a6e30168b899636a7b4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Old Rauma",
+                    "Aalto Works",
+                    "Fortress of Suomenlinna",
+                    "Bronze Age Burial Site of Sammallahdenmäki",
+                    "Petäjävesi Old Church"
+                ],
+                "selectedCandidate": "Old Rauma",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Old Rauma",
+                "inputBinding": [
+                    "df868e404f10edaaf011d3dfa5ca416598346e82ea022d118778d6aedce74bd4",
+                    "c327fb69879b10914c1d3751798230de801f6000d577ef7f526c13b50256c30a",
+                    "dfaa583363ddb97d5f8e8e1c2e6ad5de6cd82360f544090ff8db9b2ada8bb9d8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2579e5f26aa2173d097c145bb68e3a2b93bc9faaee774a6e30168b899636a7b4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c943f24061ae82e098c219e1be92a7a703a8b3f6848e6e98fae6683436948da6"
+            }
+        ]
+    }
+}

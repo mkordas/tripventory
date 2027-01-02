@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1575",
+  "placeSha256": "327840e0fc0cf9e7b554970e8b4a062a3e896d15ee3fb8179a50e9a8925681bc",
+  "briefSha256": "d6e23ee93d5f4b5a0f69ab7493766dde6e16b6a3de765cec6942c7899a0add89",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Banded_Iron_Formation_Barberton.jpg",
+      "title": "Banded Iron Formation Barberton.jpg",
+      "author": "Woudloper",
+      "licence": "CC BY-SA 1.0",
+      "attribution": "Banded Iron Formation Barberton.jpg — Woudloper, CC BY-SA 1.0",
+      "features": [
+        "rust and dark bands of Barberton iron formation"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Baberton_greenstone_belt_view.jpg",
+      "title": "Baberton greenstone belt view.jpg",
+      "author": "MaruAttwood",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Baberton greenstone belt view.jpg — MaruAttwood, CC BY-SA 4.0",
+      "features": [
+        "rounded greenstone belt ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

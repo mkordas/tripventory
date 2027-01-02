@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-krakatoa",
+    "svgSha256": "5f396cf5f5cb8f3801736c03ddfd2b2720c5ea242800fb3196eb7c430d22d6a0",
+    "placeSha256": "e9a3d33d4134e9396242c4a78705748f9fcdf516df6535090277c0d8b017ffc2",
+    "briefSha256": "a16527b5f371b02e48861967a9d8f755facdaf76b72d71708e112c6ea78af505",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3002350f3c0d412cf4a278e1441eb362b74fe86bf774f56ae46e59755c091549",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7985611510791367,
+        "nearestArtKey": "sight-danakil",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "erupting island cone with a low shoulder at right",
+            "dark shoreline isolated by the sea",
+            "glow reflected on the water"
+        ],
+        "notes": "The erupting cone flattens into a low shoulder on the right, matching the historical pre-tsunami photograph. A dark island shoreline separates the orange flare from its broken reflection in the sea.",
+        "inputBinding": [
+            "5f396cf5f5cb8f3801736c03ddfd2b2720c5ea242800fb3196eb7c430d22d6a0",
+            "e9a3d33d4134e9396242c4a78705748f9fcdf516df6535090277c0d8b017ffc2",
+            "a16527b5f371b02e48861967a9d8f755facdaf76b72d71708e112c6ea78af505",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3002350f3c0d412cf4a278e1441eb362b74fe86bf774f56ae46e59755c091549",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+                    "high isolated volcanic cone with narrow summit crater",
+                    "erupting island cone with a low shoulder at right",
+                    "low crater of Bromo with a pale plume",
+                    "wide isolated Kibo summit with snow cap"
+                ],
+                "selectedCandidate": "erupting island cone with a low shoulder at right",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "erupting island cone with a low shoulder at right",
+                "inputBinding": [
+                    "5f396cf5f5cb8f3801736c03ddfd2b2720c5ea242800fb3196eb7c430d22d6a0",
+                    "e9a3d33d4134e9396242c4a78705748f9fcdf516df6535090277c0d8b017ffc2",
+                    "a16527b5f371b02e48861967a9d8f755facdaf76b72d71708e112c6ea78af505",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3002350f3c0d412cf4a278e1441eb362b74fe86bf774f56ae46e59755c091549",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ccc6a14f4f55b876a4cc93e3f2764c05a54d285bba21907dd2eee40212b2386b"
+            }
+        ]
+    }
+}

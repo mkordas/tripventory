@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1312",
+  "placeSha256": "25656ba75fae46ab9626783545e0d5ecd7450bdb56597944c0153175e134508b",
+  "briefSha256": "fe8e235cc820130caf00d734ed2cc327a806a6e2fa9c959d7ff63219fbcb9336",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_de_H%C3%A9rcules_2023.jpg",
+      "title": "Torre de Hércules 2023.jpg",
+      "author": "Fernando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Torre de Hércules 2023.jpg — Fernando, CC BY-SA 4.0",
+      "features": [
+        "tall square lighthouse with diagonal masonry bands",
+        "stepped octagonal lantern above a projecting cornice",
+        "low enclosed terrace on a grassy rise"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_de_H%C3%A9rcules_-_DivesGallaecia2012-62.jpg",
+      "title": "Torre de Hércules - DivesGallaecia2012-62.jpg",
+      "author": "Luis Miguel Bugallo Sánchez (Lmbuga)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Torre de Hércules - DivesGallaecia2012-62.jpg — Luis Miguel Bugallo Sánchez (Lmbuga), CC BY-SA 3.0",
+      "features": [
+        "tall square lighthouse with diagonal masonry bands",
+        "stepped octagonal lantern above a projecting cornice",
+        "low enclosed terrace on a grassy rise"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

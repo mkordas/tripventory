@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-banff",
+  "placeSha256": "ac5d0e3a741267337b995c798c1e600fcd45cf66465ecee78c612cd3ec3c9d8b",
+  "briefSha256": "c609ab40aa32d9db31d5183262906ae06829c4c90e5784213a92229f7508fc47",
+  "author": "Codex /root/north4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_Alberta_Canada_canoe_docks.jpg",
+      "title": "Moraine Lake Alberta Canada canoe docks.jpg",
+      "author": "WikiPedant",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Moraine Lake Alberta Canada canoe docks.jpg — WikiPedant, CC BY-SA 4.0",
+      "features": [
+        "long serrated skyline with snowy gullies",
+        "turquoise glacial lake",
+        "conifers on a steep right bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_2018.jpg",
+      "title": "Moraine Lake 2018.jpg",
+      "author": "WhyDon'tWeZJCDJ",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Moraine Lake 2018.jpg — WhyDon'tWeZJCDJ, CC BY-SA 4.0",
+      "features": [
+        "long serrated skyline with snowy gullies",
+        "turquoise glacial lake",
+        "conifers on a steep right bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

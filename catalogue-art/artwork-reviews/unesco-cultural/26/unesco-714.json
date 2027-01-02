@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-714",
+    "svgSha256": "65fe3fccea6b23fb1b244020fba920730a999854498a2eaa92d64ed9de2732df",
+    "placeSha256": "be25c72bb05ee0f70d59db8d743ad91770d6ba2fd7b0df2d371682ea582bfba5",
+    "briefSha256": "998872af33dbe0d9fcc1fe56f229f87f6ac5d2762a1d0ed52577a0d6e1caf5dd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1bff46641b4e804b5f2913023079101a235ce09359076f1cda4b30cc4ca990f2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7838765008576329,
+        "nearestArtKey": "sight-petra",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad desert canyon with a sheer flat-topped rim",
+            "branching columnar cactus",
+            "ochre rock beneath a dark overhang"
+        ],
+        "notes": "The dark overhang exposes ochre beneath it. A branching cactus stands before the open canyon and sheer, level-topped right rim.",
+        "inputBinding": [
+            "65fe3fccea6b23fb1b244020fba920730a999854498a2eaa92d64ed9de2732df",
+            "be25c72bb05ee0f70d59db8d743ad91770d6ba2fd7b0df2d371682ea582bfba5",
+            "998872af33dbe0d9fcc1fe56f229f87f6ac5d2762a1d0ed52577a0d6e1caf5dd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1bff46641b4e804b5f2913023079101a235ce09359076f1cda4b30cc4ca990f2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wixárika Route through Sacred Sites to Wirikuta (Tatehuarí Huajuyé)",
+                    "Camino Real de Tierra Adentro",
+                    "Rock Paintings of the Sierra de San Francisco",
+                    "Historic Centre of Zacatecas",
+                    "Archaeological Zone of Paquimé, Casas Grandes"
+                ],
+                "selectedCandidate": "Rock Paintings of the Sierra de San Francisco",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Rock Paintings of the Sierra de San Francisco",
+                "inputBinding": [
+                    "65fe3fccea6b23fb1b244020fba920730a999854498a2eaa92d64ed9de2732df",
+                    "be25c72bb05ee0f70d59db8d743ad91770d6ba2fd7b0df2d371682ea582bfba5",
+                    "998872af33dbe0d9fcc1fe56f229f87f6ac5d2762a1d0ed52577a0d6e1caf5dd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1bff46641b4e804b5f2913023079101a235ce09359076f1cda4b30cc4ca990f2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2aea5a0203b921f721beef99071558490c4919b32edcacc399849d463a9fc14c"
+            }
+        ]
+    }
+}

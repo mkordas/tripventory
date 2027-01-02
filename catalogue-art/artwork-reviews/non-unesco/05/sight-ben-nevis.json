@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-ben-nevis",
+    "svgSha256": "30e5a7dac5559ef8544ab9bfce117ca613b6a72a90958a6fa9817c08991624ce",
+    "placeSha256": "df3d8c77e560feeee3b1ee7e7005b6bdf47b5ec57e4dcfb5d7a1410ce340efed",
+    "briefSha256": "cfe17d4d26774a5e3181c2def04b15c29c4576235eee972073861876279b85bd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cac7e5cb65d3e90d5df7275c388cd53bcc64c4b40cc138c755e3bb9ee46f0035",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8338278931750742,
+        "nearestArtKey": "sight-mauritius",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad bulky summit plateau",
+            "steep rock gullies",
+            "open grassy glen"
+        ],
+        "notes": "The broad summit sits above a steep left face scored by deep gullies. A long right shoulder slopes towards the open green and tawny glen.",
+        "inputBinding": [
+            "30e5a7dac5559ef8544ab9bfce117ca613b6a72a90958a6fa9817c08991624ce",
+            "df3d8c77e560feeee3b1ee7e7005b6bdf47b5ec57e4dcfb5d7a1410ce340efed",
+            "cfe17d4d26774a5e3181c2def04b15c29c4576235eee972073861876279b85bd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cac7e5cb65d3e90d5df7275c388cd53bcc64c4b40cc138c755e3bb9ee46f0035",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Matterhorn",
+                    "Jungfrau",
+                    "Ben Nevis",
+                    "Eiger",
+                    "Mont Blanc"
+                ],
+                "selectedCandidate": "Ben Nevis",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Ben Nevis",
+                "inputBinding": [
+                    "30e5a7dac5559ef8544ab9bfce117ca613b6a72a90958a6fa9817c08991624ce",
+                    "df3d8c77e560feeee3b1ee7e7005b6bdf47b5ec57e4dcfb5d7a1410ce340efed",
+                    "cfe17d4d26774a5e3181c2def04b15c29c4576235eee972073861876279b85bd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cac7e5cb65d3e90d5df7275c388cd53bcc64c4b40cc138c755e3bb9ee46f0035",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "30587dbf367fe75a1a2672c1fddf9b7c20cda2a6d2cfbccde9fe8b0ffb10fe3c"
+            }
+        ]
+    }
+}

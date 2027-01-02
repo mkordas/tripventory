@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-264",
+    "svgSha256": "4b0069ca8241a66c038645641a10060e68d93741888c0bd7d5ec4013879dd484",
+    "placeSha256": "47a07a6e3c5412e4b16a1b0dcd0eb66e04c310ccad7b1302020a41ef2f2b4bd9",
+    "briefSha256": "0829f39bcde51d3d264520efd762b46cf871b235437e0457e5936a21f038d854",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d03575f6d6e9216e4c259b996c43a376cbac99a337d2c06b72641a187baec015",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8442437923250564,
+        "nearestArtKey": "unesco-830",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "deep pointed portal between tall pinnacled piers",
+            "large traceried window above",
+            "lower pointed side windows"
+        ],
+        "notes": "Nested pointed arches recede between pinnacled piers, with a divided tracery window above and smaller lancets on either side.",
+        "inputBinding": [
+            "4b0069ca8241a66c038645641a10060e68d93741888c0bd7d5ec4013879dd484",
+            "47a07a6e3c5412e4b16a1b0dcd0eb66e04c310ccad7b1302020a41ef2f2b4bd9",
+            "0829f39bcde51d3d264520efd762b46cf871b235437e0457e5936a21f038d854",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d03575f6d6e9216e4c259b996c43a376cbac99a337d2c06b72641a187baec015",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Convent of Christ in Tomar",
+                    "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)",
+                    "Monastery of Alcobaça",
+                    "University of Coimbra – Alta and Sofia",
+                    "Monastery of Batalha"
+                ],
+                "selectedCandidate": "Monastery of Batalha",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Monastery of Batalha",
+                "inputBinding": [
+                    "4b0069ca8241a66c038645641a10060e68d93741888c0bd7d5ec4013879dd484",
+                    "47a07a6e3c5412e4b16a1b0dcd0eb66e04c310ccad7b1302020a41ef2f2b4bd9",
+                    "0829f39bcde51d3d264520efd762b46cf871b235437e0457e5936a21f038d854",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d03575f6d6e9216e4c259b996c43a376cbac99a337d2c06b72641a187baec015",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3fe7d2b7dbefb321cf0067a0a26c2bce6efc32400ba953bb0cc0b5181380d6b6"
+            }
+        ]
+    }
+}

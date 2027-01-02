@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-234",
+  "placeSha256": "f125e667e95e165458d4e40d4566563ad19a950c1fc23894daeda4e1b1da62ff",
+  "briefSha256": "661bb1091a188a55df243bd6dbebada7d61b92574863ac8072bd24d8bc910366",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Front_Elevation_of_Basilica_of_Bom_Jesus.jpg",
+      "title": "Front Elevation of Basilica of Bom Jesus.jpg",
+      "author": "iMahesh",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Front Elevation of Basilica of Bom Jesus.jpg — iMahesh, CC BY-SA 4.0",
+      "features": [
+        "three-bay laterite facade divided by pilasters",
+        "raised central pediment with curved shoulders",
+        "row of round windows above the arched entry"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_of_Bom_Jesus_and_vehicles_parked_infront.jpg",
+      "title": "Basilica of Bom Jesus and vehicles parked infront.jpg",
+      "author": "iMahesh",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Basilica of Bom Jesus and vehicles parked infront.jpg — iMahesh, CC BY-SA 4.0",
+      "features": [
+        "three-bay laterite facade divided by pilasters",
+        "raised central pediment with curved shoulders",
+        "row of round windows above the arched entry"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,43 +1,43 @@
 # Living Atlas place-art registry shard unesco-cultural/18 (TV-812; ticket TV-862).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-456	456	unesco-cultural/18	false	BRIEFED		
-unesco-595	595	unesco-cultural/18	false	BRIEFED		
-unesco-491	491	unesco-cultural/18	false	BRIEFED		
-unesco-392	392	unesco-cultural/18	false	BRIEFED		
-unesco-942	942	unesco-cultural/18	false	BRIEFED		
-unesco-1719	1719	unesco-cultural/18	false	BRIEFED		
-unesco-1695	1695	unesco-cultural/18	false	BRIEFED		
-unesco-1557	1557	unesco-cultural/18	false	BRIEFED		
-unesco-1536	1536	unesco-cultural/18	false	BRIEFED		
+unesco-456	456	unesco-cultural/18	false	REVIEWED	6e65f3f0209e9c87548f09559be37ceaa9d8375d97b012523b0124119b32f0fe	
+unesco-595	595	unesco-cultural/18	false	REVIEWED	2ed9292fa933bb75090ca236776b78ee7edd7625b7a4d4780cd95b16e284cdd0	
+unesco-491	491	unesco-cultural/18	false	REVIEWED	c402c9216a6c7482a8435c3bc7d434f974f2e0ecac254f1c115a454ddf39c316	
+unesco-392	392	unesco-cultural/18	false	REVIEWED	d5bb88b3e45252e0b974687df3389b40790b6d4cab1dcd6d30cf677a5336b2f6	
+unesco-942	942	unesco-cultural/18	false	REVIEWED	67cfe40815a8dfb52e34ee9671a37369fa9a31efa2f1585dfd813fc90120f95c	
+unesco-1719	1719	unesco-cultural/18	false	REVIEWED	90b09d67b18689acc693be5cd0361bc42d0c0d7394918cd68cf03dfac1265a34	
+unesco-1695	1695	unesco-cultural/18	false	REVIEWED	85e885083ae5353507a6ae11f3b36abece57110e3a4886a01e4a4829d30dba29	
+unesco-1557	1557	unesco-cultural/18	false	REVIEWED	c293d56a2a59957212af4227fb055f0925d6047ece7ba58520d248f3ae189e69	
+unesco-1536	1536	unesco-cultural/18	false	REVIEWED	2c81d5d2746f6db8d869cef83fcda7fdbba65a5a102f2e0fd9128efa49d8ab5f	
 sight-dubrovnik-old-town	dubrovnik-old-town	unesco-cultural/18	true	REVIEWED	882c0de9c1b6dd6a5ab7f2b7c9cd9cdceab3e8f001edb4a884037d917ed47355	
-unesco-809	809	unesco-cultural/18	false	BRIEFED		
-unesco-810	810	unesco-cultural/18	false	BRIEFED		
-unesco-97	97	unesco-cultural/18	false	BRIEFED		
-unesco-1240	1240	unesco-cultural/18	false	BRIEFED		
-unesco-963	963	unesco-cultural/18	false	BRIEFED		
-unesco-1533	1533	unesco-cultural/18	false	BRIEFED		
-sight-buda-castle	buda-castle	unesco-cultural/18	true	BRIEFED		
-unesco-853	853	unesco-cultural/18	false	BRIEFED		
-unesco-474	474	unesco-cultural/18	false	BRIEFED		
-unesco-758	758	unesco-cultural/18	false	BRIEFED		
-unesco-401	401	unesco-cultural/18	false	BRIEFED		
-unesco-1063	1063	unesco-cultural/18	false	BRIEFED		
-unesco-659	659	unesco-cultural/18	false	BRIEFED		
-unesco-757	757	unesco-cultural/18	false	BRIEFED		
-unesco-1152	1152	unesco-cultural/18	false	BRIEFED		
-unesco-1220	1220	unesco-cultural/18	false	BRIEFED		
-unesco-1108	1108	unesco-cultural/18	false	BRIEFED		
-unesco-1370	1370	unesco-cultural/18	false	BRIEFED		
-unesco-1107	1107	unesco-cultural/18	false	BRIEFED		
-sight-masada	masada	unesco-cultural/18	true	BRIEFED		
-unesco-1471	1471	unesco-cultural/18	false	BRIEFED		
-unesco-1042	1042	unesco-cultural/18	false	BRIEFED		
-unesco-1393	1393	unesco-cultural/18	false	BRIEFED		
-unesco-1096	1096	unesco-cultural/18	false	BRIEFED		
-unesco-549	549	unesco-cultural/18	false	BRIEFED		
-unesco-1487	1487	unesco-cultural/18	false	BRIEFED		
-unesco-825	825	unesco-cultural/18	false	BRIEFED		
-unesco-831	831	unesco-cultural/18	false	BRIEFED		
-unesco-990	990	unesco-cultural/18	false	BRIEFED		
-unesco-824	824	unesco-cultural/18	false	BRIEFED		
+unesco-809	809	unesco-cultural/18	false	REVIEWED	0b4361763271476651ae9c77f706ef9bd1b6941a821b83d73d37340c72e0f271	
+unesco-810	810	unesco-cultural/18	false	REVIEWED	1ae0f6cbcaf1229d0387e1860bfc3342f881329ea0425a9438cd01604c0e5cc7	
+unesco-97	97	unesco-cultural/18	false	REVIEWED	e042ddebc79ab8eca997a99db5ad4364508b03e9ee9b24f32458b509ec34cbcc	
+unesco-1240	1240	unesco-cultural/18	false	REVIEWED	b38878f0919d2d11e392b82abb65d76385345ee271369b3dbc9963b89516b1bb	
+unesco-963	963	unesco-cultural/18	false	REVIEWED	d60179d2c83311bfb7e0a319c77be035cbcd17846cbbe4a45182c6b6373e3c46	
+unesco-1533	1533	unesco-cultural/18	false	REVIEWED	98083671d9a2abcd6bac16b6ec176e848d29a66f704db50731ca96efeb04d5f0	
+sight-buda-castle	buda-castle	unesco-cultural/18	true	REVIEWED	75b98a203e0a937f4c78b66dbc96f1d56b37aee3871eee414a8e9b79a36c25f2	
+unesco-853	853	unesco-cultural/18	false	REVIEWED	a236a71512db27b1e0597f38fb7fb589edac6dc9d4ab2b4c18d81f53c29154c2	
+unesco-474	474	unesco-cultural/18	false	REVIEWED	1b707b662131fba8fdf1a5c62032ef2118364e8b5042daf5e90c461cfc004786	
+unesco-758	758	unesco-cultural/18	false	REVIEWED	c32aafcc55d3dcddcdf7d4c75be7646c6c939854e0aa85c7f90c9f5d351138a1	
+unesco-401	401	unesco-cultural/18	false	REVIEWED	ed9efdb92e0aa4c8cce1b319e8cd3bd3fd956086a231fedded9428120e8a8b6a	
+unesco-1063	1063	unesco-cultural/18	false	REVIEWED	bbb3d1381a125ef616460ee71b0d3ab5264b1631ff4afbff9564e69d03d87ab5	
+unesco-659	659	unesco-cultural/18	false	REVIEWED	396285fb9007217be268862c520294700bf307cbba3179315910888464e511d2	
+unesco-757	757	unesco-cultural/18	false	REVIEWED	7df92eb22ea00d28cdf40d6efe3aafb0f27a4f5f7bef27ced797278522e76efc	
+unesco-1152	1152	unesco-cultural/18	false	REVIEWED	c675da1640ed238658f03e0f90c9ba5cd01595d9ba843b363933163606777198	
+unesco-1220	1220	unesco-cultural/18	false	REVIEWED	80468b88208f48a8518be3541c59cacdda33bd7d73717ff2015cd9fbb5a66315	
+unesco-1108	1108	unesco-cultural/18	false	REVIEWED	2fe3c689ec6a0ca7d1de36294428852617d6742d4234681ddfc893ac5d597798	
+unesco-1370	1370	unesco-cultural/18	false	REVIEWED	85aeda7512d5d3032407b83d74a99563881efbc7a8af5da577c334ef850be29f	
+unesco-1107	1107	unesco-cultural/18	false	REVIEWED	cbe0ceb9ace74e368c618b4b9522f57697769d947ff508a43a05846ec3df90bf	
+sight-masada	masada	unesco-cultural/18	true	REVIEWED	e60489cc1d150048839430e13524ea21f4d35fc3f840baaa2f06e36312ed294a	
+unesco-1471	1471	unesco-cultural/18	false	REVIEWED	fba4efbdcc081c0dbbc28d1f8bf65b8429a1e86fec6fb8f79ece6867a406483e	
+unesco-1042	1042	unesco-cultural/18	false	REVIEWED	0b14fd1cdffbc0d5282553fe48d7b1892293a83c8e7b7378e7eb70a40b961183	
+unesco-1393	1393	unesco-cultural/18	false	REVIEWED	d2adcb477907c12664f942d618267e274f16c56e2d81e1be6aabc66047e555ba	
+unesco-1096	1096	unesco-cultural/18	false	REVIEWED	d7d42f2123fdf269a30712162edddfd1b8a95bfb44540c366f074f59af77ec07	
+unesco-549	549	unesco-cultural/18	false	REVIEWED	889bf1b11865ca2bf26c9ac21d6aba134fab4b2a29da13b559b1c69c2878ff52	
+unesco-1487	1487	unesco-cultural/18	false	REVIEWED	0dc5bb839cb311567b253bf2d272e538e88ded20b070c5e3cd98a1f6b64d1fef	
+unesco-825	825	unesco-cultural/18	false	REVIEWED	67834c6524bb13c9539b251e226b372ad46b06afd08962b6536bc20710c690b3	
+unesco-831	831	unesco-cultural/18	false	REVIEWED	a60f00aee75f236ca6d2a65b7e05aa75a11155b116013e08bafaed978590d968	
+unesco-990	990	unesco-cultural/18	false	REVIEWED	346680ddb4a8248e20853018f9783923ea55881d4223a8af3d40f9bd9a58ce65	
+unesco-824	824	unesco-cultural/18	false	REVIEWED	52a696990ca76aaff22942f8f5af09abf54add4fe32c7d6ac057dce0e2a0675c	

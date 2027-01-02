@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-522",
+  "placeSha256": "dd5fb32d67953f50c4000ba6cdb73fdaf43a71c66ca4a5747132c9c29a610426",
+  "briefSha256": "d181bf029c1801f098692fad725288c187e7a472f29ee8be7f4be20ab3ee87c9",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "522-001",
+    "rationale": "Úbeda (522-001), Sacra Capilla del Salvador — A tall single bell tower rises above the balanced Renaissance front."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ubeda_-_Capilla_del_Salvador_42.jpg",
+      "title": "Ubeda - Capilla del Salvador 42.jpg",
+      "author": "Zarateman",
+      "licence": "CC0",
+      "attribution": "Ubeda - Capilla del Salvador 42.jpg — Zarateman, CC0",
+      "features": [
+        "pedimented chapel with a single domed bell tower on the right",
+        "paired turreted shoulders",
+        "round portal under a sculpted rectangular panel"
+      ],
+      "representativeComponent": "Úbeda (522-001), Sacra Capilla del Salvador",
+      "componentScope": "COMPONENT",
+      "componentRef": "522-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sacra_Capilla_del_Salvador%2C_%C3%9Abeda_%28Spain%29.jpg",
+      "title": "Sacra Capilla del Salvador, Úbeda (Spain).jpg",
+      "author": "Heparina1985",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sacra Capilla del Salvador, Úbeda (Spain).jpg — Heparina1985, CC BY-SA 4.0",
+      "features": [
+        "pedimented chapel with a single domed bell tower on the right",
+        "paired turreted shoulders",
+        "round portal under a sculpted rectangular panel"
+      ],
+      "representativeComponent": "Úbeda (522-001), Sacra Capilla del Salvador",
+      "componentScope": "COMPONENT",
+      "componentRef": "522-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palacio_del_De%C3%A1n_Ortega_y_Sacra_Capilla_del_Salvador.jpg",
+      "title": "Palacio del Deán Ortega y Sacra Capilla del Salvador.jpg",
+      "author": "Rafael Merelo Guervós",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palacio del Deán Ortega y Sacra Capilla del Salvador.jpg — Rafael Merelo Guervós, CC BY-SA 4.0",
+      "features": [
+        "pedimented chapel with a single domed bell tower on the right",
+        "paired turreted shoulders"
+      ],
+      "representativeComponent": "Úbeda (522-001), Sacra Capilla del Salvador",
+      "componentScope": "COMPONENT",
+      "componentRef": "522-001"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-pompeii",
+  "placeSha256": "75374bee0b912ba41a44c3aeea2f1c49aef9638897018e485d6db00fa915394a",
+  "briefSha256": "742742365f46e4f553a3c4520309f757e92f74b0eb1b78dec7837905ff250d7e",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "829-001",
+    "rationale": "Pompeii (829ter-001, catalogue 829-001) — The surviving street runs toward the volcano beyond Pompeii."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Calles_de_Pompella_%281%29.jpg",
+      "title": "Calles de Pompella (1).jpg",
+      "author": "Alberto-g-rovi",
+      "licence": "CC BY 4.0",
+      "attribution": "Calles de Pompella (1).jpg — Alberto-g-rovi, CC BY 4.0",
+      "features": [
+        "roofless Roman street framing the broad summit of Vesuvius",
+        "irregular paved roadway between raised kerbs",
+        "broken walls with fluted stone stumps at right"
+      ],
+      "representativeComponent": "Pompeii (829ter-001, catalogue 829-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "829-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Calles_de_Pompella_%283%29.jpg",
+      "title": "Calles de Pompella (3).jpg",
+      "author": "Alberto-g-rovi",
+      "licence": "CC BY 4.0",
+      "attribution": "Calles de Pompella (3).jpg — Alberto-g-rovi, CC BY 4.0",
+      "features": [
+        "irregular paved roadway between raised kerbs"
+      ],
+      "representativeComponent": "Pompeii (829ter-001, catalogue 829-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "829-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Pompeii_and_Mount_Vesuvius_%28view_from_the_southeast%29.jpg",
+      "title": "Aerial image of Pompeii and Mount Vesuvius (view from the southeast).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of Pompeii and Mount Vesuvius (view from the southeast).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "roofless Roman street framing the broad summit of Vesuvius"
+      ],
+      "representativeComponent": "Pompeii (829ter-001, catalogue 829-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "829-001"
+    }
+  ]
+}

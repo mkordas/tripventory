@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-st-peters-basilica",
+    "svgSha256": "41f9e872a1f2196c7f2ff6e306546ed35b558a5217872f64670fe1234141ccaa",
+    "placeSha256": "9c1952b1a28b08270cd0fdbcc9baa347bcd424940aab1c8e6ffbec10c0bd0fc5",
+    "briefSha256": "a7c70158981bf3a4fdd11809df4398a0041e38d11312d86903ea87cf62427672",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "abdf4391663c8a6fc0519950fb65a002ed0b7585b3d4053b82ffed40b5530c84",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7150537634408602,
+        "nearestArtKey": "sight-machu-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "large ribbed Renaissance dome",
+            "wide basilica façade",
+            "curved Bernini colonnade"
+        ],
+        "notes": "A large ribbed dome with lantern and cross rises above the broad pedimented basilica front. Paired curved colonnades reach forward around the square and central obelisk.",
+        "inputBinding": [
+            "41f9e872a1f2196c7f2ff6e306546ed35b558a5217872f64670fe1234141ccaa",
+            "9c1952b1a28b08270cd0fdbcc9baa347bcd424940aab1c8e6ffbec10c0bd0fc5",
+            "a7c70158981bf3a4fdd11809df4398a0041e38d11312d86903ea87cf62427672",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "abdf4391663c8a6fc0519950fb65a002ed0b7585b3d4053b82ffed40b5530c84",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Colosseum",
+                    "Villa Adriana (Tivoli)",
+                    "Vatican City",
+                    "St. Peter's Basilica",
+                    "Trevi Fountain"
+                ],
+                "selectedCandidate": "St. Peter's Basilica",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "St. Peter's Basilica",
+                "inputBinding": [
+                    "41f9e872a1f2196c7f2ff6e306546ed35b558a5217872f64670fe1234141ccaa",
+                    "9c1952b1a28b08270cd0fdbcc9baa347bcd424940aab1c8e6ffbec10c0bd0fc5",
+                    "a7c70158981bf3a4fdd11809df4398a0041e38d11312d86903ea87cf62427672",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "abdf4391663c8a6fc0519950fb65a002ed0b7585b3d4053b82ffed40b5530c84",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fac5e42de3a3b0f53738db3d54e376aa2355ef2fcd531567c6314cbf3e9a6f87"
+            }
+        ]
+    }
+}

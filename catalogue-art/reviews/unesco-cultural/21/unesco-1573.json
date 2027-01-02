@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1573",
+  "placeSha256": "46e6aa92eb58143f8440e112b566bfa4c7ee3c5254c8e5764585f912e8b58ccd",
+  "briefSha256": "0b4ee30775e912857622cbd22c63f3622617ab4d51b521e362e8d30219c83830",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Europa_-_Portugal_-_Lisboa_-_Mafra_-_Palacio_%28cropped%29.jpg",
+      "title": "Europa - Portugal - Lisboa - Mafra - Palacio (cropped).jpg",
+      "author": "Pedro S Bello",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Europa - Portugal - Lisboa - Mafra - Palacio (cropped).jpg — Pedro S Bello, CC BY-SA 4.0",
+      "features": [
+        "paired carillon towers flanking a pediment",
+        "ribbed dome with lantern behind",
+        "lower ochre palace ranges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_de_Mafra%2C_fachada.jpg",
+      "title": "Basílica de Mafra, fachada.jpg",
+      "author": "Adriano Miguel M. Batista",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Basílica de Mafra, fachada.jpg — Adriano Miguel M. Batista, CC BY-SA 4.0",
+      "features": [
+        "paired carillon towers flanking a pediment",
+        "lower ochre palace ranges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:22531-Mafra_%2849043847136%29.jpg",
+      "title": "22531-Mafra (49043847136).jpg",
+      "author": "xiquinhosilva from Cacau",
+      "licence": "CC BY 2.0",
+      "attribution": "22531-Mafra (49043847136).jpg — xiquinhosilva from Cacau, CC BY 2.0",
+      "features": [
+        "paired carillon towers flanking a pediment",
+        "ribbed dome with lantern behind",
+        "lower ochre palace ranges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

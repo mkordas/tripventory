@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-420",
+  "placeSha256": "56a63c26f5b946fba65975845b67a79c2dedd80b03339913b37098623bebd53d",
+  "briefSha256": "89bf88719935f0f05bd474693a6c12e6015dda3e2fce26805cb4e0339e20550a",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_de_la_Villa_Imperial_de_Potos%C3%AD.jpg",
+      "title": "Vista de la Villa Imperial de Potosí.jpg",
+      "author": "Parallelepiped09",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vista de la Villa Imperial de Potosí.jpg — Parallelepiped09, CC BY-SA 4.0",
+      "features": [
+        "broad mining cone of Cerro Rico with a nicked summit",
+        "dense tiled rooftops at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cerro_Rico_Potos%C3%AD%2CBolivia_-_panoramio_%28cropped%29.jpg",
+      "title": "Cerro Rico Potosí,Bolivia - panoramio (cropped).jpg",
+      "author": "VENTURA",
+      "licence": "CC BY 3.0",
+      "attribution": "Cerro Rico Potosí,Bolivia - panoramio (cropped).jpg — VENTURA, CC BY 3.0",
+      "features": [
+        "broad mining cone of Cerro Rico with a nicked summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

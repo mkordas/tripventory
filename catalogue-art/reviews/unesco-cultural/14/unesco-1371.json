@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1371",
+  "placeSha256": "ce8b9b5f765e5c99ade26c0c9a8674b8dbc4ec5ac3f356921bc5c52fe81673fa",
+  "briefSha256": "be0cd6e5b4729efb3a6533f85a76ec0345e39ff7c190460f4f8f05412258bc85",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Banyalbufar.jpg",
+      "title": "Banyalbufar.jpg",
+      "author": "Antoni Sureda",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Banyalbufar.jpg — Antoni Sureda, CC BY-SA 3.0",
+      "features": [
+        "cultivated terraces with exposed stone risers",
+        "clustered pale village roofs",
+        "rocky ridge dropping towards the sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ba%C3%B1albufar_%28Baleares%2C_Espa%C3%B1a%29.jpg",
+      "title": "Bañalbufar (Baleares, España).jpg",
+      "author": "Lopezsuarez",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bañalbufar (Baleares, España).jpg — Lopezsuarez, CC BY-SA 4.0",
+      "features": [
+        "cultivated terraces with exposed stone risers",
+        "clustered pale village roofs",
+        "rocky ridge dropping towards the sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Banyalbufar%2C_%28serra_de_Tramuntana%29_2.jpg",
+      "title": "Banyalbufar, (serra de Tramuntana) 2.jpg",
+      "author": "Vicenç Salvador Torres Guerola",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Banyalbufar, (serra de Tramuntana) 2.jpg — Vicenç Salvador Torres Guerola, CC BY-SA 4.0",
+      "features": [
+        "cultivated terraces with exposed stone risers",
+        "rocky ridge dropping towards the sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

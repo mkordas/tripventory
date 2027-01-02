@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-993",
+  "placeSha256": "cde3daba80e9af9e5513f87bffd4d18cd420772c30b71652cb9c3f5ba7b0cc15",
+  "briefSha256": "8ae3811528ce09dfe68f0ffc45c200ad479f5daac9e0ca48758c8d45a1c7fa42",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Largo_do_Jardim_ao_Largo_do_Ros%C3%A1rio.jpg",
+      "title": "Largo do Jardim ao Largo do Rosário.jpg",
+      "author": "Antônio Ricardo Gomes de Souza",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Largo do Jardim ao Largo do Rosário.jpg — Antônio Ricardo Gomes de Souza, CC BY-SA 4.0",
+      "features": [
+        "slender pointed Rosário church tower",
+        "low pale houses down a cobbled slope",
+        "leafy street tree"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Igreja_Bel%C3%ADssima_de_Nossa_Senhora_do_Ros%C3%A1rio_Cidade_de_Goi%C3%A1s.jpg",
+      "title": "Igreja Belíssima de Nossa Senhora do Rosário Cidade de Goiás.jpg",
+      "author": "Jackson Oliveira",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Igreja Belíssima de Nossa Senhora do Rosário Cidade de Goiás.jpg — Jackson Oliveira, CC BY-SA 4.0",
+      "features": [
+        "slender pointed Rosário church tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-78",
+  "placeSha256": "a739d450c658b9f13a2621ce81ecd709f1966d3250eb61a103b7f9bc3725c6f9",
+  "briefSha256": "7523a0fa3d3e4b0a3c99656017b2fc555ff0f0342201aa6828de144f74d45df5",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Independence_Hall_in_Independence_National_Historical_Park_from_Chestnut_Street.jpeg",
+      "title": "Independence Hall in Independence National Historical Park from Chestnut Street.jpeg",
+      "author": "Dough4872",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Independence Hall in Independence National Historical Park from Chestnut Street.jpeg — Dough4872, CC BY-SA 4.0",
+      "features": [
+        "white clock stage and open lantern under a slender spire",
+        "red brick Georgian hall with paired chimneys",
+        "low connecting arcades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Independence_Hall_at_Night.jpg",
+      "title": "Independence Hall at Night.jpg",
+      "author": "Abhiram Juvvadi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Independence Hall at Night.jpg — Abhiram Juvvadi, CC BY-SA 4.0",
+      "features": [
+        "white clock stage and open lantern under a slender spire",
+        "red brick Georgian hall with paired chimneys",
+        "low connecting arcades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

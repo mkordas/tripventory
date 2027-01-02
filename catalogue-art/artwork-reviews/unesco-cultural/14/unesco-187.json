@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-187",
+    "svgSha256": "b9d54588b4a117238a672f3d85eccd6e67c744aacac15fece16cd110413b08c0",
+    "placeSha256": "5d39689813acd2e694266723223f813c47870252eaeaef8f3dfd6f342cb4f9ad",
+    "briefSha256": "fc3b33b3c9628a587ef91a6dac332834c5b4e8151b389978a721ffdd4bd24189",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5f939efb20af7c098af423fab38dfd225a68e44912e417c5ec452f289e1f1cf5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8493827160493828,
+        "nearestArtKey": "sight-kakadu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two broad square crossing towers with low pyramidal caps",
+            "slim round stair towers in front",
+            "long nave roof between the crossings"
+        ],
+        "notes": "Both broad square crossings have low pyramidal caps clearly separated by the long red nave roof. Slim stair turrets stand forward of the transepts, with shaded facets suggesting round shafts.",
+        "inputBinding": [
+            "b9d54588b4a117238a672f3d85eccd6e67c744aacac15fece16cd110413b08c0",
+            "5d39689813acd2e694266723223f813c47870252eaeaef8f3dfd6f342cb4f9ad",
+            "fc3b33b3c9628a587ef91a6dac332834c5b4e8151b389978a721ffdd4bd24189",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5f939efb20af7c098af423fab38dfd225a68e44912e417c5ec452f289e1f1cf5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9bd9f3419192",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "projecting yellow brick clock entrance beside a glass corner",
+                    "St Servatius with twin pyramidal towers above a stone terrace",
+                    "Corvey westwork with two pointed tower roofs flanking a high wall",
+                    "two broad square crossing towers with low pyramidal caps",
+                    "braced headframe on the high right slope"
+                ],
+                "selectedCandidate": "Corvey westwork with two pointed tower roofs flanking a high wall",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "two broad square crossing towers with low pyramidal caps",
+                "inputBinding": [
+                    "b63ce1b3c5a16179992e3bea1588f767f16c058c9a7b2d60db9bd2d4b8b48802",
+                    "5d39689813acd2e694266723223f813c47870252eaeaef8f3dfd6f342cb4f9ad",
+                    "fc3b33b3c9628a587ef91a6dac332834c5b4e8151b389978a721ffdd4bd24189",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5f939efb20af7c098af423fab38dfd225a68e44912e417c5ec452f289e1f1cf5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "002f8f4de5c8f857d4b65a4842d1db35119469099231161d26c68b20a0dbb188"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Corvey westwork with two pointed tower roofs flanking a high wall",
+                    "St Servatius with twin pyramidal towers above a stone terrace",
+                    "two broad square crossing towers with low pyramidal caps",
+                    "braced headframe on the high right slope",
+                    "projecting yellow brick clock entrance beside a glass corner"
+                ],
+                "selectedCandidate": "two broad square crossing towers with low pyramidal caps",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22b",
+                "testId": "g4-9bd9f3419192",
+                "expectedAnswer": "two broad square crossing towers with low pyramidal caps",
+                "inputBinding": [
+                    "b9d54588b4a117238a672f3d85eccd6e67c744aacac15fece16cd110413b08c0",
+                    "5d39689813acd2e694266723223f813c47870252eaeaef8f3dfd6f342cb4f9ad",
+                    "fc3b33b3c9628a587ef91a6dac332834c5b4e8151b389978a721ffdd4bd24189",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5f939efb20af7c098af423fab38dfd225a68e44912e417c5ec452f289e1f1cf5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "af4bd40abd45a555b998f61bdf8ecbd1db60cc9c57457b883b5b5033ed77b2b1"
+            }
+        ]
+    }
+}

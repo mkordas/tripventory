@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-724",
+    "svgSha256": "2133043b92f0d516580db59e138be502e46cf128f934ac9f5cdef830720ac424",
+    "placeSha256": "f7c99d4ed141a1bda8ad1dbd02f7881a4bf6c05539db5e340892a4e713230c24",
+    "briefSha256": "077b314da12649fb168b62850606de601120c3e5d7836e4850ded580da27f9d7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "340a4fe4ebf15d669964523d6924f72beac50d0377e4f161f42aa3df1a31393f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8294930875576036,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "shallow dome on a tall windowed drum",
+            "stepped gable above an arched portal",
+            "striped stone side wall"
+        ],
+        "notes": "The shallow dome caps a tall drum pierced by dark arched windows behind the descending roof planes. A stepped west gable rises over the shadowed arched portal and alternating stone bands continue along the side.",
+        "inputBinding": [
+            "2133043b92f0d516580db59e138be502e46cf128f934ac9f5cdef830720ac424",
+            "f7c99d4ed141a1bda8ad1dbd02f7881a4bf6c05539db5e340892a4e713230c24",
+            "077b314da12649fb168b62850606de601120c3e5d7836e4850ded580da27f9d7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "340a4fe4ebf15d669964523d6924f72beac50d0377e4f161f42aa3df1a31393f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1b0e1e8689ba",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "white marble Serbian monastery church with single dome",
+                    "shallow dome on a tall windowed drum",
+                    "stone medieval monastery church with central dome",
+                    "faceted drum with peaked roof edges above short tiled church arms",
+                    "zigzag stone rampart descending the steep slope"
+                ],
+                "selectedCandidate": "white marble Serbian monastery church with single dome",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "shallow dome on a tall windowed drum",
+                "inputBinding": [
+                    "e10c119aede334dcbf0ac171dd40da16df4b6ee94d9ee7cb135d936dfbcd66a4",
+                    "f7c99d4ed141a1bda8ad1dbd02f7881a4bf6c05539db5e340892a4e713230c24",
+                    "077b314da12649fb168b62850606de601120c3e5d7836e4850ded580da27f9d7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "340a4fe4ebf15d669964523d6924f72beac50d0377e4f161f42aa3df1a31393f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d3f1e3398cd164f8780c8e78e81ba478eea893280463cfd510a640818edac5fb"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "shallow dome on a tall windowed drum",
+                    "stone medieval monastery church with central dome",
+                    "zigzag stone rampart descending the steep slope",
+                    "faceted drum with peaked roof edges above short tiled church arms",
+                    "white marble Serbian monastery church with single dome"
+                ],
+                "selectedCandidate": "shallow dome on a tall windowed drum",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34c",
+                "testId": "g4-1b0e1e8689ba",
+                "expectedAnswer": "shallow dome on a tall windowed drum",
+                "inputBinding": [
+                    "2133043b92f0d516580db59e138be502e46cf128f934ac9f5cdef830720ac424",
+                    "f7c99d4ed141a1bda8ad1dbd02f7881a4bf6c05539db5e340892a4e713230c24",
+                    "077b314da12649fb168b62850606de601120c3e5d7836e4850ded580da27f9d7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "340a4fe4ebf15d669964523d6924f72beac50d0377e4f161f42aa3df1a31393f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8bd8b13a884407c6df94159515078ce6d895a7fc9442a744b37e8d031acc689b"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1594",
+    "svgSha256": "a7f0efe7802385585efd71f2ddc69587e98af01c19c8462e1e5a4f1af351c1df",
+    "placeSha256": "54ca4729eb5dc62c1e4e95f6f1be7c055342f7387eb5710f875206cda2896dca",
+    "briefSha256": "838a90cf211fcf86a3d3d9f076629fb513467c610d6826179bb7590cdc67552a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "32f51da8035a8a03252e201de56aa008c4b2e98446a8244f4f9c19ae93162473",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9171195652173912,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7478070175438597,
+        "nearestArtKey": "sight-fatehpur-sikri",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steeply tilted dish with deep curved lattice back",
+            "splayed tower supports",
+            "central feed projecting beyond the dish"
+        ],
+        "notes": "The dish tilts steeply above splayed open supports. Ribs describe its deep convex back and a short central feed projects left.",
+        "inputBinding": [
+            "a7f0efe7802385585efd71f2ddc69587e98af01c19c8462e1e5a4f1af351c1df",
+            "54ca4729eb5dc62c1e4e95f6f1be7c055342f7387eb5710f875206cda2896dca",
+            "838a90cf211fcf86a3d3d9f076629fb513467c610d6826179bb7590cdc67552a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "32f51da8035a8a03252e201de56aa008c4b2e98446a8244f4f9c19ae93162473",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square ornate chimney with a small lantern",
+                    "single open cast-iron arch",
+                    "steeply tilted dish with deep curved lattice back",
+                    "three-storey stone frontage of the first mill",
+                    "narrow iron trough on tall tapering masonry piers"
+                ],
+                "selectedCandidate": "steeply tilted dish with deep curved lattice back",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "steeply tilted dish with deep curved lattice back",
+                "inputBinding": [
+                    "a7f0efe7802385585efd71f2ddc69587e98af01c19c8462e1e5a4f1af351c1df",
+                    "54ca4729eb5dc62c1e4e95f6f1be7c055342f7387eb5710f875206cda2896dca",
+                    "838a90cf211fcf86a3d3d9f076629fb513467c610d6826179bb7590cdc67552a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "32f51da8035a8a03252e201de56aa008c4b2e98446a8244f4f9c19ae93162473",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "58c0eeb43c7d032714f65d4d5e9393843c0750d294e166d8a4429f14bb528254"
+            }
+        ]
+    }
+}

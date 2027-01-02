@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-trevi-fountain",
+    "svgSha256": "7416e9e32ec6aa38b1be99adb728bf7e64a5a3b2288f1f7528d3a3cb5b5ec8ea",
+    "placeSha256": "412dd38999b898e91e4a2ad27e0c77de28f2d4f38cfcc0e4381226930beb00cf",
+    "briefSha256": "f47109a17779f009b5963dbf4daf1921fb72702526e8760830710f338afcab90",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a67bd63b78f5c67fff9c634b7b76cbe805685a482355e0981051ed26f4286eee",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/italy6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8188405797101449,
+        "nearestArtKey": "sight-mont-blanc",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "standing Oceanus under a tall arch",
+            "flanking rocks",
+            "curved fountain basin"
+        ],
+        "notes": "Standing Oceanus occupies the tall central arch. Crags on either side enclose the cascades above a curved turquoise basin.",
+        "inputBinding": [
+            "7416e9e32ec6aa38b1be99adb728bf7e64a5a3b2288f1f7528d3a3cb5b5ec8ea",
+            "412dd38999b898e91e4a2ad27e0c77de28f2d4f38cfcc0e4381226930beb00cf",
+            "f47109a17779f009b5963dbf4daf1921fb72702526e8760830710f338afcab90",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a67bd63b78f5c67fff9c634b7b76cbe805685a482355e0981051ed26f4286eee",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Colosseum",
+                    "Etruscan Necropolises of Cerveteri and Tarquinia",
+                    "Villa Adriana (Tivoli)",
+                    "Villa d'Este, Tivoli",
+                    "Trevi Fountain"
+                ],
+                "selectedCandidate": "Trevi Fountain",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Trevi Fountain",
+                "inputBinding": [
+                    "71f18732b06e1abf42683670476c5b3050d4a686818a1c22948867a87a3630cf",
+                    "412dd38999b898e91e4a2ad27e0c77de28f2d4f38cfcc0e4381226930beb00cf",
+                    "f47109a17779f009b5963dbf4daf1921fb72702526e8760830710f338afcab90",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a67bd63b78f5c67fff9c634b7b76cbe805685a482355e0981051ed26f4286eee",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0e5e1a4b63bc70f8ee63ab263c98fcb59a8b597f733f685a0be6d8f0ce7eaa24"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Villa d'Este, Tivoli",
+                    "Etruscan Necropolises of Cerveteri and Tarquinia",
+                    "Trevi Fountain",
+                    "Villa Adriana (Tivoli)",
+                    "Colosseum"
+                ],
+                "selectedCandidate": "Trevi Fountain",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Trevi Fountain",
+                "inputBinding": [
+                    "7416e9e32ec6aa38b1be99adb728bf7e64a5a3b2288f1f7528d3a3cb5b5ec8ea",
+                    "412dd38999b898e91e4a2ad27e0c77de28f2d4f38cfcc0e4381226930beb00cf",
+                    "f47109a17779f009b5963dbf4daf1921fb72702526e8760830710f338afcab90",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a67bd63b78f5c67fff9c634b7b76cbe805685a482355e0981051ed26f4286eee",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "56a2ba93f739f68db86cfb3a2b4784a0f37875ed9eadfb24d7ca89cdb5fc6b55"
+            }
+        ]
+    }
+}

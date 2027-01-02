@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-559",
+  "placeSha256": "5606d9e5bd9fb87bc9db81760d833204e4d8036d34c093413075b7511bf22c80",
+  "briefSha256": "374d7a8c61553fbf1ab35412a5c0e778107264f1418707eb4ac1130d49a9edd6",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Drottningholm_kollage_2011abc.jpg",
+      "title": "Drottningholm kollage 2011abc.jpg",
+      "author": "Holger.Ellgaard",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Drottningholm kollage 2011abc.jpg — Holger.Ellgaard, CC BY-SA 3.0",
+      "features": [
+        "high yellow central block with paired raised roof caps",
+        "lower wings ending in round domed pavilions",
+        "arched entrances above the lakeshore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:0061Drottningholms_slott.jpg",
+      "title": "0061Drottningholms slott.jpg",
+      "author": "L.G.foto",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "0061Drottningholms slott.jpg — L.G.foto, CC BY-SA 4.0",
+      "features": [
+        "high yellow central block with paired raised roof caps",
+        "lower wings ending in round domed pavilions",
+        "arched entrances above the lakeshore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

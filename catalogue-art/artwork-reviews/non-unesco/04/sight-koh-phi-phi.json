@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-koh-phi-phi",
+    "svgSha256": "a6e560cb5f77d5fdbb9364e28111b97ce8bac7fedb8e71a6ca911a2bdbba2884",
+    "placeSha256": "e33b38d0264614314c5e64b520c9dffaf19c9555e17101e5f6c530c2d6ee02f4",
+    "briefSha256": "f001f3ce46575817e664831eaeea7e4eb2d0d484fba47a8da94925cdebbc70eb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4143c175b853a5fbaea9023108e60c6c0fffff969b009d820f4db9408fcdb795",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/isles4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7920792079207921,
+        "nearestArtKey": "sight-palawan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep vegetated karst walls",
+            "offshore gap opening onto turquoise water",
+            "broad pale beach"
+        ],
+        "notes": "Steep green-topped cliffs flank the gap to open water. A broad pale beach curves around the turquoise bay below the higher left wall.",
+        "inputBinding": [
+            "a6e560cb5f77d5fdbb9364e28111b97ce8bac7fedb8e71a6ca911a2bdbba2884",
+            "e33b38d0264614314c5e64b520c9dffaf19c9555e17101e5f6c530c2d6ee02f4",
+            "f001f3ce46575817e664831eaeea7e4eb2d0d484fba47a8da94925cdebbc70eb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4143c175b853a5fbaea9023108e60c6c0fffff969b009d820f4db9408fcdb795",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Borneo",
+                    "Palawan",
+                    "Sri Lanka",
+                    "Phi Phi Islands",
+                    "Phuket"
+                ],
+                "selectedCandidate": "Phi Phi Islands",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Phi Phi Islands",
+                "inputBinding": [
+                    "a6e560cb5f77d5fdbb9364e28111b97ce8bac7fedb8e71a6ca911a2bdbba2884",
+                    "e33b38d0264614314c5e64b520c9dffaf19c9555e17101e5f6c530c2d6ee02f4",
+                    "f001f3ce46575817e664831eaeea7e4eb2d0d484fba47a8da94925cdebbc70eb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4143c175b853a5fbaea9023108e60c6c0fffff969b009d820f4db9408fcdb795",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f739d7716c716087fb457d54f72912a4bb00e74e497879158e8a3d606eb50e62"
+            }
+        ]
+    }
+}

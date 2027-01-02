@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-733",
+    "svgSha256": "a610ba4a68fc34e5fe560f146438729324ca96ddf6e9b1ad61d4cbe566ffb1e9",
+    "placeSha256": "eb9fdbd7b9459950b0350fbbc049dc1967afdfbd4f2d3e3182c46e4af5f34437",
+    "briefSha256": "ce1377521741c77821d998431d488e30ceed47507275614da8294acf8de088ea",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "721610d8dc423d825d283f9312514bfd5587bb7adec5cae659aa970a49b30c10",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8447058823529412,
+        "nearestArtKey": "sight-palawan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square brick towers with overhanging galleries and small rooftop turrets",
+            "lower connecting wall with projecting gatehouse",
+            "broad moat"
+        ],
+        "notes": "Two square brick towers have flared galleries and little rooftop turrets. An offset gatehouse projects from the low link over the wide moat.",
+        "inputBinding": [
+            "a610ba4a68fc34e5fe560f146438729324ca96ddf6e9b1ad61d4cbe566ffb1e9",
+            "eb9fdbd7b9459950b0350fbbc049dc1967afdfbd4f2d3e3182c46e4af5f34437",
+            "ce1377521741c77821d998431d488e30ceed47507275614da8294acf8de088ea",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "721610d8dc423d825d283f9312514bfd5587bb7adec5cae659aa970a49b30c10",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "round garden wall around four geometric planting quarters",
+                    "tiered gable of Modena Cathedral with a large rose window",
+                    "square brick towers with overhanging galleries and small rooftop turrets",
+                    "blue barrel vault with gold roundels",
+                    "ascending run of round arches turning at a pedimented bay"
+                ],
+                "selectedCandidate": "square brick towers with overhanging galleries and small rooftop turrets",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "square brick towers with overhanging galleries and small rooftop turrets",
+                "inputBinding": [
+                    "a610ba4a68fc34e5fe560f146438729324ca96ddf6e9b1ad61d4cbe566ffb1e9",
+                    "eb9fdbd7b9459950b0350fbbc049dc1967afdfbd4f2d3e3182c46e4af5f34437",
+                    "ce1377521741c77821d998431d488e30ceed47507275614da8294acf8de088ea",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "721610d8dc423d825d283f9312514bfd5587bb7adec5cae659aa970a49b30c10",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "23ecb32e390c0ae3f9a2c14ff63d68d7f88a61b829647979a3e9a6bdda4835f8"
+            }
+        ]
+    }
+}

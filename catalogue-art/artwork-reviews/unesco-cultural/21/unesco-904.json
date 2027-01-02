@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-904",
+    "svgSha256": "0fa8415de2920d92569344d08b26d1d69744a0a775dff329f5b0ba316ee1061a",
+    "placeSha256": "6a56c0504ae169fc39420520b4db04a011f046ae444470d70ceaed7790c51741",
+    "briefSha256": "ba39a44239a3e3cb12268bf58a3eec6ef8ac971e472d05ca60aeccebc03c8c4e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "796702dc186e5cee4be55543cad547b58d97aaeff28735a5178316139dea36fa",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7214765100671141,
+        "nearestArtKey": "unesco-200",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "needle spire over an open timber belfry",
+            "two flared shingle skirts",
+            "wooden porch"
+        ],
+        "notes": "A long needle spire flares at the base above the open timber belfry. Two projecting shingle skirts shelter the wooden porch with its visible railing.",
+        "inputBinding": [
+            "0fa8415de2920d92569344d08b26d1d69744a0a775dff329f5b0ba316ee1061a",
+            "6a56c0504ae169fc39420520b4db04a011f046ae444470d70ceaed7790c51741",
+            "ba39a44239a3e3cb12268bf58a3eec6ef8ac971e472d05ca60aeccebc03c8c4e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "796702dc186e5cee4be55543cad547b58d97aaeff28735a5178316139dea36fa",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "swept shingle roof and pointed drum of St George",
+                    "needle spire over an open timber belfry",
+                    "rough hewn trapezoidal gold gallery",
+                    "paired openings of the present reconstructed Porta Praetoria",
+                    "Sighișoara clock face below a gallery and pinnacled roof"
+                ],
+                "selectedCandidate": "needle spire over an open timber belfry",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "needle spire over an open timber belfry",
+                "inputBinding": [
+                    "0fa8415de2920d92569344d08b26d1d69744a0a775dff329f5b0ba316ee1061a",
+                    "6a56c0504ae169fc39420520b4db04a011f046ae444470d70ceaed7790c51741",
+                    "ba39a44239a3e3cb12268bf58a3eec6ef8ac971e472d05ca60aeccebc03c8c4e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "796702dc186e5cee4be55543cad547b58d97aaeff28735a5178316139dea36fa",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f12a8891f35b399707ee297dc613bd45de65f44353d986a4e3c1f2e2c9306fe0"
+            }
+        ]
+    }
+}

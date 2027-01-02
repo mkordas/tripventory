@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1227",
+    "svgSha256": "e2b5c43c95e69282c49fc1899793839079e1000ce78f22308d67d6212fe6ad32",
+    "placeSha256": "fbc422e802b880b28a8548c6a753a83ab240dc15e96e8b4bdcd0c05c4f1f67f9",
+    "briefSha256": "2d699987e852de79c38c50eb6278711b2ffe3dd092a3aefc4d8ef0e72a11f158",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e3439604ea3cbf7cf479de61e278118b9d4444b753218aa733b486f8a682a62e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8053892215568862,
+        "nearestArtKey": "unesco-1364",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "dark stone gable with narrow slit",
+            "roofless foreground wall with a rectangular opening",
+            "contrasting masonry courses"
+        ],
+        "notes": "A narrow vertical slit sits high in the dark gable. The lower roofless corner has a rectangular opening and contrasting stone courses on both faces.",
+        "inputBinding": [
+            "e2b5c43c95e69282c49fc1899793839079e1000ce78f22308d67d6212fe6ad32",
+            "fbc422e802b880b28a8548c6a753a83ab240dc15e96e8b4bdcd0c05c4f1f67f9",
+            "2d699987e852de79c38c50eb6278711b2ffe3dd092a3aefc4d8ef0e72a11f158",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e3439604ea3cbf7cf479de61e278118b9d4444b753218aa733b486f8a682a62e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "dark timber royal house",
+                    "seaward bastion and long masonry wall",
+                    "dark stone gable with narrow slit",
+                    "steep flat-topped Le Morne Brabant",
+                    "Friday Mosque of Moroni with square green-capped minaret"
+                ],
+                "selectedCandidate": "dark stone gable with narrow slit",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "dark stone gable with narrow slit",
+                "inputBinding": [
+                    "e2b5c43c95e69282c49fc1899793839079e1000ce78f22308d67d6212fe6ad32",
+                    "fbc422e802b880b28a8548c6a753a83ab240dc15e96e8b4bdcd0c05c4f1f67f9",
+                    "2d699987e852de79c38c50eb6278711b2ffe3dd092a3aefc4d8ef0e72a11f158",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e3439604ea3cbf7cf479de61e278118b9d4444b753218aa733b486f8a682a62e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "26d206a808c48762a4080c204736c8c11fa62a2927bb75b75e73b70d6484840f"
+            }
+        ]
+    }
+}

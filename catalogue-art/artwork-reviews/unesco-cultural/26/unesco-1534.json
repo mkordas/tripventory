@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1534",
+    "svgSha256": "375f381189bf3065ae06d2b099ad77f2cb5d2facff35d4d41602bf046dbb5d4c",
+    "placeSha256": "cd1372817b49c206bd629d71ff92b62cf3f31e71bc58f009e5a955926788c714",
+    "briefSha256": "6c6698de1c807ba1c0125e79cbfc1c768bf24fa0286d3793a4909b1d60057277",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9b01ae9920676757c40979f7795217357c2ce5dd705404474b95529b953cdb25",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6844919786096256,
+        "nearestArtKey": "unesco-1310",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stand of tall unbranched columnar cacti",
+            "ribbed shafts on a stony rise"
+        ],
+        "notes": "Tall unbranched cactus stems of different heights rise from a rocky incline. Long contrasting stripes indicate ribs on the nearer stems.",
+        "inputBinding": [
+            "375f381189bf3065ae06d2b099ad77f2cb5d2facff35d4d41602bf046dbb5d4c",
+            "cd1372817b49c206bd629d71ff92b62cf3f31e71bc58f009e5a955926788c714",
+            "6c6698de1c807ba1c0125e79cbfc1c768bf24fa0286d3793a4909b1d60057277",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9b01ae9920676757c40979f7795217357c2ce5dd705404474b95529b953cdb25",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired square towers with double tiers of twin arches",
+                    "flat-topped stepped platforms on the plaza edge",
+                    "tall tiered belfry rising from a plain square shaft",
+                    "long fissured cliff with a shallow projecting brow",
+                    "stand of tall unbranched columnar cacti"
+                ],
+                "selectedCandidate": "stand of tall unbranched columnar cacti",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "stand of tall unbranched columnar cacti",
+                "inputBinding": [
+                    "375f381189bf3065ae06d2b099ad77f2cb5d2facff35d4d41602bf046dbb5d4c",
+                    "cd1372817b49c206bd629d71ff92b62cf3f31e71bc58f009e5a955926788c714",
+                    "6c6698de1c807ba1c0125e79cbfc1c768bf24fa0286d3793a4909b1d60057277",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9b01ae9920676757c40979f7795217357c2ce5dd705404474b95529b953cdb25",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "029ed520b8ec8d007bf1f7fdc0d945485299f638964cea27187a2ef96ca68db9"
+            }
+        ]
+    }
+}

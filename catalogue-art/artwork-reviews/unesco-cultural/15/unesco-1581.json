@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1581",
+    "svgSha256": "e24a8135713a078d36ae8beb050c87cecf59a206f943f749b1c9d893e008e369",
+    "placeSha256": "d7ac166574eb33696427d2b533b8da000182cc99b1c66abcd43047ab6aa075e8",
+    "briefSha256": "4564008a67d8015c5540da6fb8d08294a11953ec83474b75fe8ba36e63565ae8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a6e9afd802a52e5cd99f9ca7d7e29417928f30b938c57b885a2db9534e327326",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8473118279569892,
+        "nearestArtKey": "sight-masai-mara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad sweep of open sand below a long headland",
+            "shallow tidal channels across wet sand",
+            "low parallel breakers offshore"
+        ],
+        "notes": "The long headland ends above the curving beach. Shallow channels cut the open sand and several short parallel breakers show offshore.",
+        "inputBinding": [
+            "e24a8135713a078d36ae8beb050c87cecf59a206f943f749b1c9d893e008e369",
+            "d7ac166574eb33696427d2b533b8da000182cc99b1c66abcd43047ab6aa075e8",
+            "4564008a67d8015c5540da6fb8d08294a11953ec83474b75fe8ba36e63565ae8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a6e9afd802a52e5cd99f9ca7d7e29417928f30b938c57b885a2db9534e327326",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep pyramidal tidal-island settlement crowned by abbey spire",
+                    "square concrete Perret tower blocks",
+                    "broad sweep of open sand below a long headland",
+                    "long symmetrical palace façade",
+                    "Chartres Cathedral's unequal spires"
+                ],
+                "selectedCandidate": "broad sweep of open sand below a long headland",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "broad sweep of open sand below a long headland",
+                "inputBinding": [
+                    "e24a8135713a078d36ae8beb050c87cecf59a206f943f749b1c9d893e008e369",
+                    "d7ac166574eb33696427d2b533b8da000182cc99b1c66abcd43047ab6aa075e8",
+                    "4564008a67d8015c5540da6fb8d08294a11953ec83474b75fe8ba36e63565ae8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a6e9afd802a52e5cd99f9ca7d7e29417928f30b938c57b885a2db9534e327326",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a4606151a894b25876bf0367f4be4c428a4d0e039914b1c8f67c6a3bf3253315"
+            }
+        ]
+    }
+}

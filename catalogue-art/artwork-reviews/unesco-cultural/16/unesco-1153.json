@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1153",
+    "svgSha256": "a46a8d05f246d6ed82e08ac6dc28e25022bda1f3d0a8e23f611787a856801a77",
+    "placeSha256": "38052661970dbd9d3b9157efd960ef6700e65902c3f3d5a8bb71109a7ac1b1a9",
+    "briefSha256": "d91741e6715a4efad7e1d2801cad059fd5145f71e60e0693976528d9dea1fcf4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "15411322340e2d40312b568ef3d1ebd1a9482b4a7bd2ce92e15e47da9b1902c1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8327868852459016,
+        "nearestArtKey": "unesco-1712",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad sloping ring of stone surrounding a shallow watering pond",
+            "sheep lowering their heads to the rim",
+            "rough grazing broken by low shrubs"
+        ],
+        "notes": "Three dark heads bend from pale sheep bodies to the far lip of a shallow pond. A sloping stone ring borders the water amid rough grass and shrubs.",
+        "inputBinding": [
+            "a46a8d05f246d6ed82e08ac6dc28e25022bda1f3d0a8e23f611787a856801a77",
+            "38052661970dbd9d3b9157efd960ef6700e65902c3f3d5a8bb71109a7ac1b1a9",
+            "d91741e6715a4efad7e1d2801cad059fd5145f71e60e0693976528d9dea1fcf4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "15411322340e2d40312b568ef3d1ebd1a9482b4a7bd2ce92e15e47da9b1902c1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Routes of Santiago de Compostela in France",
+                    "Pont du Gard (Roman Aqueduct)",
+                    "The Causses and the Cévennes, Mediterranean agro-pastoral Cultural Landscape",
+                    "Decorated Cave of Pont d’Arc, known as Grotte Chauvet-Pont d’Arc, Ardèche",
+                    "The Maison Carrée of Nîmes"
+                ],
+                "selectedCandidate": "The Causses and the Cévennes, Mediterranean agro-pastoral Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "The Causses and the Cévennes, Mediterranean agro-pastoral Cultural Landscape",
+                "inputBinding": [
+                    "a46a8d05f246d6ed82e08ac6dc28e25022bda1f3d0a8e23f611787a856801a77",
+                    "38052661970dbd9d3b9157efd960ef6700e65902c3f3d5a8bb71109a7ac1b1a9",
+                    "d91741e6715a4efad7e1d2801cad059fd5145f71e60e0693976528d9dea1fcf4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "15411322340e2d40312b568ef3d1ebd1a9482b4a7bd2ce92e15e47da9b1902c1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dc2fcba9781f23e8581c96c684963bf529fbfdd8cd41faad3eff52f2816af6ae"
+            }
+        ]
+    }
+}

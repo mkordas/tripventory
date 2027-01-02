@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-412",
+  "placeSha256": "b897348a523d643e4b09b0046776bc181e7e551c24a1ce0b07111fd5a67d49f2",
+  "briefSha256": "263008724f4dcef815e0d92b1f40d14f74bcb90ff682c0a35b6bbf4b5d215945",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "412-003",
+    "rationale": "Xochimilco 2 (412-003, chinampa zone at 19.27310, −99.08617) — The decorated boat slips between cultivated banks in the chinampa landscape."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trajinera_en_canal_Nativitas.jpg",
+      "title": "Trajinera en canal Nativitas.jpg",
+      "author": "ProtoplasmaKid",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Trajinera en canal Nativitas.jpg — ProtoplasmaKid, CC BY-SA 4.0",
+      "features": [
+        "trajinera with bright scrollwork over a large open arch",
+        "long sheltered deck and projecting flat bow",
+        "canal between planted banks"
+      ],
+      "representativeComponent": "Xochimilco 2 (412-003, chinampa zone at 19.27310, −99.08617)",
+      "componentScope": "COMPONENT",
+      "componentRef": "412-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mariachis_-_Xochimilco%2C_Ciudad_de_M%C3%A9xico_II.jpg",
+      "title": "Mariachis - Xochimilco, Ciudad de México II.jpg",
+      "author": "Juan Carlos Fonseca Mata",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mariachis - Xochimilco, Ciudad de México II.jpg — Juan Carlos Fonseca Mata, CC BY-SA 4.0",
+      "features": [
+        "trajinera with bright scrollwork over a large open arch",
+        "long sheltered deck and projecting flat bow"
+      ],
+      "representativeComponent": "Xochimilco 2 (412-003, chinampa zone at 19.27310, −99.08617)",
+      "componentScope": "COMPONENT",
+      "componentRef": "412-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chinampa.JPG",
+      "title": "Chinampa.JPG",
+      "author": "Jflo23",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chinampa.JPG — Jflo23, CC BY-SA 3.0",
+      "features": [
+        "canal between planted banks"
+      ],
+      "representativeComponent": "Xochimilco 2 (412-003, chinampa zone at 19.27310, −99.08617)",
+      "componentScope": "COMPONENT",
+      "componentRef": "412-003"
+    }
+  ]
+}

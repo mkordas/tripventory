@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-oahu",
+    "svgSha256": "00e77f99ecc2437aebb3774f5d6b992c1afe640fd0449c95d8fe8bed8b1efe7e",
+    "placeSha256": "aa2774d8ecc1a9291f4c9016e736d164ffc8e9640dd1e8ea74610440db901955",
+    "briefSha256": "f079aaa70d6a9543171f00feb374943038b332261b86f813337db8071f746d49",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "45aafc11780b12da428a1fb68319f7a20899b092dcf6b51cce706f004c384cb9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/cities7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7976539589442815,
+        "nearestArtKey": "sight-hokkaido",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "Diamond Head tuff cone",
+            "curved sandy beach",
+            "Pacific water"
+        ],
+        "notes": "The elongated Diamond Head ridge rises to a pointed high spot beyond the waterfront towers. A curved golden beach wraps around the blue Pacific shallows.",
+        "inputBinding": [
+            "00e77f99ecc2437aebb3774f5d6b992c1afe640fd0449c95d8fe8bed8b1efe7e",
+            "aa2774d8ecc1a9291f4c9016e736d164ffc8e9640dd1e8ea74610440db901955",
+            "f079aaa70d6a9543171f00feb374943038b332261b86f813337db8071f746d49",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "45aafc11780b12da428a1fb68319f7a20899b092dcf6b51cce706f004c384cb9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Svalbard",
+                    "Newfoundland",
+                    "Oʻahu",
+                    "Greenland",
+                    "Hawai'i Island"
+                ],
+                "selectedCandidate": "Oʻahu",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Oʻahu",
+                "inputBinding": [
+                    "00e77f99ecc2437aebb3774f5d6b992c1afe640fd0449c95d8fe8bed8b1efe7e",
+                    "aa2774d8ecc1a9291f4c9016e736d164ffc8e9640dd1e8ea74610440db901955",
+                    "f079aaa70d6a9543171f00feb374943038b332261b86f813337db8071f746d49",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "45aafc11780b12da428a1fb68319f7a20899b092dcf6b51cce706f004c384cb9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "31ed3e8916cce42e7ca1e8c107a959adaebccc44104d4284c60daba468b9c460"
+            }
+        ]
+    }
+}

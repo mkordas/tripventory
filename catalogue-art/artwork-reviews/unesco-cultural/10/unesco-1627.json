@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1627",
+    "svgSha256": "934d2865466fda9b33b5ea9f4989f7a73a4617b033452816298036b3103b9b68",
+    "placeSha256": "cb8a026f514fda02f2060ab9474dec4fa710d714c01bf67fd983b09892b70e08",
+    "briefSha256": "32579d29ff38a02c9b9154b5e9a346fbaaa61e0ac4b3bc655b64a1c78ff0a1cf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "774e44a41bd04a5b5c190779843451f77e4bf0b88676250c3b8e8c533c6502b4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8312101910828026,
+        "nearestArtKey": "sight-lake-titicaca",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long pink wall turning at a broad round tower",
+            "slender blue-capped turret beside a tall entrance block",
+            "sloping buttresses"
+        ],
+        "notes": "Salmon walls with sloping buttresses turn around a broad faceted corner tower. The narrower blue-capped turret rises between that corner and the high gateway.",
+        "inputBinding": [
+            "934d2865466fda9b33b5ea9f4989f7a73a4617b033452816298036b3103b9b68",
+            "cb8a026f514fda02f2060ab9474dec4fa710d714c01bf67fd983b09892b70e08",
+            "32579d29ff38a02c9b9154b5e9a346fbaaa61e0ac4b3bc655b64a1c78ff0a1cf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "774e44a41bd04a5b5c190779843451f77e4bf0b88676250c3b8e8c533c6502b4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall isolated rectangular portal with deep pointed recess",
+                    "three tall pointed madrasa portals around an open square",
+                    "rounded mudbrick room with a circular floor feature",
+                    "two immense disconnected brick piers",
+                    "long pink wall turning at a broad round tower"
+                ],
+                "selectedCandidate": "long pink wall turning at a broad round tower",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "long pink wall turning at a broad round tower",
+                "inputBinding": [
+                    "934d2865466fda9b33b5ea9f4989f7a73a4617b033452816298036b3103b9b68",
+                    "cb8a026f514fda02f2060ab9474dec4fa710d714c01bf67fd983b09892b70e08",
+                    "32579d29ff38a02c9b9154b5e9a346fbaaa61e0ac4b3bc655b64a1c78ff0a1cf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "774e44a41bd04a5b5c190779843451f77e4bf0b88676250c3b8e8c533c6502b4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1bd2281c31149b833e28344d2fe971ebd540d4653bfd08f67ddd5a9cd4edd6e4"
+            }
+        ]
+    }
+}

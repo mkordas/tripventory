@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-582",
+  "placeSha256": "c327fb69879b10914c1d3751798230de801f6000d577ef7f526c13b50256c30a",
+  "briefSha256": "dfaa583363ddb97d5f8e8e1c2e6ad5de6cd82360f544090ff8db9b2ada8bb9d8",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rauma_3.jpg",
+      "title": "Rauma 3.jpg",
+      "author": "pjt56",
+      "licence": "CC BY 3.0",
+      "attribution": "Rauma 3.jpg — pjt56, CC BY 3.0",
+      "features": [
+        "low timber houses flanking a bending lane",
+        "pale framed windows in coloured siding",
+        "irregular cobbled paving"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FI_Rauma_0709_%2898%29_%2817215291712%29.jpg",
+      "title": "FI Rauma 0709 (98) (17215291712).jpg",
+      "author": "Diego Tirira from Quito, Ecuador",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "FI Rauma 0709 (98) (17215291712).jpg — Diego Tirira from Quito, Ecuador, CC BY-SA 2.0",
+      "features": [
+        "low timber houses flanking a bending lane",
+        "pale framed windows in coloured siding",
+        "irregular cobbled paving"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hauenguano.jpg",
+      "title": "Hauenguano.jpg",
+      "author": "Mikkoau",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hauenguano.jpg — Mikkoau, CC BY-SA 4.0",
+      "features": [
+        "pale framed windows in coloured siding",
+        "irregular cobbled paving"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

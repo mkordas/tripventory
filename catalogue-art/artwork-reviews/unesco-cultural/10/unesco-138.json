@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-138",
+    "svgSha256": "3d86ed75810f9f535a186a1d7fdae3bdb1a8c36faaa11031d118f2238508a73f",
+    "placeSha256": "e4dabe96311356c56784964a3452d203afe73942c326b6ff6486c32d070d7460",
+    "briefSha256": "2df10ce5ca80895b605cf4f7aa95d6aa652ad455f8b7842c61f28fa95dd42c53",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e65cae68c1b0a2b68b924168c5c2507c98537dcc0a9c539ea164ab6dba925955",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8287292817679558,
+        "nearestArtKey": "sight-vesuvius",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "sunken rectangular brick bath",
+            "central stair between raised cheeks",
+            "long flanking masonry ledges"
+        ],
+        "notes": "Long masonry margins frame a sunken rectangular floor. Striped central steps descend between raised brick cheeks at the far end.",
+        "inputBinding": [
+            "3d86ed75810f9f535a186a1d7fdae3bdb1a8c36faaa11031d118f2238508a73f",
+            "e4dabe96311356c56784964a3452d203afe73942c326b6ff6486c32d070d7460",
+            "2df10ce5ca80895b605cf4f7aa95d6aa652ad455f8b7842c61f28fa95dd42c53",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e65cae68c1b0a2b68b924168c5c2507c98537dcc0a9c539ea164ab6dba925955",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired round fluted bastions of Alamgiri Gate",
+                    "raised rectangular carved portal in a lower stone enclosure",
+                    "high square gate block with a pointed passage",
+                    "broad round stupa ruin with a truncated grassy crown",
+                    "sunken rectangular brick bath"
+                ],
+                "selectedCandidate": "sunken rectangular brick bath",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "sunken rectangular brick bath",
+                "inputBinding": [
+                    "3d86ed75810f9f535a186a1d7fdae3bdb1a8c36faaa11031d118f2238508a73f",
+                    "e4dabe96311356c56784964a3452d203afe73942c326b6ff6486c32d070d7460",
+                    "2df10ce5ca80895b605cf4f7aa95d6aa652ad455f8b7842c61f28fa95dd42c53",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e65cae68c1b0a2b68b924168c5c2507c98537dcc0a9c539ea164ab6dba925955",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bf6be1aa6dc22e603a65eb0b2231e1a16dc9a4749d851521356d73489ef20582"
+            }
+        ]
+    }
+}

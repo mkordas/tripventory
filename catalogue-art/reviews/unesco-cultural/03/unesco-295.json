@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-295",
+  "placeSha256": "d48015ffe3635c852665cf3a59c0a04023e439036e96db9146415bcbc11ba95e",
+  "briefSha256": "b74fd5bfad5d17466e55c50045e941c3e0fe8ac17a3f82e8c722ee82996f3241",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Byblos_Castle_2009.jpg",
+      "title": "Byblos Castle 2009.jpg",
+      "author": "Peripitus",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Byblos Castle 2009.jpg — Peripitus, CC BY-SA 3.0",
+      "features": [
+        "high square keep with recessed arch",
+        "lower curtain between projecting towers",
+        "low stone foundations"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Byblos_ancient_ruins%2C_Byblos%2C_Lebanon.jpg",
+      "title": "Byblos ancient ruins, Byblos, Lebanon.jpg",
+      "author": "Vyacheslav Argenberg",
+      "licence": "CC BY 4.0",
+      "attribution": "Byblos ancient ruins, Byblos, Lebanon.jpg — Vyacheslav Argenberg, CC BY 4.0",
+      "features": [
+        "low stone foundations"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

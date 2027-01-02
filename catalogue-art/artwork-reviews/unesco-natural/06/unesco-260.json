@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-260",
+    "svgSha256": "b6a3d33c9efa2eb8061c368b42559b6b88b7b27333d7ff2ecba663600878b6f3",
+    "placeSha256": "44d96e5d3f71f6a6a234e3414f210d7f90d0ffe8c4132753d7457102c48628bd",
+    "briefSha256": "da0483bbf96276280ca999c31dd30e6abd9b33fd03613e54762daed5d4273797",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "27502fb2b6f9cc16cabf7dafdf9f5c3767b95361bc24c6f6bc06c64303592096",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8342541436464088,
+        "nearestArtKey": "sight-gasherbrum-ii",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep snow-capped volcanic cone",
+            "radial dark channels across the snow",
+            "cloud belt above wooded slopes"
+        ],
+        "notes": "Dark radial gullies fan down a steep white volcanic cone. Clouds cross the lower flanks above wooded green slopes.",
+        "inputBinding": [
+            "b6a3d33c9efa2eb8061c368b42559b6b88b7b27333d7ff2ecba663600878b6f3",
+            "44d96e5d3f71f6a6a234e3414f210d7f90d0ffe8c4132753d7457102c48628bd",
+            "da0483bbf96276280ca999c31dd30e6abd9b33fd03613e54762daed5d4273797",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "27502fb2b6f9cc16cabf7dafdf9f5c3767b95361bc24c6f6bc06c64303592096",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "blunt raised muzzle and serrated dorsal crest",
+                    "uneven twin snow summits of Huascarán",
+                    "steep snow-capped volcanic cone",
+                    "group of hammerheads with broad scalloped heads",
+                    "harpy eagle with divided crest"
+                ],
+                "selectedCandidate": "steep snow-capped volcanic cone",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "steep snow-capped volcanic cone",
+                "inputBinding": [
+                    "b6a3d33c9efa2eb8061c368b42559b6b88b7b27333d7ff2ecba663600878b6f3",
+                    "44d96e5d3f71f6a6a234e3414f210d7f90d0ffe8c4132753d7457102c48628bd",
+                    "da0483bbf96276280ca999c31dd30e6abd9b33fd03613e54762daed5d4273797",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "27502fb2b6f9cc16cabf7dafdf9f5c3767b95361bc24c6f6bc06c64303592096",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e2fd91226aafa5dddabb3616c680be9ea99f37175246803f5e0d3956747b0eca"
+            }
+        ]
+    }
+}

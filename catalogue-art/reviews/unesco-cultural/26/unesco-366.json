@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-366",
+  "placeSha256": "c03c26e2ba2f57873d5bf48fc76adcaa59a7c896d1493c5080f1096116ac7834",
+  "briefSha256": "b008d7e36f260ae7f86b7de0091051d1ee7b0dc2a2b3da8565a372dc32f6e796",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chan_chan_wall1.jpg",
+      "title": "Chan chan wall1.jpg",
+      "author": "Håkan Svensson",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chan chan wall1.jpg — Håkan Svensson, CC BY-SA 3.0",
+      "features": [
+        "long earthen wall with repeated stepped wave relief",
+        "parallel grooves across the wall",
+        "narrow sandy walkway"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chan_chan_wall2.jpg",
+      "title": "Chan chan wall2.jpg",
+      "author": "Håkan Svensson",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chan chan wall2.jpg — Håkan Svensson, CC BY-SA 3.0",
+      "features": [
+        "narrow sandy walkway"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

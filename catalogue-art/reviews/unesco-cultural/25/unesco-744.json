@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-744",
+  "placeSha256": "550873c120ad1ff5c02b791b0f0a4c744ba49bcc169504e2f8ebf9c643612750",
+  "briefSha256": "f3f26a7e47941df279374f413648965ea5d5f54fe80dac63ccd44720516776c8",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "744-001",
+    "rationale": "San Agustin (744-001) — A broad central carving stands beneath the low stone roof at Mesita A."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Parque_Arqueol%C3%B3gico_de_San_Agust%C3%ADn-Mesita_A_06.jpg",
+      "title": "Parque Arqueológico de San Agustín-Mesita A 06.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Parque Arqueológico de San Agustín-Mesita A 06.jpg — Bernard Gagnon, CC BY-SA 4.0",
+      "features": [
+        "broad stone figure between two narrow carved supports",
+        "overhanging flat capstone",
+        "hands gathered in front"
+      ],
+      "representativeComponent": "San Agustin (744-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "744-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:San_Agustin_parque_arqueologic.jpg",
+      "title": "San Agustin parque arqueologic.jpg",
+      "author": "Diana Herrera",
+      "licence": "CC BY-SA 1.0",
+      "attribution": "San Agustin parque arqueologic.jpg — Diana Herrera, CC BY-SA 1.0",
+      "features": [
+        "broad stone figure between two narrow carved supports",
+        "overhanging flat capstone",
+        "hands gathered in front"
+      ],
+      "representativeComponent": "San Agustin (744-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "744-001"
+    }
+  ]
+}

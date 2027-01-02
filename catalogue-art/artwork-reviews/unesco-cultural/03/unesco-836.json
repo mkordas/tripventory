@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-836",
+    "svgSha256": "75c1a7d37524c20aeb8e4479e8237baca800c9353f73ef7b84d0639d57c49f2f",
+    "placeSha256": "dd33b6e7567872540e353122834b1b2fca8017ec0fdeff59c7ec158997e339f1",
+    "briefSha256": "357f4630da01c04f339b3f637657ff14e45fade2a672a56999b8196d0a78516b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e6bbd36157210e1063c6b92845bb6d362fdb69576473043cab438e6da9bae2de",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6226912928759895,
+        "nearestArtKey": "sight-fiji-viti-levu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "receding round-arched arcade",
+            "freestanding stone columns",
+            "broken upper masonry"
+        ],
+        "notes": "Two detached columns stand in front of receding round arches. The masonry breaks unevenly along the top, particularly at the near end.",
+        "inputBinding": [
+            "75c1a7d37524c20aeb8e4479e8237baca800c9353f73ef7b84d0639d57c49f2f",
+            "dd33b6e7567872540e353122834b1b2fca8017ec0fdeff59c7ec158997e339f1",
+            "357f4630da01c04f339b3f637657ff14e45fade2a672a56999b8196d0a78516b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e6bbd36157210e1063c6b92845bb6d362fdb69576473043cab438e6da9bae2de",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Medina of Tétouan (formerly known as Titawin)",
+                    "Historic City of Meknes",
+                    "Rabat, Modern Capital and Historic City: a Shared Heritage",
+                    "Medina of Fez",
+                    "Archaeological Site of Volubilis"
+                ],
+                "selectedCandidate": "Archaeological Site of Volubilis",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Archaeological Site of Volubilis",
+                "inputBinding": [
+                    "75c1a7d37524c20aeb8e4479e8237baca800c9353f73ef7b84d0639d57c49f2f",
+                    "dd33b6e7567872540e353122834b1b2fca8017ec0fdeff59c7ec158997e339f1",
+                    "357f4630da01c04f339b3f637657ff14e45fade2a672a56999b8196d0a78516b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e6bbd36157210e1063c6b92845bb6d362fdb69576473043cab438e6da9bae2de",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e1a77b018d407ce4c55aa8bedc8f2f54fd6f8c6f061d914696e81ec18b5941e0"
+            }
+        ]
+    }
+}

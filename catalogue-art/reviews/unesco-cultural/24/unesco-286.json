@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-286",
+  "placeSha256": "65ff3a36a8be555c86e3ab3087b7ff93f1a7aba3d317be9e5cdef8029f5515a8",
+  "briefSha256": "48dbe6b1bba5f03e2ffc5f813617bcaa5dbfb418a2a0474f4e4ef5e49f0b781a",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vatican_City_and_St._Peter_Square_evening_twilight_aerial_view.jpg",
+      "title": "Vatican City and St. Peter Square evening twilight aerial view.jpg",
+      "author": "lafiguradelpadre Congreso",
+      "licence": "CC BY 2.0",
+      "attribution": "Vatican City and St. Peter Square evening twilight aerial view.jpg — lafiguradelpadre Congreso, CC BY 2.0",
+      "features": [
+        "two sweeping oval colonnades of St Peter’s Square",
+        "tapering central obelisk",
+        "paired fountains on the transverse axis",
+        "basilica dome beyond the square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:St_Peter%27s_Square%2C_Vatican_City_-_April_2007.jpg",
+      "title": "St Peter's Square, Vatican City - April 2007.jpg",
+      "author": "Diliff",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "St Peter's Square, Vatican City - April 2007.jpg — Diliff, CC BY-SA 3.0",
+      "features": [
+        "two sweeping oval colonnades of St Peter’s Square",
+        "tapering central obelisk",
+        "paired fountains on the transverse axis"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Obelisk_of_St._Peter.jpg",
+      "title": "Obelisk of St. Peter.jpg",
+      "author": "Livioandronico2013",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Obelisk of St. Peter.jpg — Livioandronico2013, CC BY-SA 4.0",
+      "features": [
+        "tapering central obelisk"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg",
+      "title": "Basilica di San Pietro in Vaticano September 2015-1a.jpg",
+      "author": "Alvesgaspar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Basilica di San Pietro in Vaticano September 2015-1a.jpg — Alvesgaspar, CC BY-SA 4.0",
+      "features": [
+        "basilica dome beyond the square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

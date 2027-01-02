@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1101",
+  "placeSha256": "337feb12dc73e516cd9cecd3eaec7249f8c9396a03d69b46e9ee2ed12f401806",
+  "briefSha256": "ab439419a5e17a439c2130030db41744a751e3f9b92bf918a8eb7207cda1523b",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1101-001",
+    "rationale": "Jama Masjid in the Primary Heritage Zone (1101-001) — The paired minarets mark the central opening of Jama Masjid in the Champaner city precinct."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jama_Mosque%2CPMS.jpg",
+      "title": "Jama Mosque,PMS.jpg",
+      "author": "Iamarfat",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jama Mosque,PMS.jpg — Iamarfat, CC BY-SA 4.0",
+      "features": [
+        "twin slender minarets flanking a tall pointed arch",
+        "projecting galleries and capped shafts"
+      ],
+      "representativeComponent": "Jama Masjid in the Primary Heritage Zone (1101-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1101-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Two_minars_at_front_of_main_entrance_of_prayer_hall.JPG",
+      "title": "Two minars at front of main entrance of prayer hall.JPG",
+      "author": "Ankitipr",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Two minars at front of main entrance of prayer hall.JPG — Ankitipr, CC BY-SA 3.0",
+      "features": [
+        "twin slender minarets flanking a tall pointed arch",
+        "projecting galleries and capped shafts"
+      ],
+      "representativeComponent": "Jama Masjid in the Primary Heritage Zone (1101-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1101-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jami_Masjid_Minar_Base_Detail_Champaner.JPG",
+      "title": "Jami Masjid Minar Base Detail Champaner.JPG",
+      "author": "Ankush.sabharwal",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Jami Masjid Minar Base Detail Champaner.JPG — Ankush.sabharwal, CC BY-SA 3.0",
+      "features": [
+        "small carved panel at the minaret base"
+      ],
+      "representativeComponent": "Jama Masjid in the Primary Heritage Zone (1101-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1101-001"
+    }
+  ]
+}

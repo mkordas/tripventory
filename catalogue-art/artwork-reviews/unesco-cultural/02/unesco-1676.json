@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1676",
+    "svgSha256": "ec680b60f5f2f01971b658e22a2fbda3a8e339ccc450135bae4dcd70ecb7eaba",
+    "placeSha256": "0cae2c636a2395546d6aa77e44ebefc0c93f7055b0b89859525f3f20b6b62233",
+    "briefSha256": "b90303ebf36d1ba2f2d2be5f296e2290f6ca9ce413cded05a81ab8ca5e630041",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "edf92370538b50f3b3d6bc302b45ed34b11ada87f3a59233da8e1c6d6ebe31d3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7981927710843374,
+        "nearestArtKey": "unesco-102",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "surviving brick stair tower of the Awaiting Trial Block",
+            "rectangular glass lantern above",
+            "open paved square"
+        ],
+        "notes": "A rectangular gridded glass lantern rises above a much narrower brick stair tower on an open paved square.",
+        "inputBinding": [
+            "ec680b60f5f2f01971b658e22a2fbda3a8e339ccc450135bae4dcd70ecb7eaba",
+            "0cae2c636a2395546d6aa77e44ebefc0c93f7055b0b89859525f3f20b6b62233",
+            "b90303ebf36d1ba2f2d2be5f296e2290f6ca9ce413cded05a81ab8ca5e630041",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "edf92370538b50f3b3d6bc302b45ed34b11ada87f3a59233da8e1c6d6ebe31d3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "golden rhinoceros artefact",
+                    "surviving brick stair tower of the Awaiting Trial Block",
+                    "engraved ostrich eggshell fragment",
+                    "long curving basalt escarpment",
+                    "irregular cave arch"
+                ],
+                "selectedCandidate": "surviving brick stair tower of the Awaiting Trial Block",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "surviving brick stair tower of the Awaiting Trial Block",
+                "inputBinding": [
+                    "ec680b60f5f2f01971b658e22a2fbda3a8e339ccc450135bae4dcd70ecb7eaba",
+                    "0cae2c636a2395546d6aa77e44ebefc0c93f7055b0b89859525f3f20b6b62233",
+                    "b90303ebf36d1ba2f2d2be5f296e2290f6ca9ce413cded05a81ab8ca5e630041",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "edf92370538b50f3b3d6bc302b45ed34b11ada87f3a59233da8e1c6d6ebe31d3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7ab367532255ab885e62583cfe957d99146030860dbe318e27349ac3bba1414a"
+            }
+        ]
+    }
+}

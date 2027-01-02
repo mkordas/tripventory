@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-fiordland",
+    "svgSha256": "264c77f7d3d62d1eea9b1e53b98ebeb38aa5072d7bedf20af2ba588ebf094a99",
+    "placeSha256": "8ae095b1ae53ca8f9a6172a7c0ba4499ede4e154afe9de49a57c6dd4f4d67ac5",
+    "briefSha256": "d4e451dc79dc87b49d7bc2b9274dace8ce8022485e3ae1c36620dc03833f51d7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4a369c7639e84713a7ba64972bd95d423f6b62a27e5ea8eeb0ab0a6e57f06337",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pacific3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.75,
+        "nearestArtKey": "sight-valley-of-the-kings",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low wooded Fergusson Island",
+            "steep continuous forest slopes",
+            "small white masted boat on the sound"
+        ],
+        "notes": "A low green island overlaps the steep wooded slopes. A small white hull and upright masts sit to its right on the water, matching the Fergusson Island photograph.",
+        "inputBinding": [
+            "264c77f7d3d62d1eea9b1e53b98ebeb38aa5072d7bedf20af2ba588ebf094a99",
+            "8ae095b1ae53ca8f9a6172a7c0ba4499ede4e154afe9de49a57c6dd4f4d67ac5",
+            "d4e451dc79dc87b49d7bc2b9274dace8ce8022485e3ae1c36620dc03833f51d7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4a369c7639e84713a7ba64972bd95d423f6b62a27e5ea8eeb0ab0a6e57f06337",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tongariro National Park",
+                    "Te Wahipounamu – South West New Zealand",
+                    "New Zealand Sub-Antarctic Islands",
+                    "Fiordland National Park",
+                    "Macquarie Island"
+                ],
+                "selectedCandidate": "Fiordland National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Fiordland National Park",
+                "inputBinding": [
+                    "264c77f7d3d62d1eea9b1e53b98ebeb38aa5072d7bedf20af2ba588ebf094a99",
+                    "8ae095b1ae53ca8f9a6172a7c0ba4499ede4e154afe9de49a57c6dd4f4d67ac5",
+                    "d4e451dc79dc87b49d7bc2b9274dace8ce8022485e3ae1c36620dc03833f51d7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4a369c7639e84713a7ba64972bd95d423f6b62a27e5ea8eeb0ab0a6e57f06337",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e59a938b3b0ef199fa5a6a454c322c69d4fd7f86c162f378a42db97280186cdc"
+            }
+        ]
+    }
+}

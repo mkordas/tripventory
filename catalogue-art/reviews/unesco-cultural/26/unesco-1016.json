@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1016",
+  "placeSha256": "635e782eab6dfe451af1c2ecebf7587529cae6f76463346a8fb3b536f3cc9df2",
+  "briefSha256": "e6f5835f451ac043288dc34d70a274f590a8e08da13544400b7f655fefdb8ded",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:In_Aerquipa_Peru%2C%E2%80%A6Plaza_de_Armas_%288443293545%29.jpg",
+      "title": "In Aerquipa Peru,…Plaza de Armas (8443293545).jpg",
+      "author": "Murray Foubister",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "In Aerquipa Peru,…Plaza de Armas (8443293545).jpg — Murray Foubister, CC BY-SA 2.0",
+      "features": [
+        "long pale sillar cathedral facade",
+        "widely separated tiered towers with pointed spires",
+        "palms in the square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fa%C3%A7ana_de_la_catedral_d%27Arequipa.jpg",
+      "title": "Façana de la catedral d'Arequipa.jpg",
+      "author": "Pitxiquin",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Façana de la catedral d'Arequipa.jpg — Pitxiquin, CC BY-SA 4.0",
+      "features": [
+        "long pale sillar cathedral facade",
+        "widely separated tiered towers with pointed spires"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

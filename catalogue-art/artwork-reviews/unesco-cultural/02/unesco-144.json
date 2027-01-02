@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-144",
+    "svgSha256": "e2b977b0e64e775093adfcdc6a0a44090fabff51e43541fcdcb8997690de6f5b",
+    "placeSha256": "7b8fc48745c77af60a85eadca7f43c1ac057811c6d5ea2d183d0178409131fe1",
+    "briefSha256": "1c7c3423b090c56751f5dd8d3b58ad7a2340503a7fcb7d57372333505776a1df",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ed4c9f0fe014a13ea600e453169613294ca45b4110dfcfa33f4a7804d1c7f1c3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6225,
+        "nearestArtKey": "sight-banff",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "intersecting pointed arches",
+            "massive stone piers",
+            "open roof bay"
+        ],
+        "notes": "Pointed openings meet on a heavy central pier. A receding arch and a gap in the broken vaults show the depth of the open bay.",
+        "inputBinding": [
+            "e2b977b0e64e775093adfcdc6a0a44090fabff51e43541fcdcb8997690de6f5b",
+            "7b8fc48745c77af60a85eadca7f43c1ac057811c6d5ea2d183d0178409131fe1",
+            "1c7c3423b090c56751f5dd8d3b58ad7a2340503a7fcb7d57372333505776a1df",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ed4c9f0fe014a13ea600e453169613294ca45b4110dfcfa33f4a7804d1c7f1c3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "arched studded double door",
+                    "Friday Mosque of Moroni with square green-capped minaret",
+                    "angular coral-stone bastion",
+                    "intersecting pointed arches",
+                    "overhanging rock slab"
+                ],
+                "selectedCandidate": "intersecting pointed arches",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "intersecting pointed arches",
+                "inputBinding": [
+                    "e2b977b0e64e775093adfcdc6a0a44090fabff51e43541fcdcb8997690de6f5b",
+                    "7b8fc48745c77af60a85eadca7f43c1ac057811c6d5ea2d183d0178409131fe1",
+                    "1c7c3423b090c56751f5dd8d3b58ad7a2340503a7fcb7d57372333505776a1df",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ed4c9f0fe014a13ea600e453169613294ca45b4110dfcfa33f4a7804d1c7f1c3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b4900f2d71f48901efd45171ffff8042086cb964691c12cd0d0711c8e1fc51b8"
+            }
+        ]
+    }
+}

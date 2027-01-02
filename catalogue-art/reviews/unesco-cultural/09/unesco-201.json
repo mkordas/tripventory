@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-201",
+  "placeSha256": "512085cda16d7c4ca353c5ba2b20a99e67e90d825d693464e45411c052dad351",
+  "briefSha256": "5a46ab447278f37f1c4261cca3c4cd3ebf7f5f7997f40ce0a72b77e85b77815e",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Polonnaruwa_Vatadage.jpg",
+      "title": "Polonnaruwa Vatadage.jpg",
+      "author": "Simon Frost",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Polonnaruwa Vatadage.jpg — Simon Frost, CC BY-SA 2.0",
+      "features": [
+        "open circular ruin split by a central stair",
+        "paired upright guardstones"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vatadage.jpg",
+      "title": "Vatadage.jpg",
+      "author": "Lankapic",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vatadage.jpg — Lankapic, CC BY-SA 3.0",
+      "features": [
+        "open circular ruin split by a central stair",
+        "paired upright guardstones",
+        "semicircular moonstone at the foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

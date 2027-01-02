@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-775",
+    "svgSha256": "10d8181c0471ae3836c1bb6e5953df87bee6f8aaeb58745e37c98a4f1f67f617",
+    "placeSha256": "55c357115cb9bbb78bdb2778b60034a2e38ab0a4e69addd680119a1a1e801bef",
+    "briefSha256": "293dce39d1e6b9f944cdd718955e54e545c0909dae816f72a91a99eed10daea0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "03a6bccb12c04ae10df99b1f7f8982908782179af7a5082e1d1474c507734b19",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8142857142857143,
+        "nearestArtKey": "unesco-449",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "exposed iron dome ribs above the drum",
+            "broken masonry walls with empty windows",
+            "plain riverbank foreground"
+        ],
+        "notes": "The open dome ribs rise above a windowed drum. Empty windows punctuate the stepped, broken walls along a narrow undecorated riverbank.",
+        "inputBinding": [
+            "10d8181c0471ae3836c1bb6e5953df87bee6f8aaeb58745e37c98a4f1f67f617",
+            "55c357115cb9bbb78bdb2778b60034a2e38ab0a4e69addd680119a1a1e801bef",
+            "293dce39d1e6b9f944cdd718955e54e545c0909dae816f72a91a99eed10daea0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "03a6bccb12c04ae10df99b1f7f8982908782179af7a5082e1d1474c507734b19",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Itsukushima Shrine",
+                    "Iwami Ginzan Silver Mine and its Cultural Landscape",
+                    "Sites of Japan’s Meiji Industrial Revolution: Iron and Steel, Shipbuilding and Coal Mining",
+                    "Sacred Island of Okinoshima and Associated Sites in the Munakata Region",
+                    "Hiroshima Peace Memorial (Genbaku Dome)"
+                ],
+                "selectedCandidate": "Hiroshima Peace Memorial (Genbaku Dome)",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "Hiroshima Peace Memorial (Genbaku Dome)",
+                "inputBinding": [
+                    "10d8181c0471ae3836c1bb6e5953df87bee6f8aaeb58745e37c98a4f1f67f617",
+                    "55c357115cb9bbb78bdb2778b60034a2e38ab0a4e69addd680119a1a1e801bef",
+                    "293dce39d1e6b9f944cdd718955e54e545c0909dae816f72a91a99eed10daea0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "03a6bccb12c04ae10df99b1f7f8982908782179af7a5082e1d1474c507734b19",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "913af1b3f5c70003b304d09a9b11f1b218e1a8451db350d196a87ee622de4b97"
+            }
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-great-barrier-reef",
+  "placeSha256": "baf189993798edb1bb0c15f2a53a6d4a15c7dc216f09baa2b5ab2e1750501aac",
+  "briefSha256": "5034c30533aa1ededf147dc2997b121a098dbd08728d120c04bad817a87dcb02",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Coral_Outcrop_Flynn_Reef.jpg",
+      "title": "Coral Outcrop Flynn Reef.jpg",
+      "author": "Toby Hudson",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Coral Outcrop Flynn Reef.jpg — Toby Hudson, CC BY-SA 3.0",
+      "features": [
+        "overlapping plates of coral"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Acanthurus_lineatus_Flynn_Reef.jpg",
+      "title": "Acanthurus lineatus Flynn Reef.jpg",
+      "author": "Toby Hudson",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Acanthurus lineatus Flynn Reef.jpg — Toby Hudson, CC BY-SA 3.0",
+      "features": [
+        "striped surgeonfish with a deeply curved tail",
+        "sweeping flank stripes",
+        "overlapping plates of coral"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

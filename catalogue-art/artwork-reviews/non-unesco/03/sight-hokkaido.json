@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-hokkaido",
+    "svgSha256": "9c83e3deb717d097301a6e92c1b287d1522a3b136486fe5a58b59c94e24b6eb9",
+    "placeSha256": "14ff74de89625c72e71f525f78662e62d604adefbecc1249d77b9712f623062c",
+    "briefSha256": "bb584afd333a00d66df4a34c2d40089d4ab3d70cc807cb9d50c4fd275eb8b3cc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ec742790c259cdd36b2d0ccded4dceeb517289456877aaed0df2a9ddbaa1ccdd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/asia3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8436578171091446,
+        "nearestArtKey": "sight-taklamakan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad lavender flower beds",
+            "contrasting bands of orange flowers",
+            "line of trees before distant mountains"
+        ],
+        "notes": "Broad purple rows fan across the foreground with narrower orange strips between them. The strip of green trees in front of the mountains matches the two summer views at Farm Tomita.",
+        "inputBinding": [
+            "9c83e3deb717d097301a6e92c1b287d1522a3b136486fe5a58b59c94e24b6eb9",
+            "14ff74de89625c72e71f525f78662e62d604adefbecc1249d77b9712f623062c",
+            "bb584afd333a00d66df4a34c2d40089d4ab3d70cc807cb9d50c4fd275eb8b3cc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ec742790c259cdd36b2d0ccded4dceeb517289456877aaed0df2a9ddbaa1ccdd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Palawan",
+                    "Borneo",
+                    "Okinawa",
+                    "Hokkaido",
+                    "Jeju"
+                ],
+                "selectedCandidate": "Hokkaido",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Hokkaido",
+                "inputBinding": [
+                    "9c83e3deb717d097301a6e92c1b287d1522a3b136486fe5a58b59c94e24b6eb9",
+                    "14ff74de89625c72e71f525f78662e62d604adefbecc1249d77b9712f623062c",
+                    "bb584afd333a00d66df4a34c2d40089d4ab3d70cc807cb9d50c4fd275eb8b3cc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ec742790c259cdd36b2d0ccded4dceeb517289456877aaed0df2a9ddbaa1ccdd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9e14aad980ba2de8881d2cf722b7e9bac7cf44289624245f8529affcbe94583d"
+            }
+        ]
+    }
+}

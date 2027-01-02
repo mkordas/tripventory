@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1393",
+    "svgSha256": "d2adcb477907c12664f942d618267e274f16c56e2d81e1be6aabc66047e555ba",
+    "placeSha256": "82609321a233cc4be72347212f321513b46be72d8e1cc9aff1b8d24a6c14fa22",
+    "briefSha256": "0347747453ce634efe158dbe7b9f1a0dfec9cec6282acbd5b9d16e632b0dbee5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f724266e29993a24749515f8ef45bdc7ed3fb79f9052d45654fd3c73942e9523",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8398950131233596,
+        "nearestArtKey": "sight-waitomo",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall tapered opening in a scalloped cliff",
+            "smaller rounded hollows to the right",
+            "rocky apron with low vegetation"
+        ],
+        "notes": "A tapered dark cave mouth cuts into a scalloped cliff. Smaller rounded pockets sit to the right above a rocky apron with low green plants.",
+        "inputBinding": [
+            "d2adcb477907c12664f942d618267e274f16c56e2d81e1be6aabc66047e555ba",
+            "82609321a233cc4be72347212f321513b46be72d8e1cc9aff1b8d24a6c14fa22",
+            "0347747453ce634efe158dbe7b9f1a0dfec9cec6282acbd5b9d16e632b0dbee5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f724266e29993a24749515f8ef45bdc7ed3fb79f9052d45654fd3c73942e9523",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Old City of Acre",
+                    "Necropolis of Bet She’arim: A Landmark of Jewish Renewal",
+                    "Sites of Human Evolution at Mount Carmel: The Nahal Me’arot / Wadi el-Mughara Caves",
+                    "Bahá’i Holy Places in Haifa and the Western Galilee",
+                    "Biblical Tels - Megiddo, Hazor, Beer Sheba"
+                ],
+                "selectedCandidate": "Sites of Human Evolution at Mount Carmel: The Nahal Me’arot / Wadi el-Mughara Caves",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Sites of Human Evolution at Mount Carmel: The Nahal Me’arot / Wadi el-Mughara Caves",
+                "inputBinding": [
+                    "d2adcb477907c12664f942d618267e274f16c56e2d81e1be6aabc66047e555ba",
+                    "82609321a233cc4be72347212f321513b46be72d8e1cc9aff1b8d24a6c14fa22",
+                    "0347747453ce634efe158dbe7b9f1a0dfec9cec6282acbd5b9d16e632b0dbee5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f724266e29993a24749515f8ef45bdc7ed3fb79f9052d45654fd3c73942e9523",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3faf41361967f023a44d89a935252c9d9900733b4c2ec0adf9b907a09e12a45d"
+            }
+        ]
+    }
+}

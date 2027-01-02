@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1112",
+    "svgSha256": "2220fd39078288f96a5199dcdb50ff90e15362da3e16a6383d3b9207c404018c",
+    "placeSha256": "0df7958c6f375c5bdf91634d45ec4984939ac2e9ebe31c4d355b6f053df97ece",
+    "briefSha256": "8a60e9a620afc9d6761365199f1404b9889289406a46efd46c3ae572dfa9418c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7c9939719b652cd24554024a357c5d0517ba28eb4c971af5df3157c0ebee59c6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8136645962732919,
+        "nearestArtKey": "unesco-1361",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall square diaolou with a projecting rooftop balcony",
+            "large central arch below a raised crest",
+            "three bays of shutters above fields"
+        ],
+        "notes": "A projecting balcony runs below the large rooftop arch and its raised crest. Three bays of dark shutters face the fields from the tall square tower.",
+        "inputBinding": [
+            "2220fd39078288f96a5199dcdb50ff90e15362da3e16a6383d3b9207c404018c",
+            "0df7958c6f375c5bdf91634d45ec4984939ac2e9ebe31c4d355b6f053df97ece",
+            "8a60e9a620afc9d6761365199f1404b9889289406a46efd46c3ae572dfa9418c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7c9939719b652cd24554024a357c5d0517ba28eb4c971af5df3157c0ebee59c6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall square diaolou with a projecting rooftop balcony",
+                    "domed mansion on a windowed polygonal drum",
+                    "long stone Luoyang Bridge deck on repeated piers",
+                    "small original red pictograph cue against tall limestone cliff",
+                    "round earth house with an open ring of tiled eaves"
+                ],
+                "selectedCandidate": "tall square diaolou with a projecting rooftop balcony",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "tall square diaolou with a projecting rooftop balcony",
+                "inputBinding": [
+                    "2220fd39078288f96a5199dcdb50ff90e15362da3e16a6383d3b9207c404018c",
+                    "0df7958c6f375c5bdf91634d45ec4984939ac2e9ebe31c4d355b6f053df97ece",
+                    "8a60e9a620afc9d6761365199f1404b9889289406a46efd46c3ae572dfa9418c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7c9939719b652cd24554024a357c5d0517ba28eb4c971af5df3157c0ebee59c6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6a24922a0570d74ddde47c7ed1ee0da19ec5a497eae6d450b56d80181b738ea3"
+            }
+        ]
+    }
+}

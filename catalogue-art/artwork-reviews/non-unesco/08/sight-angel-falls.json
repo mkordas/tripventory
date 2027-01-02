@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-angel-falls",
+    "svgSha256": "d0b617fe5e5f01b0485f9740d47bb11dd40c42c08f5100f5b469f2f7ebb13fee",
+    "placeSha256": "3d85eac411ba6d0094f223ac672beec3385f5f9730aabb8c46f0683792ee7d19",
+    "briefSha256": "fb153ad2e6e375eaf78749e6089bdfba70efec3e4d2283ab09595181dc51d2e7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dd575a06e332ba86335a68b677474fdb7b2fb386e2d58819f7d6080b7e613005",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peru8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8351648351648352,
+        "nearestArtKey": "sight-kuang-si",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "very tall uninterrupted thin waterfall",
+            "flat Auyán-tepui summit",
+            "mist above rainforest"
+        ],
+        "notes": "A single thin stream runs uninterrupted from the level rim of the tepui down a shadowed groove. It fans out into mist above the green rainforest canopy.",
+        "inputBinding": [
+            "d0b617fe5e5f01b0485f9740d47bb11dd40c42c08f5100f5b469f2f7ebb13fee",
+            "3d85eac411ba6d0094f223ac672beec3385f5f9730aabb8c46f0683792ee7d19",
+            "fb153ad2e6e375eaf78749e6089bdfba70efec3e4d2283ab09595181dc51d2e7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dd575a06e332ba86335a68b677474fdb7b2fb386e2d58819f7d6080b7e613005",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kaieteur Falls",
+                    "Angel Falls",
+                    "Gocta Falls",
+                    "Iguazú Falls",
+                    "Niagara Falls"
+                ],
+                "selectedCandidate": "Angel Falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Angel Falls",
+                "inputBinding": [
+                    "d0b617fe5e5f01b0485f9740d47bb11dd40c42c08f5100f5b469f2f7ebb13fee",
+                    "3d85eac411ba6d0094f223ac672beec3385f5f9730aabb8c46f0683792ee7d19",
+                    "fb153ad2e6e375eaf78749e6089bdfba70efec3e4d2283ab09595181dc51d2e7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dd575a06e332ba86335a68b677474fdb7b2fb386e2d58819f7d6080b7e613005",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "20d81b426c48eede7a9fa26068612eaf614a3f60c3ad9ce0647b5ee7c8fa26ac"
+            }
+        ]
+    }
+}

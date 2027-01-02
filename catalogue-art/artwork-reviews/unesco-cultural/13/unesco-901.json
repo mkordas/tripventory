@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-901",
+    "svgSha256": "e4c16720a2baf7257d9be76ea67b0bec9fa419e9840893860b7e29ff8c7e8610",
+    "placeSha256": "4409f2742d9c062b2418147d43cc1b501918c210a374370796325dab737f8ab9",
+    "briefSha256": "9527d544cd7a7e75bd91836ea37d2572cb3f19b9c62df0da9fc4e8d684b6f7a7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7af1011c8f65063ecf2dcc6c3a069f3bd59f022e60302df03fdf4bd52cb861e0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8227848101265823,
+        "nearestArtKey": "sight-trevi-fountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped ornamental gables along a broad square block",
+            "upper loggia beneath a red roof",
+            "patterned sgraffito walls"
+        ],
+        "notes": "Stepped gables cap the broad corner block. Dark upper arches beneath the red roof and groups of envelope-shaped wall markings distinguish the two elevations.",
+        "inputBinding": [
+            "e4c16720a2baf7257d9be76ea67b0bec9fa419e9840893860b7e29ff8c7e8610",
+            "4409f2742d9c062b2418147d43cc1b501918c210a374370796325dab737f8ab9",
+            "9527d544cd7a7e75bd91836ea37d2572cb3f19b9c62df0da9fc4e8d684b6f7a7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7af1011c8f65063ecf2dcc6c3a069f3bd59f022e60302df03fdf4bd52cb861e0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Holy Trinity Column in Olomouc",
+                    "Pilgrimage Church of St John of Nepomuk at Zelená Hora",
+                    "Kutná Hora: Historical Town Centre with the Church of St Barbara and the Cathedral of Our Lady at Sedlec",
+                    "Landscape for Breeding and Training of Ceremonial Carriage Horses at Kladruby nad Labem",
+                    "Litomyšl Castle"
+                ],
+                "selectedCandidate": "Litomyšl Castle",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Litomyšl Castle",
+                "inputBinding": [
+                    "e4c16720a2baf7257d9be76ea67b0bec9fa419e9840893860b7e29ff8c7e8610",
+                    "4409f2742d9c062b2418147d43cc1b501918c210a374370796325dab737f8ab9",
+                    "9527d544cd7a7e75bd91836ea37d2572cb3f19b9c62df0da9fc4e8d684b6f7a7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7af1011c8f65063ecf2dcc6c3a069f3bd59f022e60302df03fdf4bd52cb861e0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3f0bfabb32371dace1685fa68e821e10605b08132222f3cb15643558fb33bc63"
+            }
+        ]
+    }
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sardinia",
+  "placeSha256": "edb73c497d907f4b4f2d1eb56cc52d6c0c2c533f6586c5a58c48bbf73d700168",
+  "briefSha256": "439707d5debec12229ebf60ee1191340986a352f044dc7f0f0ce2bd9e8247b02",
+  "author": "Codex /root/italy6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cala_Goloritz%C3%A9_5.JPG",
+      "title": "Cala Goloritzé 5.JPG",
+      "author": "Mentnafunangann",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cala Goloritzé 5.JPG — Mentnafunangann, CC BY-SA 3.0",
+      "features": [
+        "limestone needle",
+        "rocky cove",
+        "turquoise water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cala_Goloritz%C3%A9_7.JPG",
+      "title": "Cala Goloritzé 7.JPG",
+      "author": "Mentnafunangann",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cala Goloritzé 7.JPG — Mentnafunangann, CC BY-SA 3.0",
+      "features": [
+        "rocky cove",
+        "turquoise water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cala_Goloritz%C3%A9_8.JPG",
+      "title": "Cala Goloritzé 8.JPG",
+      "author": "Mentnafunangann",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cala Goloritzé 8.JPG — Mentnafunangann, CC BY-SA 3.0",
+      "features": [
+        "turquoise water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

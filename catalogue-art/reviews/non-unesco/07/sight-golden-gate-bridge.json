@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-golden-gate-bridge",
+  "placeSha256": "06a7429e4e8184752cd0466fe34acae40a19d4a0bcacb96202e45f7a5bd3c226",
+  "briefSha256": "64d06b8479f0abbdf66deed41afa60ecc17f90ebdd77c0c8f1b5285fe6824874",
+  "author": "Codex /root/south7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
+      "title": "Golden Gate Bridge as seen from Battery East.jpg",
+      "author": "Frank Schulenburg",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Golden Gate Bridge as seen from Battery East.jpg — Frank Schulenburg, CC BY-SA 4.0",
+      "features": [
+        "two vermilion portal towers",
+        "curving main suspension cables",
+        "vertical hangers above water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Golden_Gate_bridge_pillar.jpg",
+      "title": "Golden Gate bridge pillar.jpg",
+      "author": "Calibas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Golden Gate bridge pillar.jpg — Calibas, CC BY-SA 4.0",
+      "features": [
+        "two vermilion portal towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_Dec_15_2015_by_Don_Ramey_Logan.jpg",
+      "title": "Golden Gate Bridge Dec 15 2015 by Don Ramey Logan.jpg",
+      "author": "Don Ramey Logan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Golden Gate Bridge Dec 15 2015 by Don Ramey Logan.jpg — Don Ramey Logan, CC BY-SA 4.0",
+      "features": [
+        "curving main suspension cables",
+        "vertical hangers above water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

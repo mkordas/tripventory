@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1623",
+    "svgSha256": "d7f9420f42feeaa7e7e2101ed447dd97d0a7f3a6b8dc2734691a2c1d258880a9",
+    "placeSha256": "954063f97be255234bfd2b1e5afdec925fb2f6a94ef4908c0bc999bd11fc920f",
+    "briefSha256": "a010d51022f9d0c147d7dd5614e6dbe65617d5253fca69c4dc4b5d4cee392968",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0ca645b4f4be7215eec65e6dd7f562431957516d230a15396308bb6b86bf0efa",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.847457627118644,
+        "nearestArtKey": "unesco-1346",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "blue barrel vault with gold roundels",
+            "three tall lights above a circular fresco motif",
+            "panelled fresco bands on converging walls"
+        ],
+        "notes": "Gold discs follow the blue vault above three tall lights and a round central panel. Two bands of framed scenes recede along each wall.",
+        "inputBinding": [
+            "d7f9420f42feeaa7e7e2101ed447dd97d0a7f3a6b8dc2734691a2c1d258880a9",
+            "954063f97be255234bfd2b1e5afdec925fb2f6a94ef4908c0bc999bd11fc920f",
+            "a010d51022f9d0c147d7dd5614e6dbe65617d5253fca69c4dc4b5d4cee392968",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0ca645b4f4be7215eec65e6dd7f562431957516d230a15396308bb6b86bf0efa",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "blue barrel vault with gold roundels",
+                    "curved Venetian gondola silhouette with high ferro prow",
+                    "two visible pedimented porticoes of Villa Almerico Capra",
+                    "diamond-patterned upper wall",
+                    "round garden wall around four geometric planting quarters"
+                ],
+                "selectedCandidate": "blue barrel vault with gold roundels",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "blue barrel vault with gold roundels",
+                "inputBinding": [
+                    "d7f9420f42feeaa7e7e2101ed447dd97d0a7f3a6b8dc2734691a2c1d258880a9",
+                    "954063f97be255234bfd2b1e5afdec925fb2f6a94ef4908c0bc999bd11fc920f",
+                    "a010d51022f9d0c147d7dd5614e6dbe65617d5253fca69c4dc4b5d4cee392968",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0ca645b4f4be7215eec65e6dd7f562431957516d230a15396308bb6b86bf0efa",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "db71ad4a50fba3394473186b969542ab4a13fca306929c651c040d863e2bf025"
+            }
+        ]
+    }
+}

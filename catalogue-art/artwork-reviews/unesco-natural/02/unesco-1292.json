@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1292",
+    "svgSha256": "19b1c5dc82cdb12e7c8bec4e685b78d0f91f5261da672733334a62f2be807ab0",
+    "placeSha256": "36832fb987cbcfe6b7f36013d6bc12a7cee086430b2a9802344515b2544eabee",
+    "briefSha256": "420d4bfecad9b5f3bf0534ab7f3b959288714c9814c49814d3ad3a0ce841a3a7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "562bb4ee4a6fb6ce6fdf4a05f4742bd2ee02aaf4d3a7ce448e148c7fd09b5092",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8054187192118226,
+        "nearestArtKey": "sight-torres-del-paine",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "blade of granite tilted above a bulky outcrop",
+            "narrow split pinnacles",
+            "trees rooted on high ledges"
+        ],
+        "notes": "A sharp leaning blade rises from the right buttress beside separate narrow needles. Green crowns occupy elevated ledges.",
+        "inputBinding": [
+            "19b1c5dc82cdb12e7c8bec4e685b78d0f91f5261da672733334a62f2be807ab0",
+            "36832fb987cbcfe6b7f36013d6bc12a7cee086430b2a9802344515b2544eabee",
+            "420d4bfecad9b5f3bf0534ab7f3b959288714c9814c49814d3ad3a0ce841a3a7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "562bb4ee4a6fb6ce6fdf4a05f4742bd2ee02aaf4d3a7ce448e148c7fd09b5092",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "China Danxia",
+                    "Fanjingshan",
+                    "Wulingyuan Scenic and Historic Interest Area",
+                    "Hubei Shennongjia",
+                    "Mount Sanqingshan National Park"
+                ],
+                "selectedCandidate": "Mount Sanqingshan National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Mount Sanqingshan National Park",
+                "inputBinding": [
+                    "19b1c5dc82cdb12e7c8bec4e685b78d0f91f5261da672733334a62f2be807ab0",
+                    "36832fb987cbcfe6b7f36013d6bc12a7cee086430b2a9802344515b2544eabee",
+                    "420d4bfecad9b5f3bf0534ab7f3b959288714c9814c49814d3ad3a0ce841a3a7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "562bb4ee4a6fb6ce6fdf4a05f4742bd2ee02aaf4d3a7ce448e148c7fd09b5092",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cb4dd6bef7644d78165d5dcd06d22ec228d854c55ab7cac4f32c18712047e70b"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-jasper",
+    "svgSha256": "c8f5d585a8094ce104fe3db47dc262138c29d79f73fac6b5aed98345aa206cad",
+    "placeSha256": "54fcbc5736b7146b712d585538de7a4be67633aeeed919e5ed66df454b5f2170",
+    "briefSha256": "bbde9eef368efde4187676a58deb8195db088ae45d649c61269826c7dcb8c0ac",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e8ff1d194a1307229e4ea86f6ffd794755325680709098d9b47e9fd6d2817ff3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8415584415584415,
+        "nearestArtKey": "sight-kakadu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "small wooded point on a low spit",
+            "deep blue lake around the point",
+            "steep mountain walls framing a distant gap"
+        ],
+        "notes": "A small spruce stand sits on a low spit connected to the right bank. Blue water wraps around the point and steep walls frame a gap beyond Maligne Lake.",
+        "inputBinding": [
+            "c8f5d585a8094ce104fe3db47dc262138c29d79f73fac6b5aed98345aa206cad",
+            "54fcbc5736b7146b712d585538de7a4be67633aeeed919e5ed66df454b5f2170",
+            "bbde9eef368efde4187676a58deb8195db088ae45d649c61269826c7dcb8c0ac",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e8ff1d194a1307229e4ea86f6ffd794755325680709098d9b47e9fd6d2817ff3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wood bison herd on broad grassy wetland",
+                    "eroded Alberta badland hoodoos",
+                    "long serrated skyline with snowy gullies",
+                    "emerald lake beneath steep Rocky Mountain peaks",
+                    "small wooded point on a low spit"
+                ],
+                "selectedCandidate": "small wooded point on a low spit",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "small wooded point on a low spit",
+                "inputBinding": [
+                    "c8f5d585a8094ce104fe3db47dc262138c29d79f73fac6b5aed98345aa206cad",
+                    "54fcbc5736b7146b712d585538de7a4be67633aeeed919e5ed66df454b5f2170",
+                    "bbde9eef368efde4187676a58deb8195db088ae45d649c61269826c7dcb8c0ac",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e8ff1d194a1307229e4ea86f6ffd794755325680709098d9b47e9fd6d2817ff3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b70c1307ad9e12f96207e7006e5fd00e8aa574c5d6a1775a1a29628c061ebfc1"
+            }
+        ]
+    }
+}

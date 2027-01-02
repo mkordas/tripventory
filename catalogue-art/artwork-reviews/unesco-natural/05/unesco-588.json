@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-588",
+    "svgSha256": "735e857b7d63c840bdef46516d7e1d40670ba5fe38d115119b37af432e908ec7",
+    "placeSha256": "48826b34991b7ab12092034d6deb9f5bb795d9c990abf6cec3b235bfa42672a0",
+    "briefSha256": "75898022e6ddeef1c681d8992340064dedd0a82844e302e8a278235a2f7e3595",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3d349cfbb2f7a2f4213389329c53bfc16c336be7e7f3919ca988331223a04a9e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6178861788617886,
+        "nearestArtKey": "sight-notre-dame-paris",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "branching delta channels among reed beds",
+            "great white pelican with smooth head and long yellow pouch",
+            "black flight feathers on spreading wings"
+        ],
+        "notes": "A broad channel divides into three arms between green reed beds. A smooth white head rises behind a long yellow pouch, with black flight feathers extending across both outspread wings.",
+        "inputBinding": [
+            "735e857b7d63c840bdef46516d7e1d40670ba5fe38d115119b37af432e908ec7",
+            "48826b34991b7ab12092034d6deb9f5bb795d9c990abf6cec3b235bfa42672a0",
+            "75898022e6ddeef1c681d8992340064dedd0a82844e302e8a278235a2f7e3595",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3d349cfbb2f7a2f4213389329c53bfc16c336be7e7f3919ca988331223a04a9e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5f7beacb24a4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+                    "Danube Delta",
+                    "Srebarna Nature Reserve",
+                    "Caves of Aggtelek Karst and Slovak Karst",
+                    "Pirin National Park"
+                ],
+                "selectedCandidate": "Srebarna Nature Reserve",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Danube Delta",
+                "inputBinding": [
+                    "d94cf0e94eb3ed6179f0824da8e4f83176ccfeede8514bf0a01483b340374179",
+                    "48826b34991b7ab12092034d6deb9f5bb795d9c990abf6cec3b235bfa42672a0",
+                    "67fc52f7be1d401650e54c9a70faaadefc9dca9e43e1e1a10aec01aed8f2fc94",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0142a2f1d234464157731081cc2346c0a66dc1aef5a511db6f552bdcfe4d2cf6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "402b7d564de7383381c791cf17d8ac94f8d0330d74252cd34d98981631c0d7b6"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+                    "Danube Delta",
+                    "Caves of Aggtelek Karst and Slovak Karst",
+                    "Pirin National Park",
+                    "Srebarna Nature Reserve"
+                ],
+                "selectedCandidate": "Danube Delta",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31b",
+                "testId": "g4-5f7beacb24a4",
+                "expectedAnswer": "Danube Delta",
+                "inputBinding": [
+                    "735e857b7d63c840bdef46516d7e1d40670ba5fe38d115119b37af432e908ec7",
+                    "48826b34991b7ab12092034d6deb9f5bb795d9c990abf6cec3b235bfa42672a0",
+                    "75898022e6ddeef1c681d8992340064dedd0a82844e302e8a278235a2f7e3595",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3d349cfbb2f7a2f4213389329c53bfc16c336be7e7f3919ca988331223a04a9e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b3fe26909cda2e6088149bbb89d744c4ac686b68ccdbf1dab6b3a7b7bf45f0b7"
+            }
+        ]
+    }
+}

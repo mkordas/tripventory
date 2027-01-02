@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-gasherbrum-i",
+  "placeSha256": "121e521b7e12b25abb412ebd6d1f52c1f99cc9241bd037f26de2794cea77d25d",
+  "briefSha256": "7656152600996416ee56a08ef13aac8924eb04926b71edd406004afc12bafb3c",
+  "author": "Codex /root/peaks4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gasherbrum_I_SW.jpg",
+      "title": "Gasherbrum I SW.jpg",
+      "author": "MustafaAldahabi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gasherbrum I SW.jpg — MustafaAldahabi, CC BY-SA 4.0",
+      "features": [
+        "angular summit on an uneven ridgeline",
+        "exposed dark rock buttresses",
+        "pale icefall between foreground crags"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:HiddenPeak.jpg",
+      "title": "HiddenPeak.jpg",
+      "author": "Dr. Olaf Rieck (http://www.olafrieck.de)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "HiddenPeak.jpg — Dr. Olaf Rieck (http://www.olafrieck.de), CC BY-SA 3.0",
+      "features": [
+        "angular summit on an uneven ridgeline",
+        "exposed dark rock buttresses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

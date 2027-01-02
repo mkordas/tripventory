@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-556",
+  "placeSha256": "0140953caf09871e47a61364b39817bb67fbe8ac4a50e007e7328e0c83f94b41",
+  "briefSha256": "90e35a6a4ff5f6868d9c26cbbe8b93a3c238ce467f300a31754e8f91cd9ab4b6",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Engelsbergs_bruk_2023_Hyttan.jpg",
+      "title": "Engelsbergs bruk 2023 Hyttan.jpg",
+      "author": "Dependability",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Engelsbergs bruk 2023 Hyttan.jpg — Dependability, CC BY-SA 4.0",
+      "features": [
+        "red timber furnace head above a pale masonry base",
+        "raised charcoal track on braced trestles",
+        "pale round stack on the adjoining roast furnace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SE_Engelsbergs_0709_008_%2817241111056%29.jpg",
+      "title": "SE Engelsbergs 0709 008 (17241111056).jpg",
+      "author": "Diego Tirira from Quito, Ecuador",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "SE Engelsbergs 0709 008 (17241111056).jpg — Diego Tirira from Quito, Ecuador, CC BY-SA 2.0",
+      "features": [
+        "red timber furnace head above a pale masonry base",
+        "raised charcoal track on braced trestles",
+        "pale round stack on the adjoining roast furnace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SE_Engelsbergs_0709_012_%2817266557361%29.jpg",
+      "title": "SE Engelsbergs 0709 012 (17266557361).jpg",
+      "author": "Diego Tirira from Quito, Ecuador",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "SE Engelsbergs 0709 012 (17266557361).jpg — Diego Tirira from Quito, Ecuador, CC BY-SA 2.0",
+      "features": [
+        "pale round stack on the adjoining roast furnace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

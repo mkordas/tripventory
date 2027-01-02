@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-739",
+    "svgSha256": "20b8d0e6714d42542b23f8bd68c61bcc9028beaa42d5ff93fceee8fbd2f91317",
+    "placeSha256": "281cd70fc45b491cd337280590ccf535b0b2ba9a9703d4f37be04ae727db9355",
+    "briefSha256": "067f1ed5ed5d1efb02f793255cc0e84fa2a5f1ee1b1050bce95f581fef2a25b2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2e2886c5fe40b3df3faba89e485644e2fe03739bff9b16ca87555835ea7de59e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8431952662721893,
+        "nearestArtKey": "unesco-801",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Schokland settlement on a low raised bank",
+            "small church with roof turret",
+            "cluster of steep red roofs above flat fields"
+        ],
+        "notes": "Steep red roofs cluster on a low raised bank above striped flat fields. A small church with a square roof turret rises behind them.",
+        "inputBinding": [
+            "20b8d0e6714d42542b23f8bd68c61bcc9028beaa42d5ff93fceee8fbd2f91317",
+            "281cd70fc45b491cd337280590ccf535b0b2ba9a9703d4f37be04ae727db9355",
+            "067f1ed5ed5d1efb02f793255cc0e84fa2a5f1ee1b1050bce95f581fef2a25b2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2e2886c5fe40b3df3faba89e485644e2fe03739bff9b16ca87555835ea7de59e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Droogmakerij de Beemster (Beemster Polder)",
+                    "Ir.D.F. Woudagemaal (D.F. Wouda Steam Pumping Station)",
+                    "Schokland and Surroundings",
+                    "Eisinga Planetarium in Franeker",
+                    "Colonies of Benevolence"
+                ],
+                "selectedCandidate": "Schokland and Surroundings",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Schokland and Surroundings",
+                "inputBinding": [
+                    "20b8d0e6714d42542b23f8bd68c61bcc9028beaa42d5ff93fceee8fbd2f91317",
+                    "281cd70fc45b491cd337280590ccf535b0b2ba9a9703d4f37be04ae727db9355",
+                    "067f1ed5ed5d1efb02f793255cc0e84fa2a5f1ee1b1050bce95f581fef2a25b2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2e2886c5fe40b3df3faba89e485644e2fe03739bff9b16ca87555835ea7de59e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "36fcee4ec8c4e31d52ca4a945165158ac3c2c7d01a7003473973210892df53a2"
+            }
+        ]
+    }
+}

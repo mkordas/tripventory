@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1480",
+    "svgSha256": "c439040c052179a30b2062dfb43e00449b88ce9c67a7e453733a501c116d37cc",
+    "placeSha256": "003a010d513f602349a8cf8daac2df87487b06471eacc668d510397ed85dea3c",
+    "briefSha256": "110c1a7c064a204e064c06af7d9ecb39623be642d756963ea36981651ad3f7f3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a03f63b050defa33f70e75d552851b97347a848cefdc5e32ff3d3b72dbaccdd1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.832579185520362,
+        "nearestArtKey": "unesco-1262",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stepped Art Deco corner tower with a rounded ribbed crown",
+            "projecting entrance canopy",
+            "curving horizontal window bands on the wing"
+        ],
+        "notes": "The corner rises in steps to a ribbed tower with a rounded crown. A broad canopy projects over the entrance beside the curved horizontal window bands of the right wing.",
+        "inputBinding": [
+            "c439040c052179a30b2062dfb43e00449b88ce9c67a7e453733a501c116d37cc",
+            "003a010d513f602349a8cf8daac2df87487b06471eacc668d510397ed85dea3c",
+            "110c1a7c064a204e064c06af7d9ecb39623be642d756963ea36981651ad3f7f3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a03f63b050defa33f70e75d552851b97347a848cefdc5e32ff3d3b72dbaccdd1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "central face between two outward profiles",
+                    "two unequal polygonal stone towers with broken open crowns",
+                    "tiered monolith within a deep rock cutting",
+                    "stepped Art Deco corner tower with a rounded ribbed crown",
+                    "ribbed dome above a clock gable"
+                ],
+                "selectedCandidate": "stepped Art Deco corner tower with a rounded ribbed crown",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "stepped Art Deco corner tower with a rounded ribbed crown",
+                "inputBinding": [
+                    "c439040c052179a30b2062dfb43e00449b88ce9c67a7e453733a501c116d37cc",
+                    "003a010d513f602349a8cf8daac2df87487b06471eacc668d510397ed85dea3c",
+                    "110c1a7c064a204e064c06af7d9ecb39623be642d756963ea36981651ad3f7f3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a03f63b050defa33f70e75d552851b97347a848cefdc5e32ff3d3b72dbaccdd1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1a621cbe280de7b656a12edec90f4f9b279a8899121c0da67082665648317668"
+            }
+        ]
+    }
+}

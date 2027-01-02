@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-carlsbad-caverns",
+    "svgSha256": "9cfc1be482fe1426cdc6bb12d6eb923e0ad3ab6cfce0b75ba953c822766d430a",
+    "placeSha256": "9af5b303bff696bd74355682cec97d6d0545859c60b20f643dedecf0f225acb7",
+    "briefSha256": "003caa1e0198406a35fe5189fc52ae280f765262b0cfc820712170db4f473cb5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ad330d69164d13fdbfdaae1a4f6a95665b6c31416a93b6ee697d16f0b72f1204",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6147540983606558,
+        "nearestArtKey": "sight-fushimi-inari",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall knobbly Rock of Ages stalagmite",
+            "lower cones rising from the chamber floor",
+            "fringe of hanging stalactites"
+        ],
+        "notes": "The knobbly segmented column rises on the right above smaller floor cones, opposite a hanging fringe of thin stalactites.",
+        "inputBinding": [
+            "9cfc1be482fe1426cdc6bb12d6eb923e0ad3ab6cfce0b75ba953c822766d430a",
+            "9af5b303bff696bd74355682cec97d6d0545859c60b20f643dedecf0f225acb7",
+            "003caa1e0198406a35fe5189fc52ae280f765262b0cfc820712170db4f473cb5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ad330d69164d13fdbfdaae1a4f6a95665b6c31416a93b6ee697d16f0b72f1204",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad scalloped ice curtain",
+                    "regular vertical basalt columns",
+                    "tall knobbly Rock of Ages stalagmite",
+                    "low horizontal limestone corridor",
+                    "pink-lit ice towers"
+                ],
+                "selectedCandidate": "tall knobbly Rock of Ages stalagmite",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "tall knobbly Rock of Ages stalagmite",
+                "inputBinding": [
+                    "9cfc1be482fe1426cdc6bb12d6eb923e0ad3ab6cfce0b75ba953c822766d430a",
+                    "9af5b303bff696bd74355682cec97d6d0545859c60b20f643dedecf0f225acb7",
+                    "003caa1e0198406a35fe5189fc52ae280f765262b0cfc820712170db4f473cb5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ad330d69164d13fdbfdaae1a4f6a95665b6c31416a93b6ee697d16f0b72f1204",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "48b617318ffc92fc0f75d15232bc22947a0b0bafdfcf8d0824433aa17fd2643e"
+            }
+        ]
+    }
+}

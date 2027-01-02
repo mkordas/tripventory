@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1398",
+    "svgSha256": "a294da04f6ea0ffe36f8a796451c32f43226086cbecf6fcc6616e9277fe73adb",
+    "placeSha256": "58a14216701d280820720e9147547ab6a94ba620ea10ee99744307c8a463342a",
+    "briefSha256": "6a14ded3a007aee009831302333a2c7b563df9914b2294ff8af158e1c33613a9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "62b8f52593070e3ea14372505072405485fdfc6fe118468901455ab7da52974c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8447488584474886,
+        "nearestArtKey": "unesco-1305",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "slender brick tomb tower under a steep cone",
+            "long projecting angular ribs",
+            "narrow arched doorway near the base"
+        ],
+        "notes": "A steep cone caps the slender tower. Alternating angular ribs run the length of the shaft to the narrow arched entrance at its foot.",
+        "inputBinding": [
+            "a294da04f6ea0ffe36f8a796451c32f43226086cbecf6fcc6616e9277fe73adb",
+            "58a14216701d280820720e9147547ab6a94ba620ea10ee99744307c8a463342a",
+            "6a14ded3a007aee009831302333a2c7b563df9914b2294ff8af158e1c33613a9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "62b8f52593070e3ea14372505072405485fdfc6fe118468901455ab7da52974c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Trans-Iranian Railway",
+                    "Alamūt Castle and Related Fortifications",
+                    "Golestan Palace",
+                    "Gonbad-e Qābus",
+                    "The Persian Caravanserai"
+                ],
+                "selectedCandidate": "Gonbad-e Qābus",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Gonbad-e Qābus",
+                "inputBinding": [
+                    "a294da04f6ea0ffe36f8a796451c32f43226086cbecf6fcc6616e9277fe73adb",
+                    "58a14216701d280820720e9147547ab6a94ba620ea10ee99744307c8a463342a",
+                    "6a14ded3a007aee009831302333a2c7b563df9914b2294ff8af158e1c33613a9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "62b8f52593070e3ea14372505072405485fdfc6fe118468901455ab7da52974c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1e6772c9a87d92245c8137a7033acfa9f3e917efbd263ff5c08e74b8cf3f24d3"
+            }
+        ]
+    }
+}

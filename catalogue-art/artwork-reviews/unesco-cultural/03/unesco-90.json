@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-90",
+    "svgSha256": "1871f581979517ea5f193ed44fcf119980188d0b4323c5587181f59d7db80dd2",
+    "placeSha256": "80e3b0fafe2ced95a7fe28da26efbacc9c44dab37f4a95b50025eb2e6f62488b",
+    "briefSha256": "7577a0d77b1eb23aadf886ab6e82b635f758788f779a577399c244b0a80a12df",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f9666dc54f1f5bac68f91b25e578ea0c9139ede985c91c8928e167ab5ee76d15",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7246376811594202,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8372093023255814,
+        "nearestArtKey": "sight-skogafoss",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "single surviving arch across a narrow street",
+            "roofless walls in block courses",
+            "fallen blocks on sandy ground"
+        ],
+        "notes": "Rough block walls converge on one arch. Loose angular stones interrupt the strip of bright sand along the lane.",
+        "inputBinding": [
+            "1871f581979517ea5f193ed44fcf119980188d0b4323c5587181f59d7db80dd2",
+            "80e3b0fafe2ced95a7fe28da26efbacc9c44dab37f4a95b50025eb2e6f62488b",
+            "7577a0d77b1eb23aadf886ab6e82b635f758788f779a577399c244b0a80a12df",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f9666dc54f1f5bac68f91b25e578ea0c9139ede985c91c8928e167ab5ee76d15",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "small rectangular tomb opening",
+                    "high buttressed enclosure wall",
+                    "three overlapping main pyramids",
+                    "square lower tower and cylindrical shaft with outside stair",
+                    "single surviving arch across a narrow street"
+                ],
+                "selectedCandidate": "single surviving arch across a narrow street",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "single surviving arch across a narrow street",
+                "inputBinding": [
+                    "1871f581979517ea5f193ed44fcf119980188d0b4323c5587181f59d7db80dd2",
+                    "80e3b0fafe2ced95a7fe28da26efbacc9c44dab37f4a95b50025eb2e6f62488b",
+                    "7577a0d77b1eb23aadf886ab6e82b635f758788f779a577399c244b0a80a12df",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f9666dc54f1f5bac68f91b25e578ea0c9139ede985c91c8928e167ab5ee76d15",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "16f2b4944aa5bbb822634002c6969ecb2f0a37834c1659ed1b154a058a6cc520"
+            }
+        ]
+    }
+}

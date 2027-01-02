@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="terracotta,copper">
+  <g id="backdrop">
+    <path class="t-light" d="M3 70L17 58L36 68H88L92 83L64 91L33 89L4 82Z"/>
+    <path class="t-mid" d="M4 79L48 74L91 82L58 85L19 83Z"/>
+    <path class="t-foliage" d="M5 69Q2 54 12 55Q17 52 21 65L21 80L9 79ZM82 79Q84 65 88 69Q96 66 91 81Z"/>
+    <path class="t-shade" d="M9 84L45 80L29 85ZM52 91L69 81L63 88Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a1" d="M14 63L18 22L28 6L38 22L42 61Z"/>
+    <path class="t-ink" d="M18 22L28 24L28 62H14ZM28 24L38 22L41 58L28 62Z"/>
+    <path class="t-mid" d="M28 24L38 22L41 58L28 62Z"/>
+    <path class="t-a2" d="M18 22L28 5L38 22L28 24Z"/>
+    <path class="t-paper" d="M20.0 25h2.4v4.2h-2.4ZM24.0 25h2.4v4.2h-2.4ZM30.0 25h2.4v4.2h-2.4ZM34.0 25h2.4v4.2h-2.4ZM19.35 31h2.4v4.2h-2.4ZM23.65 31h2.4v4.2h-2.4ZM30.35 31h2.4v4.2h-2.4ZM34.65 31h2.4v4.2h-2.4ZM18.7 37h2.4v4.2h-2.4ZM23.3 37h2.4v4.2h-2.4ZM30.7 37h2.4v4.2h-2.4ZM35.3 37h2.4v4.2h-2.4ZM18.05 43h2.4v4.2h-2.4ZM22.95 43h2.4v4.2h-2.4ZM31.05 43h2.4v4.2h-2.4ZM35.95 43h2.4v4.2h-2.4ZM17.4 49h2.4v4.2h-2.4ZM22.6 49h2.4v4.2h-2.4ZM31.4 49h2.4v4.2h-2.4ZM36.6 49h2.4v4.2h-2.4Z"/>
+    <path class="t-brick" d="M17 22L28 23L39 22V23.6L28 25L17 23.6ZM16 28L28 29L40 28V29.6L28 31L16 29.6ZM15 34L28 35L41 34V35.6L28 37L15 35.6ZM14 40L28 41L42 40V41.6L28 43L14 41.6ZM13 46L28 47L43 46V47.6L28 49L13 47.6ZM12 52L28 53L44 52V53.6L28 55L12 53.6Z"/>
+    <path class="t-shade" d="M11 75V54H29L59 42L77 50V81L51 84Z"/>
+    <path class="t-ink" d="M12 56H28V74H12ZM28 56L56 45V82L28 76Z"/>
+    <path class="t-a1" d="M8 54L14 50L28 52L57 40V45L28 57L8 56Z"/>
+    <path class="t-mid" d="M52 83V41L61 43V40L70 35L79 40V43L84 44V80Z"/>
+    <path class="t-a1" d="M56 83V42L61 44L70 36L79 44L83 45V80Z"/>
+    <path class="t-ink" d="M62 82V42L70 38L78 43V81Z"/>
+    <path class="t-paper" d="M64 52C64 44.00 76 44.00 76 52C76 60.00 64 60.00 64 52ZM63 82v-11c0 -4.02 6 -4.02 6 0V82ZM71 81v-10c0 -4.02 6 -4.02 6 0V81Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-shade" d="M66 52C66 46.67 74 46.67 74 52C74 57.33 66 57.33 66 52Z"/>
+    <path class="t-paper" d="M69 48H71V56H69ZM66 51H74V53H66ZM15 58h2v4h-2ZM20 58h2v4h-2ZM25 58h2v4h-2Z"/>
+    <path class="t-mid" d="M13 65H28L52 58V61L28 67H13Z"/>
+    <path class="t-paper" d="M30 73v-6c0 -2.01 3 -2.01 3 0V73ZM36 74v-7c0 -2.01 3 -2.01 3 0V74ZM42 75v-8c0 -2.01 3 -2.01 3 0V75ZM48 76v-9c0 -2.01 3 -2.01 3 0V76ZM17 75v-6c0 -4.02 6 -4.02 6 0V75ZM62 60h2v4h-2ZM66 60h2v4h-2ZM70 60h2v4h-2ZM74 60h2v4h-2Z"/>
+    <path class="t-brick" d="M29 56L31 55V76H29ZM37 53L40 52V78H37ZM46 50L49 49V81H46ZM52 42L56 40V83H52Z"/>
+    <path class="t-shade" d="M20 22L28 5L27 23Z"/>
+    <path class="t-ink" d="M59 66H80V68H59Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" d="M58 58H81V60H58ZM28 76L57 81L55 84L28 79Z"/>
+  </g>
+</svg>

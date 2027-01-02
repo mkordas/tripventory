@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1185",
+  "placeSha256": "5887a987cea8354cb904986e6a078016d7220691eaed47af89764ff36a57844c",
+  "briefSha256": "353f8a2e68b226d0fa2a14260e61e82027222b15d6e9c39d27fbb6c3e05cd8f9",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wooden_printing_press_%2826081311682%29.jpg",
+      "title": "Wooden printing press (26081311682).jpg",
+      "author": "Thomas Quine",
+      "licence": "CC BY 2.0",
+      "attribution": "Wooden printing press (26081311682).jpg — Thomas Quine, CC BY 2.0",
+      "features": [
+        "upright timber screw press",
+        "projecting sliding bed and hand lever"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Atelier_Imprimerie_Plantin-Moretus.jpg",
+      "title": "Atelier Imprimerie Plantin-Moretus.jpg",
+      "author": "Codex",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Atelier Imprimerie Plantin-Moretus.jpg — Codex, CC BY-SA 3.0",
+      "features": [
+        "upright timber screw press",
+        "sloping compartmented type case"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lead_type_case_%2825598835882%29.jpg",
+      "title": "Lead type case (25598835882).jpg",
+      "author": "Thomas Quine",
+      "licence": "CC BY 2.0",
+      "attribution": "Lead type case (25598835882).jpg — Thomas Quine, CC BY 2.0",
+      "features": [
+        "sloping compartmented type case"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

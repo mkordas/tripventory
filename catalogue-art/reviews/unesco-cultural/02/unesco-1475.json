@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1475",
+  "placeSha256": "5b570bce4e1a3f98a6616c07dd336d5123fcd4ddf3ba87756d6c4a421af8140b",
+  "briefSha256": "d7499d5fcf544fd9c8170a78d03b668309111b7cc0f31a781590910bb788d78a",
+  "author": "Codex /root/east10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aloba_Arch_in_the_Ennedi_Mountains_-_northeastern_Chad_2015.jpg",
+      "title": "Aloba Arch in the Ennedi Mountains - northeastern Chad 2015.jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Aloba Arch in the Ennedi Mountains - northeastern Chad 2015.jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "high irregular sandstone arch",
+        "steep right buttress",
+        "flat sandy floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aloba_T15b_5831b_Stefan_Kroepelin.JPG",
+      "title": "Aloba T15b 5831b Stefan Kroepelin.JPG",
+      "author": "AmIdRe",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aloba T15b 5831b Stefan Kroepelin.JPG — AmIdRe, CC BY-SA 4.0",
+      "features": [
+        "high irregular sandstone arch",
+        "flat sandy floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

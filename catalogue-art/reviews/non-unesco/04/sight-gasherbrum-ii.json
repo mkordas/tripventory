@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-gasherbrum-ii",
+  "placeSha256": "f52b6892c3d4e24ebe510964763bc1e10c52a1707eb18fceb8377329a14dc228",
+  "briefSha256": "a0ec4928b557c6c56777541ce4fed803d86fff865f1ae94c5aba581ac35eb93f",
+  "author": "Codex /root/peaks4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gasherbrum2.jpg",
+      "title": "Gasherbrum2.jpg",
+      "author": "Olaf Rieck",
+      "licence": "Public Domain",
+      "attribution": "Gasherbrum2.jpg — Olaf Rieck, Public Domain",
+      "features": [
+        "single snow pyramid above a long rising ridge",
+        "high broken ice wall below",
+        "small expedition tents on the ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:G2RMHK.jpg",
+      "title": "G2RMHK.jpg",
+      "author": "derivative work: Rupert Pupkin (talk) Gasherbrum2.jpg: Olaf Rieck",
+      "licence": "Public Domain",
+      "attribution": "G2RMHK.jpg — derivative work: Rupert Pupkin (talk) Gasherbrum2.jpg: Olaf Rieck, Public domain",
+      "features": [
+        "single snow pyramid above a long rising ridge",
+        "high broken ice wall below",
+        "small expedition tents on the ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

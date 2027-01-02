@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1226",
+  "placeSha256": "a05ada6430180ff17e01a8f95bc07720303216c713177667dcb1bd6498603f8d",
+  "briefSha256": "a0d68920387d33403e9bfd949ab77dded035726bb5810b2153533b1eda47e303",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1226-002",
+    "rationale": "Wassu stone circles — The stones stand in an open clearing at Wassu."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wassu_Stone_Circle.jpg",
+      "title": "Wassu Stone Circle.jpg",
+      "author": "Niels Broekzitter https://www.flickr.com/people/nbroekzitter86/",
+      "licence": "CC BY 2.0",
+      "attribution": "Wassu Stone Circle.jpg — Niels Broekzitter https://www.flickr.com/people/nbroekzitter86/, CC BY 2.0",
+      "features": [
+        "ring of upright laterite pillars",
+        "weathered cylindrical tops",
+        "dry open ground"
+      ],
+      "representativeComponent": "Wassu stone circles",
+      "componentScope": "COMPONENT",
+      "componentRef": "1226-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wassu_Stone_Cirles_shaunamullally_01.jpg",
+      "title": "Wassu Stone Cirles shaunamullally 01.jpg",
+      "author": "shaunamullally",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Wassu Stone Cirles shaunamullally 01.jpg — shaunamullally, CC BY-SA 2.0",
+      "features": [
+        "ring of upright laterite pillars",
+        "weathered cylindrical tops",
+        "dry open ground"
+      ],
+      "representativeComponent": "Wassu stone circles",
+      "componentScope": "COMPONENT",
+      "componentRef": "1226-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wassu_Stone_Cirles_shaunamullally_02.jpg",
+      "title": "Wassu Stone Cirles shaunamullally 02.jpg",
+      "author": "shaunamullally",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Wassu Stone Cirles shaunamullally 02.jpg — shaunamullally, CC BY-SA 2.0",
+      "features": [
+        "ring of upright laterite pillars",
+        "weathered cylindrical tops",
+        "dry open ground"
+      ],
+      "representativeComponent": "Wassu stone circles",
+      "componentScope": "COMPONENT",
+      "componentRef": "1226-002"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1569",
+    "svgSha256": "6a73dc874eac4b62d7c34a6c93b6498e78d66d0e7d6c49366e294bd728c64dc7",
+    "placeSha256": "d05e8a406c4702d4a475494429ac2f3681600a8251856c153476b4e46ca684dd",
+    "briefSha256": "eb0d0bbf1586c3c14b88f6ba604ecc1ec2688b99edd2530825a22e5d13c0faa3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a852b7c9503297bafa5e9d839375e90f53793a9b0b9edf23d70c797d3791d9ec",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8456375838926175,
+        "nearestArtKey": "unesco-312",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "six Corinthian columns under the triangular pediment",
+            "high podium and frontal stair",
+            "engaged columns along the long cella wall"
+        ],
+        "notes": "Six front columns with simplified flaring capitals support the triangular pediment. The raised podium has a broad frontal staircase and the right cella wall shows repeated attached shafts.",
+        "inputBinding": [
+            "6a73dc874eac4b62d7c34a6c93b6498e78d66d0e7d6c49366e294bd728c64dc7",
+            "d05e8a406c4702d4a475494429ac2f3681600a8251856c153476b4e46ca684dd",
+            "eb0d0bbf1586c3c14b88f6ba604ecc1ec2688b99edd2530825a22e5d13c0faa3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a852b7c9503297bafa5e9d839375e90f53793a9b0b9edf23d70c797d3791d9ec",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c316a89cf877",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Pont du Gard (Roman Aqueduct)",
+                    "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge",
+                    "The Maison Carrée of Nîmes",
+                    "Arles, Roman and Romanesque Monuments",
+                    "Roman Theatre and its Surroundings and the \"Triumphal Arch\" of Orange"
+                ],
+                "selectedCandidate": "The Maison Carrée of Nîmes",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "The Maison Carrée of Nîmes",
+                "inputBinding": [
+                    "f66c42477ee0b09dc63dc40ba28f255bac0785213bd243626ff43b71e6f59e09",
+                    "d05e8a406c4702d4a475494429ac2f3681600a8251856c153476b4e46ca684dd",
+                    "eb0d0bbf1586c3c14b88f6ba604ecc1ec2688b99edd2530825a22e5d13c0faa3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a852b7c9503297bafa5e9d839375e90f53793a9b0b9edf23d70c797d3791d9ec",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "75a762c50ab642201c375a54b39e3de37d0666f01b156a2f49921006cdfec799"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Pont du Gard (Roman Aqueduct)",
+                    "The Maison Carrée of Nîmes",
+                    "Arles, Roman and Romanesque Monuments",
+                    "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge",
+                    "Roman Theatre and its Surroundings and the \"Triumphal Arch\" of Orange"
+                ],
+                "selectedCandidate": "The Maison Carrée of Nîmes",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24b",
+                "testId": "g4-c316a89cf877",
+                "expectedAnswer": "The Maison Carrée of Nîmes",
+                "inputBinding": [
+                    "6a73dc874eac4b62d7c34a6c93b6498e78d66d0e7d6c49366e294bd728c64dc7",
+                    "d05e8a406c4702d4a475494429ac2f3681600a8251856c153476b4e46ca684dd",
+                    "eb0d0bbf1586c3c14b88f6ba604ecc1ec2688b99edd2530825a22e5d13c0faa3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a852b7c9503297bafa5e9d839375e90f53793a9b0b9edf23d70c797d3791d9ec",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "75a762c50ab642201c375a54b39e3de37d0666f01b156a2f49921006cdfec799"
+            }
+        ]
+    }
+}

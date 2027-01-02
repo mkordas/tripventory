@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1356",
+    "svgSha256": "1a5e8bfadfedc396d9a1d8fa77a09be762b6c968aa572285f3b53defe75e6a65",
+    "placeSha256": "492695d00cb7bae851b40960db73837ef5eb3789e1a1c7f6cbe53afc39077d2c",
+    "briefSha256": "4df87e751bbd6100fcecf9f7c6bdf719dde1c0c9939f7fcb9a4dcf8f4a5c8c61",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a095969a44a1df683f1df263deea2b3402926d4634fcd5c04d91822fe8c132d0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7359601449275361,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8359375,
+        "nearestArtKey": "sight-glacier-national-park",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rounded forested summit rising behind a nearer ridge",
+            "mist in the wooded valley",
+            "epiphyte rosette on a branching trunk"
+        ],
+        "notes": "A rounded mountain rises beyond overlapping wooded ridges and pale valley mist. A pointed rosette grows on the forked foreground branch.",
+        "inputBinding": [
+            "1a5e8bfadfedc396d9a1d8fa77a09be762b6c968aa572285f3b53defe75e6a65",
+            "492695d00cb7bae851b40960db73837ef5eb3789e1a1c7f6cbe53afc39077d2c",
+            "4df87e751bbd6100fcecf9f7c6bdf719dde1c0c9939f7fcb9a4dcf8f4a5c8c61",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a095969a44a1df683f1df263deea2b3402926d4634fcd5c04d91822fe8c132d0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Camagüey",
+                    "San Pedro de la Roca Castle, Santiago de Cuba",
+                    "Blue and John Crow Mountains",
+                    "Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba",
+                    "The Archaeological Ensemble of 17th Century Port Royal"
+                ],
+                "selectedCandidate": "Blue and John Crow Mountains",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Blue and John Crow Mountains",
+                "inputBinding": [
+                    "1a5e8bfadfedc396d9a1d8fa77a09be762b6c968aa572285f3b53defe75e6a65",
+                    "492695d00cb7bae851b40960db73837ef5eb3789e1a1c7f6cbe53afc39077d2c",
+                    "4df87e751bbd6100fcecf9f7c6bdf719dde1c0c9939f7fcb9a4dcf8f4a5c8c61",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a095969a44a1df683f1df263deea2b3402926d4634fcd5c04d91822fe8c132d0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9bf797f243a00390cac22eb665f179b35514c39fd06b1fd3fd40378e8fe9a56a"
+            }
+        ]
+    }
+}

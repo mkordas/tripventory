@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1066",
+    "svgSha256": "dc9f940a9c6b9a3444a176cff494c54e1714daf472ef64bf3ee127a586fa0bdd",
+    "placeSha256": "79603608ef1f9a594af8210e52cdca935531c5809a08f02346af8d6fc7861d2c",
+    "briefSha256": "23787e397c4d8b7c4a9401fcdfb190a21038178458f2c9edb0c67a35a445241b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4ed2269b13d584b70cd49ea20a57ff0e2dae0cb3868fb4adb2d4c0e5549a21f7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8473451327433629,
+        "nearestArtKey": "sight-sutherland-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "round keep above the near castle roofs",
+            "broad Rhine curving behind the spur",
+            "steep exposed bluff above the far bend"
+        ],
+        "notes": "A cylindrical keep rises over the left foreground roofs. The river bends behind the green spur beneath a steep pale rock face on the far bank.",
+        "inputBinding": [
+            "dc9f940a9c6b9a3444a176cff494c54e1714daf472ef64bf3ee127a586fa0bdd",
+            "79603608ef1f9a594af8210e52cdca935531c5809a08f02346af8d6fc7861d2c",
+            "23787e397c4d8b7c4a9401fcdfb190a21038178458f2c9edb0c67a35a445241b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4ed2269b13d584b70cd49ea20a57ff0e2dae0cb3868fb4adb2d4c0e5549a21f7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Abbey and Altenmünster of Lorsch",
+                    "Upper Middle Rhine Valley",
+                    "Roman Monuments, Cathedral of St Peter and Church of Our Lady in Trier",
+                    "ShUM Sites of Speyer, Worms and Mainz",
+                    "Mathildenhöhe Darmstadt"
+                ],
+                "selectedCandidate": "Upper Middle Rhine Valley",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Upper Middle Rhine Valley",
+                "inputBinding": [
+                    "dc9f940a9c6b9a3444a176cff494c54e1714daf472ef64bf3ee127a586fa0bdd",
+                    "79603608ef1f9a594af8210e52cdca935531c5809a08f02346af8d6fc7861d2c",
+                    "23787e397c4d8b7c4a9401fcdfb190a21038178458f2c9edb0c67a35a445241b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4ed2269b13d584b70cd49ea20a57ff0e2dae0cb3868fb4adb2d4c0e5549a21f7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b7ddccd1fc554d0a6cc7eb85e934f4fce0b68ec711dce5194afd1724952f668d"
+            }
+        ]
+    }
+}

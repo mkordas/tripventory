@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-782",
+  "placeSha256": "c96835174c40d326062a62f08fd29e108ebc8d1edd2306481d5cc833adee25df",
+  "briefSha256": "68631299f4bcb5c4a443c66bc547a488f951bfcc7433fbda2e73c3a76e286003",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lonja_Techo_Fisheye.jpg",
+      "title": "Lonja Techo Fisheye.jpg",
+      "author": "Rafesmar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lonja Techo Fisheye.jpg — Rafesmar, CC BY-SA 4.0",
+      "features": [
+        "helical stone shafts branching directly into vault ribs",
+        "interlocking star vaults",
+        "pierced hanging lamps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Valencia%2C_loggia_della_seta%2C_interno%2C_sala_delle_contrattazioni%2C_01%2C0.jpg",
+      "title": "Valencia, loggia della seta, interno, sala delle contrattazioni, 01,0.jpg",
+      "author": "Francesco Bini",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Valencia, loggia della seta, interno, sala delle contrattazioni, 01,0.jpg — Francesco Bini, CC BY-SA 4.0",
+      "features": [
+        "helical stone shafts branching directly into vault ribs",
+        "interlocking star vaults",
+        "pierced hanging lamps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

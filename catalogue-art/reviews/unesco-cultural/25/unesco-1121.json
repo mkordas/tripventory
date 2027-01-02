@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1121",
+  "placeSha256": "64e3cc195c0e88fee25f70bcf2259da83428be32b612e1f3395d8b5889c66c23",
+  "briefSha256": "46134b20d709f60093307789b8f52e3d098f187851b96465d625f05bdae63881",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Coffee cultivation across the Colombian landscape — A close coffee branch identifies the crop on the hills across the whole property."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cafetales%2C_en_Colombia.jpg",
+      "title": "Cafetales, en Colombia.jpg",
+      "author": "Triángulo del Café Travel",
+      "licence": "CC BY 2.0",
+      "attribution": "Cafetales, en Colombia.jpg — Triángulo del Café Travel, CC BY 2.0",
+      "features": [
+        "steep coffee hills with planted rows",
+        "scattered tall ridge trees"
+      ],
+      "representativeComponent": "Coffee cultivation across the Colombian landscape",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:El_%C3%81guila_%285%29%2C_Valle%2C_Colombia.JPG",
+      "title": "El Águila (5), Valle, Colombia.JPG",
+      "author": "Hoako",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "El Águila (5), Valle, Colombia.JPG — Hoako, CC BY-SA 3.0",
+      "features": [
+        "steep coffee hills with planted rows",
+        "clusters of coffee cherries among pointed leaves"
+      ],
+      "representativeComponent": "Coffee cultivation across the Colombian landscape",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

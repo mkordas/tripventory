@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1213",
+    "svgSha256": "f7eeea2e137d231168a9526a0faba66d77750db908cb9cfb5d002fa90c4c1663",
+    "placeSha256": "317caa3d7c43575489119b613cdacdeb919e878ed6e29938d730a5419dfffb28",
+    "briefSha256": "99a4e54a9e60ddde15c17f38e770331342c7ef2116bb59ea7c41d188a7af933d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cce6ad23d2a284946117c6b3674ade452b949aead95185ab07a88dd6d27efb1c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.847457627118644,
+        "nearestArtKey": "sight-fushimi-inari",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "giant panda with rounded ears and dark eye patches",
+            "bamboo leaves held to the mouth",
+            "dark forepaws across the chest"
+        ],
+        "notes": "Rounded ears and dark eye patches frame a tilted face. Dark paws fold over the chest and lift a leafy bamboo stem to the mouth.",
+        "inputBinding": [
+            "f7eeea2e137d231168a9526a0faba66d77750db908cb9cfb5d002fa90c4c1663",
+            "317caa3d7c43575489119b613cdacdeb919e878ed6e29938d730a5419dfffb28",
+            "99a4e54a9e60ddde15c17f38e770331342c7ef2116bb59ea7c41d188a7af933d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cce6ad23d2a284946117c6b3674ade452b949aead95185ab07a88dd6d27efb1c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three separate nearly parallel rivers",
+                    "steep blunt tower rising from a spur",
+                    "submerged branching trunks crossing clear lake water",
+                    "staircase of scalloped travertine rims",
+                    "giant panda with rounded ears and dark eye patches"
+                ],
+                "selectedCandidate": "giant panda with rounded ears and dark eye patches",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "giant panda with rounded ears and dark eye patches",
+                "inputBinding": [
+                    "f7eeea2e137d231168a9526a0faba66d77750db908cb9cfb5d002fa90c4c1663",
+                    "317caa3d7c43575489119b613cdacdeb919e878ed6e29938d730a5419dfffb28",
+                    "99a4e54a9e60ddde15c17f38e770331342c7ef2116bb59ea7c41d188a7af933d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cce6ad23d2a284946117c6b3674ade452b949aead95185ab07a88dd6d27efb1c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0960b8e0387cdf33c48fd186c5bc255f5d1452ff770369f1c4a06f6b98900509"
+            }
+        ]
+    }
+}

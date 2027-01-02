@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-381",
+  "placeSha256": "a372f3f13426121b118425a649058f0f75ef31ebcf17845bcb9ce9b4f20ed0e0",
+  "briefSha256": "a39d79f77daf85169eb7f743f0a2d44b7b790c9b38933959232142bd7e205921",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "381-001",
+    "rationale": "Old Quarter of the City (381-001) — The university gathers its ornament above two doors at the far end of Salamanca’s courtyard."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:University_of_Salamanca.jpg",
+      "title": "University of Salamanca.jpg",
+      "author": "valyag",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "University of Salamanca.jpg — valyag, CC BY-SA 3.0",
+      "features": [
+        "twin shallow arched doorways",
+        "three stacked carved registers with a central medallion in the lowest",
+        "two tall carved pinnacles"
+      ],
+      "representativeComponent": "Old Quarter of the City (381-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "381-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:University_of_Salamanca_Fray_Luis_de_Leon_edited.jpg",
+      "title": "University of Salamanca Fray Luis de Leon edited.jpg",
+      "author": "Victoria Rachitzky",
+      "licence": "CC BY 2.0",
+      "attribution": "University of Salamanca Fray Luis de Leon edited.jpg — Victoria Rachitzky, CC BY 2.0",
+      "features": [
+        "twin shallow arched doorways",
+        "three stacked carved registers with a central medallion in the lowest",
+        "two tall carved pinnacles"
+      ],
+      "representativeComponent": "Old Quarter of the City (381-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "381-001"
+    }
+  ]
+}

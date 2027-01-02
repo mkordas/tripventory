@@ -1,43 +1,43 @@
 # Living Atlas place-art registry shard unesco-cultural/19 (TV-812; ticket TV-872).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-398	398	unesco-cultural/19	false	BRIEFED		
-unesco-827	827	unesco-cultural/19	false	BRIEFED		
-unesco-93	93	unesco-cultural/19	false	BRIEFED		
-unesco-842	842	unesco-cultural/19	false	BRIEFED		
-unesco-797	797	unesco-cultural/19	false	BRIEFED		
-unesco-712	712	unesco-cultural/19	false	BRIEFED		
+unesco-398	398	unesco-cultural/19	false	REVIEWED	1aaec12f1d8c0b55f179f46ba0af64236dd205d6e7a692cedaf91a8d0ef1b936	
+unesco-827	827	unesco-cultural/19	false	REVIEWED	be3162dd8bc223859e98d17cd35515d6d8d4e5bbbf41406417f0eac2673f98ea	
+unesco-93	93	unesco-cultural/19	false	REVIEWED	b53ecb851be5ccb901f5fc89e5d630bfb78e381e1f55d5eda8d8e0a379c4e1db	
+unesco-842	842	unesco-cultural/19	false	REVIEWED	1dc57850f8bfd9e9c2c0ea30fc1c832534d628753627bf34118171de58d8f4fb	
+unesco-797	797	unesco-cultural/19	false	REVIEWED	94171b010ac35a67f09f061bf402b691538a72ad1341c56be2adedb54b9059c9	
+unesco-712	712	unesco-cultural/19	false	REVIEWED	83691e6fae5a32ce69b716d4c6eb327851c23e19e053a4ba11e38bd1491dac5e	
 sight-colosseum	colosseum	unesco-cultural/19	true	REVIEWED	b34f891f0b6b35966aeb2dc0a747437992049a038f741f5eadb991ab2d2f5af7	
-unesco-830	830	unesco-cultural/19	false	BRIEFED		
-unesco-730	730	unesco-cultural/19	false	BRIEFED		
-unesco-788	788	unesco-cultural/19	false	BRIEFED		
-unesco-1158	1158	unesco-cultural/19	false	BRIEFED		
-unesco-733	733	unesco-cultural/19	false	BRIEFED		
-sight-duomo-florence	duomo-florence	unesco-cultural/19	true	BRIEFED		
-unesco-1730	1730	unesco-cultural/19	false	BRIEFED		
-unesco-1211	1211	unesco-cultural/19	false	BRIEFED		
-unesco-726	726	unesco-cultural/19	false	BRIEFED		
-unesco-550	550	unesco-cultural/19	false	BRIEFED		
-unesco-717	717	unesco-cultural/19	false	BRIEFED		
-unesco-789	789	unesco-cultural/19	false	BRIEFED		
-unesco-828	828	unesco-cultural/19	false	BRIEFED		
-unesco-1538	1538	unesco-cultural/19	false	BRIEFED		
-unesco-1024	1024	unesco-cultural/19	false	BRIEFED		
-unesco-1571	1571	unesco-cultural/19	false	BRIEFED		
-sight-leaning-tower-pisa	leaning-tower-pisa	unesco-cultural/19	true	BRIEFED		
-unesco-1318	1318	unesco-cultural/19	false	BRIEFED		
-unesco-1287	1287	unesco-cultural/19	false	BRIEFED		
-unesco-175	175	unesco-cultural/19	false	BRIEFED		
-unesco-1623	1623	unesco-cultural/19	false	BRIEFED		
-sight-pompeii	pompeii	unesco-cultural/19	true	BRIEFED		
-unesco-826	826	unesco-cultural/19	false	BRIEFED		
-unesco-823	823	unesco-cultural/19	false	BRIEFED		
-unesco-94	94	unesco-cultural/19	false	BRIEFED		
-unesco-1068	1068	unesco-cultural/19	false	BRIEFED		
-unesco-833	833	unesco-cultural/19	false	BRIEFED		
-unesco-1200	1200	unesco-cultural/19	false	BRIEFED		
-unesco-1650	1650	unesco-cultural/19	false	BRIEFED		
-unesco-670	670	unesco-cultural/19	false	BRIEFED		
-unesco-1762	1762	unesco-cultural/19	false	BRIEFED		
-unesco-787	787	unesco-cultural/19	false	BRIEFED		
-unesco-1026	1026	unesco-cultural/19	false	BRIEFED		
+unesco-830	830	unesco-cultural/19	false	REVIEWED	990eef2556cde8cac5f29477455fef62f73c74e86f0a3bf6a77f36a25de041da	
+unesco-730	730	unesco-cultural/19	false	REVIEWED	0c1080f817e2030b6b4c87879186ad38da43fab6a422f722738e72992de11283	
+unesco-788	788	unesco-cultural/19	false	REVIEWED	b84181c90b2a4395bd459d317afd8f06c04f49abd246433575650921ebe91e73	
+unesco-1158	1158	unesco-cultural/19	false	REVIEWED	0239a94fe0c4d2aa41722506b20ac7e6b62de92c46601bb6cef2ada9031eb3d6	
+unesco-733	733	unesco-cultural/19	false	REVIEWED	a610ba4a68fc34e5fe560f146438729324ca96ddf6e9b1ad61d4cbe566ffb1e9	
+sight-duomo-florence	duomo-florence	unesco-cultural/19	true	REVIEWED	9937b5a5317991f77aaebc3ecbc6536916d2a9d2728e00fb6a339c29c4bc25ed	
+unesco-1730	1730	unesco-cultural/19	false	REVIEWED	37d8cd28e20bafadd20728d38d1f1981742e38381732b084cd377bbdc7917863	
+unesco-1211	1211	unesco-cultural/19	false	REVIEWED	25ccf14c22f51974a8f23421acf0465abc876a069226cc3611dca12539f18f51	
+unesco-726	726	unesco-cultural/19	false	REVIEWED	9d4fe3342de463530be45e43d352a92dbca92712dd90c673403b81663308636c	
+unesco-550	550	unesco-cultural/19	false	REVIEWED	447ecf727fe9f70cd526ed1105705772d65a08f0326f3a9de223f3feebe8e9d4	
+unesco-717	717	unesco-cultural/19	false	REVIEWED	9341f3e230825ad6271c016a50089b59b6e641eeef696bfd349f287966fd1d5e	
+unesco-789	789	unesco-cultural/19	false	REVIEWED	14b5728fdc050ad8a31add4c732a19b68b3329101c238637942ee54e569e3e6e	
+unesco-828	828	unesco-cultural/19	false	REVIEWED	6bf60b3c2d2c32c44b27fb1a27adcf7a20dab05c944d0809f77f5f78e6bd6567	
+unesco-1538	1538	unesco-cultural/19	false	REVIEWED	cbe2f5d8475cad71d419d8f8343231a8a2aee082abd4bfe4e35325e0ef9793f4	
+unesco-1024	1024	unesco-cultural/19	false	REVIEWED	b9fc4414e8166430d1bb417cdd52bbd43728f5628851536a0794b65f9fc08cdd	
+unesco-1571	1571	unesco-cultural/19	false	REVIEWED	a743d0ddfc5a1fe746eb92c4cc2bb16a3b27e8ad2730365cf2d6c1f79425a49d	
+sight-leaning-tower-pisa	leaning-tower-pisa	unesco-cultural/19	true	REVIEWED	5e0bc02e8b8e19b0226ba76705d09e6c9d9ae5ef89caeece1c082e73d78ae7d5	
+unesco-1318	1318	unesco-cultural/19	false	REVIEWED	d7eb8ad9f9940b865a39ccc2d4daf7f2b7202b8ebd0838b5546acbc73c1b0bd7	
+unesco-1287	1287	unesco-cultural/19	false	REVIEWED	96385de6329cafca3af41f078a0e8d10e06d2bf7c345f327b78745817b2994b7	
+unesco-175	175	unesco-cultural/19	false	REVIEWED	f8f48e0bcf7003b7f5cddd14fa398435f5cc71dd44be69981a93abcc893416e3	
+unesco-1623	1623	unesco-cultural/19	false	REVIEWED	d7f9420f42feeaa7e7e2101ed447dd97d0a7f3a6b8dc2734691a2c1d258880a9	
+sight-pompeii	pompeii	unesco-cultural/19	true	REVIEWED	cff01851b66feb796e193b6d0958d74a79e365b53a71d6d3a5ac9e8b4d9c338a	
+unesco-826	826	unesco-cultural/19	false	REVIEWED	36f635d8dc0a25675a8497852bb37c1c31a7de13a6820bfa93cdd5a1e50f992e	
+unesco-823	823	unesco-cultural/19	false	REVIEWED	694e4f10c56661f32e8f37b87e0212ced2c8b5043bb6f8a7706f68180a579275	
+unesco-94	94	unesco-cultural/19	false	REVIEWED	b3b22611d2d128aad55fdc7d69d1d8b90fdc32ae8c83265339e3d03f70c6f561	
+unesco-1068	1068	unesco-cultural/19	false	REVIEWED	56caa56092ef538b35fbb81571ca475a267a01f9eb2ea9d91aba1d73239bf04e	
+unesco-833	833	unesco-cultural/19	false	REVIEWED	ab9894c7e57f5b6ac772c0870aa6428d85e2d41bf869f31ee4e16eda907b7392	
+unesco-1200	1200	unesco-cultural/19	false	REVIEWED	405c4a981fb14f37cef684431b2f4e4c06e00ebba791766bc5ff0570389bf03f	
+unesco-1650	1650	unesco-cultural/19	false	REVIEWED	497a94c26f654e8308e12194ae86f9f9cb5e46a4098af7019433f22d85a771d2	
+unesco-670	670	unesco-cultural/19	false	REVIEWED	19259d596cc80807ce0bb93368a9bad34d0686b2c56908e78d10494978f1d430	
+unesco-1762	1762	unesco-cultural/19	false	REVIEWED	0f931a2cf277a9d5cd9ad415331dd685790d6e69eda34cf4597823acdca3cab6	
+unesco-787	787	unesco-cultural/19	false	REVIEWED	559b8a8dd8a51f4bc86cb091ecc07b5076d9cc1230ef7ae7a59add76ef78bcf9	
+unesco-1026	1026	unesco-cultural/19	false	REVIEWED	4d4e51fedbb810aeede2c1dfcc244156637621818d01576697e55c5253a12bc9	

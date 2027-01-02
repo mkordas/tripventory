@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1431",
+    "svgSha256": "5ed43b6d0c5b28b799af282c17f06d569547a0fecd9be281883b80bf0ec46721",
+    "placeSha256": "5d4c90ce5102ecb670891a6525fa8260c88047bacaa7d0afbb96410640eb1999",
+    "briefSha256": "ef4e7051d21f6350bb3f6b97bc0f81df6810d3beca8e72a6aa1e3c399e809f61",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dc8eff65dbca6e699ec54c2e7cc075d02bc2f4cbd1eab8963028b3603cf39026",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6597938144329897,
+        "nearestArtKey": "sight-crete",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "green sea turtle with long front flippers",
+            "oval shell divided into scutes",
+            "curving tidal sandbank"
+        ],
+        "notes": "A pale tidal sandbank curves under one of the long front flippers. Dark seams divide the oval green shell into scutes.",
+        "inputBinding": [
+            "5ed43b6d0c5b28b799af282c17f06d569547a0fecd9be281883b80bf0ec46721",
+            "5d4c90ce5102ecb670891a6525fa8260c88047bacaa7d0afbb96410640eb1999",
+            "ef4e7051d21f6350bb3f6b97bc0f81df6810d3beca8e72a6aa1e3c399e809f61",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dc8eff65dbca6e699ec54c2e7cc075d02bc2f4cbd1eab8963028b3603cf39026",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Coastal and Marine Ecosystems of the Bijagós Archipelago – Omatí Minhô",
+                    "Gola-Tiwai Complex",
+                    "Niokolo-Koba National Park",
+                    "Djoudj National Bird Sanctuary",
+                    "Mount Nimba Strict Nature Reserve"
+                ],
+                "selectedCandidate": "Coastal and Marine Ecosystems of the Bijagós Archipelago – Omatí Minhô",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Coastal and Marine Ecosystems of the Bijagós Archipelago – Omatí Minhô",
+                "inputBinding": [
+                    "5ed43b6d0c5b28b799af282c17f06d569547a0fecd9be281883b80bf0ec46721",
+                    "5d4c90ce5102ecb670891a6525fa8260c88047bacaa7d0afbb96410640eb1999",
+                    "ef4e7051d21f6350bb3f6b97bc0f81df6810d3beca8e72a6aa1e3c399e809f61",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dc8eff65dbca6e699ec54c2e7cc075d02bc2f4cbd1eab8963028b3603cf39026",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0a072d18dd6842fb942663fcf599452eab6b50473e74a19da47de64b2773b80b"
+            }
+        ]
+    }
+}

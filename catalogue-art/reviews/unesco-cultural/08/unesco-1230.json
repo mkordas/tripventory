@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1230",
+  "placeSha256": "5255a2517291da13189b3246b360f03ee9ce1171f24f021aefb50fb0bf286cee",
+  "briefSha256": "bc5349f8fa3acc64e216fa872764805defb1e29a2d37413a89ff47349749b6da",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kyrgyzstan_Osh_with_Suleiman_Hill.jpg",
+      "title": "Kyrgyzstan Osh with Suleiman Hill.jpg",
+      "author": "Christian Gawron",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kyrgyzstan Osh with Suleiman Hill.jpg — Christian Gawron, CC BY-SA 3.0",
+      "features": [
+        "broken multi-peaked ridge rising over Osh",
+        "blunt steep-sided rock crests",
+        "low city roofs below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Suleiman_Mountain_Throne_-_panoramio.jpg",
+      "title": "Suleiman Mountain Throne - panoramio.jpg",
+      "author": "deactualizator",
+      "licence": "CC BY 3.0",
+      "attribution": "Suleiman Mountain Throne - panoramio.jpg — deactualizator, CC BY 3.0",
+      "features": [
+        "blunt steep-sided rock crests"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sulayman_Mountain_%2848221000386%29.jpg",
+      "title": "Sulayman Mountain (48221000386).jpg",
+      "author": "Kalpak Travel",
+      "licence": "CC BY 2.0",
+      "attribution": "Sulayman Mountain (48221000386).jpg — Kalpak Travel, CC BY 2.0",
+      "features": [
+        "low city roofs below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

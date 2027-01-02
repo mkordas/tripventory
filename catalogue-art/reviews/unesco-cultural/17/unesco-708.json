@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-708",
+  "placeSha256": "9248ac19b351037c0bb0da6c8f9cbf73aeb713941f5c5502617d46cf0b033f26",
+  "briefSha256": "a04e9477d64c181cc5994b5df43a776f15ccebbde4a4c3a7cb5731bbe48f2bc2",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "708-001",
+    "rationale": "Svetitskhoveli Cathedral (708bis-001; pinned 708-001) — Svetitskhoveli stretches across its courtyard beneath a single high cone."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Svetitskhoveli_Cathedral_-_01.jpg",
+      "title": "The Svetitskhoveli Cathedral - 01.jpg",
+      "author": "Moahim",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The Svetitskhoveli Cathedral - 01.jpg — Moahim, CC BY-SA 4.0",
+      "features": [
+        "tall conical roof over a faceted drum",
+        "long stone body with stepped gables",
+        "recessed arches"
+      ],
+      "representativeComponent": "Svetitskhoveli Cathedral (708bis-001; pinned 708-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "708-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Svetitskhoveli_Cathedral_09.23_%283%29.jpg",
+      "title": "Svetitskhoveli Cathedral 09.23 (3).jpg",
+      "author": "Supanut Arunoprayote",
+      "licence": "CC BY 4.0",
+      "attribution": "Svetitskhoveli Cathedral 09.23 (3).jpg — Supanut Arunoprayote, CC BY 4.0",
+      "features": [
+        "tall conical roof over a faceted drum",
+        "long stone body with stepped gables",
+        "recessed arches"
+      ],
+      "representativeComponent": "Svetitskhoveli Cathedral (708bis-001; pinned 708-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "708-001"
+    }
+  ]
+}

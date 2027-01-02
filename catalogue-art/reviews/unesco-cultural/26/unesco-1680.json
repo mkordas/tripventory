@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1680",
+  "placeSha256": "543b66a1cd6f5a3c11985338d7aa0200e5f5a4739a4a806fac1afa8ca5b54c8e",
+  "briefSha256": "3dd33a3855aa8973d5ec9a6f63d63708a28439b4e652021defd9e468041ddd4a",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1680-001",
+    "rationale": "Jodensavanne Settlement (1680-001) — Forest closes around the fragmentary walls in a grassy clearing."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jodensavanne.jpg",
+      "title": "Jodensavanne.jpg",
+      "author": "Brokopondo at Dutch Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Jodensavanne.jpg — Brokopondo at Dutch Wikipedia, Public Domain",
+      "features": [
+        "two freestanding brick gateposts",
+        "low synagogue foundations with a taller window remnant",
+        "forested clearing"
+      ],
+      "representativeComponent": "Jodensavanne Settlement (1680-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1680-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20191129_Suriname_0182_Jodensavanne_sRGB_%2849295410911%29.jpg",
+      "title": "20191129 Suriname 0182 Jodensavanne sRGB (49295410911).jpg",
+      "author": "Dan Lundberg",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "20191129 Suriname 0182 Jodensavanne sRGB (49295410911).jpg — Dan Lundberg, CC BY-SA 2.0",
+      "features": [
+        "two freestanding brick gateposts",
+        "low synagogue foundations with a taller window remnant",
+        "forested clearing"
+      ],
+      "representativeComponent": "Jodensavanne Settlement (1680-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1680-001"
+    }
+  ]
+}

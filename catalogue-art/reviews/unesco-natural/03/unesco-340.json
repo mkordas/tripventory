@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-340",
+  "placeSha256": "5f3911bf8c9a93ea4cbb87a495830e30ca8b5f2b65a3010b1ec28d483fe7038a",
+  "briefSha256": "5e72443ccb8137ea9571649fa162e442362a02976edf7aa7051f7d5bfc46094e",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Family_Breakfast.jpg",
+      "title": "Family Breakfast.jpg",
+      "author": "Nikhilchandra81",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Family Breakfast.jpg — Nikhilchandra81, CC BY-SA 3.0",
+      "features": [
+        "painted stork bending its long bill down to feed",
+        "shallow marsh with broken reflections"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Egret_at_Keoladeo_Ghana_National_Park%2C_Bharatpur%2C_India.jpg",
+      "title": "Great Egret at Keoladeo Ghana National Park, Bharatpur, India.jpg",
+      "author": "Nikhilchandra81",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Great Egret at Keoladeo Ghana National Park, Bharatpur, India.jpg — Nikhilchandra81, CC BY-SA 3.0",
+      "features": [
+        "shallow marsh with broken reflections"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

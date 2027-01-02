@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-937",
+  "placeSha256": "21c7c92a74d9ac153588618ff340f1702afef4a853dccb3ec23e9ec14e7e2bae",
+  "briefSha256": "64cb347ea4aa67475b0e3ed42e6f91e49d52d5e21016aca0871402ee79c99090",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eubalaena_australis_98405964.jpg",
+      "title": "Eubalaena australis 98405964.jpg",
+      "author": "Hugo Hulsberg",
+      "licence": "CC0",
+      "attribution": "Eubalaena australis 98405964.jpg — Hugo Hulsberg, CC0",
+      "features": [
+        "breaching southern right whale with pale head callosities",
+        "broad flipper above a fan of spray"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ballena_franca_austral.JPG",
+      "title": "Ballena franca austral.JPG",
+      "author": "Valenroselli",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ballena franca austral.JPG — Valenroselli, CC BY-SA 3.0",
+      "features": [
+        "breaching southern right whale with pale head callosities",
+        "low coastal bluffs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

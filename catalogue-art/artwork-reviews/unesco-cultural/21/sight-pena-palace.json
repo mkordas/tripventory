@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-pena-palace",
+    "svgSha256": "c89f74d3c1b203b2fa9cf3dbd485060d7ed252260862bbff0e235db77a0a246d",
+    "placeSha256": "a26ba59f072e61fb296148c543ad415bc97fac447d635ab5a75a86a5ec8b8ba7",
+    "briefSha256": "89d5c91d9552b4323294821d8c4fe953c0ee0f86989577cc7e2020217e9372e7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "980c5b1d52cbc28c25f4cdc29d3cdb41e66b1785e79d3ba927a11e52da4af08f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.806378132118451,
+        "nearestArtKey": "unesco-1117",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "yellow cylindrical tower with dark dome",
+            "pair of small capped turrets",
+            "red crenellated tower above stepped wings"
+        ],
+        "notes": "A ribbed grey dome tops the yellow round tower at left. Two capped turrets lead to stepped wings beneath the higher red battlements.",
+        "inputBinding": [
+            "c89f74d3c1b203b2fa9cf3dbd485060d7ed252260862bbff0e235db77a0a246d",
+            "a26ba59f072e61fb296148c543ad415bc97fac447d635ab5a75a86a5ec8b8ba7",
+            "89d5c91d9552b4323294821d8c4fe953c0ee0f86989577cc7e2020217e9372e7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "980c5b1d52cbc28c25f4cdc29d3cdb41e66b1785e79d3ba927a11e52da4af08f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Pena Palace",
+                    "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park (Tapada)",
+                    "Belém Tower",
+                    "Monastery of Alcobaça",
+                    "Monastery of Batalha"
+                ],
+                "selectedCandidate": "Pena Palace",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Pena Palace",
+                "inputBinding": [
+                    "c89f74d3c1b203b2fa9cf3dbd485060d7ed252260862bbff0e235db77a0a246d",
+                    "a26ba59f072e61fb296148c543ad415bc97fac447d635ab5a75a86a5ec8b8ba7",
+                    "89d5c91d9552b4323294821d8c4fe953c0ee0f86989577cc7e2020217e9372e7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "980c5b1d52cbc28c25f4cdc29d3cdb41e66b1785e79d3ba927a11e52da4af08f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f9b47d17cc771ba75dfd08b05ec6fc94939950f972a22736402042e65368c73b"
+            }
+        ]
+    }
+}

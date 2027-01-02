@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1317",
+    "svgSha256": "21f2eadaede2ba8368679d02f274e1571ed9b3bf6d456f7204a980a340779884",
+    "placeSha256": "03048bd7427ecf5f1e006c1f16ebc0affb040d02403df95c1b1f1b3463b5cb39",
+    "briefSha256": "01d937ded86d851886d46ec99da39b14f1b36ac050a01c3ec80daf4cc3e87096",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6105f144379735e6d241531b546696b839f5400a298037bf8eac0a82a93bb48e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.847457627118644,
+        "nearestArtKey": "unesco-1564",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "notched volcanic walls around Marla",
+            "folded green ridges",
+            "small cluster of pale roofs on a bench"
+        ],
+        "notes": "Notched walls enclose a deep saddle above layered green ridges. Three pale roof shapes sit together on the shelf below the right ridge.",
+        "inputBinding": [
+            "21f2eadaede2ba8368679d02f274e1571ed9b3bf6d456f7204a980a340779884",
+            "03048bd7427ecf5f1e006c1f16ebc0affb040d02403df95c1b1f1b3463b5cb39",
+            "01d937ded86d851886d46ec99da39b14f1b36ac050a01c3ec80daf4cc3e87096",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6105f144379735e6d241531b546696b839f5400a298037bf8eac0a82a93bb48e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Persian leopard with spotted face and rosetted shoulder",
+                    "olive male Gough bunting with dark eye mask and throat patch",
+                    "narrow cascade fanning over a broad lower rock step",
+                    "group of upright king penguins",
+                    "notched volcanic walls around Marla"
+                ],
+                "selectedCandidate": "notched volcanic walls around Marla",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "notched volcanic walls around Marla",
+                "inputBinding": [
+                    "21f2eadaede2ba8368679d02f274e1571ed9b3bf6d456f7204a980a340779884",
+                    "03048bd7427ecf5f1e006c1f16ebc0affb040d02403df95c1b1f1b3463b5cb39",
+                    "01d937ded86d851886d46ec99da39b14f1b36ac050a01c3ec80daf4cc3e87096",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6105f144379735e6d241531b546696b839f5400a298037bf8eac0a82a93bb48e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8920a7c99c7e427ead8ea758f7a6345577e6da25b200425e305d716b0bb2881c"
+            }
+        ]
+    }
+}

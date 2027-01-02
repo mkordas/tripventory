@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1661",
+    "svgSha256": "85640c0abd3a8c5d9cc505293a72a41b8f2aa04e3da13049f35a6e63a239670a",
+    "placeSha256": "c30933c444f8e76c855f49149c276fbb1062b7a846a1e1fc92380ba77378571e",
+    "briefSha256": "31b2f948d8c70d70eb4187e907c06a07873d286a902499165e428e59394f89e0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "41214eed9fb6581956bbd4eaec8bff64dbc4b0c3369a634e3637a1d28c1fb567",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8473895582329317,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired rounded bays with dark ribbon windows",
+            "raised square central section with vertical piers",
+            "narrow tall end pavilions"
+        ],
+        "notes": "Dark horizontal windows wrap paired curved bays flanking a taller rectangular centre divided by piers. Narrow upright pavilions frame the outer edges.",
+        "inputBinding": [
+            "85640c0abd3a8c5d9cc505293a72a41b8f2aa04e3da13049f35a6e63a239670a",
+            "c30933c444f8e76c855f49149c276fbb1062b7a846a1e1fc92380ba77378571e",
+            "31b2f948d8c70d70eb4187e907c06a07873d286a902499165e428e59394f89e0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "41214eed9fb6581956bbd4eaec8bff64dbc4b0c3369a634e3637a1d28c1fb567",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kernavė Archaeological Site (Cultural Reserve of Kernavė)",
+                    "Modernist Kaunas: Architecture of Optimism, 1919-1939",
+                    "Vilnius Historic Centre",
+                    "Curonian Spit",
+                    "Struve Geodetic Arc"
+                ],
+                "selectedCandidate": "Modernist Kaunas: Architecture of Optimism, 1919-1939",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Modernist Kaunas: Architecture of Optimism, 1919-1939",
+                "inputBinding": [
+                    "85640c0abd3a8c5d9cc505293a72a41b8f2aa04e3da13049f35a6e63a239670a",
+                    "c30933c444f8e76c855f49149c276fbb1062b7a846a1e1fc92380ba77378571e",
+                    "31b2f948d8c70d70eb4187e907c06a07873d286a902499165e428e59394f89e0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "41214eed9fb6581956bbd4eaec8bff64dbc4b0c3369a634e3637a1d28c1fb567",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d9c4eeefd864779b4cc662e2c88dc2a55b44bf83396eaa5c2605df21ac229a1"
+            }
+        ]
+    }
+}

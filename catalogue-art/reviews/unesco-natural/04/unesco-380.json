@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-380",
+  "placeSha256": "74553ac91e6111261a13a3cf7f5e75ec3679fb26aac024b20b65156c0ba5a6ef",
+  "briefSha256": "5ccec5135d86a4f96bbc68821c8ed7e287497eca123cbfd5029007a251a840ab",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bosque_Encantado%2C_Parque_nacional_de_Garajonay%2C_La_Gomera%2C_Espa%C3%B1a%2C_2012-12-14%2C_DD_19.jpg",
+      "title": "Bosque Encantado, Parque nacional de Garajonay, La Gomera, España, 2012-12-14, DD 19.jpg",
+      "author": "Diego Delso, delso.photo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bosque Encantado, Parque nacional de Garajonay, La Gomera, España, 2012-12-14, DD 19.jpg — Diego Delso, delso.photo, CC BY-SA 3.0",
+      "features": [
+        "twisting moss-clad trunks arching across a path",
+        "dense interwoven leafy canopy"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bosque_Encantado%2C_Parque_nacional_de_Garajonay%2C_La_Gomera%2C_Espa%C3%B1a%2C_2012-12-14%2C_DD_12.jpg",
+      "title": "Bosque Encantado, Parque nacional de Garajonay, La Gomera, España, 2012-12-14, DD 12.jpg",
+      "author": "Diego Delso, delso.photo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bosque Encantado, Parque nacional de Garajonay, La Gomera, España, 2012-12-14, DD 12.jpg — Diego Delso, delso.photo, CC BY-SA 3.0",
+      "features": [
+        "twisting moss-clad trunks arching across a path",
+        "dense interwoven leafy canopy"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

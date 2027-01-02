@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-205",
+    "svgSha256": "831272d5055e7f33bf6beb396658abb7e49d641b96658ffe6ec7358466f72255",
+    "placeSha256": "2afed89c39b7dd5743370d66af341c83cf4ef41929a533b49b46cbb91c5d975b",
+    "briefSha256": "187d5e6f0f986191223f1b9513ad7fa73adaff87b3af7e00f0cb60a1e7c8d416",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0c41047f42de3503108bf81bc2c973aa8e198d4fd402703bc4e708dcff77f6ab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7801418439716312,
+        "nearestArtKey": "unesco-1345",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "crooked emergent tree with an uneven crown",
+            "cloud bank curling along a high ridge",
+            "deep valley folds"
+        ],
+        "notes": "A crooked fork rises above the near canopy to two unequal crowns. A cloud band follows the far ridge above deeply folded slopes.",
+        "inputBinding": [
+            "831272d5055e7f33bf6beb396658abb7e49d641b96658ffe6ec7358466f72255",
+            "2afed89c39b7dd5743370d66af341c83cf4ef41929a533b49b46cbb91c5d975b",
+            "187d5e6f0f986191223f1b9513ad7fa73adaff87b3af7e00f0cb60a1e7c8d416",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0c41047f42de3503108bf81bc2c973aa8e198d4fd402703bc4e708dcff77f6ab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Talamanca Range-La Amistad Reserves / La Amistad National Park",
+                    "Darien National Park",
+                    "Area de Conservación Guanacaste",
+                    "Coiba National Park and its Special Zone of Marine Protection",
+                    "Cocos Island National Park"
+                ],
+                "selectedCandidate": "Talamanca Range-La Amistad Reserves / La Amistad National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "Talamanca Range-La Amistad Reserves / La Amistad National Park",
+                "inputBinding": [
+                    "831272d5055e7f33bf6beb396658abb7e49d641b96658ffe6ec7358466f72255",
+                    "2afed89c39b7dd5743370d66af341c83cf4ef41929a533b49b46cbb91c5d975b",
+                    "187d5e6f0f986191223f1b9513ad7fa73adaff87b3af7e00f0cb60a1e7c8d416",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0c41047f42de3503108bf81bc2c973aa8e198d4fd402703bc4e708dcff77f6ab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "271b7ac2e7dcb0db81df1322d76d86fd6c977f927c0c71043b0c11983bf26597"
+            }
+        ]
+    }
+}

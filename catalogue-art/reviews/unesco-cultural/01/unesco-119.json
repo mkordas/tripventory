@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-119",
+  "placeSha256": "34b7543f44ef0c4df00755a2c584fd248e999f183a8574d52a18034b819561ac",
+  "briefSha256": "3d8baf267e4db5ea53bc12a88beb6b0b7296f0a606bdfbbc0d40e22b565da41e",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/coast9",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Djinguereber_in_Timbuktu.jpg",
+      "title": "Djinguereber in Timbuktu.jpg",
+      "author": "upyernoz from Haverford, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Djinguereber in Timbuktu.jpg — upyernoz from Haverford, USA, CC BY 2.0",
+      "features": [
+        "low earthen prayer hall",
+        "timber projections",
+        "single tapering minaret"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fortier_372_Timbuktu_Djingereber_Mosque.jpg",
+      "title": "Fortier 372 Timbuktu Djingereber Mosque.jpg",
+      "author": "Edmond Fortier (1862-1928)",
+      "licence": "Public Domain",
+      "attribution": "Fortier 372 Timbuktu Djingereber Mosque.jpg — Edmond Fortier (1862-1928), Public domain",
+      "features": [
+        "low earthen prayer hall",
+        "single tapering minaret"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,slate">
+  <g id="backdrop">
+    <path class="t-light" d="M4 37L27 30L50 33L90 41V64L50 84L12 77Z"/>
+    <path class="t-mid" d="M5 61L18 65L74 59L91 65L65 83L27 88L4 74Z"/>
+    <path class="t-a1" d="M9 77L30 70L55 74L38 86ZM64 77L91 64L81 76Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" d="M55 16L73 15L81 18V38L55 36Z"/>
+    <path class="t-shade" d="M73 15L81 18V35L73 34Z"/>
+    <path class="t-paper" d="M60 34V26Q63 20 66 26V34ZM75 34V27Q76 24 78 28V34Z"/>
+    <path class="t-shade" d="M7 40L29 31L46 33L56 30L87 33L90 46L86 53L84 63L56 69L20 72L8 66Z"/>
+    <path class="t-light" d="M8 47L26 43L39 48L53 42L69 37L88 39L86 52Q76 51 70 56L69 63L15 71L9 65Z"/>
+    <path class="t-a1" d="M7 40L29 31L43 33L56 30L87 33L90 42L74 41L65 45L58 41L38 52L24 48L7 51Z"/>
+    <path class="t-ink" d="M7 40L29 31L43 33L56 30L48 36L32 36L26 42L13 42L8 48ZM42 46L55 36L75 35L87 33L80 38L59 39L62 44L54 42Z"/>
+    <path class="t-shade" d="M26 67L31 55L49 51L57 41L64 44L66 65Z"/>
+    <path class="t-paper" d="M50 65V50L57 45L62 49V65Z"/>
+    <path class="t-mid" d="M53 65V54Q56 49 59 53V65Z"/>
+    <path class="t-ink" d="M64 44L72 43L69 48L70 65H66ZM46 64H64L44 83L19 82Z"/>
+    <path class="t-light" d="M46 64L49 65L29 83H18Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M14 45Q14 42 18 44Q18 47 14 45ZM20 45Q23 42 25 46Q21 48 20 45ZM28 43Q29 39 31 42L30 44ZM33 38Q38 37 37 40L33 41ZM80 40Q81 38 84 39L83 41ZM15 39L24 34L31 34L25 38ZM32 43L46 38L39 42ZM48 47L54 43L49 49ZM76 38L82 36L81 39Z"/>
+    <path class="t-mid" d="M12 56Q16 49 24 52L28 57L22 55L18 61L11 62ZM73 52L81 47L85 48L80 53ZM25 64L33 59L41 59L33 62Z"/>
+    <path class="t-shade" d="M10 52L17 50L15 53ZM34 48L42 44L41 47ZM72 42L78 40L80 42Z"/>
+    <path class="t-a1" d="M36 70L40 60L48 60V67ZM56 20H63L58 22ZM67 28L73 24L71 28Z"/>
+    <path class="t-ink" d="M28 74L34 65L39 66ZM63 67L83 62L74 67Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" d="M45 67H61L59 69H43ZM40 71H57L55 73H38ZM35 76H52L49 78H33ZM29 81H46L44 84H26Z"/>
+  </g>
+</svg>

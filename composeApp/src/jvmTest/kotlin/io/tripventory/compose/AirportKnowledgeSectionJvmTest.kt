@@ -172,6 +172,55 @@ class AirportKnowledgeSectionJvmTest {
     }
 
     @Test
+    fun compoundLiquidsGuideKeepsBaseLimitAndSeparateAllowanceAt200Percent() {
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val t1 = SecurityRuleDto("prg-t1", "t1", queue = "ALL", containerLimitMl = 100,
+            totalLimitMl = 1000, bagCapacityMl = 1000, requiresTransparentBag = true, removeLiquids = true,
+            direction = "DEPARTURES", notesEn = "Pack small containers in one transparent resealable 1 L bag. Present liquids separately. Follow security staff instructions for electronics.")
+        val t2 = SecurityRuleDto("prg-t2", "t2", queue = "ALL", containerLimitMl = 100,
+            bagCapacityMl = 1000, requiresTransparentBag = true, additionalContainerLimitMl = 2000,
+            additionalContainerCount = 1, direction = "DEPARTURES",
+            notesEn = "Pack small containers in one transparent resealable 1 L bag, plus 1 container up to 2 L (over 100 ml) per person. Liquids and large electronics may remain packed on CT-equipped lanes only; follow security staff instructions.")
+        val dto = AirportBriefingDto(airportId = "prg-fixture", iata = "PRG",
+            terminals = listOf(BriefingTerminalDto("t1", "Terminal 1"), BriefingTerminalDto("t2", "Terminal 2")),
+            securityRules = listOf(t1, t2))
+        val density = Density(1f, 2f)
+        val scene = ImageComposeScene(width = 360, height = 1800, density = density) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides strings, LocalDensity provides density) {
+                    AirportBriefingDetailsBlock(dto)
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            scene.render(32_000_000L).close()
+            val t2Button = assertNotNull(findByTag(scene, "briefing-terminal-t2"))
+            assertTrue(t2Button.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+            scene.render(64_000_000L).close()
+            scene.render(96_000_000L).close()
+            val text = semanticText(assertNotNull(findByTag(scene, "airport-briefing-details")))
+            assertTrue(text.contains("Per container: 100 ml"))
+            assertTrue(text.contains("Conditional limit: 1 × 2 L"))
+            assertTrue(text.contains("1 container up to 2 L (over 100 ml) per person"))
+            assertTrue(text.contains("CT-equipped lanes only"))
+            assertTrue(!text.contains("Remove liquids:"))
+            assertTrue(!text.contains("Per container: 2 L"))
+            val t1Button = assertNotNull(findByTag(scene, "briefing-terminal-t1"))
+            assertTrue(t1Button.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+            scene.render(128_000_000L).close()
+            scene.render(160_000_000L).close()
+            val first = semanticText(assertNotNull(findByTag(scene, "airport-briefing-details")))
+            assertTrue(first.contains("Per container: 100 ml"))
+            assertTrue(first.contains("Present liquids separately."))
+            assertTrue(!first.contains("Conditional limit: 100 ml"))
+            assertTrue(!first.contains("2 L"))
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test
     fun practicalGuideFiltersTerminalsAndKeepsUnknownWifiAndConditionalRulesHonestAt200Percent() {
         val strings = UiStrings(UiLanguages.fromTag("en"))
         val dto = AirportBriefingDto(

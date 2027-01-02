@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-492",
+    "svgSha256": "52891e08f9dd82f83bfb6d87680db79605f859c05ba02ee5c1e9ce5f92265fb8",
+    "placeSha256": "cc87648ebec1710e95a5f2653eb380a939a2f63c888a02fda5b4e472770b5645",
+    "briefSha256": "b5cafe35d3542e141cdfbea5c38e6bb0ea7178072b4866eb2113f4070cf3b912",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "36a6240e0c2f86a92eb382cb145e69bd893929dd292b0962ead5d731876dbda4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.845108695652174,
+        "nearestArtKey": "unesco-569",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped red adobe dwellings",
+            "exposed timber beam ends",
+            "leaning wooden ladder"
+        ],
+        "notes": "Red adobe terraces step up to the left. Short projecting beam ends cast dark marks along the walls and a pale ladder leans against the front.",
+        "inputBinding": [
+            "52891e08f9dd82f83bfb6d87680db79605f859c05ba02ee5c1e9ce5f92265fb8",
+            "cc87648ebec1710e95a5f2653eb380a939a2f63c888a02fda5b4e472770b5645",
+            "b5cafe35d3542e141cdfbea5c38e6bb0ea7178072b4866eb2113f4070cf3b912",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "36a6240e0c2f86a92eb382cb145e69bd893929dd292b0962ead5d731876dbda4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chaco Culture",
+                    "San Antonio Missions",
+                    "Mount Rushmore",
+                    "Taos Pueblo",
+                    "Mesa Verde National Park"
+                ],
+                "selectedCandidate": "Taos Pueblo",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Taos Pueblo",
+                "inputBinding": [
+                    "52891e08f9dd82f83bfb6d87680db79605f859c05ba02ee5c1e9ce5f92265fb8",
+                    "cc87648ebec1710e95a5f2653eb380a939a2f63c888a02fda5b4e472770b5645",
+                    "b5cafe35d3542e141cdfbea5c38e6bb0ea7178072b4866eb2113f4070cf3b912",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "36a6240e0c2f86a92eb382cb145e69bd893929dd292b0962ead5d731876dbda4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5a89b96a9ace324aed534ef2e3d2ffef2cfef875356dd7fd98228987549abf6d"
+            }
+        ]
+    }
+}

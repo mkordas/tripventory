@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-809",
+  "placeSha256": "30e95f157c07ad68019db1855d1d5157f217fdb82d9cb6f8ce037e322490a4f5",
+  "briefSha256": "50c4662e9ccbaa61445ef40da1d3d8d2df493d7024f8aa72f350db21f36e7976",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PorecFotoThalerTamas2.jpg",
+      "title": "PorecFotoThalerTamas2.jpg",
+      "author": "Thaler Tamas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "PorecFotoThalerTamas2.jpg — Thaler Tamas, CC BY-SA 4.0",
+      "features": [
+        "gold mosaic half dome",
+        "columned canopy beneath the mosaic",
+        "round nave arcades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bazylika_Eufrazjana%2C_Pore%C4%8D_-_panoramio.jpg",
+      "title": "Bazylika Eufrazjana, Poreč - panoramio.jpg",
+      "author": "*fiedler*",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bazylika Eufrazjana, Poreč - panoramio.jpg — *fiedler*, CC BY-SA 3.0",
+      "features": [
+        "gold mosaic half dome",
+        "columned canopy beneath the mosaic"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pore%C4%8D_-_Bas%C3%ADlica_Eufrasiana_-_Mosaics_de_l%27absis.JPG",
+      "title": "Poreč - Basílica Eufrasiana - Mosaics de l'absis.JPG",
+      "author": "Josep Renalias",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Poreč - Basílica Eufrasiana - Mosaics de l'absis.JPG — Josep Renalias, CC BY-SA 3.0",
+      "features": [
+        "gold mosaic half dome"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

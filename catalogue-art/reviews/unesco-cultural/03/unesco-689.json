@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-689",
+  "placeSha256": "adc2090fcba38685f7e5cd11f6ddf5a75d7ce25a09289bc09035722d825fb74c",
+  "briefSha256": "a36ca2ae1b487f06a6636a66c85a6bf45a97dcb37d125a17025ea4267a2de7a9",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:As_Salt_Old_town_stairs.JPG",
+      "title": "As Salt Old town stairs.JPG",
+      "author": "Freedom's Falcon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "As Salt Old town stairs.JPG — Freedom's Falcon, CC BY-SA 3.0",
+      "features": [
+        "broad stone stairs narrowing uphill",
+        "projecting balconies",
+        "arched openings in stacked houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Al-Salt_City.jpg",
+      "title": "Al-Salt City.jpg",
+      "author": "Hassan Bushnaq",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Al-Salt City.jpg — Hassan Bushnaq, CC BY-SA 4.0",
+      "features": [
+        "broad stone stairs narrowing uphill",
+        "arched openings in stacked houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:As_Salt%2C_Jordan.JPG",
+      "title": "As Salt, Jordan.JPG",
+      "author": "Freedom's Falcon",
+      "licence": "Public Domain",
+      "attribution": "As Salt, Jordan.JPG — Freedom's Falcon, Public Domain",
+      "features": [
+        "arched openings in stacked houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

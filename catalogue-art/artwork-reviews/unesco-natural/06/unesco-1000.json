@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1000",
+    "svgSha256": "9eb19259d0a6bae6d61e1b1f34362a62a16ca6dac4bd316856bfc0efaaf6b63b",
+    "placeSha256": "fa1b39c64cf4773a30297473fe2f6db5e853a5c819c9661e407dc5b9266259cc",
+    "briefSha256": "5b6d4a9373a43207d2e8b884e6f6f7c225f607801a749f8cf6d2e726416171fd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bd295a22b09297330293f004e4682534c109188efea1bd96b5cabd3c5bac6f2f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8175355450236966,
+        "nearestArtKey": "unesco-494",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two steep Morros Dois Irmãos offshore",
+            "turquoise bay",
+            "angular rocky shore"
+        ],
+        "notes": "Two separate steep stacks with unequal craggy tops rise across the turquoise bay from angular rocks on the right.",
+        "inputBinding": [
+            "9eb19259d0a6bae6d61e1b1f34362a62a16ca6dac4bd316856bfc0efaaf6b63b",
+            "fa1b39c64cf4773a30297473fe2f6db5e853a5c819c9661e407dc5b9266259cc",
+            "5b6d4a9373a43207d2e8b884e6f6f7c225f607801a749f8cf6d2e726416171fd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bd295a22b09297330293f004e4682534c109188efea1bd96b5cabd3c5bac6f2f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall irregular limestone opening",
+                    "crooked summit of Monte Pascoal with a steep step on the left",
+                    "giant anteater with long snout and sweeping bushy tail",
+                    "two steep Morros Dois Irmãos offshore",
+                    "sweeping pale sand crescents"
+                ],
+                "selectedCandidate": "two steep Morros Dois Irmãos offshore",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "two steep Morros Dois Irmãos offshore",
+                "inputBinding": [
+                    "9eb19259d0a6bae6d61e1b1f34362a62a16ca6dac4bd316856bfc0efaaf6b63b",
+                    "fa1b39c64cf4773a30297473fe2f6db5e853a5c819c9661e407dc5b9266259cc",
+                    "5b6d4a9373a43207d2e8b884e6f6f7c225f607801a749f8cf6d2e726416171fd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bd295a22b09297330293f004e4682534c109188efea1bd96b5cabd3c5bac6f2f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c981252fdc2e459580a9fb92a70f343761cad5889a7468b5c3534de9ed45cc1c"
+            }
+        ]
+    }
+}

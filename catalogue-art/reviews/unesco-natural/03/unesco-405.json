@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-405",
+  "placeSha256": "d088a4fc366bd0d82e7465a93ae937f2aa60f72c090387c963c4de0994ea4eef",
+  "briefSha256": "55b3b5652feb4742d9f10c1151d46d84452fd08e31ffeabba5423d553533fbae",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Thimindu_2010_02_20_Sinharaja_Sri_Lanka_Blue_Magpie_1.jpg",
+      "title": "Thimindu 2010 02 20 Sinharaja Sri Lanka Blue Magpie 1.jpg",
+      "author": "Thimindu",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Thimindu 2010 02 20 Sinharaja Sri Lanka Blue Magpie 1.jpg — Thimindu, CC BY-SA 3.0",
+      "features": [
+        "Sri Lanka blue magpie with long pale-tipped tail",
+        "chestnut hood and wing",
+        "branch among forest leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Urocissa_ornata_-Sinharaja_National_Park%2C_Sri_Lanka-8.jpg",
+      "title": "Urocissa ornata -Sinharaja National Park, Sri Lanka-8.jpg",
+      "author": "Steve Garvie from Dunfermline, Fife, Scotland",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Urocissa ornata -Sinharaja National Park, Sri Lanka-8.jpg — Steve Garvie from Dunfermline, Fife, Scotland, CC BY-SA 2.0",
+      "features": [
+        "Sri Lanka blue magpie with long pale-tipped tail",
+        "chestnut hood and wing",
+        "branch among forest leaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

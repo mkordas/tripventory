@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1317",
+  "placeSha256": "03048bd7427ecf5f1e006c1f16ebc0affb040d02403df95c1b1f1b3463b5cb39",
+  "briefSha256": "01d937ded86d851886d46ec99da39b14f1b36ac050a01c3ec80daf4cc3e87096",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reunion_Mafate_Marla.JPG",
+      "title": "Reunion Mafate Marla.JPG",
+      "author": "B.navez",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Reunion Mafate Marla.JPG — B.navez, CC BY-SA 3.0",
+      "features": [
+        "notched volcanic walls around Marla",
+        "folded green ridges",
+        "small cluster of pale roofs on a bench"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:14-07-2011_Grand_B%C3%A9nare_%2826%29_Mafate_%28version_am%C3%A9lior%C3%A9e%29.jpg",
+      "title": "14-07-2011 Grand Bénare (26) Mafate (version améliorée).jpg",
+      "author": "User:Mamphi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "14-07-2011 Grand Bénare (26) Mafate (version améliorée).jpg — User:Mamphi, CC BY-SA 3.0",
+      "features": [
+        "notched volcanic walls around Marla",
+        "folded green ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

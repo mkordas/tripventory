@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1111",
+  "placeSha256": "2eefc44acbfde11d971ab5c2028d5aa685c086635d95308011c06d0eaafcdf7d",
+  "briefSha256": "fb2b5989aef46551f290428ffdc86dff5da93c64ba79c778248bccddf10a0fc3",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Terrace_field_yunnan_china_denoised.jpg",
+      "title": "Terrace field yunnan china denoised.jpg",
+      "author": "Jialiang Gao, www.peace-on-earth.org",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Terrace field yunnan china denoised.jpg — Jialiang Gao, www.peace-on-earth.org, CC BY-SA 3.0",
+      "features": [
+        "curving ribbons of water wrapped around a projecting ridge",
+        "contrasting reflections divided by narrow banks",
+        "clumps of trees between fields"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_yuanyang_rice_terrace_qingkou_2012.jpg",
+      "title": "1 yuanyang rice terrace qingkou 2012.jpg",
+      "author": "chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 yuanyang rice terrace qingkou 2012.jpg — chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "contrasting reflections divided by narrow banks",
+        "clumps of trees between fields"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

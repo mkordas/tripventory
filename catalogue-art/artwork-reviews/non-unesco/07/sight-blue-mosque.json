@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-blue-mosque",
+    "svgSha256": "ffa8dab96c846df15b5791dc6966af64f8f69cdee1da3a18040a1d9ca904a2d9",
+    "placeSha256": "83a45662e36643f686d261dc970a70abfce1e83e0d5e8860dea89f6867079294",
+    "briefSha256": "d04ca18fccdd4db5d0a09d4dffac30839d1fb52c92bedb4b38425747dd6e9e7b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "378bc66e52901b8a67e87a887ef3dd0a070f45151662426d8aaea6518ccd4154",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.74,
+        "nearestArtKey": "sight-sutherland-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "six slender minarets",
+            "descending cascade of domes",
+            "low courtyard arcade"
+        ],
+        "notes": "I count three slender pointed minarets on each side. The high central dome steps down through overlapping smaller domes to a low row of courtyard arches.",
+        "inputBinding": [
+            "ffa8dab96c846df15b5791dc6966af64f8f69cdee1da3a18040a1d9ca904a2d9",
+            "83a45662e36643f686d261dc970a70abfce1e83e0d5e8860dea89f6867079294",
+            "d04ca18fccdd4db5d0a09d4dffac30839d1fb52c92bedb4b38425747dd6e9e7b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "378bc66e52901b8a67e87a887ef3dd0a070f45151662426d8aaea6518ccd4154",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hagia Sophia",
+                    "Archaeological Site of Troy",
+                    "Blue Mosque",
+                    "Bursa and Cumalıkızık: the Birth of the Ottoman Empire",
+                    "Selimiye Mosque and its Social Complex"
+                ],
+                "selectedCandidate": "Blue Mosque",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Blue Mosque",
+                "inputBinding": [
+                    "ffa8dab96c846df15b5791dc6966af64f8f69cdee1da3a18040a1d9ca904a2d9",
+                    "83a45662e36643f686d261dc970a70abfce1e83e0d5e8860dea89f6867079294",
+                    "d04ca18fccdd4db5d0a09d4dffac30839d1fb52c92bedb4b38425747dd6e9e7b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "378bc66e52901b8a67e87a887ef3dd0a070f45151662426d8aaea6518ccd4154",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "186ed5f2aaa92df010cf46b434c01fd318927806adf405b9b9546a4c389eccb2"
+            }
+        ]
+    }
+}

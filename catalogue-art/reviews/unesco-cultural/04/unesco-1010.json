@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1010",
+  "placeSha256": "c9a04901f42afd074f7b5640f977fc4a18beb9a4c919dcd7b78eefc759b94a59",
+  "briefSha256": "3eacc836aee4b389908cf0c339070b04a72ae5ff2a3cf2c6092477ed55253b1c",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1010-004",
+    "rationale": "Frankincense Park of Wadi Dawkah (1010-004) — Low forks splay into the light above bare stones and scattered smaller trees."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Boswellia_sacra_in_Wadi_Dowkah_%28Dhofar%29.JPG",
+      "title": "Boswellia sacra in Wadi Dowkah (Dhofar).JPG",
+      "author": "Mauro Raffaelli",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Boswellia sacra in Wadi Dowkah (Dhofar).JPG — Mauro Raffaelli, CC BY-SA 3.0",
+      "features": [
+        "frankincense tree branching from a tight base",
+        "wide sparse fan of twigs and foliage",
+        "dry stony ground"
+      ],
+      "representativeComponent": "Frankincense Park of Wadi Dawkah (1010-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1010-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wadi_Dawkah.jpg",
+      "title": "Wadi Dawkah.jpg",
+      "author": "Armatus1995",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wadi Dawkah.jpg — Armatus1995, CC BY-SA 4.0",
+      "features": [
+        "frankincense tree branching from a tight base",
+        "wide sparse fan of twigs and foliage",
+        "dry stony ground"
+      ],
+      "representativeComponent": "Frankincense Park of Wadi Dawkah (1010-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1010-004"
+    }
+  ]
+}

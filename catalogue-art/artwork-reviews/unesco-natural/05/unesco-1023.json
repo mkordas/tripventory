@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1023",
+    "svgSha256": "13613a96aa9be2ac1eb43137f10fda7551ae95b3e174a294e23203a5eb7994f3",
+    "placeSha256": "5d1c8c9e0dd87428943d4a42a6de822bad13c00534946b1185de65a89ef36424",
+    "briefSha256": "657499267dd86e79bdb98345d135186910d69ab564d5317950b991fa5c61add7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e6be6206ccbe568d6b6c7a91cc5fb4e464d0b666c3e3f543802eb7ec36086668",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8240343347639485,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "polar bear with long neck and small ears",
+            "rock shore and low tundra hills",
+            "broken sea ice"
+        ],
+        "notes": "A small ear and elongated neck distinguish the bear reaching from a rocky ledge toward separate ice plates. Low ridges cross behind its back.",
+        "inputBinding": [
+            "13613a96aa9be2ac1eb43137f10fda7551ae95b3e174a294e23203a5eb7994f3",
+            "5d1c8c9e0dd87428943d4a42a6de822bad13c00534946b1185de65a89ef36424",
+            "657499267dd86e79bdb98345d135186910d69ab564d5317950b991fa5c61add7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e6be6206ccbe568d6b6c7a91cc5fb4e464d0b666c3e3f543802eb7ec36086668",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Amur tiger with striped flanks and pale cheeks",
+                    "steep snow-covered cone of Kronotsky",
+                    "polar bear with long neck and small ears",
+                    "flat-topped stepped basalt walls",
+                    "narrow limestone towers receding along the bank"
+                ],
+                "selectedCandidate": "polar bear with long neck and small ears",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "polar bear with long neck and small ears",
+                "inputBinding": [
+                    "13613a96aa9be2ac1eb43137f10fda7551ae95b3e174a294e23203a5eb7994f3",
+                    "5d1c8c9e0dd87428943d4a42a6de822bad13c00534946b1185de65a89ef36424",
+                    "657499267dd86e79bdb98345d135186910d69ab564d5317950b991fa5c61add7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e6be6206ccbe568d6b6c7a91cc5fb4e464d0b666c3e3f543802eb7ec36086668",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ba4bafca93350f31b2e0b336e568694390ed22e789ed8b7d4b9cca4e0dc417c5"
+            }
+        ]
+    }
+}

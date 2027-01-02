@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-219",
+  "placeSha256": "b23d025e4129e5a7589abf1f1c5dd57db3c4c2719e7548c7ef830c547bd54c87",
+  "briefSha256": "78f4394dded29d82db5dcb9e5d1bdea8e94fbea91478daeb3cbb5ec64d4b33c4",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dalmatian_Pelican_Pelecanus_crispus_by_Dr._Raju_Kasambe_DSCN6899_%283%29.jpg",
+      "title": "Dalmatian Pelican Pelecanus crispus by Dr. Raju Kasambe DSCN6899 (3).jpg",
+      "author": "Dr. Raju Kasambe",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dalmatian Pelican Pelecanus crispus by Dr. Raju Kasambe DSCN6899 (3).jpg — Dr. Raju Kasambe, CC BY-SA 4.0",
+      "features": [
+        "Dalmatian pelican with shaggy nape and long pouched bill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dalmatian_Pelican_and_Great_Cormorant_in_danube_delta.jpg",
+      "title": "Dalmatian Pelican and Great Cormorant in danube delta.jpg",
+      "author": "Cody escadron delta",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dalmatian Pelican and Great Cormorant in danube delta.jpg — Cody escadron delta, CC BY-SA 3.0",
+      "features": [
+        "Dalmatian pelican with shaggy nape and long pouched bill",
+        "open water edged by reeds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Srebarna-lake-Svik.jpg",
+      "title": "Srebarna-lake-Svik.jpg",
+      "author": "Svik at Bulgarian Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Srebarna-lake-Svik.jpg — Svik at Bulgarian Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "open water edged by reeds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

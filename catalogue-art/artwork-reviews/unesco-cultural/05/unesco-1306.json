@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1306",
+    "svgSha256": "04d2109b72e65bce34f5e04073df80fe65d56828175f0d79f1034df82775d156",
+    "placeSha256": "c248976333da5105805b4d3e8135a43b3d05cd9879d8a4f711a9b9520e380791",
+    "briefSha256": "5577124aba1f6538b51e4d72644c47390f3204fb631e3e9a257269590be8c8b4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ef841d5b68027f7a4a55eeeb66230aee09f49ddde98678ab47bdeac23ab17fa5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8370927318295739,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "roofless four-storey prison block",
+            "lower attached ruins with chimney",
+            "waterfront below wooded slopes"
+        ],
+        "notes": "Four rows of openings survive in the roofless prison. A chimney rises from the lower attached ruins beside the waterfront beneath wooded hills.",
+        "inputBinding": [
+            "04d2109b72e65bce34f5e04073df80fe65d56828175f0d79f1034df82775d156",
+            "c248976333da5105805b4d3e8135a43b3d05cd9879d8a4f711a9b9520e380791",
+            "5577124aba1f6538b51e4d72644c47390f3204fb631e3e9a257269590be8c8b4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ef841d5b68027f7a4a55eeeb66230aee09f49ddde98678ab47bdeac23ab17fa5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single steel through arch",
+                    "ribbed dome on a windowed drum",
+                    "overlapping pointed roof shells with an off-centre high crest",
+                    "green crater lake enclosed by a steep wooded bank",
+                    "roofless four-storey prison block"
+                ],
+                "selectedCandidate": "roofless four-storey prison block",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "roofless four-storey prison block",
+                "inputBinding": [
+                    "04d2109b72e65bce34f5e04073df80fe65d56828175f0d79f1034df82775d156",
+                    "c248976333da5105805b4d3e8135a43b3d05cd9879d8a4f711a9b9520e380791",
+                    "5577124aba1f6538b51e4d72644c47390f3204fb631e3e9a257269590be8c8b4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ef841d5b68027f7a4a55eeeb66230aee09f49ddde98678ab47bdeac23ab17fa5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e43d9cbde7b67daf2dbb70d58a3340da7d70a5cef5010cc77b53d6e50b466516"
+            }
+        ]
+    }
+}

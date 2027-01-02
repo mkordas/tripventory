@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1665",
+  "placeSha256": "db5743d0b911751624da5ffbb9c139f052391b02a2c20b287bfbcd0b429b3553",
+  "briefSha256": "dfe8036f5a716c5bf0c78438ddcb8fd8ee517e4bae334aa81296d37bc8b7db6a",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%99%AF%E9%82%81%E5%8F%A4%E8%8C%B6%E5%9C%92%E7%B3%AF%E5%B4%97%E5%8F%A4%E5%AF%A8.jpg",
+      "title": "景邁古茶園糯崗古寨.jpg",
+      "author": "Tcchang0825",
+      "licence": "CC0",
+      "attribution": "景邁古茶園糯崗古寨.jpg — Tcchang0825, CC0",
+      "features": [
+        "overlapping steep grey village roofs within the old tea landscape",
+        "wooden eaves flanking a narrow lane",
+        "dense forest climbing behind the houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%99%AF%E8%BF%88%E5%A4%A7%E5%AF%A8%E4%B8%8E%E6%99%AF%E8%BF%88%E5%B1%B1.jpg",
+      "title": "景迈大寨与景迈山.jpg",
+      "author": "Zhangmoon618",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "景迈大寨与景迈山.jpg — Zhangmoon618, CC BY-SA 4.0",
+      "features": [
+        "overlapping steep grey village roofs within the old tea landscape",
+        "dense forest climbing behind the houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

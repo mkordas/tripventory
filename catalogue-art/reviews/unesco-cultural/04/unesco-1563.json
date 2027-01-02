@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1563",
+  "placeSha256": "e92a0e578d085cb2a13607e288ecad382109eea67a289c3ff08dd9183974bc20",
+  "briefSha256": "bd7b7b22165d5a023ad7c4ad0f4025e96e2ee1400b59a8ab3d47407e5f4dfa8d",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1563-004",
+    "rationale": "Qasr Ibrahim (1563-004) — The mosque’s light dome and tall minaret rise above the palace courtyard."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%82%D8%B5%D8%B1_%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85_%D9%81%D9%8A_%D8%A7%D9%84%D8%A3%D8%AD%D8%B3%D8%A7%D8%A1.jpg",
+      "title": "قصر إبراهيم في الأحساء.jpg",
+      "author": "محمد الفهيد",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "قصر إبراهيم في الأحساء.jpg — محمد الفهيد, CC BY-SA 4.0",
+      "features": [
+        "single slender minaret with a dark projecting balcony",
+        "broad mosque dome",
+        "deep arcaded porch"
+      ],
+      "representativeComponent": "Qasr Ibrahim (1563-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1563-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qasr_Ibrahim%2C_al-Hofuf.jpg",
+      "title": "Qasr Ibrahim, al-Hofuf.jpg",
+      "author": "Richard Mortel",
+      "licence": "CC BY 2.0",
+      "attribution": "Qasr Ibrahim, al-Hofuf.jpg — Richard Mortel, CC BY 2.0",
+      "features": [
+        "single slender minaret with a dark projecting balcony",
+        "broad mosque dome"
+      ],
+      "representativeComponent": "Qasr Ibrahim (1563-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1563-004"
+    }
+  ]
+}

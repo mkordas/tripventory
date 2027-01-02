@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1426",
+  "placeSha256": "b7751eabd77cf8cc63ceca8a02f420dab02d8a10b5085060eedee3827939a927",
+  "briefSha256": "6d0c83c3a092ff7cd87de4f939212d75a0982dc230d5ac33a59f6b090fa6e17c",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chauvethorses.jpg",
+      "title": "Chauvethorses.jpg",
+      "author": "Unidentified Palaeolithic artists",
+      "licence": "Public Domain",
+      "attribution": "Chauvethorses.jpg — Unidentified Palaeolithic artists, Public domain",
+      "features": [
+        "four overlapping horse heads descending to the right",
+        "dark manes against pale stone"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chauvet%C2%B4s_cave_horses.jpg",
+      "title": "Chauvet´s cave horses.jpg",
+      "author": "Thomas T. from somewhere on Earth",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Chauvet´s cave horses.jpg — Thomas T. from somewhere on Earth, CC BY-SA 2.0",
+      "features": [
+        "four overlapping horse heads descending to the right",
+        "dark manes against pale stone"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

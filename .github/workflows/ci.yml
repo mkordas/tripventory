@@ -18,8 +18,10 @@ permissions:
 concurrency:
   # Per event: a push to main must not cancel the nightly run, which is what saves main's iOS caches.
   group: tripventory-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  # Let an active main build finish so hourly deployment has a green ancestor.
+  # GitHub keeps only the newest pending push in this concurrency group.
   # Ready for review keeps the draft run alive and reuses its passed jobs.
-  cancel-in-progress: ${{ github.event.action != 'ready_for_review' }}
+  cancel-in-progress: ${{ github.event_name != 'push' && github.event.action != 'ready_for_review' }}
 env:
   JAVA_VERSION: "21"
 jobs:
@@ -183,7 +185,7 @@ jobs:
           python3 - <<'PY'
           import unittest
 
-          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py", "test_ci_reuse.py", "test_restore_ci_backend.py", "test_compare_gradle_snapshots.py", "test_map_tiles.py"):
+          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py", "test_ci_reuse.py", "test_restore_ci_backend.py", "test_compare_gradle_snapshots.py", "test_map_tiles.py", "test_approved_art_ci_base.py"):
               suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
               if not suite.countTestCases():
                   raise SystemExit(f"Required tests not discovered: {pattern}")
@@ -204,12 +206,25 @@ jobs:
           fi
       - name: Protect owner-approved signature artwork
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT: ${{ github.event_name }}
+          TESTED_BASE: ${{ steps.tested-revision.outputs.base }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
+          set -euo pipefail
           verifier=scripts/check-approved-place-art.py
-          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA:$verifier" 2>/dev/null; then
-            git show "$BASE_SHA:$verifier" > "$RUNNER_TEMP/check-approved-place-art.py"
-            python3 "$RUNNER_TEMP/check-approved-place-art.py" --base-ref "$BASE_SHA"
+          if [[ "$EVENT" == pull_request ]]; then
+            # The webhook's base SHA can be stale after newer main merges.
+            # Verify the actual GitHub-generated merge parents independently
+            # before using the trusted base's verifier, never the PR's copy.
+            read -r tested base head extra <<< "$(git rev-list --parents -n1 "$GITHUB_SHA")"
+            if [[ "$tested" != "$GITHUB_SHA" || "$(git rev-parse HEAD)" != "$GITHUB_SHA" ||
+                  ! "$base" =~ ^[0-9a-f]{40}$ || "$head" != "$PR_HEAD" || -n "$extra" ||
+                  "$base" != "$TESTED_BASE" ]]; then
+              echo "::error::Cannot establish the trusted tested PR merge parent."
+              exit 1
+            fi
+            git show "$base:$verifier" > "$RUNNER_TEMP/check-approved-place-art.py"
+            python3 "$RUNNER_TEMP/check-approved-place-art.py" --base-ref "$base"
           else
             python3 "$verifier"
           fi
@@ -423,7 +438,7 @@ jobs:
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         with:
           name: approved-production-place-art
-          path: build/place-art/review/production.png
+          path: build/place-art/review/production*.png
           if-no-files-found: error
           retention-days: 14
       # A stale review is precisely when reviewers need fresh renders. Keep validation
@@ -542,7 +557,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: ./gradlew --stacktrace verifyAndroidDevice -Ptripventory.androidOnly=true
+          script: ./gradlew --stacktrace verifyAndroidDevice -Ptripventory.androidOnly=true -Pandroid.testInstrumentationRunnerArguments.notClass=io.tripventory.android.TravelModeDeviceSetup
       - uses: actions/upload-artifact@v5
         if: always()
         with:

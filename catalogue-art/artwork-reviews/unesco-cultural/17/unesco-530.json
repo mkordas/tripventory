@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-530",
+    "svgSha256": "3dfa66a33b1b7191f7219a1529d45c94aad84310a1b41a41f525875b1e1b2d79",
+    "placeSha256": "bbc588e1c03508eb7da3214e825ba3432af7c628102f0421af4847dc533816f2",
+    "briefSha256": "300470da2fab5515c1d51db7b1ebd4c5b04b3548f8327169a516e31e38504cf6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d45aeeca4c5fb9222df72bfdd5e0d0ec92485953e68218174154d2ef32e6e85a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6656534954407295,
+        "nearestArtKey": "unesco-1666",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "file of pale lions leaning forward on straight forelegs",
+            "individual low masonry plinths",
+            "long tapering backs rising to open mouths"
+        ],
+        "notes": "Three pale lions lean forward on individual low plinths, with straight forelegs and long backs rising to open mouths. Two slim columns stand behind the nearest lion, clear of the profiles.",
+        "inputBinding": [
+            "3dfa66a33b1b7191f7219a1529d45c94aad84310a1b41a41f525875b1e1b2d79",
+            "bbc588e1c03508eb7da3214e825ba3432af7c628102f0421af4847dc533816f2",
+            "300470da2fab5515c1d51db7b1ebd4c5b04b3548f8327169a516e31e38504cf6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d45aeeca4c5fb9222df72bfdd5e0d0ec92485953e68218174154d2ef32e6e85a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Delos",
+                    "Monasteries of Daphni, Hosios Loukas and Nea Moni of Chios",
+                    "Oia, Santorini",
+                    "Pythagoreion and Heraion of Samos",
+                    "The Historic Centre (Chorá) with the Monastery of Saint-John the Theologian and the Cave of the Apocalypse on the Island of Pátmos"
+                ],
+                "selectedCandidate": "Delos",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Delos",
+                "inputBinding": [
+                    "3dfa66a33b1b7191f7219a1529d45c94aad84310a1b41a41f525875b1e1b2d79",
+                    "bbc588e1c03508eb7da3214e825ba3432af7c628102f0421af4847dc533816f2",
+                    "300470da2fab5515c1d51db7b1ebd4c5b04b3548f8327169a516e31e38504cf6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d45aeeca4c5fb9222df72bfdd5e0d0ec92485953e68218174154d2ef32e6e85a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d4166f6ad5737b85053b6db900ce9c5b2d009be34835c74cfa8ffe37908e033f"
+            }
+        ]
+    }
+}

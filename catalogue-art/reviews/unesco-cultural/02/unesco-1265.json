@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1265",
+  "placeSha256": "ce9ffd1a5f5189a0ebaf4855d8d7334c01df51c8eb7953374623eea1ddc473f0",
+  "briefSha256": "ed0c45bd56ded93048503f4bfa0900abda162533793f23f4e3377b102e623bcf",
+  "author": "Codex /root/south10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Richtersveld_World_Heritage_Site%2C_Matjieshuts_at_Glybank_near_Kuboes.JPG",
+      "title": "Richtersveld World Heritage Site, Matjieshuts at Glybank near Kuboes.JPG",
+      "author": "Andrew Hall",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Richtersveld World Heritage Site, Matjieshuts at Glybank near Kuboes.JPG — Andrew Hall, CC BY-SA 3.0",
+      "features": [
+        "domed reed mat dwellings",
+        "dark entrances and horizontal bindings",
+        "dry rocky hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Richtersveld_World_Heritage_Site%2C_Mountain_scene_near_Kuboes.JPG",
+      "title": "Richtersveld World Heritage Site, Mountain scene near Kuboes.JPG",
+      "author": "Andrew Hall",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Richtersveld World Heritage Site, Mountain scene near Kuboes.JPG — Andrew Hall, CC BY-SA 3.0",
+      "features": [
+        "dry rocky hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

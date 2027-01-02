@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1538",
+    "svgSha256": "cbe2f5d8475cad71d419d8f8343231a8a2aee082abd4bfe4e35325e0ef9793f4",
+    "placeSha256": "d6eadee5ed8322a2e6e75d9a5d52431afdea4a9e4de253b91eba3b1ab67ec073",
+    "briefSha256": "cff431d5eb7e9fb595adf36a56103e2d243431ae316ebf716093fcd184c17f3a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "02488cad2c2ac82becd0d5074cdae43a3f4930556d07d126f57b2c6e8b9bcadf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8446601941747572,
+        "nearestArtKey": "sight-sicily",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long glass factory wall turning a square corner",
+            "fine grid over stacked glazing bands",
+            "tree at the recessed end"
+        ],
+        "notes": "Narrow mullions cross stacked glass bands on both faces of the square corner. The long wall recedes left and a tree marks the shorter return.",
+        "inputBinding": [
+            "cbe2f5d8475cad71d419d8f8343231a8a2aee082abd4bfe4e35325e0ef9793f4",
+            "d6eadee5ed8322a2e6e75d9a5d52431afdea4a9e4de253b91eba3b1ab67ec073",
+            "cff431d5eb7e9fb595adf36a56103e2d243431ae316ebf716093fcd184c17f3a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "02488cad2c2ac82becd0d5074cdae43a3f4930556d07d126f57b2c6e8b9bcadf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Church and Dominican Convent of Santa Maria delle Grazie with “The Last Supper” by Leonardo da Vinci",
+                    "Sacri Monti of Piedmont and Lombardy",
+                    "Ivrea, industrial city of the 20th century",
+                    "Residences of the Royal House of Savoy",
+                    "Vineyard Landscape of Piedmont: Langhe-Roero and Monferrato"
+                ],
+                "selectedCandidate": "Ivrea, industrial city of the 20th century",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Ivrea, industrial city of the 20th century",
+                "inputBinding": [
+                    "cbe2f5d8475cad71d419d8f8343231a8a2aee082abd4bfe4e35325e0ef9793f4",
+                    "d6eadee5ed8322a2e6e75d9a5d52431afdea4a9e4de253b91eba3b1ab67ec073",
+                    "cff431d5eb7e9fb595adf36a56103e2d243431ae316ebf716093fcd184c17f3a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "02488cad2c2ac82becd0d5074cdae43a3f4930556d07d126f57b2c6e8b9bcadf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6c13d659c7f1c4f46797b1da5daab835c004767b6bc09834356bf6fb5c72691d"
+            }
+        ]
+    }
+}

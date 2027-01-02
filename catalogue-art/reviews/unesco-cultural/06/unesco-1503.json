@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1503",
+  "placeSha256": "fd5abcbb17274629c13b187fc39a720b3ead7c15729a932a22baa4d8ab6429d2",
+  "briefSha256": "610f1203a0bc61b5dc970be0609fb029b877d49a296adbbc3c64c17285aded6b",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nan_Madol_11.jpg",
+      "title": "Nan Madol 11.jpg",
+      "author": "Dr. James P. McVey, NOAA Sea Grant Program",
+      "licence": "Public Domain",
+      "attribution": "Nan Madol 11.jpg — Dr. James P. McVey, NOAA Sea Grant Program, Public domain",
+      "features": [
+        "projecting corner of a stacked basalt wall",
+        "long stone prisms interlocked with short exposed ends",
+        "tidal channel at the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Detail_of_a_wall_constructed_of_columnar_basalt_pieces_at_Nan_Madol.jpg",
+      "title": "Detail of a wall constructed of columnar basalt pieces at Nan Madol.jpg",
+      "author": "Jebrennan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Detail of a wall constructed of columnar basalt pieces at Nan Madol.jpg — Jebrennan, CC BY-SA 4.0",
+      "features": [
+        "long stone prisms interlocked with short exposed ends"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nan_Madol_2.jpg",
+      "title": "Nan Madol 2.jpg",
+      "author": "CT Snow from Hsinchu, Taiwan",
+      "licence": "CC BY 2.0",
+      "attribution": "Nan Madol 2.jpg — CT Snow from Hsinchu, Taiwan, CC BY 2.0",
+      "features": [
+        "projecting corner of a stacked basalt wall",
+        "tidal channel at the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

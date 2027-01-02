@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1314",
+    "svgSha256": "9df3a058c89eef464b5880927b70e135ff92e559537d1547ae311014ee91b9c3",
+    "placeSha256": "d472f0a8453b8c82a34234f1af346c6d909594679c8fdf8a3ee8af9ff82b19c2",
+    "briefSha256": "4eb6ae85c19ec7bf99428bd8c8e8bbe567367799c85f406cabaf643e8a80c208",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "77fe8d7796a0c20912af55cda0acc5e166965b1a59104c66509546e3abf82c3e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8284023668639053,
+        "nearestArtKey": "unesco-956",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "harbour seal resting on a low sandbank",
+            "rounded head and folded foreflipper",
+            "shallow tidal water beside the bank"
+        ],
+        "notes": "The seal rests with a raised round head and folded foreflipper on a thin golden sandbar edged in shallow blue water.",
+        "inputBinding": [
+            "9df3a058c89eef464b5880927b70e135ff92e559537d1547ae311014ee91b9c3",
+            "d472f0a8453b8c82a34234f1af346c6d909594679c8fdf8a3ee8af9ff82b19c2",
+            "4eb6ae85c19ec7bf99428bd8c8e8bbe567367799c85f406cabaf643e8a80c208",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "77fe8d7796a0c20912af55cda0acc5e166965b1a59104c66509546e3abf82c3e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "old Højerup church on a chalk precipice",
+                    "arched Masillamys skeleton with long curved tail",
+                    "receding headlands of bright chalk",
+                    "harbour seal resting on a low sandbank",
+                    "deep-bodied fossil fish with a narrow tail base"
+                ],
+                "selectedCandidate": "harbour seal resting on a low sandbank",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "harbour seal resting on a low sandbank",
+                "inputBinding": [
+                    "9df3a058c89eef464b5880927b70e135ff92e559537d1547ae311014ee91b9c3",
+                    "d472f0a8453b8c82a34234f1af346c6d909594679c8fdf8a3ee8af9ff82b19c2",
+                    "4eb6ae85c19ec7bf99428bd8c8e8bbe567367799c85f406cabaf643e8a80c208",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "77fe8d7796a0c20912af55cda0acc5e166965b1a59104c66509546e3abf82c3e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b9bd15cb8415bcd0380fc7cfcd18f2f9b7590ce01011483e93f437e892aa9ace"
+            }
+        ]
+    }
+}

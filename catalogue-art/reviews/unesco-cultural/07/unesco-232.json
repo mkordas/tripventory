@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-232",
+  "placeSha256": "9418ba7d0c6dd78410ef3d31313bd718ea7e874a65447d114cc876adfd3bfec4",
+  "briefSha256": "b6e1d715fa3294ec77ce116d6f66926d2bf477ce10d7e87ad28205a5be12a7c7",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tomb_of_Humayun_Delhi%2C_India_._01.jpg",
+      "title": "Tomb of Humayun Delhi, India . 01.jpg",
+      "author": "Harvinder Chandigarh",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tomb of Humayun Delhi, India . 01.jpg — Harvinder Chandigarh, CC BY-SA 4.0",
+      "features": [
+        "white dome above a red faceted tomb",
+        "double-height arch bays",
+        "long raised arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Humayun%27s_Tomb_Monument.jpg",
+      "title": "Humayun's Tomb Monument.jpg",
+      "author": "Himeshrahi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Humayun's Tomb Monument.jpg — Himeshrahi, CC BY-SA 4.0",
+      "features": [
+        "white dome above a red faceted tomb",
+        "double-height arch bays"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

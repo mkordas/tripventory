@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-881",
+    "svgSha256": "2cf62bdc98f7fd5ca1f5aecf439c7016f292fe7512cb6bf1d1f762a7b67b1daa",
+    "placeSha256": "7190a976d310b35d0ae637dc28b37c032bbd5e67fed0825317d59773eaeb9aac",
+    "briefSha256": "57355210b415f63b52d7bcc6e8b7ebc2125548ddba25b53bdf473693cc453f25",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d0db41c20e7120b0f96f7c68782933dfa1d87d2913e918a5eb014d560e4db923",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8373983739837398,
+        "nearestArtKey": "sight-mount-sinai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three circular blue roof tiers",
+            "red cylindrical base",
+            "white stepped terraces with axial stair"
+        ],
+        "notes": "Three round blue roof tiers widen toward the red cylindrical hall. A dark axial staircase climbs the white stepped terraces.",
+        "inputBinding": [
+            "2cf62bdc98f7fd5ca1f5aecf439c7016f292fe7512cb6bf1d1f762a7b67b1daa",
+            "7190a976d310b35d0ae637dc28b37c032bbd5e67fed0825317d59773eaeb9aac",
+            "57355210b415f63b52d7bcc6e8b7ebc2125548ddba25b53bdf473693cc453f25",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d0db41c20e7120b0f96f7c68782933dfa1d87d2913e918a5eb014d560e4db923",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Peking Man Site at Zhoukoudian",
+                    "Forbidden City",
+                    "Summer Palace, an Imperial Garden in Beijing",
+                    "Temple of Heaven: an Imperial Sacrificial Altar in Beijing",
+                    "Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital"
+                ],
+                "selectedCandidate": "Temple of Heaven: an Imperial Sacrificial Altar in Beijing",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Temple of Heaven: an Imperial Sacrificial Altar in Beijing",
+                "inputBinding": [
+                    "2cf62bdc98f7fd5ca1f5aecf439c7016f292fe7512cb6bf1d1f762a7b67b1daa",
+                    "7190a976d310b35d0ae637dc28b37c032bbd5e67fed0825317d59773eaeb9aac",
+                    "57355210b415f63b52d7bcc6e8b7ebc2125548ddba25b53bdf473693cc453f25",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d0db41c20e7120b0f96f7c68782933dfa1d87d2913e918a5eb014d560e4db923",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8d4317a709038e52c57995204a61fadf652c934de8c2a2706b783ec366aa1d0b"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1017",
+    "svgSha256": "146b9ca9b4c6f3348400f6486ff4ad93b0f0c1f2d6b876e613b8521019facc0c",
+    "placeSha256": "e070d3e659ee617e29cf77155ed899b5ba36dd63771f1f4645d9b47b8ef7fcee",
+    "briefSha256": "eff911da3a5ec3cb53a7c7c5994d58f8630ce8186b8b8044c21eaef5762fd5d9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cd0650474553b82aad8190a487c8690e6e9beaeed38bc42d6e6b40d547694641",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8367346938775511,
+        "nearestArtKey": "sight-eyjafjallajokull",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two-lobed granite crown of Voltzberg",
+            "steep exposed rock with a long right shoulder",
+            "rainforest canopy at the base"
+        ],
+        "notes": "Two uneven granite lobes rise above the forest canopy. The taller left face drops steeply and the right shoulder runs out into the trees.",
+        "inputBinding": [
+            "146b9ca9b4c6f3348400f6486ff4ad93b0f0c1f2d6b876e613b8521019facc0c",
+            "e070d3e659ee617e29cf77155ed899b5ba36dd63771f1f4645d9b47b8ef7fcee",
+            "eff911da3a5ec3cb53a7c7c5994d58f8630ce8186b8b8044c21eaef5762fd5d9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cd0650474553b82aad8190a487c8690e6e9beaeed38bc42d6e6b40d547694641",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep narrow Petit Piton",
+                    "steaming crater lake with pale bubbling centre",
+                    "tabular summit of Auyán-tepui",
+                    "two-lobed granite crown of Voltzberg",
+                    "broad giant water lily pads with raised rims"
+                ],
+                "selectedCandidate": "two-lobed granite crown of Voltzberg",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "two-lobed granite crown of Voltzberg",
+                "inputBinding": [
+                    "146b9ca9b4c6f3348400f6486ff4ad93b0f0c1f2d6b876e613b8521019facc0c",
+                    "e070d3e659ee617e29cf77155ed899b5ba36dd63771f1f4645d9b47b8ef7fcee",
+                    "eff911da3a5ec3cb53a7c7c5994d58f8630ce8186b8b8044c21eaef5762fd5d9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cd0650474553b82aad8190a487c8690e6e9beaeed38bc42d6e6b40d547694641",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f1b67eafe5020fdde14ea288ccee0c0ad37ee9d4109fe8a803f7ddf96e14efe7"
+            }
+        ]
+    }
+}

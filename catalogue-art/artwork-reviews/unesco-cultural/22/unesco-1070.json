@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1070",
+    "svgSha256": "189b5cba36d2b7066c219453081b1176820cf7cbf23fc974b287f41ad7547601",
+    "placeSha256": "5da9363250cd49a0c4b5a334b5b948295104cd82e058c07f5c9c67b294369cca",
+    "briefSha256": "6ab8fd34877c76e326ec279b6e4bcf6c539136f18afdec017643ba982cf88c10",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "05bd253ed659f370d7cf66da60de4f49995cce966dcf07eb6098916a597924a8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8448275862068966,
+        "nearestArtKey": "unesco-1581",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long angular stone curtain of Naryn-Kala with projecting bastions",
+            "crenellated parapet above a steep green bank"
+        ],
+        "notes": "Projecting angular bastions interrupt the long folded curtain, with crenellations against the sky and a steep grassy bank below.",
+        "inputBinding": [
+            "189b5cba36d2b7066c219453081b1176820cf7cbf23fc974b287f41ad7547601",
+            "5da9363250cd49a0c4b5a334b5b948295104cd82e058c07f5c9c67b294369cca",
+            "6ab8fd34877c76e326ec279b6e4bcf6c539136f18afdec017643ba982cf88c10",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "05bd253ed659f370d7cf66da60de4f49995cce966dcf07eb6098916a597924a8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Assumption Cathedral and Monastery of the town-island of Sviyazhsk",
+                    "Bolgar Historical and Archaeological Complex",
+                    "Citadel, Ancient City and Fortress Buildings of Derbent",
+                    "Rock Paintings of Shulgan-Tash Cave",
+                    "Historic and Architectural Complex of the Kazan Kremlin"
+                ],
+                "selectedCandidate": "Citadel, Ancient City and Fortress Buildings of Derbent",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Citadel, Ancient City and Fortress Buildings of Derbent",
+                "inputBinding": [
+                    "189b5cba36d2b7066c219453081b1176820cf7cbf23fc974b287f41ad7547601",
+                    "5da9363250cd49a0c4b5a334b5b948295104cd82e058c07f5c9c67b294369cca",
+                    "6ab8fd34877c76e326ec279b6e4bcf6c539136f18afdec017643ba982cf88c10",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "05bd253ed659f370d7cf66da60de4f49995cce966dcf07eb6098916a597924a8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9a35390344a411ad44589a67759507c4fe81aed8dd7caab195b8fd5c4be568e6"
+            }
+        ]
+    }
+}

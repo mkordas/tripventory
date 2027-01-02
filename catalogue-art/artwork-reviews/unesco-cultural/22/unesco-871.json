@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-871",
+    "svgSha256": "ba8be0ac562334ac7893affcfe43faa716ca508d7da1cbd563b6dee4d43e8f7f",
+    "placeSha256": "b4945d2993a65767ef3a3d764411f8f867e70c33877c6e04deb8cb04442aa449",
+    "briefSha256": "cedba0380fe9473b9585b26ffd908b58ab93e3ef4834eb7add5a2fc67d4b0e67",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bc43792edce7d065a2e8ef15e55e19d35a587202fc745ca245f5c03a7c2a42f7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8014018691588785,
+        "nearestArtKey": "unesco-1001",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white naval boat shed with interlocking gables",
+            "tall dark boat doors",
+            "quay above harbour water"
+        ],
+        "notes": "The white shed turns a corner under intersecting rows of gables, with tall dark boat doors facing a narrow quay above harbour water.",
+        "inputBinding": [
+            "ba8be0ac562334ac7893affcfe43faa716ca508d7da1cbd563b6dee4d43e8f7f",
+            "b4945d2993a65767ef3a3d764411f8f867e70c33877c6e04deb8cb04442aa449",
+            "cedba0380fe9473b9585b26ffd908b58ab93e3ef4834eb7add5a2fc67d4b0e67",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bc43792edce7d065a2e8ef15e55e19d35a587202fc745ca245f5c03a7c2a42f7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "white naval boat shed with interlocking gables",
+                    "fissured limestone slabs among low plants",
+                    "cluster of rounded grass burial mounds",
+                    "six tapering steel towers with long crossbars",
+                    "square stone gate tower with a notched parapet"
+                ],
+                "selectedCandidate": "white naval boat shed with interlocking gables",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "white naval boat shed with interlocking gables",
+                "inputBinding": [
+                    "ba8be0ac562334ac7893affcfe43faa716ca508d7da1cbd563b6dee4d43e8f7f",
+                    "b4945d2993a65767ef3a3d764411f8f867e70c33877c6e04deb8cb04442aa449",
+                    "cedba0380fe9473b9585b26ffd908b58ab93e3ef4834eb7add5a2fc67d4b0e67",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bc43792edce7d065a2e8ef15e55e19d35a587202fc745ca245f5c03a7c2a42f7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dfe5fa59f7564f817c3aa9f879ce1f4d506d5e849601a67576f4e91b664c1265"
+            }
+        ]
+    }
+}

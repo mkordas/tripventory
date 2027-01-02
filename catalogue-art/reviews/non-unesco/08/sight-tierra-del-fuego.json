@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-tierra-del-fuego",
+  "placeSha256": "0e7788806cb0f79ca3e7a0c712a466b10de5872cb923dafba96b271eff3be205",
+  "briefSha256": "67ae3b13e70154f1df8b32ce1d5ddfafcce0f33944aba04057bfd9303525a840",
+  "author": "Codex /root/andes8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nothofagus.jpg",
+      "title": "Nothofagus.jpg",
+      "author": "Jan Reurink",
+      "licence": "CC BY 2.0",
+      "attribution": "Nothofagus.jpg — Jan Reurink, CC BY 2.0",
+      "features": [
+        "snowy mountain shoreline",
+        "cold channel water",
+        "wind-shaped southern forest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beagle_Channel_seen_from_Tierra_del_Fuego_National_Park.jpg",
+      "title": "Beagle Channel seen from Tierra del Fuego National Park.jpg",
+      "author": "Ankara",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Beagle Channel seen from Tierra del Fuego National Park.jpg — Ankara, CC BY-SA 3.0",
+      "features": [
+        "snowy mountain shoreline",
+        "cold channel water",
+        "wind-shaped southern forest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beagle_Channel_-k.jpg",
+      "title": "Beagle Channel -k.jpg",
+      "author": "RAYANDBEE from United Kingdom",
+      "licence": "CC BY 2.0",
+      "attribution": "Beagle Channel -k.jpg — RAYANDBEE from United Kingdom, CC BY 2.0",
+      "features": [
+        "snowy mountain shoreline",
+        "cold channel water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

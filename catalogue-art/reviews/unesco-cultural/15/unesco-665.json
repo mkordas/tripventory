@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-665",
+  "placeSha256": "5a52a37865e4c8bfed61598cfe1a7d648187af7f49b213f44aeb1e41ad3471f5",
+  "briefSha256": "3860de83f8f2e565efa64d7f89eedda9897df6222be318a6c1e28c9646c00cc1",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fachada_del_Real_Monasterio_de_Ntra._Sra._de_Guadalupe%2C_C%C3%A1ceres.jpg",
+      "title": "Fachada del Real Monasterio de Ntra. Sra. de Guadalupe, Cáceres.jpg",
+      "author": "Alonso de Mendoza",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Fachada del Real Monasterio de Ntra. Sra. de Guadalupe, Cáceres.jpg — Alonso de Mendoza, CC BY-SA 4.0",
+      "features": [
+        "unequal fortified square towers framing the monastery front",
+        "paired pointed portals",
+        "slender Gothic pinnacles"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monasterio-Guadalupe.jpg",
+      "title": "Monasterio-Guadalupe.jpg",
+      "author": "Francisco Leonardo Dominguez Revilla",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Monasterio-Guadalupe.jpg — Francisco Leonardo Dominguez Revilla, CC BY-SA 3.0",
+      "features": [
+        "unequal fortified square towers framing the monastery front",
+        "paired pointed portals",
+        "slender Gothic pinnacles"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

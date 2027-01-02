@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-925",
+    "svgSha256": "cc2dd671b46b10f98806ffead0276de4906c29e28aaf86214310c2cc6e309ccf",
+    "placeSha256": "cd5bf8d81b01113bf226c5c91e100a0569bcffc008addb5b36187b1167a32ff0",
+    "briefSha256": "eb2474fad580860c37cff2771eb03603c89b31002a85e7da050d30ca71f7f91d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6e9f74c17b3248fa586d50052defd33eeee2b9720ae95fac8f99c520487980d2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7670682730923695,
+        "nearestArtKey": "unesco-22",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "irregular overhanging sandstone ceiling",
+            "narrow opening to daylight",
+            "broad faceted rock wall at right"
+        ],
+        "notes": "The uneven rock ceiling overhangs a narrow opening at left beside a broad faceted sandstone shoulder. The daylight aperture shows foliage on the plate and reads darker on the dark icon.",
+        "inputBinding": [
+            "cc2dd671b46b10f98806ffead0276de4906c29e28aaf86214310c2cc6e309ccf",
+            "cd5bf8d81b01113bf226c5c91e100a0569bcffc008addb5b36187b1167a32ff0",
+            "eb2474fad580860c37cff2771eb03603c89b31002a85e7da050d30ca71f7f91d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6e9f74c17b3248fa586d50052defd33eeee2b9720ae95fac8f99c520487980d2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "short steam engine with a tall stack and round boiler face",
+                    "irregular overhanging sandstone ceiling",
+                    "arc of dark cave entrances",
+                    "curving spire clustered with smaller ascending ribs",
+                    "hemispherical mound with a fenced summit and parasol"
+                ],
+                "selectedCandidate": "irregular overhanging sandstone ceiling",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "irregular overhanging sandstone ceiling",
+                "inputBinding": [
+                    "cc2dd671b46b10f98806ffead0276de4906c29e28aaf86214310c2cc6e309ccf",
+                    "cd5bf8d81b01113bf226c5c91e100a0569bcffc008addb5b36187b1167a32ff0",
+                    "eb2474fad580860c37cff2771eb03603c89b31002a85e7da050d30ca71f7f91d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6e9f74c17b3248fa586d50052defd33eeee2b9720ae95fac8f99c520487980d2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d899d23b0480e8a05d9f9a4cc962c43607f6aa9edf8c2dcd2deca3a2e7ad7f33"
+            }
+        ]
+    }
+}

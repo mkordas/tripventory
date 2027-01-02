@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-113",
+  "placeSha256": "35cf6b68eeaad2b79ec8fef51596e18c01d12bdb2de38d9043f1b18434301e5c",
+  "briefSha256": "14552715a321f8b3eec2781d8d0cd882e4029bd758d033004916c60f33a81219",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D8%B2%DB%8C%DA%AF%D9%88%D8%B1%D8%A7%D8%AA_%DA%86%D8%BA%D8%A7_%D8%B2%D9%86%D8%A8%DB%8C%D9%84.jpg",
+      "title": "زیگورات چغا زنبیل.jpg",
+      "author": "Mobina ghanbaryan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "زیگورات چغا زنبیل.jpg — Mobina ghanbaryan, CC BY-SA 4.0",
+      "features": [
+        "broad receding brick terraces",
+        "buttressed lower walls",
+        "eroded uneven summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tchogha_Zanbil.jpg",
+      "title": "Tchogha Zanbil.jpg",
+      "author": "Pentocelo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tchogha Zanbil.jpg — Pentocelo, CC BY-SA 3.0",
+      "features": [
+        "broad receding brick terraces",
+        "buttressed lower walls",
+        "eroded uneven summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Choqa_Zanbil_2.jpg",
+      "title": "Choqa Zanbil 2.jpg",
+      "author": "ninara",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Choqa Zanbil 2.jpg — ninara, CC BY-SA 2.0",
+      "features": [
+        "broad receding brick terraces",
+        "buttressed lower walls",
+        "eroded uneven summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1616",
+  "placeSha256": "8326d4bdb10a197a372c7ba4d1b76a2c4771a1e44b2cab5afe7ca535a639a8d4",
+  "briefSha256": "e12678eb2da9f819d5592dc7e16e5f0b4ecc4a353d515eeb89220388de31c7cc",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1616-001",
+    "rationale": "Kintrishi-Mtirala (1616bis-001; pinned 1616-001) — At Tsablnari the stream spreads over a second face inside the Colchic forest."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tsablnari_waterfalls%2C_Mtirala_National_Park%2C_Adjara%2C_Georgia.jpg",
+      "title": "Tsablnari waterfalls, Mtirala National Park, Adjara, Georgia.jpg",
+      "author": "Kober",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tsablnari waterfalls, Mtirala National Park, Adjara, Georgia.jpg — Kober, CC BY-SA 4.0",
+      "features": [
+        "narrow cascade fanning over a broad lower rock step",
+        "dense leafy forest framing the falls",
+        "boulder at the plunge pool"
+      ],
+      "representativeComponent": "Kintrishi-Mtirala (1616bis-001; pinned 1616-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1616-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tsablnari_waterfalls%2C_Mtirala_National_Park%2C_Georgia.jpg",
+      "title": "Tsablnari waterfalls, Mtirala National Park, Georgia.jpg",
+      "author": "Kober",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tsablnari waterfalls, Mtirala National Park, Georgia.jpg — Kober, CC BY-SA 4.0",
+      "features": [
+        "narrow cascade fanning over a broad lower rock step",
+        "dense leafy forest framing the falls",
+        "boulder at the plunge pool"
+      ],
+      "representativeComponent": "Kintrishi-Mtirala (1616bis-001; pinned 1616-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1616-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tsablnari_falls%2C_Mtirala_National_Park%2C_Adjara%2C_Georgia.jpg",
+      "title": "Tsablnari falls, Mtirala National Park, Adjara, Georgia.jpg",
+      "author": "Kober",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tsablnari falls, Mtirala National Park, Adjara, Georgia.jpg — Kober, CC BY-SA 4.0",
+      "features": [
+        "narrow cascade fanning over a broad lower rock step",
+        "dense leafy forest framing the falls"
+      ],
+      "representativeComponent": "Kintrishi-Mtirala (1616bis-001; pinned 1616-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1616-001"
+    }
+  ]
+}

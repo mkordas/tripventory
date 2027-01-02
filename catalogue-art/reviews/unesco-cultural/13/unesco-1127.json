@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1127",
+  "placeSha256": "e61ccca4dbdde9a494ab6ed9dcce9120827b86bafc23c1df319e56f352fff29d",
+  "briefSha256": "81e64f246823d72e4429c84f2a20e82fd8f971ec8afb43fe16bc54ea92664613",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1024_2012-1-sept-5088.jpg",
+      "title": "1024 2012-1-sept-5088.jpg",
+      "author": "Hedwig Storch",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "1024 2012-1-sept-5088.jpg — Hedwig Storch, CC BY-SA 3.0",
+      "features": [
+        "red castle with banded round corner towers and dark bulbous caps",
+        "ornate rising gables along the roof",
+        "water edged by landscaped greenery"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Das_neue_Schloss_im_F%C3%BCrst-_P%C3%BCckler-Park...2H1A1207WI.jpg",
+      "title": "Das neue Schloss im Fürst- Pückler-Park...2H1A1207WI.jpg",
+      "author": "Kora27",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Das neue Schloss im Fürst- Pückler-Park...2H1A1207WI.jpg — Kora27, CC BY-SA 4.0",
+      "features": [
+        "red castle with banded round corner towers and dark bulbous caps",
+        "ornate rising gables along the roof"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schloss_Bad_Muskau.jpg",
+      "title": "Schloss Bad Muskau.jpg",
+      "author": "Jochen Sievert",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Schloss Bad Muskau.jpg — Jochen Sievert, CC BY-SA 4.0",
+      "features": [
+        "red castle with banded round corner towers and dark bulbous caps",
+        "ornate rising gables along the roof",
+        "water edged by landscaped greenery"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

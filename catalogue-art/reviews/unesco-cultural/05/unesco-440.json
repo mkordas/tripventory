@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-440",
+  "placeSha256": "6cd2bc7130e54bb3df5a4629df19043df2c3d5d058913cc9bd00cdcab6481df4",
+  "briefSha256": "c4fefe2c721ef1798c7735c6d5a70551cddb2ec72c3f521ab78520c68aa740f3",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jiucenglou_of_Mogao_Caves.jpg",
+      "title": "Jiucenglou of Mogao Caves.jpg",
+      "author": "慕尼黑啤酒",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Jiucenglou of Mogao Caves.jpg — 慕尼黑啤酒, CC BY-SA 3.0",
+      "features": [
+        "red timber pavilion set into a desert cliff",
+        "seven visible flared rooflines tightening toward the top",
+        "dark cave openings beside the pavilion"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dunhuang_Mogao_Ku_2013.12.31_12-30-18.jpg",
+      "title": "Dunhuang Mogao Ku 2013.12.31 12-30-18.jpg",
+      "author": "Zhangzhugang",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dunhuang Mogao Ku 2013.12.31 12-30-18.jpg — Zhangzhugang, CC BY-SA 4.0",
+      "features": [
+        "red timber pavilion set into a desert cliff",
+        "seven visible flared rooflines tightening toward the top",
+        "dark cave openings beside the pavilion"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

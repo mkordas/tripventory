@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-495",
+    "svgSha256": "90200bc3bbc48f6ef3477f5e96daec75073ba75aaa1c2d65f85b697cda5866f9",
+    "placeSha256": "ea834d236ede4b4f29bb9f15d74154db19fefb51a8ccc9dbb7b4f0e4783ca91b",
+    "briefSha256": "03a42641355fe33661ec9e611347bc99a3f2c09394a581ad9d4c9a77d197d81b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ab1e02122540850d2c5863a13c263872ab257f5d3cd358500fdb4cf52442c91b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7158774373259053,
+        "nearestArtKey": "sight-easter-island",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single openwork spire above the left end of a broad flat platform",
+            "large circular rose over a pointed centre portal",
+            "two smaller side portals"
+        ],
+        "notes": "A pierced triangular spire rises over the left end of a broad level platform. The round rose and pointed main portal share an axis between two smaller entrances.",
+        "inputBinding": [
+            "90200bc3bbc48f6ef3477f5e96daec75073ba75aaa1c2d65f85b697cda5866f9",
+            "ea834d236ede4b4f29bb9f15d74154db19fefb51a8ccc9dbb7b4f0e4783ca91b",
+            "03a42641355fe33661ec9e611347bc99a3f2c09394a581ad9d4c9a77d197d81b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ab1e02122540850d2c5863a13c263872ab257f5d3cd358500fdb4cf52442c91b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Great Spa Towns of Europe",
+                    "Place Stanislas, Place de la Carrière and Place d'Alliance in Nancy",
+                    "From the Great Saltworks of Salins-les-Bains to the Royal Saltworks of Arc-et-Senans, the Production of Open-pan Salt",
+                    "Prehistoric Pile Dwellings around the Alps",
+                    "Strasbourg, Grande-Île and Neustadt"
+                ],
+                "selectedCandidate": "Strasbourg, Grande-Île and Neustadt",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Strasbourg, Grande-Île and Neustadt",
+                "inputBinding": [
+                    "90200bc3bbc48f6ef3477f5e96daec75073ba75aaa1c2d65f85b697cda5866f9",
+                    "ea834d236ede4b4f29bb9f15d74154db19fefb51a8ccc9dbb7b4f0e4783ca91b",
+                    "03a42641355fe33661ec9e611347bc99a3f2c09394a581ad9d4c9a77d197d81b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ab1e02122540850d2c5863a13c263872ab257f5d3cd358500fdb4cf52442c91b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cacf1cf042a9e88e1cb0778aff00ca0d069f6be49c0d59a4641dd59a5281e8d1"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1519",
+    "svgSha256": "6e7d442b60cb4225e58ee72760c7dd5740feb736b4ceb5f6391e2c59f47d7c93",
+    "placeSha256": "a83b085fc55ab1e8993ecd9d327f863998e30c03474eb66d1a914df015627d18",
+    "briefSha256": "2d30e2e03b13e1cb03f05a070ce6278e11d64e6dba50210947c1b7116795deb2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8cf57469db73fe6cc7b01cfb50bedb3a928386e9182ff173c300362f6e32456d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7790055248618785,
+        "nearestArtKey": "unesco-848",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long grassy arena cupped by curved stone seating",
+            "distant mountain ridge",
+            "arched opening at the far end"
+        ],
+        "notes": "Curving banks enclose a long green stadium floor. The small dark arch at the distant turn sits below a jagged mountain skyline.",
+        "inputBinding": [
+            "6e7d442b60cb4225e58ee72760c7dd5740feb736b4ceb5f6391e2c59f47d7c93",
+            "a83b085fc55ab1e8993ecd9d327f863998e30c03474eb66d1a914df015627d18",
+            "2d30e2e03b13e1cb03f05a070ce6278e11d64e6dba50210947c1b7116795deb2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8cf57469db73fe6cc7b01cfb50bedb3a928386e9182ff173c300362f6e32456d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall square pillar tomb with broad flat cap and block base",
+                    "two complete Ionic columns with scroll capitals",
+                    "two tiers of paired columns",
+                    "scalloped travertine shelves holding blue pools",
+                    "long grassy arena cupped by curved stone seating"
+                ],
+                "selectedCandidate": "long grassy arena cupped by curved stone seating",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "long grassy arena cupped by curved stone seating",
+                "inputBinding": [
+                    "6e7d442b60cb4225e58ee72760c7dd5740feb736b4ceb5f6391e2c59f47d7c93",
+                    "a83b085fc55ab1e8993ecd9d327f863998e30c03474eb66d1a914df015627d18",
+                    "2d30e2e03b13e1cb03f05a070ce6278e11d64e6dba50210947c1b7116795deb2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8cf57469db73fe6cc7b01cfb50bedb3a928386e9182ff173c300362f6e32456d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3a24078460bb25cb10f9baf0b105ee29ddb9a629c592d88c25da5e6395914686"
+            }
+        ]
+    }
+}

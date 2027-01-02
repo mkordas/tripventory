@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1130",
+    "svgSha256": "84782e1334ff50ef1daa3427a9dae0c089ab74316ada87d05a490be70527d67a",
+    "placeSha256": "327138848ca3d7ad600820790874d856acad6987eb837621c4b1ed1ef6dc4170",
+    "briefSha256": "fb486c46fd9d14afcff238623e10ce00e9b0a952e4a751f2c9dc9025a086a377",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "df4b122723f8dff433dec012af222800fb07b1c1d93a16415ddfb0a8e5aed7f0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8071428571428572,
+        "nearestArtKey": "sight-kangchenjunga",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rounded eroded ziggurat mound",
+            "deep vertical gullies",
+            "low broken walls across the foreground"
+        ],
+        "notes": "Deep dark cuts run down a rounded mound. Low fractured wall lines interrupt the open ground in front.",
+        "inputBinding": [
+            "84782e1334ff50ef1daa3427a9dae0c089ab74316ada87d05a490be70527d67a",
+            "327138848ca3d7ad600820790874d856acad6987eb837621c4b1ed1ef6dc4170",
+            "fb486c46fd9d14afcff238623e10ce00e9b0a952e4a751f2c9dc9025a086a377",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "df4b122723f8dff433dec012af222800fb07b1c1d93a16415ddfb0a8e5aed7f0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "rounded eroded ziggurat mound",
+                    "pediment pierced by a central arch",
+                    "blue glazed brick gate with round arch",
+                    "tapered minaret encircled by a continuous rising ramp",
+                    "continuous line of brick houses on a high tell"
+                ],
+                "selectedCandidate": "rounded eroded ziggurat mound",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "rounded eroded ziggurat mound",
+                "inputBinding": [
+                    "84782e1334ff50ef1daa3427a9dae0c089ab74316ada87d05a490be70527d67a",
+                    "327138848ca3d7ad600820790874d856acad6987eb837621c4b1ed1ef6dc4170",
+                    "fb486c46fd9d14afcff238623e10ce00e9b0a952e4a751f2c9dc9025a086a377",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "df4b122723f8dff433dec012af222800fb07b1c1d93a16415ddfb0a8e5aed7f0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0dc3ba332974a080382ccf8c66957831863a9db221efed2f294370452ba2f983"
+            }
+        ]
+    }
+}

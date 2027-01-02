@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-puncak-jaya",
+    "svgSha256": "c82ad8c96af9a59ec9f18b67ea93f8b3155d9737f877eb3be9de064dafae88dc",
+    "placeSha256": "3aaa9190e6ac2f2e6862805af071c763262d342da175f9276b0cb0d80c868686",
+    "briefSha256": "3aafb25283dd7b543d118729d28e9853c2117ea163d837164d62c75d3050373d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a8d732b93670fde3e9e53fd35b1aff39b2a216ba52a129fdf6f930f9f193b2e6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7246376811594202,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8179012345679012,
+        "nearestArtKey": "sight-mauritius",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "serrated bare crest",
+            "steep parallel rock ribs",
+            "wisps of cloud"
+        ],
+        "notes": "The jagged bare skyline agrees with The Pyramids of the Equator. Steep parallel ribs lean to the right as in Puncakjaya.jpg, with separate pale wisps of cloud crossing the lower wall and leaving the rocky crest exposed.",
+        "inputBinding": [
+            "c82ad8c96af9a59ec9f18b67ea93f8b3155d9737f877eb3be9de064dafae88dc",
+            "3aaa9190e6ac2f2e6862805af071c763262d342da175f9276b0cb0d80c868686",
+            "3aafb25283dd7b543d118729d28e9853c2117ea163d837164d62c75d3050373d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a8d732b93670fde3e9e53fd35b1aff39b2a216ba52a129fdf6f930f9f193b2e6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-29e42dd51396",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Kosciuszko",
+                    "Makalu",
+                    "Puncak Jaya",
+                    "Kangchenjunga",
+                    "Aoraki / Mount Cook"
+                ],
+                "selectedCandidate": "Aoraki / Mount Cook",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Puncak Jaya",
+                "inputBinding": [
+                    "8df2ea420cfa175eb167a31be2e50cf4e405281d5bbcad86f14f22ef2af7f02a",
+                    "3aaa9190e6ac2f2e6862805af071c763262d342da175f9276b0cb0d80c868686",
+                    "553296e2745f999e970b609aad9b74323dbbe4ba0d389bf982eb4b3e1703ff00",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ea71541b4732a1a86284adedfff6ef4bcec36bd394b80e9b2e4a2beae8fe1166",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6f8737a9d7fac3763e70b75297327ad14e89b1744b34ef73d1e024a73599073b"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kangchenjunga",
+                    "Mount Kosciuszko",
+                    "Puncak Jaya",
+                    "Makalu",
+                    "Aoraki / Mount Cook"
+                ],
+                "selectedCandidate": "Aoraki / Mount Cook",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02b",
+                "testId": "g4-a7f9a5ecf184",
+                "expectedAnswer": "Puncak Jaya",
+                "inputBinding": [
+                    "43bffba91f48417cce1ac8d223b6ad5fb8cf14ebaf8df3cad9a50df47a0b2efd",
+                    "3aaa9190e6ac2f2e6862805af071c763262d342da175f9276b0cb0d80c868686",
+                    "553296e2745f999e970b609aad9b74323dbbe4ba0d389bf982eb4b3e1703ff00",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ea71541b4732a1a86284adedfff6ef4bcec36bd394b80e9b2e4a2beae8fe1166",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1b1473bda7b959265f8bdf3e50f38a8b808574a6260f38aa318100f3b1a1f38c"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Puncak Jaya",
+                    "Makalu",
+                    "Mount Kosciuszko",
+                    "Aoraki / Mount Cook",
+                    "Kangchenjunga"
+                ],
+                "selectedCandidate": "Puncak Jaya",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02c",
+                "testId": "g4-29e42dd51396",
+                "expectedAnswer": "Puncak Jaya",
+                "inputBinding": [
+                    "c82ad8c96af9a59ec9f18b67ea93f8b3155d9737f877eb3be9de064dafae88dc",
+                    "3aaa9190e6ac2f2e6862805af071c763262d342da175f9276b0cb0d80c868686",
+                    "3aafb25283dd7b543d118729d28e9853c2117ea163d837164d62c75d3050373d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a8d732b93670fde3e9e53fd35b1aff39b2a216ba52a129fdf6f930f9f193b2e6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "79ee52ca55d8f3fad2f2a4ff430e4ad9d4f2312ac6f28356d6e7f943b926e94e"
+            }
+        ]
+    }
+}

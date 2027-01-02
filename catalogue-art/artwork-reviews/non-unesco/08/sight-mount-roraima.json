@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-roraima",
+    "svgSha256": "ec84753a29491c25bf5e6a0e24d70e0b63f1a9c7543b95be215276eb95c6bf78",
+    "placeSha256": "b8eeef5d5b6e47fcf3a68ca5ac48b2fe47fe8cbf10b10e97c4143af702fc5061",
+    "briefSha256": "1ee6bb705d034e8c1439460e2f6e71685fa9a41261e5710ecf7be94492890a16",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "af2384d00fdb351dc67fc7b06cc9cc8c6748a74c41775a5498021e48cc9a3119",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peru8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.842911877394636,
+        "nearestArtKey": "sight-hollywood-sign",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "flat-topped tepui summit",
+            "near-vertical dark cliff walls",
+            "clouds against cliff base"
+        ],
+        "notes": "A long flat summit spans the dark, nearly vertical rock walls. White cloud banks cling to the cliff base above rolling green savanna.",
+        "inputBinding": [
+            "ec84753a29491c25bf5e6a0e24d70e0b63f1a9c7543b95be215276eb95c6bf78",
+            "b8eeef5d5b6e47fcf3a68ca5ac48b2fe47fe8cbf10b10e97c4143af702fc5061",
+            "1ee6bb705d034e8c1439460e2f6e71685fa9a41261e5710ecf7be94492890a16",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "af2384d00fdb351dc67fc7b06cc9cc8c6748a74c41775a5498021e48cc9a3119",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Roraima",
+                    "Fitz Roy",
+                    "Huayna Picchu",
+                    "Aconcagua",
+                    "Sugarloaf Mountain"
+                ],
+                "selectedCandidate": "Mount Roraima",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Mount Roraima",
+                "inputBinding": [
+                    "ec84753a29491c25bf5e6a0e24d70e0b63f1a9c7543b95be215276eb95c6bf78",
+                    "b8eeef5d5b6e47fcf3a68ca5ac48b2fe47fe8cbf10b10e97c4143af702fc5061",
+                    "1ee6bb705d034e8c1439460e2f6e71685fa9a41261e5710ecf7be94492890a16",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "af2384d00fdb351dc67fc7b06cc9cc8c6748a74c41775a5498021e48cc9a3119",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c2f19a0ec29d82dc2fa6a0592707e793aeb6cda4114742e3446428db1307a06a"
+            }
+        ]
+    }
+}

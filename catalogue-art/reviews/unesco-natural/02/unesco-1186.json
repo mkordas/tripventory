@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1186",
+  "placeSha256": "8e67a3dc0c6eb47d3c54af870ff06fff16a3c22083ba85d7750671cecf402ebf",
+  "briefSha256": "ea923ad55ac4fc8c8e764de62daf64ac54c8d0a5e7bcca498d689fcbe4c357c6",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dorudon_fossil_at_Wadi_El-Hitan%2C_Egypt%2C_2014.jpg",
+      "title": "Dorudon fossil at Wadi El-Hitan, Egypt, 2014.jpg",
+      "author": "Mohammed ali Moussa",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dorudon fossil at Wadi El-Hitan, Egypt, 2014.jpg — Mohammed ali Moussa, CC BY-SA 3.0",
+      "features": [
+        "elongated fossil whale skull with long paired jaws",
+        "curving train of vertebrae with ribs on sand"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_whales_fossils_at_Wadi_El-Hitan%2C_Egypt_2017.jpg",
+      "title": "The whales fossils at Wadi El-Hitan, Egypt 2017.jpg",
+      "author": "AhmedMosaad",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The whales fossils at Wadi El-Hitan, Egypt 2017.jpg — AhmedMosaad, CC BY-SA 4.0",
+      "features": [
+        "curving train of vertebrae with ribs on sand"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

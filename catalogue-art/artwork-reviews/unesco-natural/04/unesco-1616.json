@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1616",
+    "svgSha256": "cca80ff80eaf483fe485892d99ab6efcb4ecd2c61c8aa1b35fc9e1374f159f38",
+    "placeSha256": "8326d4bdb10a197a372c7ba4d1b76a2c4771a1e44b2cab5afe7ca535a639a8d4",
+    "briefSha256": "e12678eb2da9f819d5592dc7e16e5f0b4ecc4a353d515eeb89220388de31c7cc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b7655f892e19db63b8f2cfc74e9e9cc50275f6a46d1e5d7e41082f1b04f1468a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8342857142857143,
+        "nearestArtKey": "sight-mount-sinai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "narrow cascade fanning over a broad lower rock step",
+            "dense leafy forest framing the falls",
+            "boulder at the plunge pool"
+        ],
+        "notes": "A narrow upper cascade spreads left over a broad lower step. Green foliage frames the falls and a large boulder borders the plunge pool.",
+        "inputBinding": [
+            "cca80ff80eaf483fe485892d99ab6efcb4ecd2c61c8aa1b35fc9e1374f159f38",
+            "8326d4bdb10a197a372c7ba4d1b76a2c4771a1e44b2cab5afe7ca535a639a8d4",
+            "e12678eb2da9f819d5592dc7e16e5f0b4ecc4a353d515eeb89220388de31c7cc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b7655f892e19db63b8f2cfc74e9e9cc50275f6a46d1e5d7e41082f1b04f1468a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high Caucasus peaks",
+                    "Dalmatian pelican with shaggy nape and long pouched bill",
+                    "Persian leopard with spotted face and rosetted shoulder",
+                    "narrow cascade fanning over a broad lower rock step",
+                    "white pelican with elongated bill and throat pouch above reed-fringed water"
+                ],
+                "selectedCandidate": "narrow cascade fanning over a broad lower rock step",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "narrow cascade fanning over a broad lower rock step",
+                "inputBinding": [
+                    "cca80ff80eaf483fe485892d99ab6efcb4ecd2c61c8aa1b35fc9e1374f159f38",
+                    "8326d4bdb10a197a372c7ba4d1b76a2c4771a1e44b2cab5afe7ca535a639a8d4",
+                    "e12678eb2da9f819d5592dc7e16e5f0b4ecc4a353d515eeb89220388de31c7cc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b7655f892e19db63b8f2cfc74e9e9cc50275f6a46d1e5d7e41082f1b04f1468a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "db2c1e372a6247c6c144c4c269e9cc35708a517dbd29ff231fc83ff00ba2dc8f"
+            }
+        ]
+    }
+}

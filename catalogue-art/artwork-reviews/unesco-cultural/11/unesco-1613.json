@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1613",
+    "svgSha256": "285e73d1396f22828e95e7eadac94176ec549a9c1a59566b6d861e878e6b94dc",
+    "placeSha256": "c6d547e0660c47dd1ee80dc659ebdf07a74202224c4db6b4707d20ae5953b135",
+    "briefSha256": "5b8d8aa78ac4ac9c37099311de57869b920a33ae9245a3b36a9ad370a6df1b76",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7ed68c2da151824c6e0eb8fb7c64be974b0cae404434679dd21c0b3832182b90",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7873134328358209,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "deep receding aisle of paired classical columns",
+            "repeated transverse ceiling beams",
+            "round spring basin with metal spout"
+        ],
+        "notes": "Paired classical columns and repeated overhead beams diminish down the aisle behind a round spring basin with a dark metal spout.",
+        "inputBinding": [
+            "285e73d1396f22828e95e7eadac94176ec549a9c1a59566b6d861e878e6b94dc",
+            "c6d547e0660c47dd1ee80dc659ebdf07a74202224c4db6b4707d20ae5953b135",
+            "5b8d8aa78ac4ac9c37099311de57869b920a33ae9245a3b36a9ad370a6df1b76",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7ed68c2da151824c6e0eb8fb7c64be974b0cae404434679dd21c0b3832182b90",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive Romanesque cathedral with four towers",
+                    "documented medieval synagogue stone arch or ritual bath entrance",
+                    "pointed stone cloister arcade with ribbed vault",
+                    "deep receding aisle of paired classical columns",
+                    "three-arched Carolingian gatehall with patterned upper facade"
+                ],
+                "selectedCandidate": "deep receding aisle of paired classical columns",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "deep receding aisle of paired classical columns",
+                "inputBinding": [
+                    "285e73d1396f22828e95e7eadac94176ec549a9c1a59566b6d861e878e6b94dc",
+                    "c6d547e0660c47dd1ee80dc659ebdf07a74202224c4db6b4707d20ae5953b135",
+                    "5b8d8aa78ac4ac9c37099311de57869b920a33ae9245a3b36a9ad370a6df1b76",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7ed68c2da151824c6e0eb8fb7c64be974b0cae404434679dd21c0b3832182b90",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a0e6cec2f87b86f7443faacc75924e3b92c67be520f6a97a514ab700aa8882bd"
+            }
+        ]
+    }
+}

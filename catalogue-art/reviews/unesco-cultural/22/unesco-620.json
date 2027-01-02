@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-620",
+  "placeSha256": "6ab2f005403753aacd032ec9b6a26fe7b9f49055039bd8dce4a68c9c28a27bea",
+  "briefSha256": "b35b936134dc9f194b485ee6262977ad5bd137ab993eef9d70d6c9b44f4ccece",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "620-002",
+    "rationale": "Spišský Hrad and associated cultural monuments — The outer wall climbs the hill to the fractured upper castle."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20180503_Zamek_Spiski_2953_DxO.jpg",
+      "title": "20180503 Zamek Spiski 2953 DxO.jpg",
+      "author": "Jakub Hałun",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20180503 Zamek Spiski 2953 DxO.jpg — Jakub Hałun, CC BY-SA 4.0",
+      "features": [
+        "ruined upper castle crowning exposed rock",
+        "round keep above broken walls",
+        "lower curtain descending far to the left"
+      ],
+      "representativeComponent": "Spišský Hrad and associated cultural monuments",
+      "componentScope": "COMPONENT",
+      "componentRef": "620-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Spis_Castle_01.JPG",
+      "title": "Spis Castle 01.JPG",
+      "author": "József Süveg",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Spis Castle 01.JPG — József Süveg, CC BY-SA 3.0",
+      "features": [
+        "ruined upper castle crowning exposed rock",
+        "lower curtain descending far to the left"
+      ],
+      "representativeComponent": "Spišský Hrad and associated cultural monuments",
+      "componentScope": "COMPONENT",
+      "componentRef": "620-002"
+    }
+  ]
+}

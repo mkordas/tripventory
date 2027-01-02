@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-365",
+  "placeSha256": "aa513770aeafa15d519e048345eb9b5cc4d67c34b50b0bab64083f8d8d03c69c",
+  "briefSha256": "22457ee7dcf3ecd93bd65f3358f7ea18fd9e74f4c052e9d172e330ebeea71e21",
+  "author": "Codex /root/south10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ZW_Khami_Ruins.JPG",
+      "title": "ZW Khami Ruins.JPG",
+      "author": "Digr",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "ZW Khami Ruins.JPG — Digr, CC BY-SA 4.0",
+      "features": [
+        "stone steps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Khamiruins3.jpg",
+      "title": "Khamiruins3.jpg",
+      "author": "rhodesiansreunited",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Khamiruins3.jpg — rhodesiansreunited, CC BY-SA 3.0",
+      "features": [
+        "terraced retaining walls",
+        "battered masonry face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Khamiruins2.jpg",
+      "title": "Khamiruins2.jpg",
+      "author": "rhodesiansreunited",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Khamiruins2.jpg — rhodesiansreunited, CC BY-SA 3.0",
+      "features": [
+        "terraced retaining walls",
+        "battered masonry face",
+        "stone steps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Khamiruins1.jpg",
+      "title": "Khamiruins1.jpg",
+      "author": "rhodesiansreunited",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Khamiruins1.jpg — rhodesiansreunited, CC BY-SA 3.0",
+      "features": [
+        "stone steps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1367",
+    "svgSha256": "cfc8d18868b7f0e74a1d97c114179560b58e38c3145595f6645e3757aa122c1d",
+    "placeSha256": "6fb37d120ea0f8503113d1002d19f9ceb0747f4038bb26ca9086dce59e3c7fba",
+    "briefSha256": "9b0f6351a16e26109666e5ac283ed2e6853d47821dc1b58bac0aeda9f26323db",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "309a6f6c05748f75e1fac38247c7f45572516660df8712a5616c234e5bf96981",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7941176470588235,
+        "nearestArtKey": "unesco-678",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "slanting arched bridge to a narrow gateway",
+            "battered rampart over dry ditch",
+            "pale polygonal upper building with tiled cap"
+        ],
+        "notes": "A diagonal arched bridge crosses a dry ditch to the narrow gate in a sloped wall. A pale faceted upper storey carries a tile-coloured cap.",
+        "inputBinding": [
+            "cfc8d18868b7f0e74a1d97c114179560b58e38c3145595f6645e3757aa122c1d",
+            "6fb37d120ea0f8503113d1002d19f9ceb0747f4038bb26ca9086dce59e3c7fba",
+            "9b0f6351a16e26109666e5ac283ed2e6853d47821dc1b58bac0aeda9f26323db",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "309a6f6c05748f75e1fac38247c7f45572516660df8712a5616c234e5bf96981",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "fluted colonnade under a broken stone lintel",
+                    "slanting arched bridge to a narrow gateway",
+                    "large circular rose over a pointed recessed portal",
+                    "deep pointed portal between tall pinnacled piers",
+                    "Manueline window between carved trunk-like shafts"
+                ],
+                "selectedCandidate": "slanting arched bridge to a narrow gateway",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "slanting arched bridge to a narrow gateway",
+                "inputBinding": [
+                    "cfc8d18868b7f0e74a1d97c114179560b58e38c3145595f6645e3757aa122c1d",
+                    "6fb37d120ea0f8503113d1002d19f9ceb0747f4038bb26ca9086dce59e3c7fba",
+                    "9b0f6351a16e26109666e5ac283ed2e6853d47821dc1b58bac0aeda9f26323db",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "309a6f6c05748f75e1fac38247c7f45572516660df8712a5616c234e5bf96981",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dcc5a9984247333ab4232916eb557625d98357787299cbc470fc0bc54ed3eb89"
+            }
+        ]
+    }
+}

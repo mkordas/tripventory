@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1195",
+    "svgSha256": "d691ce3ba864b0299f05d38a95489cebf599df20c0a24d08b7c0a9068164b35f",
+    "placeSha256": "5591825949e75a2b1bfe877a6e0d05ca890d57dd52e2a8ab44eb48de3a96269a",
+    "briefSha256": "12f8b3189ba28927fdf844f75eaef9e0df8d4e6a35de9a95db753259d79551eb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9c67f0aa6b182a852f81719cb51f951ccc3f3f34231299293d3fd1fd31fd0e02",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7955801104972375,
+        "nearestArtKey": "unesco-1078",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "opposing waterfalls above a narrowing fjord",
+            "multiple sheer ribbons on the left",
+            "single bent cascade down the right wall"
+        ],
+        "notes": "Several narrow white ribbons descend the left wall opposite a single angular fall on the right. The blue channel pinches at the back.",
+        "inputBinding": [
+            "d691ce3ba864b0299f05d38a95489cebf599df20c0a24d08b7c0a9068164b35f",
+            "5591825949e75a2b1bfe877a6e0d05ca890d57dd52e2a8ab44eb48de3a96269a",
+            "12f8b3189ba28927fdf844f75eaef9e0df8d4e6a35de9a95db753259d79551eb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9c67f0aa6b182a852f81719cb51f951ccc3f3f34231299293d3fd1fd31fd0e02",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "lobed pools cut into blanket peat",
+                    "deep-bodied fossil fish with a narrow tail base",
+                    "old Højerup church on a chalk precipice",
+                    "low elongated islands of the Kvarken Archipelago",
+                    "opposing waterfalls above a narrowing fjord"
+                ],
+                "selectedCandidate": "opposing waterfalls above a narrowing fjord",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "opposing waterfalls above a narrowing fjord",
+                "inputBinding": [
+                    "d691ce3ba864b0299f05d38a95489cebf599df20c0a24d08b7c0a9068164b35f",
+                    "5591825949e75a2b1bfe877a6e0d05ca890d57dd52e2a8ab44eb48de3a96269a",
+                    "12f8b3189ba28927fdf844f75eaef9e0df8d4e6a35de9a95db753259d79551eb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9c67f0aa6b182a852f81719cb51f951ccc3f3f34231299293d3fd1fd31fd0e02",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d11aa8d72d38c25179a305e2e2c03f04c793dd5e7eada8e67683f5530c94acf"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1620",
+    "svgSha256": "9caccbf73d53a124df46c27f60f352fc6b64850bdd40dd71b3f7a87adc387107",
+    "placeSha256": "f078bea0541f75c233a7383f6dc1fd4b8d0c7984a9c8f4739d00055babffdfdb",
+    "briefSha256": "5dff38f094eff17752b1f36cf443f3d9fa171166a0b271773f62aabc6c2281b5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a10de322842e1cbfe41bff250fc78b03dcac0b51081420a801c1f6e94adce649",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.786697247706422,
+        "nearestArtKey": "unesco-778",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "arching palm-like fronds above a curved pond edge",
+            "sweeping band of spiky rosettes",
+            "stone garden arcade behind the planting"
+        ],
+        "notes": "A spray of palm fronds overhangs the curved dark pool. Spiky rosettes sweep across the foreground below a recessed stone arcade.",
+        "inputBinding": [
+            "9caccbf73d53a124df46c27f60f352fc6b64850bdd40dd71b3f7a87adc387107",
+            "f078bea0541f75c233a7383f6dc1fd4b8d0c7984a9c8f4739d00055babffdfdb",
+            "5dff38f094eff17752b1f36cf443f3d9fa171166a0b271773f62aabc6c2281b5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a10de322842e1cbfe41bff250fc78b03dcac0b51081420a801c1f6e94adce649",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sanctuary of Bom Jesus do Congonhas",
+                    "Sítio Roberto Burle Marx",
+                    "Paraty and Ilha Grande – Culture and Biodiversity",
+                    "Christ the Redeemer",
+                    "Valongo Wharf Archaeological Site"
+                ],
+                "selectedCandidate": "Sítio Roberto Burle Marx",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Sítio Roberto Burle Marx",
+                "inputBinding": [
+                    "9caccbf73d53a124df46c27f60f352fc6b64850bdd40dd71b3f7a87adc387107",
+                    "f078bea0541f75c233a7383f6dc1fd4b8d0c7984a9c8f4739d00055babffdfdb",
+                    "5dff38f094eff17752b1f36cf443f3d9fa171166a0b271773f62aabc6c2281b5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a10de322842e1cbfe41bff250fc78b03dcac0b51081420a801c1f6e94adce649",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "29960354b3116d770e8c332536e9342c6be33110073ddf69250cba33c99f878a"
+            }
+        ]
+    }
+}

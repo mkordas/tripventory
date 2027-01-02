@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-125",
+  "placeSha256": "0bc68d323d5019d356da26139b47bb94cc00f9dd59091424eeb80e6a7baf148a",
+  "briefSha256": "f6e4cb4e6d5137a41fc59b521db6d07eeff27771fc635052123bb9fd9615519e",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pogled_na_Kotor.jpg",
+      "title": "Pogled na Kotor.jpg",
+      "author": "Adam Baker from Houston / Moscow / Toulouse (travel a lot)",
+      "licence": "CC BY 2.0",
+      "attribution": "Pogled na Kotor.jpg — Adam Baker from Houston / Moscow / Toulouse (travel a lot), CC BY 2.0",
+      "features": [
+        "zigzag stone rampart descending the steep slope",
+        "red roofs far below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castillo_de_San_Juan%2C_Kotor%2C_Bah%C3%ADa_de_Kotor%2C_Montenegro%2C_2014-04-19%2C_DD_17.JPG",
+      "title": "Castillo de San Juan, Kotor, Bahía de Kotor, Montenegro, 2014-04-19, DD 17.JPG",
+      "author": "Diego Delso, delso.photo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Castillo de San Juan, Kotor, Bahía de Kotor, Montenegro, 2014-04-19, DD 17.JPG — Diego Delso, delso.photo, CC BY-SA 3.0",
+      "features": [
+        "zigzag stone rampart descending the steep slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20090719_Crkva_Gospa_od_Zdravlja_Kotor_Bay_Montenegro.jpg",
+      "title": "20090719 Crkva Gospa od Zdravlja Kotor Bay Montenegro.jpg",
+      "author": "User:Ggia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "20090719 Crkva Gospa od Zdravlja Kotor Bay Montenegro.jpg — User:Ggia, CC BY-SA 3.0",
+      "features": [
+        "red roofs far below",
+        "mountain-framed bay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

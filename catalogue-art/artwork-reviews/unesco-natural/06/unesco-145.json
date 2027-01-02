@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-145",
+    "svgSha256": "0a19a8e56fcd70975dfd0190591facc52637494567f747e66af1f246867fb560",
+    "placeSha256": "bb10f5f64c29eda54249580353488580ef1ae03f7a0ec7bcace307f001c738b8",
+    "briefSha256": "0de0105a2f69d49b2da071513366eb7e6176efd7b51a2513f9b2db92557c8f43",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1d2dbc7c1404e2c37ade9451c9e393e9993079647ce167e94229e4489da4c566",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8329718004338394,
+        "nearestArtKey": "unesco-100",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "jagged Perito Moreno ice wall",
+            "turquoise arm of Lake Argentino",
+            "snow-streaked Andes behind the ice field"
+        ],
+        "notes": "Serrated ice recedes to the right beside blue lake water, with a separate snow-striped mountain ridge above.",
+        "inputBinding": [
+            "0a19a8e56fcd70975dfd0190591facc52637494567f747e66af1f246867fb560",
+            "bb10f5f64c29eda54249580353488580ef1ae03f7a0ec7bcace307f001c738b8",
+            "0de0105a2f69d49b2da071513366eb7e6176efd7b51a2513f9b2db92557c8f43",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1d2dbc7c1404e2c37ade9451c9e393e9993079647ce167e94229e4489da4c566",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "breaching southern right whale with pale head callosities",
+                    "broad sloping capstone of El Hongo",
+                    "jagged Perito Moreno ice wall",
+                    "horseshoe lip of Devil’s Throat",
+                    "massive alerce trunk with long bark furrows"
+                ],
+                "selectedCandidate": "jagged Perito Moreno ice wall",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "jagged Perito Moreno ice wall",
+                "inputBinding": [
+                    "0a19a8e56fcd70975dfd0190591facc52637494567f747e66af1f246867fb560",
+                    "bb10f5f64c29eda54249580353488580ef1ae03f7a0ec7bcace307f001c738b8",
+                    "0de0105a2f69d49b2da071513366eb7e6176efd7b51a2513f9b2db92557c8f43",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1d2dbc7c1404e2c37ade9451c9e393e9993079647ce167e94229e4489da4c566",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d8de5007661a4720b1e2bf7ba5cdb891d3f584bdb38fb8d34a216d1fdf80571d"
+            }
+        ]
+    }
+}

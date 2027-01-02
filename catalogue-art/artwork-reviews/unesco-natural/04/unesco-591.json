@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-591",
+    "svgSha256": "be31a745f16035c3ab32e42be72c16b0314a36d8a4ea7824f5d8dfd41f394f57",
+    "placeSha256": "7341e62cffee783524b89491d9da5a9ff26a9ed6379b67ef737ad863e2188bf6",
+    "briefSha256": "d0e4916179fa9412857eed482e5cf7c116e3e48b0aea531dac051fccb9c07a77",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "eed7a26248ea6b8bf12d72e23c3d7e7febfb32c34cfd7375ba07aff26fd5e052",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.85,
+        "nearestArtKey": "unesco-22",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad striped tiger face with round ears",
+            "pale cheek fans and divided muzzle",
+            "forest margin"
+        ],
+        "notes": "Round ears frame a broad forehead with sweeping black stripes. Pale cheek tufts flank the split muzzle and green leaves bracket both cheeks at the forest edge.",
+        "inputBinding": [
+            "be31a745f16035c3ab32e42be72c16b0314a36d8a4ea7824f5d8dfd41f394f57",
+            "7341e62cffee783524b89491d9da5a9ff26a9ed6379b67ef737ad863e2188bf6",
+            "d0e4916179fa9412857eed482e5cf7c116e3e48b0aea531dac051fccb9c07a77",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "eed7a26248ea6b8bf12d72e23c3d7e7febfb32c34cfd7375ba07aff26fd5e052",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dong Phayayen-Khao Yai Forest Complex",
+                    "Kaeng Krachan Forest Complex",
+                    "Chengjiang Fossil Site",
+                    "Thungyai-Huai Kha Khaeng Wildlife Sanctuaries",
+                    "Phong Nha-Ke Bang National Park and Hin Nam No National Park"
+                ],
+                "selectedCandidate": "Thungyai-Huai Kha Khaeng Wildlife Sanctuaries",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Thungyai-Huai Kha Khaeng Wildlife Sanctuaries",
+                "inputBinding": [
+                    "be31a745f16035c3ab32e42be72c16b0314a36d8a4ea7824f5d8dfd41f394f57",
+                    "7341e62cffee783524b89491d9da5a9ff26a9ed6379b67ef737ad863e2188bf6",
+                    "d0e4916179fa9412857eed482e5cf7c116e3e48b0aea531dac051fccb9c07a77",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "eed7a26248ea6b8bf12d72e23c3d7e7febfb32c34cfd7375ba07aff26fd5e052",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a147167f072e2d4de0f6fe0930957924a9d3e1327c53f1b7d5ad006ae02b6387"
+            }
+        ]
+    }
+}

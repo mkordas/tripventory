@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1094",
+  "placeSha256": "57e662b8d78728930565623d119b4eff50497022b37167573c6364a07d7ad8d5",
+  "briefSha256": "767f98e707aa474c466e06f916646e670cad4f088205eaeb6543e6e4fef3b339",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Domes_Walk%2C_Purnululu_National_Park.jpg",
+      "title": "The Domes Walk, Purnululu National Park.jpg",
+      "author": "Graeme Churchard from Bristol (51.4414, -2.5242), UK",
+      "licence": "CC BY 2.0",
+      "attribution": "The Domes Walk, Purnululu National Park.jpg — Graeme Churchard from Bristol (51.4414, -2.5242), UK, CC BY 2.0",
+      "features": [
+        "rounded beehive sandstone domes",
+        "alternating dark and orange strata",
+        "narrow clefts between towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bungle_Bungles_range.jpg",
+      "title": "Bungle Bungles range.jpg",
+      "author": "Nichollas Harrison",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bungle Bungles range.jpg — Nichollas Harrison, CC BY-SA 4.0",
+      "features": [
+        "rounded beehive sandstone domes",
+        "alternating dark and orange strata",
+        "narrow clefts between towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

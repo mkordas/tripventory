@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-558",
+  "placeSha256": "1af442f513b82ca45f465276c972ddafe2a2cd7e00a02c0ce51b53de43a04879",
+  "briefSha256": "c4c032bd6ea40667907bddfa073fdba9c1fa3aefb6d3d443388eb924efe7e604",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Skogskyrkog%C3%A5rden_Skogskapellet_2011b.jpg",
+      "title": "Skogskyrkogården Skogskapellet 2011b.jpg",
+      "author": "Holger.Ellgaard",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Skogskyrkogården Skogskapellet 2011b.jpg — Holger.Ellgaard, CC BY-SA 3.0",
+      "features": [
+        "steep dark pyramid roof over a pale open portico",
+        "straight pine trunks",
+        "small gold figure above the entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Skogskyrk_Grav_2006.jpg",
+      "title": "Skogskyrk Grav 2006.jpg",
+      "author": "Holger Ellgaard",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Skogskyrk Grav 2006.jpg — Holger Ellgaard, CC BY-SA 3.0",
+      "features": [
+        "straight pine trunks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

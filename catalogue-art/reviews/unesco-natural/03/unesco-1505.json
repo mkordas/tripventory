@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1505",
+  "placeSha256": "2e337adfc5ea5740e8ec93e16dab2c96ab84963136d1c69829b257d958ce3687",
+  "briefSha256": "4badcec87d240e95db1559c3f0c49b40d8092b13ea5afedaa3aadbc9cb4495fd",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dasht-e_Lut_Desert_in_Kerman_Province_02.jpg",
+      "title": "Dasht-e Lut Desert in Kerman Province 02.jpg",
+      "author": "Ninaras",
+      "licence": "CC BY 4.0",
+      "attribution": "Dasht-e Lut Desert in Kerman Province 02.jpg — Ninaras, CC BY 4.0",
+      "features": [
+        "wind carved yardangs with flat broken roofs",
+        "long bare corridors between ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lut_Desert_Yardangs_by_Hadi_Karimi.jpg",
+      "title": "Lut Desert Yardangs by Hadi Karimi.jpg",
+      "author": "Hadi Karimi هادی کریمی",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lut Desert Yardangs by Hadi Karimi.jpg — Hadi Karimi هادی کریمی, CC BY-SA 3.0",
+      "features": [
+        "wind carved yardangs with flat broken roofs",
+        "long bare corridors between ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

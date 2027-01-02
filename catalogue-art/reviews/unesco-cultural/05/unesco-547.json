@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-547",
+  "placeSha256": "c5c3820458b844b771904b00f0cc88d473f920eeabcc6d13b3335bb05ce272cc",
+  "briefSha256": "e92a10b6040dc62046b431eddf4453d4dcef59f0a3a558afdbaec4e33d971f9b",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Huangshan_Pine-%E6%A2%A6%E7%AC%94%E7%94%9F%E8%8A%B1_20141109.JPG",
+      "title": "Huangshan Pine-梦笔生花 20141109.JPG",
+      "author": "颐园新居",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Huangshan Pine-梦笔生花 20141109.JPG — 颐园新居, CC BY-SA 4.0",
+      "features": [
+        "slender granite pinnacle crowned by a spreading pine",
+        "stepped crags in mist",
+        "pine boughs crossing the lower slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Huangshan-%E7%AC%94%E6%9E%B6%E5%B3%B0_20141109.JPG",
+      "title": "Huangshan-笔架峰 20141109.JPG",
+      "author": "颐园新居",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Huangshan-笔架峰 20141109.JPG — 颐园新居, CC BY-SA 4.0",
+      "features": [
+        "stepped crags in mist"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1625",
+  "placeSha256": "9591a46ccc82da87764b6fa0d5c2b2780719c94aacd9312b4c429d29b89feafa",
+  "briefSha256": "d0dd410f70a627cc78feb8c0a43c7b87b6940723ae00e993628ba717886f5beb",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cordouan_2010_mar%C3%A9e_montante.JPG",
+      "title": "Cordouan 2010 marée montante.JPG",
+      "author": "Yann Gwilhoù",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cordouan 2010 marée montante.JPG — Yann Gwilhoù, CC BY-SA 3.0",
+      "features": [
+        "tapering lighthouse on a broad round sea wall",
+        "ornamented lower drum with projecting cornice",
+        "small lantern above a narrow gallery"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2014-09-27_Le_Verdon%2C_Gironde%2C_phare_de_Cordouan_%2830%29.JPG",
+      "title": "2014-09-27 Le Verdon, Gironde, phare de Cordouan (30).JPG",
+      "author": "Selvejp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2014-09-27 Le Verdon, Gironde, phare de Cordouan (30).JPG — Selvejp, CC BY-SA 4.0",
+      "features": [
+        "ornamented lower drum with projecting cornice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

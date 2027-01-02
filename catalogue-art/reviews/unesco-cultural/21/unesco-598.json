@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-598",
+  "placeSha256": "0145f589cc606cf5ca5eaf8dfe704315a0662e3cdf9a5c855dfe5275cbfc4f89",
+  "briefSha256": "11d00ee5b98d4113e2efe25367f6d139adf557bb88861c2bcc1775f755a1c7ba",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "598-007",
+    "rationale": "Church of St George of Voroneț Monastery — The painted church sits low beneath its wide roof and small tower."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:M%C4%83n%C4%83stirea_Vorone%C8%9B_-_Vedere_de_sus.jpg",
+      "title": "Mănăstirea Voroneț - Vedere de sus.jpg",
+      "author": "Emil71",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mănăstirea Voroneț - Vedere de sus.jpg — Emil71, CC BY-SA 3.0",
+      "features": [
+        "swept shingle roof and pointed drum of St George",
+        "blue and red exterior fresco bands between stone buttresses",
+        "wooded hillside"
+      ],
+      "representativeComponent": "Church of St George of Voroneț Monastery",
+      "componentScope": "COMPONENT",
+      "componentRef": "598-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Voronet_Monastery_-_Romania.jpg",
+      "title": "Voronet Monastery - Romania.jpg",
+      "author": "Adam Jones Adam63",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Voronet Monastery - Romania.jpg — Adam Jones Adam63, CC BY-SA 3.0",
+      "features": [
+        "blue and red exterior fresco bands between stone buttresses"
+      ],
+      "representativeComponent": "Church of St George of Voroneț Monastery",
+      "componentScope": "COMPONENT",
+      "componentRef": "598-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Voronet_Monastery_-_Romania_-_02.jpg",
+      "title": "Voronet Monastery - Romania - 02.jpg",
+      "author": "Adam Jones Adam63",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Voronet Monastery - Romania - 02.jpg — Adam Jones Adam63, CC BY-SA 3.0",
+      "features": [
+        "blue and red exterior fresco bands between stone buttresses"
+      ],
+      "representativeComponent": "Church of St George of Voroneț Monastery",
+      "componentScope": "COMPONENT",
+      "componentRef": "598-007"
+    }
+  ]
+}

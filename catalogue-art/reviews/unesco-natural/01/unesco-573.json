@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-573",
+  "placeSha256": "838790930229dd233ceded96c1e220ed230ded5ad05a72ddeb27fc0fdc17d5f0",
+  "briefSha256": "2919212d4f2cc6310a79fe8190206d8e0c6fdb5165e2888429af5f552fec6db0",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Montagnes_Bleus1.jpg",
+      "title": "Montagnes Bleus1.jpg",
+      "author": "Jacques Taberlet",
+      "licence": "CC BY 3.0",
+      "attribution": "Montagnes Bleus1.jpg — Jacques Taberlet, CC BY 3.0",
+      "features": [
+        "rounded blue marble outcrops",
+        "rust-coloured sand winding between rocks",
+        "dark rocky skyline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Airmountains_tmo_2013145.jpg",
+      "title": "Airmountains tmo 2013145.jpg",
+      "author": "NASA Earth Observatory images by Robert Simmon and Jesse Allen, using Landsat data from the USGS Earth Explorer and the LANCE/EOSDIS MODIS Rapid Response Team at NASA GSFC. Caption by Holli Riebeek.",
+      "licence": "Public Domain",
+      "attribution": "Airmountains tmo 2013145.jpg — NASA Earth Observatory images by Robert Simmon and Jesse Allen, using Landsat data from the USGS Earth Explorer and the LANCE/EOSDIS MODIS Rapid Response Team at NASA GSFC. Caption by Holli Riebeek., Public domain",
+      "features": [
+        "rust-coloured sand winding between rocks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

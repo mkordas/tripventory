@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1536",
+    "svgSha256": "2c81d5d2746f6db8d869cef83fcda7fdbba65a5a102f2e0fd9128efa49d8ab5f",
+    "placeSha256": "e4b8ceea1324a2ae4d0c5a590f075fa9da670f4d579cbeb2bef09b07c98456ef",
+    "briefSha256": "0804655af7605b51f70441bede121c22106170b019beca94bbb80feb2166416e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "af106ef8764ad290d902631e0c8e7a8d2f6a4c1658331409d00c34e6d3796fbb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.844559585492228,
+        "nearestArtKey": "unesco-1359",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "roofless stone church with a broken high end wall",
+            "rectangular doorway beneath a narrow upper opening",
+            "grass slope by the fjord"
+        ],
+        "notes": "Broken roofless walls flank a rectangular doorway below a narrow slit. Grass slopes toward a subtle horizontal strip of grey water at left.",
+        "inputBinding": [
+            "2c81d5d2746f6db8d869cef83fcda7fdbba65a5a102f2e0fd9128efa49d8ab5f",
+            "e4b8ceea1324a2ae4d0c5a590f075fa9da670f4d579cbeb2bef09b07c98456ef",
+            "0804655af7605b51f70441bede121c22106170b019beca94bbb80feb2166416e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "af106ef8764ad290d902631e0c8e7a8d2f6a4c1658331409d00c34e6d3796fbb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long turf roof merging into grass walls",
+                    "open tapered Basque chalupa remains",
+                    "roofless stone church with a broken high end wall",
+                    "single pale fall over a long fractured cliff",
+                    "low tundra flats cut by sinuous water channels"
+                ],
+                "selectedCandidate": "roofless stone church with a broken high end wall",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "roofless stone church with a broken high end wall",
+                "inputBinding": [
+                    "2c81d5d2746f6db8d869cef83fcda7fdbba65a5a102f2e0fd9128efa49d8ab5f",
+                    "e4b8ceea1324a2ae4d0c5a590f075fa9da670f4d579cbeb2bef09b07c98456ef",
+                    "0804655af7605b51f70441bede121c22106170b019beca94bbb80feb2166416e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "af106ef8764ad290d902631e0c8e7a8d2f6a4c1658331409d00c34e6d3796fbb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "814c802881d6c4e0f84f02b8f0ffe88f7afe169b3e42c149551049cb7be17057"
+            }
+        ]
+    }
+}

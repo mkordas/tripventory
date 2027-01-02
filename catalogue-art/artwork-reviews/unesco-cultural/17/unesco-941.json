@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-941",
+    "svgSha256": "728696394b578c042d0904a58f19582de10fc3034832440ca5039f62c2e0229b",
+    "placeSha256": "06e8d01195b083306c9811cdbb69cf5a56828d945c86a59bc189b1f49e83d2d9",
+    "briefSha256": "9b000669139fd45f1db5a932ac6a07ad6eff538430c1ebece2ec473530e6c771",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5c64f706b8040271e6ca14274dd127e52cc55fe997473dfe908cfa211915dfdd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8114406779661016,
+        "nearestArtKey": "unesco-770",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "triangular relief above a massive curved lintel",
+            "two headless lions braced against a central column",
+            "tall stone jambs between Cyclopean walls"
+        ],
+        "notes": "The bowed lintel spans two tall jambs between massive courses of stone. The triangular relief shows two headless lions rising on either side, their forelegs braced on the central column base.",
+        "inputBinding": [
+            "728696394b578c042d0904a58f19582de10fc3034832440ca5039f62c2e0229b",
+            "06e8d01195b083306c9811cdbb69cf5a56828d945c86a59bc189b1f49e83d2d9",
+            "9b000669139fd45f1db5a932ac6a07ad6eff538430c1ebece2ec473530e6c771",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5c64f706b8040271e6ca14274dd127e52cc55fe997473dfe908cfa211915dfdd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "triangular relief above a massive curved lintel",
+                    "lobed apses beside a tall open vault",
+                    "Parthenon Doric colonnade and pediment atop rocky citadel outcrop",
+                    "large semicircular Greek theatre seating with radial stairways",
+                    "elongated Doric temple colonnade under documented protective canopy"
+                ],
+                "selectedCandidate": "triangular relief above a massive curved lintel",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "triangular relief above a massive curved lintel",
+                "inputBinding": [
+                    "728696394b578c042d0904a58f19582de10fc3034832440ca5039f62c2e0229b",
+                    "06e8d01195b083306c9811cdbb69cf5a56828d945c86a59bc189b1f49e83d2d9",
+                    "9b000669139fd45f1db5a932ac6a07ad6eff538430c1ebece2ec473530e6c771",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5c64f706b8040271e6ca14274dd127e52cc55fe997473dfe908cfa211915dfdd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0b81d76a72e22e914d68e5f6ed0e3c9f1a888d899202e3b4563b02bde07c3a3f"
+            }
+        ]
+    }
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1222",
+  "placeSha256": "10232ae40a0781ba334a797dea246478dc1a89bbd6434a7feb14a1fee4a9224f",
+  "briefSha256": "ee14a014f85b7fb79c0d0a0bcc7168620c9b80929f69bfd242a195748c417435",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%DA%A9%D8%AA%DB%8C%D8%A8%D9%87_%D8%AF%D8%A7%D8%B1%DB%8C%D9%88%D8%B4_%28_%D8%A8%DB%8C%D8%B3%D8%AA%D9%88%D9%86%28.jpg",
+      "title": "کتیبه داریوش ( بیستون(.jpg",
+      "author": "Korosh.091",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "کتیبه داریوش ( بیستون(.jpg — Korosh.091, CC BY-SA 4.0",
+      "features": [
+        "larger carved ruler facing a file of smaller figures",
+        "rectangular inscription fields below the figures",
+        "overhanging limestone"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Behistun_Inscription_in_Persia_ca._520_BC-_UNESCO_World_Heritage_Site.jpg",
+      "title": "Behistun Inscription in Persia ca. 520 BC- UNESCO World Heritage Site.jpg",
+      "author": "PersianDutchNetwork",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Behistun Inscription in Persia ca. 520 BC- UNESCO World Heritage Site.jpg — PersianDutchNetwork, CC BY-SA 4.0",
+      "features": [
+        "larger carved ruler facing a file of smaller figures",
+        "rectangular inscription fields below the figures",
+        "overhanging limestone"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Behistun_relief_Darius_and_Gaumata.jpg",
+      "title": "Behistun relief Darius and Gaumata.jpg",
+      "author": "Patrick C, known as dynamomosquito on Flickr, and Pentocelo on this project",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Behistun relief Darius and Gaumata.jpg — Patrick C, known as dynamomosquito on Flickr, and Pentocelo on this project, CC BY-SA 2.0",
+      "features": [
+        "larger carved ruler facing a file of smaller figures"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1702",
+    "svgSha256": "e8a9fca2a4114fad570c5ad0b8a78a5f0c667d779c9c0f5b2e2795b344622b6f",
+    "placeSha256": "10b3aaef03074f3fa4866f1625ecee4bb66188d4f31eab8f15ee696769a4171f",
+    "briefSha256": "f5c3d395aeac44debdaf493f4f56e4416012b880f62fdeda10152a9597906152",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fee0642636ba558115df67d4c7c8bf995d0bc530f9765aaac6077eda1d8520ad",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5877551020408164,
+        "nearestArtKey": "unesco-1735",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "slim soaring concrete arch",
+            "broad flight of steps",
+            "flared circular helipad"
+        ],
+        "notes": "A thin tall concrete arch spans a wide stair. A separate low support flares out beneath the circular landing pad to the left.",
+        "inputBinding": [
+            "e8a9fca2a4114fad570c5ad0b8a78a5f0c667d779c9c0f5b2e2795b344622b6f",
+            "10b3aaef03074f3fa4866f1625ecee4bb66188d4f31eab8f15ee696769a4171f",
+            "f5c3d395aeac44debdaf493f4f56e4416012b880f62fdeda10152a9597906152",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fee0642636ba558115df67d4c7c8bf995d0bc530f9765aaac6077eda1d8520ad",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Byblos",
+                    "Baalbek",
+                    "Rachid Karami International Fair-Tripoli",
+                    "Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)",
+                    "Anjar"
+                ],
+                "selectedCandidate": "Rachid Karami International Fair-Tripoli",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Rachid Karami International Fair-Tripoli",
+                "inputBinding": [
+                    "e8a9fca2a4114fad570c5ad0b8a78a5f0c667d779c9c0f5b2e2795b344622b6f",
+                    "10b3aaef03074f3fa4866f1625ecee4bb66188d4f31eab8f15ee696769a4171f",
+                    "f5c3d395aeac44debdaf493f4f56e4416012b880f62fdeda10152a9597906152",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fee0642636ba558115df67d4c7c8bf995d0bc530f9765aaac6077eda1d8520ad",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1092fbfe8fad705a02599ad5ea9b5ab08a82e2ee589f45f474780424f22e691a"
+            }
+        ]
+    }
+}

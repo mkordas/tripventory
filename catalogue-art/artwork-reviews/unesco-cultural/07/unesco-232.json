@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-232",
+    "svgSha256": "b8fd8d766376c5cb9d738e38ca7fcf52dac4f0bb22429a29dcd5470eaff82c48",
+    "placeSha256": "9418ba7d0c6dd78410ef3d31313bd718ea7e874a65447d114cc876adfd3bfec4",
+    "briefSha256": "b6e1d715fa3294ec77ce116d6f66926d2bf477ce10d7e87ad28205a5be12a7c7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e619fe94d4789345d327887df9c9254b8cfaf8f1b3fb1696bb6e997a48b00062",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8415584415584415,
+        "nearestArtKey": "unesco-1131",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white dome above a red faceted tomb",
+            "double-height arch bays",
+            "long raised arcade"
+        ],
+        "notes": "A large white dome caps the faceted red structure. Tall arches span the upper levels above a long arcade turning the front corner.",
+        "inputBinding": [
+            "b8fd8d766376c5cb9d738e38ca7fcf52dac4f0bb22429a29dcd5470eaff82c48",
+            "9418ba7d0c6dd78410ef3d31313bd718ea7e874a65447d114cc876adfd3bfec4",
+            "b6e1d715fa3294ec77ce116d6f66926d2bf477ce10d7e87ad28205a5be12a7c7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e619fe94d4789345d327887df9c9254b8cfaf8f1b3fb1696bb6e997a48b00062",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Humayun's Tomb, Delhi",
+                    "Agra Fort",
+                    "Red Fort Complex",
+                    "Qutb Minar and its Monuments, Delhi",
+                    "Fatehpur Sikri"
+                ],
+                "selectedCandidate": "Humayun's Tomb, Delhi",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Humayun's Tomb, Delhi",
+                "inputBinding": [
+                    "b8fd8d766376c5cb9d738e38ca7fcf52dac4f0bb22429a29dcd5470eaff82c48",
+                    "9418ba7d0c6dd78410ef3d31313bd718ea7e874a65447d114cc876adfd3bfec4",
+                    "b6e1d715fa3294ec77ce116d6f66926d2bf477ce10d7e87ad28205a5be12a7c7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e619fe94d4789345d327887df9c9254b8cfaf8f1b3fb1696bb6e997a48b00062",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8e6ea835d55e1bfc1ac6e6edfb6c6a3d779b74d7d14a8b8e3f6e61d3c1618ec3"
+            }
+        ]
+    }
+}

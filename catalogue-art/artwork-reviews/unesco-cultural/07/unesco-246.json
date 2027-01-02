@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-246",
+    "svgSha256": "8ae0d6ad39832a3d57b0ff44842dc233c35da854f7c4089cd28aa1a3e7267775",
+    "placeSha256": "1f6516aec7fd007c4aa07b0153277b1a63b9e4aec1b1cbcccb4d89760262d31e",
+    "briefSha256": "8539d03d35e9d924686116a66a39dfbc15fc92c6d0d0ab67dfdd8d3d0cf3444c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ddcc759a2f030152c07d3e5a9a00da9a02a5de2f9b77bf7bb08ae40a72fbc5d7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6369565217391304,
+        "nearestArtKey": "sight-postojna",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "monumental stone wheel with eight broad spokes",
+            "raised hub and patterned rim",
+            "horizontal sculpted platform bands"
+        ],
+        "notes": "The eight broad spokes carry diamond details between a raised hub and a patterned rim. Horizontal platform bands remain visible behind and below the wheel.",
+        "inputBinding": [
+            "8ae0d6ad39832a3d57b0ff44842dc233c35da854f7c4089cd28aa1a3e7267775",
+            "1f6516aec7fd007c4aa07b0153277b1a63b9e4aec1b1cbcccb4d89760262d31e",
+            "8539d03d35e9d924686116a66a39dfbc15fc92c6d0d0ab67dfdd8d3d0cf3444c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ddcc759a2f030152c07d3e5a9a00da9a02a5de2f9b77bf7bb08ae40a72fbc5d7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar",
+                    "Mountain Railways of India",
+                    "Sun Temple, Konârak",
+                    "Santiniketan",
+                    "Mahabodhi Temple Complex at Bodh Gaya"
+                ],
+                "selectedCandidate": "Sun Temple, Konârak",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Sun Temple, Konârak",
+                "inputBinding": [
+                    "8ae0d6ad39832a3d57b0ff44842dc233c35da854f7c4089cd28aa1a3e7267775",
+                    "1f6516aec7fd007c4aa07b0153277b1a63b9e4aec1b1cbcccb4d89760262d31e",
+                    "8539d03d35e9d924686116a66a39dfbc15fc92c6d0d0ab67dfdd8d3d0cf3444c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ddcc759a2f030152c07d3e5a9a00da9a02a5de2f9b77bf7bb08ae40a72fbc5d7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e7ef60d5ffbd6b4411804843431972697c0f4db2c092f291c74c1df1e24b1858"
+            }
+        ]
+    }
+}

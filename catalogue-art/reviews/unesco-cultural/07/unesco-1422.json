@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1422",
+  "placeSha256": "bab3dfedb0a0de1a411cc8741bb1b39a7e57a33f6f2b24c71e3e317136100871",
+  "briefSha256": "8379838787457fc8ac35b0d8613828f757abf49e71b027f9286f82c1ba8df9f5",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Golestan-palace.jpg",
+      "title": "Golestan-palace.jpg",
+      "author": "Omid Tizkar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Golestan-palace.jpg — Omid Tizkar, CC BY-SA 4.0",
+      "features": [
+        "three rounded openings within a single decorated arch",
+        "row of tall arched tile panels above"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Golestan_Palace_Garden.jpg",
+      "title": "Golestan Palace Garden.jpg",
+      "author": "Lifeandnothingmore",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Golestan Palace Garden.jpg — Lifeandnothingmore, CC BY-SA 4.0",
+      "features": [
+        "garden pool between trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

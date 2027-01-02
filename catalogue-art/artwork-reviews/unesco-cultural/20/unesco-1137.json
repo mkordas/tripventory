@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1137",
+    "svgSha256": "1fdd7a4b78cc2593ff91ad20d23788be76efca29da19d614bd8b0127c2126a4b",
+    "placeSha256": "816409d19ee45ebb7dbdacd0fcdfcfaefd920be5ff37c4583b4dc5f10beef030",
+    "briefSha256": "69b6025e3f2ea5557c948d71fb5fb0966f15544af17f695a3e463750ac24145a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b916b527a82243558a2ba4f69316672ab05568175a9dcd9fa2c93d96fae780ef",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8448275862068966,
+        "nearestArtKey": "unesco-1481",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "group of rounded grass hillforts with flattened crests",
+            "low meadow between steep flanks",
+            "winding footpath with a stair on the slope"
+        ],
+        "notes": "Two steep grassy mounds have short flattened tops. A winding pale path crosses the low meadow and meets dark steps on the right slope.",
+        "inputBinding": [
+            "1fdd7a4b78cc2593ff91ad20d23788be76efca29da19d614bd8b0127c2126a4b",
+            "816409d19ee45ebb7dbdacd0fcdfcfaefd920be5ff37c4583b4dc5f10beef030",
+            "69b6025e3f2ea5557c948d71fb5fb0966f15544af17f695a3e463750ac24145a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b916b527a82243558a2ba4f69316672ab05568175a9dcd9fa2c93d96fae780ef",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Vilnius Historic Centre",
+                    "Modernist Kaunas: Architecture of Optimism, 1919-1939",
+                    "Curonian Spit",
+                    "Kernavė Archaeological Site (Cultural Reserve of Kernavė)",
+                    "Struve Geodetic Arc"
+                ],
+                "selectedCandidate": "Kernavė Archaeological Site (Cultural Reserve of Kernavė)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Kernavė Archaeological Site (Cultural Reserve of Kernavė)",
+                "inputBinding": [
+                    "1fdd7a4b78cc2593ff91ad20d23788be76efca29da19d614bd8b0127c2126a4b",
+                    "816409d19ee45ebb7dbdacd0fcdfcfaefd920be5ff37c4583b4dc5f10beef030",
+                    "69b6025e3f2ea5557c948d71fb5fb0966f15544af17f695a3e463750ac24145a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b916b527a82243558a2ba4f69316672ab05568175a9dcd9fa2c93d96fae780ef",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3848e82daa8f22971ede07ca1f2acb8d7e273716f0335342407f0e1ca7735bd4"
+            }
+        ]
+    }
+}

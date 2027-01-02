@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1231",
+    "svgSha256": "4a46bfbc1d2ebe14923c855f0f2ec47933107a90ede18f94342fe6a546fa6bcf",
+    "placeSha256": "ab806679b7d301e4be6c2df2f4c27acc9300f4ef728878bd1a1fa27d7cda9027",
+    "briefSha256": "dd74ef9d048a4975293a495d9541b090ed3a875496d227ede41829a4ac8f7b50",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "896248a3e34150fe35962ce28397105168997c2e4a0b9047456eab93aaec6cd4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/coast9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8493723849372385,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "forest path among exposed roots",
+            "enclosing tropical canopy"
+        ],
+        "notes": "Exposed roots flare into the edges of a pale winding path. Dense overlapping tree crowns enclose the dark inner stretch of trail.",
+        "inputBinding": [
+            "4a46bfbc1d2ebe14923c855f0f2ec47933107a90ede18f94342fe6a546fa6bcf",
+            "ab806679b7d301e4be6c2df2f4c27acc9300f4ef728878bd1a1fa27d7cda9027",
+            "dd74ef9d048a4975293a495d9541b090ed3a875496d227ede41829a4ac8f7b50",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "896248a3e34150fe35962ce28397105168997c2e4a0b9047456eab93aaec6cd4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "angular coral-stone bastion",
+                    "curving dry stone enclosure wall",
+                    "forest path among exposed roots",
+                    "pointed arch in a rectangular frame",
+                    "narrow street"
+                ],
+                "selectedCandidate": "forest path among exposed roots",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "forest path among exposed roots",
+                "inputBinding": [
+                    "4a46bfbc1d2ebe14923c855f0f2ec47933107a90ede18f94342fe6a546fa6bcf",
+                    "ab806679b7d301e4be6c2df2f4c27acc9300f4ef728878bd1a1fa27d7cda9027",
+                    "dd74ef9d048a4975293a495d9541b090ed3a875496d227ede41829a4ac8f7b50",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "896248a3e34150fe35962ce28397105168997c2e4a0b9047456eab93aaec6cd4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a4ef96a5f02e3fea84ba851a35434c9d12ac3d4e9a3643919c1e70d4bd435557"
+            }
+        ]
+    }
+}

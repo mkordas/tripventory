@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-927",
+  "placeSha256": "63c5fdc4cb8f11443898219149e18936c5202d5e1cc9bbceeab73cd3b23e05d4",
+  "briefSha256": "4f4d5a1155b2b65280011b4d934e819472d5a9e0964a24cc58034a6ecf5f2b66",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "927-002",
+    "rationale": "Archaeological Remains of Sarnath (927-002) — Dhamek Stupa rises beyond the low remains of the Sarnath monasteries."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dhamek_Stupa%2C_Sarnath.jpg",
+      "title": "Dhamek Stupa, Sarnath.jpg",
+      "author": "GONG JIE",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dhamek Stupa, Sarnath.jpg — GONG JIE, CC BY-SA 3.0",
+      "features": [
+        "blunt brick cylinder over a wider stone base",
+        "carved bands interrupted by niches"
+      ],
+      "representativeComponent": "Archaeological Remains of Sarnath (927-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "927-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dhamekh_Stupa_close_up.jpg",
+      "title": "Dhamekh Stupa close up.jpg",
+      "author": "Ritwick at en.wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Dhamekh Stupa close up.jpg — Ritwick at en.wikipedia, Public domain",
+      "features": [
+        "carved bands interrupted by niches"
+      ],
+      "representativeComponent": "Archaeological Remains of Sarnath (927-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "927-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dhamekh_Stupa_and_Bauddh_Vihars_at_Sarnath.jpg",
+      "title": "Dhamekh Stupa and Bauddh Vihars at Sarnath.jpg",
+      "author": "SM7",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dhamekh Stupa and Bauddh Vihars at Sarnath.jpg — SM7, CC BY-SA 4.0",
+      "features": [
+        "blunt brick cylinder over a wider stone base",
+        "low brick ruins in grass"
+      ],
+      "representativeComponent": "Archaeological Remains of Sarnath (927-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "927-002"
+    }
+  ]
+}

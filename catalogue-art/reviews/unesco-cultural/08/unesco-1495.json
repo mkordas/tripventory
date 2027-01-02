@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1495",
+  "placeSha256": "b9d9fb15edc0cbd0c6a59c4b3cf7a7561b426c659cc42a6139a1597451c8903a",
+  "briefSha256": "71c397fbd14c76f220c992859435c0722fcbd708d25b7762cd319561619e5d69",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1495-012",
+    "rationale": "Oura Cathedral (1495-012) — The pale church front draws the eye up from three pointed arches to one fine spire."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_Oura.jpg",
+      "title": "Nhà thờ chính tòa Oura.jpg",
+      "author": "©Nagasaki Prefecture",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nhà thờ chính tòa Oura.jpg — ©Nagasaki Prefecture, CC BY-SA 4.0",
+      "features": [
+        "narrow pointed steeple above a pale stepped facade",
+        "three tall pointed windows",
+        "triple pointed entrance arcade"
+      ],
+      "representativeComponent": "Oura Cathedral (1495-012)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1495-012"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Oura_Cathoilc_Church.jpg",
+      "title": "Oura Cathoilc Church.jpg",
+      "author": "STA3816",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Oura Cathoilc Church.jpg — STA3816, CC BY-SA 3.0",
+      "features": [
+        "narrow pointed steeple above a pale stepped facade",
+        "three tall pointed windows",
+        "triple pointed entrance arcade"
+      ],
+      "representativeComponent": "Oura Cathedral (1495-012)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1495-012"
+    }
+  ]
+}

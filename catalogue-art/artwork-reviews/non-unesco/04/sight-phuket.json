@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-phuket",
+    "svgSha256": "b1744d0fe3db7e0a6d5b32b49eefc85ecbe32facf0a93b419a76b18db5ebd7de",
+    "placeSha256": "b2d0d5ef6440307d79ca28d1cf521fac2863aa7af65d68f544b74a6e7eda9054",
+    "briefSha256": "3439665195901cca1595ff3391b14f0876fd4a8790fa64afa63d7f066acd0d8c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "120bb2d30e3a0964fff01294f6f632194e0bf539ec53fcb5605af139ed8083c2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/isles4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7329545454545454,
+        "nearestArtKey": "sight-mauritius",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "leaning coconut palm",
+            "long pale sandy strand",
+            "low wooded headland above the Andaman Sea"
+        ],
+        "notes": "A leaning palm reaches in from the right above a long sandy beach. A low wooded headland projects into the sea beyond the strand, consistent with the Karon view.",
+        "inputBinding": [
+            "b1744d0fe3db7e0a6d5b32b49eefc85ecbe32facf0a93b419a76b18db5ebd7de",
+            "b2d0d5ef6440307d79ca28d1cf521fac2863aa7af65d68f544b74a6e7eda9054",
+            "3439665195901cca1595ff3391b14f0876fd4a8790fa64afa63d7f066acd0d8c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "120bb2d30e3a0964fff01294f6f632194e0bf539ec53fcb5605af139ed8083c2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Borneo",
+                    "Sri Lanka",
+                    "Phuket",
+                    "Palawan",
+                    "Phi Phi Islands"
+                ],
+                "selectedCandidate": "Phuket",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Phuket",
+                "inputBinding": [
+                    "b1744d0fe3db7e0a6d5b32b49eefc85ecbe32facf0a93b419a76b18db5ebd7de",
+                    "b2d0d5ef6440307d79ca28d1cf521fac2863aa7af65d68f544b74a6e7eda9054",
+                    "3439665195901cca1595ff3391b14f0876fd4a8790fa64afa63d7f066acd0d8c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "120bb2d30e3a0964fff01294f6f632194e0bf539ec53fcb5605af139ed8083c2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a486b877ec5132b458ff0e3fe25cdfbf6321d52128716b3d6a8a4c658e3fb05c"
+            }
+        ]
+    }
+}

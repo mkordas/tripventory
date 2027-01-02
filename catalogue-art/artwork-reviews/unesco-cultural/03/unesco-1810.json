@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1810",
+    "svgSha256": "2a4d8c1a75b9d69c23106d78ab37453008562ab4ee69125f01ad4f07747afa91",
+    "placeSha256": "4ac6679c22b3923205849bb7492dad8c9c6136e619bafb71dd3043e9f9c883c9",
+    "briefSha256": "e023064d4aa2ca8c6285863c7c87257c9a7937ce4d6a0c809066d6c8a9f2b456",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "763b0bd25f3d55276e80f9f215cb1a95ded87b4d772ab57e3dc9af76603af094",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8449197860962567,
+        "nearestArtKey": "sight-vinson-massif",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "deep scoop in the surviving high wall",
+            "battered lower masonry",
+            "rugged rocky spur"
+        ],
+        "notes": "The surviving upper wall has a deep central notch. Sloping lower courses widen into a rough, steep rock spur.",
+        "inputBinding": [
+            "2a4d8c1a75b9d69c23106d78ab37453008562ab4ee69125f01ad4f07747afa91",
+            "4ac6679c22b3923205849bb7492dad8c9c6136e619bafb71dd3043e9f9c883c9",
+            "e023064d4aa2ca8c6285863c7c87257c9a7937ce4d6a0c809066d6c8a9f2b456",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "763b0bd25f3d55276e80f9f215cb1a95ded87b4d772ab57e3dc9af76603af094",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single round triumphal arch",
+                    "six surviving columns",
+                    "deep scoop in the surviving high wall",
+                    "high square keep with recessed arch",
+                    "receding row of stone arches"
+                ],
+                "selectedCandidate": "deep scoop in the surviving high wall",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "deep scoop in the surviving high wall",
+                "inputBinding": [
+                    "2a4d8c1a75b9d69c23106d78ab37453008562ab4ee69125f01ad4f07747afa91",
+                    "4ac6679c22b3923205849bb7492dad8c9c6136e619bafb71dd3043e9f9c883c9",
+                    "e023064d4aa2ca8c6285863c7c87257c9a7937ce4d6a0c809066d6c8a9f2b456",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "763b0bd25f3d55276e80f9f215cb1a95ded87b4d772ab57e3dc9af76603af094",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "31d4b1464fcd1ecc4f6508be035933c7b20a311a4d59af31d959a805c658126c"
+            }
+        ]
+    }
+}

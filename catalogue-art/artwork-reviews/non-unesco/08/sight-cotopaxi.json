@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-cotopaxi",
+    "svgSha256": "2622b2c8d2a2cc5fe815bc0f85486810565f7ce5cbb02abffa2fc82d109eed9f",
+    "placeSha256": "c2cedf3cd4fdbf402240222082c926fc543b3bb18dd55773b37ce30f9115c16b",
+    "briefSha256": "ebf71817a123ae6780aaf8b179e4c71fd7130eff89dc919367366fda14859b08",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2a4e7c6e3d081082bcb503a6402cea2c78fc62e12585f0768e9d6036b0bcf9c0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pac8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8312101910828026,
+        "nearestArtKey": "sight-bora-bora",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "nearly symmetrical snow-capped cone",
+            "dark notch below the crest",
+            "high grassland below"
+        ],
+        "notes": "A dark notch cuts into the white cap just below the crest of the nearly symmetrical cone. Tongues of snow reach down towards the tawny grassland.",
+        "inputBinding": [
+            "2622b2c8d2a2cc5fe815bc0f85486810565f7ce5cbb02abffa2fc82d109eed9f",
+            "c2cedf3cd4fdbf402240222082c926fc543b3bb18dd55773b37ce30f9115c16b",
+            "ebf71817a123ae6780aaf8b179e4c71fd7130eff89dc919367366fda14859b08",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2a4e7c6e3d081082bcb503a6402cea2c78fc62e12585f0768e9d6036b0bcf9c0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Eyjafjallajökull",
+                    "Mount St. Helens",
+                    "Popocatépetl",
+                    "Teide",
+                    "Cotopaxi"
+                ],
+                "selectedCandidate": "Cotopaxi",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Cotopaxi",
+                "inputBinding": [
+                    "2622b2c8d2a2cc5fe815bc0f85486810565f7ce5cbb02abffa2fc82d109eed9f",
+                    "c2cedf3cd4fdbf402240222082c926fc543b3bb18dd55773b37ce30f9115c16b",
+                    "ebf71817a123ae6780aaf8b179e4c71fd7130eff89dc919367366fda14859b08",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2a4e7c6e3d081082bcb503a6402cea2c78fc62e12585f0768e9d6036b0bcf9c0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fd0da3052fc87e048ab890b90cdd461f65c3e7ff722257fb7ea98ac7f26e1ba6"
+            }
+        ]
+    }
+}

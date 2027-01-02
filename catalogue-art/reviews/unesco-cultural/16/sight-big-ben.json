@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-big-ben",
+  "placeSha256": "b09705fb73324fed35ab14fba3d41109ab83ea2b5625c78a8ff5c3fc731dce49",
+  "briefSha256": "1ba9ed562c4a8ee98fa76a126987daf2167c282fd94cf2b786f2ce939b9fd1c7",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg",
+      "title": "Elizabeth Tower and the north front of the Palace of Westminster, London.jpg",
+      "author": "Christian David",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Elizabeth Tower and the north front of the Palace of Westminster, London.jpg — Christian David, CC BY-SA 4.0",
+      "features": [
+        "large circular dial in the square stage of Elizabeth Tower",
+        "stepped roof tapering to a slender spire"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_seen_from_the_north_bank_of_the_Thames%2C_London.jpg",
+      "title": "Palace of Westminster seen from the north bank of the Thames, London.jpg",
+      "author": "Christian David",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palace of Westminster seen from the north bank of the Thames, London.jpg — Christian David, CC BY-SA 4.0",
+      "features": [
+        "large circular dial in the square stage of Elizabeth Tower",
+        "stepped roof tapering to a slender spire",
+        "lower palace riverfront with rows of pinnacles"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg",
+      "title": "Palace of Westminster as seen from Westminster Bridge.jpg",
+      "author": "ThatsTheBoss",
+      "licence": "CC0 1.0",
+      "attribution": "Palace of Westminster as seen from Westminster Bridge.jpg — ThatsTheBoss, CC0 1.0",
+      "features": [
+        "large circular dial in the square stage of Elizabeth Tower",
+        "stepped roof tapering to a slender spire",
+        "lower palace riverfront with rows of pinnacles"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

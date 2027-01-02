@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-736",
+    "svgSha256": "0de5ed12e794a017fded27ca3585c51ad7768a6eaa069d01b0f4be4ed207289a",
+    "placeSha256": "72f3abd86fb7ee8c92be048ca53841c19021c5ab6a3a009a3c89c8a1ced3b4a0",
+    "briefSha256": "9153e9651dc4dec36e3d8f485ed23cf2b8ea280f725307843cd97526dfbbc763",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2e55e5c085416f2e276b98e3a28b4bc9d0c7b07696624cc09a1e5100c2d9b2bc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8090737240075614,
+        "nearestArtKey": "unesco-561",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two steep flights of divided stone stairs",
+            "raised gate with upturned eaves",
+            "long terrace wall"
+        ],
+        "notes": "The central divider runs through both flights of stairs to the gate with lifted eaves. Long masonry terraces extend to either side.",
+        "inputBinding": [
+            "0de5ed12e794a017fded27ca3585c51ad7768a6eaa069d01b0f4be4ed207289a",
+            "72f3abd86fb7ee8c92be048ca53841c19021c5ab6a3a009a3c89c8a1ced3b4a0",
+            "9153e9651dc4dec36e3d8f485ed23cf2b8ea280f725307843cd97526dfbbc763",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2e55e5c085416f2e276b98e3a28b4bc9d0c7b07696624cc09a1e5100c2d9b2bc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "chain of rounded burial mounds along a rising ridge",
+                    "curving taper of the stone observatory",
+                    "whale forms on a broad rock panel",
+                    "cluster of rounded thatched roofs",
+                    "two steep flights of divided stone stairs"
+                ],
+                "selectedCandidate": "two steep flights of divided stone stairs",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "two steep flights of divided stone stairs",
+                "inputBinding": [
+                    "0de5ed12e794a017fded27ca3585c51ad7768a6eaa069d01b0f4be4ed207289a",
+                    "72f3abd86fb7ee8c92be048ca53841c19021c5ab6a3a009a3c89c8a1ced3b4a0",
+                    "9153e9651dc4dec36e3d8f485ed23cf2b8ea280f725307843cd97526dfbbc763",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2e55e5c085416f2e276b98e3a28b4bc9d0c7b07696624cc09a1e5100c2d9b2bc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7d95040df600409e4cefc836bd7ff4a09d73c09d48fb980ed4650d08d2a5b6ba"
+            }
+        ]
+    }
+}

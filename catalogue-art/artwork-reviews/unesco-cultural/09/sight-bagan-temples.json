@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-bagan-temples",
+    "svgSha256": "102371a37dc110640db29c7bc91c077fe5fc494d8275b7c43f2c55159386f4c8",
+    "placeSha256": "af4385ec9a8e6bcbe759313eb4ef1afc9ff9e5bdf78d5c2478abd1e7e48b1ad6",
+    "briefSha256": "ad61e1fb33823dd0a120fa6aab016925123c530f44ebbbef7b7014b4ef799333",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b9a785d203da0ca5d536447b55b8a0f20058b68152f87ef66320d7ee38578262",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8209459459459459,
+        "nearestArtKey": "sight-mauritius",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stepped brick pyramid with a blunt cap",
+            "pointed projections on the lower terraces",
+            "low scrub across the plain"
+        ],
+        "notes": "Broad brick courses step inward to a blunt cap. A row of pointed projections crowns the lower entrances just above patches of scrub.",
+        "inputBinding": [
+            "102371a37dc110640db29c7bc91c077fe5fc494d8275b7c43f2c55159386f4c8",
+            "af4385ec9a8e6bcbe759313eb4ef1afc9ff9e5bdf78d5c2478abd1e7e48b1ad6",
+            "ad61e1fb33823dd0a120fa6aab016925123c530f44ebbbef7b7014b4ef799333",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b9a785d203da0ca5d536447b55b8a0f20058b68152f87ef66320d7ee38578262",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-749beef4f0fa",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long curved brick cornice between cylindrical domed towers",
+                    "overlapping steep grey village roofs within the old tea landscape",
+                    "stepped brick pyramid with a blunt cap",
+                    "tall cylindrical brick stupa with a rounded shoulder",
+                    "gilded bell stupa on a terraced base"
+                ],
+                "selectedCandidate": "gilded bell stupa on a terraced base",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "stepped brick pyramid with a blunt cap",
+                "inputBinding": [
+                    "44cd775ef7787937d74f28401f8fa4056f838d9fec990a26fc56da73b5264461",
+                    "af4385ec9a8e6bcbe759313eb4ef1afc9ff9e5bdf78d5c2478abd1e7e48b1ad6",
+                    "ad61e1fb33823dd0a120fa6aab016925123c530f44ebbbef7b7014b4ef799333",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b9a785d203da0ca5d536447b55b8a0f20058b68152f87ef66320d7ee38578262",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "08df3c7b596f570514a97a249ca2f5e17aa40d8e192039f1dc6a2b8b50b0d2cd"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall cylindrical brick stupa with a rounded shoulder",
+                    "overlapping steep grey village roofs within the old tea landscape",
+                    "stepped brick pyramid with a blunt cap",
+                    "gilded bell stupa on a terraced base",
+                    "long curved brick cornice between cylindrical domed towers"
+                ],
+                "selectedCandidate": "stepped brick pyramid with a blunt cap",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17b",
+                "testId": "g4-749beef4f0fa",
+                "expectedAnswer": "stepped brick pyramid with a blunt cap",
+                "inputBinding": [
+                    "102371a37dc110640db29c7bc91c077fe5fc494d8275b7c43f2c55159386f4c8",
+                    "af4385ec9a8e6bcbe759313eb4ef1afc9ff9e5bdf78d5c2478abd1e7e48b1ad6",
+                    "ad61e1fb33823dd0a120fa6aab016925123c530f44ebbbef7b7014b4ef799333",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b9a785d203da0ca5d536447b55b8a0f20058b68152f87ef66320d7ee38578262",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8a8e474228610771bc2d5418509a38750e5c5a9edfe7ddf0747ac7de9218debf"
+            }
+        ]
+    }
+}

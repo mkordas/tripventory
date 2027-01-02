@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,slate">
+  <g id="backdrop">
+    <path class="t-light" d="M10 65Q7 24 31 16Q70 4 87 46L86 67Z"/>
+    <path class="t-mid" d="M8 58L14 56L23 57L48 52L71 55L89 53V68H7Z"/>
+    <path class="t-light" d="M40 56L46 55V61H40Z M49 55H55V60H49Z"/>
+    <path class="t-shade" d="M42 62L46 61L44 65H41Z M49 64L56 61V63L52 65Z"/>
+    <path class="t-shade" d="M6 66V52L10 51V67Z M84 64V49L87 50V65Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a2" d="M8 68L45 61L86 70L70 78L36 85L12 78Z"/>
+    <path class="t-mid" d="M43 61L55 61L68 79L28 83Z"/>
+    <path class="t-a1" d="M12 30L15 25L25 22L29 24L76 11L82 14V73L75 73V55Q75 47 69 47Q63 47 63 56V71L59 70V44Q59 28 46 30Q33 31 33 46V67H29V57Q29 49 24 49Q19 49 19 57V68L13 69Z"/>
+    <path class="t-light" d="M76 11L82 14V73L76 72Z M15 31L35 29V67H29V57Q29 49 24 49Q19 49 19 57V67H14Z"/>
+    <path class="t-mid" d="M33 67V46Q33 31 46 30Q59 28 59 44V48Q57 33 48 34Q38 35 38 46V68Z"/>
+    <path class="t-mid" d="M63 70V56Q63 45 72 48Q66 49 66 56V70Z"/>
+    <path class="t-mid" d="M19 68V56Q19 47 28 50Q22 51 22 58V68Z"/>
+    <path class="t-shade" d="M12 35L17 33V59H13Z M29 32L34 31V59H29Z M56 26L62 25V62H56Z M74 22L79 21V63H74Z"/>
+    <path class="t-a1" d="M10 68L12 59H18L19 69Z M26 70L28 58H35L37 70Z M54 72L55 61H63L64 73Z M72 74L73 62H80L83 75Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-paper" d="M19 37L26 36V46H19Z M64 29L72 28V42L64 43Z"/>
+    <path class="t-ink" d="M11 34Q21 23 35 30L34 33Q22 28 11 37Z M54 25Q65 13 81 20L82 23Q68 18 54 28Z"/>
+    <path class="t-shade" d="M35 42Q37 27 47 27Q56 25 57 34Q47 21 35 42Z M19 47L28 46V48H19Z M63 44L73 43V45H63Z"/>
+    <path class="t-light" d="M15 72L38 71L37 74H25Z M41 72L51 71L55 75L39 76Z M31 79L49 77L46 81Z M52 78L66 77L60 80Z"/>
+    <path class="t-ink" d="M28 36H30V57H28Z M56 31H58V59H56Z M74 27H76V60H74Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-shade" d="M14 25L25 22L28 24L78 11V15L13 28Z"/>
+    <path class="t-ink" d="M11 59L20 58V61H10Z M26 58H37V61H26Z M54 60H64V63H54Z M72 61H82V64H72Z"/>
+  </g>
+</svg>

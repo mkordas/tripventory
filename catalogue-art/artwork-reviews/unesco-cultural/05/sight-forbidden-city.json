@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-forbidden-city",
+    "svgSha256": "785401c84103bb90fd28311aff45f4449393fbab12bf977f1c48c05460b1ff10",
+    "placeSha256": "b3c2dd7caf270ae764229fac0b9d2f193f70e29d9c4ca23f817afae385c03920",
+    "briefSha256": "0d7cd754b79e989ade8cae4e902193de3fd1a083ecd174261cc56aee27d27377",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9c9437af80160a0833c1639d2990527f23ebcb532fca75084fd692114272b19b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7178841309823678,
+        "nearestArtKey": "sight-sheikh-zayed-mosque",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "central double yellow roof above a broad red gate wall",
+            "paired projecting wings with roofed corner towers",
+            "three central portals"
+        ],
+        "notes": "Two yellow eaves crown the red central wall with three portals. The wings project toward the viewer and end in matching roofed towers.",
+        "inputBinding": [
+            "785401c84103bb90fd28311aff45f4449393fbab12bf977f1c48c05460b1ff10",
+            "b3c2dd7caf270ae764229fac0b9d2f193f70e29d9c4ca23f817afae385c03920",
+            "0d7cd754b79e989ade8cae4e902193de3fd1a083ecd174261cc56aee27d27377",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9c9437af80160a0833c1639d2990527f23ebcb532fca75084fd692114272b19b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "limestone cave arch with symbolic stone tool silhouette",
+                    "circular three-tier blue-roofed Hall of Prayer",
+                    "straight tree-lined approach to the red Drum Tower",
+                    "central double yellow roof above a broad red gate wall",
+                    "tiered Tower of Buddhist Incense on a hill"
+                ],
+                "selectedCandidate": "central double yellow roof above a broad red gate wall",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "central double yellow roof above a broad red gate wall",
+                "inputBinding": [
+                    "785401c84103bb90fd28311aff45f4449393fbab12bf977f1c48c05460b1ff10",
+                    "b3c2dd7caf270ae764229fac0b9d2f193f70e29d9c4ca23f817afae385c03920",
+                    "0d7cd754b79e989ade8cae4e902193de3fd1a083ecd174261cc56aee27d27377",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9c9437af80160a0833c1639d2990527f23ebcb532fca75084fd692114272b19b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dffbad1df8ea8038b4d3189fcbdf53f1779bd6d092ac4c55a3258829d323a825"
+            }
+        ]
+    }
+}

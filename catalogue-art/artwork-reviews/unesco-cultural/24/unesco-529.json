@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-529",
+    "svgSha256": "d696b11697f7c15da3286a7d9f8b1560c830c0497ed745681108404ca41f7cd6",
+    "placeSha256": "b830b10d73ab1d91930eec24ab7c3ae71636dce41859aed9db5bc3ffa0b2a227",
+    "briefSha256": "b5373601ad861f1fca3f2f8312c1ab851772112f89ca180d6bc7c72ea4541ca3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a6eec054309124c696ca7642d96ea7b76e38d1084aff5511238104ffb18a90b4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7047872340425532,
+        "nearestArtKey": "unesco-96",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "freestanding open timber belfry",
+            "wide tiled gable sheltering a deep porch",
+            "twisted columns"
+        ],
+        "notes": "An open detached bell frame with spiral-striped posts stands left of the broad tiled gable. Columns shelter the recessed porch.",
+        "inputBinding": [
+            "d696b11697f7c15da3286a7d9f8b1560c830c0497ed745681108404ca41f7cd6",
+            "b830b10d73ab1d91930eec24ab7c3ae71636dce41859aed9db5bc3ffa0b2a227",
+            "b5373601ad861f1fca3f2f8312c1ab851772112f89ca180d6bc7c72ea4541ca3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a6eec054309124c696ca7642d96ea7b76e38d1084aff5511238104ffb18a90b4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad rounded carved sandstone outcrop",
+                    "broad mining cone of Cerro Rico with a nicked summit",
+                    "freestanding open timber belfry",
+                    "hexagonal salt crust pattern",
+                    "two white belfries with red caps and curved connecting gable"
+                ],
+                "selectedCandidate": "freestanding open timber belfry",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "freestanding open timber belfry",
+                "inputBinding": [
+                    "d696b11697f7c15da3286a7d9f8b1560c830c0497ed745681108404ca41f7cd6",
+                    "b830b10d73ab1d91930eec24ab7c3ae71636dce41859aed9db5bc3ffa0b2a227",
+                    "b5373601ad861f1fca3f2f8312c1ab851772112f89ca180d6bc7c72ea4541ca3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a6eec054309124c696ca7642d96ea7b76e38d1084aff5511238104ffb18a90b4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "245dc82503a7b90532b90e1d754f69d9aa642a4f44804ddd4ff0e5e267a11a3a"
+            }
+        ]
+    }
+}

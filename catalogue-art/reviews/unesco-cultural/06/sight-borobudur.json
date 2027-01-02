@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-borobudur",
+  "placeSha256": "efde73bc983dd4592c3f7af0cf91aa0f3cd9c595b97fe7482032a7f2caa11eb5",
+  "briefSha256": "239c76158c9dfa2469858fb88c328653f6e2afccfab304a3a2ce176f3457f6ce",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "592-001",
+    "rationale": "Borobudur Temple (592-001) — The perforated bells mark the circular levels below the solid summit stupa."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Borobudur_2008.JPG",
+      "title": "Borobudur 2008.JPG",
+      "author": "Heaven's Army (uploader at EN.Wikipedia)",
+      "licence": "CC BY 3.0",
+      "attribution": "Borobudur 2008.JPG — Heaven's Army (uploader at EN.Wikipedia), CC BY 3.0",
+      "features": [
+        "bell-shaped stupas with diamond perforations and tapering pinnacles",
+        "rounded stepped plinths"
+      ],
+      "representativeComponent": "Borobudur Temple (592-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "592-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:500px_photo_%2850204564%29.jpeg",
+      "title": "500px photo (50204564).jpeg",
+      "author": "Yang Yao Long",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "500px photo (50204564).jpeg — Yang Yao Long, CC BY-SA 3.0",
+      "features": [
+        "bell-shaped stupas with diamond perforations and tapering pinnacles",
+        "rounded stepped plinths"
+      ],
+      "representativeComponent": "Borobudur Temple (592-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "592-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Borobudur-Nothwest-view.jpg",
+      "title": "Borobudur-Nothwest-view.jpg",
+      "author": "Gunawan Kartapranata",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Borobudur-Nothwest-view.jpg — Gunawan Kartapranata, CC BY-SA 3.0",
+      "features": [
+        "larger central solid stupa behind"
+      ],
+      "representativeComponent": "Borobudur Temple (592-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "592-001"
+    }
+  ]
+}

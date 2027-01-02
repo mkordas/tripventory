@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1007",
+  "placeSha256": "febe0e00089225c63a2e41a86fe8eac715ac4f66eef580c71b17db1b164fa2cc",
+  "briefSha256": "e0a48d10a28e6b943a567e7cc366172fc878a12f06b2d5bb1d76adda574f0fff",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Peninsula_Sandstone_Fynbos_-_KingProtea_-_Table_Mountain.JPG",
+      "title": "Peninsula Sandstone Fynbos - KingProtea - Table Mountain.JPG",
+      "author": "S Molteno",
+      "licence": "Public Domain",
+      "attribution": "Peninsula Sandstone Fynbos - KingProtea - Table Mountain.JPG — S Molteno, Public domain",
+      "features": [
+        "king protea with a deep cup of pointed bracts",
+        "broad leathery leaves below the flower head"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Protea_cynaroides_1.jpg",
+      "title": "Protea cynaroides 1.jpg",
+      "author": "Stan Shebs",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Protea cynaroides 1.jpg — Stan Shebs, CC BY-SA 3.0",
+      "features": [
+        "king protea with a deep cup of pointed bracts",
+        "broad leathery leaves below the flower head"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

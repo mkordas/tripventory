@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-234",
+    "svgSha256": "979c30b9ca179a64a59e5f5cb93a9d939450bab5e63dc763564c76c587ce6a36",
+    "placeSha256": "f125e667e95e165458d4e40d4566563ad19a950c1fc23894daeda4e1b1da62ff",
+    "briefSha256": "661bb1091a188a55df243bd6dbebada7d61b92574863ac8072bd24d8bc910366",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6c2a315b0a1948c6cb2e5139c29cb9e50066c7af954b148dd1d320147764579d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7359601449275361,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.848297213622291,
+        "nearestArtKey": "sight-puncak-jaya",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three-bay laterite facade divided by pilasters",
+            "raised central pediment with curved shoulders",
+            "row of round windows above the arched entry"
+        ],
+        "notes": "Pilasters divide the laterite front into three bays. Rounded shoulders rise to the central pediment above three circular windows and an arched doorway.",
+        "inputBinding": [
+            "979c30b9ca179a64a59e5f5cb93a9d939450bab5e63dc763564c76c587ce6a36",
+            "f125e667e95e165458d4e40d4566563ad19a950c1fc23894daeda4e1b1da62ff",
+            "661bb1091a188a55df243bd6dbebada7d61b92574863ac8072bd24d8bc910366",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6c2a315b0a1948c6cb2e5139c29cb9e50066c7af954b148dd1d320147764579d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "star-shaped Hoysala temple plan",
+                    "three-bay laterite facade divided by pilasters",
+                    "stone temple chariot",
+                    "two sandstone temple towers with contrasting Dravidian and Nagara roof profiles",
+                    "massive hill-fort wall tracing a steep rocky ridge"
+                ],
+                "selectedCandidate": "three-bay laterite facade divided by pilasters",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "three-bay laterite facade divided by pilasters",
+                "inputBinding": [
+                    "979c30b9ca179a64a59e5f5cb93a9d939450bab5e63dc763564c76c587ce6a36",
+                    "f125e667e95e165458d4e40d4566563ad19a950c1fc23894daeda4e1b1da62ff",
+                    "661bb1091a188a55df243bd6dbebada7d61b92574863ac8072bd24d8bc910366",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6c2a315b0a1948c6cb2e5139c29cb9e50066c7af954b148dd1d320147764579d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5c5c2477414c45855622b9ac769ffb85c694aed68faf6651a723a2e51359f3dc"
+            }
+        ]
+    }
+}

@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-chobe",
-    "svgSha256": "e557402b1504616d183a054ced01e85a0d5ba022f55dec9cd38652334b4a7c38",
+    "svgSha256": "8868d679a8930fa32d95ed6c5637fe0250f876d636190cf28df7a9ea2cf6c4eb",
     "placeSha256": "8405d42fbdd2f6295aab7055fdbcd6aa25e5bf7728061e7a9350e67cae98de4e",
     "briefSha256": "e42e03d89ac934eef7fd648b00c927656ff25389c889bd26aef5f499a19b6b0c",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -10,28 +10,28 @@
     "author": "Codex TV-837",
     "g1": {
         "passed": true,
-        "occupancyRatio": 0.8718297101449275,
+        "occupancyRatio": 0.8831521739130435,
         "legibleAt24dp": true,
         "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.6197802197802198,
-        "nearestArtKey": "sight-iguazu-falls",
+        "maxIoU": 0.6218809980806143,
+        "nearestArtKey": "sight-skocjan-caves",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
-        "reviewer": "Codex factual_review",
+        "reviewer": "Codex /root/review TV-837-r2",
         "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "kudu bending to drink",
             "water reflecting the animals",
             "spreading tree on the bank"
         ],
-        "notes": "The eyes and lowered muzzles remain visible against the waterline and reflections.",
+        "notes": "At ICON and PLATE the kudu have slender legs, pointed ears and striped flanks. Both muzzles reach the river above their separate reflections. The spreading tree stands behind the drinking pair.",
         "inputBinding": [
-            "e557402b1504616d183a054ced01e85a0d5ba022f55dec9cd38652334b4a7c38",
+            "8868d679a8930fa32d95ed6c5637fe0250f876d636190cf28df7a9ea2cf6c4eb",
             "8405d42fbdd2f6295aab7055fdbcd6aa25e5bf7728061e7a9350e67cae98de4e",
             "e42e03d89ac934eef7fd648b00c927656ff25389c889bd26aef5f499a19b6b0c",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
@@ -41,9 +41,9 @@
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-refresh-blind-837",
+        "reviewer": "Codex /root/blind_r4",
         "reviewedOn": "2026-12-31",
-        "testId": "g4-68180ed8a978",
+        "testId": "g4-ea9110cddf7a",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -122,6 +122,84 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "1b1522ae1201b9ceb24df0893a98612861d01010d74cfa0089895a3881a45779"
+            },
+            {
+                "attemptNumber": 4,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Etosha National Park",
+                    "Kruger National Park",
+                    "Mana Pools National Park, Sapi and Chewore Safari Areas",
+                    "Chobe National Park",
+                    "Okavango Delta"
+                ],
+                "selectedCandidate": "Chobe National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind_r2",
+                "testId": "g4-d0b0603b57d7",
+                "expectedAnswer": "Chobe National Park",
+                "inputBinding": [
+                    "6bae4cc3c28b21a9730659e0a44f1a79d0ee060d88101d0a2d8b116a0aab0048",
+                    "8405d42fbdd2f6295aab7055fdbcd6aa25e5bf7728061e7a9350e67cae98de4e",
+                    "e42e03d89ac934eef7fd648b00c927656ff25389c889bd26aef5f499a19b6b0c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d097aa1f5d53ea6c3936ed59e0f93aecc12fa70a24fe789d92bc219ff21c24bc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "287427c3c8564e7f197622ef517b6cc9d04cdbec473dc6c429c16f374931ace3"
+            },
+            {
+                "attemptNumber": 5,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Etosha National Park",
+                    "Chobe National Park",
+                    "Mana Pools National Park, Sapi and Chewore Safari Areas",
+                    "Kruger National Park",
+                    "Okavango Delta"
+                ],
+                "selectedCandidate": "Chobe National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind_r3",
+                "testId": "g4-bed15ee28a9e",
+                "expectedAnswer": "Chobe National Park",
+                "inputBinding": [
+                    "f7b2ae0cf013f4f26cbd2c923fee656fd9d2cf943d75a7aacc201cdf20328582",
+                    "8405d42fbdd2f6295aab7055fdbcd6aa25e5bf7728061e7a9350e67cae98de4e",
+                    "e42e03d89ac934eef7fd648b00c927656ff25389c889bd26aef5f499a19b6b0c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d097aa1f5d53ea6c3936ed59e0f93aecc12fa70a24fe789d92bc219ff21c24bc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6b469e79cb4982018223967844a0d95606c9cea20f668ee82fdac58697535339"
+            },
+            {
+                "attemptNumber": 6,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kruger National Park",
+                    "Okavango Delta",
+                    "Mana Pools National Park, Sapi and Chewore Safari Areas",
+                    "Chobe National Park",
+                    "Etosha National Park"
+                ],
+                "selectedCandidate": "Chobe National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind_r4",
+                "testId": "g4-ea9110cddf7a",
+                "expectedAnswer": "Chobe National Park",
+                "inputBinding": [
+                    "8868d679a8930fa32d95ed6c5637fe0250f876d636190cf28df7a9ea2cf6c4eb",
+                    "8405d42fbdd2f6295aab7055fdbcd6aa25e5bf7728061e7a9350e67cae98de4e",
+                    "e42e03d89ac934eef7fd648b00c927656ff25389c889bd26aef5f499a19b6b0c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d097aa1f5d53ea6c3936ed59e0f93aecc12fa70a24fe789d92bc219ff21c24bc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f87af93a3f7dc0ad821aac6666feeb0d4ece41114d7511e58589293fb3fbf647"
             }
         ]
     }

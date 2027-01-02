@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-868",
+  "placeSha256": "d909e2dc02e1a79ace461a81964eb198ad9bacf397d8af800f1bf6c5fd760129",
+  "briefSha256": "ecb651092be3a1ec8c545b2c2b21d4352b6dab89c2fa970ff72b363f0728c0ff",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "868-045",
+    "rationale": "Basilique Saint-Sernin, Toulouse (868-045) — Rings of openings lift the spire far above the wide low nave."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilique_Saint-Sernin_de_Toulouse_-_exposition_ouest-1-.jpg",
+      "title": "Basilique Saint-Sernin de Toulouse - exposition ouest-1-.jpg",
+      "author": "Didier Descouens",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Basilique Saint-Sernin de Toulouse - exposition ouest-1-.jpg — Didier Descouens, CC BY-SA 4.0",
+      "features": [
+        "five arcaded octagonal stages tapering into a slender spire",
+        "long brick nave meeting a projecting transept",
+        "round window above paired western doorways"
+      ],
+      "representativeComponent": "Basilique Saint-Sernin, Toulouse (868-045)",
+      "componentScope": "COMPONENT",
+      "componentRef": "868-045"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilique_Saint-Sernin_de_Toulouse_nef_et_transept_sud%2C_clocher.jpg",
+      "title": "Basilique Saint-Sernin de Toulouse nef et transept sud, clocher.jpg",
+      "author": "Didier Descouens",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Basilique Saint-Sernin de Toulouse nef et transept sud, clocher.jpg — Didier Descouens, CC BY-SA 4.0",
+      "features": [
+        "five arcaded octagonal stages tapering into a slender spire",
+        "long brick nave meeting a projecting transept"
+      ],
+      "representativeComponent": "Basilique Saint-Sernin, Toulouse (868-045)",
+      "componentScope": "COMPONENT",
+      "componentRef": "868-045"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-902",
+  "placeSha256": "6f5af2852dbfc71a6cef59b0fd293b22f348d5c6e49a93b61aa7879b0b66d5af",
+  "briefSha256": "008a2206d718c7a4f6c5f6779b586560e5ca453149281b3dd62ed30a5e681114",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sighisoara%2C_May_2018_78751.jpg",
+      "title": "Sighisoara, May 2018 78751.jpg",
+      "author": "XeresNelro",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sighisoara, May 2018 78751.jpg — XeresNelro, CC BY-SA 4.0",
+      "features": [
+        "Sighișoara clock face below a gallery and pinnacled roof",
+        "arched gateway and cobbled approach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Romania_2008-08-19_%283086488325%29.jpg",
+      "title": "Romania 2008-08-19 (3086488325).jpg",
+      "author": "Guillaume Baviere from Uppsala, Sweden",
+      "licence": "CC BY 2.0",
+      "attribution": "Romania 2008-08-19 (3086488325).jpg — Guillaume Baviere from Uppsala, Sweden, CC BY 2.0",
+      "features": [
+        "colourful historic houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Strada_Turnului%2C_Cetatea_Sighisoara.JPG",
+      "title": "Strada Turnului, Cetatea Sighisoara.JPG",
+      "author": "Gabriel Tocu",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Strada Turnului, Cetatea Sighisoara.JPG — Gabriel Tocu, CC BY-SA 4.0",
+      "features": [
+        "arched gateway and cobbled approach"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

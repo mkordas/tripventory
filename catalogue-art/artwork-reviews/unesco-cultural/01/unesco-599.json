@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-599",
+    "svgSha256": "b081739cfa53abed6817a5e4a6fd9fa9ecf1b9e7e2fb3f52b23c945e95aa45c2",
+    "placeSha256": "6a3b4669bae4bc2a10aeb532dc47ab83e008686082145aa8d70b4ce8f2b4c315",
+    "briefSha256": "f974fadb6bc3c6473e4de1c6074df4750e126c57b18549d261bbcde70d54df2d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "55e880cd52715103f4ab8d45b66b2d69abaa68fc0dc8d5968302bbc03f1806e5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8352059925093633,
+        "nearestArtKey": "sight-hollywood-sign",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "seaward bastion and long masonry wall",
+            "white crenellated chapel",
+            "Indian Ocean shoreline"
+        ],
+        "notes": "A low white chapel with a crenellated roofline stands on a long masonry sea wall. A taller angular bastion meets the wall at right above Indian Ocean water.",
+        "inputBinding": [
+            "b081739cfa53abed6817a5e4a6fd9fa9ecf1b9e7e2fb3f52b23c945e95aa45c2",
+            "6a3b4669bae4bc2a10aeb532dc47ab83e008686082145aa8d70b4ce8f2b4c315",
+            "f974fadb6bc3c6473e4de1c6074df4750e126c57b18549d261bbcde70d54df2d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "55e880cd52715103f4ab8d45b66b2d69abaa68fc0dc8d5968302bbc03f1806e5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "seaward bastion and long masonry wall",
+                    "coral-stone Great Mosque ruins",
+                    "Friday Mosque of Moroni with square green-capped minaret",
+                    "isolated Mulanje mountain massif",
+                    "weathered rock-shelter cliff"
+                ],
+                "selectedCandidate": "seaward bastion and long masonry wall",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "seaward bastion and long masonry wall",
+                "inputBinding": [
+                    "b081739cfa53abed6817a5e4a6fd9fa9ecf1b9e7e2fb3f52b23c945e95aa45c2",
+                    "6a3b4669bae4bc2a10aeb532dc47ab83e008686082145aa8d70b4ce8f2b4c315",
+                    "f974fadb6bc3c6473e4de1c6074df4750e126c57b18549d261bbcde70d54df2d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "55e880cd52715103f4ab8d45b66b2d69abaa68fc0dc8d5968302bbc03f1806e5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4f4f1fb8110693a6008e378919d954e36801fb8df41ab179a6dff310f3c3d741"
+            }
+        ]
+    }
+}

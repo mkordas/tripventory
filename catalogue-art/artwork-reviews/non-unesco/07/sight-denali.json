@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-denali",
+    "svgSha256": "229fe1c848a7d875da6171a8808c6badc3fe5155707054ac07e62ca5c4cdef7d",
+    "placeSha256": "495fcbc652e96b03cfc1ee77237ab945b1e5733e03347ef15748a21b92b33aa4",
+    "briefSha256": "c1f2e10cc99a93a73875280ac636b00bf9de77cec3dc2692a35b8bb29a72090e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0d9c9dfd0471ea6c6e43be56b33dc341632d7de0ea36e4f3ef07a02942048fd5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8378378378378378,
+        "nearestArtKey": "sight-dhaulagiri",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "double snow summit",
+            "steep glaciated flanks",
+            "low tundra foreground"
+        ],
+        "notes": "Two connected snowy tops, the lower one on the right, crest a single massif. Steep bands of ice descend between shadowed ribs to a narrow strip of green tundra.",
+        "inputBinding": [
+            "229fe1c848a7d875da6171a8808c6badc3fe5155707054ac07e62ca5c4cdef7d",
+            "495fcbc652e96b03cfc1ee77237ab945b1e5733e03347ef15748a21b92b33aa4",
+            "c1f2e10cc99a93a73875280ac636b00bf9de77cec3dc2692a35b8bb29a72090e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0d9c9dfd0471ea6c6e43be56b33dc341632d7de0ea36e4f3ef07a02942048fd5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gerlach Peak",
+                    "Rysy",
+                    "Denali",
+                    "Ben Nevis",
+                    "Eiger"
+                ],
+                "selectedCandidate": "Denali",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Denali",
+                "inputBinding": [
+                    "229fe1c848a7d875da6171a8808c6badc3fe5155707054ac07e62ca5c4cdef7d",
+                    "495fcbc652e96b03cfc1ee77237ab945b1e5733e03347ef15748a21b92b33aa4",
+                    "c1f2e10cc99a93a73875280ac636b00bf9de77cec3dc2692a35b8bb29a72090e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0d9c9dfd0471ea6c6e43be56b33dc341632d7de0ea36e4f3ef07a02942048fd5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2ca43ac9776bc1259910f6b14fba1a17e0b2a46f132ec3b96231e490f86cb2f7"
+            }
+        ]
+    }
+}

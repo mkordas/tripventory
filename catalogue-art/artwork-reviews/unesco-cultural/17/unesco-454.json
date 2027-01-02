@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-454",
+    "svgSha256": "b4f44dbaa7dcda842b1b99ac3f99b00da09a2f4aa6d242babf7aa71d59364206",
+    "placeSha256": "7cc1255dcd82ccf8dde1f8245b7715404a75c53dbe2038b84164b14f00732be2",
+    "briefSha256": "541346e340c3f1a74c6519f7465fcde8712a6663337dc2d4586f3eaa693fb220",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d59e7f6f67f428438ffbc8dcb028fb01d40b62305f566e08703ec47977a4f442",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8448979591836735,
+        "nearestArtKey": "unesco-1039",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high monastery block projecting over a rocky spur",
+            "stacked timber balconies above sheer masonry",
+            "sea beyond the cliff"
+        ],
+        "notes": "Stacked balcony rails and posts wrap the projecting monastery corner above sheer masonry. The rocky spur drops to the sea at right.",
+        "inputBinding": [
+            "b4f44dbaa7dcda842b1b99ac3f99b00da09a2f4aa6d242babf7aa71d59364206",
+            "7cc1255dcd82ccf8dde1f8245b7715404a75c53dbe2038b84164b14f00732be2",
+            "541346e340c3f1a74c6519f7465fcde8712a6663337dc2d4586f3eaa693fb220",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d59e7f6f67f428438ffbc8dcb028fb01d40b62305f566e08703ec47977a4f442",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive cylindrical brick Rotunda with dome",
+                    "broad grass mound over a rectangular entrance",
+                    "high monastery block projecting over a rocky spur",
+                    "two jagged high piers linked by a lower brick arch",
+                    "rugged Mytikas summit crest with adjoining rocky peaks"
+                ],
+                "selectedCandidate": "high monastery block projecting over a rocky spur",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "high monastery block projecting over a rocky spur",
+                "inputBinding": [
+                    "b4f44dbaa7dcda842b1b99ac3f99b00da09a2f4aa6d242babf7aa71d59364206",
+                    "7cc1255dcd82ccf8dde1f8245b7715404a75c53dbe2038b84164b14f00732be2",
+                    "541346e340c3f1a74c6519f7465fcde8712a6663337dc2d4586f3eaa693fb220",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d59e7f6f67f428438ffbc8dcb028fb01d40b62305f566e08703ec47977a4f442",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7fd922c326d48a47166772f323d800bbea340cc85cb4441e744103aa336016c5"
+            }
+        ]
+    }
+}

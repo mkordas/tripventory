@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-180",
+    "svgSha256": "94c1b1e28d8d3c7a6f47decd281751f6f027335431b6816e52b939400af5e7a0",
+    "placeSha256": "8fce6d28ec0729a3d8181ecd534cdbfeabb2b01e9c4fae488cd20fa798d96e69",
+    "briefSha256": "2acc145d15d0b4abbf2096a18df321b3e2c8088efdf41bbcedcb22f256f53bf0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7f8386cfc78ffe995ba1d735c5e8fd81dcb05bfae386b2e00a9933b65789d10e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7957957957957958,
+        "nearestArtKey": "sight-bora-bora",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "sharp prow of the Citadelle walls",
+            "tall battered masonry above the point",
+            "steep wooded crest with a winding path"
+        ],
+        "notes": "The fort walls narrow into a sharp triangular prow below high battered masonry. A pale path bends around the wooded crest.",
+        "inputBinding": [
+            "94c1b1e28d8d3c7a6f47decd281751f6f027335431b6816e52b939400af5e7a0",
+            "8fce6d28ec0729a3d8181ecd534cdbfeabb2b01e9c4fae488cd20fa798d96e69",
+            "2acc145d15d0b4abbf2096a18df321b3e2c8088efdf41bbcedcb22f256f53bf0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7f8386cfc78ffe995ba1d735c5e8fd81dcb05bfae386b2e00a9933b65789d10e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "San Pedro de la Roca Castle, Santiago de Cuba",
+                    "National History Park – Citadel, Sans Souci, Ramiers",
+                    "Colonial City of Santo Domingo",
+                    "Blue and John Crow Mountains",
+                    "Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba"
+                ],
+                "selectedCandidate": "National History Park – Citadel, Sans Souci, Ramiers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "National History Park – Citadel, Sans Souci, Ramiers",
+                "inputBinding": [
+                    "94c1b1e28d8d3c7a6f47decd281751f6f027335431b6816e52b939400af5e7a0",
+                    "8fce6d28ec0729a3d8181ecd534cdbfeabb2b01e9c4fae488cd20fa798d96e69",
+                    "2acc145d15d0b4abbf2096a18df321b3e2c8088efdf41bbcedcb22f256f53bf0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7f8386cfc78ffe995ba1d735c5e8fd81dcb05bfae386b2e00a9933b65789d10e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c4e3cb7fb8ce1af19913f841e61ede8594c654d50c022e399c19548b8871d8cc"
+            }
+        ]
+    }
+}

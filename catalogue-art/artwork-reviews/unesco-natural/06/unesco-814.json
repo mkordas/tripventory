@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-814",
+    "svgSha256": "344cd8c39c05bf5fab575ce5d9ac77821b8e321ed902b0fbebf0e03fc3a61195",
+    "placeSha256": "69df6b14f7a1bcfae91fe7f0740766f0ff70de750e8b468316c4419aaa259a70",
+    "briefSha256": "c7950a617d3b470516e3af592cd71e0513280422c7428116f186f250ca708216",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "83c9b7d6b45463f47b71ddfce3b024460c64269d2f9f346da245f5189a26345f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8445040214477212,
+        "nearestArtKey": "unesco-1440",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steaming crater lake with pale bubbling centre",
+            "exposed rocky inner wall",
+            "forested ridge above the rim"
+        ],
+        "notes": "Steam rises over a pale churned patch and ripples in the lake. Exposed steep rock encircles the water below a green ridge.",
+        "inputBinding": [
+            "344cd8c39c05bf5fab575ce5d9ac77821b8e321ed902b0fbebf0e03fc3a61195",
+            "69df6b14f7a1bcfae91fe7f0740766f0ff70de750e8b468316c4419aaa259a70",
+            "c7950a617d3b470516e3af592cd71e0513280422c7428116f186f250ca708216",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "83c9b7d6b45463f47b71ddfce3b024460c64269d2f9f346da245f5189a26345f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two-lobed granite crown of Voltzberg",
+                    "tabular summit of Auyán-tepui",
+                    "arched tunnel of leaning mangrove branches",
+                    "steaming crater lake with pale bubbling centre",
+                    "steep narrow Petit Piton"
+                ],
+                "selectedCandidate": "steaming crater lake with pale bubbling centre",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "steaming crater lake with pale bubbling centre",
+                "inputBinding": [
+                    "344cd8c39c05bf5fab575ce5d9ac77821b8e321ed902b0fbebf0e03fc3a61195",
+                    "69df6b14f7a1bcfae91fe7f0740766f0ff70de750e8b468316c4419aaa259a70",
+                    "c7950a617d3b470516e3af592cd71e0513280422c7428116f186f250ca708216",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "83c9b7d6b45463f47b71ddfce3b024460c64269d2f9f346da245f5189a26345f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b2fe67bc6dbf9dd2bcd01c028be19067e56f6794f377eef84c2fca4f09da1cad"
+            }
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-862",
+  "placeSha256": "4b2d2ba7745220cfa5b5c04b1d6ef482e34fa714273c135e7c57d478bee3e757",
+  "briefSha256": "5ec661d04a5abad4b77b380e7e4c3b594a1cfbbcc11918de8cfe817e7338ec55",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:LaraMuseumTlacotalpan02.JPG",
+      "title": "LaraMuseumTlacotalpan02.JPG",
+      "author": "AlejandroLinaresGarcia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "LaraMuseumTlacotalpan02.JPG — AlejandroLinaresGarcia, CC BY-SA 3.0",
+      "features": [
+        "lime-edged white corner house with three arched bays",
+        "long iron balcony below projecting tiled eaves",
+        "bright adjoining frontage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tlacotalpan_desde_el_rio_Papaloapan.JPG",
+      "title": "Tlacotalpan desde el rio Papaloapan.JPG",
+      "author": "Juan Carlos Costal Pérez",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tlacotalpan desde el rio Papaloapan.JPG — Juan Carlos Costal Pérez, CC BY-SA 4.0",
+      "features": [
+        "bright adjoining frontage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

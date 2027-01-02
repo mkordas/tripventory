@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-630",
+    "svgSha256": "dfdc44672b348d396958748ddf66df4d5acff029eb924ac56933323709ff45f4",
+    "placeSha256": "bce04758a2a315cab34a4c8957c49abe7408505248e456f2cd84ffb6befabab7",
+    "briefSha256": "ea32e3db418fb6ce165ac7a81f24e23b78abceb8efb7de968f6a5967db2b6915",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "25db9a30f53a3505248cdbbd3e7bbd51eb62a528e2dd6c25a21532c2b7a1e7c8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.841726618705036,
+        "nearestArtKey": "sight-mount-kosciuszko",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two lobes of a dune lake divided by a wooded point",
+            "pale crescent of sand and shallows",
+            "continuous forest rim"
+        ],
+        "notes": "A wooded point indents the lake into two lobes. A pale sand crescent borders the right lobe within a green surround, thinnest on the near shore.",
+        "inputBinding": [
+            "dfdc44672b348d396958748ddf66df4d5acff029eb924ac56933323709ff45f4",
+            "bce04758a2a315cab34a4c8957c49abe7408505248e456f2cd84ffb6befabab7",
+            "ea32e3db418fb6ce165ac7a81f24e23b78abceb8efb7de968f6a5967db2b6915",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "25db9a30f53a3505248cdbbd3e7bbd51eb62a528e2dd6c25a21532c2b7a1e7c8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stepped Mount Lidgbird beside flat-topped Mount Gower",
+                    "curtain of long aerial roots",
+                    "three sandstone towers joined at the base",
+                    "two lobes of a dune lake divided by a wooded point",
+                    "male regent bowerbird with golden crown and nape"
+                ],
+                "selectedCandidate": "two lobes of a dune lake divided by a wooded point",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "two lobes of a dune lake divided by a wooded point",
+                "inputBinding": [
+                    "dfdc44672b348d396958748ddf66df4d5acff029eb924ac56933323709ff45f4",
+                    "bce04758a2a315cab34a4c8957c49abe7408505248e456f2cd84ffb6befabab7",
+                    "ea32e3db418fb6ce165ac7a81f24e23b78abceb8efb7de968f6a5967db2b6915",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "25db9a30f53a3505248cdbbd3e7bbd51eb62a528e2dd6c25a21532c2b7a1e7c8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "70f666f7d3e0b910b3a4073901f936bbfa38b972dd07a81d2d889945469a097f"
+            }
+        ]
+    }
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1621",
+  "placeSha256": "e74439a16f0b5ac6681c6040dc3d75a62dae5b79d160807b31bf0d4ce9815ded",
+  "briefSha256": "e3ac2c36c0758e34a79440cb84bba7abc086b10369b78317f62b8ec3b640364c",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1621-004",
+    "rationale": "Deer Stone 14 at Uushigiin Ovor (1621rev-004, pinned 1621-004) — At Uushigiin Ovor the narrow stone carries a quietly modelled face above weathered carving."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Anthropomorphic_deer_stone._Uushigiin_%C3%96v%C3%B6r_site%2C_Deer_Stone_14%2C_near_M%C3%B6r%C3%B6n%2C_northern_Mongolia.jpg",
+      "title": "Anthropomorphic deer stone. Uushigiin Övör site, Deer Stone 14, near Mörön, northern Mongolia.jpg",
+      "author": "James Glazier",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Anthropomorphic deer stone. Uushigiin Övör site, Deer Stone 14, near Mörön, northern Mongolia.jpg — James Glazier, CC BY-SA 4.0",
+      "features": [
+        "slender round-topped stele with a shallow carved face",
+        "diagonal relief bands",
+        "low stone setting in open steppe"
+      ],
+      "representativeComponent": "Deer Stone 14 at Uushigiin Ovor (1621rev-004, pinned 1621-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1621-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Deer_stones_panorama._Uushiggin_Uveer_Bronze_Age_site_near_Moron%2C_northern_Mongolia.jpg",
+      "title": "Deer stones panorama. Uushiggin Uveer Bronze Age site near Moron, northern Mongolia.jpg",
+      "author": "Prof. Mortel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Deer stones panorama. Uushiggin Uveer Bronze Age site near Moron, northern Mongolia.jpg — Prof. Mortel, CC BY-SA 4.0",
+      "features": [
+        "slender round-topped stele with a shallow carved face",
+        "low stone setting in open steppe"
+      ],
+      "representativeComponent": "Deer Stone 14 at Uushigiin Ovor (1621rev-004, pinned 1621-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1621-004"
+    }
+  ]
+}

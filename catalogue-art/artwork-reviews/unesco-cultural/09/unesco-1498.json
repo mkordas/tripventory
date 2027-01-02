@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1498",
+    "svgSha256": "7cdef888e35958529ea3a42c5c630751febe3d4837c82b1d64857f757fee2bb5",
+    "placeSha256": "ce348571fe1ddcf3d25e40741ef4397c28ef8096f30ff39c5e18eb2bf725a1ab",
+    "briefSha256": "8037e8078922660c31f4e14136bd2999fc1be3e92537d70af4f66dd5d2d73a82",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e30c1a0751d51fab79d9d4a51149fb6bbdad8c5c47f9a4e2d98f620283cd8408",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7948113207547169,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "open veranda turning a corner",
+            "timber posts and low railing",
+            "sweeping tiled roof"
+        ],
+        "notes": "Low rails and timber posts turn the corner of the elevated veranda beneath a broad curved roof. The open bays continue around both sides.",
+        "inputBinding": [
+            "7cdef888e35958529ea3a42c5c630751febe3d4837c82b1d64857f757fee2bb5",
+            "ce348571fe1ddcf3d25e40741ef4397c28ef8096f30ff39c5e18eb2bf725a1ab",
+            "8037e8078922660c31f4e14136bd2999fc1be3e92537d70af4f66dd5d2d73a82",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e30c1a0751d51fab79d9d4a51149fb6bbdad8c5c47f9a4e2d98f620283cd8408",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "chain of rounded burial mounds along a rising ridge",
+                    "cluster of rounded thatched roofs",
+                    "asymmetric roof with an off-centre triangular gable",
+                    "open veranda turning a corner",
+                    "three deep rows of upright printing blocks"
+                ],
+                "selectedCandidate": "open veranda turning a corner",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "open veranda turning a corner",
+                "inputBinding": [
+                    "7cdef888e35958529ea3a42c5c630751febe3d4837c82b1d64857f757fee2bb5",
+                    "ce348571fe1ddcf3d25e40741ef4397c28ef8096f30ff39c5e18eb2bf725a1ab",
+                    "8037e8078922660c31f4e14136bd2999fc1be3e92537d70af4f66dd5d2d73a82",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e30c1a0751d51fab79d9d4a51149fb6bbdad8c5c47f9a4e2d98f620283cd8408",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ed4c341661fed3f56b9e4c462240f9e39e6b541799742f1f58b275e4a424222a"
+            }
+        ]
+    }
+}

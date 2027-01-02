@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-704",
+    "svgSha256": "48bbe06e6a4140869eae58c5bb00058db476e7908c33653f47924608e1d52177",
+    "placeSha256": "30432c04067f9508aa967f0d94e55efcfebc606ce12e4fc9ecf13def27baf47e",
+    "briefSha256": "2ab6fc3533e431b2187d5baa2c312033cd88e77499cc1b9f91eb1ef0f6c49496",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6349fd1b1f00e9882bc7819382f986738c423ed699e950f8aa76e8f0e834cc36",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8138957816377171,
+        "nearestArtKey": "unesco-1001",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "wide double yellow roof with upturned corners",
+            "carved stone columns before red doors",
+            "pale balustraded terrace"
+        ],
+        "notes": "Two broad yellow roofs turn up at the corners. The pale columns in front of red doors carry zigzag relief marks clearest on the plate. A stair divides the terrace railing.",
+        "inputBinding": [
+            "48bbe06e6a4140869eae58c5bb00058db476e7908c33653f47924608e1d52177",
+            "30432c04067f9508aa967f0d94e55efcfebc606ce12e4fc9ecf13def27baf47e",
+            "2ab6fc3533e431b2187d5baa2c312033cd88e77499cc1b9f91eb1ef0f6c49496",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6349fd1b1f00e9882bc7819382f986738c423ed699e950f8aa76e8f0e834cc36",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Taishan",
+                    "The Grand Canal",
+                    "Imperial Tombs of the Ming and Qing Dynasties",
+                    "Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu",
+                    "Yin Xu"
+                ],
+                "selectedCandidate": "Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Temple and Cemetery of Confucius and the Kong Family Mansion in Qufu",
+                "inputBinding": [
+                    "48bbe06e6a4140869eae58c5bb00058db476e7908c33653f47924608e1d52177",
+                    "30432c04067f9508aa967f0d94e55efcfebc606ce12e4fc9ecf13def27baf47e",
+                    "2ab6fc3533e431b2187d5baa2c312033cd88e77499cc1b9f91eb1ef0f6c49496",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6349fd1b1f00e9882bc7819382f986738c423ed699e950f8aa76e8f0e834cc36",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f8f224fd06fa777c609342c2b4806af4705f928d5cc4e28353ebe18ee646d40b"
+            }
+        ]
+    }
+}

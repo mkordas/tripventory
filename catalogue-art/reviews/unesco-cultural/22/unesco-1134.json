@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1134",
+  "placeSha256": "3ddfba6b28d751ab58d559e2e6f028e9b12a3fef018981d9a81cdb9bcc298c42",
+  "briefSha256": "d02b57eb00828310c5e4d51313fe254d18be20a44ebeee5a8ac99cb62dd4b625",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grimetonmasterna.jpg",
+      "title": "Grimetonmasterna.jpg",
+      "author": "sv:Användare:Gunnar Larsson",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Grimetonmasterna.jpg — sv:Användare:Gunnar Larsson, CC BY-SA 3.0",
+      "features": [
+        "six tapering steel towers with long crossbars",
+        "suspended aerial wires",
+        "level farmland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grimeton_VLF_masts.jpg",
+      "title": "Grimeton VLF masts.jpg",
+      "author": "Chrumps",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Grimeton VLF masts.jpg — Chrumps, CC BY-SA 4.0",
+      "features": [
+        "six tapering steel towers with long crossbars",
+        "suspended aerial wires",
+        "level farmland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

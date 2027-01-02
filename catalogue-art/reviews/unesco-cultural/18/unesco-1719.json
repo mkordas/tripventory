@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1719",
+  "placeSha256": "ae7785636da8e2f2804bb571f43100ef2ccf314e19a1c48e98a87daeba0c9b2a",
+  "briefSha256": "70e384df3ed551197516b8bb8532a15136a8c9f33e480192cf0af1749e41e1ce",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1719-001",
+    "rationale": "The wider area of Mount Olympus (1719-001), summit ridge — The jagged upper ridge of Olympus rises from a steep field of broken stone."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Olympus_National_Park_30.jpg",
+      "title": "Olympus National Park 30.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Olympus National Park 30.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "notched rocky crest with a narrow tooth beside a broader cliff",
+        "deep fluted rock faces",
+        "pale sloping scree"
+      ],
+      "representativeComponent": "The wider area of Mount Olympus (1719-001), summit ridge",
+      "componentScope": "COMPONENT",
+      "componentRef": "1719-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mytikas_peak_02.jpg",
+      "title": "Mytikas peak 02.jpg",
+      "author": "Stolbovsky",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mytikas peak 02.jpg — Stolbovsky, CC BY-SA 3.0",
+      "features": [
+        "deep fluted rock faces"
+      ],
+      "representativeComponent": "The wider area of Mount Olympus (1719-001), summit ridge",
+      "componentScope": "COMPONENT",
+      "componentRef": "1719-001"
+    }
+  ]
+}

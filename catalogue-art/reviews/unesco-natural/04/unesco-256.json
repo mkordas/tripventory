@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-256",
+  "placeSha256": "81731e41804b28ae7f6597f500ab1ab2552a021281932201caaa89b3dd66a67d",
+  "briefSha256": "3c3729db329d3589768c9ffdc2c7cf9ea5420a5a57876d0429b71cbb5856924a",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hwy_97_Liard_to_Watson_Lake_-_Buffalo_%285857521108%29.jpg",
+      "title": "Hwy 97 Liard to Watson Lake - Buffalo (5857521108).jpg",
+      "author": "Murray Foubister",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Hwy 97 Liard to Watson Lake - Buffalo (5857521108).jpg — Murray Foubister, CC BY-SA 2.0",
+      "features": [
+        "wood bison with high shoulder hump and lowered head",
+        "short upturned horn above shaggy cheek",
+        "grassy woodland edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wood_bison_in_the_snow_%2852815312269%29.jpg",
+      "title": "Wood bison in the snow (52815312269).jpg",
+      "author": "Lisa Hupp/USFWS Alaska",
+      "licence": "Public Domain",
+      "attribution": "Wood bison in the snow (52815312269).jpg — Lisa Hupp/USFWS Alaska, Public domain",
+      "features": [
+        "wood bison with high shoulder hump and lowered head",
+        "short upturned horn above shaggy cheek"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

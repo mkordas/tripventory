@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1389",
+  "placeSha256": "ebe943c3a68ccfa7e23c9bc625e914ed81795c802dbacbed4d14f0fe733d7064",
+  "briefSha256": "e2ca821972700b45bea0a7d2a9c87f698ef001589c0ecef3781bd2e568766f38",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Yuan_Shangdu.jpg",
+      "title": "Yuan Shangdu.jpg",
+      "author": "Flaumfeder",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Yuan Shangdu.jpg — Flaumfeder, CC BY-SA 4.0",
+      "features": [
+        "grass-capped angular earth bank",
+        "exposed low masonry courses",
+        "open steppe beyond"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Xanadu_%2854565367991%29.jpg",
+      "title": "Xanadu (54565367991).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "Xanadu (54565367991).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "grass-capped angular earth bank",
+        "exposed low masonry courses",
+        "open steppe beyond"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Xanadu_%2854565694685%29.jpg",
+      "title": "Xanadu (54565694685).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "Xanadu (54565694685).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "exposed low masonry courses",
+        "open steppe beyond"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

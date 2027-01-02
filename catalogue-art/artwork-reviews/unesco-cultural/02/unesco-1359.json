@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1359",
+    "svgSha256": "1f09bddee0300b49c305726449daaf630e9353cd3eb9ba26afc34bcf5757504a",
+    "placeSha256": "5d8cbc9e4f7a61035977bd370ec7e387d7f3a441159e6f3bcc0015b2da439bb4",
+    "briefSha256": "95224ed1367f5d4a27b7703e2e8b6c4913e588edcf5710303128d41e15677f5c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "63a0b48be725885e04a84ee1c9e137a9a4b33574ace42f5ed9f854bab197002b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8320610687022901,
+        "nearestArtKey": "sight-lofoten",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pale low shell bank",
+            "mangrove fringe",
+            "branching delta channels"
+        ],
+        "notes": "Water forks around a low pale bank of broken shells. A dense green mangrove fringe follows the channels.",
+        "inputBinding": [
+            "1f09bddee0300b49c305726449daaf630e9353cd3eb9ba26afc34bcf5757504a",
+            "5d8cbc9e4f7a61035977bd370ec7e387d7f3a441159e6f3bcc0015b2da439bb4",
+            "95224ed1367f5d4a27b7703e2e8b6c4913e588edcf5710303128d41e15677f5c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "63a0b48be725885e04a84ee1c9e137a9a4b33574ace42f5ed9f854bab197002b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ring of upright laterite pillars",
+                    "balconied riverside houses",
+                    "round earthen dwellings",
+                    "paired curving stairs above an arched passage",
+                    "pale low shell bank"
+                ],
+                "selectedCandidate": "pale low shell bank",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "pale low shell bank",
+                "inputBinding": [
+                    "1f09bddee0300b49c305726449daaf630e9353cd3eb9ba26afc34bcf5757504a",
+                    "5d8cbc9e4f7a61035977bd370ec7e387d7f3a441159e6f3bcc0015b2da439bb4",
+                    "95224ed1367f5d4a27b7703e2e8b6c4913e588edcf5710303128d41e15677f5c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "63a0b48be725885e04a84ee1c9e137a9a4b33574ace42f5ed9f854bab197002b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ec03c264b007a4d3aa88bee3e93e208614e810e3758cd0b8ad6544d0ddf2dc24"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-sugarloaf-mountain",
+    "svgSha256": "70b59006646e8bf2c81cabcb7e39952a2222df8edad2ebfac9e723927c6a5e36",
+    "placeSha256": "0acc5de408179dbc873d0c452930cdcd6b85a9bfeab99c216c95fa6a84d24226",
+    "briefSha256": "e421ab9cd35bb7f2613ec172d93ff3f6aa00af81365033f8a3836de5c9f95d4a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3518d7397e7e2698182b83d5e811bf5a5db4d2b771d221f7e6a99e88fbc8d287",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/andes8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8040712468193384,
+        "nearestArtKey": "sight-golden-temple-amritsar",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rounded Sugarloaf granite peak",
+            "small cable car on line",
+            "curving bay below"
+        ],
+        "notes": "A windowed cabin hangs from a line on the right of the rounded granite dome. The green foot of the mountain curves around a turquoise bay.",
+        "inputBinding": [
+            "70b59006646e8bf2c81cabcb7e39952a2222df8edad2ebfac9e723927c6a5e36",
+            "0acc5de408179dbc873d0c452930cdcd6b85a9bfeab99c216c95fa6a84d24226",
+            "e421ab9cd35bb7f2613ec172d93ff3f6aa00af81365033f8a3836de5c9f95d4a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3518d7397e7e2698182b83d5e811bf5a5db4d2b771d221f7e6a99e88fbc8d287",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Aconcagua",
+                    "Mount Roraima",
+                    "Huayna Picchu",
+                    "Sugarloaf Mountain",
+                    "Fitz Roy"
+                ],
+                "selectedCandidate": "Sugarloaf Mountain",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Sugarloaf Mountain",
+                "inputBinding": [
+                    "70b59006646e8bf2c81cabcb7e39952a2222df8edad2ebfac9e723927c6a5e36",
+                    "0acc5de408179dbc873d0c452930cdcd6b85a9bfeab99c216c95fa6a84d24226",
+                    "e421ab9cd35bb7f2613ec172d93ff3f6aa00af81365033f8a3836de5c9f95d4a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3518d7397e7e2698182b83d5e811bf5a5db4d2b771d221f7e6a99e88fbc8d287",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "55f178620a9197d3dd7eb44d614d3657429d3e27a5ad74d12e05fd5cf95755f1"
+            }
+        ]
+    }
+}

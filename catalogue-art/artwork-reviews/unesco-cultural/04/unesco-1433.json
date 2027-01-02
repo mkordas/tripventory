@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1433",
+    "svgSha256": "17cf46da1d617307297a05903dfb499101bc98202cc5eb495959c04794114aab",
+    "placeSha256": "be840f8ef63b642c99d4c0332764f1280aeffc48148bd16f8355c4583d4c8e00",
+    "briefSha256": "820ea0f161fd6e20fc1eca562f747d9c6e2a52519608caa2bc647b36d3edf167",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "85c43ee28d4f5bf7c015501601d1926c2d8920704d3e5f38fe6ac551efb51152",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8438287153652393,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tiny door beneath a tall blocked portal",
+            "low stepped church front",
+            "long stone return to the right"
+        ],
+        "notes": "A tiny dark door sits inside the much taller filled arch. The low facade steps up toward a long projecting stone wall on the right.",
+        "inputBinding": [
+            "17cf46da1d617307297a05903dfb499101bc98202cc5eb495959c04794114aab",
+            "be840f8ef63b642c99d4c0332764f1280aeffc48148bd16f8355c4583d4c8e00",
+            "820ea0f161fd6e20fc1eca562f747d9c6e2a52519608caa2bc647b36d3edf167",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "85c43ee28d4f5bf7c015501601d1926c2d8920704d3e5f38fe6ac551efb51152",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "round stone tower remains below trench edges",
+                    "irregular pale salt shelf",
+                    "tiny door beneath a tall blocked portal",
+                    "curving courses of dry-stone terraces",
+                    "high rectangular stone enclosure with projecting pilasters"
+                ],
+                "selectedCandidate": "tiny door beneath a tall blocked portal",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "tiny door beneath a tall blocked portal",
+                "inputBinding": [
+                    "17cf46da1d617307297a05903dfb499101bc98202cc5eb495959c04794114aab",
+                    "be840f8ef63b642c99d4c0332764f1280aeffc48148bd16f8355c4583d4c8e00",
+                    "820ea0f161fd6e20fc1eca562f747d9c6e2a52519608caa2bc647b36d3edf167",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "85c43ee28d4f5bf7c015501601d1926c2d8920704d3e5f38fe6ac551efb51152",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0298ddf519f666204d27e8b2987cf253cb82b8a28a887a3f83a13d3e8ce3d4a9"
+            }
+        ]
+    }
+}

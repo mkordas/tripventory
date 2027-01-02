@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1718",
+  "placeSha256": "abe717a4432486703f15c0c69693ca681560fbe64e812b04d04dffa2a8ca647e",
+  "briefSha256": "27fd8d96a6d43ada93a8b5821717bc236e715283146ac3726109a8171610ced5",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1718-098",
+    "rationale": "Porolissum — Roads link the low Roman plan to the twin passage in the modern reconstruction."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gate_Porolissum.jpg",
+      "title": "Gate Porolissum.jpg",
+      "author": "Emi Cristea at Romanian Wikipedia",
+      "licence": "CC BY 3.0",
+      "attribution": "Gate Porolissum.jpg — Emi Cristea at Romanian Wikipedia, CC BY 3.0",
+      "features": [
+        "paired openings of the present reconstructed Porta Praetoria"
+      ],
+      "representativeComponent": "Porolissum",
+      "componentScope": "COMPONENT",
+      "componentRef": "1718-098"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Porta_Praetoria_at_castra_Porolissum%2C_Romania_-_view_from_inside.jpg",
+      "title": "Porta Praetoria at castra Porolissum, Romania - view from inside.jpg",
+      "author": "Emi Cristea",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Porta Praetoria at castra Porolissum, Romania - view from inside.jpg — Emi Cristea, CC BY-SA 3.0",
+      "features": [
+        "paired openings of the present reconstructed Porta Praetoria"
+      ],
+      "representativeComponent": "Porolissum",
+      "componentScope": "COMPONENT",
+      "componentRef": "1718-098"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Porolissum_-_l%C3%A9gi_felv%C3%A9tel.jpg",
+      "title": "Porolissum - légi felvétel.jpg",
+      "author": "Civertan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Porolissum - légi felvétel.jpg — Civertan, CC BY-SA 4.0",
+      "features": [
+        "rectangular stone foundations with a projecting apsidal room",
+        "intersecting roads"
+      ],
+      "representativeComponent": "Porolissum",
+      "componentScope": "COMPONENT",
+      "componentRef": "1718-098"
+    }
+  ]
+}

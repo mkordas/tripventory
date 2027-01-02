@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-terracotta-army",
+    "svgSha256": "0e12391d3331b2cd7db9fa4cf64073d2e64d79263e733efa3271f0b9f063914e",
+    "placeSha256": "ac6e814dc87cc7050fbaa5f3264cdb52bde208efd9221a527195408d35fd3cd2",
+    "briefSha256": "f2513e2abb7ac5a5515a6af02201f8291166b807e4fb7765eef6fc4ac0058dc8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d8e669ad6f02a1746d3e2162b94bbb81334f94820cf90543782843d6042fbfb2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7522123893805309,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "paired clay warriors with high tied hair",
+            "plated armour beside a plain folded tunic",
+            "thick earthen trench edge"
+        ],
+        "notes": "Both clay figures have hair tied high. Rows of armour plates on the left contrast with a plain crossed tunic on the right, behind a thick ochre trench lip.",
+        "inputBinding": [
+            "0e12391d3331b2cd7db9fa4cf64073d2e64d79263e733efa3271f0b9f063914e",
+            "ac6e814dc87cc7050fbaa5f3264cdb52bde208efd9221a527195408d35fd3cd2",
+            "f2513e2abb7ac5a5515a6af02201f8291166b807e4fb7765eef6fc4ac0058dc8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d8e669ad6f02a1746d3e2162b94bbb81334f94820cf90543782843d6042fbfb2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired clay warriors with high tied hair",
+                    "narrow stone stair on a cliff ledge rising under tiled eaves",
+                    "seated Vairocana in a carved cliff recess",
+                    "tapered brick tower with fifteen close eaves",
+                    "battered brick bastions diminishing along the wall"
+                ],
+                "selectedCandidate": "paired clay warriors with high tied hair",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "paired clay warriors with high tied hair",
+                "inputBinding": [
+                    "0e12391d3331b2cd7db9fa4cf64073d2e64d79263e733efa3271f0b9f063914e",
+                    "ac6e814dc87cc7050fbaa5f3264cdb52bde208efd9221a527195408d35fd3cd2",
+                    "f2513e2abb7ac5a5515a6af02201f8291166b807e4fb7765eef6fc4ac0058dc8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d8e669ad6f02a1746d3e2162b94bbb81334f94820cf90543782843d6042fbfb2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "692bf578e167cfcaef13dffe503644d765e84fbd083603d9fd2f418f59f63a14"
+            }
+        ]
+    }
+}

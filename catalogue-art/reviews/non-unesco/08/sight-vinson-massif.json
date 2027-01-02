@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-vinson-massif",
+  "placeSha256": "c719b4ab6e6e372a16433a7ea89af44fa96424d8ac87f66df620d31a052741f2",
+  "briefSha256": "e182e88cdd34072e0b515fac4ce53775f71941e323a40d5572f4e01f6d3be7a0",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/peru8",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Vinson_from_NW_at_Vinson_Plateau_by_Christian_Stangl_%28flickr%29.jpg",
+      "title": "Mount Vinson from NW at Vinson Plateau by Christian Stangl (flickr).jpg",
+      "author": "Christian Stangl",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Mount Vinson from NW at Vinson Plateau by Christian Stangl (flickr).jpg — Christian Stangl, CC BY-SA 2.0",
+      "features": [
+        "broad high snow-covered mountain massif",
+        "vast glacier below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gavin_Antarctica_Vinson_2000.jpg",
+      "title": "Gavin Antarctica Vinson 2000.jpg",
+      "author": "Moving Mountains Trust",
+      "licence": "CC BY 2.0",
+      "attribution": "Gavin Antarctica Vinson 2000.jpg — Moving Mountains Trust, CC BY 2.0",
+      "features": [
+        "vast glacier below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vinson-Massif.jpg",
+      "title": "Vinson-Massif.jpg",
+      "author": "Advanced Spaceborne Thermal Emission and Reflection Radiometer (ASTER), aboard NASA’s Terra satellite.",
+      "licence": "Public Domain",
+      "attribution": "Vinson-Massif.jpg — Advanced Spaceborne Thermal Emission and Reflection Radiometer (ASTER), aboard NASA’s Terra satellite., Public domain",
+      "features": [
+        "broad high snow-covered mountain massif",
+        "vast glacier below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-130",
+  "placeSha256": "2d17c3ac053e5798745381ad935e5006a8f21d38464c27f301d1e05455b504d7",
+  "briefSha256": "1dbe1ac819d54e82632c8c5778d505c093c76b713e6be302137bcb2a7b1f190e",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Photo_Ellis_Hal_Salflieni.jpg",
+      "title": "Photo Ellis Hal Salflieni.jpg",
+      "author": "Richard Ellis",
+      "licence": "Public Domain",
+      "attribution": "Photo Ellis Hal Salflieni.jpg — Richard Ellis, Public domain",
+      "features": [
+        "nested rock-cut doorway of Ħal Saflieni",
+        "curving ribs above carved uprights",
+        "deep adjoining recesses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hypog%C3%A9e_Hal_Saflieni.jpg",
+      "title": "Hypogée Hal Saflieni.jpg",
+      "author": "Hamelin de Guettelet",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hypogée Hal Saflieni.jpg — Hamelin de Guettelet, CC BY-SA 3.0",
+      "features": [
+        "nested rock-cut doorway of Ħal Saflieni",
+        "deep adjoining recesses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

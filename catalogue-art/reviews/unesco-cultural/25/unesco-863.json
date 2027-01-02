@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-863",
+  "placeSha256": "2bfb953f81b664a59f141eb52ebacc4ff5ae6af357805a83cc321db711320811",
+  "briefSha256": "367dac35018f3463d71415ef50d1d029123dc3e6844caa826e6189060b4dc4ac",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Domes_of_the_New_Cathedral_in_Cuenca%2C_Ecuador.jpg",
+      "title": "Domes of the New Cathedral in Cuenca, Ecuador.jpg",
+      "author": "Alex Proimos from Sydney, Australia",
+      "licence": "CC BY 2.0",
+      "attribution": "Domes of the New Cathedral in Cuenca, Ecuador.jpg — Alex Proimos from Sydney, Australia, CC BY 2.0",
+      "features": [
+        "three prominent blue-ribbed cathedral domes",
+        "pale lanterns and pierced drums",
+        "overlapping tiled roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_de_la_Inmaculada_Concepci%C3%B3n%2C_Cuenca.jpg",
+      "title": "Catedral de la Inmaculada Concepción, Cuenca.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Catedral de la Inmaculada Concepción, Cuenca.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "three prominent blue-ribbed cathedral domes",
+        "pale lanterns and pierced drums",
+        "overlapping tiled roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1739",
+  "placeSha256": "d30f3084bcd0044809ed1454285a6d3699d3fe5a94eeeec1f4ee79538e169a15",
+  "briefSha256": "04cb693999de83b17ddcf82e337824edb830c7b2e4e9c9712b8ac8c80f47c65a",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1739-005",
+    "rationale": "Raigad Fort (1739-005) — Surviving open arches interrupt the outline of the taller tower."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Raigad_fort_towers.jpg",
+      "title": "Raigad fort towers.jpg",
+      "author": "rohit gowaikar",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Raigad fort towers.jpg — rohit gowaikar, CC BY-SA 2.0",
+      "features": [
+        "two unequal polygonal stone towers with broken open crowns",
+        "courses of tall arched openings",
+        "wall between the towers"
+      ],
+      "representativeComponent": "Raigad Fort (1739-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1739-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Total_view_of_fort.jpg",
+      "title": "Total view of fort.jpg",
+      "author": "Rajalakshendra",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Total view of fort.jpg — Rajalakshendra, CC BY-SA 4.0",
+      "features": [
+        "courses of tall arched openings"
+      ],
+      "representativeComponent": "Raigad Fort (1739-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1739-005"
+    }
+  ]
+}

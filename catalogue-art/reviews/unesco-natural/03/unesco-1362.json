@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1362",
+  "placeSha256": "580f4b16a63fc7e1d15b737426ae45ff72eb97d481c15473974935fb5207efb2",
+  "briefSha256": "e5ae437ee76e7586d10042197249d3d3b7ca0f9a7513ea4c5444102bf7348a5d",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1362-007",
+    "rationale": "Some parts of Chichijima and peripheral reefs — A Bonin flying fox crosses the island shore."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pteropus_pselaphon_naturalist67279.jpg",
+      "title": "Pteropus pselaphon naturalist67279.jpg",
+      "author": "松井 淳（naturalist67279）",
+      "licence": "CC0",
+      "attribution": "Pteropus pselaphon naturalist67279.jpg — 松井 淳（naturalist67279）, CC0",
+      "features": [
+        "Bonin flying fox with broad arched wings",
+        "small furred face between jointed membranes"
+      ],
+      "representativeComponent": "Some parts of Chichijima and peripheral reefs",
+      "componentScope": "COMPONENT",
+      "componentRef": "1362-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ogasawara_Islands%2C_Tokyo%2C_Japan.jpg",
+      "title": "Ogasawara Islands, Tokyo, Japan.jpg",
+      "author": "Anagounagi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ogasawara Islands, Tokyo, Japan.jpg — Anagounagi, CC BY-SA 4.0",
+      "features": [
+        "curving bay below"
+      ],
+      "representativeComponent": "Some parts of Chichijima and peripheral reefs",
+      "componentScope": "COMPONENT",
+      "componentRef": "1362-007"
+    }
+  ]
+}

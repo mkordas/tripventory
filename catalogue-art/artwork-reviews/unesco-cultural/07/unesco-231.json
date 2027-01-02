@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-231",
+    "svgSha256": "5e1cdcf2bd1df6eb3ebcf2acc319d87d629ce671d4bbbf12514489b34f04f803",
+    "placeSha256": "8dde42dc4a547cd65f66c34bd72025bb3134a63f148a2fbef125b40fc81def18",
+    "briefSha256": "c3fb42ed9dfa5effdb5a73e4db62c73509f0e564d42512684c623798be2f5c40",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4c93831d19b7d0f8a6f202b59e3cfaa9f557f224d3a46566bf606a4a0991318b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8269230769230769,
+        "nearestArtKey": "sight-kakadu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "paired domed octagonal towers above the red rampart",
+            "small white domes between slender pinnacles",
+            "crenellated outer wall"
+        ],
+        "notes": "Two domed polygonal towers flank a recessed arcade with small pale domes between narrow pinnacles. The red crenellated front screen remains continuous across the centre.",
+        "inputBinding": [
+            "5e1cdcf2bd1df6eb3ebcf2acc319d87d629ce671d4bbbf12514489b34f04f803",
+            "8dde42dc4a547cd65f66c34bd72025bb3134a63f148a2fbef125b40fc81def18",
+            "c3fb42ed9dfa5effdb5a73e4db62c73509f0e564d42512684c623798be2f5c40",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4c93831d19b7d0f8a6f202b59e3cfaa9f557f224d3a46566bf606a4a0991318b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Red Fort Complex",
+                    "Qutb Minar and its Monuments, Delhi",
+                    "Fatehpur Sikri",
+                    "Humayun's Tomb, Delhi",
+                    "Agra Fort"
+                ],
+                "selectedCandidate": "Red Fort Complex",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Red Fort Complex",
+                "inputBinding": [
+                    "5e1cdcf2bd1df6eb3ebcf2acc319d87d629ce671d4bbbf12514489b34f04f803",
+                    "8dde42dc4a547cd65f66c34bd72025bb3134a63f148a2fbef125b40fc81def18",
+                    "c3fb42ed9dfa5effdb5a73e4db62c73509f0e564d42512684c623798be2f5c40",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4c93831d19b7d0f8a6f202b59e3cfaa9f557f224d3a46566bf606a4a0991318b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1a53a238216a594a751ca772ce740020b041726ddc2edf6f30abf388c3dfdc1d"
+            }
+        ]
+    }
+}

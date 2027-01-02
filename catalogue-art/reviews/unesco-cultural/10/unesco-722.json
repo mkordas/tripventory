@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-722",
+  "placeSha256": "b986bb5793c06fa5fe7556c6a6ef5fddb756430940538370213facb642a66857",
+  "briefSha256": "f133fba556a4e4ff0194c684425e3f31f4f2ec9806e5758e70e618bbe3b1e1d2",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "722-001",
+    "rationale": "Rice Terrace Clusters of Banaue: Battad (Batad) (722-001) — Batad’s paddies bend into a high amphitheatre above the village."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Banaue_Philippines_Batad-Rice-Terraces-02.jpg",
+      "title": "Banaue Philippines Batad-Rice-Terraces-02.jpg",
+      "author": "CEphoto, Uwe Aranas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Banaue Philippines Batad-Rice-Terraces-02.jpg — CEphoto, Uwe Aranas, CC BY-SA 4.0",
+      "features": [
+        "curving flooded terraces on steep slopes",
+        "small roof cluster among the lower paddies"
+      ],
+      "representativeComponent": "Rice Terrace Clusters of Banaue: Battad (Batad) (722-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "722-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Inside_the_Batad_rice_terraces.jpg",
+      "title": "Inside the Batad rice terraces.jpg",
+      "author": "Adi.simionov",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Inside the Batad rice terraces.jpg — Adi.simionov, CC BY-SA 3.0",
+      "features": [
+        "curving flooded terraces on steep slopes"
+      ],
+      "representativeComponent": "Rice Terrace Clusters of Banaue: Battad (Batad) (722-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "722-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Batad_Rice_Terraces_after_the_rain.JPG",
+      "title": "Batad Rice Terraces after the rain.JPG",
+      "author": "Cid Jacobo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Batad Rice Terraces after the rain.JPG — Cid Jacobo, CC BY-SA 3.0",
+      "features": [
+        "curving flooded terraces on steep slopes",
+        "small roof cluster among the lower paddies"
+      ],
+      "representativeComponent": "Rice Terrace Clusters of Banaue: Battad (Batad) (722-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "722-001"
+    }
+  ]
+}

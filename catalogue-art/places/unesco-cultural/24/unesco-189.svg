@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="teal,terracotta">
+  <g id="backdrop">
+    <path class="t-light" d="M2 34H94V62L4 66Z"/>
+    <path class="t-mid" d="M3 59Q10 43 17 47Q28 35 38 48L57 44L70 48Q90 34 94 52V77L65 85L13 82Z"/>
+    <path class="t-a2" d="M3 51L15 48L30 56H4Z M69 51L90 45L94 54L68 58Z"/>
+    <path class="t-foliage" d="M2 68Q8 60 15 66Q14 55 27 61L27 80L7 80Z M65 74Q73 56 85 61Q97 55 93 76L84 82Z"/>
+    <path class="t-shade" d="M33 79H56L64 90H26Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a1" d="M8 31H87V51L7 57Z"/>
+    <path class="t-light" d="M9 39L39 37L21 40Z M53 42L84 37L68 41Z"/>
+    <path class="t-foliage" d="M6 56Q9 45 18 48Q26 38 40 48Q55 34 63 44Q75 40 87 49V71L59 76H17Z"/>
+    <path class="t-ink" d="M17 52H79V72H17Z"/>
+    <path class="t-a2" d="M13 53L18 44H53L63 38L76 43L83 52L57 54Z"/>
+    <path class="t-mid" d="M57 52L80 52V72H57Z"/>
+    <path class="t-shade" d="M21 68V32L24 30Q24 23 29 22L30 16L32 22Q37 24 37 31L39 33V70Z"/>
+    <path class="t-ink" d="M21 33L24 30L36 29L39 33Z M28 75V49Q33 40 37 43Q42 43 43 36L46 32L49 37Q50 42 55 42Q62 40 61 48V75Z"/>
+    <path class="t-paper" d="M26 42V37Q30 31 34 37V42Z M32 75V64Q35.5 57 39 64V75Z M41 75V64Q45 57 49 64V75Z M51 75V64Q55 57 59 64V75Z M33 51H39V57H33Z M42 51H48V57H42Z M51 51H57V57H51Z"/>
+    <path class="t-shade" d="M23 74H63V78H20Z"/>
+    <path class="t-foliage" d="M6 75Q7 61 15 64Q20 54 27 63L31 74L24 82L9 80Z M58 77Q66 58 72 66Q85 56 89 73L83 82L62 84Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-a2" d="M29 47H60V49H29Z M30 58H60V60H30Z M43 45L44 39L47 37L48 45Z M24 29Q25 23 30 22L27 29Z"/>
+    <path class="t-paper" d="M65 54H70V60H65Z M74 54H78V60H74Z"/>
+    <path class="t-mid" d="M12 66Q22 61 25 72L19 69L16 76Z M70 74Q79 67 83 73L77 73L72 78Z"/>
+    <path class="t-shade" d="M68 65Q71 42 70 24H72L73 66Z M15 50L14 24H16L19 50Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-foliage" d="M68 60Q71 42 70 24H72L73 63Z M15 50L14 24H16L19 50Z M71 23Q60 10 54 24Q61 20 66 25Q56 25 56 37Q63 27 69 29L65 40L73 30Q79 31 82 40Q84 28 76 25Q85 20 90 28Q88 13 74 21Q78 10 83 10Q73 7 71 23Z M14 23Q7 14 5 24L12 25Q6 27 7 35L15 27L23 32L18 25L27 22Q22 17 17 21L18 14Z"/>
+  </g>
+</svg>

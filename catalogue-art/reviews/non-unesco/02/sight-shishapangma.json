@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-shishapangma",
+  "placeSha256": "68b074619e52af62a7fc1e3a6ece9bc5901e7a0ca25f3a8785c13dd443a398f0",
+  "briefSha256": "a76a1de27c4ca007c4a052e0c926f6240f5de3f5dd5258445a0eb6a0c8e67364",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/refs02",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:8%2C013m_Shishapangma_Tibet_China_%E8%A5%BF%E8%97%8F_%E5%B8%8C%E5%A4%8F%E9%82%A6%E9%A9%AC%E5%B3%B0_-_panoramio_%283%29.jpg",
+      "title": "8,013m Shishapangma Tibet China 西藏 希夏邦马峰 - panoramio (3).jpg",
+      "author": "Hiroki Ogawa",
+      "licence": "CC BY 3.0",
+      "attribution": "8,013m Shishapangma Tibet China 西藏 希夏邦马峰 - panoramio (3).jpg — Hiroki Ogawa, CC BY 3.0",
+      "features": [
+        "two low rounded summit rises linked by a shallow snowy saddle",
+        "deep blue shadow on the steep right flank",
+        "broken ice below the crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:8%2C013m_Shishapangma_Tibet_China_%E8%A5%BF%E8%97%8F_%E5%B8%8C%E5%A4%8F%E9%82%A6%E9%A9%AC%E5%B3%B0_-_panoramio.jpg",
+      "title": "8,013m Shishapangma Tibet China 西藏 希夏邦马峰 - panoramio.jpg",
+      "author": "Hiroki Ogawa",
+      "licence": "CC BY 3.0",
+      "attribution": "8,013m Shishapangma Tibet China 西藏 希夏邦马峰 - panoramio.jpg — Hiroki Ogawa, CC BY 3.0",
+      "features": [
+        "deep blue shadow on the steep right flank",
+        "broken ice below the crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

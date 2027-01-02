@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1708",
+    "svgSha256": "0330242f5cb4b265adfb7947b3647551af96d0e1f6caba61dcb4137b31f25f23",
+    "placeSha256": "e796a2afe3aaaaa88f739a1d65287993b7f0be252426fb17090a123cb6a0e15b",
+    "briefSha256": "8934de359e70790b597aa6b8b5b7b3e98ad8134a7b1777c640a360a8874a57d4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "03379aff87ad1596da4768dad2e65ec68db6c15234300ed1a92e958fee49b13e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7166666666666667,
+        "nearestArtKey": "unesco-162",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "irregular interlocking road paving in steep perspective",
+            "umbrella pines",
+            "grassy verges"
+        ],
+        "notes": "Large irregular paving joints narrow quickly toward the horizon. Green verges flank the road under high umbrella pine crowns.",
+        "inputBinding": [
+            "0330242f5cb4b265adfb7947b3647551af96d0e1f6caba61dcb4137b31f25f23",
+            "e796a2afe3aaaaa88f739a1d65287993b7f0be252426fb17090a123cb6a0e15b",
+            "8934de359e70790b597aa6b8b5b7b3e98ad8134a7b1777c640a360a8874a57d4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "03379aff87ad1596da4768dad2e65ec68db6c15234300ed1a92e958fee49b13e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "irregular interlocking road paving in steep perspective",
+                    "roofless Roman street framing the broad summit of Vesuvius",
+                    "long descending sequence of rectangular pools",
+                    "Amalfi Coast stacked waterfront houses below a sheer rock face",
+                    "stacked pale arches between round towers"
+                ],
+                "selectedCandidate": "irregular interlocking road paving in steep perspective",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "irregular interlocking road paving in steep perspective",
+                "inputBinding": [
+                    "0330242f5cb4b265adfb7947b3647551af96d0e1f6caba61dcb4137b31f25f23",
+                    "e796a2afe3aaaaa88f739a1d65287993b7f0be252426fb17090a123cb6a0e15b",
+                    "8934de359e70790b597aa6b8b5b7b3e98ad8134a7b1777c640a360a8874a57d4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "03379aff87ad1596da4768dad2e65ec68db6c15234300ed1a92e958fee49b13e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cf578287eea2fb264b49601be4419b3675dacfc98cc2081bd765da227572a5a1"
+            }
+        ]
+    }
+}

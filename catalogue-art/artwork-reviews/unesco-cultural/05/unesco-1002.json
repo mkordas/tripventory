@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1002",
+    "svgSha256": "972d05d7dbfe6aa61f49e69f8ad7db49b7b37d59d28390283b7731fb3bd75222",
+    "placeSha256": "25e1dca26f90df8f3499616ad087e89af2403475bb43c24b5a9699268a23cafe",
+    "briefSha256": "85b130efa15f4b3ffa4e1a2e35150efc98639a7307a4f0c920d56bd556d6c113",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "51307fa0eb90fbda387c6128d3a0d47e68e19b92e20034d5073b52b2d4251a6f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7775,
+        "nearestArtKey": "sight-banff",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white village walls encircling a curved pool",
+            "stepped gables with dark caps",
+            "broken inverted roof reflections"
+        ],
+        "notes": "White walls with dark stepped gable caps follow the bend of Moon Pond. Broken reflections invert the houses below the waterline.",
+        "inputBinding": [
+            "972d05d7dbfe6aa61f49e69f8ad7db49b7b37d59d28390283b7731fb3bd75222",
+            "25e1dca26f90df8f3499616ad087e89af2403475bb43c24b5a9699268a23cafe",
+            "85b130efa15f4b3ffa4e1a2e35150efc98639a7307a4f0c920d56bd556d6c113",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "51307fa0eb90fbda387c6128d3a0d47e68e19b92e20034d5073b52b2d4251a6f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three stone pagoda markers rising from West Lake",
+                    "white village walls encircling a curved pool",
+                    "squat square jade body with a circular raised rim and bore",
+                    "pear-shaped porcelain bottle with tall narrow neck",
+                    "slender granite pinnacle crowned by a spreading pine"
+                ],
+                "selectedCandidate": "white village walls encircling a curved pool",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "white village walls encircling a curved pool",
+                "inputBinding": [
+                    "972d05d7dbfe6aa61f49e69f8ad7db49b7b37d59d28390283b7731fb3bd75222",
+                    "25e1dca26f90df8f3499616ad087e89af2403475bb43c24b5a9699268a23cafe",
+                    "85b130efa15f4b3ffa4e1a2e35150efc98639a7307a4f0c920d56bd556d6c113",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "51307fa0eb90fbda387c6128d3a0d47e68e19b92e20034d5073b52b2d4251a6f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7f011feff3d089bd8a7db29c4be4bb25dd094663c9fdc905201e13f80f9d458e"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1370",
+  "placeSha256": "ae20bc93566e61470a7cd9f2b4e8cf561308d4702ce993a0b6b7171a4fce3ddb",
+  "briefSha256": "18d68f65d1871368e5fc746e6552cbc31f7e79855c28304d09fe129608383194",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beit_Guvrin_1.JPG",
+      "title": "Beit Guvrin 1.JPG",
+      "author": "Chai",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Beit Guvrin 1.JPG — Chai, CC BY-SA 3.0",
+      "features": [
+        "flaring chalk chamber beneath a round skylight",
+        "shaft of sunlight striking the floor",
+        "uneven cut ledges around the neck"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D7%9E%D7%A2%D7%A8%D7%AA_%D7%A4%D7%A2%D7%9E%D7%95%D7%9F.jpg",
+      "title": "מערת פעמון.jpg",
+      "author": "Yairdagan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "מערת פעמון.jpg — Yairdagan, CC BY-SA 4.0",
+      "features": [
+        "flaring chalk chamber beneath a round skylight",
+        "uneven cut ledges around the neck"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

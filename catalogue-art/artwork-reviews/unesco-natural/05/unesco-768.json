@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-768",
+    "svgSha256": "070b4d98bff472fb9e58583748051b343587fa7e0deedc431b503358342c63fe",
+    "placeSha256": "255179032af3ffd91cb752d09a30f2f0901ab5701939385f7df48e018ae2a6a4",
+    "briefSha256": "86eed6db953ff9901e0ca21d7bda57ea693fa618460fe289d2511ffaac0cb217",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3fc4e135b9f088428dc9fb78aa5fedaf4fdaa3c215479455e54da5c4b02cffde",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8359550561797753,
+        "nearestArtKey": "sight-victoria-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "snow peaks at the head of a glacial valley",
+            "wooded left slope opposite steep rock",
+            "broad turquoise lake with foreground boulders"
+        ],
+        "notes": "The snowy valley head sits between a wooded left spur and a steep pale wall. Blocky rocks project into the turquoise lake at lower left.",
+        "inputBinding": [
+            "070b4d98bff472fb9e58583748051b343587fa7e0deedc431b503358342c63fe",
+            "255179032af3ffd91cb752d09a30f2f0901ab5701939385f7df48e018ae2a6a4",
+            "86eed6db953ff9901e0ca21d7bda57ea693fa618460fe289d2511ffaac0cb217",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3fc4e135b9f088428dc9fb78aa5fedaf4fdaa3c215479455e54da5c4b02cffde",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired Torey lake basins across open steppe",
+                    "flat-topped stepped basalt walls",
+                    "snow peaks at the head of a glacial valley",
+                    "blue lake ice with intersecting fissures",
+                    "single broad Uvs lake basin with an angled northeast arm"
+                ],
+                "selectedCandidate": "snow peaks at the head of a glacial valley",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "snow peaks at the head of a glacial valley",
+                "inputBinding": [
+                    "070b4d98bff472fb9e58583748051b343587fa7e0deedc431b503358342c63fe",
+                    "255179032af3ffd91cb752d09a30f2f0901ab5701939385f7df48e018ae2a6a4",
+                    "86eed6db953ff9901e0ca21d7bda57ea693fa618460fe289d2511ffaac0cb217",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3fc4e135b9f088428dc9fb78aa5fedaf4fdaa3c215479455e54da5c4b02cffde",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a22e1f81e01c4e5d053610acbf21dff84a546d3f628905954a80681fa6c302ec"
+            }
+        ]
+    }
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-739",
+  "placeSha256": "281cd70fc45b491cd337280590ccf535b0b2ba9a9703d4f37be04ae727db9355",
+  "briefSha256": "067f1ed5ed5d1efb02f793255cc0e84fa2a5f1ee1b1050bce95f581fef2a25b2",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schokland4.jpg",
+      "title": "Schokland4.jpg",
+      "author": "GerardM",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Schokland4.jpg — GerardM, CC BY-SA 3.0",
+      "features": [
+        "Schokland settlement on a low raised bank",
+        "small church with roof turret",
+        "cluster of steep red roofs above flat fields"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schokland2.jpg",
+      "title": "Schokland2.jpg",
+      "author": "The original uploader was GerardM at Dutch Wikipedia.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Schokland2.jpg — The original uploader was GerardM at Dutch Wikipedia., CC BY-SA 3.0",
+      "features": [
+        "Schokland settlement on a low raised bank",
+        "small church with roof turret"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schokland1.jpg",
+      "title": "Schokland1.jpg",
+      "author": "GerardM",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Schokland1.jpg — GerardM, CC BY-SA 3.0",
+      "features": [
+        "small church with roof turret"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

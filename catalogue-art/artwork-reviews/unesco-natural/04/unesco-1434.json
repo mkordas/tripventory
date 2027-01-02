@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1434",
+    "svgSha256": "650f746954b24b739c63859906d48ff726d7bf294c85e00df7933c77fc2a3a9a",
+    "placeSha256": "f9917dba4467624a423a452609d2afe682357177778bb3cd0d9e8b04027248bc",
+    "briefSha256": "1e0636999a1e3f4c0f5da5efaa11124ea4cf312f010940c31b29a73032f6185c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0ff090b66ebeb4c66bd6dc25b887778ee3efed7869062ab8bd87351f63bf33c6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7874251497005988,
+        "nearestArtKey": "unesco-583",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "green volcanic cone with a deep round summit crater",
+            "uneven wooded rim",
+            "receding chain of rounded hills"
+        ],
+        "notes": "A deep oval crater exposes a green inner slope. An irregular wooded rim rises to the right against receding rounded hills.",
+        "inputBinding": [
+            "650f746954b24b739c63859906d48ff726d7bf294c85e00df7933c77fc2a3a9a",
+            "f9917dba4467624a423a452609d2afe682357177778bb3cd0d9e8b04027248bc",
+            "1e0636999a1e3f4c0f5da5efaa11124ea4cf312f010940c31b29a73032f6185c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0ff090b66ebeb4c66bd6dc25b887778ee3efed7869062ab8bd87351f63bf33c6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall smooth beech trunks rising into leafy crowns",
+                    "green volcanic cone with a deep round summit crater",
+                    "long sweeping bend of the Great Aletsch Glacier",
+                    "curved Serpianosaurus skeleton with long neck and tapering tail",
+                    "broken towers of red volcanic rock descending to the sea"
+                ],
+                "selectedCandidate": "green volcanic cone with a deep round summit crater",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "green volcanic cone with a deep round summit crater",
+                "inputBinding": [
+                    "650f746954b24b739c63859906d48ff726d7bf294c85e00df7933c77fc2a3a9a",
+                    "f9917dba4467624a423a452609d2afe682357177778bb3cd0d9e8b04027248bc",
+                    "1e0636999a1e3f4c0f5da5efaa11124ea4cf312f010940c31b29a73032f6185c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0ff090b66ebeb4c66bd6dc25b887778ee3efed7869062ab8bd87351f63bf33c6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f09f55f15c0459ab461447e4f40709f7c317b16833f02c8f996f8f5118e41a9e"
+            }
+        ]
+    }
+}

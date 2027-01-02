@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-506",
+  "placeSha256": "46b80bac328f8231c949e3b855adf64af8cf7d3edf399d3d7f567f3fbe455adf",
+  "briefSha256": "247791d2b0824b991c71325d41242b7c5710d338fdae1b4d691dfedae61b132d",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PNBA_43.JPG",
+      "title": "PNBA 43.JPG",
+      "author": "Kokopelado",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "PNBA 43.JPG — Kokopelado, CC BY-SA 3.0",
+      "features": [
+        "slender single mast fishing boats off the flats",
+        "bands of wet sand alternating with shallow tidal channels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bancdarguin_oli_2019362.jpg",
+      "title": "Bancdarguin oli 2019362.jpg",
+      "author": "NASA Earth Observatory",
+      "licence": "Public Domain",
+      "attribution": "Bancdarguin oli 2019362.jpg — NASA Earth Observatory, Public domain",
+      "features": [
+        "bands of wet sand alternating with shallow tidal channels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

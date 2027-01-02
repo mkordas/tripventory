@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1636",
+    "svgSha256": "f254ea761a7029b76a14074e05ddc5aed425ddc3293dd512c562b3d772fff0f2",
+    "placeSha256": "31ed26c7ac04ac5c19cd0f4906f6a99b23e1ad8ce0f8f6cad2f8a5015fc6c531",
+    "briefSha256": "2b6149ea89a57544bdac27beb2a67b361f1e73970c1f0d43eaae1c07c34699c9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "323f183f85411f92e35c308c16eddcc60dab088a46ee69900c4e4849bd61409a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8455056179775281,
+        "nearestArtKey": "unesco-1732",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three pointed windows under small round openings",
+            "steep hipped roof with tiny dormers",
+            "low stone projection on the left"
+        ],
+        "notes": "Three pointed openings each have a small round aperture above. Tiny dormers punctuate the steep hip and a low annex projects at left.",
+        "inputBinding": [
+            "f254ea761a7029b76a14074e05ddc5aed425ddc3293dd512c562b3d772fff0f2",
+            "31ed26c7ac04ac5c19cd0f4906f6a99b23e1ad8ce0f8f6cad2f8a5015fc6c531",
+            "2b6149ea89a57544bdac27beb2a67b361f1e73970c1f0d43eaae1c07c34699c9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "323f183f85411f92e35c308c16eddcc60dab088a46ee69900c4e4849bd61409a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three open round arches",
+                    "four square towers with pointed roofs",
+                    "five rounded copper roof fingers stepping up to a tall centre",
+                    "round keep above the near castle roofs",
+                    "three pointed windows under small round openings"
+                ],
+                "selectedCandidate": "three pointed windows under small round openings",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "three pointed windows under small round openings",
+                "inputBinding": [
+                    "f254ea761a7029b76a14074e05ddc5aed425ddc3293dd512c562b3d772fff0f2",
+                    "31ed26c7ac04ac5c19cd0f4906f6a99b23e1ad8ce0f8f6cad2f8a5015fc6c531",
+                    "2b6149ea89a57544bdac27beb2a67b361f1e73970c1f0d43eaae1c07c34699c9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "323f183f85411f92e35c308c16eddcc60dab088a46ee69900c4e4849bd61409a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d7b5e89805425568f12545341d47f7805f903a263bb42971125f23038451a3d8"
+            }
+        ]
+    }
+}

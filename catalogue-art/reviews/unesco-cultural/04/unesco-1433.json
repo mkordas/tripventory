@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1433",
+  "placeSha256": "be840f8ef63b642c99d4c0332764f1280aeffc48148bd16f8355c4583d4c8e00",
+  "briefSha256": "820ea0f161fd6e20fc1eca562f747d9c6e2a52519608caa2bc647b36d3edf167",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Church_of_the_Nativity_%287703592746%29.jpg",
+      "title": "Church of the Nativity (7703592746).jpg",
+      "author": "Neil Ward",
+      "licence": "CC BY 2.0",
+      "attribution": "Church of the Nativity (7703592746).jpg — Neil Ward, CC BY 2.0",
+      "features": [
+        "tiny door beneath a tall blocked portal",
+        "low stepped church front",
+        "long stone return to the right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bethlehem-04-Church_of_the_Nativity.jpg",
+      "title": "Bethlehem-04-Church of the Nativity.jpg",
+      "author": "Ian and Wendy Sewell",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bethlehem-04-Church of the Nativity.jpg — Ian and Wendy Sewell, CC BY-SA 3.0",
+      "features": [
+        "tiny door beneath a tall blocked portal"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bethlehem_Church_of_the_Nativity.jpg",
+      "title": "Bethlehem Church of the Nativity.jpg",
+      "author": "Abraham",
+      "licence": "CC0 1.0",
+      "attribution": "Bethlehem Church of the Nativity.jpg — Abraham, CC0 1.0",
+      "features": [
+        "tiny door beneath a tall blocked portal",
+        "low stepped church front",
+        "long stone return to the right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-747",
+  "placeSha256": "5cc9cd9ad5fadd20608a0d16bb81b338a43b0d45fabdc020d827b78ce70bbc8e",
+  "briefSha256": "0ec03b9a0d2590188fdd29bf16faa9464fb34da6aaa7c9cd43081f3c68b0d3e3",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Colo_do_sac_1.jpg",
+      "title": "Colo do sac 1.jpg",
+      "author": "The original uploader was Leandro Palacios at Spanish Wikipedia.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Colo do sac 1.jpg — The original uploader was Leandro Palacios at Spanish Wikipedia., CC BY-SA 3.0",
+      "features": [
+        "pedimented stone gateway",
+        "shallow arch between projecting piers",
+        "timber bridge reaching the rampart"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Colonia-Porton_de_Campo-murallas-TM.jpg",
+      "title": "Colonia-Porton de Campo-murallas-TM.jpg",
+      "author": "User:HalloweenHJB",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Colonia-Porton de Campo-murallas-TM.jpg — User:HalloweenHJB, CC BY-SA 3.0",
+      "features": [
+        "pedimented stone gateway",
+        "shallow arch between projecting piers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

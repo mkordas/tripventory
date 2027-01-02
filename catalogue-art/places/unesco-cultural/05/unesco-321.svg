@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="terracotta,olive">
+  <g id="backdrop">
+    <path class="t-light" d="M3 61V39Q5 32 9 35Q13 23 25 29Q30 19 40 27Q51 17 58 26Q74 17 82 32Q92 30 93 41V61Z"/>
+    <path class="t-foliage" d="M5 61L9 39Q16 28 24 33Q31 27 36 34L43 47L57 39Q68 25 78 34L89 46L92 62Z"/>
+    <path class="t-mid" d="M4 60H92L89 77L64 85H28L7 78Z"/>
+    <path class="t-a1" d="M44 60L52 60L65 86H30Z"/>
+    <path class="t-shade" d="M46 62L34 82L42 70L47 63ZM50 63L58 79L53 72Z"/>
+    <path class="t-a2" d="M9 75L30 63H39L27 80L9 78ZM58 63H66L86 74L85 78L68 80Z"/>
+    <path class="t-foliage" d="M9 74L28 63L35 64L25 76ZM61 64L68 64L86 74L69 76Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" d="M9 39Q48 30 87 39V64H9Z"/>
+    <path class="t-a1" d="M11 41Q48 34 85 41V64H11Z"/>
+    <path class="t-shade" d="M13 39Q48 33 83 39V41Q48 36 13 41Z"/>
+    <path class="t-ink" d="M16 39Q18 32 21 37Q24 30 27 36Q30 29 33 36Q36 28 39 35Q42 27 44 35Q48 24 52 35Q55 27 57 35Q60 28 63 36Q66 29 69 36Q72 30 75 37Q78 32 80 39Q48 35 16 39Z"/>
+    <path class="t-mid" d="M5 64V33Q10 19 16 33V64ZM80 64V33Q86 19 91 33V64Z"/>
+    <path class="t-ink" d="M5 63V33Q6 28 11 26L9 33V63ZM80 63V33Q81 28 86 26L84 33V63Z"/>
+    <path class="t-paper" d="M17 64v-10q0 -2 1.75 -4q1.75 2 1.75 4v10ZM22 64v-10q0 -2 1.75 -4q1.75 2 1.75 4v10ZM27 64v-10q0 -2 1.75 -4q1.75 2 1.75 4v10ZM32 64v-10q0 -2 1.75 -4q1.75 2 1.75 4v10ZM37 64v-10q0 -2 1.75 -4q1.75 2 1.75 4v10ZM55 64v-10q0 -2 1.75 -4q1.75 2 1.75 4v10ZM60 64v-10q0 -2 1.75 -4q1.75 2 1.75 4v10ZM65 64v-10q0 -2 1.75 -4q1.75 2 1.75 4v10ZM70 64v-10q0 -2 1.75 -4q1.75 2 1.75 4v10ZM75 64v-10q0 -2 1.75 -4q1.75 2 1.75 4v10ZM43 64v-15q0 -2 5.0 -4q5.0 2 5.0 4v15Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-ink" d="M16 45Q48 39 80 45Q48 42 16 45Z"/>
+    <path class="t-shade" d="M17 46h3.5v2h-3.5ZM22 46h3.5v2h-3.5ZM27 46h3.5v2h-3.5ZM32 46h3.5v2h-3.5ZM37 46h3.5v2h-3.5ZM55 46h3.5v2h-3.5ZM60 46h3.5v2h-3.5ZM65 46h3.5v2h-3.5ZM70 46h3.5v2h-3.5ZM75 46h3.5v2h-3.5ZM42 54V44H54V54L52 46H44Z"/>
+    <path class="t-light" d="M11 36H14V42H11ZM85 36H88V42H85Z"/>
+    <path class="t-ink" d="M5 50H16V52H5ZM80 50H91V52H80Z"/>
+    <path class="t-a2" d="M5 65Q5 60 10 60Q13 56 17 61L20 66ZM76 66Q79 60 82 62Q85 56 90 61L91 66Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" d="M5 33Q10 17 16 33ZM80 33Q86 17 91 33Z"/>
+    <path class="t-ink" d="M4 33H17V35H4ZM79 33H92V35H79Z"/>
+  </g>
+</svg>

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1700",
+  "placeSha256": "3523fb6ccdc87554505779ef1543bf15cae287d6e5b31c74b1a6a50184de000c",
+  "briefSha256": "9d035f449fd4a44edcadf365d1b541cfba7e4fff3eb4a60d16bd1c043ef08108",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1700-003",
+    "rationale": "Bar’ān Temple (1700-003) — A wide flight leads up between projecting stone cheeks to the surviving row."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Barran_Temple_%28cropped%29.jpg",
+      "title": "Barran Temple (cropped).jpg",
+      "author": "Ali Mohamed",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Barran Temple (cropped).jpg — Ali Mohamed, CC BY-SA 2.0",
+      "features": [
+        "five tall rectangular monoliths and a short sixth on the left",
+        "broad stone stair",
+        "low stepped platform"
+      ],
+      "representativeComponent": "Bar’ān Temple (1700-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1700-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Baran_Temple.jpg",
+      "title": "Baran Temple.jpg",
+      "author": "Marib Governorate",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Baran Temple.jpg — Marib Governorate, CC BY-SA 2.0",
+      "features": [
+        "five tall rectangular monoliths and a short sixth on the left",
+        "low stepped platform"
+      ],
+      "representativeComponent": "Bar’ān Temple (1700-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1700-003"
+    }
+  ]
+}

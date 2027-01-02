@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1633",
+  "placeSha256": "fe142d79750baa559838557ada9f8bf096e1b6f68299ece6145922dce3102cbf",
+  "briefSha256": "63ca92498eacc1e50c01b3f1b88c3db064eee655af3419f1982ec19384d336b1",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1633-002",
+    "rationale": "Dinorwig Slate Quarry Mountain Landscape (1633-002) — Alternating benches and fractured walls reveal the scale of slate extraction at Dinorwig."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chwarel_Dinorwig_World_Heritage_Site%2C_from_a_drone_02.jpg",
+      "title": "Chwarel Dinorwig World Heritage Site, from a drone 02.jpg",
+      "author": "Llywelyn2000",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Chwarel Dinorwig World Heritage Site, from a drone 02.jpg — Llywelyn2000, CC BY-SA 4.0",
+      "features": [
+        "quarry benches stepping into the mountainside",
+        "steep fractured slate faces",
+        "sloping spoil banks"
+      ],
+      "representativeComponent": "Dinorwig Slate Quarry Mountain Landscape (1633-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1633-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DinorwicQuarry.jpg",
+      "title": "DinorwicQuarry.jpg",
+      "author": "nantcoly",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "DinorwicQuarry.jpg — nantcoly, CC BY-SA 2.0",
+      "features": [
+        "steep fractured slate faces"
+      ],
+      "representativeComponent": "Dinorwig Slate Quarry Mountain Landscape (1633-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1633-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A_World_heritage_Site_in_Wales_-_Chwarel_Llanberis_Quarry_%28sometimes_%27Dinorwic_Quarry%27%29%3B_Awyrlun_Mehefin_2023_-_aerial_view_June_2023_18.jpg",
+      "title": "A World heritage Site in Wales - Chwarel Llanberis Quarry (sometimes 'Dinorwic Quarry'); Awyrlun Mehefin 2023 - aerial view June 2023 18.jpg",
+      "author": "Llywelyn2000",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "A World heritage Site in Wales - Chwarel Llanberis Quarry (sometimes 'Dinorwic Quarry'); Awyrlun Mehefin 2023 - aerial view June 2023 18.jpg — Llywelyn2000, CC BY-SA 4.0",
+      "features": [
+        "sloping spoil banks"
+      ],
+      "representativeComponent": "Dinorwig Slate Quarry Mountain Landscape (1633-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1633-002"
+    }
+  ]
+}

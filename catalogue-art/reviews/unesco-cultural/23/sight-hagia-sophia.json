@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-hagia-sophia",
+  "placeSha256": "8a50b556a8f431403df489cbd09b4a687f5654792310c6a1eaa0552ef5885896",
+  "briefSha256": "3ac88f2d975c610a15200880e71bb169a776f4c9717cf01a8461b5012f5b5ccd",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "356-001",
+    "rationale": "Sultanahmet Urban Archaeological Component Area (356bis-001; pinned 356-001) — Hagia Sophia rises above the trees of Sultanahmet."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_%28228968325%29.jpeg",
+      "title": "Hagia Sophia (228968325).jpeg",
+      "author": "Adli Wahid",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hagia Sophia (228968325).jpeg — Adli Wahid, CC BY-SA 3.0",
+      "features": [
+        "shallow ribbed dome above massive buttressed walls",
+        "large recessed arch and descending semi-domes",
+        "four slender minarets"
+      ],
+      "representativeComponent": "Sultanahmet Urban Archaeological Component Area (356bis-001; pinned 356-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "356-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_and_its_faithful_tourists_%2824238189635%29.jpg",
+      "title": "Hagia Sophia and its faithful tourists (24238189635).jpg",
+      "author": "Leandro Centomo",
+      "licence": "CC0",
+      "attribution": "Hagia Sophia and its faithful tourists (24238189635).jpg — Leandro Centomo, CC0",
+      "features": [
+        "shallow ribbed dome above massive buttressed walls",
+        "four slender minarets"
+      ],
+      "representativeComponent": "Sultanahmet Urban Archaeological Component Area (356bis-001; pinned 356-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "356-001"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1709",
+  "placeSha256": "d7363b393808df3add15ef5cb4e117d03910eccda1f5bab307106d679d70cc34",
+  "briefSha256": "453660c92cc3744f04dc598c6d5fc817d8551d7a50ea1c1c8e8a587d7bd3fe64",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pilbara_Billabong.jpg",
+      "title": "Pilbara Billabong.jpg",
+      "author": "Marius Fenger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pilbara Billabong.jpg — Marius Fenger, CC BY-SA 4.0",
+      "features": [
+        "angular red boulder heaps",
+        "narrow valley between low rocky hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Safe_Harbour.jpg",
+      "title": "Safe Harbour.jpg",
+      "author": "Marius Fenger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Safe Harbour.jpg — Marius Fenger, CC BY-SA 4.0",
+      "features": [
+        "angular red boulder heaps",
+        "narrow valley between low rocky hills",
+        "small trees in the sheltered cleft"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-575",
+    "svgSha256": "80d243e83868eba7e9a5237a1cfe4a15e4ba8d735ef0456062f02061d9369321",
+    "placeSha256": "9b3261ad5f353dd9bbdd1a2636b24b377b3340d9b9f291a4f97441e1115a2d5b",
+    "briefSha256": "ee236760c481165f7634466da993bdd986b361a273e49d336c5dc31a800f2ef3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7ac7ce9dbc4c3443f268169034619b7c661b06d746ca8d2bb3adcb7cb5757c9c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8014705882352942,
+        "nearestArtKey": "unesco-173",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "flared rim and raised foot on a bulbous vessel",
+            "red looping painted bands",
+            "broken pottery in soil"
+        ],
+        "notes": "The pot bulges between a flared lip and raised foot. Nested red loops follow its curved body, with angular fragments on the ground behind it.",
+        "inputBinding": [
+            "80d243e83868eba7e9a5237a1cfe4a15e4ba8d735ef0456062f02061d9369321",
+            "9b3261ad5f353dd9bbdd1a2636b24b377b3340d9b9f291a4f97441e1115a2d5b",
+            "ee236760c481165f7634466da993bdd986b361a273e49d336c5dc31a800f2ef3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7ac7ce9dbc4c3443f268169034619b7c661b06d746ca8d2bb3adcb7cb5757c9c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic City of Ayutthaya",
+                    "The Ancient Town of Si Thep and its Associated Dvaravati Monuments",
+                    "Historic Town of Sukhothai and Associated Historic Towns",
+                    "Phu Phrabat, a testimony to the Sīma stone tradition of the Dvaravati period",
+                    "Ban Chiang Archaeological Site"
+                ],
+                "selectedCandidate": "Ban Chiang Archaeological Site",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "Ban Chiang Archaeological Site",
+                "inputBinding": [
+                    "80d243e83868eba7e9a5237a1cfe4a15e4ba8d735ef0456062f02061d9369321",
+                    "9b3261ad5f353dd9bbdd1a2636b24b377b3340d9b9f291a4f97441e1115a2d5b",
+                    "ee236760c481165f7634466da993bdd986b361a273e49d336c5dc31a800f2ef3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7ac7ce9dbc4c3443f268169034619b7c661b06d746ca8d2bb3adcb7cb5757c9c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a71272f6881aa445281ee360a6c92a0fc56a14f14350c42fa4e0a394a817f8a0"
+            }
+        ]
+    }
+}

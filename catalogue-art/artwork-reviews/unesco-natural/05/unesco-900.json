@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-900",
+    "svgSha256": "3e20dea6a6513d8163e3412ca71e6cc23d510d0dcd4f1fc615f75d3040e36321",
+    "placeSha256": "febebd18a02ca8fc3771199ed241a7e8bfadb2410779d81fe18a886889b81bdd",
+    "briefSha256": "c1fe75769e895de23773f063691204dd8d4b46b5e0864085e00e0ca1bd279ccc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6454bba89df2c675652bd1c6b60f498127ac3fcf6fda1c573336ea2577376715",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8078947368421052,
+        "nearestArtKey": "unesco-754",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired Thach summits with a tilted table of rock beside a higher broken crest",
+            "rolling grass ridge",
+            "pale flower clusters"
+        ],
+        "notes": "A tilted slab on the left faces a taller serrated crest. The rolling green slope carries distinct pale flower heads in front.",
+        "inputBinding": [
+            "3e20dea6a6513d8163e3412ca71e6cc23d510d0dcd4f1fc615f75d3040e36321",
+            "febebd18a02ca8fc3771199ed241a7e8bfadb2410779d81fe18a886889b81bdd",
+            "c1fe75769e895de23773f063691204dd8d4b46b5e0864085e00e0ca1bd279ccc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6454bba89df2c675652bd1c6b60f498127ac3fcf6fda1c573336ea2577376715",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Uvs Nuur Basin",
+                    "Putorana Plateau",
+                    "Western Caucasus",
+                    "Golden Mountains of Altai",
+                    "Virgin Komi Forests"
+                ],
+                "selectedCandidate": "Western Caucasus",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Western Caucasus",
+                "inputBinding": [
+                    "3e20dea6a6513d8163e3412ca71e6cc23d510d0dcd4f1fc615f75d3040e36321",
+                    "febebd18a02ca8fc3771199ed241a7e8bfadb2410779d81fe18a886889b81bdd",
+                    "c1fe75769e895de23773f063691204dd8d4b46b5e0864085e00e0ca1bd279ccc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6454bba89df2c675652bd1c6b60f498127ac3fcf6fda1c573336ea2577376715",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7d84b66b1dfc1587ee95ac3c0cf99c17d6b1c43b703c4d52d42369a047b338b8"
+            }
+        ]
+    }
+}

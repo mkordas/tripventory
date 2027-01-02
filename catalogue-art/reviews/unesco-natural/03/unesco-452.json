@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-452",
+  "placeSha256": "e12806034e8ac6e4d96f93263b250a3b2f3e9abd61421824e4cdf36b0fc6e988",
+  "briefSha256": "2324e34b95dd0bbd8e542229b87742a23bbd42531197d20a1e3ffb1c62c5c8c3",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sundarban_Tiger.jpg",
+      "title": "Sundarban Tiger.jpg",
+      "author": "Soumyajit Nandy",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sundarban Tiger.jpg — Soumyajit Nandy, CC BY-SA 4.0",
+      "features": [
+        "striped Bengal tiger with a long curved tail",
+        "mangrove mudflat along a tidal channel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sundarban_Mudflats_during_low_tide%2C_Sundarban_Tiger_Reserve%2C_West_Bengal%2C_India_02.jpg",
+      "title": "Sundarban Mudflats during low tide, Sundarban Tiger Reserve, West Bengal, India 02.jpg",
+      "author": "Kingshuk Mondal",
+      "licence": "CC BY 4.0",
+      "attribution": "Sundarban Mudflats during low tide, Sundarban Tiger Reserve, West Bengal, India 02.jpg — Kingshuk Mondal, CC BY 4.0",
+      "features": [
+        "mangrove mudflat along a tidal channel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

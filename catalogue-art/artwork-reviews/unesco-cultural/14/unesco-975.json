@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-975",
+    "svgSha256": "a1a3675d8682eb3758abcbcc3f645bb0b86b0258557080dd53d8f83be7f4278f",
+    "placeSha256": "939604aa3b63541b06c453fa3bf9e653244234b1132e33350c30311abce9425d",
+    "briefSha256": "cc54f30388bf3fd4c1ead6dd35824baf49f7b6d075b799f8717c6d4f30e8c80e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4314ff4b852f8aa13e086965afaa5c52cec0ec807ce819172eb57b50c9686033",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6968838526912181,
+        "nearestArtKey": "unesco-880",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "splayed steel headframe with a wide horizontal cap",
+            "open rectangular crown",
+            "brick shaft building with a vertical glazed strip"
+        ],
+        "notes": "Splayed steel legs support an open rectangular crown and broad crossbeam. The brick lift house has a tall vertical glazing strip.",
+        "inputBinding": [
+            "a1a3675d8682eb3758abcbcc3f645bb0b86b0258557080dd53d8f83be7f4278f",
+            "939604aa3b63541b06c453fa3bf9e653244234b1132e33350c30311abce9425d",
+            "cc54f30388bf3fd4c1ead6dd35824baf49f7b6d075b799f8717c6d4f30e8c80e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4314ff4b852f8aa13e086965afaa5c52cec0ec807ce819172eb57b50c9686033",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Frontiers of the Roman Empire – The Lower German Limes",
+                    "Aachen Cathedral",
+                    "Cologne Cathedral",
+                    "Zollverein Coal Mine Industrial Complex in Essen",
+                    "Castles of Augustusburg and Falkenlust at Brühl"
+                ],
+                "selectedCandidate": "Zollverein Coal Mine Industrial Complex in Essen",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Zollverein Coal Mine Industrial Complex in Essen",
+                "inputBinding": [
+                    "a1a3675d8682eb3758abcbcc3f645bb0b86b0258557080dd53d8f83be7f4278f",
+                    "939604aa3b63541b06c453fa3bf9e653244234b1132e33350c30311abce9425d",
+                    "cc54f30388bf3fd4c1ead6dd35824baf49f7b6d075b799f8717c6d4f30e8c80e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4314ff4b852f8aa13e086965afaa5c52cec0ec807ce819172eb57b50c9686033",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9cc85ab460f547ec490c4d5de2f9ac6d61b6618830ae5ae39dd8c4b47d31d1cc"
+            }
+        ]
+    }
+}

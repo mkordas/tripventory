@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-cn-tower",
+  "placeSha256": "382c4c0a1c2b8b3b4f827ab09bfec679a5c4f0438eae2c89e7661272613544f5",
+  "briefSha256": "1ac82799f7810a8ce1707b74285d5fcc1fadf5f54f06c7c89f1dc7fe1fbef00c",
+  "author": "Codex /root/north4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:CN_Tower_from_Puente_de_Luz%2C_Toronto%2C_Ontario%2C_2025-08-25_01.jpg",
+      "title": "CN Tower from Puente de Luz, Toronto, Ontario, 2025-08-25 01.jpg",
+      "author": "Chris Woodrich",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "CN Tower from Puente de Luz, Toronto, Ontario, 2025-08-25 01.jpg — Chris Woodrich, CC BY-SA 4.0",
+      "features": [
+        "tapered concrete shaft",
+        "wide tiered observation pod",
+        "upper pod and slender striped mast"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:CN_Tower_seen_from_its_base.jpg",
+      "title": "CN Tower seen from its base.jpg",
+      "author": "Ujjwal Kumar",
+      "licence": "Public Domain",
+      "attribution": "CN Tower seen from its base.jpg — Ujjwal Kumar, Public domain",
+      "features": [
+        "tapered concrete shaft",
+        "wide tiered observation pod"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

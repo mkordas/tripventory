@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1625",
+    "svgSha256": "22a61423c7f17937605d2148a51f04486e27617f033e6e70312d430582e67117",
+    "placeSha256": "9591a46ccc82da87764b6fa0d5c2b2780719c94aacd9312b4c429d29b89feafa",
+    "briefSha256": "d0dd410f70a627cc78feb8c0a43c7b87b6940723ae00e993628ba717886f5beb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f94ba8068a93ab9f3f1e49a05f58e6192972142059ae77fcde37406f8d903674",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8154981549815498,
+        "nearestArtKey": "unesco-233",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tapering lighthouse on a broad round sea wall",
+            "ornamented lower drum with projecting cornice",
+            "small lantern above a narrow gallery"
+        ],
+        "notes": "The taper rises from an arcaded drum with a prominent lip on a broad circular sea base. A narrow gallery separates the lantern from the shaft.",
+        "inputBinding": [
+            "22a61423c7f17937605d2148a51f04486e27617f033e6e70312d430582e67117",
+            "9591a46ccc82da87764b6fa0d5c2b2780719c94aacd9312b4c429d29b89feafa",
+            "d0dd410f70a627cc78feb8c0a43c7b87b6940723ae00e993628ba717886f5beb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f94ba8068a93ab9f3f1e49a05f58e6192972142059ae77fcde37406f8d903674",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Bordeaux, Port of the Moon",
+                    "Jurisdiction of Saint-Emilion",
+                    "Prehistoric Sites and Decorated Caves of the Vézère Valley",
+                    "Abbey Church of Saint-Savin sur Gartempe",
+                    "Cordouan Lighthouse"
+                ],
+                "selectedCandidate": "Cordouan Lighthouse",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Cordouan Lighthouse",
+                "inputBinding": [
+                    "22a61423c7f17937605d2148a51f04486e27617f033e6e70312d430582e67117",
+                    "9591a46ccc82da87764b6fa0d5c2b2780719c94aacd9312b4c429d29b89feafa",
+                    "d0dd410f70a627cc78feb8c0a43c7b87b6940723ae00e993628ba717886f5beb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f94ba8068a93ab9f3f1e49a05f58e6192972142059ae77fcde37406f8d903674",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5dce11ed580fbb28bcda00d0fe1561ccef74cfe00541d4c2e966e94ab3ecde66"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-jog-falls",
+    "svgSha256": "ee9ea4b5fd306bc77af4c5b3c7ac717002315f9a305cac2c10718753ed198528",
+    "placeSha256": "93d1620ecfdc85efe5c53b02b605f9f46e1f3b1d057f4af3c4f0526f6a2c325e",
+    "briefSha256": "5417dd7890ecacfcf17c132ba90234488eb4022ff9d069a1b99e58a2d5e392f7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "66a444fccc76af6646ecd82fe0c8f71912162c5aba02043461652764f3dffd41",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7782705099778271,
+        "nearestArtKey": "sight-tiger-nest-monastery",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "four unequal plunges including a shorter stream beside the slender left fall",
+            "sheer dark gorge",
+            "green rim above the falls"
+        ],
+        "notes": "Four unequal streams remain distinct against the sheer dark gorge. The short diagonal stream joins the slender left fall below the green rim, matching the arrangement in Jog Falls 05092016.",
+        "inputBinding": [
+            "ee9ea4b5fd306bc77af4c5b3c7ac717002315f9a305cac2c10718753ed198528",
+            "93d1620ecfdc85efe5c53b02b605f9f46e1f3b1d057f4af3c4f0526f6a2c325e",
+            "5417dd7890ecacfcf17c132ba90234488eb4022ff9d069a1b99e58a2d5e392f7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "66a444fccc76af6646ecd82fe0c8f71912162c5aba02043461652764f3dffd41",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Detian-Ban Gioc Falls",
+                    "Sutherland Falls",
+                    "Jog Falls",
+                    "Kuang Si Falls",
+                    "Blue Nile Falls"
+                ],
+                "selectedCandidate": "Jog Falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Jog Falls",
+                "inputBinding": [
+                    "ee9ea4b5fd306bc77af4c5b3c7ac717002315f9a305cac2c10718753ed198528",
+                    "93d1620ecfdc85efe5c53b02b605f9f46e1f3b1d057f4af3c4f0526f6a2c325e",
+                    "5417dd7890ecacfcf17c132ba90234488eb4022ff9d069a1b99e58a2d5e392f7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "66a444fccc76af6646ecd82fe0c8f71912162c5aba02043461652764f3dffd41",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2367cf580e3c71c217e3470bb4d4b1addded062d8162ed33f7a8e8ec715133c3"
+            }
+        ]
+    }
+}

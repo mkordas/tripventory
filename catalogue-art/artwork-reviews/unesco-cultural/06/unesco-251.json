@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-251",
+    "svgSha256": "f64391dbafa340535f622e892af7db537c6b8f71be27229d46b7e13d3653d915",
+    "placeSha256": "93033f91fde3c7cd2f4c396e3205c11fa4c570c7fa4e204bfa23655dc0de69e0",
+    "briefSha256": "d7f325ea2b46032fc824c8d1514882bedf2e47e2325d94aa8db15db13678bd13",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "becc0389b0110ba84a01961a15bb63d90ddc9a383c13aade2a45cdb54975408f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8436018957345972,
+        "nearestArtKey": "unesco-689",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "rounded bastions above the sandstone walls",
+            "pointed entrance at the end of the bridge",
+            "rows of shaped parapet merlons"
+        ],
+        "notes": "Round bastions rise above warm sandstone walls. The bridge leads to a pointed opening and rows of shaped merlons follow the parapets.",
+        "inputBinding": [
+            "f64391dbafa340535f622e892af7db537c6b8f71be27229d46b7e13d3653d915",
+            "93033f91fde3c7cd2f4c396e3205c11fa4c570c7fa4e204bfa23655dc0de69e0",
+            "d7f325ea2b46032fc824c8d1514882bedf2e47e2325d94aa8db15db13678bd13",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "becc0389b0110ba84a01961a15bb63d90ddc9a383c13aade2a45cdb54975408f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Agra Fort",
+                    "Humayun's Tomb, Delhi",
+                    "Qutb Minar and its Monuments, Delhi",
+                    "Taj Mahal",
+                    "Fatehpur Sikri"
+                ],
+                "selectedCandidate": "Agra Fort",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Agra Fort",
+                "inputBinding": [
+                    "f64391dbafa340535f622e892af7db537c6b8f71be27229d46b7e13d3653d915",
+                    "93033f91fde3c7cd2f4c396e3205c11fa4c570c7fa4e204bfa23655dc0de69e0",
+                    "d7f325ea2b46032fc824c8d1514882bedf2e47e2325d94aa8db15db13678bd13",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "becc0389b0110ba84a01961a15bb63d90ddc9a383c13aade2a45cdb54975408f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a143ed93b4b9003f3d8b6b70147a0c7fb495ed2c3d334f6f286719686e7b2830"
+            }
+        ]
+    }
+}

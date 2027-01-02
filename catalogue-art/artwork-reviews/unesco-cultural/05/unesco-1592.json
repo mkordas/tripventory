@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1592",
+    "svgSha256": "761bad5689b17f304abfc7a9def28bbca2f18be2662ee698f4acf6655c9be6ca",
+    "placeSha256": "bd7629f632b1b9a2b9df4e4b0e035554b029c01f978a8898b6368532e32c789a",
+    "briefSha256": "8589c70352dc5903bc39b6d162091d3f364b8d21a9eb0b53bb58c2c352dd99f8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e8f95fb14360fba28e70a3a1e80a4cfc78991ec663ff030392834642c7500e5b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.811965811965812,
+        "nearestArtKey": "sight-gullfoss",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "squat square jade body with a circular raised rim and bore",
+            "horizontal divisions at the corners",
+            "broad vertical panel down each visible face"
+        ],
+        "notes": "A raised circular lip surrounds the bore on the squat square cong. Broad upright panels interrupt the horizontal corner bands on both faces.",
+        "inputBinding": [
+            "761bad5689b17f304abfc7a9def28bbca2f18be2662ee698f4acf6655c9be6ca",
+            "bd7629f632b1b9a2b9df4e4b0e035554b029c01f978a8898b6368532e32c789a",
+            "8589c70352dc5903bc39b6d162091d3f364b8d21a9eb0b53bb58c2c352dd99f8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e8f95fb14360fba28e70a3a1e80a4cfc78991ec663ff030392834642c7500e5b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "slender granite pinnacle crowned by a spreading pine",
+                    "faceted garden pavilion with a single peaked roof and rising corners",
+                    "square Customs House clock tower",
+                    "three stone pagoda markers rising from West Lake",
+                    "squat square jade body with a circular raised rim and bore"
+                ],
+                "selectedCandidate": "squat square jade body with a circular raised rim and bore",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "squat square jade body with a circular raised rim and bore",
+                "inputBinding": [
+                    "761bad5689b17f304abfc7a9def28bbca2f18be2662ee698f4acf6655c9be6ca",
+                    "bd7629f632b1b9a2b9df4e4b0e035554b029c01f978a8898b6368532e32c789a",
+                    "8589c70352dc5903bc39b6d162091d3f364b8d21a9eb0b53bb58c2c352dd99f8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e8f95fb14360fba28e70a3a1e80a4cfc78991ec663ff030392834642c7500e5b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ad41224f086a63ed23daeaf845f1df61905130997764e1dd10e0ace23ff4d72c"
+            }
+        ]
+    }
+}

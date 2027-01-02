@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-26",
+  "placeSha256": "37093d53d26d9c15133f901944664f11133bf0a8d1d8af6bb8b035313a6dd545",
+  "briefSha256": "9d8bf20e8c2573fbc043bac5fdf07f495b3d19b0bc491213193934f0e09d110a",
+  "author": "Codex /root/east10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gor%C3%A9e_-_Maison_des_esclaves_%282%29.JPG",
+      "title": "Gorée - Maison des esclaves (2).JPG",
+      "author": "HaguardDuNord",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gorée - Maison des esclaves (2).JPG — HaguardDuNord, CC BY-SA 3.0",
+      "features": [
+        "paired curving stairs above an arched passage",
+        "red ochre facade",
+        "upper gallery with columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:La_Maison_des_Esclaves.jpg",
+      "title": "La Maison des Esclaves.jpg",
+      "author": "Nina Volare",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "La Maison des Esclaves.jpg — Nina Volare, CC BY-SA 2.0",
+      "features": [
+        "paired curving stairs above an arched passage",
+        "red ochre facade",
+        "upper gallery with columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:History_of_Africa.jpg",
+      "title": "History of Africa.jpg",
+      "author": "Hassane Adam",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "History of Africa.jpg — Hassane Adam, CC BY-SA 4.0",
+      "features": [
+        "paired curving stairs above an arched passage",
+        "red ochre facade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

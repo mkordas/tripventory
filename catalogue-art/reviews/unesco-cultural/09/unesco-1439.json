@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1439",
+  "placeSha256": "00ba2bca067a08b12eec9b8fad40ca59a8234e26c12b8ddbb2fb9c0515579495",
+  "briefSha256": "2b97da222f2a1e938eae0bad27b409618184e8862d10c43f63f78a36ea452892",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1439-001",
+    "rationale": "North gate, Area 1 (1439-001) — The north gate sits high in Area 1 on the fortress circuit. The west gate also shows the wall construction."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%EB%82%A8%ED%95%9C%EC%82%B0%EC%84%B1_%EB%B6%81%EB%AC%B8_%282%29.jpg",
+      "title": "남한산성 북문 (2).jpg",
+      "author": "Jocelyndurrey",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "남한산성 북문 (2).jpg — Jocelyndurrey, CC BY-SA 4.0",
+      "features": [
+        "single tiled pavilion above a round arch",
+        "high stone curtain wall",
+        "grass flanking the opening"
+      ],
+      "representativeComponent": "North gate, Area 1 (1439-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1439-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%EB%82%A8%ED%95%9C%EC%82%B0%EC%84%B1_%EC%84%9C%EB%AC%B8_%282%29.jpg",
+      "title": "남한산성 서문 (2).jpg",
+      "author": "Jocelyndurrey",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "남한산성 서문 (2).jpg — Jocelyndurrey, CC BY-SA 4.0",
+      "features": [
+        "single tiled pavilion above a round arch",
+        "high stone curtain wall"
+      ],
+      "representativeComponent": "North gate, Area 1 (1439-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1439-001"
+    }
+  ]
+}

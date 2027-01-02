@@ -133,9 +133,9 @@ class PublicAviationController(
           $metaHtml
         </section>
         $lineageHtml
-        <section class="detail-grid">
-          <div>$scoreHtml</div>
-          <div class="card-surface"><h2>${layout.escapeHtml(i18n.get(loc, "aviation.terminal_heading"))}</h2>$locationHtml$factsHtml</div>
+        <section class="detail-grid airport-detail-grid${if (a.score == null) " airport-detail-grid--unrated" else ""}">
+          ${if (a.score != null) """<div class="airport-score-column">$scoreHtml</div>""" else ""}
+          <div class="card-surface airport-facts-column"><h2>${layout.escapeHtml(i18n.get(loc, "aviation.terminal_heading"))}</h2>$locationHtml$factsHtml</div>
         </section>
         $briefingHtml
         """.trimIndent()
@@ -157,7 +157,7 @@ class PublicAviationController(
     private fun renderPublicBriefingSection(loc: PublicLocale, airport: PublicAirport, terminalParam: String): String {
         // Static SEO pages must not attach briefing records to a reused passenger code.
         if (airport.lifecycle != "ACTIVE" || !airport.nameIsVerified) return ""
-        val ident = airport.icao?.takeIf { it.matches(Regex("[A-Z0-9]{4}")) } ?: return ""
+        val ident = (airport.briefingSourceIdent ?: airport.icao)?.takeIf { it.matches(Regex("[A-Z0-9]{4}")) } ?: return ""
         if (airport.historicalLineage.isNotEmpty() &&
             airport.historicalLineage.filter { it.lifecycle == "ACTIVE" }.singleOrNull()?.ident != ident) return ""
         val briefing = briefingSource?.briefingFor(airport.iata, ourAirportsEntityId(ident))
@@ -220,9 +220,28 @@ class PublicAviationController(
                 for (r in security) {
                     val lim = r.containerLimitMl?.let { if (it >= 1000 && it % 1000 == 0) "${it / 1000} L" else "$it ml" } ?: (if (isPl) "Nie ustalono" else "Unknown")
                     val conditional = !r.notesEn.isNullOrBlank()
-                    val limitLabel = if (conditional) (if (isPl) "Limit warunkowy: $lim" else "Conditional limit: $lim") else lim
+                    val limitLabel = when {
+                        r.queue.equals("ALL", true) || r.additionalContainerLimitMl != null -> if (isPl) "Na pojemnik: $lim" else "Per container: $lim"
+                        conditional -> if (isPl) "Limit warunkowy: $lim" else "Conditional limit: $lim"
+                        else -> lim
+                    }
+                    val extra = r.additionalContainerLimitMl
+                    val extraCount = r.additionalContainerCount
+                    val extraLabel = if (extra != null && extraCount != null) {
+                        val size = if (extra % 1000 == 0) "${extra / 1000} L" else "$extra ml"
+                        if (isPl) "Limit warunkowy: $size ($extraCount dodatkowy pojemnik na osobę)"
+                        else "Conditional limit: $size ($extraCount additional container per person)"
+                    } else null
+                    val bagLabel = r.bagCapacityMl?.let { size ->
+                        val volume = if (size % 1000 == 0) "${size / 1000} L" else "$size ml"
+                        if (r.requiresTransparentBag == true) {
+                            if (isPl) "Przezroczysta torebka: $volume" else "Transparent bag: $volume"
+                        } else if (isPl) "Pojemność torebki: $volume" else "Bag capacity: $volume"
+                    }
+                    val additional = listOfNotNull(extraLabel, bagLabel).joinToString(" · ").takeIf { it.isNotEmpty() }
+                        ?.let { "<span class=\"small muted\">${layout.escapeHtml(it)}</span>" }.orEmpty()
                     val note = r.notesEn?.takeIf { it.isNotBlank() }?.let { "<span class=\"small muted\">${if (isPl) "Uwaga źródłowa (po angielsku)" else "Source note (English)"}: ${layout.escapeHtml(it)}</span>" }.orEmpty()
-                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(r.terminal.uppercase())}</strong> · ${layout.escapeHtml(r.queue)}$note <span class="muted small">${sourceLinks(r.evidenceIds)}</span></span><span class="tnum">${layout.escapeHtml(limitLabel)}</span></div>""")
+                    append("""<div class="list-row"><span><strong>${layout.escapeHtml(r.terminal.uppercase())}</strong> · ${layout.escapeHtml(r.queue)}$note <span class="muted small">${sourceLinks(r.evidenceIds)}</span></span><span class="tnum">${layout.escapeHtml(limitLabel)}$additional</span></div>""")
                 }
                 append("</div></details>")
             }

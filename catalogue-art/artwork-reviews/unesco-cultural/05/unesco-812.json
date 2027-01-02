@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-812",
+    "svgSha256": "82f343742661b73d4894e1c3462d0d25331612fd4df75d49d0ed75651ba66121",
+    "placeSha256": "f36b677ade4b62bce2d9f8f8f9edd8ea7313d33e7953898bfd8c815de7fe39b1",
+    "briefSha256": "d10f67cb463234a1c94d9872c37721f11e9e3f9bc70fa6f93f352e767742eac3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1438a6dca77e2c42c2d593e48b0405aaab136434f9231338afbeb49ae934f77c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7727272727272727,
+        "nearestArtKey": "unesco-912",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "battered brick bastions diminishing along the wall",
+            "small pitched watch houses with paired openings",
+            "crenellated parapet"
+        ],
+        "notes": "A crenellated wall links receding, sloped bastions. The pitched watch houses each show two dark openings.",
+        "inputBinding": [
+            "82f343742661b73d4894e1c3462d0d25331612fd4df75d49d0ed75651ba66121",
+            "f36b677ade4b62bce2d9f8f8f9edd8ea7313d33e7953898bfd8c815de7fe39b1",
+            "d10f67cb463234a1c94d9872c37721f11e9e3f9bc70fa6f93f352e767742eac3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1438a6dca77e2c42c2d593e48b0405aaab136434f9231338afbeb49ae934f77c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "white Tibetan-style stupa silhouette",
+                    "battered brick bastions diminishing along the wall",
+                    "seated Vairocana in a carved cliff recess",
+                    "tapered brick tower with fifteen close eaves",
+                    "oracle bone fragment with a few original incised marks"
+                ],
+                "selectedCandidate": "battered brick bastions diminishing along the wall",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "battered brick bastions diminishing along the wall",
+                "inputBinding": [
+                    "82f343742661b73d4894e1c3462d0d25331612fd4df75d49d0ed75651ba66121",
+                    "f36b677ade4b62bce2d9f8f8f9edd8ea7313d33e7953898bfd8c815de7fe39b1",
+                    "d10f67cb463234a1c94d9872c37721f11e9e3f9bc70fa6f93f352e767742eac3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1438a6dca77e2c42c2d593e48b0405aaab136434f9231338afbeb49ae934f77c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9e63d13eb5371c888c6ea072d9e1393eb6f3d5f5093fe4054d590215ce902cc1"
+            }
+        ]
+    }
+}

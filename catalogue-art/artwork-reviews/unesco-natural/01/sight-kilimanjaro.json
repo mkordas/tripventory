@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-kilimanjaro",
+    "svgSha256": "5310a955f8d80c2db451933621a4eaae0d48cd272368dfb0e2feba2396809468",
+    "placeSha256": "86e1b8615dd92b657d3fb28b1571267b6c0cd5bab7bfe78c00a05bf547fc6ea3",
+    "briefSha256": "a65392ce0ce41cd259f43f8274ac827ac1264c1a766819d34f24171ecb31d07a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "518fa6748844df81886319dfc6d21ffdfa5c282645ffb63fa3c2ca22add96ebf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7335423197492164,
+        "nearestArtKey": "unesco-757",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad snow-capped Kibo summit",
+            "smaller pointed Mawenzi at left across a long saddle",
+            "flat-topped trees beneath a cloud band"
+        ],
+        "notes": "A long saddle connects smaller pointed Mawenzi at left to broad snow-capped Kibo. A low cloud band crosses the slopes above flat-topped trees.",
+        "inputBinding": [
+            "5310a955f8d80c2db451933621a4eaae0d48cd272368dfb0e2feba2396809468",
+            "86e1b8615dd92b657d3fb28b1571267b6c0cd5bab7bfe78c00a05bf547fc6ea3",
+            "a65392ce0ce41cd259f43f8274ac827ac1264c1a766819d34f24171ecb31d07a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "518fa6748844df81886319dfc6d21ffdfa5c282645ffb63fa3c2ca22add96ebf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Etna",
+                    "Mount Damavand",
+                    "Mount Kilimanjaro",
+                    "Stromboli",
+                    "Mount Ararat"
+                ],
+                "selectedCandidate": "Mount Kilimanjaro",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Mount Kilimanjaro",
+                "inputBinding": [
+                    "5310a955f8d80c2db451933621a4eaae0d48cd272368dfb0e2feba2396809468",
+                    "86e1b8615dd92b657d3fb28b1571267b6c0cd5bab7bfe78c00a05bf547fc6ea3",
+                    "a65392ce0ce41cd259f43f8274ac827ac1264c1a766819d34f24171ecb31d07a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "518fa6748844df81886319dfc6d21ffdfa5c282645ffb63fa3c2ca22add96ebf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "47f1a5e2e01864e2b665708fc7c2de87f2aa3f1860ec3818233fe7e9a2b9fc82"
+            }
+        ]
+    }
+}

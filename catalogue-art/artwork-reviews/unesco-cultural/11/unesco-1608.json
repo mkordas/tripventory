@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1608",
+    "svgSha256": "fa787d28755c8dcded18a0bef03d26ef55f13fd218d62edf3d00757e0ae234c5",
+    "placeSha256": "4fcb3a305615e09044e06932743a4e21784fb746301610bf8a20859a8ff63ed7",
+    "briefSha256": "d7d679f8867051bf2f40b0cc915443835072d5501e05ee71858f3cdfb14fca09",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "65e753d7628e8f09283dcf44d0deae90a524fa6340658c3d6d1bf9e967111471",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8352402745995423,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single round arch joining two broken Roman piers",
+            "exposed brick courses among pale rubble",
+            "low pedestal beneath the span"
+        ],
+        "notes": "One round arch spans two broken piers with the higher crown on the right. Red courses interrupt pale masonry and a separate low pedestal stands beneath the arch.",
+        "inputBinding": [
+            "fa787d28755c8dcded18a0bef03d26ef55f13fd218d62edf3d00757e0ae234c5",
+            "4fcb3a305615e09044e06932743a4e21784fb746301610bf8a20859a8ff63ed7",
+            "d7d679f8867051bf2f40b0cc915443835072d5501e05ee71858f3cdfb14fca09",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "65e753d7628e8f09283dcf44d0deae90a524fa6340658c3d6d1bf9e967111471",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single round arch joining two broken Roman piers",
+                    "large dome to the left of twin Baroque towers",
+                    "slender church spire beside the water",
+                    "curving railway deck on a long tier of round arches",
+                    "long yellow palace with raised central block"
+                ],
+                "selectedCandidate": "single round arch joining two broken Roman piers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "single round arch joining two broken Roman piers",
+                "inputBinding": [
+                    "fa787d28755c8dcded18a0bef03d26ef55f13fd218d62edf3d00757e0ae234c5",
+                    "4fcb3a305615e09044e06932743a4e21784fb746301610bf8a20859a8ff63ed7",
+                    "d7d679f8867051bf2f40b0cc915443835072d5501e05ee71858f3cdfb14fca09",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "65e753d7628e8f09283dcf44d0deae90a524fa6340658c3d6d1bf9e967111471",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1f1932600437810b7623e5c0e370895493fc021a57f716b391fdf0f951e984cb"
+            }
+        ]
+    }
+}

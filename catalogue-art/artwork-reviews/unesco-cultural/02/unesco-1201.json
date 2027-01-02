@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1201",
+    "svgSha256": "479f5cd6d0927779825be2fc15ad39f5239081572d62dea6af7d9468fae69c8b",
+    "placeSha256": "db3f38ea2838d0d3514ce6721a040c2757b93e7dea1a8ed780535a0931de5697",
+    "briefSha256": "e10beb225855833c0510b50f1c45e6610c508c480567a5f070de421e1c991bc3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "91ed657f5db879991381ac7e4f565bf9535c6ac716c204e1431707e26d8aa0a4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7966573816155988,
+        "nearestArtKey": "sight-sagarmatha",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long granite massif with a stepped crest",
+            "steep shadowed flanks",
+            "wooded lower slopes"
+        ],
+        "notes": "The long ridge steps down from the left across steep alternating light and shadow planes to a continuous belt of woodland.",
+        "inputBinding": [
+            "479f5cd6d0927779825be2fc15ad39f5239081572d62dea6af7d9468fae69c8b",
+            "db3f38ea2838d0d3514ce6721a040c2757b93e7dea1a8ed780535a0931de5697",
+            "e10beb225855833c0510b50f1c45e6610c508c480567a5f070de421e1c991bc3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "91ed657f5db879991381ac7e4f565bf9535c6ac716c204e1431707e26d8aa0a4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Island of Mozambique",
+                    "Great Zimbabwe National Monument",
+                    "Ruins of Kilwa Kisiwani and Ruins of Songo Mnara",
+                    "Chongoni Rock-Art Area",
+                    "Mount Mulanje Cultural Landscape"
+                ],
+                "selectedCandidate": "Mount Mulanje Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Mount Mulanje Cultural Landscape",
+                "inputBinding": [
+                    "479f5cd6d0927779825be2fc15ad39f5239081572d62dea6af7d9468fae69c8b",
+                    "db3f38ea2838d0d3514ce6721a040c2757b93e7dea1a8ed780535a0931de5697",
+                    "e10beb225855833c0510b50f1c45e6610c508c480567a5f070de421e1c991bc3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "91ed657f5db879991381ac7e4f565bf9535c6ac716c204e1431707e26d8aa0a4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f59e5f6bcf2f732bc3b4115e35197e339261aea7640c2bddd5f1b23adbf1cc12"
+            }
+        ]
+    }
+}

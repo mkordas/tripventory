@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-847",
+  "placeSha256": "e2a1b17c299b7d239b6585142bc83ae8ed0ce7050ff347c134e635369ba5b943",
+  "briefSha256": "c5ea611a5cb7f38f0d97bc2d3bddd4fc51ed2947fa881f33e0ab0c1513692b28",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_of_Malbork_Castle%2C_part_4.jpg",
+      "title": "Panorama of Malbork Castle, part 4.jpg",
+      "author": "DerHexer; derivate work: Carschten",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Panorama of Malbork Castle, part 4.jpg — DerHexer; derivate work: Carschten, CC BY-SA 3.0",
+      "features": [
+        "long red tiled High Castle roof beneath a square crenellated tower",
+        "projecting hipped Dansker with a stone base",
+        "paired round turrets with conical roofs at the left of the brick curtain wall",
+        "Nogat River with broken reflections"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Malbork_%2815439396142%29.jpg",
+      "title": "Malbork (15439396142).jpg",
+      "author": "Lukas Plewnia from Winterthur, Schweiz",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Malbork (15439396142).jpg — Lukas Plewnia from Winterthur, Schweiz, CC BY-SA 2.0",
+      "features": [
+        "long red tiled High Castle roof beneath a square crenellated tower",
+        "projecting hipped Dansker with a stone base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Malbork_Castle.jpg",
+      "title": "Malbork Castle.jpg",
+      "author": "KyokoMai",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Malbork Castle.jpg — KyokoMai, CC BY-SA 4.0",
+      "features": [
+        "Nogat River with broken reflections"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

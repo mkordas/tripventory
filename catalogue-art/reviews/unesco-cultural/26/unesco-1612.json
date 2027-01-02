@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1612",
+  "placeSha256": "d2b05407d0365b475ba2254cd075900fb1dd701f0d2cb67a5e7a5688cd3f10c2",
+  "briefSha256": "00d2a154082bd324fa0871783ba3433c4a96af9b0087dafe182dc24d2e40cb80",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iglesia_Atl%C3%A1ntida_Dieste_7.jpg",
+      "title": "Iglesia Atlántida Dieste 7.jpg",
+      "author": "Nicolas Barriola",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Iglesia Atlántida Dieste 7.jpg — Nicolas Barriola, CC BY-SA 3.0",
+      "features": [
+        "shallow vaulted canopy over a recessed entrance",
+        "detached perforated cylindrical belfry"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iglesia_Atl%C3%A1ntida_Dieste_6.jpg",
+      "title": "Iglesia Atlántida Dieste 6.jpg",
+      "author": "Nicolas Barriola",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Iglesia Atlántida Dieste 6.jpg — Nicolas Barriola, CC BY-SA 3.0",
+      "features": [
+        "undulating brick side wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iglesia_Atl%C3%A1ntida_Dieste_4.jpg",
+      "title": "Iglesia Atlántida Dieste 4.jpg",
+      "author": "Nicolas Barriola",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Iglesia Atlántida Dieste 4.jpg — Nicolas Barriola, CC BY-SA 3.0",
+      "features": [
+        "shallow vaulted canopy over a recessed entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

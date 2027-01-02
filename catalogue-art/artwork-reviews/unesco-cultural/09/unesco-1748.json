@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1748",
+    "svgSha256": "81bf7e27fd2ea671b15a47640108f44d8d78ebe55990a5c4b6a2bbd9e4a2d91b",
+    "placeSha256": "5e3f68d4257c15169951772a0b591b99454a6d302026aeeab22b126000fe16c2",
+    "briefSha256": "dd4c9b90d9a5448255c81adb6e802dd0c7ae6c25dd2a7df2adb82b929108c4f9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bb98c853456b6cf587e7de2ecae35e3e473d2b7c1752f27110373c15d20d6e5f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8275862068965517,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three-storey concrete school block with long open galleries",
+            "palms above the roofline",
+            "intersecting lawn paths"
+        ],
+        "notes": "Two palms break the roofline above three open gallery levels. Paths cross between small patches of lawn in front.",
+        "inputBinding": [
+            "81bf7e27fd2ea671b15a47640108f44d8d78ebe55990a5c4b6a2bbd9e4a2d91b",
+            "5e3f68d4257c15169951772a0b591b99454a6d302026aeeab22b126000fe16c2",
+            "dd4c9b90d9a5448255c81adb6e802dd0c7ae6c25dd2a7df2adb82b929108c4f9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bb98c853456b6cf587e7de2ecae35e3e473d2b7c1752f27110373c15d20d6e5f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tapering brick tower with eroded crown",
+                    "seven steeply receding masonry tiers",
+                    "long causeway between broken stone borders",
+                    "lotus-bud towers with taller central tower above long stepped gallery",
+                    "three-storey concrete school block with long open galleries"
+                ],
+                "selectedCandidate": "three-storey concrete school block with long open galleries",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "three-storey concrete school block with long open galleries",
+                "inputBinding": [
+                    "81bf7e27fd2ea671b15a47640108f44d8d78ebe55990a5c4b6a2bbd9e4a2d91b",
+                    "5e3f68d4257c15169951772a0b591b99454a6d302026aeeab22b126000fe16c2",
+                    "dd4c9b90d9a5448255c81adb6e802dd0c7ae6c25dd2a7df2adb82b929108c4f9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bb98c853456b6cf587e7de2ecae35e3e473d2b7c1752f27110373c15d20d6e5f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "94cbfebe1f72af9e5bf5de8103bed120b16d1278e8c0f5066d9a9ad517b600ae"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-27",
+    "svgSha256": "bd6ebbc032e8b7254cf860050707c53d9a0dd030e258c15cea4665e03e51f3e0",
+    "placeSha256": "3bea165fe65c7b104f56be80816d7f654c9ceb4310ed7619f0593b47838e5e3b",
+    "briefSha256": "4cfd2f5a8db8475adc4e718a08a77ffe4690da8d77ce8ef3c5c01062dc727fc0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "00ca2fc3f5fc81fb762eea88c1e06c40f1ecd75d0d81bea832b3aa33359d01bd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8432203389830508,
+        "nearestArtKey": "unesco-43",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad rock overhang above clustered sandstone rooms",
+            "round tower",
+            "terraced rock shelf"
+        ],
+        "notes": "The broad cliff lip shelters a recessed cluster of sandstone rooms. An elliptical rim distinguishes the round tower on the sloping terraced shelf.",
+        "inputBinding": [
+            "bd6ebbc032e8b7254cf860050707c53d9a0dd030e258c15cea4665e03e51f3e0",
+            "3bea165fe65c7b104f56be80816d7f654c9ceb4310ed7619f0593b47838e5e3b",
+            "4cfd2f5a8db8475adc4e718a08a77ffe4690da8d77ce8ef3c5c01062dc727fc0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "00ca2fc3f5fc81fb762eea88c1e06c40f1ecd75d0d81bea832b3aa33359d01bd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "D-shaped great house ruins",
+                    "four carved presidential faces in granite",
+                    "row of nine tall white block-letter structures",
+                    "broad rock overhang above clustered sandstone rooms",
+                    "stepped red adobe dwellings"
+                ],
+                "selectedCandidate": "broad rock overhang above clustered sandstone rooms",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "broad rock overhang above clustered sandstone rooms",
+                "inputBinding": [
+                    "bd6ebbc032e8b7254cf860050707c53d9a0dd030e258c15cea4665e03e51f3e0",
+                    "3bea165fe65c7b104f56be80816d7f654c9ceb4310ed7619f0593b47838e5e3b",
+                    "4cfd2f5a8db8475adc4e718a08a77ffe4690da8d77ce8ef3c5c01062dc727fc0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "00ca2fc3f5fc81fb762eea88c1e06c40f1ecd75d0d81bea832b3aa33359d01bd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9b9c1756d12f572e63eb95ed728565ac60b6dfd9ad808a54fc9dd8bbb4e0d2fc"
+            }
+        ]
+    }
+}

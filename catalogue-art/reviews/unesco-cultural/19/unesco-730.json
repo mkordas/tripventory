@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-730",
+  "placeSha256": "64bb553634c5414f93b187eff24db13f5333ec51604a7400d27af02275cf14fa",
+  "briefSha256": "8e2cc1ccc786a2f5809503bea36198dd250ed239b8c6cb7eabfa8e4c155beb85",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_di_Crespi_d%27Adda.JPG",
+      "title": "Vista di Crespi d'Adda.JPG",
+      "author": "Dario Crespi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vista di Crespi d'Adda.JPG — Dario Crespi, CC BY-SA 3.0",
+      "features": [
+        "repeated two-storey houses with hipped roofs at Crespi d’Adda",
+        "tall slender factory chimneys",
+        "octagonal church lantern"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2012-04-25_Crespi_d%27Adda_abitazioni_monofamiliari.jpg",
+      "title": "2012-04-25 Crespi d'Adda abitazioni monofamiliari.jpg",
+      "author": "Blackcat",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "2012-04-25 Crespi d'Adda abitazioni monofamiliari.jpg — Blackcat, CC BY-SA 3.0",
+      "features": [
+        "repeated two-storey houses with hipped roofs at Crespi d’Adda"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

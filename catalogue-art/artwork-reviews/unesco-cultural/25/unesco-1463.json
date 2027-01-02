@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1463",
+    "svgSha256": "821b4819ef0e475d56945a3c74567b67ac7d66cb55993d0f3d19dbace867c532",
+    "placeSha256": "786ad5297cd67d6b85c8da01d24ac1523d2a56c8626c8cabb65b9689af542d1b",
+    "briefSha256": "824f3ba657b21fb264f21fdfa5faf2e7f2b19a6cbf5c25cecae2e342f39730a0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "aa27119a675a73d8feb2c3076a1a705e06e9ecfc3590becdcdd0ef14a415a5ab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.511520737327189,
+        "nearestArtKey": "unesco-1580",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single high arcade on slender masonry piers",
+            "smaller arch and hooded niche beneath one span",
+            "dry valley scrub"
+        ],
+        "notes": "A single high arcade recedes on slender piers. A smaller arch and hooded niche occupy the near bay above sparse scrub.",
+        "inputBinding": [
+            "821b4819ef0e475d56945a3c74567b67ac7d66cb55993d0f3d19dbace867c532",
+            "786ad5297cd67d6b85c8da01d24ac1523d2a56c8626c8cabb65b9689af542d1b",
+            "824f3ba657b21fb264f21fdfa5faf2e7f2b19a6cbf5c25cecae2e342f39730a0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "aa27119a675a73d8feb2c3076a1a705e06e9ecfc3590becdcdd0ef14a415a5ab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Teotihuacan",
+                    "Luis Barragán House and Studio",
+                    "Central University City Campus of the Universidad Nacional Autónoma de México (UNAM)",
+                    "Aqueduct of Padre Tembleque Hydraulic System",
+                    "Historic Centre of Mexico City and Xochimilco"
+                ],
+                "selectedCandidate": "Aqueduct of Padre Tembleque Hydraulic System",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Aqueduct of Padre Tembleque Hydraulic System",
+                "inputBinding": [
+                    "821b4819ef0e475d56945a3c74567b67ac7d66cb55993d0f3d19dbace867c532",
+                    "786ad5297cd67d6b85c8da01d24ac1523d2a56c8626c8cabb65b9689af542d1b",
+                    "824f3ba657b21fb264f21fdfa5faf2e7f2b19a6cbf5c25cecae2e342f39730a0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "aa27119a675a73d8feb2c3076a1a705e06e9ecfc3590becdcdd0ef14a415a5ab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d1edb44d56f261fe8b435a010e72ea00b83e0f9446f3aedd8a280c0b6c215863"
+            }
+        ]
+    }
+}

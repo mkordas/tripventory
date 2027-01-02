@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1263",
+    "svgSha256": "460e12cefee0d5974beef81075115ae466e8839700da64832302a650cff6fbe1",
+    "placeSha256": "df3fbb9a45b2da1670dae829ff70ad716cf7af8d33ef117649f2e9a2cecfcba5",
+    "briefSha256": "88405885f86e61fb0940a42757144ce4abf9eb9cb35f5f27f77a7f46d0f9410c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "041cb75da065cb63ce3282d03f330f7010f6a8461b1dd2a502175f4bc8e203c3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6492753623188405,
+        "nearestArtKey": "sight-tenerife",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "dense umbrella crown of a dragon’s blood tree",
+            "stout trunk dividing into a web of raised branches",
+            "dry rock-strewn slope"
+        ],
+        "notes": "A wide domed crown rests on multiple rising forks of one thick trunk rooted among rocks on a dry slope.",
+        "inputBinding": [
+            "460e12cefee0d5974beef81075115ae466e8839700da64832302a650cff6fbe1",
+            "df3fbb9a45b2da1670dae829ff70ad716cf7af8d33ef117649f2e9a2cecfcba5",
+            "88405885f86e61fb0940a42757144ce4abf9eb9cb35f5f27f77a7f46d0f9410c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "041cb75da065cb63ce3282d03f330f7010f6a8461b1dd2a502175f4bc8e203c3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "folded lobes of a large reef coral",
+                    "pale Arabian oryx with long paired horns and dark face marks",
+                    "long dark Zygonyx dragonfly with two pairs of clear wings",
+                    "dense umbrella crown of a dragon’s blood tree",
+                    "swirling funnel of schooling barracudas"
+                ],
+                "selectedCandidate": "dense umbrella crown of a dragon’s blood tree",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "dense umbrella crown of a dragon’s blood tree",
+                "inputBinding": [
+                    "460e12cefee0d5974beef81075115ae466e8839700da64832302a650cff6fbe1",
+                    "df3fbb9a45b2da1670dae829ff70ad716cf7af8d33ef117649f2e9a2cecfcba5",
+                    "88405885f86e61fb0940a42757144ce4abf9eb9cb35f5f27f77a7f46d0f9410c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "041cb75da065cb63ce3282d03f330f7010f6a8461b1dd2a502175f4bc8e203c3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "38aefa0e8a2d769e141ce9a382b9620db7014ca2fcb3cf387aad4911585b3f60"
+            }
+        ]
+    }
+}

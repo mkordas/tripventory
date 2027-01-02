@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1561",
+  "placeSha256": "3daae4fa97ae885feb4586a487cf87148ea967dcf46a3c187dd9115fe5c2d70e",
+  "briefSha256": "9e689fb854d762f56fccd5ffb3a41ef1884f71942b62db4df417e53b3d81db45",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1561-009",
+    "rationale": "Luoyang Bridge (1561rev-009, pinned 1561-009) — Pointed masonry piers break the tide beneath the low beam bridge."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Luoyang_Bridge%2C_Quanzhou_%2820201001150149%29.jpg",
+      "title": "Luoyang Bridge, Quanzhou (20201001150149).jpg",
+      "author": "N509FZ",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Luoyang Bridge, Quanzhou (20201001150149).jpg — N509FZ, CC BY-SA 4.0",
+      "features": [
+        "long straight slab deck with stone balustrade",
+        "repeated projecting wedge piers",
+        "shallow tidal channel"
+      ],
+      "representativeComponent": "Luoyang Bridge (1561rev-009, pinned 1561-009)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1561-009"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:HuiAn_-_Luoyang_Bridge_-_P1240004.JPG",
+      "title": "HuiAn - Luoyang Bridge - P1240004.JPG",
+      "author": "User:Vmenkov",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "HuiAn - Luoyang Bridge - P1240004.JPG — User:Vmenkov, CC BY-SA 3.0",
+      "features": [
+        "long straight slab deck with stone balustrade",
+        "repeated projecting wedge piers"
+      ],
+      "representativeComponent": "Luoyang Bridge (1561rev-009, pinned 1561-009)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1561-009"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Luoyang_Bridge1.jpg",
+      "title": "Luoyang Bridge1.jpg",
+      "author": "rustler2x4",
+      "licence": "CC BY 2.0",
+      "attribution": "Luoyang Bridge1.jpg — rustler2x4, CC BY 2.0",
+      "features": [
+        "long straight slab deck with stone balustrade"
+      ],
+      "representativeComponent": "Luoyang Bridge (1561rev-009, pinned 1561-009)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1561-009"
+    }
+  ]
+}

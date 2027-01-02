@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-93",
+    "svgSha256": "b53ecb851be5ccb901f5fc89e5d630bfb78e381e1f55d5eda8d8e0a379c4e1db",
+    "placeSha256": "60d499fdc2fcf7fe2947a8e5f1b99dfa6b9fbf6edaba3da9833026b3ae21146e",
+    "briefSha256": "cf1f9256501d9f9dfd8a23f7aa1e5fb46a670fe15820c8d6c0590eb6056a5e5f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d9406db6c4ab1ecf8ad9c1f38443f157047fff7ba3f7b351b12a777a328ee505",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8179487179487179,
+        "nearestArtKey": "unesco-1443",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long cloth-covered table with thirteen seated silhouettes",
+            "central figure flanked by four groups of three",
+            "three rear openings"
+        ],
+        "notes": "Thirteen heads line the cloth-covered table. The larger central figure sits between two trios on each side, distinguished by leaning shoulders. Three bright openings break the rear wall.",
+        "inputBinding": [
+            "b53ecb851be5ccb901f5fc89e5d630bfb78e381e1f55d5eda8d8e0a379c4e1db",
+            "60d499fdc2fcf7fe2947a8e5f1b99dfa6b9fbf6edaba3da9833026b3ae21146e",
+            "cf1f9256501d9f9dfd8a23f7aa1e5fb46a670fe15820c8d6c0590eb6056a5e5f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d9406db6c4ab1ecf8ad9c1f38443f157047fff7ba3f7b351b12a777a328ee505",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Church and Dominican Convent of Santa Maria delle Grazie with “The Last Supper” by Leonardo da Vinci",
+                    "Sacri Monti of Piedmont and Lombardy",
+                    "Crespi d'Adda",
+                    "Ivrea, industrial city of the 20th century",
+                    "Rock Drawings in Valcamonica"
+                ],
+                "selectedCandidate": "Church and Dominican Convent of Santa Maria delle Grazie with “The Last Supper” by Leonardo da Vinci",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Church and Dominican Convent of Santa Maria delle Grazie with “The Last Supper” by Leonardo da Vinci",
+                "inputBinding": [
+                    "b53ecb851be5ccb901f5fc89e5d630bfb78e381e1f55d5eda8d8e0a379c4e1db",
+                    "60d499fdc2fcf7fe2947a8e5f1b99dfa6b9fbf6edaba3da9833026b3ae21146e",
+                    "cf1f9256501d9f9dfd8a23f7aa1e5fb46a670fe15820c8d6c0590eb6056a5e5f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d9406db6c4ab1ecf8ad9c1f38443f157047fff7ba3f7b351b12a777a328ee505",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "19effa4bc5054c76a5d8ac904b85335630deba3e1b362e4627b81c3bf72ffd1e"
+            }
+        ]
+    }
+}

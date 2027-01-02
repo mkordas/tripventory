@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-402",
+    "svgSha256": "702ae77af05079e2a604c7363ba93df4d823a261067439195b4c3bc1b005cfaf",
+    "placeSha256": "98ef2577e5e9be8cde8cc5537298cc9e31894f33da20684f714c65a07824d9a9",
+    "briefSha256": "fa80d7a2f33e6448b4c41d93566c08b34a6972387f71b5ca288a8aaa3a6a2e17",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e28a3d4108eb2617875959ab02143d31931de5fceee8accfdf423303ea32776a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6356589147286822,
+        "nearestArtKey": "unesco-1186",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "red-and-green macaw with hooked bill",
+            "layered wing and long pointed tail",
+            "forest-lined river bank"
+        ],
+        "notes": "The red macaw has a pale cheek, hooked beak and layered green and blue wing. Its long pointed tail crosses the branch above a wooded river bend.",
+        "inputBinding": [
+            "702ae77af05079e2a604c7363ba93df4d823a261067439195b4c3bc1b005cfaf",
+            "98ef2577e5e9be8cde8cc5537298cc9e31894f33da20684f714c65a07824d9a9",
+            "fa80d7a2f33e6448b4c41d93566c08b34a6972387f71b5ca288a8aaa3a6a2e17",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e28a3d4108eb2617875959ab02143d31931de5fceee8accfdf423303ea32776a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad giant water lily pads with raised rims",
+                    "steep snow-capped volcanic cone",
+                    "red-and-green macaw with hooked bill",
+                    "broad Arco Iris plunge from a level rock shelf",
+                    "uneven twin snow summits of Huascarán"
+                ],
+                "selectedCandidate": "red-and-green macaw with hooked bill",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "red-and-green macaw with hooked bill",
+                "inputBinding": [
+                    "702ae77af05079e2a604c7363ba93df4d823a261067439195b4c3bc1b005cfaf",
+                    "98ef2577e5e9be8cde8cc5537298cc9e31894f33da20684f714c65a07824d9a9",
+                    "fa80d7a2f33e6448b4c41d93566c08b34a6972387f71b5ca288a8aaa3a6a2e17",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e28a3d4108eb2617875959ab02143d31931de5fceee8accfdf423303ea32776a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "164a670fe7002bd7ca9bfbba92efb5266da22f3714fe10af987245a2bb0a7ef0"
+            }
+        ]
+    }
+}

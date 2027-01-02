@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-8",
+  "placeSha256": "6668ca2843000ad73dcf1d3cade4d076bbe39f913ba5ac0d06e4c4841dacc022",
+  "briefSha256": "7294edc5f0e90090aee39b5f216e2f52a5864db258a61d5b4758aa560e43a5cf",
+  "author": "Codex /root/west28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:010_Greater_flamingos_male_and_female_in_the_Camargue_during_mating_season_Photo_by_Giles_Laurent.jpg",
+      "title": "010 Greater flamingos male and female in the Camargue during mating season Photo by Giles Laurent.jpg",
+      "author": "Giles Laurent",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "010 Greater flamingos male and female in the Camargue during mating season Photo by Giles Laurent.jpg — Giles Laurent, CC BY-SA 4.0",
+      "features": [
+        "paired flamingos with bent bills and long legs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vue_matinale_de_la_montagne_dominant_le_parc_Ichkeul.jpg",
+      "title": "Vue matinale de la montagne dominant le parc Ichkeul.jpg",
+      "author": "Dhfaouzi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vue matinale de la montagne dominant le parc Ichkeul.jpg — Dhfaouzi, CC BY-SA 3.0",
+      "features": [
+        "rounded twin shoulders of Jebel Ichkeul"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ichkeul_National_Park_0001.jpg",
+      "title": "Ichkeul National Park 0001.jpg",
+      "author": "Nouha Latiri",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ichkeul National Park 0001.jpg — Nouha Latiri, CC BY-SA 4.0",
+      "features": [
+        "shallow lake beneath the hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-387",
+    "svgSha256": "adde998ca867f81639f5a4b7cb4dd61226a663381b37e632e11a616fd6486e43",
+    "placeSha256": "91d983a54c038f88f1bca684a4e01d5f5426acf75132abbce8a9eef3aef2a787",
+    "briefSha256": "54b5404e44b604b01fb847969946e4d787951d71336f3c4543ccf7d0e8634066",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "209579818a9afd7665e04c8fb6218955a600ba97b90bbead39df0b29ace0e911",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8011049723756906,
+        "nearestArtKey": "unesco-972",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "turf-capped dry stone cleit with a low opening",
+            "jagged profile of Dùn across the sea",
+            "grassy slope"
+        ],
+        "notes": "A turf-covered cleit with a low black opening and layered stone flanks sits on grass above a curved bay, facing the jagged Dùn ridge.",
+        "inputBinding": [
+            "adde998ca867f81639f5a4b7cb4dd61226a663381b37e632e11a616fd6486e43",
+            "91d983a54c038f88f1bca684a4e01d5f5426acf75132abbce8a9eef3aef2a787",
+            "54b5404e44b604b01fb847969946e4d787951d71336f3c4543ccf7d0e8634066",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "209579818a9afd7665e04c8fb6218955a600ba97b90bbead39df0b29ace0e911",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Old and New Towns of Edinburgh",
+                    "New Lanark",
+                    "St Kilda",
+                    "The Forth Bridge",
+                    "Heart of Neolithic Orkney"
+                ],
+                "selectedCandidate": "St Kilda",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "St Kilda",
+                "inputBinding": [
+                    "adde998ca867f81639f5a4b7cb4dd61226a663381b37e632e11a616fd6486e43",
+                    "91d983a54c038f88f1bca684a4e01d5f5426acf75132abbce8a9eef3aef2a787",
+                    "54b5404e44b604b01fb847969946e4d787951d71336f3c4543ccf7d0e8634066",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "209579818a9afd7665e04c8fb6218955a600ba97b90bbead39df0b29ace0e911",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c3857e252c04cee26978012166e272d756a730f7942c151159d7e2f39854fc85"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-794",
+    "svgSha256": "366f8ede90bd3fa238cc1a1058c9112ebb6ce0a8c08665507b54c7a036bdc14b",
+    "placeSha256": "52423aa5f159ddb43b490105fabab43f2b6c392d28650688b430dc424f36c53b",
+    "briefSha256": "16343f345d08e65187866f792d9f04e1aaa2ddc9ec1dd4f404e7acd1f51c5878",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d6f2c90a3af5b47e657175cd10dd51664a96fcc02a40250d693cd07c58490092",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7867494824016563,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "four tall front columns beneath a triangular pediment",
+            "flared capitals",
+            "roofless rear wall"
+        ],
+        "notes": "Four slender front columns widen into capitals beneath the triangular pediment. A broken rear wall stands exposed behind the portico.",
+        "inputBinding": [
+            "366f8ede90bd3fa238cc1a1058c9112ebb6ce0a8c08665507b54c7a036bdc14b",
+            "52423aa5f159ddb43b490105fabab43f2b6c392d28650688b430dc424f36c53b",
+            "16343f345d08e65187866f792d9f04e1aaa2ddc9ec1dd4f404e7acd1f51c5878",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d6f2c90a3af5b47e657175cd10dd51664a96fcc02a40250d693cd07c58490092",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kairouan",
+                    "Ruins of Carthage",
+                    "Village of Sidi Bou Saïd",
+                    "Dougga / Thugga",
+                    "Medina of Tunis"
+                ],
+                "selectedCandidate": "Dougga / Thugga",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Dougga / Thugga",
+                "inputBinding": [
+                    "366f8ede90bd3fa238cc1a1058c9112ebb6ce0a8c08665507b54c7a036bdc14b",
+                    "52423aa5f159ddb43b490105fabab43f2b6c392d28650688b430dc424f36c53b",
+                    "16343f345d08e65187866f792d9f04e1aaa2ddc9ec1dd4f404e7acd1f51c5878",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d6f2c90a3af5b47e657175cd10dd51664a96fcc02a40250d693cd07c58490092",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6442055b77912e76cc2c138c3e35d2e5516aed698fef9194b34bff87dd26800e"
+            }
+        ]
+    }
+}

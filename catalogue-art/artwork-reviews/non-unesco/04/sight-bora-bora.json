@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-bora-bora",
+    "svgSha256": "28e8203acf4b8dba2eedf5ac22dd033a52ec916256b80796878d002dd44f8d1d",
+    "placeSha256": "bc5723fe42b06ffca2845e6b52d85e8e148a2b901c072cbc3e8b8de0a17b7d3d",
+    "briefSha256": "05deabf4102136f0d8a8e18b74bba22c3ce5a5bd07a0225028c952aff22d12bb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f916d3fe6fb8c453edf7bbf04b58cf38774466b32a4ebea87052e7c552d55e35",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/isles4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7246376811594202,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8072625698324022,
+        "nearestArtKey": "sight-lhotse",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "craggy crown of Mount Otemanu",
+            "low reef islet edging a turquoise lagoon",
+            "curved jetty of overwater bungalows"
+        ],
+        "notes": "Otemanu has a broken, steep crown above a low green islet in the lagoon. The line of bungalow roofs follows the jetty round the turquoise shallows.",
+        "inputBinding": [
+            "28e8203acf4b8dba2eedf5ac22dd033a52ec916256b80796878d002dd44f8d1d",
+            "bc5723fe42b06ffca2845e6b52d85e8e148a2b901c072cbc3e8b8de0a17b7d3d",
+            "05deabf4102136f0d8a8e18b74bba22c3ce5a5bd07a0225028c952aff22d12bb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f916d3fe6fb8c453edf7bbf04b58cf38774466b32a4ebea87052e7c552d55e35",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Tongatapu",
+                    "Viti Levu",
+                    "Tahiti",
+                    "Bora Bora",
+                    "South Island, New Zealand"
+                ],
+                "selectedCandidate": "Bora Bora",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Bora Bora",
+                "inputBinding": [
+                    "28e8203acf4b8dba2eedf5ac22dd033a52ec916256b80796878d002dd44f8d1d",
+                    "bc5723fe42b06ffca2845e6b52d85e8e148a2b901c072cbc3e8b8de0a17b7d3d",
+                    "05deabf4102136f0d8a8e18b74bba22c3ce5a5bd07a0225028c952aff22d12bb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f916d3fe6fb8c453edf7bbf04b58cf38774466b32a4ebea87052e7c552d55e35",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fca2c591e367e6abe9a7414ec4298fd23fa1dbe698c8f138b102b0b13089f3df"
+            }
+        ]
+    }
+}

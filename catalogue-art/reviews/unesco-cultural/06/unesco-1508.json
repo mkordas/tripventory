@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1508",
+  "placeSha256": "b39d9b72d290d409859e8acbe41b97d95535560a033c80176958a4edbd458261",
+  "briefSha256": "b6a7e570e3a476021adf5b7b42e98c5a0c4aa00c888cebea275060acc3c3715b",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1508-001",
+    "rationale": "Ningming and Longzhou County rock art (1508-001) — At Ningming the red traces survive high on fissured stone above the river."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20260211_Hua_Shan_%28111353%29.jpg",
+      "title": "20260211 Hua Shan (111353).jpg",
+      "author": "Yumeto",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20260211 Hua Shan (111353).jpg — Yumeto, CC BY-SA 4.0",
+      "features": [
+        "pale vertical limestone face divided by dark fissures",
+        "scattered red pigment bands on the rock",
+        "dense riverside vegetation above a narrow waterline"
+      ],
+      "representativeComponent": "Ningming and Longzhou County rock art (1508-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1508-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rock_painting_hua_mountain_2.jpg",
+      "title": "Rock painting hua mountain 2.jpg",
+      "author": "Rolfmueller",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rock painting hua mountain 2.jpg — Rolfmueller, CC BY-SA 3.0",
+      "features": [
+        "pale vertical limestone face divided by dark fissures",
+        "scattered red pigment bands on the rock"
+      ],
+      "representativeComponent": "Ningming and Longzhou County rock art (1508-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1508-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20260211_Hua_Shan_%28115340%29.jpg",
+      "title": "20260211 Hua Shan (115340).jpg",
+      "author": "Yumeto",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20260211 Hua Shan (115340).jpg — Yumeto, CC BY-SA 4.0",
+      "features": [
+        "pale vertical limestone face divided by dark fissures",
+        "scattered red pigment bands on the rock"
+      ],
+      "representativeComponent": "Ningming and Longzhou County rock art (1508-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1508-001"
+    }
+  ]
+}

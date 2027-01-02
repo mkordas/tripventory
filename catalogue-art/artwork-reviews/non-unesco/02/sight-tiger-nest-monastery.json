@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-tiger-nest-monastery",
+    "svgSha256": "34fe787cbab415e09000ef46ee8d7b7add4653c9c024f61c92b0663c896756d6",
+    "placeSha256": "1ece9f31ca9607347272a09982271e5e7dafd291486366dc2ade78c8ba4114df",
+    "briefSha256": "7230a25108c9d90e05c742bbb3c5a841be7262682e65625a52e738141f4b726f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "56f44954f4d80fb0eb6c906586a2200c11a2156da28016a192f54e167d9d8ec0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7841409691629956,
+        "nearestArtKey": "sight-ranthambore",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white monastery stepping up a cliff",
+            "dark red roof bands",
+            "golden roof ornaments"
+        ],
+        "notes": "The white blocks climb to the right against a steep cliff above trees as in both Taktsang views. Dark red bands run under the eaves and individual gold roof ornaments stand out against the rock.",
+        "inputBinding": [
+            "34fe787cbab415e09000ef46ee8d7b7add4653c9c024f61c92b0663c896756d6",
+            "1ece9f31ca9607347272a09982271e5e7dafd291486366dc2ade78c8ba4114df",
+            "7230a25108c9d90e05c742bbb3c5a841be7262682e65625a52e738141f4b726f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "56f44954f4d80fb0eb6c906586a2200c11a2156da28016a192f54e167d9d8ec0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kathmandu Valley",
+                    "Khangchendzonga National Park",
+                    "Tiger's Nest Monastery",
+                    "Potala Palace",
+                    "Ruins of the Buddhist Vihara at Paharpur"
+                ],
+                "selectedCandidate": "Tiger's Nest Monastery",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Tiger's Nest Monastery",
+                "inputBinding": [
+                    "34fe787cbab415e09000ef46ee8d7b7add4653c9c024f61c92b0663c896756d6",
+                    "1ece9f31ca9607347272a09982271e5e7dafd291486366dc2ade78c8ba4114df",
+                    "7230a25108c9d90e05c742bbb3c5a841be7262682e65625a52e738141f4b726f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "56f44954f4d80fb0eb6c906586a2200c11a2156da28016a192f54e167d9d8ec0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d1bb266551c1493dd2802797b38eee765cc06f427d746e1e5c6e95a8c12acad"
+            }
+        ]
+    }
+}

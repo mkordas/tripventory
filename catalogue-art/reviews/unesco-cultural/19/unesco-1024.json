@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1024",
+  "placeSha256": "0bf14b1d759b5d5b1e5bfca99f7bfcb6e4b9793de2e46f3650f2ee222a8a4891",
+  "briefSha256": "ae9615d9a9f83f93428dbd6ea6d4d90bc326d9adcdf1d670a472666b749f3c25",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1024-005",
+    "rationale": "Noto — The staircase lifts Noto’s honey-coloured cathedral above the street."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:CattedraleNoto-1.jpg",
+      "title": "CattedraleNoto-1.jpg",
+      "author": "Federico Alfio Maria Vinci",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "CattedraleNoto-1.jpg — Federico Alfio Maria Vinci, CC BY-SA 4.0",
+      "features": [
+        "tall central pediment joined by curved shoulders to twin towers",
+        "bell opening on the left and clock on the right",
+        "broad stone steps below three doors"
+      ],
+      "representativeComponent": "Noto",
+      "componentScope": "COMPONENT",
+      "componentRef": "1024-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Noto_BW_2025-04-26_10-12-43_%28cropped%29.jpg",
+      "title": "Noto BW 2025-04-26 10-12-43 (cropped).jpg",
+      "author": "Berthold Werner",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Noto BW 2025-04-26 10-12-43 (cropped).jpg — Berthold Werner, CC BY-SA 4.0",
+      "features": [
+        "tall central pediment joined by curved shoulders to twin towers",
+        "bell opening on the left and clock on the right",
+        "broad stone steps below three doors"
+      ],
+      "representativeComponent": "Noto",
+      "componentScope": "COMPONENT",
+      "componentRef": "1024-005"
+    }
+  ]
+}

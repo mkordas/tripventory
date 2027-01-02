@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-898",
+    "svgSha256": "39df48c487cf14867f3c231d555d63ba6b45dbd3db5abf6e4b7b8d20e890aa75",
+    "placeSha256": "9ca2b223ff1e18d25692a5b7cb2298268f83887096c5f05c56408f050b1f1406",
+    "briefSha256": "705dc7b68df8965454570c1b1e30c89d3d5df95f86becca95c8521cf3fadc772",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e33f2b89ba22844f7235f7d0d36a1093e21257a55938064f8d02c8bd9abaef87",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.540453074433657,
+        "nearestArtKey": "unesco-4",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low elongated islands of the Kvarken Archipelago",
+            "open Baltic channels between the ridges",
+            "patches of trees and bare shore"
+        ],
+        "notes": "Low elongated wooded islands recede in staggered rows. Pale bare rocks interrupt the trees and blue channels open between the ridges.",
+        "inputBinding": [
+            "39df48c487cf14867f3c231d555d63ba6b45dbd3db5abf6e4b7b8d20e890aa75",
+            "9ca2b223ff1e18d25692a5b7cb2298268f83887096c5f05c56408f050b1f1406",
+            "705dc7b68df8965454570c1b1e30c89d3d5df95f86becca95c8521cf3fadc772",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e33f2b89ba22844f7235f7d0d36a1093e21257a55938064f8d02c8bd9abaef87",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "deep-bodied fossil fish with a narrow tail base",
+                    "old Højerup church on a chalk precipice",
+                    "narrow Geirangerfjord between steep green walls",
+                    "low elongated islands of the Kvarken Archipelago",
+                    "receding headlands of bright chalk"
+                ],
+                "selectedCandidate": "low elongated islands of the Kvarken Archipelago",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "low elongated islands of the Kvarken Archipelago",
+                "inputBinding": [
+                    "39df48c487cf14867f3c231d555d63ba6b45dbd3db5abf6e4b7b8d20e890aa75",
+                    "9ca2b223ff1e18d25692a5b7cb2298268f83887096c5f05c56408f050b1f1406",
+                    "705dc7b68df8965454570c1b1e30c89d3d5df95f86becca95c8521cf3fadc772",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e33f2b89ba22844f7235f7d0d36a1093e21257a55938064f8d02c8bd9abaef87",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c178195656a09269b6a6a62470a47a11bdeff8a32584bd4b87c9ec136a433a50"
+            }
+        ]
+    }
+}

@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1505",
+    "svgSha256": "3be46fd476cc78c9c92280bae5d2fbfd6e8e8f5f942db535fc08af2115832994",
+    "placeSha256": "2e337adfc5ea5740e8ec93e16dab2c96ab84963136d1c69829b257d958ce3687",
+    "briefSha256": "4badcec87d240e95db1559c3f0c49b40d8092b13ea5afedaa3aadbc9cb4495fd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cc5048f3287c5c7edbb39177e9dbb87ea1694abf484e96f09d016693049cff88",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8232044198895028,
+        "nearestArtKey": "unesco-1745",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "wind carved yardangs with flat broken roofs",
+            "long bare corridors between ridges"
+        ],
+        "notes": "Flat broken caps and steep eroded faces flank a tapering bare sand corridor, with the highest wall at right.",
+        "inputBinding": [
+            "3be46fd476cc78c9c92280bae5d2fbfd6e8e8f5f942db535fc08af2115832994",
+            "2e337adfc5ea5740e8ec93e16dab2c96ab84963136d1c69829b257d958ce3687",
+            "4badcec87d240e95db1559c3f0c49b40d8092b13ea5afedaa3aadbc9cb4495fd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cc5048f3287c5c7edbb39177e9dbb87ea1694abf484e96f09d016693049cff88",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cold Winter Deserts of Turan",
+                    "Tajik National Park (Mountains of the Pamirs)",
+                    "Lut Desert",
+                    "Tugay forests of the Tigrovaya Balka Nature Reserve",
+                    "Hyrcanian Forests"
+                ],
+                "selectedCandidate": "Lut Desert",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Lut Desert",
+                "inputBinding": [
+                    "3be46fd476cc78c9c92280bae5d2fbfd6e8e8f5f942db535fc08af2115832994",
+                    "2e337adfc5ea5740e8ec93e16dab2c96ab84963136d1c69829b257d958ce3687",
+                    "4badcec87d240e95db1559c3f0c49b40d8092b13ea5afedaa3aadbc9cb4495fd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cc5048f3287c5c7edbb39177e9dbb87ea1694abf484e96f09d016693049cff88",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "63ba511d903254b7097312bef95bf94d1d31b24706e596130bdc3addd058f208"
+            }
+        ]
+    }
+}

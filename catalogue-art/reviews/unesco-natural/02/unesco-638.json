@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-638",
+  "placeSha256": "a3ed98e49f2af2259e961c309a25da9b7df2976b2bf4f0799415f63192bebec2",
+  "briefSha256": "ed52e8164b816c5b471d34c967102a54030a6507d4f90c81fb226b4b96fae8f7",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_huanglong_pools_aerial_2011.jpg",
+      "title": "1 huanglong pools aerial 2011.jpg",
+      "author": "chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 huanglong pools aerial 2011.jpg — chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "staircase of scalloped travertine rims",
+        "blue green pool interiors",
+        "conifers along the banks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_huanglong_aerial_pano_2023.jpg",
+      "title": "1 huanglong aerial pano 2023.jpg",
+      "author": "Chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 huanglong aerial pano 2023.jpg — Chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "staircase of scalloped travertine rims",
+        "blue green pool interiors",
+        "conifers along the banks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

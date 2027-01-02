@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-262",
+    "svgSha256": "e148961fd0632a028849a179bc701f8313108fc61f0e5b3dfb50f5cf4b304856",
+    "placeSha256": "20e9297e4b5839f78db7f5f6e59961f87252d9c0646f7fe8dee981be466d1032",
+    "briefSha256": "9b8662c7feacf7c9ee4f49b8dd4b85c9b9e85a79f2db5e4f97821a53e6ae8882",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9177e644507beb9045f962ba4d2608e7c43888ddb01bfc55aac4af46067088ea",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5493975903614458,
+        "nearestArtKey": "unesco-1014",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "swirling funnel of schooling barracudas",
+            "long pointed fish with deeply forked tails"
+        ],
+        "notes": "Pointed fish form concentric turns around a hollow center. The largest lower fish shows the forked tail clearly.",
+        "inputBinding": [
+            "e148961fd0632a028849a179bc701f8313108fc61f0e5b3dfb50f5cf4b304856",
+            "20e9297e4b5839f78db7f5f6e59961f87252d9c0646f7fe8dee981be466d1032",
+            "9b8662c7feacf7c9ee4f49b8dd4b85c9b9e85a79f2db5e4f97821a53e6ae8882",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9177e644507beb9045f962ba4d2608e7c43888ddb01bfc55aac4af46067088ea",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "folded lobes of a large reef coral",
+                    "dense umbrella crown of a dragon’s blood tree",
+                    "pale Arabian oryx with long paired horns and dark face marks",
+                    "swirling funnel of schooling barracudas",
+                    "elongated fossil whale skull with long paired jaws"
+                ],
+                "selectedCandidate": "swirling funnel of schooling barracudas",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "swirling funnel of schooling barracudas",
+                "inputBinding": [
+                    "e148961fd0632a028849a179bc701f8313108fc61f0e5b3dfb50f5cf4b304856",
+                    "20e9297e4b5839f78db7f5f6e59961f87252d9c0646f7fe8dee981be466d1032",
+                    "9b8662c7feacf7c9ee4f49b8dd4b85c9b9e85a79f2db5e4f97821a53e6ae8882",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9177e644507beb9045f962ba4d2608e7c43888ddb01bfc55aac4af46067088ea",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cd786b5017ba97834d31f85ad6a9b2ddee964f7c5c907c4e16140eb444e1a95a"
+            }
+        ]
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-217",
+  "placeSha256": "342b359f15ceef2c12a5995cea3cdfbd75d0d4ecbbb23f1e84c8a78a838b9718",
+  "briefSha256": "ae96165e2ba7682052e63ba43937008d461f9d6bfcb3cac71cda0ddb52c5547b",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Church_of_Christ_Pantocrator_Nesebar.jpg",
+      "title": "Church of Christ Pantocrator Nesebar.jpg",
+      "author": "Chrumps",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Church of Christ Pantocrator Nesebar.jpg — Chrumps, CC BY-SA 4.0",
+      "features": [
+        "broad cylindrical drum above scalloped brick gables",
+        "broken square tower to the left",
+        "arched entrance in alternating stone and brick courses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Church_of_Christ_Pantocrator%2C_Nesebar_%28by_Pudelek%29.JPG",
+      "title": "Church of Christ Pantocrator, Nesebar (by Pudelek).JPG",
+      "author": "Pudelek (Marcin Szala)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Church of Christ Pantocrator, Nesebar (by Pudelek).JPG — Pudelek (Marcin Szala), CC BY-SA 3.0",
+      "features": [
+        "broad cylindrical drum above scalloped brick gables",
+        "broken square tower to the left",
+        "arched entrance in alternating stone and brick courses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

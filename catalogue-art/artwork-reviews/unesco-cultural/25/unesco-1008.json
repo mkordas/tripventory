@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1008",
+    "svgSha256": "b321d0c676fd8d28a47ec33680f286ba2482dc4a890ca92c39d9662632021ca1",
+    "placeSha256": "f9c754285dea8061f6f5821cebe72486d87c08a40c697f922cbbd745ee70e03a",
+    "briefSha256": "70e67ebc5a176057f4c562852715f1d876bdcb084ecb26b39f6b344a812ffe73",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "33dba66d28a4eb9ea89e20aab4a34d3c16bf572d5a57eb9dc99cdc7aa1bbfc3d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8474114441416893,
+        "nearestArtKey": "sight-taklamakan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "circular masonry coffee mill with a raised central disk",
+            "wooden spindle and long lever",
+            "woodland edge"
+        ],
+        "notes": "The elliptical masonry rim encloses a raised central mill disk. A timber spindle and long lever rise against trees.",
+        "inputBinding": [
+            "b321d0c676fd8d28a47ec33680f286ba2482dc4a890ca92c39d9662632021ca1",
+            "f9c754285dea8061f6f5821cebe72486d87c08a40c697f922cbbd745ee70e03a",
+            "70e67ebc5a176057f4c562852715f1d876bdcb084ecb26b39f6b344a812ffe73",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "33dba66d28a4eb9ea89e20aab4a34d3c16bf572d5a57eb9dc99cdc7aa1bbfc3d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "circular masonry coffee mill with a raised central disk",
+                    "tall square La Merced bell tower",
+                    "projecting angular stone bastion on a coastal slope",
+                    "Trinidad convent tower with a low dome and arched belfry",
+                    "five round arches of Teatro Tomás Terry"
+                ],
+                "selectedCandidate": "circular masonry coffee mill with a raised central disk",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "circular masonry coffee mill with a raised central disk",
+                "inputBinding": [
+                    "b321d0c676fd8d28a47ec33680f286ba2482dc4a890ca92c39d9662632021ca1",
+                    "f9c754285dea8061f6f5821cebe72486d87c08a40c697f922cbbd745ee70e03a",
+                    "70e67ebc5a176057f4c562852715f1d876bdcb084ecb26b39f6b344a812ffe73",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "33dba66d28a4eb9ea89e20aab4a34d3c16bf572d5a57eb9dc99cdc7aa1bbfc3d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "17d6f57455eac312ba6bb9d22ff248a9981f38efeaa9407101e3566f125ef1fb"
+            }
+        ]
+    }
+}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="copper,olive">
+  <g id="backdrop">
+    <path class="t-light" d="M3 71L5 34L22 24L38 32L43 25L75 18L91 30L93 74L72 85L19 83Z"/>
+    <path class="t-foliage" d="M5 43L12 31L14 38L29 32L48 46L86 29L92 44V58L6 66Z"/>
+    <path class="t-mid" d="M4 66L41 58L93 56L91 77L66 87L21 84Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-mid" d="M18 45L33 48L29 70L22 71Z M45 56L58 52L64 76L57 77Z"/>
+    <path class="t-a1" d="M12 38Q19 27 33 31L52 28Q77 32 71 52L68 62L69 76L61 79L56 61L51 78L43 77L44 62L29 58L20 74L12 73L15 56Q9 48 12 38Z"/>
+    <path class="t-shade" d="M14 41Q17 28 36 31L51 29L39 35L24 35Z"/>
+    <path class="t-light" d="M13 49L28 55L47 53L42 61L28 58L19 72H13L16 57Z M43 55L53 50L68 55L67 72L62 76L57 61L50 74L45 75Z"/>
+    <path class="t-a1" d="M52 34L39 29L28 33L33 41L45 44Z M70 35L79 29L88 31L85 41L73 44Z"/>
+    <path class="t-paper" d="M43 35L31 34L36 39L44 41Z M74 37L85 33L81 40L74 41Z"/>
+    <path class="t-light" d="M43 31Q56 24 74 31L72 48L66 58L56 58L46 48Z"/>
+    <path class="t-ink" d="M54 31Q25 32 43 12Q37 24 56 24Z M63 24Q80 25 73 11Q93 30 63 31Z"/>
+    <path class="t-mid" d="M52 34L59 30L68 34L64 45H55Z"/>
+    <path class="t-paper" d="M49 50Q51 42 61 43Q72 44 71 52Q68 60 59 59Q50 58 49 50Z"/>
+    <path class="t-a2" d="M9 77L8 62L15 73L26 64L22 74L35 68L32 80Z M51 80L64 70L61 78L73 64L74 73L85 57L81 79Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-shade" d="M40 18Q38 27 53 26L52 30Q36 28 40 18Z M64 27L78 22L74 27L64 30Z M50 50L54 46L66 46L70 50L66 54L55 54Z"/>
+    <path class="t-paper" d="M52 50L56 48L58 52L54 52Z M63 52L65 48L68 50L67 52Z M45 35L54 38L51 43L46 39Z M65 38L73 35L72 40L68 42Z"/>
+    <path class="t-mid" d="M40 40L37 45L35 41L33 43L30 37Z M76 41L78 46L81 42L84 44L85 37Z M54 55L65 55L60 57Z"/>
+    <path class="t-foliage" d="M24 78L37 63L34 75L45 67L41 81Z M68 76L79 65L74 78L87 72L79 82Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-ink" d="M48 37L52 38L50 40L48 39Z M68 38L72 37L70 40Z M14 80L38 77L53 81L32 83Z"/>
+  </g>
+</svg>

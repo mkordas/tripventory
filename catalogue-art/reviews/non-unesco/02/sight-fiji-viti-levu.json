@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-fiji-viti-levu",
+  "placeSha256": "e51e8629d82be03d43ff86af9c27ce0f705486c760355f21997e0cc817bea6ef",
+  "briefSha256": "f31b1d58d4cedcf95c6f0664c40e7b7ce32381ea73d6882052370309ef58dd9b",
+  "author": "Codex /root/east",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2019-01-28_Viti_Levu%27s_Coral_coast%2C_Fiji_3.jpg",
+      "title": "2019-01-28 Viti Levu's Coral coast, Fiji 3.jpg",
+      "author": "Maksym Kozlenko",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2019-01-28 Viti Levu's Coral coast, Fiji 3.jpg — Maksym Kozlenko, CC BY-SA 4.0",
+      "features": [
+        "rolling green coastal hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2019-01-28_Viti_Levu%27s_Coral_coast%2C_Fiji_4.jpg",
+      "title": "2019-01-28 Viti Levu's Coral coast, Fiji 4.jpg",
+      "author": "Maksym Kozlenko",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2019-01-28 Viti Levu's Coral coast, Fiji 4.jpg — Maksym Kozlenko, CC BY-SA 4.0",
+      "features": [
+        "long curving shore beside a broad reef flat",
+        "white surf line beyond shallow water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2019-01-28_Viti_Levu%27s_Coral_coast%2C_Fiji.jpg",
+      "title": "2019-01-28 Viti Levu's Coral coast, Fiji.jpg",
+      "author": "Maksym Kozlenko",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2019-01-28 Viti Levu's Coral coast, Fiji.jpg — Maksym Kozlenko, CC BY-SA 4.0",
+      "features": [
+        "long curving shore beside a broad reef flat",
+        "rolling green coastal hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

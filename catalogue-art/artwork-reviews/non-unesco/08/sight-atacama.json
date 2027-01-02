@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-atacama",
+    "svgSha256": "d91f383977415b4c9da0660557f8999c5fe8c0735c443e4e7ab1c19f3efa33c3",
+    "placeSha256": "83afddc2d5425411e9c5a1d561c6b57f6f82240e6fb1a943abae603d19e95bfe",
+    "briefSha256": "a5c7209feb52c5ac94a85ff08d8cb2add16e929e6ee5ce41f338907d7ba28246",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bc0289d5f3b5982438bfa8ddc97786997344e7888006f4b41fe80410ad972f99",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/andes8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7359601449275361,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8373702422145328,
+        "nearestArtKey": "sight-tierra-del-fuego",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white salt crust",
+            "dry rust-coloured hills",
+            "distant high Andean peaks"
+        ],
+        "notes": "A broken white salt bed extends in from the left between rust-coloured ridges. A high, cooler grey line of Andean peaks rises behind the dry hills.",
+        "inputBinding": [
+            "d91f383977415b4c9da0660557f8999c5fe8c0735c443e4e7ab1c19f3efa33c3",
+            "83afddc2d5425411e9c5a1d561c6b57f6f82240e6fb1a943abae603d19e95bfe",
+            "a5c7209feb52c5ac94a85ff08d8cb2add16e929e6ee5ce41f338907d7ba28246",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bc0289d5f3b5982438bfa8ddc97786997344e7888006f4b41fe80410ad972f99",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Namib Desert",
+                    "Atacama Desert",
+                    "Mojave Desert",
+                    "Antarctic Polar Desert",
+                    "Sonoran Desert"
+                ],
+                "selectedCandidate": "Atacama Desert",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Atacama Desert",
+                "inputBinding": [
+                    "d91f383977415b4c9da0660557f8999c5fe8c0735c443e4e7ab1c19f3efa33c3",
+                    "83afddc2d5425411e9c5a1d561c6b57f6f82240e6fb1a943abae603d19e95bfe",
+                    "a5c7209feb52c5ac94a85ff08d8cb2add16e929e6ee5ce41f338907d7ba28246",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bc0289d5f3b5982438bfa8ddc97786997344e7888006f4b41fe80410ad972f99",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "86a19f7dfa79a739ddffba4179ae1982a5589599ab5d50049f3ff2d54ac44fff"
+            }
+        ]
+    }
+}

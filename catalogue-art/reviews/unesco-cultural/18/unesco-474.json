@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-474",
+  "placeSha256": "efc2863701dea5c6f3b2768a9874b340e250093e612fcdf2a13a03d9412e2cad",
+  "briefSha256": "4c5d8e2e6b491196b8ca53abb56b6c962ad20471e150f3caa1a5facb2cae63bb",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hortobagy_h%C3%ADd.jpg",
+      "title": "Hortobagy híd.jpg",
+      "author": "Original uploader was user:Lily15 at hu.wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hortobagy híd.jpg — Original uploader was user:Lily15 at hu.wikipedia, CC BY-SA 3.0",
+      "features": [
+        "nine round spans in a long pale bridge",
+        "low river piers",
+        "reedy river edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hortob%C3%A1gy_H%C3%ADd_l%C3%A9gi3.jpg",
+      "title": "Hortobágy Híd légi3.jpg",
+      "author": "Civertan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hortobágy Híd légi3.jpg — Civertan, CC BY-SA 3.0",
+      "features": [
+        "nine round spans in a long pale bridge",
+        "low river piers",
+        "reedy river edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hortob%C3%A1gyi_h%C3%ADd.JPG",
+      "title": "Hortobágyi híd.JPG",
+      "author": "EtelkaCsilla",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hortobágyi híd.JPG — EtelkaCsilla, CC BY-SA 3.0",
+      "features": [
+        "nine round spans in a long pale bridge",
+        "reedy river edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

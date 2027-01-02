@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1016",
+    "svgSha256": "427150b7cd2bcad69a10e49ec99043f7b69465c5dc71f60ed5e75de7dd498d57",
+    "placeSha256": "635e782eab6dfe451af1c2ecebf7587529cae6f76463346a8fb3b536f3cc9df2",
+    "briefSha256": "e6f5835f451ac043288dc34d70a274f590a8e08da13544400b7f655fefdb8ded",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9e1b5c1f6e04eab3636cb0531f5347757621717ac1e59df1775322ef715a4c91",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7942028985507247,
+        "nearestArtKey": "unesco-1648",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long pale sillar cathedral facade",
+            "widely separated tiered towers with pointed spires",
+            "palms in the square"
+        ],
+        "notes": "A long pale cathedral front separates two tiered belfries with pointed spires. A foreground palm overlaps the left bays.",
+        "inputBinding": [
+            "427150b7cd2bcad69a10e49ec99043f7b69465c5dc71f60ed5e75de7dd498d57",
+            "635e782eab6dfe451af1c2ecebf7587529cae6f76463346a8fb3b536f3cc9df2",
+            "e6f5835f451ac043288dc34d70a274f590a8e08da13544400b7f655fefdb8ded",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9e1b5c1f6e04eab3636cb0531f5347757621717ac1e59df1775322ef715a4c91",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historical Centre of the City of Arequipa",
+                    "Lake Titicaca",
+                    "Machu Picchu",
+                    "Qhapaq Ñan, Andean Road System",
+                    "City of Cuzco"
+                ],
+                "selectedCandidate": "Historical Centre of the City of Arequipa",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Historical Centre of the City of Arequipa",
+                "inputBinding": [
+                    "427150b7cd2bcad69a10e49ec99043f7b69465c5dc71f60ed5e75de7dd498d57",
+                    "635e782eab6dfe451af1c2ecebf7587529cae6f76463346a8fb3b536f3cc9df2",
+                    "e6f5835f451ac043288dc34d70a274f590a8e08da13544400b7f655fefdb8ded",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9e1b5c1f6e04eab3636cb0531f5347757621717ac1e59df1775322ef715a4c91",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a25d1044dfe4cf0ed4e6bcaa1da8420ca5021844fecfd7f1431c8cbd4666666f"
+            }
+        ]
+    }
+}

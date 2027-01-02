@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-krka-falls",
+    "svgSha256": "20f20fab29504a7276f228c8184814f245314ab1ec43373688fd2e570bc6aac8",
+    "placeSha256": "05dc115efb71ac5626a8813d6402e13eb73f6b44593ad6c14d871e6974976dc3",
+    "briefSha256": "0805eaecd2ab959cadbd76db4aafcf3ef13600b39cd091ca00efa2aa449b1d27",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "317bc76693e847e2bff68361568e108ceeffbaa34f4743efbe2ce70fe4b20c5b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/ice6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8486238532110092,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tiered travertine falls",
+            "wooded islets separating cascades",
+            "green pool"
+        ],
+        "notes": "Three low travertine steps spread toward the blue-green pool. Wooded islets separate the cascades, including a green outcrop splitting the lowest sheet.",
+        "inputBinding": [
+            "20f20fab29504a7276f228c8184814f245314ab1ec43373688fd2e570bc6aac8",
+            "05dc115efb71ac5626a8813d6402e13eb73f6b44593ad6c14d871e6974976dc3",
+            "0805eaecd2ab959cadbd76db4aafcf3ef13600b39cd091ca00efa2aa449b1d27",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "317bc76693e847e2bff68361568e108ceeffbaa34f4743efbe2ce70fe4b20c5b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ede096322d2e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad curving lip",
+                    "tiered travertine falls",
+                    "two broad waterfall steps",
+                    "rectangular waterfall",
+                    "broad low turbulent cascades"
+                ],
+                "selectedCandidate": "tiered travertine falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "tiered travertine falls",
+                "inputBinding": [
+                    "abda38fa8fd98a3ee28f982c7743b2be8d80d529c9370e2c938ea4f05dd3a8f6",
+                    "05dc115efb71ac5626a8813d6402e13eb73f6b44593ad6c14d871e6974976dc3",
+                    "0805eaecd2ab959cadbd76db4aafcf3ef13600b39cd091ca00efa2aa449b1d27",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "317bc76693e847e2bff68361568e108ceeffbaa34f4743efbe2ce70fe4b20c5b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b1abd287787a3d492dd0a6d56fb635e261e2518073f3b60daa6a227332b14e05"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad low turbulent cascades",
+                    "rectangular waterfall",
+                    "two broad waterfall steps",
+                    "broad curving lip",
+                    "tiered travertine falls"
+                ],
+                "selectedCandidate": "broad low turbulent cascades",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "tiered travertine falls",
+                "inputBinding": [
+                    "c3580ddc5fefb9304f9a735cc0f13d5132c03fbb9a601ff2b999362481fb04c3",
+                    "05dc115efb71ac5626a8813d6402e13eb73f6b44593ad6c14d871e6974976dc3",
+                    "0805eaecd2ab959cadbd76db4aafcf3ef13600b39cd091ca00efa2aa449b1d27",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "317bc76693e847e2bff68361568e108ceeffbaa34f4743efbe2ce70fe4b20c5b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c5ef696aef25f6a3d2d3002103e3ed8d4a9ae8dbc3222571db1ac8dd608039ce"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad low turbulent cascades",
+                    "broad curving lip",
+                    "two broad waterfall steps",
+                    "tiered travertine falls",
+                    "rectangular waterfall"
+                ],
+                "selectedCandidate": "tiered travertine falls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06d",
+                "testId": "g4-ede096322d2e",
+                "expectedAnswer": "tiered travertine falls",
+                "inputBinding": [
+                    "20f20fab29504a7276f228c8184814f245314ab1ec43373688fd2e570bc6aac8",
+                    "05dc115efb71ac5626a8813d6402e13eb73f6b44593ad6c14d871e6974976dc3",
+                    "0805eaecd2ab959cadbd76db4aafcf3ef13600b39cd091ca00efa2aa449b1d27",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "317bc76693e847e2bff68361568e108ceeffbaa34f4743efbe2ce70fe4b20c5b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8c39161712dc2c8afbbfe03b5ad65de2e6785b941d46c1d0b47809c18781f574"
+            }
+        ]
+    }
+}

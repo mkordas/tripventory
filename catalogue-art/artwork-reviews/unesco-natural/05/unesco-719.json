@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-719",
+    "svgSha256": "efc55923dec4aa0158182196dd22e61ffe8586e27d9e4f856718e80b0213ea03",
+    "placeSha256": "4059964887980ec177361d7c4923b4befc8b1ce3b688933c5b7f23104e62702b",
+    "briefSha256": "e395e0d35cf1468242c336eda3df4c0826cf99fcba8bbd8b4ec3085653ea3b05",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "956f9752783ff85ee812de90afd9c1e2c1fe9a85a4a48e4eb62084530957102b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8072916666666666,
+        "nearestArtKey": "unesco-848",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "continuous canopy of spired boreal conifers",
+            "low stepped ridge",
+            "gravel riverbank"
+        ],
+        "notes": "A continuous mass of pointed conifers rises into taller individual spires to the right, with a low layered ridge behind and pale gravel bar in front.",
+        "inputBinding": [
+            "efc55923dec4aa0158182196dd22e61ffe8586e27d9e4f856718e80b0213ea03",
+            "4059964887980ec177361d7c4923b4befc8b1ce3b688933c5b7f23104e62702b",
+            "e395e0d35cf1468242c336eda3df4c0826cf99fcba8bbd8b4ec3085653ea3b05",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "956f9752783ff85ee812de90afd9c1e2c1fe9a85a4a48e4eb62084530957102b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "continuous canopy of spired boreal conifers",
+                    "flat-topped stepped basalt walls",
+                    "snow peaks at the head of a glacial valley",
+                    "single broad Uvs lake basin with an angled northeast arm",
+                    "paired Thach summits with a tilted table of rock beside a higher broken crest"
+                ],
+                "selectedCandidate": "continuous canopy of spired boreal conifers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "continuous canopy of spired boreal conifers",
+                "inputBinding": [
+                    "efc55923dec4aa0158182196dd22e61ffe8586e27d9e4f856718e80b0213ea03",
+                    "4059964887980ec177361d7c4923b4befc8b1ce3b688933c5b7f23104e62702b",
+                    "e395e0d35cf1468242c336eda3df4c0826cf99fcba8bbd8b4ec3085653ea3b05",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "956f9752783ff85ee812de90afd9c1e2c1fe9a85a4a48e4eb62084530957102b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "041e2fb7c141900a642684332bdd1f3e67a8e29d053fd1553e3d74539e118c75"
+            }
+        ]
+    }
+}

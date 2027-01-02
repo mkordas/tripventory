@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-475",
+  "placeSha256": "b103ce45630723db34697a1848b8d33b82346081efd2364cee1b52475500e97b",
+  "briefSha256": "2591792325999dd37be8b43686d0b4e1763f763d906dbcdac2e522cf954400f3",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gazella_rufifrons_AB.jpg",
+      "title": "Gazella rufifrons AB.jpg",
+      "author": "Andrzej Barabasz (Chepry)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gazella rufifrons AB.jpg — Andrzej Barabasz (Chepry), CC BY-SA 3.0",
+      "features": [
+        "slender backward swept horns above pointed ears",
+        "dark eye stripe and pale cheek",
+        "light belly above savanna grass"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Manovo.jpg",
+      "title": "Manovo.jpg",
+      "author": "Garoa larrañeta",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Manovo.jpg — Garoa larrañeta, CC BY-SA 4.0",
+      "features": [
+        "light belly above savanna grass"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

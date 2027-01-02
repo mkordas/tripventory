@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-hokkaido",
+  "placeSha256": "14ff74de89625c72e71f525f78662e62d604adefbecc1249d77b9712f623062c",
+  "briefSha256": "bb584afd333a00d66df4a34c2d40089d4ab3d70cc807cb9d50c4fd275eb8b3cc",
+  "author": "Codex /root/asia3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E3%83%95%E3%82%A1%E3%83%BC%E3%83%A0%E5%AF%8C%E7%94%B0%EF%BC%88Farm_Tomita%EF%BC%89_-_panoramio_%282%29.jpg",
+      "title": "ファーム富田（Farm Tomita） - panoramio (2).jpg",
+      "author": "t-konno",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "ファーム富田（Farm Tomita） - panoramio (2).jpg — t-konno, CC BY-SA 3.0",
+      "features": [
+        "broad lavender flower beds",
+        "contrasting bands of orange flowers",
+        "line of trees before distant mountains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E3%83%95%E3%82%A1%E3%83%BC%E3%83%A0%E5%AF%8C%E7%94%B0%EF%BC%88Farm_Tomita%EF%BC%89_-_panoramio_%283%29.jpg",
+      "title": "ファーム富田（Farm Tomita） - panoramio (3).jpg",
+      "author": "t-konno",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "ファーム富田（Farm Tomita） - panoramio (3).jpg — t-konno, CC BY-SA 3.0",
+      "features": [
+        "contrasting bands of orange flowers",
+        "line of trees before distant mountains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

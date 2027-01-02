@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-kakadu",
+    "svgSha256": "5f0e4473901cc43709c9e56c3b4e1e6aef83a17e98f097e9db9fb40f4228d828",
+    "placeSha256": "79c33bbc5fc9025b932bfba08b3eaa9ad637a9a8d7652fbab89a4d2616ed5f9c",
+    "briefSha256": "c594807d804edf08bd94fab477b7bf4c23dee1e966b2a9bbea9b1bed224e33ff",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ce582c72befdea123c25249b7bf95c843464301f2a7d28784dd3ccdc6a5ed990",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8375,
+        "nearestArtKey": "sight-detian-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "sandstone gorge and narrow waterfall",
+            "quiet pool",
+            "marsh grasses"
+        ],
+        "notes": "A thin angled fall descends between warm sandstone walls into a broad quiet pool as at Maguk. The pointed grasses framing the near water represent Mamukala in this composite.",
+        "inputBinding": [
+            "5f0e4473901cc43709c9e56c3b4e1e6aef83a17e98f097e9db9fb40f4228d828",
+            "79c33bbc5fc9025b932bfba08b3eaa9ad637a9a8d7652fbab89a4d2616ed5f9c",
+            "c594807d804edf08bd94fab477b7bf4c23dee1e966b2a9bbea9b1bed224e33ff",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ce582c72befdea123c25249b7bf95c843464301f2a7d28784dd3ccdc6a5ed990",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "orange and dark striped beehive sandstone domes",
+                    "whale shark silhouette above nearshore reef",
+                    "sandstone gorge and narrow waterfall",
+                    "tropical rainforest descending to sea",
+                    "shallow seagrass beds"
+                ],
+                "selectedCandidate": "sandstone gorge and narrow waterfall",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "sandstone gorge and narrow waterfall",
+                "inputBinding": [
+                    "5f0e4473901cc43709c9e56c3b4e1e6aef83a17e98f097e9db9fb40f4228d828",
+                    "79c33bbc5fc9025b932bfba08b3eaa9ad637a9a8d7652fbab89a4d2616ed5f9c",
+                    "c594807d804edf08bd94fab477b7bf4c23dee1e966b2a9bbea9b1bed224e33ff",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ce582c72befdea123c25249b7bf95c843464301f2a7d28784dd3ccdc6a5ed990",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "241c0d9f0121b6036627211e827dc8cd7a303a6845b0c3b313b0b34aee0c61a2"
+            }
+        ]
+    }
+}

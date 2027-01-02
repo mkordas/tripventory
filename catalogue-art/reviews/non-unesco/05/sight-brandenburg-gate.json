@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-brandenburg-gate",
+  "placeSha256": "62a5a3128b36af882dda428b242e4515d0e1f53e451d5efad85e84cca8b4cbb8",
+  "briefSha256": "c4380d63ce99de55c9b64934677842ffb372c15c16803ea45d63b3493c64f5a2",
+  "author": "Codex /root/med5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Berlin-Brandenburg_Gate_overview.jpg",
+      "title": "Berlin-Brandenburg Gate overview.jpg",
+      "author": "Cezary p at Polish Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Berlin-Brandenburg Gate overview.jpg — Cezary p at Polish Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "six-column gateway with a quadriga crowning the flat attic",
+        "five openings with a wider central passage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Brandenburg_Gate_from_Ebertstr_N.jpg",
+      "title": "Brandenburg Gate from Ebertstr N.jpg",
+      "author": "Orderinchaos",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Brandenburg Gate from Ebertstr N.jpg — Orderinchaos, CC BY-SA 4.0",
+      "features": [
+        "six-column gateway with a quadriga crowning the flat attic"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

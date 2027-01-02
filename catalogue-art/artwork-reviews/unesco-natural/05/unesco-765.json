@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-765",
+    "svgSha256": "3b01ef2e21b117e601bf23ad9b52a4fae63ca268a273fd2ef0c9e853bd262b04",
+    "placeSha256": "01e59fbaa89720180bb76f06d59e0a8daf19fbbc5c7dadb018c19f4c34d86edd",
+    "briefSha256": "5c3684f0afeee3571e75d5326bdeaa38d7c1c9c9adab4e769f5e8b70c16a408d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "00d6386b87319c3363228fd8af3e35aa1659da9e69a3c358f93f443ffe108683",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8178913738019169,
+        "nearestArtKey": "sight-tongariro",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep snow-covered cone of Kronotsky",
+            "long radial gullies",
+            "reflection in reed-fringed water"
+        ],
+        "notes": "Long dark radial channels cut the steep snowy cone. A broken inverted summit appears below the ochre reed fringe.",
+        "inputBinding": [
+            "3b01ef2e21b117e601bf23ad9b52a4fae63ca268a273fd2ef0c9e853bd262b04",
+            "01e59fbaa89720180bb76f06d59e0a8daf19fbbc5c7dadb018c19f4c34d86edd",
+            "5c3684f0afeee3571e75d5326bdeaa38d7c1c9c9adab4e769f5e8b70c16a408d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "00d6386b87319c3363228fd8af3e35aa1659da9e69a3c358f93f443ffe108683",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow limestone towers receding along the bank",
+                    "paired Torey lake basins across open steppe",
+                    "polar bear with long neck and small ears",
+                    "steep snow-covered cone of Kronotsky",
+                    "Amur tiger with striped flanks and pale cheeks"
+                ],
+                "selectedCandidate": "steep snow-covered cone of Kronotsky",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "steep snow-covered cone of Kronotsky",
+                "inputBinding": [
+                    "3b01ef2e21b117e601bf23ad9b52a4fae63ca268a273fd2ef0c9e853bd262b04",
+                    "01e59fbaa89720180bb76f06d59e0a8daf19fbbc5c7dadb018c19f4c34d86edd",
+                    "5c3684f0afeee3571e75d5326bdeaa38d7c1c9c9adab4e769f5e8b70c16a408d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "00d6386b87319c3363228fd8af3e35aa1659da9e69a3c358f93f443ffe108683",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0490ddd53d2fdb22e56e08219e6928fe17965bf1ff59df57a96868f05f1ff2b0"
+            }
+        ]
+    }
+}

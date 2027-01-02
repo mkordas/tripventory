@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-795",
+    "svgSha256": "e47e66153780b02eed36484c9e0096e54688ecd8ea43dc5c3852772693531c72",
+    "placeSha256": "0ee6b88cf0088255abb27caf4abc0d5912d5af7defc7335e40792bf55229f6fd",
+    "briefSha256": "4a6ec4f4119de25b134ec4b7e71dbf35237e5380d94c11e8eb7b6e256eddf8b3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "001258313ed4dd73fa1e1529fedd5cd7edb62f6853798fe1ce727e51794b5bf9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7360703812316716,
+        "nearestArtKey": "sight-tasmania",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "matched domes with lanterns",
+            "low Queen’s House visible in the central gap",
+            "long classical waterfront wings"
+        ],
+        "notes": "Two lantern-topped domes rise behind the pedimented waterfront wings. The smaller recessed Queen’s House remains visible between them.",
+        "inputBinding": [
+            "e47e66153780b02eed36484c9e0096e54688ecd8ea43dc5c3852772693531c72",
+            "0ee6b88cf0088255abb27caf4abc0d5912d5af7defc7335e40792bf55229f6fd",
+            "4a6ec4f4119de25b134ec4b7e71dbf35237e5380d94c11e8eb7b6e256eddf8b3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "001258313ed4dd73fa1e1529fedd5cd7edb62f6853798fe1ce727e51794b5bf9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "matched domes with lanterns",
+                    "square White Tower with four capped corner turrets",
+                    "large circular dial in the square stage of Elizabeth Tower",
+                    "raised curved glass roof above lower barrel wings",
+                    "paired pinnacled west towers"
+                ],
+                "selectedCandidate": "matched domes with lanterns",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "matched domes with lanterns",
+                "inputBinding": [
+                    "e47e66153780b02eed36484c9e0096e54688ecd8ea43dc5c3852772693531c72",
+                    "0ee6b88cf0088255abb27caf4abc0d5912d5af7defc7335e40792bf55229f6fd",
+                    "4a6ec4f4119de25b134ec4b7e71dbf35237e5380d94c11e8eb7b6e256eddf8b3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "001258313ed4dd73fa1e1529fedd5cd7edb62f6853798fe1ce727e51794b5bf9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b253807b507c4432a7eeb896a0dc478ffa92032f09b787932a3910d8a70e7bcf"
+            }
+        ]
+    }
+}

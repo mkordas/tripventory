@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1602",
+  "placeSha256": "3f81112ab2e0b8654e2af3d902cca127a6d5d58c94be4a0656a133c9d36bc4ad",
+  "briefSha256": "9c4d0bf49be2421488cb14a3b08c560e9d6e000d377722d0f4868272eeb6c67c",
+  "author": "Codex /root/west9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1602-001",
+    "rationale": "Site de Tiwêga — Tiwêga retains above-ground furnaces whose tapered clay bodies and dark slag tops remain legible at marker scale."
+  },
+  "sources": [
+    {
+      "url": "https://whc.unesco.org/en/list/1602/",
+      "title": "Ancient Ferrous Metallurgy Sites of Burkina Faso (English description only)",
+      "author": "UNESCO WHC",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Ancient Ferrous Metallurgy Sites of Burkina Faso (English description only) — UNESCO WHC, CC BY-SA 3.0 IGO. Text only. Five components including Tiwêga, with standing natural-draught furnaces across the property. No photo rights implied.",
+      "features": [
+        "standing natural-draught furnace"
+      ],
+      "representativeComponent": "Site de Tiwêga",
+      "componentScope": "COMPONENT",
+      "componentRef": "1602-001"
+    },
+    {
+      "url": "https://fr.wikipedia.org/wiki/Sites_de_m%C3%A9tallurgie_ancienne_du_fer_du_Burkina_Faso",
+      "title": "Sites de métallurgie ancienne du fer du Burkina Faso (Tiwêga text only)",
+      "author": "French Wikipedia contributors",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sites de métallurgie ancienne du fer du Burkina Faso (Tiwêga text only) — French Wikipedia contributors, CC BY-SA 4.0. Text only. Tiwêga has three truncated conical furnaces 2.60 m high made of tuyères and coated with clay, with slag in the upper part.",
+      "features": [
+        "standing natural-draught furnace",
+        "truncated clay cone with dark upper slag courses"
+      ],
+      "representativeComponent": "Site de Tiwêga",
+      "componentScope": "COMPONENT",
+      "componentRef": "1602-001"
+    },
+    {
+      "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:4326&BBOX=-1.3547,12.87781,-0.9347,13.29781&WIDTH=512&HEIGHT=512&FORMAT=image/jpeg&TIME=2025-01-19",
+      "title": "Terra MODIS corrected reflectance true colour, Tiwêga area, 19 January 2025",
+      "author": "NASA EOSDIS GIBS",
+      "licence": "Public Domain",
+      "attribution": "Terra MODIS corrected reflectance true colour, Tiwêga area, 19 January 2025 — NASA EOSDIS GIBS, Public Domain. US Government Earth observation data centred on the component. Dry-season terrain palette only, no furnace resolved.",
+      "features": [
+        "dry ochre terrain"
+      ],
+      "representativeComponent": "Site de Tiwêga",
+      "componentScope": "COMPONENT",
+      "componentRef": "1602-001"
+    }
+  ]
+}

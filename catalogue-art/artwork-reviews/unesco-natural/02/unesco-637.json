@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-637",
+    "svgSha256": "683d5b1417e30465d5d7c0b718a742bb81f97c4f48db5d65b2ec42b1a20d3706",
+    "placeSha256": "7b860a06cf655dc06f14807573ebd4513a373519656a2adaead16c82d988dd54",
+    "briefSha256": "5151ea09cc822b1ee23da322195c906aa89a3b12f8ddfb56f93fb43abd9e1b42",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0695f834f03837d5fa40de645f80eeeda5792326f4c9c342a61b6da9132195e5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8375,
+        "nearestArtKey": "unesco-502",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "submerged branching trunks crossing clear lake water",
+            "continuous turquoise lake",
+            "wooded banks with autumn crowns"
+        ],
+        "notes": "Forked trunks run diagonally across uninterrupted turquoise lake water. Autumn trees line both banks.",
+        "inputBinding": [
+            "683d5b1417e30465d5d7c0b718a742bb81f97c4f48db5d65b2ec42b1a20d3706",
+            "7b860a06cf655dc06f14807573ebd4513a373519656a2adaead16c82d988dd54",
+            "5151ea09cc822b1ee23da322195c906aa89a3b12f8ddfb56f93fb43abd9e1b42",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0695f834f03837d5fa40de645f80eeeda5792326f4c9c342a61b6da9132195e5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "giant panda with rounded ears and dark eye patches",
+                    "staircase of scalloped travertine rims",
+                    "submerged branching trunks crossing clear lake water",
+                    "steep blunt tower rising from a spur",
+                    "golden snub-nosed monkey cradling an infant"
+                ],
+                "selectedCandidate": "submerged branching trunks crossing clear lake water",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "submerged branching trunks crossing clear lake water",
+                "inputBinding": [
+                    "683d5b1417e30465d5d7c0b718a742bb81f97c4f48db5d65b2ec42b1a20d3706",
+                    "7b860a06cf655dc06f14807573ebd4513a373519656a2adaead16c82d988dd54",
+                    "5151ea09cc822b1ee23da322195c906aa89a3b12f8ddfb56f93fb43abd9e1b42",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0695f834f03837d5fa40de645f80eeeda5792326f4c9c342a61b6da9132195e5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "aa301cda69540367258a22b78c810a44fbd60145ac4fa0bcdcdb025f6ffdf21f"
+            }
+        ]
+    }
+}

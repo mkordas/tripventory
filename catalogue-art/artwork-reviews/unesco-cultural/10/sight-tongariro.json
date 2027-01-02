@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-tongariro",
+    "svgSha256": "0f4ed5c43dccb3b10b70ceca438424190de9807fad868f2c8a97195f04545ae2",
+    "placeSha256": "1efa195c601947d0ca078c01e888685ff4c7397a3b0d1cb7f207cfdbd2e31678",
+    "briefSha256": "daf267c486989aa8c3a8e37ebd23874f0af02eea077f2fae566851a785556ea8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1561afc90ad182c3cb6129f16ace4d18746028b42b69b6199593a6e6da74f66d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8366013071895425,
+        "nearestArtKey": "sight-mauritius",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep isolated cone of Ngauruhoe",
+            "uneven reddish summit rim",
+            "dark radial scree gullies"
+        ],
+        "notes": "The isolated steep cone has a shallow notch in the red rim and dark gullies fanning down its slopes against much lower ridges.",
+        "inputBinding": [
+            "0f4ed5c43dccb3b10b70ceca438424190de9807fad868f2c8a97195f04545ae2",
+            "1efa195c601947d0ca078c01e888685ff4c7397a3b0d1cb7f207cfdbd2e31678",
+            "daf267c486989aa8c3a8e37ebd23874f0af02eea077f2fae566851a785556ea8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1561afc90ad182c3cb6129f16ace4d18746028b42b69b6199593a6e6da74f66d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low tussock-covered subantarctic island silhouette",
+                    "steep isolated cone of Ngauruhoe",
+                    "glacier tongue descending between steep temperate rainforest slopes",
+                    "low wooded Fergusson Island",
+                    "two steep volcanic peaks behind lagoon"
+                ],
+                "selectedCandidate": "steep isolated cone of Ngauruhoe",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "steep isolated cone of Ngauruhoe",
+                "inputBinding": [
+                    "0f4ed5c43dccb3b10b70ceca438424190de9807fad868f2c8a97195f04545ae2",
+                    "1efa195c601947d0ca078c01e888685ff4c7397a3b0d1cb7f207cfdbd2e31678",
+                    "daf267c486989aa8c3a8e37ebd23874f0af02eea077f2fae566851a785556ea8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1561afc90ad182c3cb6129f16ace4d18746028b42b69b6199593a6e6da74f66d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c3070b9ffb804f190a678dfbb59538b52cf2f9aedb891b057cd1da945cb788eb"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-600",
+  "placeSha256": "604c7e3844e8e947af3ef37b0d865fcee5785ad5f65a13963d463ad4fce2a434",
+  "briefSha256": "02ee870b19b6c2524014c02598f6fcb966c695815a8b8a9b62b8571b80cb4c9f",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_western_sides_of_the_%C3%8Ele_de_la_Cit%C3%A9_and_the_Pont_Neuf%2C_14_July_2008.jpg",
+      "title": "The western sides of the Île de la Cité and the Pont Neuf, 14 July 2008.jpg",
+      "author": "Rmrfstar",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The western sides of the Île de la Cité and the Pont Neuf, 14 July 2008.jpg — Rmrfstar, CC BY-SA 3.0",
+      "features": [
+        "five broad stone arches over the Seine",
+        "rounded balconies above projecting piers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seine_-_Pont_Neuf%2C_Tour_Eiffel%2C_Vedettes_de_Paris_et_Institut_de_France.jpg",
+      "title": "Seine - Pont Neuf, Tour Eiffel, Vedettes de Paris et Institut de France.jpg",
+      "author": "Carlos Delgado",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Seine - Pont Neuf, Tour Eiffel, Vedettes de Paris et Institut de France.jpg — Carlos Delgado, CC BY-SA 3.0",
+      "features": [
+        "five broad stone arches over the Seine",
+        "rounded balconies above projecting piers",
+        "masonry quay"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

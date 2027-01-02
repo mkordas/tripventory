@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-cotopaxi",
+  "placeSha256": "c2cedf3cd4fdbf402240222082c926fc543b3bb18dd55773b37ce30f9115c16b",
+  "briefSha256": "ebf71817a123ae6780aaf8b179e4c71fd7130eff89dc919367366fda14859b08",
+  "author": "Codex /root/pac8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cotopaxi_volcano_2008-06-27T1322.jpg",
+      "title": "Cotopaxi volcano 2008-06-27T1322.jpg",
+      "author": "Gerard Prins",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cotopaxi volcano 2008-06-27T1322.jpg — Gerard Prins, CC BY-SA 3.0",
+      "features": [
+        "nearly symmetrical snow-capped cone",
+        "dark notch below the crest",
+        "high grassland below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cotopaxi_with_horse.jpg",
+      "title": "Cotopaxi with horse.jpg",
+      "author": "Simon Matzinger",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cotopaxi with horse.jpg — Simon Matzinger, CC BY-SA 3.0",
+      "features": [
+        "nearly symmetrical snow-capped cone",
+        "dark notch below the crest",
+        "high grassland below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

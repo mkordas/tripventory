@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-789",
+  "placeSha256": "81955c82c4f4e2b360289a7919fb4e0e789ca86a5713a72f00b25e0b88c15f0e",
+  "briefSha256": "6f4ecf99634d08c93ceacb900d50a352172b6fcddc996cf603953641455a5cdf",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Pienza_%281%29.jpg",
+      "title": "Duomo di Pienza (1).jpg",
+      "author": "Andrea Bertozzi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Duomo di Pienza (1).jpg — Andrea Bertozzi, CC BY-SA 4.0",
+      "features": [
+        "triangular cathedral front with three round-headed bays",
+        "oculus above the taller centre door",
+        "pale pavement grid between palace walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pienza_Piazza_Pio_II.JPG",
+      "title": "Pienza Piazza Pio II.JPG",
+      "author": "Oschirmer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pienza Piazza Pio II.JPG — Oschirmer, CC BY-SA 3.0",
+      "features": [
+        "triangular cathedral front with three round-headed bays",
+        "oculus above the taller centre door",
+        "pale pavement grid between palace walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

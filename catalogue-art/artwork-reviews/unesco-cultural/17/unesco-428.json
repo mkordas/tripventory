@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-428",
+    "svgSha256": "e846e9b141923348edc4b5bf87fc4a6908b69ba0a965bb24672b7e761319bf83",
+    "placeSha256": "4b7aafa950cf5bc8c6d199be320aa8752e7d724d865d40ce28f6fa1df505766a",
+    "briefSha256": "dadfc2605f99635501f4c78632fb212c2eb6839a23683fd6d18c301247c91a97",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3d4028023ab32cb8f0ce6e61279d49aac20905414c9eea5d379b4638fd28564f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7962529274004684,
+        "nearestArtKey": "sight-reed-flute-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "concave Georgian frontage with projecting ends",
+            "tall columns beneath a cornice",
+            "crescent lawn"
+        ],
+        "notes": "The frontage bends back between broad ends. Tall pale columns follow the curved cornice above a crescent of grass.",
+        "inputBinding": [
+            "e846e9b141923348edc4b5bf87fc4a6908b69ba0a965bb24672b7e761319bf83",
+            "4b7aafa950cf5bc8c6d199be320aa8752e7d724d865d40ce28f6fa1df505766a",
+            "dadfc2605f99635501f4c78632fb212c2eb6839a23683fd6d18c301247c91a97",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3d4028023ab32cb8f0ce6e61279d49aac20905414c9eea5d379b4638fd28564f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single open cast-iron arch",
+                    "stepped masonry furnace with a deep arched mouth",
+                    "concave Georgian frontage with projecting ends",
+                    "broad raised centre between two square corner pavilions",
+                    "broad upright sarsens carrying horizontal lintels"
+                ],
+                "selectedCandidate": "concave Georgian frontage with projecting ends",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "concave Georgian frontage with projecting ends",
+                "inputBinding": [
+                    "e846e9b141923348edc4b5bf87fc4a6908b69ba0a965bb24672b7e761319bf83",
+                    "4b7aafa950cf5bc8c6d199be320aa8752e7d724d865d40ce28f6fa1df505766a",
+                    "dadfc2605f99635501f4c78632fb212c2eb6839a23683fd6d18c301247c91a97",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3d4028023ab32cb8f0ce6e61279d49aac20905414c9eea5d379b4638fd28564f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3e9d2cafc56a6c3f8b0a704bf3c5266489f4750c635f564f33ebe79a857aa152"
+            }
+        ]
+    }
+}

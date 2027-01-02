@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1242",
+  "placeSha256": "8cc92146336d509d590c4352ffab43868d5fc9b98ed9bd3255378aebe13192e7",
+  "briefSha256": "e6ab0c3889c805fd68b66310590e26a66a5dda68a6a49d11984dd4cbf5bd9a5d",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1242-002",
+    "rationale": "Old Nisa (1242-002) — The approach to Old Nisa cuts into the earthworks below the mountains."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MAAltNisa1.jpg",
+      "title": "MAAltNisa1.jpg",
+      "author": "Ziegler175",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "MAAltNisa1.jpg — Ziegler175, CC BY-SA 4.0",
+      "features": [
+        "split earthen mound with path climbing into the cleft",
+        "squared wall mass to the right",
+        "mountain ridges beyond"
+      ],
+      "representativeComponent": "Old Nisa (1242-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1242-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MAAltNisa2.jpg",
+      "title": "MAAltNisa2.jpg",
+      "author": "Ziegler175",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "MAAltNisa2.jpg — Ziegler175, CC BY-SA 4.0",
+      "features": [
+        "squared wall mass to the right",
+        "mountain ridges beyond"
+      ],
+      "representativeComponent": "Old Nisa (1242-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1242-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MAAltNisaU2.jpg",
+      "title": "MAAltNisaU2.jpg",
+      "author": "Ziegler175",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "MAAltNisaU2.jpg — Ziegler175, CC BY-SA 3.0",
+      "features": [
+        "mountain ridges beyond"
+      ],
+      "representativeComponent": "Old Nisa (1242-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1242-002"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-666",
+    "svgSha256": "a0b6c508444db5d2604618fd5d129c13de279b09e505e27b81e646097be4205b",
+    "placeSha256": "5d4a258eee232ca7fac374ee088106eafb2564a5db1c332fc6f93e738a386e3c",
+    "briefSha256": "96ba10130fe115eda093605d0e494c10ba20b987ec4a66e39d729062a51f6c72",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7d528dc79e8a1c69960105961bf2ab99a1de27ce3eaaf2368a63b336b73f410c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8225806451612904,
+        "nearestArtKey": "unesco-1437",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low white Maya Devi Temple with stepped parapet",
+            "slender Ashoka pillar to the left",
+            "pond reflection"
+        ],
+        "notes": "The low white temple turns a corner under a stepped skyline. A separate narrow pillar stands to its left and broken pale reflections cross the pond.",
+        "inputBinding": [
+            "a0b6c508444db5d2604618fd5d129c13de279b09e505e27b81e646097be4205b",
+            "5d4a258eee232ca7fac374ee088106eafb2564a5db1c332fc6f93e738a386e3c",
+            "96ba10130fe115eda093605d0e494c10ba20b987ec4a66e39d729062a51f6c72",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7d528dc79e8a1c69960105961bf2ab99a1de27ce3eaaf2368a63b336b73f410c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive truncated brick shrine with a long rising stair",
+                    "low white Maya Devi Temple with stepped parapet",
+                    "broad stone stairways to the Ganges",
+                    "broad white Swayambhu dome",
+                    "blunt brick cylinder over a wider stone base"
+                ],
+                "selectedCandidate": "low white Maya Devi Temple with stepped parapet",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "low white Maya Devi Temple with stepped parapet",
+                "inputBinding": [
+                    "a0b6c508444db5d2604618fd5d129c13de279b09e505e27b81e646097be4205b",
+                    "5d4a258eee232ca7fac374ee088106eafb2564a5db1c332fc6f93e738a386e3c",
+                    "96ba10130fe115eda093605d0e494c10ba20b987ec4a66e39d729062a51f6c72",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7d528dc79e8a1c69960105961bf2ab99a1de27ce3eaaf2368a63b336b73f410c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0a667b0307be0b561bfc8cc8b123f08636efd455d937663848679df35dbd433c"
+            }
+        ]
+    }
+}

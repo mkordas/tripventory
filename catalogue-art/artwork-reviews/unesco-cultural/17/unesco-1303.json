@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1303",
+    "svgSha256": "32c223bd97acec92cb3de62f27ea1d788875b5c8a2a4c6a674be379e81c68075",
+    "placeSha256": "cb4eb0e67c6a62ec23f33e2be9f3dcc7024eff00ba5b749d88469868a05839aa",
+    "briefSha256": "c097d1cb10aef9bdf16c990c84b88560af9ed3bbba4d6fab6d228f2ba89c1482",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9c36aa40fdc61ec949ffb0397fe79d5f2e44d53a708f9989e6e6cb91e3aaf5ff",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5423728813559322,
+        "nearestArtKey": "unesco-417",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "narrow iron trough on tall tapering masonry piers",
+            "shallow curved iron ribs beneath the trough",
+            "wooded valley edge"
+        ],
+        "notes": "The thin canal trough spans tall tapering piers on shallow curved ribs, with a green wooded valley edge visible through the openings.",
+        "inputBinding": [
+            "32c223bd97acec92cb3de62f27ea1d788875b5c8a2a4c6a674be379e81c68075",
+            "cb4eb0e67c6a62ec23f33e2be9f3dcc7024eff00ba5b749d88469868a05839aa",
+            "c097d1cb10aef9bdf16c990c84b88560af9ed3bbba4d6fab6d228f2ba89c1482",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9c36aa40fdc61ec949ffb0397fe79d5f2e44d53a708f9989e6e6cb91e3aaf5ff",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "polygonal Eagle Tower crowned with three turrets",
+                    "single open cast-iron arch",
+                    "narrow iron trough on tall tapering masonry piers",
+                    "quarry benches stepping into the mountainside",
+                    "steeply tilted dish with deep curved lattice back"
+                ],
+                "selectedCandidate": "narrow iron trough on tall tapering masonry piers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "narrow iron trough on tall tapering masonry piers",
+                "inputBinding": [
+                    "32c223bd97acec92cb3de62f27ea1d788875b5c8a2a4c6a674be379e81c68075",
+                    "cb4eb0e67c6a62ec23f33e2be9f3dcc7024eff00ba5b749d88469868a05839aa",
+                    "c097d1cb10aef9bdf16c990c84b88560af9ed3bbba4d6fab6d228f2ba89c1482",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9c36aa40fdc61ec949ffb0397fe79d5f2e44d53a708f9989e6e6cb91e3aaf5ff",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "574fc34f91e5502912e60f16a4e65f5dea5bb51ffe2988450f46ae56dc919104"
+            }
+        ]
+    }
+}

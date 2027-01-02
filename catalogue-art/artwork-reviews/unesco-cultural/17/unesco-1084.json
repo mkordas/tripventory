@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1084",
+    "svgSha256": "5224312273972016530a9a0566abef809a5e80b0f3e54d6ccfdebf5527bf940d",
+    "placeSha256": "c94aae7d28dc115b99bd49d6e3d228a88487274b76c8a5fd32cb68c0d0563085",
+    "briefSha256": "4b4ca4d13339d710740ce57781cb54a391d952cb24a1f0aa58b54e18bdee2196",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5b366368707d70e0134f0f12a6ebd0e31788556202d739608c6e32e59d5cf669",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7591463414634146,
+        "nearestArtKey": "sight-cho-oyu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "raised curved glass roof above lower barrel wings",
+            "pale curving ribs",
+            "sweeping flower beds"
+        ],
+        "notes": "Pale curved ribs define the lower barrel wings and high glazed roof behind. Beds of flowers curve outward on either side of the path.",
+        "inputBinding": [
+            "5224312273972016530a9a0566abef809a5e80b0f3e54d6ccfdebf5527bf940d",
+            "c94aae7d28dc115b99bd49d6e3d228a88487274b76c8a5fd32cb68c0d0563085",
+            "4b4ca4d13339d710740ce57781cb54a391d952cb24a1f0aa58b54e18bdee2196",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5b366368707d70e0134f0f12a6ebd0e31788556202d739608c6e32e59d5cf669",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Blenheim Palace",
+                    "Big Ben and Palace of Westminster",
+                    "Maritime Greenwich",
+                    "Tower of London",
+                    "Royal Botanic Gardens, Kew"
+                ],
+                "selectedCandidate": "Royal Botanic Gardens, Kew",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Royal Botanic Gardens, Kew",
+                "inputBinding": [
+                    "5224312273972016530a9a0566abef809a5e80b0f3e54d6ccfdebf5527bf940d",
+                    "c94aae7d28dc115b99bd49d6e3d228a88487274b76c8a5fd32cb68c0d0563085",
+                    "4b4ca4d13339d710740ce57781cb54a391d952cb24a1f0aa58b54e18bdee2196",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5b366368707d70e0134f0f12a6ebd0e31788556202d739608c6e32e59d5cf669",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8e5edb7972e934973cfef53713db21b2b4a4b5d439929a967e1f03c55ae639b9"
+            }
+        ]
+    }
+}

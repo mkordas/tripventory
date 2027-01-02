@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1725",
+    "svgSha256": "0a8a546b7a259f2981491d32a2555d10cac55368c3b25e252364c7e056d1ef4f",
+    "placeSha256": "472207ecba8ecaefc1a31c8df8209713a8f15e39fa6d89fbb2b6dcbf33aea3c8",
+    "briefSha256": "91d62c45af336efdec18cf506401e32a9357b8a075bc684d3e1fe29bd292ada1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f3423b9b75553d49487518085bda83bcb2ecedbb4417237688ee3a863bdcb2f3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8220338983050848,
+        "nearestArtKey": "sight-jeju",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "parallel files of standing stones receding over grass",
+            "uneven heights and blunt weathered crowns"
+        ],
+        "notes": "Grass lanes narrow between files of stones. The irregular blunt tops vary in height with the largest slab standing forward on the right.",
+        "inputBinding": [
+            "0a8a546b7a259f2981491d32a2555d10cac55368c3b25e252364c7e056d1ef4f",
+            "472207ecba8ecaefc1a31c8df8209713a8f15e39fa6d89fbb2b6dcbf33aea3c8",
+            "91d62c45af336efdec18cf506401e32a9357b8a075bc684d3e1fe29bd292ada1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f3423b9b75553d49487518085bda83bcb2ecedbb4417237688ee3a863bdcb2f3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad sweep of open sand below a long headland",
+                    "tapering lighthouse on a broad round sea wall",
+                    "crowded roof lanterns and chimneys over a central keep",
+                    "parallel files of standing stones receding over grass",
+                    "pyramidal island crowned by a needle spire"
+                ],
+                "selectedCandidate": "parallel files of standing stones receding over grass",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "parallel files of standing stones receding over grass",
+                "inputBinding": [
+                    "0a8a546b7a259f2981491d32a2555d10cac55368c3b25e252364c7e056d1ef4f",
+                    "472207ecba8ecaefc1a31c8df8209713a8f15e39fa6d89fbb2b6dcbf33aea3c8",
+                    "91d62c45af336efdec18cf506401e32a9357b8a075bc684d3e1fe29bd292ada1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f3423b9b75553d49487518085bda83bcb2ecedbb4417237688ee3a863bdcb2f3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f9a56964232c549651dca3f558c050c55374de6a1bba37f33a8f94df490a5ffa"
+            }
+        ]
+    }
+}

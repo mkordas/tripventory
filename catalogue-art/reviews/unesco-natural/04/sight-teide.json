@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-teide",
+  "placeSha256": "d58bfde882e24e3a53134387ca2adf71bafb6680f933d00c152cdb75b05c67a5",
+  "briefSha256": "37674b823ff34d6848e41a205afbeb00facae34095ca30df9fcd1fd42c2ed864",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Echium_Wildpretii_at_The_Teide.jpg",
+      "title": "Echium Wildpretii at The Teide.jpg",
+      "author": "Dorian Cols",
+      "licence": "CC BY 2.0",
+      "attribution": "Echium Wildpretii at The Teide.jpg — Dorian Cols, CC BY 2.0",
+      "features": [
+        "tall tapering crimson flower spikes",
+        "rosette of long pointed leaves",
+        "broad dark cone with a small pale summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pico_del_Teide_y_Tajinaste_rojo_en_flor.jpg",
+      "title": "Pico del Teide y Tajinaste rojo en flor.jpg",
+      "author": "Carlos Martin Diaz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pico del Teide y Tajinaste rojo en flor.jpg — Carlos Martin Diaz, CC BY-SA 4.0",
+      "features": [
+        "tall tapering crimson flower spikes",
+        "rosette of long pointed leaves",
+        "broad dark cone with a small pale summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

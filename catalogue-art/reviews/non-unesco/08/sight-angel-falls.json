@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-angel-falls",
+  "placeSha256": "3d85eac411ba6d0094f223ac672beec3385f5f9730aabb8c46f0683792ee7d19",
+  "briefSha256": "fb153ad2e6e375eaf78749e6089bdfba70efec3e4d2283ab09595181dc51d2e7",
+  "author": "Codex /root/peru8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SaltoAngel1.jpg",
+      "title": "SaltoAngel1.jpg",
+      "author": "Rich Childs",
+      "licence": "CC BY 2.0",
+      "attribution": "SaltoAngel1.jpg — Rich Childs, CC BY 2.0",
+      "features": [
+        "very tall uninterrupted thin waterfall",
+        "flat Auyán-tepui summit",
+        "mist above rainforest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lacascadamasbelladelmunto.jpg",
+      "title": "Lacascadamasbelladelmunto.jpg",
+      "author": "Nanygmardo1012",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lacascadamasbelladelmunto.jpg — Nanygmardo1012, CC BY-SA 4.0",
+      "features": [
+        "very tall uninterrupted thin waterfall",
+        "flat Auyán-tepui summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Auyan_Tepui_01.JPG",
+      "title": "Auyan Tepui 01.JPG",
+      "author": "Christoph Kühnhanss, CH-3011 BERN",
+      "licence": "Public Domain",
+      "attribution": "Auyan Tepui 01.JPG — Christoph Kühnhanss, CH-3011 BERN, Public domain",
+      "features": [
+        "flat Auyán-tepui summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

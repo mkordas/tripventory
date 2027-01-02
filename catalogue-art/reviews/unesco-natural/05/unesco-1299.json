@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1299",
+  "placeSha256": "9cb076f6428e2fb94e33ee7c48af4766b8583d17a517c3cf5b54d3abbc991c00",
+  "briefSha256": "398f9d152694c15ea20104a488b8c2fd37cc23084641d18bc2dd121f1012dfdd",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1299-001",
+    "rationale": "Buotamsky plot on the Lena River — The exposed riverside limestone of the Buotamsky plot forms a high uneven colonnade above forest."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%B5%D0%BB%D1%8B%D0%B5_%D0%BD%D0%BE%D1%87%D0%B8_%D0%BD%D0%B0_%D1%82%D0%B5%D1%80%D1%80%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D0%B8_%D0%9B%D0%A1.jpg",
+      "title": "Белые ночи на территории ЛС.jpg",
+      "author": "VasilyevaED",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Белые ночи на территории ЛС.jpg — VasilyevaED, CC BY-SA 4.0",
+      "features": [
+        "narrow limestone towers receding along the bank",
+        "wooded foot slope",
+        "continuous river with broken reflections"
+      ],
+      "representativeComponent": "Buotamsky plot on the Lena River",
+      "componentScope": "COMPONENT",
+      "componentRef": "1299-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B5%D0%BD%D1%81%D0%BA%D0%B8%D0%B5_%D1%81%D1%82%D0%BE%D0%BB%D0%B1%D1%8B_2015_%28070%29.JPG",
+      "title": "Ленские столбы 2015 (070).JPG",
+      "author": "LxAndrew",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ленские столбы 2015 (070).JPG — LxAndrew, CC BY-SA 4.0",
+      "features": [
+        "narrow limestone towers receding along the bank",
+        "wooded foot slope"
+      ],
+      "representativeComponent": "Buotamsky plot on the Lena River",
+      "componentScope": "COMPONENT",
+      "componentRef": "1299-001"
+    }
+  ]
+}

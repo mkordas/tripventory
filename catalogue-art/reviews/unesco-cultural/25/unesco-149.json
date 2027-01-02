@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-149",
+  "placeSha256": "0c8b660593beefe504c0f0ac8129434a0908e96309015f1b5920fe966557d29d",
+  "briefSha256": "751fc62ea4a2982e6c025878433ae995c324395bb3ae08a2d4d407968d43c763",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:GT_Quirigua_StelaE.JPG",
+      "title": "GT Quirigua StelaE.JPG",
+      "author": "Jan Pešula",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "GT Quirigua StelaE.JPG — Jan Pešula, CC BY-SA 3.0",
+      "features": [
+        "tall narrow sandstone Stela E under thatch",
+        "slender shelter posts on grass"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:K%CA%BCak%CA%BC_Tiliw_Chan_Yopaat_on_Stela_E_%283x4_cropped%29.jpg",
+      "title": "Kʼakʼ Tiliw Chan Yopaat on Stela E (3x4 cropped).jpg",
+      "author": "Blervis",
+      "licence": "CC0",
+      "attribution": "Kʼakʼ Tiliw Chan Yopaat on Stela E (3x4 cropped).jpg — Blervis, CC0",
+      "features": [
+        "recessed portrait with tall headdress"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

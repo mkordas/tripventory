@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1443",
+  "placeSha256": "99682ef9b58d7b5b853aa1f42c21461fb5dd85611e3e17369dfda50ab2b31e13",
+  "briefSha256": "a1615e3128b6edcb6531ed46ce289e39839e98dc97cf1e06d15f372620008794",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1443-016",
+    "rationale": "Jiaxing–Hangzhou Section of Jiangnan Canal (1443-016), Gongchen Bridge — Gongchen Bridge spans the Hangzhou end of the Jiaxing–Hangzhou section, catalogue 1443-016 and WHC 1443bis-016."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%8B%B1%E5%AE%B8%E6%A9%8B%C2%B7%E6%B5%99%E6%B1%9F%E6%9D%AD%E5%B7%9E%C2%B7%EF%BC%88%E8%88%AA%E6%8B%8D%E8%87%AA%E6%9D%B1%E5%8D%97%E5%BE%80%E8%A5%BF%E5%8C%97%EF%BC%89.jpg",
+      "title": "拱宸橋·浙江杭州·（航拍自東南往西北）.jpg",
+      "author": "Legolas1024",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "拱宸橋·浙江杭州·（航拍自東南往西北）.jpg — Legolas1024, CC BY-SA 4.0",
+      "features": [
+        "three stone arches under a rising bridge deck",
+        "broad canal receding between tree-lined banks",
+        "clustered low tiled roofs on the left bank"
+      ],
+      "representativeComponent": "Jiaxing–Hangzhou Section of Jiangnan Canal (1443-016), Gongchen Bridge",
+      "componentScope": "COMPONENT",
+      "componentRef": "1443-016"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gongchen_Bridge_01_2013-07.JPG",
+      "title": "Gongchen Bridge 01 2013-07.JPG",
+      "author": "猫猫的日记本",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gongchen Bridge 01 2013-07.JPG — 猫猫的日记本, CC BY-SA 3.0",
+      "features": [
+        "three stone arches under a rising bridge deck",
+        "broad canal receding between tree-lined banks"
+      ],
+      "representativeComponent": "Jiaxing–Hangzhou Section of Jiangnan Canal (1443-016), Gongchen Bridge",
+      "componentScope": "COMPONENT",
+      "componentRef": "1443-016"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gongchen_Bridge_06_2013-07.JPG",
+      "title": "Gongchen Bridge 06 2013-07.JPG",
+      "author": "猫猫的日记本",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gongchen Bridge 06 2013-07.JPG — 猫猫的日记本, CC BY-SA 3.0",
+      "features": [
+        "three stone arches under a rising bridge deck"
+      ],
+      "representativeComponent": "Jiaxing–Hangzhou Section of Jiangnan Canal (1443-016), Gongchen Bridge",
+      "componentScope": "COMPONENT",
+      "componentRef": "1443-016"
+    }
+  ]
+}

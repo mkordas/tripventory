@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-893",
+  "placeSha256": "2baaf4291c7619f6fa695a6f2207f4a2e847f550e8c83171c265513221790270",
+  "briefSha256": "d8b6f0eb2b0324aea18295ea9f98b0a0617b0f207f093e1d1859a88f04658725",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "893-015",
+    "rationale": "Alto Ribeira Touristic State Park (PETAR) — In the forested karst of Alto Ribeira, leaves hang alongside the cave formations."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Caverna_Timimina.jpg",
+      "title": "Caverna Timimina.jpg",
+      "author": "Rafael Rodrigues Camargo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Caverna Timimina.jpg — Rafael Rodrigues Camargo, CC BY-SA 4.0",
+      "features": [
+        "ragged tapering daylight opening at Timimina",
+        "pendant limestone formations",
+        "Atlantic forest foliage spilling into the cave"
+      ],
+      "representativeComponent": "Alto Ribeira Touristic State Park (PETAR)",
+      "componentScope": "COMPONENT",
+      "componentRef": "893-015"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Caverna-Morro-Preto-Parque_Estadual_Alto_Ribeira-Iporanga-Brasil.JPG",
+      "title": "Caverna-Morro-Preto-Parque Estadual Alto Ribeira-Iporanga-Brasil.JPG",
+      "author": "Cláudia Renata Madella-Auricchio",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Caverna-Morro-Preto-Parque Estadual Alto Ribeira-Iporanga-Brasil.JPG — Cláudia Renata Madella-Auricchio, CC BY-SA 3.0",
+      "features": [
+        "pendant limestone formations"
+      ],
+      "representativeComponent": "Alto Ribeira Touristic State Park (PETAR)",
+      "componentScope": "COMPONENT",
+      "componentRef": "893-015"
+    }
+  ]
+}

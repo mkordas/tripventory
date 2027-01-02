@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1096",
+    "svgSha256": "d7d42f2123fdf269a30712162edddfd1b8a95bfb44540c366f074f59af77ec07",
+    "placeSha256": "87c2a3089047fafc3854e84f2fa3c9e3ad96121506d1bbb440073dfd9a03f8db",
+    "briefSha256": "ddd621ebc634fe7d4573ef8948bfa55bc43b6124744dcf95197b651d6274574c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "96a60c43bae57db48adf2098e37ed506328e4d8d68ff8457cb9c8a6f90d4101f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7762803234501348,
+        "nearestArtKey": "sight-eyjafjallajokull",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white horizontal bands sweeping around a rounded corner",
+            "deep shaded ground floor on thin columns",
+            "flat parapet above the curved facade"
+        ],
+        "notes": "White bands sweep around a curved corner under a level parapet. Slender supports stand against the dark recessed ground floor.",
+        "inputBinding": [
+            "d7d42f2123fdf269a30712162edddfd1b8a95bfb44540c366f074f59af77ec07",
+            "87c2a3089047fafc3854e84f2fa3c9e3ad96121506d1bbb440073dfd9a03f8db",
+            "ddd621ebc634fe7d4573ef8948bfa55bc43b6124744dcf95197b651d6274574c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "96a60c43bae57db48adf2098e37ed506328e4d8d68ff8457cb9c8a6f90d4101f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sites of Human Evolution at Mount Carmel: The Nahal Me’arot / Wadi el-Mughara Caves",
+                    "White City of Tel-Aviv – the Modern Movement",
+                    "Biblical Tels - Megiddo, Hazor, Beer Sheba",
+                    "Caves of Maresha and Bet-Guvrin in the Judean Lowlands as a Microcosm of the Land of the Caves",
+                    "Western Wall and Old City of Jerusalem"
+                ],
+                "selectedCandidate": "White City of Tel-Aviv – the Modern Movement",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "White City of Tel-Aviv – the Modern Movement",
+                "inputBinding": [
+                    "d7d42f2123fdf269a30712162edddfd1b8a95bfb44540c366f074f59af77ec07",
+                    "87c2a3089047fafc3854e84f2fa3c9e3ad96121506d1bbb440073dfd9a03f8db",
+                    "ddd621ebc634fe7d4573ef8948bfa55bc43b6124744dcf95197b651d6274574c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "96a60c43bae57db48adf2098e37ed506328e4d8d68ff8457cb9c8a6f90d4101f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "53340a0c9cd75132d0265bbe7bdbdf8682a5b194cda36bf458cc65beab3ac9bc"
+            }
+        ]
+    }
+}

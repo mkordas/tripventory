@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-623",
+  "placeSha256": "9f2cf44c9b5ed8e78dade66fb952c1b2baed0923a7d419ab6ca4ec70bc860dee",
+  "briefSha256": "09ef7724a296ac0f54389ec26103ea044f73ea172163b84ccd0322eb8b8aa959",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "623-001",
+    "rationale": "Mines of Rammelsberg and Historic Town of Goslar (623ter-001; pinned 623-001) — The terraced processing plant follows the hillside from shaft to yard."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Goslar_-_UNESCO-Weltkulturerbe_Rammelsberg_%2803-2%29.jpg",
+      "title": "Goslar - UNESCO-Weltkulturerbe Rammelsberg (03-2).jpg",
+      "author": "Norbert Kaiser",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Goslar - UNESCO-Weltkulturerbe Rammelsberg (03-2).jpg — Norbert Kaiser, CC BY-SA 3.0",
+      "features": [
+        "braced headframe on the high right slope",
+        "stepped dark processing halls with horizontal window strips",
+        "long pale building across the foot"
+      ],
+      "representativeComponent": "Mines of Rammelsberg and Historic Town of Goslar (623ter-001; pinned 623-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "623-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rammelsberg_Bergwerksanlagen.jpg",
+      "title": "Rammelsberg Bergwerksanlagen.jpg",
+      "author": "Axel Hindemith",
+      "licence": "CC BY 3.0",
+      "attribution": "Rammelsberg Bergwerksanlagen.jpg — Axel Hindemith, CC BY 3.0",
+      "features": [
+        "stepped dark processing halls with horizontal window strips",
+        "long pale building across the foot"
+      ],
+      "representativeComponent": "Mines of Rammelsberg and Historic Town of Goslar (623ter-001; pinned 623-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "623-001"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-wahiba-sands",
+  "placeSha256": "155e58b6f8c82dc87483757f3f6d7a427bf61500a9adf60960ef4c1f90e0e00b",
+  "briefSha256": "8811d4a25ebfc7aa40465b7996e8578d773ea1cc05007bf5bb17a95912ab1b02",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/refs02",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wahiba_Sands_%2812%29.jpg",
+      "title": "Wahiba Sands (12).jpg",
+      "author": "Andries Oudshoorn",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Wahiba Sands (12).jpg — Andries Oudshoorn, CC BY-SA 2.0",
+      "features": [
+        "white off-road vehicle descending an orange dune",
+        "paired tyre tracks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wahiba_Sands_%287%29.jpg",
+      "title": "Wahiba Sands (7).jpg",
+      "author": "Andries Oudshoorn",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Wahiba Sands (7).jpg — Andries Oudshoorn, CC BY-SA 2.0",
+      "features": [
+        "wind ripples on curved crests"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wahiba_Sands_%283%29.jpg",
+      "title": "Wahiba Sands (3).jpg",
+      "author": "Andries Oudshoorn",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Wahiba Sands (3).jpg — Andries Oudshoorn, CC BY-SA 2.0",
+      "features": [
+        "paired tyre tracks",
+        "wind ripples on curved crests"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-361",
+  "placeSha256": "111d97e61682a1b0036dac680428177946a82bff01d4f2a6e9ce7a80ad8689d0",
+  "briefSha256": "67ef169560f30c76b50cd7fc572b2633616ee80f2546e5823f753156251383eb",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Templo_Romano_de_%C3%89vora_from_the_northwest_80.jpg",
+      "title": "Templo Romano de Évora from the northwest 80.jpg",
+      "author": "Kent Wang",
+      "licence": "CC BY 4.0",
+      "attribution": "Templo Romano de Évora from the northwest 80.jpg — Kent Wang, CC BY 4.0",
+      "features": [
+        "fluted colonnade under a broken stone lintel",
+        "flared Corinthian capitals",
+        "high rough block podium"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1992-04_Portugal_-_Evora.jpg",
+      "title": "1992-04 Portugal - Evora.jpg",
+      "author": "Yolanl",
+      "licence": "CC BY 4.0",
+      "attribution": "1992-04 Portugal - Evora.jpg — Yolanl, CC BY 4.0",
+      "features": [
+        "high rough block podium"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

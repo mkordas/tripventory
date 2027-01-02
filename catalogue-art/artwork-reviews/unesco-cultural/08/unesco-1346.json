@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1346",
+    "svgSha256": "40d538dd7a85a9e68b10a66488a501aeadb2e9843d1fddb73cec5154bef71be0",
+    "placeSha256": "aa9c1d10954a9ccb8c283d14a14af3e81815b7c9fb910b18b0bf79891aecb607",
+    "briefSha256": "aa5c13888ca467ea8e9ea4d9da757a52a56a6cd449305a18d8ad5a0287901bad",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "689355922f2d13328baecad4cf637b3a65c5db2d751aaced71fdcd82eb557a6c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8121085594989561,
+        "nearestArtKey": "unesco-1103",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "receding pointed brick vaults",
+            "two levels of shopfronts",
+            "high daylight openings"
+        ],
+        "notes": "Stacked shopfronts on both sides converge beneath a sequence of pointed brick vaults. Light enters through small openings high above the aisle.",
+        "inputBinding": [
+            "40d538dd7a85a9e68b10a66488a501aeadb2e9843d1fddb73cec5154bef71be0",
+            "aa9c1d10954a9ccb8c283d14a14af3e81815b7c9fb910b18b0bf79891aecb607",
+            "aa5c13888ca467ea8e9ea4d9da757a52a56a6cd449305a18d8ad5a0287901bad",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "689355922f2d13328baecad4cf637b3a65c5db2d751aaced71fdcd82eb557a6c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad turquoise dome above an octagonal drum",
+                    "unequal paired conical roofs on polygonal drums",
+                    "receding pointed brick vaults",
+                    "oval blue lake",
+                    "cylindrical tower under a tiled dome"
+                ],
+                "selectedCandidate": "receding pointed brick vaults",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "receding pointed brick vaults",
+                "inputBinding": [
+                    "40d538dd7a85a9e68b10a66488a501aeadb2e9843d1fddb73cec5154bef71be0",
+                    "aa9c1d10954a9ccb8c283d14a14af3e81815b7c9fb910b18b0bf79891aecb607",
+                    "aa5c13888ca467ea8e9ea4d9da757a52a56a6cd449305a18d8ad5a0287901bad",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "689355922f2d13328baecad4cf637b3a65c5db2d751aaced71fdcd82eb557a6c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a6e7c47bdd861f398fce77c4f533becf89bc3b4d8ea8d15c5aec81937e3bd61a"
+            }
+        ]
+    }
+}

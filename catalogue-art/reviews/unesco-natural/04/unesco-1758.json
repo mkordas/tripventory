@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1758",
+  "placeSha256": "b382a48396cfdaecf5e1e01fe71599c6181a4e7fe5a33c860bf8cbde229b263c",
+  "briefSha256": "538c4c61796f1a8055e69875c46214c186b07c0869ec11a5e266a64e2587bcea",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1758-002",
+    "rationale": "Knudeklint (1758-002) — The Fur Museum fish from Fur illustrates the fossil fauna of the island. The sediment bands evoke Knudeklint without attributing the specimen to a precise bed."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fossil_fish_Fur_Museum.jpg",
+      "title": "Fossil fish Fur Museum.jpg",
+      "author": "Kirsten Poulsen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fossil fish Fur Museum.jpg — Kirsten Poulsen, CC BY-SA 3.0",
+      "features": [
+        "deep-bodied fossil fish with a narrow tail base",
+        "arched dorsal fin rays and visible spine"
+      ],
+      "representativeComponent": "Knudeklint (1758-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1758-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Knudeklinten.JPG",
+      "title": "Knudeklinten.JPG",
+      "author": "Original uploader was Rene Sylvestersen at en.wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Knudeklinten.JPG — Original uploader was Rene Sylvestersen at en.wikipedia, CC BY-SA 3.0",
+      "features": [
+        "bands of pale sediment and dark ash"
+      ],
+      "representativeComponent": "Knudeklint (1758-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1758-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fur_geological_layers.jpg",
+      "title": "Fur geological layers.jpg",
+      "author": "Jens Buurgaard Nielsen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fur geological layers.jpg — Jens Buurgaard Nielsen, CC BY-SA 3.0",
+      "features": [
+        "bands of pale sediment and dark ash"
+      ],
+      "representativeComponent": "Knudeklint (1758-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1758-002"
+    }
+  ]
+}

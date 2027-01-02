@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-cho-oyu",
+    "svgSha256": "4e8744f91a7352fddae99b4e7013fe182c3b30c452f4dd0a8f1be074c69b78a6",
+    "placeSha256": "2b568d6f95188ecc8bb0946c1cd4f07e59607109ff66a97b5e80bfdece377522",
+    "briefSha256": "a690b68cfa774c57b14a0d036c09db1594118c43f67bd7b0aa5bc8fe564bbc32",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "780af2c3f5c172fbc9c7a948767b00db2158994758ab42d48f8473f674e20351",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/himal3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.828125,
+        "nearestArtKey": "sight-wahiba-sands",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad flat snowy crown",
+            "low horizontal cloud bank",
+            "brown ridge below the clouds"
+        ],
+        "notes": "The wide, nearly level snow cap and shadowed upper face follow the Nepal view. A horizontal cloud bank separates the snow from the brown ridge below as in the photograph from Tingri.",
+        "inputBinding": [
+            "4e8744f91a7352fddae99b4e7013fe182c3b30c452f4dd0a8f1be074c69b78a6",
+            "2b568d6f95188ecc8bb0946c1cd4f07e59607109ff66a97b5e80bfdece377522",
+            "a690b68cfa774c57b14a0d036c09db1594118c43f67bd7b0aa5bc8fe564bbc32",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "780af2c3f5c172fbc9c7a948767b00db2158994758ab42d48f8473f674e20351",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-3b6d19759e84",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lhotse",
+                    "Shishapangma",
+                    "Cho Oyu",
+                    "Makalu",
+                    "Mount Everest"
+                ],
+                "selectedCandidate": "Shishapangma",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Cho Oyu",
+                "inputBinding": [
+                    "d98a22e46603beffc99fa9bbc674e35fb2018be5ef1ab971c18445f84292a2e5",
+                    "2b568d6f95188ecc8bb0946c1cd4f07e59607109ff66a97b5e80bfdece377522",
+                    "a690b68cfa774c57b14a0d036c09db1594118c43f67bd7b0aa5bc8fe564bbc32",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "780af2c3f5c172fbc9c7a948767b00db2158994758ab42d48f8473f674e20351",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "41b48d9ac617b3fc03d29d87efea5b51553de347ce77bd60ff455b20ff4eba3e"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cho Oyu",
+                    "Makalu",
+                    "Lhotse",
+                    "Shishapangma",
+                    "Mount Everest"
+                ],
+                "selectedCandidate": "Cho Oyu",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03b",
+                "testId": "g4-3b6d19759e84",
+                "expectedAnswer": "Cho Oyu",
+                "inputBinding": [
+                    "4e8744f91a7352fddae99b4e7013fe182c3b30c452f4dd0a8f1be074c69b78a6",
+                    "2b568d6f95188ecc8bb0946c1cd4f07e59607109ff66a97b5e80bfdece377522",
+                    "a690b68cfa774c57b14a0d036c09db1594118c43f67bd7b0aa5bc8fe564bbc32",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "780af2c3f5c172fbc9c7a948767b00db2158994758ab42d48f8473f674e20351",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "93c6324d9dae885ddd6a1cc81fd1e20bd87c17c7a92067b1e02e12d809d91487"
+            }
+        ]
+    }
+}

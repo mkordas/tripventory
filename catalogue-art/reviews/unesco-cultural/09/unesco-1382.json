@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1382",
+  "placeSha256": "6f81ffa8a26e12d03b4818a6a691a2fa602fa94cbbb64718b9ab3c9f053c5e6d",
+  "briefSha256": "4218d1fb6ce1aa2f5bdeb75862fc4feff30271022f577c7c817f787cdfd25bbf",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Animal engravings on glacial rock, a symbolic study led by Tsagaan Salaa with surface context from the Tsagaan Gol valley — A large figure stretches across a dark glacial surface. The smaller animals establish the scale of the engraving."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Altai_Petroglyph.jpg",
+      "title": "Altai Petroglyph.jpg",
+      "author": "Altaihunters",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Altai Petroglyph.jpg — Altaihunters, CC BY-SA 3.0",
+      "features": [
+        "dark sloping slab with a long pale animal engraving",
+        "smaller animal profiles",
+        "diagonal rock seams"
+      ],
+      "representativeComponent": "Animal engravings on glacial rock, a symbolic study led by Tsagaan Salaa with surface context from the Tsagaan Gol valley",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Petroglyphic_Complexes_of_the_Altai%2C_Mongolia.jpg",
+      "title": "Petroglyphic Complexes of the Altai, Mongolia.jpg",
+      "author": "AyanTravel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Petroglyphic Complexes of the Altai, Mongolia.jpg — AyanTravel, CC BY-SA 4.0",
+      "features": [
+        "smaller animal profiles",
+        "diagonal rock seams"
+      ],
+      "representativeComponent": "Animal engravings on glacial rock, a symbolic study led by Tsagaan Salaa with surface context from the Tsagaan Gol valley",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-791",
+  "placeSha256": "ff81b3bad76a052ff93f5641627615428aed2efff825ea4ea35c8eef1fb8af92",
+  "briefSha256": "2a9b6d70bd8451e60235ab168d77c5550fba27fa9bfea20af3d71bc55fd30faa",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "791-001",
+    "rationale": "Uxmal (791-001) — An uninterrupted slope rounds the corner under the square masonry summit at Uxmal."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Uxmal_Pyramid_of_the_Magician.jpg",
+      "title": "Uxmal Pyramid of the Magician.jpg",
+      "author": "Sybz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Uxmal Pyramid of the Magician.jpg — Sybz, CC BY-SA 3.0",
+      "features": [
+        "high curving battered pyramid flank",
+        "steep projecting stone stair",
+        "short rectangular summit temple"
+      ],
+      "representativeComponent": "Uxmal (791-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "791-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Magicians_Temple_-_Uxmal_-_panoramio.jpg",
+      "title": "Magicians Temple - Uxmal - panoramio.jpg",
+      "author": "runt35",
+      "licence": "CC BY 3.0",
+      "attribution": "Magicians Temple - Uxmal - panoramio.jpg — runt35, CC BY 3.0",
+      "features": [
+        "high curving battered pyramid flank",
+        "steep projecting stone stair",
+        "short rectangular summit temple"
+      ],
+      "representativeComponent": "Uxmal (791-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "791-001"
+    }
+  ]
+}

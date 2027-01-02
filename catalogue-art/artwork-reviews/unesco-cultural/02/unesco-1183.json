@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1183",
+    "svgSha256": "3864df02a713c8fb781c7d686ad06289c44029e659c6aa6ce414a844bf59c0bc",
+    "placeSha256": "ec6c503db598dd41142e877b15d834d94f045ca4c2941d235fb2d13ac51aa572",
+    "briefSha256": "f881ac467d83b0d6ff97196a02b95463c2490048a3a77d46093191d1118f2c4d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "333be436c9083961a09c7e1ff7ccdb663946f822dea22d32451e3b7dfb5facaa",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8469656992084432,
+        "nearestArtKey": "sight-waitomo",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "overhanging rock slab",
+            "sheltered vertical face",
+            "wooded hillside"
+        ],
+        "notes": "A broad projecting slab shades the upright rock face below. Trees crowd the slope on its right.",
+        "inputBinding": [
+            "3864df02a713c8fb781c7d686ad06289c44029e659c6aa6ce414a844bf59c0bc",
+            "ec6c503db598dd41142e877b15d834d94f045ca4c2941d235fb2d13ac51aa572",
+            "f881ac467d83b0d6ff97196a02b95463c2490048a3a77d46093191d1118f2c4d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "333be436c9083961a09c7e1ff7ccdb663946f822dea22d32451e3b7dfb5facaa",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sacred Mijikenda Kaya Forests",
+                    "Ruins of Kilwa Kisiwani and Ruins of Songo Mnara",
+                    "Stone Town of Zanzibar",
+                    "Kondoa Rock-Art Sites",
+                    "Fort Jesus, Mombasa"
+                ],
+                "selectedCandidate": "Kondoa Rock-Art Sites",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Kondoa Rock-Art Sites",
+                "inputBinding": [
+                    "3864df02a713c8fb781c7d686ad06289c44029e659c6aa6ce414a844bf59c0bc",
+                    "ec6c503db598dd41142e877b15d834d94f045ca4c2941d235fb2d13ac51aa572",
+                    "f881ac467d83b0d6ff97196a02b95463c2490048a3a77d46093191d1118f2c4d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "333be436c9083961a09c7e1ff7ccdb663946f822dea22d32451e3b7dfb5facaa",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7b45892336150c5f627d7f1e874e37027c45d242bf2c0d2b870274c085272886"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-295",
+    "svgSha256": "a694ae99c0d62fe3e8331240ce75b41e3bbb48263668c13787258216ef2b24e0",
+    "placeSha256": "d48015ffe3635c852665cf3a59c0a04023e439036e96db9146415bcbc11ba95e",
+    "briefSha256": "b74fd5bfad5d17466e55c50045e941c3e0fe8ac17a3f82e8c722ee82996f3241",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "07babc527e05beed10219c6e755db2cb22ac606432aeb9108ba6ca3937139ab6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8495145631067961,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "high square keep with recessed arch",
+            "lower curtain between projecting towers",
+            "low stone foundations"
+        ],
+        "notes": "The square keep with its recessed arch rises behind a lower stretch of curtain wall. Projecting towers frame the wall above exposed foundation stones.",
+        "inputBinding": [
+            "a694ae99c0d62fe3e8331240ce75b41e3bbb48263668c13787258216ef2b24e0",
+            "d48015ffe3635c852665cf3a59c0a04023e439036e96db9146415bcbc11ba95e",
+            "b74fd5bfad5d17466e55c50045e941c3e0fe8ac17a3f82e8c722ee82996f3241",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "07babc527e05beed10219c6e755db2cb22ac606432aeb9108ba6ca3937139ab6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)",
+                    "Byblos",
+                    "Rachid Karami International Fair-Tripoli",
+                    "Anjar",
+                    "Baalbek"
+                ],
+                "selectedCandidate": "Byblos",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Byblos",
+                "inputBinding": [
+                    "a694ae99c0d62fe3e8331240ce75b41e3bbb48263668c13787258216ef2b24e0",
+                    "d48015ffe3635c852665cf3a59c0a04023e439036e96db9146415bcbc11ba95e",
+                    "b74fd5bfad5d17466e55c50045e941c3e0fe8ac17a3f82e8c722ee82996f3241",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "07babc527e05beed10219c6e755db2cb22ac606432aeb9108ba6ca3937139ab6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ea932e3853fde34f1246396d7c64a640b937478352ba7ccc75e06d752e65362a"
+            }
+        ]
+    }
+}

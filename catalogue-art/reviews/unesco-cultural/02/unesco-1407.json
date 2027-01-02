@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1407",
+  "placeSha256": "12eab867807de80767e8e2977ddc9f738305ed1db04011034117a9837b3cf592",
+  "briefSha256": "4fbe47cda924e31ae4154fb6852e2d0a4b4890c34e0c8dffa8bb4979fd9b9b83",
+  "author": "Codex /root/west10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1407-002",
+    "rationale": "Iwol village in Bédik Bandafassi — Thatched eaves shade a rocky court in the Bédik settlement."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bedik_Houses_and_large_clay_pots%2C_Iwol%2C_Southeast_S%C3%A9n%C3%A9gal_%28West_Africa%29_%28431681034%29.jpg",
+      "title": "Bedik Houses and large clay pots, Iwol, Southeast Sénégal (West Africa) (431681034).jpg",
+      "author": "John Atherton",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Bedik Houses and large clay pots, Iwol, Southeast Sénégal (West Africa) (431681034).jpg — John Atherton, CC BY-SA 2.0",
+      "features": [
+        "round earthen dwellings",
+        "broad conical thatched roofs"
+      ],
+      "representativeComponent": "Iwol village in Bédik Bandafassi",
+      "componentScope": "COMPONENT",
+      "componentRef": "1407-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bedik_village_of_Iwol%2C_Southeast_S%C3%A9n%C3%A9gal_%28462983188%29.jpg",
+      "title": "Bedik village of Iwol, Southeast Sénégal (462983188).jpg",
+      "author": "John Atherton",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Bedik village of Iwol, Southeast Sénégal (462983188).jpg — John Atherton, CC BY-SA 2.0",
+      "features": [
+        "round earthen dwellings",
+        "broad conical thatched roofs",
+        "rocky village ground"
+      ],
+      "representativeComponent": "Iwol village in Bédik Bandafassi",
+      "componentScope": "COMPONENT",
+      "componentRef": "1407-002"
+    }
+  ]
+}

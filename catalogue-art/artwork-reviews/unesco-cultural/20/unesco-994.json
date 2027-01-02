@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-994",
+    "svgSha256": "68c1fd8ec85c13cc85ace03f1b8194441e3f979c372ca21e30f3b9d591bd95e1",
+    "placeSha256": "990f890002e827fb2261f72212664eabd65022b8c164bf6a2d8545ed9d1ae46a",
+    "briefSha256": "8848dfe7f5eab9956c494eb78af9a6bb53ad705c698109bdd3cd59df0cba5e07",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "87b50e7995a29eb3f74eff02f7c595648de2da2bcccce786345fe2e8d5fb0804",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8485804416403786,
+        "nearestArtKey": "sight-sossusvlei",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pale windblown dune ridges",
+            "scattered tufts of dune grass",
+            "dark forest belt beside lagoon water"
+        ],
+        "notes": "Dark grass clumps interrupt pale sweeping sand ridges. A dark band of trees separates the dunes from the lagoon.",
+        "inputBinding": [
+            "68c1fd8ec85c13cc85ace03f1b8194441e3f979c372ca21e30f3b9d591bd95e1",
+            "990f890002e827fb2261f72212664eabd65022b8c164bf6a2d8545ed9d1ae46a",
+            "8848dfe7f5eab9956c494eb78af9a6bb53ad705c698109bdd3cd59df0cba5e07",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "87b50e7995a29eb3f74eff02f7c595648de2da2bcccce786345fe2e8d5fb0804",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Modernist Kaunas: Architecture of Optimism, 1919-1939",
+                    "Kernavė Archaeological Site (Cultural Reserve of Kernavė)",
+                    "Curonian Spit",
+                    "Vilnius Historic Centre",
+                    "Struve Geodetic Arc"
+                ],
+                "selectedCandidate": "Curonian Spit",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Curonian Spit",
+                "inputBinding": [
+                    "68c1fd8ec85c13cc85ace03f1b8194441e3f979c372ca21e30f3b9d591bd95e1",
+                    "990f890002e827fb2261f72212664eabd65022b8c164bf6a2d8545ed9d1ae46a",
+                    "8848dfe7f5eab9956c494eb78af9a6bb53ad705c698109bdd3cd59df0cba5e07",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "87b50e7995a29eb3f74eff02f7c595648de2da2bcccce786345fe2e8d5fb0804",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6e07df39f9b69db16baa32556ab5ab022ad79bf50ad2c406d67bca906300e8ee"
+            }
+        ]
+    }
+}

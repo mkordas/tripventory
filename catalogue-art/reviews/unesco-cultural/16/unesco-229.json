@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-229",
+  "placeSha256": "8bf7b53c1acef94ee35938885bd374d39c475fb019c9e91a9a0096553939424d",
+  "briefSha256": "95e2b2d85d0528aa6acdf6b30eb3464a1f880fde48be16a44cc2fb9f36ad696f",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fontaine_de_Neptune_sur_la_Place_Stanislas.jpg",
+      "title": "Fontaine de Neptune sur la Place Stanislas.jpg",
+      "author": "Nicolas Cornet",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Fontaine de Neptune sur la Place Stanislas.jpg — Nicolas Cornet, CC BY-SA 4.0",
+      "features": [
+        "wrought-iron screen with high central arch and lower side arches",
+        "gilded scrolls around a central crest",
+        "stepped fountain basins"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Place_Stanislas_et_ses_grilles_%C3%A0_Nancy.jpg",
+      "title": "Place Stanislas et ses grilles à Nancy.jpg",
+      "author": "Nicolas Cornet",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Place Stanislas et ses grilles à Nancy.jpg — Nicolas Cornet, CC BY-SA 4.0",
+      "features": [
+        "gilded scrolls around a central crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

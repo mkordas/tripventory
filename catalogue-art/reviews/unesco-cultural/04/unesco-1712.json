@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1712",
+  "placeSha256": "c2612ed27e6a15914648de944aa1e6dd28659f8ece755a9cea4e8548bbcd7a74",
+  "briefSha256": "6ba3ac0e1c581d5f13d48fcb52cd0a9c0752eb9cabfc7c309a3bc2b56547f20d",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D8%B5%D9%88%D8%B1%D8%A9_%D8%AC%D9%88%D9%8A%D8%A9_%D9%84%D9%85%D9%88%D9%82%D8%B9_%D8%A7%D9%84%D9%81%D8%A7%D9%88_%D8%A7%D9%84%D8%A3%D8%AB%D8%B1%D9%8A.jpg",
+      "title": "صورة جوية لموقع الفاو الأثري.jpg",
+      "author": "Heritage Commission",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "صورة جوية لموقع الفاو الأثري.jpg — Heritage Commission, CC BY-SA 4.0",
+      "features": [
+        "thick rectangular perimeter with a broken end",
+        "two dense banks of small rooms",
+        "open central lane"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D9%86_%D8%A2%D8%AB%D8%A7%D8%B1_%D9%82%D8%B1%D9%8A%D8%A9_%D8%A7%D9%84%D9%81%D8%A7%D9%88_%D8%A7%D9%84%D8%A7%D8%AB%D8%B1%D9%8A%D8%A9.jpg",
+      "title": "من آثار قرية الفاو الاثرية.jpg",
+      "author": "Heritage Commission",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "من آثار قرية الفاو الاثرية.jpg — Heritage Commission, CC BY-SA 4.0",
+      "features": [
+        "thick rectangular perimeter with a broken end"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D9%88%D9%82%D8%B9_%D8%A7%D9%84%D9%81%D8%A7%D9%88_%D8%A7%D9%84%D8%A3%D8%AB%D8%B1%D9%8A.jpg",
+      "title": "موقع الفاو الأثري.jpg",
+      "author": "Heritage Commission",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "موقع الفاو الأثري.jpg — Heritage Commission, CC BY-SA 4.0",
+      "features": [
+        "thick rectangular perimeter with a broken end"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

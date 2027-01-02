@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-wadi-rum",
+  "placeSha256": "8b6fde72f60329250647c75d80049deef023a26392b478aaa77185c1fd483fac",
+  "briefSha256": "0fc774cb5774a042947f8def8bcc71e3d47c30572b873f1a2a37f0db81b94d6b",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seven_Pillars_2008_e5.jpg",
+      "title": "Seven Pillars 2008 e5.jpg",
+      "author": "Tomobe03",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Seven Pillars 2008 e5.jpg — Tomobe03, CC BY-SA 3.0",
+      "features": [
+        "cluster of steep rounded sandstone ribs",
+        "descending rocky shoulder",
+        "broad sandy floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:06_The_Seven_Pillars_of_Wisdom_-_The_Seven_Pillars_of_Wisdom_-_panoramio.jpg",
+      "title": "06 The Seven Pillars of Wisdom - The Seven Pillars of Wisdom - panoramio.jpg",
+      "author": "hikinginjordan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "06 The Seven Pillars of Wisdom - The Seven Pillars of Wisdom - panoramio.jpg — hikinginjordan, CC BY-SA 3.0",
+      "features": [
+        "cluster of steep rounded sandstone ribs",
+        "descending rocky shoulder",
+        "broad sandy floor"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

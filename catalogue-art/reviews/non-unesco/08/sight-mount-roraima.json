@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-roraima",
+  "placeSha256": "b8eeef5d5b6e47fcf3a68ca5ac48b2fe47fe8cbf10b10e97c4143af702fc5061",
+  "briefSha256": "1ee6bb705d034e8c1439460e2f6e71685fa9a41261e5710ecf7be94492890a16",
+  "author": "Codex /root/peru8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panor%C3%A1mica_del_Tepuy_Roraima.jpg",
+      "title": "Panorámica del Tepuy Roraima.jpg",
+      "author": "Carlos Santos Colorado",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Panorámica del Tepuy Roraima.jpg — Carlos Santos Colorado, CC BY-SA 3.0",
+      "features": [
+        "flat-topped tepui summit",
+        "near-vertical dark cliff walls",
+        "clouds against cliff base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Roraima3_%2879%29.JPG",
+      "title": "Roraima3 (79).JPG",
+      "author": "Paolo Costa Baldi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Roraima3 (79).JPG — Paolo Costa Baldi, CC BY-SA 3.0",
+      "features": [
+        "flat-topped tepui summit",
+        "near-vertical dark cliff walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Abismo_com_fim.jpg",
+      "title": "Abismo com fim.jpg",
+      "author": "Rubens de Camargo Vianna Filho",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Abismo com fim.jpg — Rubens de Camargo Vianna Filho, CC BY-SA 4.0",
+      "features": [
+        "near-vertical dark cliff walls",
+        "clouds against cliff base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

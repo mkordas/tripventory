@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1248",
+  "placeSha256": "070e3dd87f0e732b3ba976289b41bf75e08252038d0d6dec06ee84cad8016f48",
+  "briefSha256": "f045aba84703afc563a25ddff9359bd7c5c88d5b6a224617c1f8fe1f417c4981",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1248-006",
+    "rationale": "Wulong Karst – Three Natural Bridges — The WHC map locates Three Natural Bridges at 1248bis-006. A remnant cave roof spans the gorge."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wulongtianshengsanqiao.JPG",
+      "title": "Wulongtianshengsanqiao.JPG",
+      "author": "Brookqi",
+      "licence": "Public Domain",
+      "attribution": "Wulongtianshengsanqiao.JPG — Brookqi, Public domain",
+      "features": [
+        "massive natural arch cut into a high cliff",
+        "ledges above the vault",
+        "dense vegetation on the gorge sides"
+      ],
+      "representativeComponent": "Wulong Karst – Three Natural Bridges",
+      "componentScope": "COMPONENT",
+      "componentRef": "1248-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wulongtianlongqiao.JPG",
+      "title": "Wulongtianlongqiao.JPG",
+      "author": "Brookqi",
+      "licence": "Public Domain",
+      "attribution": "Wulongtianlongqiao.JPG — Brookqi, Public domain",
+      "features": [
+        "massive natural arch cut into a high cliff",
+        "dense vegetation on the gorge sides"
+      ],
+      "representativeComponent": "Wulong Karst – Three Natural Bridges",
+      "componentScope": "COMPONENT",
+      "componentRef": "1248-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E5%A4%A9%E7%94%9F%E4%B8%89%E6%A1%A5%E6%99%AF%E5%8C%BA_-_Three_Nature_Bridges_Scenic_Area_-_2015.04_-_panoramio.jpg",
+      "title": "天生三桥景区 - Three Nature Bridges Scenic Area - 2015.04 - panoramio.jpg",
+      "author": "rheins",
+      "licence": "CC BY 3.0",
+      "attribution": "天生三桥景区 - Three Nature Bridges Scenic Area - 2015.04 - panoramio.jpg — rheins, CC BY 3.0",
+      "features": [
+        "dense vegetation on the gorge sides"
+      ],
+      "representativeComponent": "Wulong Karst – Three Natural Bridges",
+      "componentScope": "COMPONENT",
+      "componentRef": "1248-006"
+    }
+  ]
+}

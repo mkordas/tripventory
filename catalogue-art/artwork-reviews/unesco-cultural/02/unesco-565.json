@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-565",
+    "svgSha256": "f43586a499006027f5a036ed7569f6d8839236738f91a569937f53e0e1992925",
+    "placeSha256": "e09e9be94e7b2c0a3283d9766ac93b7f4585d0ca4df36c2b868462a36316eae9",
+    "briefSha256": "39226301b3219aacd83508f14c7e7c21e393157987d2c51e2dea06e0296995b6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e81f17f2bdca852955ef444ef530c758a955e4ad58bcf6a13874dd5abc0ff005",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7806788511749347,
+        "nearestArtKey": "sight-rysy",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two tiered minarets",
+            "three entrance arches",
+            "rounded decorated gable"
+        ],
+        "notes": "Two tiered minarets frame three entrance arches and a rounded gable with a contrasting central ornament.",
+        "inputBinding": [
+            "f43586a499006027f5a036ed7569f6d8839236738f91a569937f53e0e1992925",
+            "e09e9be94e7b2c0a3283d9766ac93b7f4585d0ca4df36c2b868462a36316eae9",
+            "39226301b3219aacd83508f14c7e7c21e393157987d2c51e2dea06e0296995b6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e81f17f2bdca852955ef444ef530c758a955e4ad58bcf6a13874dd5abc0ff005",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kasbah of Algiers",
+                    "Timgad",
+                    "Tipasa",
+                    "Al Qal'a of Beni Hammad",
+                    "Djémila"
+                ],
+                "selectedCandidate": "Kasbah of Algiers",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Kasbah of Algiers",
+                "inputBinding": [
+                    "f43586a499006027f5a036ed7569f6d8839236738f91a569937f53e0e1992925",
+                    "e09e9be94e7b2c0a3283d9766ac93b7f4585d0ca4df36c2b868462a36316eae9",
+                    "39226301b3219aacd83508f14c7e7c21e393157987d2c51e2dea06e0296995b6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e81f17f2bdca852955ef444ef530c758a955e4ad58bcf6a13874dd5abc0ff005",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "08075748d9fe13c593659c64734d0253e1d4a5e96a757287fbcb33a8bf74fb94"
+            }
+        ]
+    }
+}

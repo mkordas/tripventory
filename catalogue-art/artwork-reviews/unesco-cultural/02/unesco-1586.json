@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1586",
+    "svgSha256": "da3f5e44ed80f3cd2dbb391c89833edd5a9ce7006ad91ff66e76e31a88403b39",
+    "placeSha256": "6165d4cd29d96fddf40a073d64d87e6457277e25d67f6d9700de56c9a82a8e22",
+    "briefSha256": "3e275a0e481c1ff41f85903fc2bfbdc5381961b0904cb7d63d8d1f48f136c682",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "00df9d150686f20ce716e407fb4bef8d51a9c46d9924c0d1049affe582f24eee",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7686567164179104,
+        "nearestArtKey": "unesco-1450",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pale arch across memorial entrance",
+            "two flanking structures",
+            "tree-lined paved approach"
+        ],
+        "notes": "A pale arch bridges two low windowed structures. The reddish paved approach runs between them with tree cover visible on the right.",
+        "inputBinding": [
+            "da3f5e44ed80f3cd2dbb391c89833edd5a9ce7006ad91ff66e76e31a88403b39",
+            "6165d4cd29d96fddf40a073d64d87e6457277e25d67f6d9700de56c9a82a8e22",
+            "3e275a0e481c1ff41f85903fc2bfbdc5381961b0904cb7d63d8d1f48f136c682",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "00df9d150686f20ce716e407fb4bef8d51a9c46d9924c0d1049affe582f24eee",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "curving dry stone enclosure wall",
+                    "pale arch across memorial entrance",
+                    "overhanging rock slab",
+                    "layered Omo River sediments",
+                    "large conical thatched tomb"
+                ],
+                "selectedCandidate": "pale arch across memorial entrance",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "pale arch across memorial entrance",
+                "inputBinding": [
+                    "da3f5e44ed80f3cd2dbb391c89833edd5a9ce7006ad91ff66e76e31a88403b39",
+                    "6165d4cd29d96fddf40a073d64d87e6457277e25d67f6d9700de56c9a82a8e22",
+                    "3e275a0e481c1ff41f85903fc2bfbdc5381961b0904cb7d63d8d1f48f136c682",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "00df9d150686f20ce716e407fb4bef8d51a9c46d9924c0d1049affe582f24eee",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7ea312c55947e046eac0ef45ac6b516e7bffd425d56b6bd1828592ecd4fe18ab"
+            }
+        ]
+    }
+}

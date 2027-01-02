@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-corsica",
+    "svgSha256": "f189679f1e9737f79c8fadd25424dad89cc22b71ba1484745b3c1f380cc1c437",
+    "placeSha256": "78e7411014978a101d2ded6e55404f5756ea50189b8604f6b7199843e1133488",
+    "briefSha256": "8e57aa7e5ac9d302c3b1cc948128048945018b3bf0f423b0404d37907f117cd4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1ea1bbf06871f11b20e27f5257b2a8effdd5d2662b78c05b45df1db96440e7ce",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/med5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7603550295857988,
+        "nearestArtKey": "sight-skye",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "jagged red-rock coastal pinnacle above blue sea",
+            "rugged headland"
+        ],
+        "notes": "Tall red rock fins split at the top and descend into a broken headland. A strip of blue gulf separates the rocks from the distant shore.",
+        "inputBinding": [
+            "f189679f1e9737f79c8fadd25424dad89cc22b71ba1484745b3c1f380cc1c437",
+            "78e7411014978a101d2ded6e55404f5756ea50189b8604f6b7199843e1133488",
+            "8e57aa7e5ac9d302c3b1cc948128048945018b3bf0f423b0404d37907f117cd4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1ea1bbf06871f11b20e27f5257b2a8effdd5d2662b78c05b45df1db96440e7ce",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sardinia",
+                    "Mallorca",
+                    "Malta",
+                    "Corsica",
+                    "Sicily"
+                ],
+                "selectedCandidate": "Corsica",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Corsica",
+                "inputBinding": [
+                    "f189679f1e9737f79c8fadd25424dad89cc22b71ba1484745b3c1f380cc1c437",
+                    "78e7411014978a101d2ded6e55404f5756ea50189b8604f6b7199843e1133488",
+                    "8e57aa7e5ac9d302c3b1cc948128048945018b3bf0f423b0404d37907f117cd4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1ea1bbf06871f11b20e27f5257b2a8effdd5d2662b78c05b45df1db96440e7ce",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b4b6b122c46c29f529514d12c1cfd88214d9804e81607bc8c8817829500d99f3"
+            }
+        ]
+    }
+}

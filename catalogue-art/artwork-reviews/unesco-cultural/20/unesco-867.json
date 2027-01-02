@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-867",
+    "svgSha256": "54997f1c3070260be44b8d2a1facb2bcbe66e69fbae412c4d1b776ce32aaa89f",
+    "placeSha256": "9fd7cba764888c5abd9d8c1fe893ecd80ca71bf456e1d302da2fa54c322e0dee",
+    "briefSha256": "11d65bdd92e961296b986d1845fafe23ce2009ea51b778393901a8357212aa82",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e81095eade2074005ae417979083b83a82013e32e9bbd8e3820bcb920ecd6280",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7912087912087912,
+        "nearestArtKey": "sight-jeju",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long brick engine hall beside a tall detached chimney",
+            "large divided windows between projecting gables",
+            "water channel with projecting piers"
+        ],
+        "notes": "The detached stack rises left of a long brick hall. Projecting gables divide tall gridded windows and short piers extend into the channel.",
+        "inputBinding": [
+            "54997f1c3070260be44b8d2a1facb2bcbe66e69fbae412c4d1b776ce32aaa89f",
+            "9fd7cba764888c5abd9d8c1fe893ecd80ca71bf456e1d302da2fa54c322e0dee",
+            "11d65bdd92e961296b986d1845fafe23ce2009ea51b778393901a8357212aa82",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e81095eade2074005ae417979083b83a82013e32e9bbd8e3820bcb920ecd6280",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Eisinga Planetarium in Franeker",
+                    "Colonies of Benevolence",
+                    "Droogmakerij de Beemster (Beemster Polder)",
+                    "Schokland and Surroundings",
+                    "Ir.D.F. Woudagemaal (D.F. Wouda Steam Pumping Station)"
+                ],
+                "selectedCandidate": "Ir.D.F. Woudagemaal (D.F. Wouda Steam Pumping Station)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Ir.D.F. Woudagemaal (D.F. Wouda Steam Pumping Station)",
+                "inputBinding": [
+                    "54997f1c3070260be44b8d2a1facb2bcbe66e69fbae412c4d1b776ce32aaa89f",
+                    "9fd7cba764888c5abd9d8c1fe893ecd80ca71bf456e1d302da2fa54c322e0dee",
+                    "11d65bdd92e961296b986d1845fafe23ce2009ea51b778393901a8357212aa82",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e81095eade2074005ae417979083b83a82013e32e9bbd8e3820bcb920ecd6280",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b6a88c1a0b56be90801f78fd0718fd049e7fabaea377357ab9c6f825a76fd976"
+            }
+        ]
+    }
+}

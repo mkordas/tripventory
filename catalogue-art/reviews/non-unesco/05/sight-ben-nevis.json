@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-ben-nevis",
+  "placeSha256": "df3d8c77e560feeee3b1ee7e7005b6bdf47b5ec57e4dcfb5d7a1410ce340efed",
+  "briefSha256": "cfe17d4d26774a5e3181c2def04b15c29c4576235eee972073861876279b85bd",
+  "author": "Codex /root/north5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ben_nevis.jpg",
+      "title": "Ben nevis.jpg",
+      "author": "Loek037 at Dutch Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ben nevis.jpg — Loek037 at Dutch Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "broad bulky summit plateau",
+        "steep rock gullies",
+        "open grassy glen"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ben_Nevis_North_Face_appears.jpg",
+      "title": "Ben Nevis North Face appears.jpg",
+      "author": "subflux from Glasgow, Scotland",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Ben Nevis North Face appears.jpg — subflux from Glasgow, Scotland, CC BY-SA 2.0",
+      "features": [
+        "broad bulky summit plateau",
+        "steep rock gullies"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

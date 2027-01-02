@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-369",
+  "placeSha256": "bcb48c8eb605ab50ac8565f8e08492475ea8268c860fda8715efee76dbffd4fa",
+  "briefSha256": "97641c342727b381773560e9bf4bd90d65b845a14dc711b0f80e4dad078c504a",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Causeway-code_poet-4.jpg",
+      "title": "Causeway-code poet-4.jpg",
+      "author": "code poet on flickr.",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Causeway-code poet-4.jpg — code poet on flickr., CC BY-SA 2.0",
+      "features": [
+        "stepped cluster of interlocking hexagonal basalt columns",
+        "uneven flat tops above vertical joints",
+        "breaking Atlantic water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Giant%27s_Causeway_%2814%29.JPG",
+      "title": "Giant's Causeway (14).JPG",
+      "author": "Chmee2",
+      "licence": "CC BY 3.0",
+      "attribution": "Giant's Causeway (14).JPG — Chmee2, CC BY 3.0",
+      "features": [
+        "stepped cluster of interlocking hexagonal basalt columns",
+        "uneven flat tops above vertical joints",
+        "breaking Atlantic water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Giants_causeway_closeup.jpg",
+      "title": "Giants causeway closeup.jpg",
+      "author": "Matthew Mayer (User Matthewmayer in English Wikipedia)",
+      "licence": "Public Domain",
+      "attribution": "Giants causeway closeup.jpg — Matthew Mayer (User Matthewmayer in English Wikipedia), Public domain",
+      "features": [
+        "stepped cluster of interlocking hexagonal basalt columns",
+        "uneven flat tops above vertical joints"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

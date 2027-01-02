@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-933",
+  "placeSha256": "6c3d571d43bb9e6d165d32b3b6e943adec430565af731369b9d79b55ea7b00f2",
+  "briefSha256": "9a740349a395c2d838c8baa77c75f559a9d224d3400422ef8f03717ffebe3b91",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chambord_Castle_Northwest_facade.jpg",
+      "title": "Chambord Castle Northwest facade.jpg",
+      "author": "Benh LIEU SONG",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chambord Castle Northwest facade.jpg — Benh LIEU SONG, CC BY-SA 3.0",
+      "features": [
+        "crowded roof lanterns and chimneys over a central keep",
+        "outer round towers connected by lower galleries",
+        "straight bank across the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Chambord_-_19-08-2015_-_Arnaud_Scherer.jpg",
+      "title": "Château de Chambord - 19-08-2015 - Arnaud Scherer.jpg",
+      "author": "Arnaud Scherer",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Château de Chambord - 19-08-2015 - Arnaud Scherer.jpg — Arnaud Scherer, CC BY-SA 4.0",
+      "features": [
+        "crowded roof lanterns and chimneys over a central keep",
+        "outer round towers connected by lower galleries",
+        "straight bank across the water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

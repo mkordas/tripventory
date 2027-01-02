@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1290",
+    "svgSha256": "456147bf698ee7f9a375fc312248a8b00046a8fb20a5c4cf0937623501c3032a",
+    "placeSha256": "bb998cb59e2ef655b6d7080755e2a42814adde8a9a72a3094e3bfd51962f4b1b",
+    "briefSha256": "de4a8c8387ec21c9730cc24e442f02446563662376e2124e24cf6bd826b1ba89",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9e2dbe09ead15de822775c664138a79fe55ee9b6334936abbe1bf213fdca11b4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.688953488372093,
+        "nearestArtKey": "sight-azores-sao-miguel",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single open monarch butterfly",
+            "branching wing veins and spotted borders",
+            "oyamel fir spray"
+        ],
+        "notes": "One open monarch shows black veins radiating through orange panels and white spots around dark edges. A pointed green fir spray curves beneath.",
+        "inputBinding": [
+            "456147bf698ee7f9a375fc312248a8b00046a8fb20a5c4cf0937623501c3032a",
+            "bb998cb59e2ef655b6d7080755e2a42814adde8a9a72a3094e3bfd51962f4b1b",
+            "de4a8c8387ec21c9730cc24e442f02446563662376e2124e24cf6bd826b1ba89",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9e2dbe09ead15de822775c664138a79fe55ee9b6334936abbe1bf213fdca11b4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "California sea lion with raised muzzle",
+                    "single open monarch butterfly",
+                    "roseate spoonbill in flight",
+                    "banking oceanic manta with pointed wings",
+                    "gray whale rising snout first"
+                ],
+                "selectedCandidate": "single open monarch butterfly",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "single open monarch butterfly",
+                "inputBinding": [
+                    "456147bf698ee7f9a375fc312248a8b00046a8fb20a5c4cf0937623501c3032a",
+                    "bb998cb59e2ef655b6d7080755e2a42814adde8a9a72a3094e3bfd51962f4b1b",
+                    "de4a8c8387ec21c9730cc24e442f02446563662376e2124e24cf6bd826b1ba89",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9e2dbe09ead15de822775c664138a79fe55ee9b6334936abbe1bf213fdca11b4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bfc421376793edd69940cb30f5f8523947bb0a5761c06b9bc39a67d9c87e0fbe"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1158",
+    "svgSha256": "0239a94fe0c4d2aa41722506b20ac7e6b62de92c46601bb6cef2ada9031eb3d6",
+    "placeSha256": "aa99636c7a21e3948e1ef4d8df6be2c082e44afd48d7d994dd934c42891e1d8d",
+    "briefSha256": "faab041ab25130ab94786ca495c6c611b6814232c2b29ada1fb0222b7e7ebdbc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "551c81956389f60765c03f1565c71b76053ee57f642061ea00b754a4f35b3eb6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7393364928909952,
+        "nearestArtKey": "unesco-803",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "grass-covered circular tumuli on cut stone drums",
+            "dark recessed entrance in a narrow cutting",
+            "path between mounds under umbrella pines"
+        ],
+        "notes": "Turf domes sit on circular stone bases beneath umbrella pines. The path bends between them beside a stepped cut into a deeply shaded doorway.",
+        "inputBinding": [
+            "0239a94fe0c4d2aa41722506b20ac7e6b62de92c46601bb6cef2ada9031eb3d6",
+            "aa99636c7a21e3948e1ef4d8df6be2c082e44afd48d7d994dd934c42891e1d8d",
+            "faab041ab25130ab94786ca495c6c611b6814232c2b29ada1fb0222b7e7ebdbc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "551c81956389f60765c03f1565c71b76053ee57f642061ea00b754a4f35b3eb6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broken elliptical amphitheatre outer wall",
+                    "standing Oceanus under a tall arch",
+                    "grass-covered circular tumuli on cut stone drums",
+                    "long terraced Renaissance water gardens",
+                    "long curved Canopus pool with rows of stone columns"
+                ],
+                "selectedCandidate": "grass-covered circular tumuli on cut stone drums",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "grass-covered circular tumuli on cut stone drums",
+                "inputBinding": [
+                    "0239a94fe0c4d2aa41722506b20ac7e6b62de92c46601bb6cef2ada9031eb3d6",
+                    "aa99636c7a21e3948e1ef4d8df6be2c082e44afd48d7d994dd934c42891e1d8d",
+                    "faab041ab25130ab94786ca495c6c611b6814232c2b29ada1fb0222b7e7ebdbc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "551c81956389f60765c03f1565c71b76053ee57f642061ea00b754a4f35b3eb6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ea73060f2208e905f9b073ca72920e053af058982a25f3fe148e998da3225996"
+            }
+        ]
+    }
+}

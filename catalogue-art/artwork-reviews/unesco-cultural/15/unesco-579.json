@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-579",
+    "svgSha256": "11f861a9d708e3d10755349a1f375acea816159d21fd4e3e70073ec80a594279",
+    "placeSha256": "dd8c4bc076ac2889bf6d051e049cc6d941d6acdd43338e20cf0b439fc31d3f07",
+    "briefSha256": "d5e3eede7867664252fabc80a9ae9c481d53a852766f4498ab5726e7f722efc7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a42d312f5258550c811f8f8afc252855c54361ede1d70be0f5bd57d7dbbc22ca",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6696165191740413,
+        "nearestArtKey": "unesco-1565",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad low cairn with a projecting stone corner",
+            "uneven loose blocks along the top",
+            "pine trunks in a rocky clearing"
+        ],
+        "notes": "Two low stone sides meet at a projecting corner. Uneven blocks cover the cairn between pine trunks and scattered rocks.",
+        "inputBinding": [
+            "11f861a9d708e3d10755349a1f375acea816159d21fd4e3e70073ec80a594279",
+            "dd8c4bc076ac2889bf6d051e049cc6d941d6acdd43338e20cf0b439fc31d3f07",
+            "d5e3eede7867664252fabc80a9ae9c481d53a852766f4498ab5726e7f722efc7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a42d312f5258550c811f8f8afc252855c54361ede1d70be0f5bd57d7dbbc22ca",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Old Rauma",
+                    "Petäjävesi Old Church",
+                    "Aalto Works",
+                    "Bronze Age Burial Site of Sammallahdenmäki",
+                    "Fortress of Suomenlinna"
+                ],
+                "selectedCandidate": "Bronze Age Burial Site of Sammallahdenmäki",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Bronze Age Burial Site of Sammallahdenmäki",
+                "inputBinding": [
+                    "11f861a9d708e3d10755349a1f375acea816159d21fd4e3e70073ec80a594279",
+                    "dd8c4bc076ac2889bf6d051e049cc6d941d6acdd43338e20cf0b439fc31d3f07",
+                    "d5e3eede7867664252fabc80a9ae9c481d53a852766f4498ab5726e7f722efc7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a42d312f5258550c811f8f8afc252855c54361ede1d70be0f5bd57d7dbbc22ca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "773836705fea2350c1c8ecfbc643e1546ea10d638f811c53ec29fc121a42232b"
+            }
+        ]
+    }
+}

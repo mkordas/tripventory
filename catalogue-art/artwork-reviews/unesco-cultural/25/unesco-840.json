@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-840",
+    "svgSha256": "b166f68f36fcd47b131b374cb15a43ae924ef89bab63731c0178cdba2a832200",
+    "placeSha256": "e7bc7852d80c0320d549f217580eb15aab1c88ef10e118013c4938481f47d67b",
+    "briefSha256": "dd564c5392dca4196a8c6c8b98f4605f6c111a8c750b2bc3e0f63c3b9fdee5e9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "91270842610cf473efebe430a733586af5cfe10b22fa986b592c5b580d83af16",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8416666666666667,
+        "nearestArtKey": "unesco-1725",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rounded limestone mogotes with steep sides",
+            "cultivated valley floor",
+            "red earth between green fields"
+        ],
+        "notes": "Steep rounded mogotes overlap behind cultivated fields with reddish soil visible between green parcels.",
+        "inputBinding": [
+            "b166f68f36fcd47b131b374cb15a43ae924ef89bab63731c0178cdba2a832200",
+            "e7bc7852d80c0320d549f217580eb15aab1c88ef10e118013c4938481f47d67b",
+            "dd564c5392dca4196a8c6c8b98f4605f6c111a8c750b2bc3e0f63c3b9fdee5e9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "91270842610cf473efebe430a733586af5cfe10b22fa986b592c5b580d83af16",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Urban Historic Centre of Cienfuegos",
+                    "Trinidad and the Valley de los Ingenios",
+                    "Viñales Valley",
+                    "Old Havana and its Fortification System",
+                    "Historic Centre of Camagüey"
+                ],
+                "selectedCandidate": "Viñales Valley",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Viñales Valley",
+                "inputBinding": [
+                    "b166f68f36fcd47b131b374cb15a43ae924ef89bab63731c0178cdba2a832200",
+                    "e7bc7852d80c0320d549f217580eb15aab1c88ef10e118013c4938481f47d67b",
+                    "dd564c5392dca4196a8c6c8b98f4605f6c111a8c750b2bc3e0f63c3b9fdee5e9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "91270842610cf473efebe430a733586af5cfe10b22fa986b592c5b580d83af16",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0a2b2767a5012c96e6d7685b98dde1eb36e9c96e3bbfe5e1e1291e1c2bdb7697"
+            }
+        ]
+    }
+}

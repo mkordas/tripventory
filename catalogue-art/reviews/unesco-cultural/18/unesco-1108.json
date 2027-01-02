@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1108",
+  "placeSha256": "83f797cbd034f23ec1c6aca9b7efeb8cb4c567e2e2daa2090154c6ce347dabb5",
+  "briefSha256": "0bcacbff4b44b9897e79d4f6ae1e7660fa34dc17098e5d0d485547a98b57a3aa",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1108-001",
+    "rationale": "Tel Megiddo (1108-001) — Massive gate piers still channel the approach to Megiddo."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Megido_City_Gate1.jpg",
+      "title": "Megido City Gate1.jpg",
+      "author": "Golf Bravo 12:55, 26 May 2007 (UTC)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Megido City Gate1.jpg — Golf Bravo 12:55, 26 May 2007 (UTC), CC BY-SA 3.0",
+      "features": [
+        "open passage between staggered masonry projections",
+        "large squared base blocks below rougher stone",
+        "palm above the ruins"
+      ],
+      "representativeComponent": "Tel Megiddo (1108-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1108-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20191028_115844_Tel_Megiddo_Israel_anagoria.jpg",
+      "title": "20191028 115844 Tel Megiddo Israel anagoria.jpg",
+      "author": "Anagoria",
+      "licence": "CC BY 3.0",
+      "attribution": "20191028 115844 Tel Megiddo Israel anagoria.jpg — Anagoria, CC BY 3.0",
+      "features": [
+        "open passage between staggered masonry projections",
+        "palm above the ruins"
+      ],
+      "representativeComponent": "Tel Megiddo (1108-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1108-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chambered_Gate_of_Megiddo_%2820726303061%29.jpg",
+      "title": "Chambered Gate of Megiddo (20726303061).jpg",
+      "author": "Ian Scott",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Chambered Gate of Megiddo (20726303061).jpg — Ian Scott, CC BY-SA 2.0",
+      "features": [
+        "open passage between staggered masonry projections",
+        "large squared base blocks below rougher stone"
+      ],
+      "representativeComponent": "Tel Megiddo (1108-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1108-001"
+    }
+  ]
+}

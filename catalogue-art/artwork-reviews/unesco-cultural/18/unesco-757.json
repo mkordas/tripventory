@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-757",
+    "svgSha256": "7df92eb22ea00d28cdf40d6efe3aafb0f27a4f5f7bef27ced797278522e76efc",
+    "placeSha256": "32732441ac8f2741f0e7fb9bd07532f8f16443dd9917fc6f2239496e67498ad1",
+    "briefSha256": "2dbedd35fb1789d7f3736d9e5f422794c09e8f1b2cd1c8c8d4850c1de5c4ed3a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "464e7d24eab0e43d44a708a79dff823a0d27601f78948877f71edc33552eb4b3",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8362573099415205,
+        "nearestArtKey": "sight-tatra",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rounded dry-stone cells",
+            "grassy terrace above open sea",
+            "distant jagged islet"
+        ],
+        "notes": "Rounded stone cells overlap on a grassy slope. The open sea and pointed offshore rock remain visible beyond the nearest hut.",
+        "inputBinding": [
+            "7df92eb22ea00d28cdf40d6efe3aafb0f27a4f5f7bef27ced797278522e76efc",
+            "32732441ac8f2741f0e7fb9bd07532f8f16443dd9917fc6f2239496e67498ad1",
+            "2dbedd35fb1789d7f3736d9e5f422794c09e8f1b2cd1c8c8d4850c1de5c4ed3a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "464e7d24eab0e43d44a708a79dff823a0d27601f78948877f71edc33552eb4b3",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Slate Landscape of Northwest Wales",
+                    "Brú na Bóinne - Archaeological Ensemble of the Bend of the Boyne",
+                    "Moravian Church Settlements",
+                    "Cornwall and West Devon Mining Landscape",
+                    "Sceilg Mhichíl"
+                ],
+                "selectedCandidate": "Sceilg Mhichíl",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Sceilg Mhichíl",
+                "inputBinding": [
+                    "7df92eb22ea00d28cdf40d6efe3aafb0f27a4f5f7bef27ced797278522e76efc",
+                    "32732441ac8f2741f0e7fb9bd07532f8f16443dd9917fc6f2239496e67498ad1",
+                    "2dbedd35fb1789d7f3736d9e5f422794c09e8f1b2cd1c8c8d4850c1de5c4ed3a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "464e7d24eab0e43d44a708a79dff823a0d27601f78948877f71edc33552eb4b3",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "76b4ff0f20cd0dec9f18ab3ff70749339a2e31bb6a321d88fa96386a7580d04d"
+            }
+        ]
+    }
+}

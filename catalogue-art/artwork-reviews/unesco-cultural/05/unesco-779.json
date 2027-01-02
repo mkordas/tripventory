@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-779",
+    "svgSha256": "1d6d81f294e91a1982530d4890fa1d7917a5612b4c23616b9bac0577127cc1cb",
+    "placeSha256": "d1c2f42d6756991e431432d7ae3618ad30e6022eadec4a904a8a0b2f7e39354a",
+    "briefSha256": "95046447e3d96cb3621523c334f15237c2526a3da81be8b5f64873da19472100",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e70e76f147fcc780b2f4c75a04d10ebe4993f82fc5feaebfa5597264309aa707",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8348837209302326,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "colossal seated Buddha between red cliff walls",
+            "hands on knees over long lower legs",
+            "wooded rim above the river"
+        ],
+        "notes": "Hands rest on the knees above the long vertical shins of the seated Buddha. Red cliff walls rise from the river to a wooded rim.",
+        "inputBinding": [
+            "1d6d81f294e91a1982530d4890fa1d7917a5612b4c23616b9bac0577127cc1cb",
+            "d1c2f42d6756991e431432d7ae3618ad30e6022eadec4a904a8a0b2f7e39354a",
+            "95046447e3d96cb3621523c334f15237c2526a3da81be8b5f64873da19472100",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e70e76f147fcc780b2f4c75a04d10ebe4993f82fc5feaebfa5597264309aa707",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "colossal seated Buddha between red cliff walls",
+                    "small arched bridge spanning a narrow historic waterway",
+                    "recessed row of standing guardian reliefs under a continuous rock shelf",
+                    "pointed river divider splitting the Min into two channels",
+                    "stone administrative compound walls"
+                ],
+                "selectedCandidate": "colossal seated Buddha between red cliff walls",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "colossal seated Buddha between red cliff walls",
+                "inputBinding": [
+                    "1d6d81f294e91a1982530d4890fa1d7917a5612b4c23616b9bac0577127cc1cb",
+                    "d1c2f42d6756991e431432d7ae3618ad30e6022eadec4a904a8a0b2f7e39354a",
+                    "95046447e3d96cb3621523c334f15237c2526a3da81be8b5f64873da19472100",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e70e76f147fcc780b2f4c75a04d10ebe4993f82fc5feaebfa5597264309aa707",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "04413393b5d24d68e7ad2e4ac2b27490651ca848fec66c86d39a9759cadeb20e"
+            }
+        ]
+    }
+}

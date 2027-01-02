@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-19",
+    "svgSha256": "68f7ef959484f78e4f8fa94e1286288d39cc7e3066594f37805092699cd89ac1",
+    "placeSha256": "5082bdbbdd34a632e6155016d9866f208f8e59d3ac974095913fdd97acc795f7",
+    "briefSha256": "41c4f57426ca22335946e924f3ca40ffe2676f39a3b869939367a6a9f5042070",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7286d1f2ad49df8cb562c3a3f2690f039836c3b3a5bb20a46851fdd1ee635da9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8409090909090909,
+        "nearestArtKey": "sight-trevi-fountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "square stone mass of Fasilides Castle",
+            "cylindrical corner towers",
+            "crenellated upper wall"
+        ],
+        "notes": "Round capped corner towers flank a square stone block. The crenellated upper wall rises behind the line of arched openings.",
+        "inputBinding": [
+            "68f7ef959484f78e4f8fa94e1286288d39cc7e3066594f37805092699cd89ac1",
+            "5082bdbbdd34a632e6155016d9866f208f8e59d3ac974095913fdd97acc795f7",
+            "41c4f57426ca22335946e924f3ca40ffe2676f39a3b869939367a6a9f5042070",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7286d1f2ad49df8cb562c3a3f2690f039836c3b3a5bb20a46851fdd1ee635da9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall carved Aksumite stone stela",
+                    "two schematic hominin footprint impressions",
+                    "square stone mass of Fasilides Castle",
+                    "cross-shaped rock roof",
+                    "schematic exposed sediment layers"
+                ],
+                "selectedCandidate": "square stone mass of Fasilides Castle",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "square stone mass of Fasilides Castle",
+                "inputBinding": [
+                    "68f7ef959484f78e4f8fa94e1286288d39cc7e3066594f37805092699cd89ac1",
+                    "5082bdbbdd34a632e6155016d9866f208f8e59d3ac974095913fdd97acc795f7",
+                    "41c4f57426ca22335946e924f3ca40ffe2676f39a3b869939367a6a9f5042070",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7286d1f2ad49df8cb562c3a3f2690f039836c3b3a5bb20a46851fdd1ee635da9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4afd4f506822f17e444f0bd7202ba7b1230388e488a6e2b0fe1b2bbb76840f4a"
+            }
+        ]
+    }
+}

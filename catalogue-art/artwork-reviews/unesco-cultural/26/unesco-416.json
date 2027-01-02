@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-416",
+    "svgSha256": "8ce90033b2743c1038aa7039c98a57868fd0ebb409aae5571fad21cb78c0242f",
+    "placeSha256": "36167e5f506d62623c64746b16a58cdf4d9ccccd99da47fd4bdc6ff9eb76440f",
+    "briefSha256": "b5c62723bd3ae18dc685684bb1fd1431106c7921ae27dfe0ff2434ae1cb419df",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "301c63bf73ae8d80e35356d7cca45ff59f6a2a125923638c9347a3a20568725f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8246013667425968,
+        "nearestArtKey": "unesco-585",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired square towers with double tiers of twin arches",
+            "lower three-door front with raised round crest",
+            "paved forecourt"
+        ],
+        "notes": "Paving joints fan out in front of three doorways at both sizes. A round crest rises between two square towers, each with twin arches on two levels.",
+        "inputBinding": [
+            "8ce90033b2743c1038aa7039c98a57868fd0ebb409aae5571fad21cb78c0242f",
+            "36167e5f506d62623c64746b16a58cdf4d9ccccd99da47fd4bdc6ff9eb76440f",
+            "b5c62723bd3ae18dc685684bb1fd1431106c7921ae27dfe0ff2434ae1cb419df",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "301c63bf73ae8d80e35356d7cca45ff59f6a2a125923638c9347a3a20568725f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Earliest 16th-Century Monasteries on the Slopes of Popocatepetl",
+                    "Teotihuacan",
+                    "Aqueduct of Padre Tembleque Hydraulic System",
+                    "Historic Centre of Mexico City and Xochimilco",
+                    "Historic Centre of Puebla"
+                ],
+                "selectedCandidate": "Historic Centre of Puebla",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Historic Centre of Puebla",
+                "inputBinding": [
+                    "8ce90033b2743c1038aa7039c98a57868fd0ebb409aae5571fad21cb78c0242f",
+                    "36167e5f506d62623c64746b16a58cdf4d9ccccd99da47fd4bdc6ff9eb76440f",
+                    "b5c62723bd3ae18dc685684bb1fd1431106c7921ae27dfe0ff2434ae1cb419df",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "301c63bf73ae8d80e35356d7cca45ff59f6a2a125923638c9347a3a20568725f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d52a9a453f19cf74cafd9bc0b39d4f9acbe437eb86d142753454223fbc9a9f00"
+            }
+        ]
+    }
+}

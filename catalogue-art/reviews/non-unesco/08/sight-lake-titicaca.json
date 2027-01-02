@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-lake-titicaca",
+  "placeSha256": "cfd983f934fccfa2bfb2e6cb6fbde42e95261d3674f1be9b7b9f32547f51f3e6",
+  "briefSha256": "19e80a583054af3644c37479911bbe9cfbc400eda8660cc42ac34377b0d16974",
+  "author": "Codex /root/peru8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Boot_der_Urus_aus_Totora-Schilf_auf_dem_Titicaca-See_mit_einem_Mann_rudernd_2003-02-23.jpg",
+      "title": "Boot der Urus aus Totora-Schilf auf dem Titicaca-See mit einem Mann rudernd 2003-02-23.jpg",
+      "author": "Robert Beunder",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Boot der Urus aus Totora-Schilf auf dem Titicaca-See mit einem Mann rudernd 2003-02-23.jpg — Robert Beunder, CC BY-SA 3.0",
+      "features": [
+        "reed island and bundled reed boat",
+        "vast high-altitude lake"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reed_Islands_of_Lake_Titicaca.jpg",
+      "title": "Reed Islands of Lake Titicaca.jpg",
+      "author": "Thomas Quine",
+      "licence": "CC BY 2.0",
+      "attribution": "Reed Islands of Lake Titicaca.jpg — Thomas Quine, CC BY 2.0",
+      "features": [
+        "reed island and bundled reed boat",
+        "vast high-altitude lake",
+        "distant Andean horizon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Uros3.jpg",
+      "title": "Uros3.jpg",
+      "author": "Cmunozjugo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Uros3.jpg — Cmunozjugo, CC BY-SA 3.0",
+      "features": [
+        "reed island and bundled reed boat",
+        "distant Andean horizon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

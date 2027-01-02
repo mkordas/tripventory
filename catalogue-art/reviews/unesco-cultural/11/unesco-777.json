@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-777",
+  "placeSha256": "e19be53d1c6514851e00f996058e7ad026b5f02687ac584e75e2400770229755",
+  "briefSha256": "f406ed58ace6d9bc7d8dc98c9d7e3c10d9f73c57b2358fc15a0f13d570e306d7",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "777-001",
+    "rationale": "Monastery of Haghpat (777-001) — Several separate roof peaks mark the different buildings of Haghpat."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Haghpat_aerial_2023.3.jpg",
+      "title": "Haghpat aerial 2023.3.jpg",
+      "author": "Yerevantsi",
+      "licence": "CC BY 4.0",
+      "attribution": "Haghpat aerial 2023.3.jpg — Yerevantsi, CC BY 4.0",
+      "features": [
+        "large conical dome among overlapping masonry halls",
+        "smaller open bell lanterns",
+        "green hillside"
+      ],
+      "representativeComponent": "Monastery of Haghpat (777-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "777-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Haghpat_Monastery%2C_Armenia.jpg",
+      "title": "Haghpat Monastery, Armenia.jpg",
+      "author": "Shaun Dunphy",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Haghpat Monastery, Armenia.jpg — Shaun Dunphy, CC BY-SA 2.0",
+      "features": [
+        "large conical dome among overlapping masonry halls",
+        "smaller open bell lanterns"
+      ],
+      "representativeComponent": "Monastery of Haghpat (777-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "777-001"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-410",
+  "placeSha256": "a48816871ce8f49d58a3d4be3a08516efd67de2662647cff8f3ea4070d296567",
+  "briefSha256": "4908284ff83b3e9b6704d51493b032b9f33c68f91b92d7bbfa0c84a2d1051290",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2019-02-15_074_Roseate_spoonbill_%28Platalea_ajaja%29_at_Sian_Ka%27an_Biosphere_Reserve%2C_Mexico.jpg",
+      "title": "2019-02-15 074 Roseate spoonbill (Platalea ajaja) at Sian Ka'an Biosphere Reserve, Mexico.jpg",
+      "author": "Gordon Leggett",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2019-02-15 074 Roseate spoonbill (Platalea ajaja) at Sian Ka'an Biosphere Reserve, Mexico.jpg — Gordon Leggett, CC BY-SA 4.0",
+      "features": [
+        "roseate spoonbill in flight",
+        "long bill with flattened paddle tip"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mangroves%2C_Sian_Kaan_Biosphere_Reserve%2C_Yucatan_2.jpg",
+      "title": "Mangroves, Sian Kaan Biosphere Reserve, Yucatan 2.jpg",
+      "author": "Hormiguita Viajera mir",
+      "licence": "CC BY 2.0",
+      "attribution": "Mangroves, Sian Kaan Biosphere Reserve, Yucatan 2.jpg — Hormiguita Viajera mir, CC BY 2.0",
+      "features": [
+        "mangrove prop roots in shallow water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:M%C3%A9xico_-_Sian_Ka%27an%2C_Mangles_2.JPG",
+      "title": "México - Sian Ka'an, Mangles 2.JPG",
+      "author": "Tschips",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "México - Sian Ka'an, Mangles 2.JPG — Tschips, CC BY-SA 3.0",
+      "features": [
+        "mangrove prop roots in shallow water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

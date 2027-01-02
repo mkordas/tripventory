@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-938",
+  "placeSha256": "78ae7c3fd46afbd0d95f54fc42fc4f9fbb388499130a5a5c74c5aa0a5ae55a10",
+  "briefSha256": "6565d07c6ee8c66e4f3985b5fc7ddb5bf396f584f8f35169d8304d66778b2b45",
+  "author": "Codex /root/west10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hidi%27s_Palace_Sukur.jpg",
+      "title": "Hidi's Palace Sukur.jpg",
+      "author": "DipoTayo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hidi's Palace Sukur.jpg — DipoTayo, CC BY-SA 4.0",
+      "features": [
+        "hilltop thatched compound",
+        "curved dry-stone enclosure"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hidi%27s_Palace.jpg",
+      "title": "Hidi's Palace.jpg",
+      "author": "Ummigarba",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hidi's Palace.jpg — Ummigarba, CC BY-SA 4.0",
+      "features": [
+        "curved dry-stone enclosure"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sukur_pathway.jpg",
+      "title": "Sukur pathway.jpg",
+      "author": "Kada Ngbale",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sukur pathway.jpg — Kada Ngbale, CC BY-SA 4.0",
+      "features": [
+        "curved dry-stone enclosure",
+        "rocky path"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-374",
+  "placeSha256": "3886d456e6f66cd6b87ceb28c28d04ba94173d7aa1ae5658e0250d2134a00f16",
+  "briefSha256": "6995e9c57b363ff5e3f473a1a373c7a1fd60cdbf0be8985566243bf7a9f30d66",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "374-002",
+    "rationale": "Caernarfon Castle and Town Walls (374-002), Eagle Tower waterfront — A single high cluster of turrets guards the long sweep along the water at Caernarfon."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Caernarfon_Castle_1994.jpg",
+      "title": "Caernarfon Castle 1994.jpg",
+      "author": "Herbert Ortner",
+      "licence": "CC BY 4.0",
+      "attribution": "Caernarfon Castle 1994.jpg — Herbert Ortner, CC BY 4.0",
+      "features": [
+        "polygonal Eagle Tower crowned with three turrets",
+        "banded curtain wall",
+        "tidal waterfront"
+      ],
+      "representativeComponent": "Caernarfon Castle and Town Walls (374-002), Eagle Tower waterfront",
+      "componentScope": "COMPONENT",
+      "componentRef": "374-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Caernarfon_Castle_%287345%29.jpg",
+      "title": "Caernarfon Castle (7345).jpg",
+      "author": "Nilfanion",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Caernarfon Castle (7345).jpg — Nilfanion, CC BY-SA 4.0",
+      "features": [
+        "polygonal Eagle Tower crowned with three turrets",
+        "banded curtain wall",
+        "tidal waterfront"
+      ],
+      "representativeComponent": "Caernarfon Castle and Town Walls (374-002), Eagle Tower waterfront",
+      "componentScope": "COMPONENT",
+      "componentRef": "374-002"
+    }
+  ]
+}

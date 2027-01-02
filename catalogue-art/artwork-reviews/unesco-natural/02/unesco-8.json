@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-8",
+    "svgSha256": "c3b49ee9e47ffecc201892742a152a8d6826fe57cc9b6607f8a023a45df48488",
+    "placeSha256": "6668ca2843000ad73dcf1d3cade4d076bbe39f913ba5ac0d06e4c4841dacc022",
+    "briefSha256": "7294edc5f0e90090aee39b5f216e2f52a5864db258a61d5b4758aa560e43a5cf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "75a48fde844358d81f9a1c261962195fd698d4c7bd5dc00161cbc4da092d37bd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5698689956331878,
+        "nearestArtKey": "unesco-515",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired flamingos with bent bills and long legs",
+            "rounded twin shoulders of Jebel Ichkeul",
+            "shallow lake beneath the hill"
+        ],
+        "notes": "Two long-legged flamingos bend their bills inward above shallow blue water, framing a low double rise that is small at icon scale.",
+        "inputBinding": [
+            "c3b49ee9e47ffecc201892742a152a8d6826fe57cc9b6607f8a023a45df48488",
+            "6668ca2843000ad73dcf1d3cade4d076bbe39f913ba5ac0d06e4c4841dacc022",
+            "7294edc5f0e90090aee39b5f216e2f52a5864db258a61d5b4758aa560e43a5cf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "75a48fde844358d81f9a1c261962195fd698d4c7bd5dc00161cbc4da092d37bd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wadi Al-Hitan (Whale Valley)",
+                    "Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park",
+                    "Aqaba Marine Reserve",
+                    "Ichkeul National Park",
+                    "Banc d'Arguin National Park"
+                ],
+                "selectedCandidate": "Ichkeul National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Ichkeul National Park",
+                "inputBinding": [
+                    "c3b49ee9e47ffecc201892742a152a8d6826fe57cc9b6607f8a023a45df48488",
+                    "6668ca2843000ad73dcf1d3cade4d076bbe39f913ba5ac0d06e4c4841dacc022",
+                    "7294edc5f0e90090aee39b5f216e2f52a5864db258a61d5b4758aa560e43a5cf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "75a48fde844358d81f9a1c261962195fd698d4c7bd5dc00161cbc4da092d37bd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "08d18797fd1485ec720170d222600bdede98e167ab994ac8b8d34d204b48e013"
+            }
+        ]
+    }
+}

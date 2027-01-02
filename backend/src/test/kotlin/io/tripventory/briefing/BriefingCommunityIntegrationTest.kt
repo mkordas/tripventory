@@ -452,8 +452,14 @@ class BriefingCommunityIntegrationTest {
         val user = UUID.randomUUID()
         val other = UUID.randomUUID()
         listOf(user,other).forEach { jdbc.update("INSERT INTO app_user(id) VALUES (?)",it) }
-        val origin = airports.requireByIataCode("KRK").geoEntityId
-        val destination = airports.requireByIataCode("MXP").geoEntityId
+        // The local reference seeder deliberately assigns KRK a synthetic UUID.
+        // Use the physical MXP airport seeded from the briefing manifest for the
+        // successful case, and keep KRK as an explicit mismatch rejection.
+        val origin = airports.requireByIataCode("MXP").geoEntityId
+        val destination = airports.requireByIataCode("KRK").geoEntityId
+        assertEquals(catalogue.airportIdFor("MXP"), origin)
+        assertNotEquals(catalogue.airportIdFor("KRK"), destination)
+        assertNull(catalogue.briefingFor("KRK", destination))
         val flight = UUID.randomUUID()
         jdbc.update("INSERT INTO activity(id,user_id,activity_type,status) VALUES (?,?,'FLIGHT','PLANNED')",flight,user)
         jdbc.update("""
@@ -462,18 +468,41 @@ class BriefingCommunityIntegrationTest {
                 scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset,scheduled_arrival_at,flight_status,time_precision)
             VALUES (?,?,'FLIGHT','MANUAL',?,'FR100',?,?, '2027-01-02 12:00:00','Europe/Warsaw','+01:00','2027-01-02T11:00:00Z',
                 '2027-01-02 14:00:00','Europe/Rome','+01:00','2027-01-02T13:00:00Z','PLANNED','EXACT_INSTANT')
-            """.trimIndent(),flight,user,"fixture-$flight",origin,destination)
+            """.trimIndent(),flight,user,"fixture-$flight",destination,origin)
         val svc = BriefingCommunityService(jdbc, BriefingFeatureFlags(),
             Clock.fixed(Instant.parse("2027-01-02T10:00:00Z"), ZoneOffset.UTC), catalogue, airports, lineage, timelineLock)
         val card = svc.createLoungeAccess(user,UserLoungeAccessDto(program="PRIORITY_PASS",alias="Owned fixture"))
         val otherCard = svc.createLoungeAccess(other,UserLoungeAccessDto(program="PRIORITY_PASS",alias="Other fixture"))
+        val krkBranch = "krk-t1-business-lounge"
+        val krkAccess = requireNotNull(card.id)
+        val mismatchedVisit = UserLoungeVisitDto(
+            id=io.tripventory.shared.domain.briefing.linkedLoungeVisitId(krkAccess,flight.toString(),krkBranch),
+            accessId=krkAccess,airportIata="KRK",branchId=krkBranch,flightSegmentKey=flight.toString(),
+            visitedAt="2027-01-02T09:00:00Z")
+        val mismatch = assertThrows(IllegalArgumentException::class.java) { svc.recordLoungeVisit(user,mismatchedVisit) }
+        assertEquals("No currently verified matching lounge branch", mismatch.message)
+        assertEquals(0,svc.listLoungeAccess(user).single().visitsUsed)
+        // Now exercise the same real validation path on a canonical physical origin.
+        jdbc.update("""UPDATE flight_activity SET origin_airport_id=?,destination_airport_id=?,
+            scheduled_departure_zone='Europe/Rome',scheduled_arrival_zone='Europe/Warsaw'
+            WHERE activity_id=?""".trimIndent(), origin,destination,flight)
         fun request(accessId:String,branch:String) = UserLoungeVisitDto(
             id=io.tripventory.shared.domain.briefing.linkedLoungeVisitId(accessId,flight.toString(),branch),
-            accessId=accessId,airportIata="KRK",branchId=branch,flightSegmentKey=flight.toString(),visitedAt="2027-01-02T09:00:00Z")
-        val branch = "krk-t1-business-lounge"
+            accessId=accessId,airportIata="MXP",branchId=branch,flightSegmentKey=flight.toString(),visitedAt="2027-01-02T09:00:00Z")
+        val branch = "mxp-t1-pergolesi-classic"
+        val verified = requireNotNull(catalogue.briefingFor("MXP", origin))
+            .currentVerifiedDetails(java.time.LocalDate.of(2027, 1, 2))
+        assertTrue(verified.loungeProfiles.any { it.branchId == branch && it.airportId == origin.toString() })
         val visit = request(requireNotNull(card.id),branch)
         assertThrows(IllegalArgumentException::class.java) { svc.recordLoungeVisit(user,visit.copy(id=UUID.randomUUID().toString())) }
         assertThrows(IllegalArgumentException::class.java) { svc.recordLoungeVisit(user,request(requireNotNull(card.id),"wrong-branch")) }
+        // A real verified branch at another physical airport must also fail.
+        val rze = requireNotNull(catalogue.airportIdFor("RZE"))
+        assertTrue(requireNotNull(catalogue.briefingFor("RZE", rze))
+            .currentVerifiedDetails(java.time.LocalDate.of(2027, 1, 2)).loungeProfiles.any { it.branchId == "rze-business-lounge" })
+        assertThrows(IllegalArgumentException::class.java) {
+            svc.recordLoungeVisit(user,request(requireNotNull(card.id),"rze-business-lounge"))
+        }
         assertThrows(io.tripventory.common.NotFoundException::class.java) { svc.recordLoungeVisit(other,request(requireNotNull(otherCard.id),branch)) }
         val receipt = svc.recordLoungeVisit(user,visit)
         assertEquals(origin.toString(),receipt.airportId)
@@ -486,7 +515,7 @@ class BriefingCommunityIntegrationTest {
         val secondCard = svc.createLoungeAccess(user,UserLoungeAccessDto(program="PRIORITY_PASS",alias="Another fixture"))
         jdbc.update("UPDATE flight_activity SET flight_status='CANCELLED' WHERE activity_id=?",flight)
         assertThrows(io.tripventory.common.NotFoundException::class.java) { svc.recordLoungeVisit(user,request(requireNotNull(secondCard.id),branch)) }
-        jdbc.update("UPDATE flight_activity SET flight_status='COMPLETED', actual_departure_local='2027-01-02 12:00:00', actual_departure_zone='Europe/Warsaw', actual_departure_offset='+01:00', actual_departure_at='2027-01-02T11:00:00Z', actual_arrival_local='2027-01-02 14:00:00', actual_arrival_zone='Europe/Rome', actual_arrival_offset='+01:00', actual_arrival_at='2027-01-02T13:00:00Z' WHERE activity_id=?",flight)
+        jdbc.update("UPDATE flight_activity SET flight_status='COMPLETED', actual_departure_local='2027-01-02 12:00:00', actual_departure_zone='Europe/Rome', actual_departure_offset='+01:00', actual_departure_at='2027-01-02T11:00:00Z', actual_arrival_local='2027-01-02 14:00:00', actual_arrival_zone='Europe/Warsaw', actual_arrival_offset='+01:00', actual_arrival_at='2027-01-02T13:00:00Z' WHERE activity_id=?",flight)
         assertThrows(io.tripventory.common.NotFoundException::class.java) { svc.recordLoungeVisit(user,request(requireNotNull(secondCard.id),branch)) }
         val dateOnly = UUID.randomUUID()
         jdbc.update("INSERT INTO activity(id,user_id,activity_type,status) VALUES (?,?,'FLIGHT','COMPLETED')",dateOnly,user)
@@ -496,7 +525,7 @@ class BriefingCommunityIntegrationTest {
             VALUES (?,?,'FLIGHT','MANUAL',?,'FR101',?,?,'DATE_ONLY','2027-01-01','2027-01-01','COMPLETED')
             """.trimIndent(),dateOnly,user,"fixture-$dateOnly",origin,destination)
         val dateReceipt = UserLoungeVisitDto(id=io.tripventory.shared.domain.briefing.linkedLoungeVisitId(
-            requireNotNull(secondCard.id),dateOnly.toString(),branch), accessId=requireNotNull(secondCard.id),airportIata="KRK",
+            requireNotNull(secondCard.id),dateOnly.toString(),branch), accessId=requireNotNull(secondCard.id),airportIata="MXP",
             branchId=branch,flightSegmentKey=dateOnly.toString(),visitedAt="2027-01-02T09:00:00Z")
         assertThrows(io.tripventory.common.NotFoundException::class.java) { svc.recordLoungeVisit(user,dateReceipt) }
     }

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-950",
+    "svgSha256": "7929a725cec8f80e1dcf253a167e04bcc11df0150f79ddce38885bd02315a124",
+    "placeSha256": "4c96b687cd2c72e645cb70b15d37f00b41d89bc0bd5411c95546bf60ec9dc82a",
+    "briefSha256": "ee136b8ab603cec4e1a9029ea803782647364b5919e1a1e56568b144bab729a9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2f989139f1149fbd6cedfa31cdf7e37339e59441f6f0e0a0bb4d40e30670415f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8067226890756303,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "dark timber royal house",
+            "steep thatched roof with crossed finials",
+            "stone courtyard under a large tree"
+        ],
+        "notes": "Crossed finials mark the ridge of the steep thatched roof above dark timber walls. A large tree stands beside the house over the pale stone court.",
+        "inputBinding": [
+            "7929a725cec8f80e1dcf253a167e04bcc11df0150f79ddce38885bd02315a124",
+            "4c96b687cd2c72e645cb70b15d37f00b41d89bc0bd5411c95546bf60ec9dc82a",
+            "ee136b8ab603cec4e1a9029ea803782647364b5919e1a1e56568b144bab729a9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2f989139f1149fbd6cedfa31cdf7e37339e59441f6f0e0a0bb4d40e30670415f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Royal Hill of Ambohimanga",
+                    "Le Morne Cultural Landscape",
+                    "Aapravasi Ghat",
+                    "Island of Mozambique",
+                    "The Medinas of the Historic Sultanates of the Comoros"
+                ],
+                "selectedCandidate": "Royal Hill of Ambohimanga",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Royal Hill of Ambohimanga",
+                "inputBinding": [
+                    "7929a725cec8f80e1dcf253a167e04bcc11df0150f79ddce38885bd02315a124",
+                    "4c96b687cd2c72e645cb70b15d37f00b41d89bc0bd5411c95546bf60ec9dc82a",
+                    "ee136b8ab603cec4e1a9029ea803782647364b5919e1a1e56568b144bab729a9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2f989139f1149fbd6cedfa31cdf7e37339e59441f6f0e0a0bb4d40e30670415f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "21908917c37957428c5db196972f9a4095ce038a2f23f06ac8a0d68ffc4916bb"
+            }
+        ]
+    }
+}

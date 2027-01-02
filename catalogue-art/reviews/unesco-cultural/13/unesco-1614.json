@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1614",
+  "placeSha256": "182565cd40e7c6e67021f018eeefcec130d52382719bdfda30dff2a3be01d750",
+  "briefSha256": "99fdf77559887159980b863b62c9fe1f95d03f5248ea0e6f28a4425d63964a89",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1614-001",
+    "rationale": "Exhibition grounds 1901, 1908, 1914 (1614-001) — The copper crest rises like an open hand above the exhibition grounds."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Darmstadt_2014-07-19s.jpg",
+      "title": "Darmstadt 2014-07-19s.jpg",
+      "author": "Maulaff",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Darmstadt 2014-07-19s.jpg — Maulaff, CC BY-SA 4.0",
+      "features": [
+        "five rounded copper roof fingers stepping up to a tall centre",
+        "tall brick shaft with corner window bands",
+        "square sundial panel on the narrow face"
+      ],
+      "representativeComponent": "Exhibition grounds 1901, 1908, 1914 (1614-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1614-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sonnenuhr_Hochzeitsturm.jpg",
+      "title": "Sonnenuhr Hochzeitsturm.jpg",
+      "author": "Martin Kraft",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sonnenuhr Hochzeitsturm.jpg — Martin Kraft, CC BY-SA 3.0",
+      "features": [
+        "square sundial panel on the narrow face"
+      ],
+      "representativeComponent": "Exhibition grounds 1901, 1908, 1914 (1614-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1614-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2010_Winter_Mathildenhoehe.jpg",
+      "title": "2010 Winter Mathildenhoehe.jpg",
+      "author": "Stefan Oemisch",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2010 Winter Mathildenhoehe.jpg — Stefan Oemisch, CC BY-SA 4.0",
+      "features": [
+        "five rounded copper roof fingers stepping up to a tall centre",
+        "tall brick shaft with corner window bands"
+      ],
+      "representativeComponent": "Exhibition grounds 1901, 1908, 1914 (1614-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1614-001"
+    }
+  ]
+}

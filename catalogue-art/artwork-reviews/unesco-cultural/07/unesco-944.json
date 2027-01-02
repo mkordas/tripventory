@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-944",
+    "svgSha256": "06c0627adbdb78dbf533fa10eb891e1ca17d962adc6ed14c6eceb98c1674f2a7",
+    "placeSha256": "8d1453769b76d6e71babf7e8a0ca6a044d18b8de5d565c41a713394d8062d896",
+    "briefSha256": "92cd043f417697d0ee3538e8684f972435a1e994076a089f661e7d66a6d6af6f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a4d394634668bab84796a6e6eeef8a1a65ccab40a1f8c675f17fa49caec05eb9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.734375,
+        "nearestArtKey": "unesco-1561",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "short steam engine with a tall stack and round boiler face",
+            "blue passenger coach",
+            "tight bend in the hillside railway"
+        ],
+        "notes": "The short engine turns toward us with a round boiler face and tall chimney. Its blue coach swings left behind it and the track curves sharply across the foreground.",
+        "inputBinding": [
+            "06c0627adbdb78dbf533fa10eb891e1ca17d962adc6ed14c6eceb98c1674f2a7",
+            "8d1453769b76d6e71babf7e8a0ca6a044d18b8de5d565c41a713394d8062d896",
+            "92cd043f417697d0ee3538e8684f972435a1e994076a089f661e7d66a6d6af6f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a4d394634668bab84796a6e6eeef8a1a65ccab40a1f8c675f17fa49caec05eb9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "irregular overhanging sandstone ceiling",
+                    "curving spire clustered with smaller ascending ribs",
+                    "broad stone stairways to the Ganges",
+                    "hemispherical mound with a fenced summit and parasol",
+                    "short steam engine with a tall stack and round boiler face"
+                ],
+                "selectedCandidate": "short steam engine with a tall stack and round boiler face",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "short steam engine with a tall stack and round boiler face",
+                "inputBinding": [
+                    "06c0627adbdb78dbf533fa10eb891e1ca17d962adc6ed14c6eceb98c1674f2a7",
+                    "8d1453769b76d6e71babf7e8a0ca6a044d18b8de5d565c41a713394d8062d896",
+                    "92cd043f417697d0ee3538e8684f972435a1e994076a089f661e7d66a6d6af6f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a4d394634668bab84796a6e6eeef8a1a65ccab40a1f8c675f17fa49caec05eb9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "22559f6ebe12cbe655f2c66c1dd7986f6f8c6d073f6ada309a23a2657c742855"
+            }
+        ]
+    }
+}

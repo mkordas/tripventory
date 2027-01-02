@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-598",
+    "svgSha256": "ae83e1d7130c5edb5060242d751d52b23689200f26f658473f0b04c1dcfe8caa",
+    "placeSha256": "0145f589cc606cf5ca5eaf8dfe704315a0662e3cdf9a5c855dfe5275cbfc4f89",
+    "briefSha256": "11d00ee5b98d4113e2efe25367f6d139adf557bb88861c2bcc1775f755a1c7ba",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e3588bf4409635cf109e0d87324e299c0d8c5f0d682ac73a38df36c066995082",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8396501457725948,
+        "nearestArtKey": "unesco-573",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "swept shingle roof and pointed drum of St George",
+            "blue and red exterior fresco bands between stone buttresses",
+            "wooded hillside"
+        ],
+        "notes": "The swept eaves and pointed tower roof overhang blue wall panels crossed by red bands between pale buttresses, against wooded slopes.",
+        "inputBinding": [
+            "ae83e1d7130c5edb5060242d751d52b23689200f26f658473f0b04c1dcfe8caa",
+            "0145f589cc606cf5ca5eaf8dfe704315a0662e3cdf9a5c855dfe5275cbfc4f89",
+            "11d00ee5b98d4113e2efe25367f6d139adf557bb88861c2bcc1775f755a1c7ba",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e3588bf4409635cf109e0d87324e299c0d8c5f0d682ac73a38df36c066995082",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high stepped church roofs inside ring walls",
+                    "needle spire over an open timber belfry",
+                    "paired openings of the present reconstructed Porta Praetoria",
+                    "Sighișoara clock face below a gallery and pinnacled roof",
+                    "swept shingle roof and pointed drum of St George"
+                ],
+                "selectedCandidate": "swept shingle roof and pointed drum of St George",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "swept shingle roof and pointed drum of St George",
+                "inputBinding": [
+                    "ae83e1d7130c5edb5060242d751d52b23689200f26f658473f0b04c1dcfe8caa",
+                    "0145f589cc606cf5ca5eaf8dfe704315a0662e3cdf9a5c855dfe5275cbfc4f89",
+                    "11d00ee5b98d4113e2efe25367f6d139adf557bb88861c2bcc1775f755a1c7ba",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e3588bf4409635cf109e0d87324e299c0d8c5f0d682ac73a38df36c066995082",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ee5dacd600110ca39917f6e313b6abaeaa5864027b09e4f530509d62d23d9eb3"
+            }
+        ]
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1052",
+  "placeSha256": "87155f227a0aa9f0a54322df45719c412bb729633380b0c1dd75a3d2787e18f6",
+  "briefSha256": "acfc16671761240a3c30d5f5c3d82b7236b8f962b8524e95dd9b12182fe52b54",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:VT16_PD_zahrada.jpg",
+      "title": "VT16 PD zahrada.jpg",
+      "author": "Petr1987",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "VT16 PD zahrada.jpg — Petr1987, CC BY-SA 4.0",
+      "features": [
+        "deep horizontal terrace fascia over a glass wall",
+        "recessed rectangular upper storey",
+        "stair descending into the garden at left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Villa_Tugendhat%2C_Brno.jpg",
+      "title": "Villa Tugendhat, Brno.jpg",
+      "author": "Thomas Ledl",
+      "licence": "CC BY 4.0",
+      "attribution": "Villa Tugendhat, Brno.jpg — Thomas Ledl, CC BY 4.0",
+      "features": [
+        "deep horizontal terrace fascia over a glass wall",
+        "recessed rectangular upper storey",
+        "stair descending into the garden at left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

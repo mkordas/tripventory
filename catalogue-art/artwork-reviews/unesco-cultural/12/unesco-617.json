@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-617",
+    "svgSha256": "942d7fbd8d795eed3874f0174ad3c0c191cabbd574cb07fd8f423c74513af6ef",
+    "placeSha256": "f83a43d9731cea5f6f5621e327c0914756653a03dd01b23ff1f18dba14d5fbde",
+    "briefSha256": "bc205838340d327c7e8cc4c2dafe6c84215f800729b3e6cc40b96f7dec7f5c05",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3bff0c9f53d33fd157e73abb58c3f975beec1edc7412292d3927461a792c6918",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7543859649122807,
+        "nearestArtKey": "sight-corsica",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "painted cylindrical castle tower",
+            "open gallery below a stepped lantern roof",
+            "overlapping pitched roofs"
+        ],
+        "notes": "The painted round shaft rises over overlapping red pitched roofs. Dark gallery openings wrap beneath the tiered lantern and pointed cap.",
+        "inputBinding": [
+            "942d7fbd8d795eed3874f0174ad3c0c191cabbd574cb07fd8f423c74513af6ef",
+            "f83a43d9731cea5f6f5621e327c0914756653a03dd01b23ff1f18dba14d5fbde",
+            "bc205838340d327c7e8cc4c2dafe6c84215f800729b3e6cc40b96f7dec7f5c05",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3bff0c9f53d33fd157e73abb58c3f975beec1edc7412292d3927461a792c6918",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Charles Bridge",
+                    "Historic Centre of Český Krumlov",
+                    "Jewish Quarter and St Procopius' Basilica in Třebíč",
+                    "Holašovice Historic Village",
+                    "Historic Centre of Telč"
+                ],
+                "selectedCandidate": "Historic Centre of Český Krumlov",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Historic Centre of Český Krumlov",
+                "inputBinding": [
+                    "942d7fbd8d795eed3874f0174ad3c0c191cabbd574cb07fd8f423c74513af6ef",
+                    "f83a43d9731cea5f6f5621e327c0914756653a03dd01b23ff1f18dba14d5fbde",
+                    "bc205838340d327c7e8cc4c2dafe6c84215f800729b3e6cc40b96f7dec7f5c05",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3bff0c9f53d33fd157e73abb58c3f975beec1edc7412292d3927461a792c6918",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a95298129c31be43aab12ef13fbfbd58218d418a4918d62d46bc4ff31154a448"
+            }
+        ]
+    }
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-351",
+  "placeSha256": "e0a3d2e1214fd5bc09c3fba9255a5b985fd02d04f1751186a815901174461fff",
+  "briefSha256": "1f81a909add049bad9ab4930f5800aa44948a3e27dae48495935b7facfe42744",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "351-001",
+    "rationale": "Church of Ayios Nikolaos (St. Nicholas) tis Steyis (351-001) — The church shelters under a single dominant roof with recessed openings below its uneven eave."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Agios_Nikolaos_tis_Stegis.JPG",
+      "title": "Agios Nikolaos tis Stegis.JPG",
+      "author": "Benutzer:Coranton. Coranton at German Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Agios Nikolaos tis Stegis.JPG — Benutzer:Coranton. Coranton at German Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "broad sloping roof with a low overhanging eave",
+        "arched opening under the left end",
+        "paired ground-level doorways in a mottled stone wall"
+      ],
+      "representativeComponent": "Church of Ayios Nikolaos (St. Nicholas) tis Steyis (351-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "351-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kakopetria_Kirche_Agios_Nikolaos_tis_Stegis_2.jpg",
+      "title": "Kakopetria Kirche Agios Nikolaos tis Stegis 2.jpg",
+      "author": "Zairon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kakopetria Kirche Agios Nikolaos tis Stegis 2.jpg — Zairon, CC BY-SA 4.0",
+      "features": [
+        "broad sloping roof with a low overhanging eave",
+        "arched opening under the left end",
+        "paired ground-level doorways in a mottled stone wall"
+      ],
+      "representativeComponent": "Church of Ayios Nikolaos (St. Nicholas) tis Steyis (351-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "351-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Agios_Nikolaos_tis_Stegis_2014.jpg",
+      "title": "Agios Nikolaos tis Stegis 2014.jpg",
+      "author": "Daryona",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Agios Nikolaos tis Stegis 2014.jpg — Daryona, CC BY-SA 3.0",
+      "features": [
+        "broad sloping roof with a low overhanging eave",
+        "arched opening under the left end",
+        "paired ground-level doorways in a mottled stone wall"
+      ],
+      "representativeComponent": "Church of Ayios Nikolaos (St. Nicholas) tis Steyis (351-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "351-001"
+    }
+  ]
+}

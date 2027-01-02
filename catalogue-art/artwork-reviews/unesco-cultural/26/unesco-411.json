@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-411",
+    "svgSha256": "5b443e9d1303429e4d1cdcf1081e92c2f0ec27cb345b4e90467bd6726146268c",
+    "placeSha256": "8a6e3a3c71b43a6e0237f39f08fba1650a196bcfee402d0749d0996320a70a36",
+    "briefSha256": "d797186191146fe366b579c7d888f8d988c59a1d1742efd01415c473e9fbb83a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e217af5c39dc4b30ca0dd974547028492eafac60865e3b8624a43c4b37eac470",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8428927680798005,
+        "nearestArtKey": "unesco-1001",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad stepped pyramid with straight central flight",
+            "long roofed summit temple with five openings",
+            "dense forest rising behind"
+        ],
+        "notes": "A straight stair crosses broad stepped terraces to five dark openings under one long roof. Dense foliage frames the temple.",
+        "inputBinding": [
+            "5b443e9d1303429e4d1cdcf1081e92c2f0ec27cb345b4e90467bd6726146268c",
+            "8a6e3a3c71b43a6e0237f39f08fba1650a196bcfee402d0749d0996320a70a36",
+            "d797186191146fe366b579c7d888f8d988c59a1d1742efd01415c473e9fbb83a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e217af5c39dc4b30ca0dd974547028492eafac60865e3b8624a43c4b37eac470",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient Maya City and Protected Tropical Forests of Calakmul, Campeche",
+                    "Historic Fortified Town of Campeche",
+                    "Pre-Hispanic Town of Uxmal",
+                    "Pre-Hispanic City and National Park of Palenque",
+                    "Historic Monuments Zone of Tlacotalpan"
+                ],
+                "selectedCandidate": "Pre-Hispanic City and National Park of Palenque",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Pre-Hispanic City and National Park of Palenque",
+                "inputBinding": [
+                    "5b443e9d1303429e4d1cdcf1081e92c2f0ec27cb345b4e90467bd6726146268c",
+                    "8a6e3a3c71b43a6e0237f39f08fba1650a196bcfee402d0749d0996320a70a36",
+                    "d797186191146fe366b579c7d888f8d988c59a1d1742efd01415c473e9fbb83a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e217af5c39dc4b30ca0dd974547028492eafac60865e3b8624a43c4b37eac470",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "154cdd30b25b8960d84e0cc9f9268c0237ce4babb1643684ae448c4bfa2fd105"
+            }
+        ]
+    }
+}

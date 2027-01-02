@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1768",
+    "svgSha256": "4e613e6fcdd17053b6820045c12f9da0e9fddd19f8b879cb174bb8c34d11ce55",
+    "placeSha256": "1bac217157840742c73a0ea896d0fcd9c5645522a455f37defb2d23345d8b903",
+    "briefSha256": "bd83f96766f0170dc77fe1b01e8a23cd29db1ed6520cfa5fb6d397846752c8d9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a452412d7361f1edb2a91c32d65c58532eab1b04a5587f286df69d39be1b7c67",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7690288713910761,
+        "nearestArtKey": "sight-gotland",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "Friday Mosque of Moroni with square green-capped minaret",
+            "two arched galleries",
+            "low historic waterfront"
+        ],
+        "notes": "The single square minaret with its green cap rises above two superimposed arched galleries. A low waterfront continues to the right above blue water.",
+        "inputBinding": [
+            "4e613e6fcdd17053b6820045c12f9da0e9fddd19f8b879cb174bb8c34d11ce55",
+            "1bac217157840742c73a0ea896d0fcd9c5645522a455f37defb2d23345d8b903",
+            "bd83f96766f0170dc77fe1b01e8a23cd29db1ed6520cfa5fb6d397846752c8d9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a452412d7361f1edb2a91c32d65c58532eab1b04a5587f286df69d39be1b7c67",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Friday Mosque of Moroni with square green-capped minaret",
+                    "ornate carved Swahili door",
+                    "coral-stone Great Mosque ruins",
+                    "dark timber royal house",
+                    "seaward bastion and long masonry wall"
+                ],
+                "selectedCandidate": "Friday Mosque of Moroni with square green-capped minaret",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Friday Mosque of Moroni with square green-capped minaret",
+                "inputBinding": [
+                    "4e613e6fcdd17053b6820045c12f9da0e9fddd19f8b879cb174bb8c34d11ce55",
+                    "1bac217157840742c73a0ea896d0fcd9c5645522a455f37defb2d23345d8b903",
+                    "bd83f96766f0170dc77fe1b01e8a23cd29db1ed6520cfa5fb6d397846752c8d9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a452412d7361f1edb2a91c32d65c58532eab1b04a5587f286df69d39be1b7c67",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5217d105e7e9285ac3f18f2a0db0538da8b379bcb64bdde04f0129bae9707e4f"
+            }
+        ]
+    }
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1425",
+  "placeSha256": "cd570b9a66d62f90b6ef39cd309a932fa43763ddcc38d12daa5363ad2b8157ae",
+  "briefSha256": "6858a531ebf449085579f6b4ae80964256f5d515ec695be89a8dc49ea76145f8",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1425-001",
+    "rationale": "Les climats du vignoble de Bourgogne (1425-001), Clos de Vougeot — The wall and the rows meet near the paired roofs above the vineyard."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vineyards_Vougeot.jpg",
+      "title": "Vineyards Vougeot.jpg",
+      "author": "Urban",
+      "licence": "Public Domain",
+      "attribution": "Vineyards Vougeot.jpg — Urban, Public domain",
+      "features": [
+        "parallel rows of vines converging on a twin-towered stone château"
+      ],
+      "representativeComponent": "Les climats du vignoble de Bourgogne (1425-001), Clos de Vougeot",
+      "componentScope": "COMPONENT",
+      "componentRef": "1425-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_du_Clos_Vougeot.jpg",
+      "title": "Panorama du Clos Vougeot.jpg",
+      "author": "Nyco",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Panorama du Clos Vougeot.jpg — Nyco, CC BY-SA 3.0",
+      "features": [
+        "parallel rows of vines converging on a twin-towered stone château",
+        "low vineyard wall following the edge of the vines"
+      ],
+      "representativeComponent": "Les climats du vignoble de Bourgogne (1425-001), Clos de Vougeot",
+      "componentScope": "COMPONENT",
+      "componentRef": "1425-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vineyards_vougeot2.jpg",
+      "title": "Vineyards vougeot2.jpg",
+      "author": "Urban",
+      "licence": "Public Domain",
+      "attribution": "Vineyards vougeot2.jpg — Urban, Public domain",
+      "features": [
+        "parallel rows of vines converging on a twin-towered stone château",
+        "sloping parcels behind the roofs"
+      ],
+      "representativeComponent": "Les climats du vignoble de Bourgogne (1425-001), Clos de Vougeot",
+      "componentScope": "COMPONENT",
+      "componentRef": "1425-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_vougeot.jpg",
+      "title": "Château vougeot.jpg",
+      "author": "Urban",
+      "licence": "Public Domain",
+      "attribution": "Château vougeot.jpg — Urban, Public domain",
+      "features": [
+        "parallel rows of vines converging on a twin-towered stone château"
+      ],
+      "representativeComponent": "Les climats du vignoble de Bourgogne (1425-001), Clos de Vougeot",
+      "componentScope": "COMPONENT",
+      "componentRef": "1425-001"
+    }
+  ]
+}

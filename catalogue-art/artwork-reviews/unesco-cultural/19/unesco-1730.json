@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1730",
+    "svgSha256": "37d8cd28e20bafadd20728d38d1f1981742e38381732b084cd377bbdc7917863",
+    "placeSha256": "409de8042f42d5cb69d1826e018b61b442e53a156b069a1264e43ac54914b9ec",
+    "briefSha256": "ce3c8673e90000b50f50e786d961b14bf3576d81eb5a74d4c67f47530b8ccdfa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "eecd5253ea7c092f43fec0be453545bef54d700da8867265e89e8092f7eb717d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8279816513761468,
+        "nearestArtKey": "sight-sicily",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "small rectangular chamber openings in rock",
+            "low uneven stone rim",
+            "rounded forecourt with a rock step"
+        ],
+        "notes": "Two rectangular entrances are cut beneath an irregular low rock edge. A distinct stone step descends into the rounded forecourt.",
+        "inputBinding": [
+            "37d8cd28e20bafadd20728d38d1f1981742e38381732b084cd377bbdc7917863",
+            "409de8042f42d5cb69d1826e018b61b442e53a156b069a1264e43ac54914b9ec",
+            "ce3c8673e90000b50f50e786d961b14bf3576d81eb5a74d4c67f47530b8ccdfa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "eecd5253ea7c092f43fec0be453545bef54d700da8867265e89e8092f7eb717d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "grass-covered circular tumuli on cut stone drums",
+                    "small rectangular chamber openings in rock",
+                    "broken elliptical amphitheatre outer wall",
+                    "broad truncated mass of the nuraghe",
+                    "standing Oceanus under a tall arch"
+                ],
+                "selectedCandidate": "small rectangular chamber openings in rock",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "small rectangular chamber openings in rock",
+                "inputBinding": [
+                    "37d8cd28e20bafadd20728d38d1f1981742e38381732b084cd377bbdc7917863",
+                    "409de8042f42d5cb69d1826e018b61b442e53a156b069a1264e43ac54914b9ec",
+                    "ce3c8673e90000b50f50e786d961b14bf3576d81eb5a74d4c67f47530b8ccdfa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "eecd5253ea7c092f43fec0be453545bef54d700da8867265e89e8092f7eb717d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "751b7e1154fed1b824e3db54e2f692d26afb2616a9facba4ba11c060c34766f7"
+            }
+        ]
+    }
+}

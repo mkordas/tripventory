@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-cave-of-crystals",
+  "placeSha256": "791971c4dce245ea696bc40caab519d9c437df2a7038792216abb24c6b0145f1",
+  "briefSha256": "cf3a7fee04d93184ccac18c999f85da3a8e1dfe8bed1d906998b38a8c6969c9b",
+  "author": "Codex /root/pac8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cristales_cueva_de_Naica.JPG",
+      "title": "Cristales cueva de Naica.JPG",
+      "author": "Alexander Van Driessche",
+      "licence": "CC BY 3.0",
+      "attribution": "Cristales cueva de Naica.JPG — Alexander Van Driessche, CC BY 3.0",
+      "features": [
+        "huge intersecting translucent gypsum beams",
+        "angular crystal tips",
+        "dark cavern wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gypsum-54542.jpg",
+      "title": "Gypsum-54542.jpg",
+      "author": "Rob Lavinsky, iRocks.com",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gypsum-54542.jpg — Rob Lavinsky, iRocks.com – CC-BY-SA-3.0",
+      "features": [
+        "angular crystal tips"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

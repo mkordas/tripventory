@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-635",
+    "svgSha256": "460405c3db339baea75ab981c88998ca85381a3fa0e4bb0fcbaf83be81b0e886",
+    "placeSha256": "1b280fd951ccf55980e68c2654cf98049aad1f3e43d26e176fec4e768cf8ae5a",
+    "briefSha256": "eeb9100bed8b69305f133aab62e73b3e3f4b74c340e3d34698f078c1aa8f9f89",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2f820b4794fd20914658d2c91894f38886059df3af6ae4158f7e2618a71b6739",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7846153846153846,
+        "nearestArtKey": "unesco-1067",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "five pointed portals across a broad front",
+            "unequal square towers",
+            "projecting buttress on the right"
+        ],
+        "notes": "Five pointed entries step up to the middle below unequal square towers. The right buttress spans a clear opening.",
+        "inputBinding": [
+            "460405c3db339baea75ab981c88998ca85381a3fa0e4bb0fcbaf83be81b0e886",
+            "1b280fd951ccf55980e68c2654cf98049aad1f3e43d26e176fec4e768cf8ae5a",
+            "eeb9100bed8b69305f133aab62e73b3e3f4b74c340e3d34698f078c1aa8f9f89",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2f820b4794fd20914658d2c91894f38886059df3af6ae4158f7e2618a71b6739",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Bourges Cathedral",
+                    "Fortifications of Vauban",
+                    "Vézelay, Church and Hill",
+                    "The Loire Valley between Sully-sur-Loire and Chalonnes",
+                    "Abbey Church of Saint-Savin sur Gartempe"
+                ],
+                "selectedCandidate": "Bourges Cathedral",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Bourges Cathedral",
+                "inputBinding": [
+                    "460405c3db339baea75ab981c88998ca85381a3fa0e4bb0fcbaf83be81b0e886",
+                    "1b280fd951ccf55980e68c2654cf98049aad1f3e43d26e176fec4e768cf8ae5a",
+                    "eeb9100bed8b69305f133aab62e73b3e3f4b74c340e3d34698f078c1aa8f9f89",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2f820b4794fd20914658d2c91894f38886059df3af6ae4158f7e2618a71b6739",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cddff0dd2f8d4981e7a8bb6ea49efa81afe1833ace7330e9f908bb280a51bc9b"
+            }
+        ]
+    }
+}

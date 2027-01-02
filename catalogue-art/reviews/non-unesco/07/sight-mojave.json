@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mojave",
+  "placeSha256": "1fe1ca1b95fcbe2b08781a2e93be0f95bd9d5b75f3384ee1a7492b3142538e8d",
+  "briefSha256": "f09ea4d69a5ee745c97049682c25466a84379216efd0942a00bd711ed1b81b96",
+  "author": "Codex /root/south7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Joshua_Tree_-_Cyclops_%2B_Potato_Head_-_Sunrise.jpg",
+      "title": "Joshua Tree - Cyclops + Potato Head - Sunrise.jpg",
+      "author": "Jarek Tuszyński",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Joshua Tree - Cyclops + Potato Head - Sunrise.jpg — Jarek Tuszyński, CC BY-SA 3.0",
+      "features": [
+        "branching Joshua trees",
+        "rounded rock piles",
+        "dry desert ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Joshua_Tree_01.jpg",
+      "title": "Joshua Tree 01.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Joshua Tree 01.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "branching Joshua trees",
+        "dry desert ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Giant_Marbles_in_Joshua_Tree_National_Park.jpg",
+      "title": "Giant Marbles in Joshua Tree National Park.jpg",
+      "author": "Brocken Inaglory",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Giant Marbles in Joshua Tree National Park.jpg — Brocken Inaglory, CC BY-SA 3.0",
+      "features": [
+        "rounded rock piles"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

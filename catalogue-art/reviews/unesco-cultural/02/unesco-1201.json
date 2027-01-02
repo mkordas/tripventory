@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1201",
+  "placeSha256": "db3f38ea2838d0d3514ce6721a040c2757b93e7dea1a8ed780535a0931de5697",
+  "briefSha256": "e10beb225855833c0510b50f1c45e6610c508c480567a5f070de421e1c991bc3",
+  "author": "Codex /root/west10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mulanje_Massif.jpg",
+      "title": "Mulanje Massif.jpg",
+      "author": "Akerbeltz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mulanje Massif.jpg — Akerbeltz, CC BY-SA 4.0",
+      "features": [
+        "long granite massif with a stepped crest",
+        "steep shadowed flanks",
+        "wooded lower slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mulanje_Mountain_02.jpg",
+      "title": "Mulanje Mountain 02.jpg",
+      "author": "Akerbeltz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mulanje Mountain 02.jpg — Akerbeltz, CC BY-SA 4.0",
+      "features": [
+        "steep shadowed flanks",
+        "wooded lower slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mulanje_Mountain_from_Likhubula.jpg",
+      "title": "Mulanje Mountain from Likhubula.jpg",
+      "author": "Akerbeltz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mulanje Mountain from Likhubula.jpg — Akerbeltz, CC BY-SA 4.0",
+      "features": [
+        "steep shadowed flanks",
+        "wooded lower slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

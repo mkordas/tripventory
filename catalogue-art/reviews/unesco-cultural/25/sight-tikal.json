@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-tikal",
+  "placeSha256": "f313cce083ff3706084edf0ae364a5ac3f2c4bc1a3921f167b10fee55cd7ec99",
+  "briefSha256": "9ff33db51a28b8ae5dc599c6ebfd8ed3e0073594e8b2418ef00e826b7e4f0186",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tikal_3.jpg",
+      "title": "Tikal 3.jpg",
+      "author": "Mundo Maya",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tikal 3.jpg — Mundo Maya, CC BY-SA 4.0",
+      "features": [
+        "nine steeply stacked terraces of Temple I",
+        "tall roof comb over a dark doorway",
+        "long central stair against forest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tikal-Plaza-And-North-Acropolis.jpg",
+      "title": "Tikal-Plaza-And-North-Acropolis.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tikal-Plaza-And-North-Acropolis.jpg — Bjørn Christian Tørrissen, CC BY-SA 3.0",
+      "features": [
+        "nine steeply stacked terraces of Temple I",
+        "tall roof comb over a dark doorway",
+        "long central stair against forest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

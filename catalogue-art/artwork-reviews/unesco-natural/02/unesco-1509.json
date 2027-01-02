@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1509",
+    "svgSha256": "ddcb67f2a6a3ac8999815ffa42a8acd94a036554312d5f3bf5d7b92a1eb00055",
+    "placeSha256": "b203db04a52333b8110c4f527f93fa422c9beac4a8c8c3e5e2373226079d44a2",
+    "briefSha256": "fe691a91afff8fbc084de1dd029ec620f34cd776d9e38ec107a1c12793f37795",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5b6413adbd79b7988fc082ac0c6a0460c3562457d7adc918f045164651400751",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8376068376068376,
+        "nearestArtKey": "unesco-385",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "golden snub-nosed monkey cradling an infant",
+            "short blue face with pale muzzle",
+            "misty forest trunks"
+        ],
+        "notes": "Misty grey forest trunks flank the pair even at icon size. The golden adult has a short blue face and pale muzzle and cradles the infant across its chest.",
+        "inputBinding": [
+            "ddcb67f2a6a3ac8999815ffa42a8acd94a036554312d5f3bf5d7b92a1eb00055",
+            "b203db04a52333b8110c4f527f93fa422c9beac4a8c8c3e5e2373226079d44a2",
+            "fe691a91afff8fbc084de1dd029ec620f34cd776d9e38ec107a1c12793f37795",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5b6413adbd79b7988fc082ac0c6a0460c3562457d7adc918f045164651400751",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep blunt tower rising from a spur",
+                    "golden snub-nosed monkey cradling an infant",
+                    "massive natural arch cut into a high cliff",
+                    "broad red cliffs with rounded wooded caps",
+                    "freestanding groups of narrow sandstone pillars"
+                ],
+                "selectedCandidate": "golden snub-nosed monkey cradling an infant",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "golden snub-nosed monkey cradling an infant",
+                "inputBinding": [
+                    "ddcb67f2a6a3ac8999815ffa42a8acd94a036554312d5f3bf5d7b92a1eb00055",
+                    "b203db04a52333b8110c4f527f93fa422c9beac4a8c8c3e5e2373226079d44a2",
+                    "fe691a91afff8fbc084de1dd029ec620f34cd776d9e38ec107a1c12793f37795",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5b6413adbd79b7988fc082ac0c6a0460c3562457d7adc918f045164651400751",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4ed75a7cc8499b9873851479764f812259686beb41693b764538db997803537e"
+            }
+        ]
+    }
+}

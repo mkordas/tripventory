@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-524",
+  "placeSha256": "6a411a43edd12d537bab7528ab857146925ae27a04c40d79fb4254a8965f3af8",
+  "briefSha256": "3a192698b485bd0231478173370593c1fda7784d037a43dd6ea212cc1d0daa8e",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:003_Front_View_%2833709016166%29.jpg",
+      "title": "003 Front View (33709016166).jpg",
+      "author": "Photo Dharma from Sadao, Thailand",
+      "licence": "CC BY 2.0",
+      "attribution": "003 Front View (33709016166).jpg — Photo Dharma from Sadao, Thailand, CC BY 2.0",
+      "features": [
+        "hemispherical mound with a fenced summit and parasol",
+        "torana with three crossbars",
+        "balustrade wrapping the mound"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:East_Gateway_-_Stupa_1_-_Sanchi_Hill_2013-02-21_4398.JPG",
+      "title": "East Gateway - Stupa 1 - Sanchi Hill 2013-02-21 4398.JPG",
+      "author": "Biswarup Ganguly",
+      "licence": "CC BY 3.0",
+      "attribution": "East Gateway - Stupa 1 - Sanchi Hill 2013-02-21 4398.JPG — Biswarup Ganguly, CC BY 3.0",
+      "features": [
+        "torana with three crossbars",
+        "balustrade wrapping the mound"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

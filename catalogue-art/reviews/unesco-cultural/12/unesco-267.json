@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-267",
+  "placeSha256": "00e3b03b1bace6f537110e574cd610a94a4d1f0db76880016d0a89ecf9607231",
+  "briefSha256": "c98f05f361c38195e37504ba1db02eaad240cbd0a9a22c683ee390340dee77c4",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zytglogge_01.jpg",
+      "title": "Zytglogge 01.jpg",
+      "author": "Mike Lehmann (Mike Switzerland)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Zytglogge 01.jpg — Mike Lehmann (Mike Switzerland), CC BY-SA 3.0",
+      "features": [
+        "large round clock below a flared roof and slender spire",
+        "smaller astronomical dial",
+        "arched passage at street level"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zytglogge_east_facade_2007.jpg",
+      "title": "Zytglogge east facade 2007.jpg",
+      "author": "Sandstein",
+      "licence": "Public Domain",
+      "attribution": "Zytglogge east facade 2007.jpg — Sandstein, Public Domain",
+      "features": [
+        "large round clock below a flared roof and slender spire",
+        "smaller astronomical dial",
+        "arched passage at street level"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

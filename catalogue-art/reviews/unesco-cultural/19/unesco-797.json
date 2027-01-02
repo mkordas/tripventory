@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-797",
+  "placeSha256": "f28e9766759220ff6df8348b85206a5714872fe1c090f2917bc198058a5effcd",
+  "briefSha256": "5a2dcef79e2c5a3f281b3946157e1691dd33184342342affb695bfa416431184",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arena-XE3F2406a.jpg",
+      "title": "Arena-XE3F2406a.jpg",
+      "author": "Claconvr",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Arena-XE3F2406a.jpg — Claconvr, CC BY-SA 4.0",
+      "features": [
+        "low curving double arcade of Verona Arena",
+        "short raised outer wall remnant at one end",
+        "open paved square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arena_Anfiteatro.XE3F1912a.jpg",
+      "title": "Arena Anfiteatro.XE3F1912a.jpg",
+      "author": "Claconvr",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Arena Anfiteatro.XE3F1912a.jpg — Claconvr, CC BY-SA 4.0",
+      "features": [
+        "low curving double arcade of Verona Arena",
+        "open paved square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-352",
+  "placeSha256": "3ace842e5fae6d2f088490dc8dbe6447717b5a16949cbeff93c7a421040d2242",
+  "briefSha256": "4002e99d55f064ed3f3974ef1b61c85ed3696b36f66025243e6f7f05f39e7959",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "352-001",
+    "rationale": "Hjemmeluft (352bis-001, catalogue 352-001) — An antlered outline marks the shore rock above the fjord."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alta-Carvings-2012-07-17-12-15-018.jpg",
+      "title": "Alta-Carvings-2012-07-17-12-15-018.jpg",
+      "author": "Karl Brodowsky",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Alta-Carvings-2012-07-17-12-15-018.jpg — Karl Brodowsky, CC BY-SA 3.0",
+      "features": [
+        "antlered reindeer profile with slender pecked legs on an open rock slab",
+        "fissures across the sloping stone"
+      ],
+      "representativeComponent": "Hjemmeluft (352bis-001, catalogue 352-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "352-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RockCarvings_in_Alta.jpg",
+      "title": "RockCarvings in Alta.jpg",
+      "author": "Andreas Haldorsen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "RockCarvings in Alta.jpg — Andreas Haldorsen, CC BY-SA 3.0",
+      "features": [
+        "antlered reindeer profile with slender pecked legs on an open rock slab"
+      ],
+      "representativeComponent": "Hjemmeluft (352bis-001, catalogue 352-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "352-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:AltaRockCarvingsMuseum.jpg",
+      "title": "AltaRockCarvingsMuseum.jpg",
+      "author": "Uspn at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "AltaRockCarvingsMuseum.jpg — Uspn at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "fissures across the sloping stone",
+        "fjord edge beneath a low hill"
+      ],
+      "representativeComponent": "Hjemmeluft (352bis-001, catalogue 352-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "352-001"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-25",
+  "placeSha256": "a1d9de2ce6e97e6b7fdecca5231d18893b5c65c65d5233fdae4e04784a420861",
+  "briefSha256": "54bcf273d10fa37ed798f2ffcbc9bc541089542ecbfd622f3dd457a9a8fc4eed",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Djoudj_ile_pelican.jpg",
+      "title": "Djoudj ile pelican.jpg",
+      "author": "Manu25",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Djoudj ile pelican.jpg — Manu25, CC BY-SA 4.0",
+      "features": [
+        "great white pelicans with long pouched bills",
+        "folded wings above a low island",
+        "ripples at the island edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_white_pelican_%28Pelecanus_onocrotalus%29.jpg",
+      "title": "Great white pelican (Pelecanus onocrotalus).jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Great white pelican (Pelecanus onocrotalus).jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "great white pelicans with long pouched bills",
+        "folded wings above a low island"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:013_Great_white_pelican_close-up_in_Walvis_bay_Photo_by_Giles_Laurent.jpg",
+      "title": "013 Great white pelican close-up in Walvis bay Photo by Giles Laurent.jpg",
+      "author": "Giles Laurent",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "013 Great white pelican close-up in Walvis bay Photo by Giles Laurent.jpg — Giles Laurent, CC BY-SA 4.0",
+      "features": [
+        "great white pelicans with long pouched bills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

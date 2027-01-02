@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1142",
+  "placeSha256": "48b65090f6b30731cbf3421502f7609321ddd702b07ce42d6c3073df8fa99cdf",
+  "briefSha256": "9c41431dbc2faecb260f8009600d9a70f9c38f14ae3dd3d64f513c7f9529815e",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1142-010",
+    "rationale": "Kumano Sanzan – Seiganto-ji (1142-10bis) — The distant drop echoes the height of the tiers above the terrace."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seiganto-ji_Three-storied_Pagoda_and_Nachi_Falls.jpg",
+      "title": "Seiganto-ji Three-storied Pagoda and Nachi Falls.jpg",
+      "author": "Suikotei",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Seiganto-ji Three-storied Pagoda and Nachi Falls.jpg — Suikotei, CC BY-SA 4.0",
+      "features": [
+        "three-storey pagoda with slender spire",
+        "single tall waterfall to its right",
+        "forested mountain hollow"
+      ],
+      "representativeComponent": "Kumano Sanzan – Seiganto-ji (1142-10bis)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1142-010"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Three-storied_Pagoda_of_Seiganto-ji_and_Nachi_Falls.jpg",
+      "title": "Three-storied Pagoda of Seiganto-ji and Nachi Falls.jpg",
+      "author": "Alpsdake",
+      "licence": "CC0",
+      "attribution": "Three-storied Pagoda of Seiganto-ji and Nachi Falls.jpg — Alpsdake, CC0",
+      "features": [
+        "three-storey pagoda with slender spire",
+        "single tall waterfall to its right",
+        "forested mountain hollow"
+      ],
+      "representativeComponent": "Kumano Sanzan – Seiganto-ji (1142-10bis)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1142-010"
+    }
+  ]
+}

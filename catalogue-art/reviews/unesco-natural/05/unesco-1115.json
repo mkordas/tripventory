@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1115",
+  "placeSha256": "a45c9078f7ba22f12f8f621e5749a5dfb9bfb8c53a279d7aaf30e974ec2ffbb8",
+  "briefSha256": "41091ccc28d77f38c7cbe8d4cf1141e1a7c33607a0c54a2233a9279f3bcd7ad3",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1115-006",
+    "rationale": "Atoll d’Ouvéa et Beautemps-Beaupré — The broken rim of the Ouvéa lagoon faces a much smaller neighbour across open water."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ouvea_island.jpg",
+      "title": "Ouvea island.jpg",
+      "author": "NASA Johnson Space Center, STS-38 crew",
+      "licence": "Public Domain",
+      "attribution": "Ouvéa Island, STS038-74-86 — NASA Johnson Space Center, STS-38 crew, Public Domain",
+      "features": [
+        "long beach on a hooked Ouvéa crescent cupping a broad lagoon",
+        "broken outer reef arc",
+        "small separate Beautemps-Beaupré atoll"
+      ],
+      "representativeComponent": "Atoll d’Ouvéa et Beautemps-Beaupré",
+      "componentScope": "COMPONENT",
+      "componentRef": "1115-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Le_pont_de_mouli.jpg",
+      "title": "Le pont de mouli.jpg",
+      "author": "Marietrip 27",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Le pont de mouli.jpg — Marietrip 27, CC BY-SA 4.0",
+      "features": [
+        "long beach on a hooked Ouvéa crescent cupping a broad lagoon"
+      ],
+      "representativeComponent": "Atoll d’Ouvéa et Beautemps-Beaupré",
+      "componentScope": "COMPONENT",
+      "componentRef": "1115-006"
+    }
+  ]
+}

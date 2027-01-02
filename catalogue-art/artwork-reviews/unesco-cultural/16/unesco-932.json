@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-932",
+    "svgSha256": "31428ebd0ff941fa0fc882bc3def11ff5f42b59bb6859ac83d4820a0dffffcbe",
+    "placeSha256": "8dc690d7c07dfb9f10aadda5f7d1f0af1fc781ab8d8250a6f079ef6bcb88df5f",
+    "briefSha256": "2a9e9892df792db2b0714929a5ae2f7b82a9b76f1326ef1566dbb901ef3a256e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e18722d2046e69984fed47c85eb6c21efa740ad94564331c571a88acc345b55b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7787610619469026,
+        "nearestArtKey": "sight-easter-island",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tapering spire above a square open belfry",
+            "limestone buildings under a patchwork of low roofs",
+            "green horizon"
+        ],
+        "notes": "A tapering spire rises over two open faces of a square belfry. Low tiled roofs overlap pale limestone walls beneath the green horizon.",
+        "inputBinding": [
+            "31428ebd0ff941fa0fc882bc3def11ff5f42b59bb6859ac83d4820a0dffffcbe",
+            "8dc690d7c07dfb9f10aadda5f7d1f0af1fc781ab8d8250a6f079ef6bcb88df5f",
+            "2a9e9892df792db2b0714929a5ae2f7b82a9b76f1326ef1566dbb901ef3a256e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e18722d2046e69984fed47c85eb6c21efa740ad94564331c571a88acc345b55b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Bordeaux, Port of the Moon",
+                    "Cordouan Lighthouse",
+                    "Prehistoric Sites and Decorated Caves of the Vézère Valley",
+                    "Canal du Midi",
+                    "Jurisdiction of Saint-Emilion"
+                ],
+                "selectedCandidate": "Jurisdiction of Saint-Emilion",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Jurisdiction of Saint-Emilion",
+                "inputBinding": [
+                    "31428ebd0ff941fa0fc882bc3def11ff5f42b59bb6859ac83d4820a0dffffcbe",
+                    "8dc690d7c07dfb9f10aadda5f7d1f0af1fc781ab8d8250a6f079ef6bcb88df5f",
+                    "2a9e9892df792db2b0714929a5ae2f7b82a9b76f1326ef1566dbb901ef3a256e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e18722d2046e69984fed47c85eb6c21efa740ad94564331c571a88acc345b55b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5ebe39976c48ba418e2ab31f82dda02dc67d03d55601e86b0251c731d29eed53"
+            }
+        ]
+    }
+}

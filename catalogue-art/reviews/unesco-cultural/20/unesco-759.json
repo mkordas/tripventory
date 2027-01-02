@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-759",
+  "placeSha256": "3b2af0446568aceef1fcd65ff96eff062abd071e1ad903d550f666c7031ece73",
+  "briefSha256": "bfb38f4ca0c5c48a80c55eebb233fd4d58daea7a11bf823c5eb75ce6cac23a20",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "759-001",
+    "rationale": "Dutch Water Defence Lines, Defence Line of Amsterdam at Fort bij Spijkerboor — The low cap barely rises above the mound amid the waters of the Amsterdam defences."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fort_bij_Spijkerboor_%2819067314614%29.jpg",
+      "title": "Fort bij Spijkerboor (19067314614).jpg",
+      "author": "Hanno Lans",
+      "licence": "CC BY 2.0",
+      "attribution": "Fort bij Spijkerboor (19067314614).jpg — Hanno Lans, CC BY 2.0",
+      "features": [
+        "low turf-covered fort within a bent moat",
+        "small round armoured cap",
+        "trees along the rear bank"
+      ],
+      "representativeComponent": "Dutch Water Defence Lines, Defence Line of Amsterdam at Fort bij Spijkerboor",
+      "componentScope": "COMPONENT",
+      "componentRef": "759-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fort_bij_Spijkerboor_%2819682850672%29.jpg",
+      "title": "Fort bij Spijkerboor (19682850672).jpg",
+      "author": "Hanno Lans",
+      "licence": "CC BY 2.0",
+      "attribution": "Fort bij Spijkerboor (19682850672).jpg — Hanno Lans, CC BY 2.0",
+      "features": [
+        "low turf-covered fort within a bent moat",
+        "trees along the rear bank"
+      ],
+      "representativeComponent": "Dutch Water Defence Lines, Defence Line of Amsterdam at Fort bij Spijkerboor",
+      "componentScope": "COMPONENT",
+      "componentRef": "759-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fort_bij_Spijkerboor_%2819503197849%29.jpg",
+      "title": "Fort bij Spijkerboor (19503197849).jpg",
+      "author": "Hanno Lans",
+      "licence": "CC BY 2.0",
+      "attribution": "Fort bij Spijkerboor (19503197849).jpg — Hanno Lans, CC BY 2.0",
+      "features": [
+        "small round armoured cap"
+      ],
+      "representativeComponent": "Dutch Water Defence Lines, Defence Line of Amsterdam at Fort bij Spijkerboor",
+      "componentScope": "COMPONENT",
+      "componentRef": "759-001"
+    }
+  ]
+}

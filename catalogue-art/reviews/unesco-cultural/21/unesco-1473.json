@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1473",
+  "placeSha256": "7a86a235eda364adc9ab8dc79b138b3968c7935af39e66e3a1464dbe5867910c",
+  "briefSha256": "8c0047388748770b10716dd5fd96de6f0b44e9ba970cef199f7e4b547a7d360d",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Coloana_f%C4%83r%C4%83_Sf%C3%A2r%C8%99it.jpg",
+      "title": "Coloana fără Sfârșit.jpg",
+      "author": "Vlad Tamnos",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Coloana fără Sfârșit.jpg — Vlad Tamnos, CC BY-SA 4.0",
+      "features": [
+        "Endless Column with repeating faceted spindle modules",
+        "grassy park with low tree line"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RO_GJ_Tg_Jiu_park_featuring_Endless_Column.jpg",
+      "title": "RO GJ Tg Jiu park featuring Endless Column.jpg",
+      "author": "Cristian-Mihail Miehs --Miehs (discuție) 13 ianuarie 2014 15:21 (EET)",
+      "licence": "Public Domain",
+      "attribution": "RO GJ Tg Jiu park featuring Endless Column.jpg — Cristian-Mihail Miehs --Miehs (discuție) 13 ianuarie 2014 15:21 (EET), Public Domain",
+      "features": [
+        "Endless Column with repeating faceted spindle modules",
+        "grassy park with low tree line"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

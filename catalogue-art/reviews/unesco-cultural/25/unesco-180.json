@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-180",
+  "placeSha256": "8fce6d28ec0729a3d8181ecd534cdbfeabb2b01e9c4fae488cd20fa798d96e69",
+  "briefSha256": "2acc145d15d0b4abbf2096a18df321b3e2c8088efdf41bbcedcb22f256f53bf0",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Citadelle_Laferri%C3%A8re_Aerial_View.jpg",
+      "title": "Citadelle Laferrière Aerial View.jpg",
+      "author": "SPC Gibran Torres, United States Army",
+      "licence": "Public Domain",
+      "attribution": "Citadelle Laferrière Aerial View.jpg — SPC Gibran Torres, United States Army, Public domain",
+      "features": [
+        "sharp prow of the Citadelle walls",
+        "tall battered masonry above the point",
+        "steep wooded crest with a winding path"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Citadelle_Laferri%C3%A8re.jpg",
+      "title": "Citadelle Laferrière.jpg",
+      "author": "Rémi Kaupp",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Citadelle Laferrière.jpg — Rémi Kaupp, CC BY-SA 3.0",
+      "features": [
+        "tall battered masonry above the point",
+        "steep wooded crest with a winding path"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

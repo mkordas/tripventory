@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-auschwitz-birkenau",
+  "placeSha256": "c0087abb6ca1d870a3bf0740ea6b629f0dbed8d86e160115a52acf1806d3b90c",
+  "briefSha256": "5fa016434a0ea0c5b735f8dae1993f7c6093a50e809f0a933a7245223415e363",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "31-002",
+    "rationale": "Birkenau entrance gatehouse (31-002) — The rails enter the gatehouse of the former German Nazi camp at Birkenau."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Auschwitz_%2810901104645%29.jpg",
+      "title": "Auschwitz (10901104645).jpg",
+      "author": "Jason M Ramos",
+      "licence": "CC BY 2.0",
+      "attribution": "Auschwitz (10901104645).jpg — Jason M Ramos, CC BY 2.0",
+      "features": [
+        "brick gatehouse with a central rail opening and glazed watch room",
+        "straight converging rails"
+      ],
+      "representativeComponent": "Birkenau entrance gatehouse (31-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "31-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2_Birkenau_3.JPG",
+      "title": "2 Birkenau 3.JPG",
+      "author": "Silar",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "2 Birkenau 3.JPG — Silar, CC BY-SA 3.0",
+      "features": [
+        "low barrack rooflines at the margins"
+      ],
+      "representativeComponent": "Birkenau entrance gatehouse (31-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "31-002"
+    }
+  ]
+}

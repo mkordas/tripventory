@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1358",
+    "svgSha256": "cd37173510b7fc619c07d4541bc9c89ba1bead0321155062512aafaedb34cfc6",
+    "placeSha256": "4512ff9c7969faac7f9efe44cdaf13b499556f1f0087e1fef6d72c299d446af5",
+    "briefSha256": "c0a314d3cc0fbdfee56ada68d384efbbbc269b705422cbaa5c384805b91aec7f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9a6e6777cef95f0e827203a1cd9c0a4d94b89c4dea0d55aac1f3419e81610633",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8455882352941176,
+        "nearestArtKey": "unesco-1619",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three round passages under a low flat parapet",
+            "larger middle opening",
+            "massive stone courses"
+        ],
+        "notes": "Heavy block courses form a low flat parapet over three round passages. The centre is wider and higher, with shaded returns showing the depth of the wall.",
+        "inputBinding": [
+            "cd37173510b7fc619c07d4541bc9c89ba1bead0321155062512aafaedb34cfc6",
+            "4512ff9c7969faac7f9efe44cdaf13b499556f1f0087e1fef6d72c299d446af5",
+            "c0a314d3cc0fbdfee56ada68d384efbbbc269b705422cbaa5c384805b91aec7f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9a6e6777cef95f0e827203a1cd9c0a4d94b89c4dea0d55aac1f3419e81610633",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long stone base with five arched passages",
+                    "three round passages under a low flat parapet",
+                    "documented pagoda on forested Yen Tu mountain",
+                    "steep limestone karst towers enclosing winding waterway",
+                    "steep vegetated limestone karst pillars"
+                ],
+                "selectedCandidate": "three round passages under a low flat parapet",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "three round passages under a low flat parapet",
+                "inputBinding": [
+                    "cd37173510b7fc619c07d4541bc9c89ba1bead0321155062512aafaedb34cfc6",
+                    "4512ff9c7969faac7f9efe44cdaf13b499556f1f0087e1fef6d72c299d446af5",
+                    "c0a314d3cc0fbdfee56ada68d384efbbbc269b705422cbaa5c384805b91aec7f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9a6e6777cef95f0e827203a1cd9c0a4d94b89c4dea0d55aac1f3419e81610633",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "422ce1129e7d543eef7f38b399729ca442180b597d49abb0a26578fdc854589f"
+            }
+        ]
+    }
+}

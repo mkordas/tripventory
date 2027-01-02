@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-pyramids-of-meroe",
+    "svgSha256": "a9e030bfae21f1dae9ee541caa341d5ddc609d54ce70c9b6f229c4995393b627",
+    "placeSha256": "a26227697a7e8a3269864f79197b862e4a313d50b3c19433eeadfa3922dbe80c",
+    "briefSha256": "cc83e12ed8943fc666238e3efe3d7793f7bccd943dba781188ecb565399845df",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "71f6f67bdee430a1e3fd7397c378fac57517ac2a7e672e1d0e716489cb0409cf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8436482084690554,
+        "nearestArtKey": "sight-lake-titicaca",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep slender Nubian pyramids",
+            "larger pyramids with truncated tops behind",
+            "low chapel fronts at the bases"
+        ],
+        "notes": "Steep pointed pyramids rise above small projecting chapel fronts with dark openings. The larger monuments behind have damaged flattened summits.",
+        "inputBinding": [
+            "a9e030bfae21f1dae9ee541caa341d5ddc609d54ce70c9b6f229c4995393b627",
+            "a26227697a7e8a3269864f79197b862e4a313d50b3c19433eeadfa3922dbe80c",
+            "cc83e12ed8943fc666238e3efe3d7793f7bccd943dba781188ecb565399845df",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "71f6f67bdee430a1e3fd7397c378fac57517ac2a7e672e1d0e716489cb0409cf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive round shafts with flared papyrus capitals",
+                    "broad flat-topped mountain",
+                    "steep slender Nubian pyramids",
+                    "four seated colossi with the second from left broken above the lap",
+                    "stacked projecting wooden roshan bays"
+                ],
+                "selectedCandidate": "steep slender Nubian pyramids",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "steep slender Nubian pyramids",
+                "inputBinding": [
+                    "a9e030bfae21f1dae9ee541caa341d5ddc609d54ce70c9b6f229c4995393b627",
+                    "a26227697a7e8a3269864f79197b862e4a313d50b3c19433eeadfa3922dbe80c",
+                    "cc83e12ed8943fc666238e3efe3d7793f7bccd943dba781188ecb565399845df",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "71f6f67bdee430a1e3fd7397c378fac57517ac2a7e672e1d0e716489cb0409cf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f7fbb9f7c1d88c5fff5467479c2b9123a100dafa3c837ca1e821a340f063832c"
+            }
+        ]
+    }
+}

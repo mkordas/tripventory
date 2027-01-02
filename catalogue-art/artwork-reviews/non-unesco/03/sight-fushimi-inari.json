@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-fushimi-inari",
+    "svgSha256": "e8b2a257ee42b2d61ffee8bf6d4ec8d416a78a444d3fa67060d3dd02cfc1b254",
+    "placeSha256": "9a56b178a89a03fcbd3dbb73fa17a15f4aedf249fa79c7cdf3928c698a1ebb40",
+    "briefSha256": "d73296de4ab6bb80216a0a05244f62d0b08fe61adeb393a4a6a1f3c27e9fa721",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "08094f07ba2798c825b620667c28837b84b2b8adbc48c7bf3bc97f44ec9b42a5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/asia3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8027888446215139,
+        "nearestArtKey": "sight-notre-dame-paris",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "repeating vermilion torii gates",
+            "narrow receding path",
+            "dark uprights and crossbeams"
+        ],
+        "notes": "Red torii diminish around a narrowing path that bends right. The dark lower posts and crossbeams retain the tunnel effect of the Senbon Torii photographs.",
+        "inputBinding": [
+            "e8b2a257ee42b2d61ffee8bf6d4ec8d416a78a444d3fa67060d3dd02cfc1b254",
+            "9a56b178a89a03fcbd3dbb73fa17a15f4aedf249fa79c7cdf3928c698a1ebb40",
+            "d73296de4ab6bb80216a0a05244f62d0b08fe61adeb393a4a6a1f3c27e9fa721",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "08094f07ba2798c825b620667c28837b84b2b8adbc48c7bf3bc97f44ec9b42a5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Monuments of Ancient Nara",
+                    "Fushimi Inari Shrine",
+                    "Buddhist Monuments in the Horyu-ji Area",
+                    "Kinkaku-ji, Golden Pavilion",
+                    "Mozu-Furuichi Kofun Group: Mounded Tombs of Ancient Japan"
+                ],
+                "selectedCandidate": "Fushimi Inari Shrine",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Fushimi Inari Shrine",
+                "inputBinding": [
+                    "e8b2a257ee42b2d61ffee8bf6d4ec8d416a78a444d3fa67060d3dd02cfc1b254",
+                    "9a56b178a89a03fcbd3dbb73fa17a15f4aedf249fa79c7cdf3928c698a1ebb40",
+                    "d73296de4ab6bb80216a0a05244f62d0b08fe61adeb393a4a6a1f3c27e9fa721",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "08094f07ba2798c825b620667c28837b84b2b8adbc48c7bf3bc97f44ec9b42a5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0f4b12c0774655626fc3212cacd0e1233c0315412180e90c429ac0c8d771a951"
+            }
+        ]
+    }
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-743",
+  "placeSha256": "98aed30c0ebb21ead26398d910677580ba938a62e82e2d37a1616294d3078037",
+  "briefSha256": "b0fda39aed5a7b8ea2875b9e681274ce82862c9cb6cc341508bd7cda0c120fd6",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "743-001",
+    "rationale": "Administrative and museographic Installations + Alto de Segovia (743-001) — The rock itself forms the descending stair at Alto de Segovia."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Escalas_de_entrada_una_de_las_tumbas_en_Tierradentro.JPG",
+      "title": "Escalas de entrada una de las tumbas en Tierradentro.JPG",
+      "author": "Aliman5040",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Escalas de entrada una de las tumbas en Tierradentro.JPG — Aliman5040, CC BY-SA 3.0",
+      "features": [
+        "spiral rock steps descending into a hypogeum",
+        "rounded shaft mouth",
+        "worn hollows in broad treads"
+      ],
+      "representativeComponent": "Administrative and museographic Installations + Alto de Segovia (743-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "743-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tombs_in_Tierra_Dentro_-_access_to_the_hypogeum_by_spiral_stairs.jpg",
+      "title": "Tombs in Tierra Dentro - access to the hypogeum by spiral stairs.jpg",
+      "author": "inyucho",
+      "licence": "CC BY 2.0",
+      "attribution": "Tombs in Tierra Dentro - access to the hypogeum by spiral stairs.jpg — inyucho, CC BY 2.0",
+      "features": [
+        "spiral rock steps descending into a hypogeum",
+        "rounded shaft mouth"
+      ],
+      "representativeComponent": "Administrative and museographic Installations + Alto de Segovia (743-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "743-001"
+    }
+  ]
+}

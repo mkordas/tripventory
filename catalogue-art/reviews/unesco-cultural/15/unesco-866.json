@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-866",
+  "placeSha256": "a97b3508c667c309a9b1daf64bfce8bedd91285759d4514ad8207c3e5fca6a9d",
+  "briefSha256": "dadc87560cd687705fdaa4df30abda6d8bf7bd0586acfd6b3c6ce9242d1403c0",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "866-007",
+    "rationale": "Penascosa (866-007) — A fine curling horn comes into focus against the coarse fractured surface."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Prehistoric_Rock-Art_Site_of_the_C%C3%B4a_Valley_-_Penascosa_-_Bull_%40_2011-08-06.jpg",
+      "title": "Prehistoric Rock-Art Site of the Côa Valley - Penascosa - Bull @ 2011-08-06.jpg",
+      "author": "Reino Baptista",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Prehistoric Rock-Art Site of the Côa Valley - Penascosa - Bull @ 2011-08-06.jpg — Reino Baptista, CC BY-SA 4.0",
+      "features": [
+        "right-facing engraved bull profile on a slanting stone face",
+        "swept horns and long muzzle",
+        "weathered fractures"
+      ],
+      "representativeComponent": "Penascosa (866-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "866-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rock_Art_Foz_Coa_04.jpg",
+      "title": "Rock Art Foz Coa 04.jpg",
+      "author": "Henrique Matos",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rock Art Foz Coa 04.jpg — Henrique Matos, CC BY-SA 3.0",
+      "features": [
+        "weathered fractures"
+      ],
+      "representativeComponent": "Penascosa (866-007)",
+      "componentScope": "COMPONENT",
+      "componentRef": "866-007"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-593",
+  "placeSha256": "72cf035118c14a200c77c49d93315f643ba3cdcd6caa1570e138d99f6bc205f5",
+  "briefSha256": "56dcc0aa48e19f62c90ce543d6c365ead7fd1d2a853c8c64701997f3e3cbfd09",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Molaire_de_stegodon.jpg",
+      "title": "Molaire de stegodon.jpg",
+      "author": "Didier Descouens",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Molaire de stegodon.jpg — Didier Descouens, CC BY-SA 4.0",
+      "features": [
+        "elongated Stegodon molar with transverse ridges",
+        "projecting root below one end"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sangiran_Early_Man_Site_2.JPG",
+      "title": "Sangiran Early Man Site 2.JPG",
+      "author": "Midori",
+      "licence": "CC BY 3.0",
+      "attribution": "Sangiran Early Man Site 2.JPG — Midori, CC BY 3.0",
+      "features": [
+        "green canopy of the site"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

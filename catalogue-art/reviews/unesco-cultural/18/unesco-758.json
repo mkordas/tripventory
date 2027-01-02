@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-758",
+  "placeSha256": "8c7b8ade28386b2f3ad839efcdf90c7dce32cfd26e3d82573db217b433a124e1",
+  "briefSha256": "63f4bd543e64a5d703e2251d5e50131ba80bb02b51ce17d6c70035dcfef5c6ae",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pannonhalma_Abbey_-_panoramio.jpg",
+      "title": "Pannonhalma Abbey - panoramio.jpg",
+      "author": "LucT",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pannonhalma Abbey - panoramio.jpg — LucT, CC BY-SA 3.0",
+      "features": [
+        "tall square tower with a small domed cap",
+        "long low abbey wings",
+        "wooded hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pannonhalma_Erzabtei_Pannonhalma_1.JPG",
+      "title": "Pannonhalma Erzabtei Pannonhalma 1.JPG",
+      "author": "Zairon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pannonhalma Erzabtei Pannonhalma 1.JPG — Zairon, CC BY-SA 3.0",
+      "features": [
+        "tall square tower with a small domed cap",
+        "long low abbey wings",
+        "wooded hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

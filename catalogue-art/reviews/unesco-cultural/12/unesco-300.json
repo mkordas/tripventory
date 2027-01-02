@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-300",
+  "placeSha256": "3212e089f4df1c58a3197b0461101e5343ecc3384a7b976673a735586f02ea87",
+  "briefSha256": "01434e26fc0a15cc44191d0f5a949ae973fe5009affa0851a6cd419df16ac05b",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_02.jpg",
+      "title": "Château Frontenac 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Château Frontenac 02.jpg — Bernard Gagnon, CC BY-SA 4.0",
+      "features": [
+        "high square Château Frontenac tower with a steep copper roof",
+        "conical turrets on lower wings",
+        "rows of windows across brick walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2016-11_Ch%C3%A2teau_Frontenac_06.jpg",
+      "title": "2016-11 Château Frontenac 06.jpg",
+      "author": "0x010C",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2016-11 Château Frontenac 06.jpg — 0x010C, CC BY-SA 4.0",
+      "features": [
+        "conical turrets on lower wings",
+        "rows of windows across brick walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

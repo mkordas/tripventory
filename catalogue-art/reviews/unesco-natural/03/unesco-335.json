@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-335",
+  "placeSha256": "e6dede93f2d8766ed87c382a2759f9d61863506bed8b834763a3241c2ea47a14",
+  "briefSha256": "48032ab6b0e3817e196a00e193f3a27e2855f3a756546109deecd957b2c74294",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "335-002",
+    "rationale": "Valley of Flowers National Park (335bis-002) — Alpine blooms stand out against snowy peaks at the back of the valley."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%22Flowers_Blossom_at_Valley_of_Flowers_Chamoli%2C_India%22_61.jpg",
+      "title": "\"Flowers Blossom at Valley of Flowers Chamoli, India\" 61.jpg",
+      "author": "Naresh Chandra",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "\"Flowers Blossom at Valley of Flowers Chamoli, India\" 61.jpg — Naresh Chandra, CC BY-SA 4.0",
+      "features": [
+        "purple alpine blooms above a flower meadow",
+        "steep green valley sides framing distant snow"
+      ],
+      "representativeComponent": "Valley of Flowers National Park (335bis-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "335-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%28A%29_Valley_of_flowers%2C_Garhwal_Uttarakhand_India.jpg",
+      "title": "(A) Valley of flowers, Garhwal Uttarakhand India.jpg",
+      "author": "Alosh Bennett",
+      "licence": "CC BY 2.0",
+      "attribution": "(A) Valley of flowers, Garhwal Uttarakhand India.jpg — Alosh Bennett, CC BY 2.0",
+      "features": [
+        "steep green valley sides framing distant snow"
+      ],
+      "representativeComponent": "Valley of Flowers National Park (335bis-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "335-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Valley_of_flowers_national_park%2C_Uttarakhand%2C_India_03_%28edit%29.jpg",
+      "title": "Valley of flowers national park, Uttarakhand, India 03 (edit).jpg",
+      "author": "Original: Rohit Sharma Derivative work: UnpetitproleX",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Valley of flowers national park, Uttarakhand, India 03 (edit).jpg — Original: Rohit Sharma Derivative work: UnpetitproleX, CC BY-SA 4.0",
+      "features": [
+        "steep green valley sides framing distant snow"
+      ],
+      "representativeComponent": "Valley of Flowers National Park (335bis-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "335-002"
+    }
+  ]
+}

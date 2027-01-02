@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1423",
+  "placeSha256": "ea11e36c760b8f4638451c21ae917580b7d6dda66de0a3c360ef5aaec1a755e1",
+  "briefSha256": "96fd7ca59337f30bc76a349e88761e1515df7c84e92aa97e3e4bd8ec64a187f7",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Meymand%2C_Kerman_Province%2C_Iran_%2828015836387%29.jpg",
+      "title": "Meymand, Kerman Province, Iran (28015836387).jpg",
+      "author": "Ninara from Helsinki, Finland",
+      "licence": "CC BY 2.0",
+      "attribution": "Meymand, Kerman Province, Iran (28015836387).jpg — Ninara from Helsinki, Finland, CC BY 2.0",
+      "features": [
+        "irregular dark dwelling entrances beneath a continuous rock shelf",
+        "eroded flutes between openings",
+        "low fieldstone walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maymand_village.jpg",
+      "title": "Maymand village.jpg",
+      "author": "SM MIRHOSSEINI",
+      "licence": "CC BY 3.0",
+      "attribution": "Maymand village.jpg — SM MIRHOSSEINI, CC BY 3.0",
+      "features": [
+        "irregular dark dwelling entrances beneath a continuous rock shelf",
+        "low fieldstone walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Farzane22.jpg",
+      "title": "Farzane22.jpg",
+      "author": "Farzane1365",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Farzane22.jpg — Farzane1365, CC BY-SA 4.0",
+      "features": [
+        "low fieldstone walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

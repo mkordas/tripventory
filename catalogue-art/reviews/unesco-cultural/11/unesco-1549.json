@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1549",
+  "placeSha256": "90022577a5df707d15d8ddc007d7f59027e920f275fc67cd793d68a81ab6d2ce",
+  "briefSha256": "2fbc9a948f1b0295b54a09e691d8f6fe07534460a59aabb80e50e3777d699018",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_of_Shaki_Khans_%28%C5%9E%C9%99ki_xan_saray%C4%B1%29.jpg",
+      "title": "Palace of Shaki Khans (Şəki xan sarayı).jpg",
+      "author": "Petar Milošević",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palace of Shaki Khans (Şəki xan sarayı).jpg — Petar Milošević, CC BY-SA 4.0",
+      "features": [
+        "two tiers of broad central shebeke windows",
+        "paired recessed entrances and diamond ornament",
+        "wide projecting eaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:032palaceseki.jpg",
+      "title": "032palaceseki.jpg",
+      "author": "Gulustan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "032palaceseki.jpg — Gulustan, CC BY-SA 3.0",
+      "features": [
+        "two tiers of broad central shebeke windows",
+        "paired recessed entrances and diamond ornament",
+        "wide projecting eaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

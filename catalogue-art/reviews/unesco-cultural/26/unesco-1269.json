@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1269",
+  "placeSha256": "546b1e547eb9ae94a74818b2fc0b2a5d1caf54a0ba1d28f76011e51bdc7e3279",
+  "briefSha256": "98cafcf96951fcab5ea8a4fa0e6b9f117241f4cb1af6b2c744ea793f56b8f44d",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mayor_Pyramid_and_circular_enclosure._Caral%2C_Peru.jpg",
+      "title": "Mayor Pyramid and circular enclosure. Caral, Peru.jpg",
+      "author": "Jon Gudorf Photography",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Mayor Pyramid and circular enclosure. Caral, Peru.jpg — Jon Gudorf Photography, CC BY-SA 2.0",
+      "features": [
+        "broad stepped stone platform",
+        "sunken circular enclosure",
+        "stairs cut through its rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Caral_1.JPG",
+      "title": "Caral 1.JPG",
+      "author": "KyleThayer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Caral 1.JPG — KyleThayer, CC BY-SA 3.0",
+      "features": [
+        "broad stepped stone platform"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

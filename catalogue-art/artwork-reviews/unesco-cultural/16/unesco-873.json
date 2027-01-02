@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-873",
+    "svgSha256": "573ec5debe5ce561de8d23318f9657dcffbc8b22a7576f77b362bc56f4c225b2",
+    "placeSha256": "66d7eb6fe846d360db6595e6cfd4a6dcd79d1026e96b4bca65e0a92163ea6982",
+    "briefSha256": "fafbb99c50ec08cef26144c15d39072d78bbf1f85a99e6b2e762c87f04002a4a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "76b0df35bda6c0a6f588bcf5fd1084fd2a36699c987f065003b7f87cc34f5aed",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8397626112759644,
+        "nearestArtKey": "unesco-1110",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "octagonal turret rising above a square keep",
+            "slim round corner towers under pointed caps",
+            "curving stone outwork below"
+        ],
+        "notes": "The upper turret shows multiple faces above a square keep with slender round corner turrets under pointed caps. A curved stone outwork wraps the near corner.",
+        "inputBinding": [
+            "573ec5debe5ce561de8d23318f9657dcffbc8b22a7576f77b362bc56f4c225b2",
+            "66d7eb6fe846d360db6595e6cfd4a6dcd79d1026e96b4bca65e0a92163ea6982",
+            "fafbb99c50ec08cef26144c15d39072d78bbf1f85a99e6b2e762c87f04002a4a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "76b0df35bda6c0a6f588bcf5fd1084fd2a36699c987f065003b7f87cc34f5aed",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Provins, Town of Medieval Fairs",
+                    "Paris, Banks of the Seine",
+                    "Notre-Dame de Paris",
+                    "Palace and Park of Fontainebleau",
+                    "Louvre Museum"
+                ],
+                "selectedCandidate": "Provins, Town of Medieval Fairs",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Provins, Town of Medieval Fairs",
+                "inputBinding": [
+                    "573ec5debe5ce561de8d23318f9657dcffbc8b22a7576f77b362bc56f4c225b2",
+                    "66d7eb6fe846d360db6595e6cfd4a6dcd79d1026e96b4bca65e0a92163ea6982",
+                    "fafbb99c50ec08cef26144c15d39072d78bbf1f85a99e6b2e762c87f04002a4a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "76b0df35bda6c0a6f588bcf5fd1084fd2a36699c987f065003b7f87cc34f5aed",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "56cf793e50281cd58881ab9c3cef812189605974b7e3eb7f4e480e6d55071f9a"
+            }
+        ]
+    }
+}

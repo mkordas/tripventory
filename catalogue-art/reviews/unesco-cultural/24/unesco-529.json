@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-529",
+  "placeSha256": "b830b10d73ab1d91930eec24ab7c3ae71636dce41859aed9db5bc3ffa0b2a227",
+  "briefSha256": "b5373601ad861f1fca3f2f8312c1ab851772112f89ca180d6bc7c72ea4541ca3",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "529-002",
+    "rationale": "Mission of Concepción — Open timberwork connects the belfry visually with the porch across the forecourt."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Concepcion_church.JPG",
+      "title": "Concepcion church.JPG",
+      "author": "Bamse",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Concepcion church.JPG — Bamse, CC BY-SA 3.0",
+      "features": [
+        "freestanding open timber belfry",
+        "wide tiled gable sheltering a deep porch",
+        "twisted columns"
+      ],
+      "representativeComponent": "Mission of Concepción",
+      "componentScope": "COMPONENT",
+      "componentRef": "529-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kerk_Conception_Exterieur.jpg",
+      "title": "Kerk Conception Exterieur.jpg",
+      "author": "Daan at Dutch Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kerk Conception Exterieur.jpg — Daan at Dutch Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "freestanding open timber belfry",
+        "wide tiled gable sheltering a deep porch",
+        "twisted columns"
+      ],
+      "representativeComponent": "Mission of Concepción",
+      "componentScope": "COMPONENT",
+      "componentRef": "529-002"
+    }
+  ]
+}

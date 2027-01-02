@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1648",
+    "svgSha256": "fcb6fb5d56936bd80f3418ef8f5c6e288d6479bb94433139419bac5abe2fc66d",
+    "placeSha256": "8f8fe6c57a1416813f8db48947c28114cec4707224bd3cb822cfe4733f2a83fe",
+    "briefSha256": "8a2ea2325e3a1e7cd8478d8d59cbb7051ccda1979f8258d2b18e41277051e9e2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ee56fa8c1b5de00d69f264e8019443b142403f0b4d6637f36bf7b1d29cda2d5a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7787356321839081,
+        "nearestArtKey": "sight-hokkaido",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "earthen mosque with tapering minarets",
+            "projecting timber beams",
+            "low buttressed prayer hall"
+        ],
+        "notes": "Two tapering earthen spires carry conspicuous horizontal timber projections. A lower hall with a row of narrow projecting buttresses spans the gap.",
+        "inputBinding": [
+            "fcb6fb5d56936bd80f3418ef8f5c6e288d6479bb94433139419bac5abe2fc66d",
+            "8f8fe6c57a1416813f8db48947c28114cec4707224bd3cb822cfe4733f2a83fe",
+            "8a2ea2325e3a1e7cd8478d8d59cbb7051ccda1979f8258d2b18e41277051e9e2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ee56fa8c1b5de00d69f264e8019443b142403f0b4d6637f36bf7b1d29cda2d5a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "standing natural-draught furnace",
+                    "long two-storey street frontage",
+                    "three tapering earthen facade towers",
+                    "tall rough dry-stone enclosure walls",
+                    "earthen mosque with tapering minarets"
+                ],
+                "selectedCandidate": "earthen mosque with tapering minarets",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "earthen mosque with tapering minarets",
+                "inputBinding": [
+                    "fcb6fb5d56936bd80f3418ef8f5c6e288d6479bb94433139419bac5abe2fc66d",
+                    "8f8fe6c57a1416813f8db48947c28114cec4707224bd3cb822cfe4733f2a83fe",
+                    "8a2ea2325e3a1e7cd8478d8d59cbb7051ccda1979f8258d2b18e41277051e9e2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ee56fa8c1b5de00d69f264e8019443b142403f0b4d6637f36bf7b1d29cda2d5a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7ef9ef258b3374c557e1206cb68899db24ab7d2271420bccde659f1ff0d43c1d"
+            }
+        ]
+    }
+}

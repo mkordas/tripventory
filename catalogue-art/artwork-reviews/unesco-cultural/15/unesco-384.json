@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-384",
+    "svgSha256": "239945a51656db86970a2f3a5886ef19cf5189e2a9a12ec3b6c1f8592c3a0588",
+    "placeSha256": "67f3eb0f8634f1c2072302fba772ad3dd1299de5934efbe2c8ad28a0adb8b4f4",
+    "briefSha256": "2c1e2568a6c592b65d9094a9dbcb72842b8d5dbf29cd389b357c0c4a678fcee2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "76370301c1d9e7ae57e311f6fd0473040ec67d7d89766a1eaca0e077e711c61d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7838427947598253,
+        "nearestArtKey": "unesco-778",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square crenellated tower with projecting stone balcony",
+            "low three-arched portico with tiled roof",
+            "steps beside the chapel"
+        ],
+        "notes": "The square battlemented tower has a projecting balcony. A low tiled portico spans three arches beside steps rising at right.",
+        "inputBinding": [
+            "239945a51656db86970a2f3a5886ef19cf5189e2a9a12ec3b6c1f8592c3a0588",
+            "67f3eb0f8634f1c2072302fba772ad3dd1299de5934efbe2c8ad28a0adb8b4f4",
+            "2c1e2568a6c592b65d9094a9dbcb72842b8d5dbf29cd389b357c0c4a678fcee2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "76370301c1d9e7ae57e311f6fd0473040ec67d7d89766a1eaca0e077e711c61d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Old City of Salamanca",
+                    "Royal Monastery of Santa María de Guadalupe",
+                    "Prehistoric Rock Art Sites in the Côa Valley and Siega Verde",
+                    "Archaeological Ensemble of Mérida",
+                    "Old Town of Cáceres"
+                ],
+                "selectedCandidate": "Old Town of Cáceres",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Old Town of Cáceres",
+                "inputBinding": [
+                    "239945a51656db86970a2f3a5886ef19cf5189e2a9a12ec3b6c1f8592c3a0588",
+                    "67f3eb0f8634f1c2072302fba772ad3dd1299de5934efbe2c8ad28a0adb8b4f4",
+                    "2c1e2568a6c592b65d9094a9dbcb72842b8d5dbf29cd389b357c0c4a678fcee2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "76370301c1d9e7ae57e311f6fd0473040ec67d7d89766a1eaca0e077e711c61d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8b5310387a80c74a8fd411680024b2cc4eb5cd2944b44bbaf9b22b5b5993d36b"
+            }
+        ]
+    }
+}

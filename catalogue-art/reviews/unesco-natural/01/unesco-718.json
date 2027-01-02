@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-718",
+  "placeSha256": "ea53504b789fa21c54d522fc78a226fddc4271974caaec3b34ff50804de50fd3",
+  "briefSha256": "4811bf0ffcf937ab222758d8d69aee3ef634a73ff93031134af58b878a5ef4cc",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Saint-Aignan_%28Loir-et-Cher%29._Okapi.jpg",
+      "title": "Saint-Aignan (Loir-et-Cher). Okapi.jpg",
+      "author": "Daniel Jolivet",
+      "licence": "CC BY 2.0",
+      "attribution": "Saint-Aignan (Loir-et-Cher). Okapi.jpg — Daniel Jolivet, CC BY 2.0",
+      "features": [
+        "striped hindquarters and upper legs",
+        "sloping back below a long neck",
+        "large pricked ears and pale cheeks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Okapi_%28Okapia_johnstoni%29_2009-04-04_04.jpg",
+      "title": "Okapi (Okapia johnstoni) 2009-04-04 04.jpg",
+      "author": "derekkeats",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Okapi (Okapia johnstoni) 2009-04-04 04.jpg — derekkeats, CC BY-SA 2.0",
+      "features": [
+        "striped hindquarters and upper legs",
+        "sloping back below a long neck",
+        "large pricked ears and pale cheeks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

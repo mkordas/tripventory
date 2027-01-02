@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-389",
+  "placeSha256": "b310cb33c16440cb4477df9edd395bee1e347b0f46409b674adeb07a4020ea47",
+  "briefSha256": "df6438e599ae33e280cb0d44451639950b4f69e899bce0da3d7d8165feb88f3b",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Manastir_Studenica%2C_Bogorodi%C4%8Dina_crkva_sa_ulaznim_portalom.jpg",
+      "title": "Manastir Studenica, Bogorodičina crkva sa ulaznim portalom.jpg",
+      "author": "DjordjeMarkovic",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Manastir Studenica, Bogorodičina crkva sa ulaznim portalom.jpg — DjordjeMarkovic, CC BY-SA 4.0",
+      "features": [
+        "high gabled porch with three recessed arches",
+        "pale framed doorway",
+        "ribbed dome on an arcaded drum behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Studenica_monastery_%28Manastir_Studenica%29_-_by_Pudelek.jpg",
+      "title": "Studenica monastery (Manastir Studenica) - by Pudelek.jpg",
+      "author": "Pudelek (Marcin Szala)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Studenica monastery (Manastir Studenica) - by Pudelek.jpg — Pudelek (Marcin Szala), CC BY-SA 3.0",
+      "features": [
+        "ribbed dome on an arcaded drum behind"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

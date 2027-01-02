@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1656",
+  "placeSha256": "d3beb6a3c6baea3b6052b9d86cb63f8c40c55d4354a8ddde802340014f2d009e",
+  "briefSha256": "c11ccd33a06c0e08969185fabb1fca37e736aa90176a2f56fc67ca468fec38e4",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1656-001",
+    "rationale": "Old Synagogue (1656-001) — Uneven masonry and small openings show the layers of the Old Synagogue."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alte_Synagoge_Erfurt.JPG",
+      "title": "Alte Synagoge Erfurt.JPG",
+      "author": "Michael Sander",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Alte Synagoge Erfurt.JPG — Michael Sander, CC BY-SA 3.0",
+      "features": [
+        "pale gable wall rising to a dark timber triangle",
+        "rose opening between two lancets above three lower lancets",
+        "arched side gateway"
+      ],
+      "representativeComponent": "Old Synagogue (1656-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1656-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Erfurt_Alte_Synagoge_688.jpg",
+      "title": "Erfurt Alte Synagoge 688.jpg",
+      "author": "GFreihalter",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Erfurt Alte Synagoge 688.jpg — GFreihalter, CC BY-SA 3.0",
+      "features": [
+        "rose opening between two lancets above three lower lancets"
+      ],
+      "representativeComponent": "Old Synagogue (1656-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1656-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Erfurt_Alte_Synagoge_von_NW.JPG",
+      "title": "Erfurt Alte Synagoge von NW.JPG",
+      "author": "Heinrich Stürzl",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Erfurt Alte Synagoge von NW.JPG — Heinrich Stürzl, CC BY-SA 4.0",
+      "features": [
+        "arched side gateway"
+      ],
+      "representativeComponent": "Old Synagogue (1656-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1656-001"
+    }
+  ]
+}

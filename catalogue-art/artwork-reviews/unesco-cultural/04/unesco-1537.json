@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1537",
+    "svgSha256": "22c2b5bbea13f7aa9749f71a8fcf12e186d1b551072ddd6c768eee082c83bb6e",
+    "placeSha256": "1c9e9b46326f4e68224d7c0c0b2b73d7d4a5246aafe24ef8b07b2090841ddf91",
+    "briefSha256": "79a191e6afbeab19ea0f586ff44d48cf89db3c89b2ca3e622059e5768f801a7b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ff9b95b7d8c93c3b7c80d64ba75279855b291f9e691b8781171bb21bb4b376fc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8397932816537468,
+        "nearestArtKey": "unesco-1721",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "square mausoleum with broken upper wall",
+            "deep arched entrances",
+            "row of recessed panels"
+        ],
+        "notes": "The squat square mausoleum has a jagged upper edge above a band of inset panels. Deep arch shadows mark both visible faces.",
+        "inputBinding": [
+            "22c2b5bbea13f7aa9749f71a8fcf12e186d1b551072ddd6c768eee082c83bb6e",
+            "1c9e9b46326f4e68224d7c0c0b2b73d7d4a5246aafe24ef8b07b2090841ddf91",
+            "79a191e6afbeab19ea0f586ff44d48cf89db3c89b2ca3e622059e5768f801a7b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ff9b95b7d8c93c3b7c80d64ba75279855b291f9e691b8781171bb21bb4b376fc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three parallel open watercourses",
+                    "blunt tapering dry-stone tombs",
+                    "square mausoleum with broken upper wall",
+                    "frankincense tree branching from a tight base",
+                    "tall tapering round tower beside high earthen curtain"
+                ],
+                "selectedCandidate": "square mausoleum with broken upper wall",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "square mausoleum with broken upper wall",
+                "inputBinding": [
+                    "22c2b5bbea13f7aa9749f71a8fcf12e186d1b551072ddd6c768eee082c83bb6e",
+                    "1c9e9b46326f4e68224d7c0c0b2b73d7d4a5246aafe24ef8b07b2090841ddf91",
+                    "79a191e6afbeab19ea0f586ff44d48cf89db3c89b2ca3e622059e5768f801a7b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ff9b95b7d8c93c3b7c80d64ba75279855b291f9e691b8781171bb21bb4b376fc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f0333fac6c058ab16994cdb2e453c9ce6b2f995cbdf7fc0ecb2985f4998f0b1c"
+            }
+        ]
+    }
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-184",
+  "placeSha256": "e68fd216107d0dd44617f8cda0d2a648092da943c769898d89ee55f4ab1fb874",
+  "briefSha256": "5398850fd89e5e3e7d05dddf06b0813d2891c450da09498585c5d667345038e3",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Theatre_of_Sabratha%2C_Libya.jpg",
+      "title": "Theatre of Sabratha, Libya.jpg",
+      "author": "duimdog",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Theatre of Sabratha, Libya.jpg — duimdog, CC BY-SA 2.0",
+      "features": [
+        "three tiers of stage columns",
+        "broken upper storey",
+        "curved tiers of seating"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Theater_Sabratha_25.JPG",
+      "title": "Theater Sabratha 25.JPG",
+      "author": "SashaCoachman",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Theater Sabratha 25.JPG — SashaCoachman, CC BY-SA 3.0",
+      "features": [
+        "three tiers of stage columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Theater_Sabratha_28.JPG",
+      "title": "Theater Sabratha 28.JPG",
+      "author": "SashaCoachman",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Theater Sabratha 28.JPG — SashaCoachman, CC BY-SA 3.0",
+      "features": [
+        "three tiers of stage columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

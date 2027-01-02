@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1538",
+  "placeSha256": "d6eadee5ed8322a2e6e75d9a5d52431afdea4a9e4de253b91eba3b1ab67ec073",
+  "briefSha256": "cff431d5eb7e9fb595adf36a56103e2d243431ae316ebf716093fcd184c17f3a",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Olivetti_Building_Ivrea.jpg",
+      "title": "Olivetti Building Ivrea.jpg",
+      "author": "The original uploader was Laurom at Italian Wikipedia.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Olivetti Building Ivrea.jpg — The original uploader was Laurom at Italian Wikipedia., CC BY-SA 3.0",
+      "features": [
+        "long glass factory wall turning a square corner",
+        "fine grid over stacked glazing bands",
+        "tree at the recessed end"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Officine_ICO.jpg",
+      "title": "Officine ICO.jpg",
+      "author": "Davide Mauro",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Officine ICO.jpg — Davide Mauro, CC BY-SA 4.0",
+      "features": [
+        "long glass factory wall turning a square corner",
+        "fine grid over stacked glazing bands"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

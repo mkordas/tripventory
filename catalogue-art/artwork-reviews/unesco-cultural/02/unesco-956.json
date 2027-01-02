@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-956",
+    "svgSha256": "8a10c8388fdbf9fea935a5870c379ec8c0624faca8067c1790060ce1128e5b1d",
+    "placeSha256": "546dd7e560d30947f5465b17b3295c751be0cb118e7548866dcd26f7bd65e84d",
+    "briefSha256": "f6a2d96ad597e583d370b813fa55646fbad37bd19cd7cc796e99787bd1d7da1c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e4b48a8bac5183f64cfa47fd3cc23bc79dee3387da663843fda2b8b094e6e583",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8436578171091446,
+        "nearestArtKey": "unesco-1713",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "balconied riverside houses",
+            "low river quay",
+            "arched steel spans of Faidherbe Bridge"
+        ],
+        "notes": "A balcony fronts the river house at the low quay. Repeated steel arches with vertical supports extend over blue water.",
+        "inputBinding": [
+            "8a10c8388fdbf9fea935a5870c379ec8c0624faca8067c1790060ce1128e5b1d",
+            "546dd7e560d30947f5465b17b3295c751be0cb118e7548866dcd26f7bd65e84d",
+            "f6a2d96ad597e583d370b813fa55646fbad37bd19cd7cc796e99787bd1d7da1c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e4b48a8bac5183f64cfa47fd3cc23bc79dee3387da663843fda2b8b094e6e583",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Island of Saint-Louis",
+                    "Saloum Delta",
+                    "Stone Circles of Senegambia",
+                    "Island of Gorée",
+                    "Bassari Country: Bassari, Fula and Bedik Cultural Landscapes"
+                ],
+                "selectedCandidate": "Island of Saint-Louis",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Island of Saint-Louis",
+                "inputBinding": [
+                    "8a10c8388fdbf9fea935a5870c379ec8c0624faca8067c1790060ce1128e5b1d",
+                    "546dd7e560d30947f5465b17b3295c751be0cb118e7548866dcd26f7bd65e84d",
+                    "f6a2d96ad597e583d370b813fa55646fbad37bd19cd7cc796e99787bd1d7da1c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e4b48a8bac5183f64cfa47fd3cc23bc79dee3387da663843fda2b8b094e6e583",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5f2d189e16eb98e349b686351b2bba0a004da2950df1e1c4ed196b4c96e35852"
+            }
+        ]
+    }
+}

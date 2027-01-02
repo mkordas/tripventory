@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-452",
+    "svgSha256": "9f9e644cafec32624aa3f0ad0117d96068e435aae9f445a5f9832ee811c2c945",
+    "placeSha256": "e12806034e8ac6e4d96f93263b250a3b2f3e9abd61421824e4cdf36b0fc6e988",
+    "briefSha256": "2324e34b95dd0bbd8e542229b87742a23bbd42531197d20a1e3ffb1c62c5c8c3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "15f4698aaecd57ee19d3d099acbe3958f5eaf2e38235f2f9aa0a6fa328ab8533",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8379052369077307,
+        "nearestArtKey": "sight-jim-corbett",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "striped Bengal tiger with a long curved tail",
+            "mangrove mudflat along a tidal channel"
+        ],
+        "notes": "The tiger has dark stripes and a long hooked, banded tail. A blue tidal channel now runs behind the upright roots on the mudflat in both views.",
+        "inputBinding": [
+            "9f9e644cafec32624aa3f0ad0117d96068e435aae9f445a5f9832ee811c2c945",
+            "e12806034e8ac6e4d96f93263b250a3b2f3e9abd61421824e4cdf36b0fc6e988",
+            "2324e34b95dd0bbd8e542229b87742a23bbd42531197d20a1e3ffb1c62c5c8c3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "15f4698aaecd57ee19d3d099acbe3958f5eaf2e38235f2f9aa0a6fa328ab8533",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jim Corbett National Park",
+                    "Kaziranga National Park",
+                    "Sundarbans National Park",
+                    "Keoladeo National Park",
+                    "Manas Wildlife Sanctuary"
+                ],
+                "selectedCandidate": "Sundarbans National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Sundarbans National Park",
+                "inputBinding": [
+                    "9f9e644cafec32624aa3f0ad0117d96068e435aae9f445a5f9832ee811c2c945",
+                    "e12806034e8ac6e4d96f93263b250a3b2f3e9abd61421824e4cdf36b0fc6e988",
+                    "2324e34b95dd0bbd8e542229b87742a23bbd42531197d20a1e3ffb1c62c5c8c3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "15f4698aaecd57ee19d3d099acbe3958f5eaf2e38235f2f9aa0a6fa328ab8533",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9b0abecfa56d3d4b620252d6288c9bee947279b235152f87af5cf6ad8f478a80"
+            }
+        ]
+    }
+}

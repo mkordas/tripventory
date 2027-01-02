@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-204",
+    "svgSha256": "6ffa58179ffe2a9a195a70178011026cf4d9dadff7434d39bfbca12d1e370189",
+    "placeSha256": "c7c6846ba3fdfcf396f8d3f504683d55a45ecc7e78f4ad1cf4acf1696e2e131c",
+    "briefSha256": "054c6038685ea567e1ac4f62d3c1e3e430028beddd6450df503be294c49440c8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7e1b8d658bc2ecff5142f3a2f9d9010bcfc93c735e58600d1044c31b980252ea",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7709923664122137,
+        "nearestArtKey": "unesco-278",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Arco de Belén spanning a narrow street",
+            "tall central window above the arch",
+            "projecting balcony on the right"
+        ],
+        "notes": "A high central window sits above the single street arch. The right balcony projects into the narrowing street.",
+        "inputBinding": [
+            "6ffa58179ffe2a9a195a70178011026cf4d9dadff7434d39bfbca12d1e370189",
+            "c7c6846ba3fdfcf396f8d3f504683d55a45ecc7e78f4ad1cf4acf1696e2e131c",
+            "054c6038685ea567e1ac4f62d3c1e3e430028beddd6450df503be294c49440c8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7e1b8d658bc2ecff5142f3a2f9d9010bcfc93c735e58600d1044c31b980252ea",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall square La Merced bell tower",
+                    "rounded limestone mogotes with steep sides",
+                    "Arco de Belén spanning a narrow street",
+                    "five round arches of Teatro Tomás Terry",
+                    "Trinidad convent tower with a low dome and arched belfry"
+                ],
+                "selectedCandidate": "Arco de Belén spanning a narrow street",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Arco de Belén spanning a narrow street",
+                "inputBinding": [
+                    "6ffa58179ffe2a9a195a70178011026cf4d9dadff7434d39bfbca12d1e370189",
+                    "c7c6846ba3fdfcf396f8d3f504683d55a45ecc7e78f4ad1cf4acf1696e2e131c",
+                    "054c6038685ea567e1ac4f62d3c1e3e430028beddd6450df503be294c49440c8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7e1b8d658bc2ecff5142f3a2f9d9010bcfc93c735e58600d1044c31b980252ea",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b6a010a9bb045cddf0634d8a5b5e2429b8b43db57aa3fcc3fc29784a7cd665a2"
+            }
+        ]
+    }
+}

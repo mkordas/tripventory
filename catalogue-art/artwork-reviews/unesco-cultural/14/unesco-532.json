@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-532",
+    "svgSha256": "275a0aee86b8879f5cc0d21e68eaeafcf1a769e604b4122f40f0fd6e6442758b",
+    "placeSha256": "957f0fc521b3e6b30fb28a315210afd28260e765162427635fc4bccc2f29640c",
+    "briefSha256": "753156ab0534580afc28f68f0c2e77b38d0bb5bcf57bf3d3eef379760cb94a0e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d0b0c52d96fdae347c27094435df4a0e93a8d75b6306dc446dcde7decd913b0a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.849624060150376,
+        "nearestArtKey": "unesco-1207",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low domed oval pavilion between long wings",
+            "six tiers of vineyard walls",
+            "straight central stair widening towards the foot"
+        ],
+        "notes": "The shallow dome projects over a curved central bay between low wings. Six terrace bands flank a straight stair that widens towards the foreground.",
+        "inputBinding": [
+            "275a0aee86b8879f5cc0d21e68eaeafcf1a769e604b4122f40f0fd6e6442758b",
+            "957f0fc521b3e6b30fb28a315210afd28260e765162427635fc4bccc2f29640c",
+            "753156ab0534580afc28f68f0c2e77b38d0bb5bcf57bf3d3eef379760cb94a0e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d0b0c52d96fdae347c27094435df4a0e93a8d75b6306dc446dcde7decd913b0a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Palaces and Parks of Potsdam and Berlin",
+                    "Garden Kingdom of Dessau-Wörlitz",
+                    "Museumsinsel (Museum Island), Berlin",
+                    "Berlin Modernism Housing Estates",
+                    "Brandenburg Gate"
+                ],
+                "selectedCandidate": "Palaces and Parks of Potsdam and Berlin",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Palaces and Parks of Potsdam and Berlin",
+                "inputBinding": [
+                    "275a0aee86b8879f5cc0d21e68eaeafcf1a769e604b4122f40f0fd6e6442758b",
+                    "957f0fc521b3e6b30fb28a315210afd28260e765162427635fc4bccc2f29640c",
+                    "753156ab0534580afc28f68f0c2e77b38d0bb5bcf57bf3d3eef379760cb94a0e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d0b0c52d96fdae347c27094435df4a0e93a8d75b6306dc446dcde7decd913b0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "11b26a0d2155b05da9f718d4901a4b6c99f0d599c90b1a665872690d91feac27"
+            }
+        ]
+    }
+}

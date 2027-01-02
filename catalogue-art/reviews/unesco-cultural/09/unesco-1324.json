@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1324",
+  "placeSha256": "3b29a7f894f7eda1b3f381a39fc4b1d6776aa9de1e80ac3cc8a5b5f7497731f9",
+  "briefSha256": "dccd03603300cc9be9c7eb1e93c8a81f2a5ca780ceeaa8e7c98dcc2fed134e36",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1324-001",
+    "rationale": "Hahoe Cluster: Hahoe Village (1324-001) — At Hahoe, pale thatch and darker tile share a village inside a river bend."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hahoe_Folk_Village_02.jpg",
+      "title": "Hahoe Folk Village 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC0 1.0",
+      "attribution": "Hahoe Folk Village 02.jpg — Bernard Gagnon, CC0 1.0",
+      "features": [
+        "cluster of rounded thatched roofs",
+        "upturned tiled ridges and courtyard walls",
+        "river curving past the settlement"
+      ],
+      "representativeComponent": "Hahoe Cluster: Hahoe Village (1324-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1324-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hahoe_Folk_Village_Panorama.jpg",
+      "title": "Hahoe Folk Village Panorama.jpg",
+      "author": "Macmarvin; Petra Reiss & Götz Becker",
+      "licence": "CC BY 2.0",
+      "attribution": "Hahoe Folk Village Panorama.jpg — Macmarvin; Petra Reiss & Götz Becker, CC BY 2.0",
+      "features": [
+        "river curving past the settlement"
+      ],
+      "representativeComponent": "Hahoe Cluster: Hahoe Village (1324-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1324-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hahoe_Folk_Village_08.jpg",
+      "title": "Hahoe Folk Village 08.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC0 1.0",
+      "attribution": "Hahoe Folk Village 08.jpg — Bernard Gagnon, CC0 1.0",
+      "features": [
+        "upturned tiled ridges and courtyard walls"
+      ],
+      "representativeComponent": "Hahoe Cluster: Hahoe Village (1324-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1324-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hahoe_Folk_Village_06.jpg",
+      "title": "Hahoe Folk Village 06.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC0 1.0",
+      "attribution": "Hahoe Folk Village 06.jpg — Bernard Gagnon, CC0 1.0",
+      "features": [
+        "cluster of rounded thatched roofs"
+      ],
+      "representativeComponent": "Hahoe Cluster: Hahoe Village (1324-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1324-001"
+    }
+  ]
+}

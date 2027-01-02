@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-great-victoria-desert",
+  "placeSha256": "352135817324670eb221e4dfbcbf7322ce390a6967afe5fc8cabbc69f083dcf8",
+  "briefSha256": "ce3d8976bbfaf3003b6b0db9925c9fc7d8dd879dc51ce906c27b945f82b8a250",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/refs02",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Red_Earth_Desert.jpg",
+      "title": "Red Earth Desert.jpg",
+      "author": "Wayne England",
+      "licence": "CC BY 2.0",
+      "attribution": "Red Earth Desert.jpg — Wayne England, CC BY 2.0",
+      "features": [
+        "rounded scrub clumps",
+        "red sandy soil",
+        "low tree line"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Serpentine_Lakes.JPG",
+      "title": "Serpentine Lakes.JPG",
+      "author": "Marian Deschain",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Serpentine Lakes.JPG — Marian Deschain, CC BY-SA 3.0",
+      "features": [
+        "rounded scrub clumps",
+        "low tree line"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

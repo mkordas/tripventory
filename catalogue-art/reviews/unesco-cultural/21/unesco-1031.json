@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1031",
+  "placeSha256": "8a3c28ebd7b3e491650fda5557c4c7481dc5851de1406fa32c6e31766ab13dd1",
+  "briefSha256": "460d2cde5ddc1af94c46099f476fded7798c553baab8699805e634fcbc7e67be",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castelo_de_Guimaraes_%289%29.jpg",
+      "title": "Castelo de Guimaraes (9).jpg",
+      "author": "Krzysztof Golik",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Castelo de Guimaraes (9).jpg — Krzysztof Golik, CC BY-SA 4.0",
+      "features": [
+        "high square keep behind offset square towers",
+        "pointed merlons along descending walls",
+        "rounded grassy rise"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castelo_de_Guimar%C3%A3es25.jpg",
+      "title": "Castelo de Guimarães25.jpg",
+      "author": "Afsalgado",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Castelo de Guimarães25.jpg — Afsalgado, CC BY-SA 4.0",
+      "features": [
+        "high square keep behind offset square towers",
+        "pointed merlons along descending walls",
+        "rounded grassy rise"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

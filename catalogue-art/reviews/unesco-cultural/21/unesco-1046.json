@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1046",
+  "placeSha256": "fcfb9026a2854eb8b083258057c5c5347cdd82f000561d075f4168949b3295c2",
+  "briefSha256": "a44eae6f287019d004f39e0c700955d6929d621d9a33f57fa3026572eba88030",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vila_Nova_de_Foz_Coa_rio_Douro_%2814282784962%29.jpg",
+      "title": "Vila Nova de Foz Coa rio Douro (14282784962).jpg",
+      "author": "Turismo En Portugal",
+      "licence": "CC BY 2.0",
+      "attribution": "Vila Nova de Foz Coa rio Douro (14282784962).jpg — Turismo En Portugal, CC BY 2.0",
+      "features": [
+        "curving bands of terraced vines",
+        "narrow river winding between steep slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:R%C3%A9gua_Douro_4.JPG",
+      "title": "Régua Douro 4.JPG",
+      "author": "Husond",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Régua Douro 4.JPG — Husond, CC BY-SA 3.0",
+      "features": [
+        "curving bands of terraced vines",
+        "narrow river winding between steep slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alto_Douro_%28702994366%29.jpg",
+      "title": "Alto Douro (702994366).jpg",
+      "author": "Guy MOLL from Faro, Portugal",
+      "licence": "CC BY 2.0",
+      "attribution": "Alto Douro (702994366).jpg — Guy MOLL from Faro, Portugal, CC BY 2.0",
+      "features": [
+        "curving bands of terraced vines"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

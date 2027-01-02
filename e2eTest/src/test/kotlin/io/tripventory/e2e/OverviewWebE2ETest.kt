@@ -1848,7 +1848,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-facet-done").clickComposeInMainList()
         filters.clickComposeInMainList()
         page.locator("#explore-map-reset").clickComposeInMainList()
-        val partial = page.locator("[id^='explore-map-node-c:']").and(
+        // The same cluster receives an artwork tag when its representative drawing loads.
+        val partial = page.locator(
+            "[id^='explore-map-node-c:'], [id^='explore-map-cluster-art-'], [id^='explore-map-overlap-art-']"
+        ).and(
             // Returning from detail can keep the Colosseum cluster selected.
             page.getByLabel(Pattern.compile("^Cluster of (?:[2-9]|[1-9][0-9]+) places(?: including .+)?, 1 visited, [0-9]+ wanted(?:, selected)?$")),
         ).first()
@@ -1909,9 +1912,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         canvas.scrollComposeInMainList()
         val map = checkNotNull(canvas.boundingBox())
         val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-        // Stonehenge is BRIEFED without bundled art. Its built-in catalogue anchor
+        // Stonehenge has a bundled drawing. Its built-in catalogue anchor
         // (51.1789, -1.8262) projects to (0.49577, 0.20000) on the Robinson world view.
-        // The small world-scale ring opens the full emblem on selection.
+        // The small world-scale ring opens the landmark popup on selection.
         val x = map.x + map.width * 0.49577
         val y = map.y + map.height * 0.20000
         assertTrue(x in viewport.x..(viewport.x + viewport.width) && y in viewport.y..(viewport.y + viewport.height),

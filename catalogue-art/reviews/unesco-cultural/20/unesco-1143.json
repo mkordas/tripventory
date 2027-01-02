@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1143",
+  "placeSha256": "a7959a3128e0ec58335b26e6f733e9b87c866438eec99025be8fcf0fa62d40ec",
+  "briefSha256": "d540b8e4baff9919ab446c49378841864c1e829793a4ef9ab94c96597fa16f66",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Common_eider_female_at_Jones_Beach_%2804713%29.jpg",
+      "title": "Common eider female at Jones Beach (04713).jpg",
+      "author": "Rhododendrites",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Common eider female at Jones Beach (04713).jpg — Rhododendrites, CC BY-SA 4.0",
+      "features": [
+        "female common eider with long wedge bill and barred flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eider_nestingboxes.JPG",
+      "title": "Eider nestingboxes.JPG",
+      "author": "Thomas Bjørkan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Eider nestingboxes.JPG — Thomas Bjørkan, CC BY-SA 3.0",
+      "features": [
+        "low weathered nesting box with sloping sides and dark end opening"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:L%C3%A5nan%2C_Vega.JPG",
+      "title": "Lånan, Vega.JPG",
+      "author": "Thomas Bjørkan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lånan, Vega.JPG — Thomas Bjørkan, CC BY-SA 3.0",
+      "features": [
+        "flat island waterline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

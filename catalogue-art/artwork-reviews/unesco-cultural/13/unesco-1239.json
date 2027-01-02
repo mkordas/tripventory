@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1239",
+    "svgSha256": "cdd09e63452219eb9b6cd2b6e71abacaa4384e74c9021a7ea6f0ec1e17021ca5",
+    "placeSha256": "439783b03254466c8f6473f9d6aabbc3f315e0a6c106b37c50cb49d3cd2ef6bc",
+    "briefSha256": "57d25658ce3d853e4d3b5a85161fc6e41427386b985a8c45964eb7f421011223",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "61395638f7a4765f1048c204b131992820fc1916b43db9d74f28cef33f6b6649",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8184281842818428,
+        "nearestArtKey": "sight-blue-nile-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "horseshoe of flat-roofed housing",
+            "green court with a pond",
+            "repeated window bands"
+        ],
+        "notes": "The flat roof and repeated window strips curve around a green court. Both ends of the horseshoe and the small pond within remain clear.",
+        "inputBinding": [
+            "cdd09e63452219eb9b6cd2b6e71abacaa4384e74c9021a7ea6f0ec1e17021ca5",
+            "439783b03254466c8f6473f9d6aabbc3f315e0a6c106b37c50cb49d3cd2ef6bc",
+            "57d25658ce3d853e4d3b5a85161fc6e41427386b985a8c45964eb7f421011223",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "61395638f7a4765f1048c204b131992820fc1916b43db9d74f28cef33f6b6649",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Sanssouci yellow palace atop terraced vineyard stairs",
+                    "horseshoe of flat-roofed housing",
+                    "six-column gateway with a quadriga crowning the flat attic",
+                    "long flat entablature on a continuous Ionic colonnade",
+                    "red Villa Hamilton on a rocky island"
+                ],
+                "selectedCandidate": "horseshoe of flat-roofed housing",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "horseshoe of flat-roofed housing",
+                "inputBinding": [
+                    "cdd09e63452219eb9b6cd2b6e71abacaa4384e74c9021a7ea6f0ec1e17021ca5",
+                    "439783b03254466c8f6473f9d6aabbc3f315e0a6c106b37c50cb49d3cd2ef6bc",
+                    "57d25658ce3d853e4d3b5a85161fc6e41427386b985a8c45964eb7f421011223",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "61395638f7a4765f1048c204b131992820fc1916b43db9d74f28cef33f6b6649",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fc2d81c17536cff0230f7729037e069d258c29845ca567add7c4da319c4ac6ed"
+            }
+        ]
+    }
+}

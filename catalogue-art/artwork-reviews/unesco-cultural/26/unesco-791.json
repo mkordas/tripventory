@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-791",
+    "svgSha256": "dce90480390d0a1cbfd1d5198bb38c4d2f6b901ac4c011e34625da8ccbecb346",
+    "placeSha256": "ff81b3bad76a052ff93f5641627615428aed2efff825ea4ea35c8eef1fb8af92",
+    "briefSha256": "2a9b6d70bd8451e60235ab168d77c5550fba27fa9bfea20af3d71bc55fd30faa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7be70f2aa4767dbdc85a21cfee995abb980b39b256bf16bdd05f7d4b2343fe69",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8240963855421687,
+        "nearestArtKey": "sight-machu-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high curving battered pyramid flank",
+            "steep projecting stone stair",
+            "short rectangular summit temple"
+        ],
+        "notes": "The tall convex flank curves away from a steep projecting stair that climbs to a small rectangular temple.",
+        "inputBinding": [
+            "dce90480390d0a1cbfd1d5198bb38c4d2f6b901ac4c011e34625da8ccbecb346",
+            "ff81b3bad76a052ff93f5641627615428aed2efff825ea4ea35c8eef1fb8af92",
+            "2a9b6d70bd8451e60235ab168d77c5550fba27fa9bfea20af3d71bc55fd30faa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7be70f2aa4767dbdc85a21cfee995abb980b39b256bf16bdd05f7d4b2343fe69",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "nine stepped square terraces",
+                    "high curving battered pyramid flank",
+                    "broad stepped pyramid with straight central flight",
+                    "low weathered curtain wall with two deep parapet notches",
+                    "broad stone steps rising to a broken line of summit blocks"
+                ],
+                "selectedCandidate": "high curving battered pyramid flank",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "high curving battered pyramid flank",
+                "inputBinding": [
+                    "dce90480390d0a1cbfd1d5198bb38c4d2f6b901ac4c011e34625da8ccbecb346",
+                    "ff81b3bad76a052ff93f5641627615428aed2efff825ea4ea35c8eef1fb8af92",
+                    "2a9b6d70bd8451e60235ab168d77c5550fba27fa9bfea20af3d71bc55fd30faa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7be70f2aa4767dbdc85a21cfee995abb980b39b256bf16bdd05f7d4b2343fe69",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "66a8a57407ea3415736fc76802a57ca6a20b6ea8526bf05d88c04a09dd3890c7"
+            }
+        ]
+    }
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1631",
+  "placeSha256": "68c0d6be98da9e69ccbdfbd79d03865877ad6d8790b38754c0782c0e62cb6ee5",
+  "briefSha256": "5b1dadbb4b4f85d8388a6eabaa742da9d36df4dbc0efd55d671bbe42031cf54b",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1631-101",
+    "rationale": "Iversheim Roman lime kilns (1631-101) — The excavated kilns show the industry that supplied the Roman frontier with building materials."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kalkbrennerei-iversheim-oefen45.jpg",
+      "title": "Kalkbrennerei-iversheim-oefen45.jpg",
+      "author": "Putput at German Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kalkbrennerei-iversheim-oefen45.jpg — Putput at German Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "pair of deep rounded lime kiln pits at Iversheim",
+        "shared strip of rough masonry",
+        "irregular dark inner linings"
+      ],
+      "representativeComponent": "Iversheim Roman lime kilns (1631-101)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1631-101"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kalkbrennerei-Iversheim-Modell.jpg",
+      "title": "Kalkbrennerei-Iversheim-Modell.jpg",
+      "author": "Putput",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kalkbrennerei-Iversheim-Modell.jpg — Putput, CC BY-SA 3.0",
+      "features": [
+        "pair of deep rounded lime kiln pits at Iversheim",
+        "shared strip of rough masonry"
+      ],
+      "representativeComponent": "Iversheim Roman lime kilns (1631-101)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1631-101"
+    }
+  ]
+}

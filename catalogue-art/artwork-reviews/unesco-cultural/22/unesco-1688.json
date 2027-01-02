@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1688",
+    "svgSha256": "985ed467b4a3ea04861549c767a76aceba01550b87d7480a1308adc428de6ae5",
+    "placeSha256": "a6e1c539fa5dc03995ae9a6419d41f77043c897d9edfca9e6a17e3df08609fc3",
+    "briefSha256": "01105baff06a6cf181274cbe34734bbc8987806cabf4568a672f85e988261b7e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4bf2fdee247c9e6de72d627e28bcc445e24eab18a187c24ddcb4b52dbdafd0e5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8161209068010076,
+        "nearestArtKey": "unesco-1345",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Saint Nicholas Chapel with a steep plank roof and small onion crown",
+            "attached open timber belfry with a pointed cap",
+            "meadow above the lake"
+        ],
+        "notes": "Green meadow now extends around the chapel above the blue lake. The steep plank roof and small onion crown stand beside the attached open belfry and its pointed cap.",
+        "inputBinding": [
+            "985ed467b4a3ea04861549c767a76aceba01550b87d7480a1308adc428de6ae5",
+            "a6e1c539fa5dc03995ae9a6419d41f77043c897d9edfca9e6a17e3df08609fc3",
+            "01105baff06a6cf181274cbe34734bbc8987806cabf4568a672f85e988261b7e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4bf2fdee247c9e6de72d627e28bcc445e24eab18a187c24ddcb4b52dbdafd0e5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cultural Landscape of Kenozero Lake",
+                    "Cultural and Historic Ensemble of the Solovetsky Islands",
+                    "Ensemble of the Ferapontov Monastery",
+                    "Kizhi Pogost",
+                    "Petroglyphs of Lake Onega and the White Sea"
+                ],
+                "selectedCandidate": "Cultural Landscape of Kenozero Lake",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Cultural Landscape of Kenozero Lake",
+                "inputBinding": [
+                    "985ed467b4a3ea04861549c767a76aceba01550b87d7480a1308adc428de6ae5",
+                    "a6e1c539fa5dc03995ae9a6419d41f77043c897d9edfca9e6a17e3df08609fc3",
+                    "01105baff06a6cf181274cbe34734bbc8987806cabf4568a672f85e988261b7e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4bf2fdee247c9e6de72d627e28bcc445e24eab18a187c24ddcb4b52dbdafd0e5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c0294aae621230f2150749c165c5a84aeb3f096a72626bd656b5c8d10e0a66ea"
+            }
+        ]
+    }
+}

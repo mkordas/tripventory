@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-967",
+  "placeSha256": "53ac72206454d9ff114523b82e1c8f92de62384302526e2db1ce3f48fd26053a",
+  "briefSha256": "27f754840365442527e9b83570f4f7286d09c75c18fa607cc024306ec433eac4",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cascada_Arco%C3%ADris%2C_Parque_Nacional_Noel_Kempff_Mercado%2C_Santa_Cruz_de_la_Sierra_Bolivia.jpg",
+      "title": "Cascada Arcoíris, Parque Nacional Noel Kempff Mercado, Santa Cruz de la Sierra Bolivia.jpg",
+      "author": "Estefania PlazaPonte",
+      "licence": "CC0",
+      "attribution": "Cascada Arcoíris, Parque Nacional Noel Kempff Mercado, Santa Cruz de la Sierra Bolivia.jpg — Estefania PlazaPonte, CC0",
+      "features": [
+        "broad Arco Iris plunge from a level rock shelf",
+        "steep forested walls closing around spray",
+        "rainbow crossing the fall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cascada_Arco%C3%ADris%2C_Parque_Nacional_Noel_Kempff_Mercado%2C_Bolivia.jpg",
+      "title": "Cascada Arcoíris, Parque Nacional Noel Kempff Mercado, Bolivia.jpg",
+      "author": "Estefania PlazaPonte",
+      "licence": "CC0",
+      "attribution": "Cascada Arcoíris, Parque Nacional Noel Kempff Mercado, Bolivia.jpg — Estefania PlazaPonte, CC0",
+      "features": [
+        "broad Arco Iris plunge from a level rock shelf",
+        "steep forested walls closing around spray"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

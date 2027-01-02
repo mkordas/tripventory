@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-699",
+  "placeSha256": "5728b33c06be23a6c290338462fe2c77991ab2f8c5284acf2d0a79f40d55d4ee",
+  "briefSha256": "500238533bf74a6e62e7276f118b7f4a780c499c546b4df25356c90d3b1d26da",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Luxembourg_City_Night_Wikimedia_Commons.jpg",
+      "title": "Luxembourg City Night Wikimedia Commons.jpg",
+      "author": "Benh LIEU SONG",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Luxembourg City Night Wikimedia Commons.jpg — Benh LIEU SONG, CC BY-SA 3.0",
+      "features": [
+        "high fortified cliff edge",
+        "long riverside church with needle spire",
+        "Alzette bend between buildings and rock"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alzette_River_winding_through_Grund%2C_Luxembourg.jpg",
+      "title": "Alzette River winding through Grund, Luxembourg.jpg",
+      "author": "Wolfgang Staudt from Saarbruecken, Germany",
+      "licence": "CC BY 2.0",
+      "attribution": "Alzette River winding through Grund, Luxembourg.jpg — Wolfgang Staudt from Saarbruecken, Germany, CC BY 2.0",
+      "features": [
+        "high fortified cliff edge",
+        "Alzette bend between buildings and rock"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

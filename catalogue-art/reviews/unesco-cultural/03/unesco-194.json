@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-194",
+  "placeSha256": "94d08d1518893a4893475dace717f3a7dcd39799643bf5b8ce59afde0f263fc8",
+  "briefSha256": "9ad18eb27143fe37620063f76163ee1164adc65408cb595d8b8bc5079823a070",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Algeria-_Timgad_1_%2828291527990%29.jpg",
+      "title": "Algeria- Timgad 1 (28291527990).jpg",
+      "author": "Alan & Flora Botting",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Algeria- Timgad 1 (28291527990).jpg — Alan & Flora Botting, CC BY-SA 2.0",
+      "features": [
+        "one tall central arch and two lower passages",
+        "paired projecting columns framing recessed upper panels",
+        "slab pavement"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arch_of_Trajan_%28in_summer%29.jpg",
+      "title": "Arch of Trajan (in summer).jpg",
+      "author": "Chemso 1991",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Arch of Trajan (in summer).jpg — Chemso 1991, CC BY-SA 4.0",
+      "features": [
+        "one tall central arch and two lower passages",
+        "paired projecting columns framing recessed upper panels",
+        "slab pavement"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

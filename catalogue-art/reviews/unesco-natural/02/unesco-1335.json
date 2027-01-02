@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1335",
+  "placeSha256": "db5dcc16f81712f4c25510c892e490669d988f30b344f4f4ff96a46e61e3fede",
+  "briefSha256": "ff0bca60887ff6ae9930ff2148808d563aebb838a1825559f0b96c2c6c1e0d05",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1335-006",
+    "rationale": "Danxiashan — At Danxiashan the red beds break off sharply beneath the trees. The WHC map identifies this cluster as 1335-006."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:38997-Danxiashan_%2848988860616%29.jpg",
+      "title": "38997-Danxiashan (48988860616).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "38997-Danxiashan (48988860616).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "broad red cliffs with rounded wooded caps",
+        "horizontal bands of sediment",
+        "forest filling the clefts"
+      ],
+      "representativeComponent": "Danxiashan",
+      "componentScope": "COMPONENT",
+      "componentRef": "1335-006"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Danxia_0816.JPG",
+      "title": "Danxia 0816.JPG",
+      "author": "Doctoroftcm",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Danxia 0816.JPG — Doctoroftcm, CC BY-SA 3.0",
+      "features": [
+        "broad red cliffs with rounded wooded caps",
+        "forest filling the clefts"
+      ],
+      "representativeComponent": "Danxiashan",
+      "componentScope": "COMPONENT",
+      "componentRef": "1335-006"
+    }
+  ]
+}

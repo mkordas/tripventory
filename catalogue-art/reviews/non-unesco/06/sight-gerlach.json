@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-gerlach",
+  "placeSha256": "4ceca3c918901ea30c17b861ff7509dd675ee72f49bccdf9ae0bdb297cb0f309",
+  "briefSha256": "9c43bb694b633b790da911adaf13be98edd7e257cc537ca808e726c7075254ed",
+  "author": "Codex /root/peaks6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gerlachovsk%C3%BD_%C5%A1t%C3%ADt_z_Gran%C3%A1tovej_l%C3%A1vky.jpg",
+      "title": "Gerlachovský štít z Granátovej lávky.jpg",
+      "author": "Jakub Krajňák",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gerlachovský štít z Granátovej lávky.jpg — Jakub Krajňák, CC BY-SA 4.0",
+      "features": [
+        "broad crenellated granite crest",
+        "dark rocky gullies",
+        "buttress below the crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Altaj_Tatroj_Gerlach.JPG",
+      "title": "Altaj Tatroj Gerlach.JPG",
+      "author": "Jozef Sámel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Altaj Tatroj Gerlach.JPG — Jozef Sámel, CC BY-SA 3.0",
+      "features": [
+        "broad crenellated granite crest",
+        "dark rocky gullies",
+        "buttress below the crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

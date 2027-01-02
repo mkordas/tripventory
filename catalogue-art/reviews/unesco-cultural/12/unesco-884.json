@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-884",
+  "placeSha256": "9ce6abd3fd8c154705a80d11f65cc9a75d16b04d480685f26c5feca7860cd22c",
+  "briefSha256": "a87ed2f214eb258a1cb39127e3b51c34af046f7db7a4441e24b392fba1b435d6",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "884-001",
+    "rationale": "Castel Grande, Bellinzona (884-001) — The low curving wall binds the open court to a dark outcrop above Bellinzona."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castelgrande_Bellinzona.JPG",
+      "title": "Castelgrande Bellinzona.JPG",
+      "author": "H005",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Castelgrande Bellinzona.JPG — H005, CC BY-SA 3.0",
+      "features": [
+        "two separated square towers",
+        "crenellated wall enclosing a grassy court",
+        "exposed rock below the rampart"
+      ],
+      "representativeComponent": "Castel Grande, Bellinzona (884-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "884-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bellinzona_066.jpg",
+      "title": "Bellinzona 066.jpg",
+      "author": "Aliman5040",
+      "licence": "Public Domain",
+      "attribution": "Bellinzona 066.jpg — Aliman5040, Public Domain",
+      "features": [
+        "two separated square towers",
+        "crenellated wall enclosing a grassy court",
+        "exposed rock below the rampart"
+      ],
+      "representativeComponent": "Castel Grande, Bellinzona (884-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "884-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Castelgrande_Castle%2C_Bellinzona.JPG",
+      "title": "Castelgrande Castle, Bellinzona.JPG",
+      "author": "Daisypolanco",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Castelgrande Castle, Bellinzona.JPG — Daisypolanco, CC BY-SA 3.0",
+      "features": [
+        "crenellated wall enclosing a grassy court",
+        "exposed rock below the rampart"
+      ],
+      "representativeComponent": "Castel Grande, Bellinzona (884-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "884-001"
+    }
+  ]
+}

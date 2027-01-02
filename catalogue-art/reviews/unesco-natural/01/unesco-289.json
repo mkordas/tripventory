@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-289",
+  "placeSha256": "2990fbf5adfda97319c4a74f0ec0a166471a54765f2384c0f36e940292bde578",
+  "briefSha256": "d7297ff1323a2eaef716056e0a59a52e86a800b230411897a0250e78ec03a790",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maylandia_zebra_61728832.jpg",
+      "title": "Maylandia zebra 61728832.jpg",
+      "author": "Kai Squires",
+      "licence": "CC BY 4.0",
+      "attribution": "Maylandia zebra 61728832.jpg — Kai Squires, CC BY 4.0",
+      "features": [
+        "blue zebra mbuna with dark vertical bars",
+        "high continuous dorsal fin"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Otter_Point%2C_Cape_Maclear_%28Malawi%29.jpg",
+      "title": "Otter Point, Cape Maclear (Malawi).jpg",
+      "author": "Hans Hillewaert",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Otter Point, Cape Maclear (Malawi).jpg — Hans Hillewaert, CC BY-SA 4.0",
+      "features": [
+        "rounded shoreline rocks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1713",
+  "placeSha256": "2d640d85dc302fbe53953bb7c5a5f703c9b58540c89aeaca2171190d6e346ac9",
+  "briefSha256": "730dd1f5fdacb8e5d42a561628b61d98222cabaec2596cb22a6fe329a3cc1362",
+  "author": "Codex /root/west9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tiebele_village_in_Burkina_Faso_02.jpg",
+      "title": "Tiebele village in Burkina Faso 02.jpg",
+      "author": "Alexander Leisser",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tiebele village in Burkina Faso 02.jpg — Alexander Leisser, CC BY-SA 4.0",
+      "features": [
+        "low rounded earthen compound",
+        "painted triangular bands"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ti%C3%A9b%C3%A9l%C3%A9_Habitat_Kass%C3%A8na.JPG",
+      "title": "Tiébélé Habitat Kassèna.JPG",
+      "author": "GuideStephane",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tiébélé Habitat Kassèna.JPG — GuideStephane, CC BY-SA 3.0",
+      "features": [
+        "painted triangular bands",
+        "small arched opening"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

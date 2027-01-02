@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-17",
+    "svgSha256": "a20d4a5d602c223e9f1538503fc33b1037658f7187f642edd054153459ad3441",
+    "placeSha256": "2fe2f363fc05e68a802478485c5f0b326269976750a6ab372751fb0e232c36a6",
+    "briefSha256": "abb9467584cbae81b323f7aeada4f3de529480c5a4d993bd9a94747ab2ebc79e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "74fc878496227593ff3c77bd9cfece05e7f3f5c934f4d612d80ebd01c8b8b00e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8344594594594594,
+        "nearestArtKey": "sight-sossusvlei",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "layered Omo River sediments",
+            "schematic fossil cranium profile",
+            "open river valley"
+        ],
+        "notes": "A pale cranium in profile sits against alternating bands of exposed sediment. An open green valley extends alongside the river bend at right.",
+        "inputBinding": [
+            "a20d4a5d602c223e9f1538503fc33b1037658f7187f642edd054153459ad3441",
+            "2fe2f363fc05e68a802478485c5f0b326269976750a6ab372751fb0e232c36a6",
+            "abb9467584cbae81b323f7aeada4f3de529480c5a4d993bd9a94747ab2ebc79e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "74fc878496227593ff3c77bd9cfece05e7f3f5c934f4d612d80ebd01c8b8b00e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Gedeo Cultural Landscape",
+                    "Tiya",
+                    "Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia",
+                    "Konso Cultural Landscape",
+                    "Lower Valley of the Omo"
+                ],
+                "selectedCandidate": "Lower Valley of the Omo",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Lower Valley of the Omo",
+                "inputBinding": [
+                    "a20d4a5d602c223e9f1538503fc33b1037658f7187f642edd054153459ad3441",
+                    "2fe2f363fc05e68a802478485c5f0b326269976750a6ab372751fb0e232c36a6",
+                    "abb9467584cbae81b323f7aeada4f3de529480c5a4d993bd9a94747ab2ebc79e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "74fc878496227593ff3c77bd9cfece05e7f3f5c934f4d612d80ebd01c8b8b00e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "19feaf18773e88c5e4d68cd1c002fe91c032c4bc01397f0d5afd17931f205718"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-100",
+  "placeSha256": "c8af35647e3ae397aec60fdf06db4eb62c896ecc518e529ef18dad83ff37e490",
+  "briefSha256": "b3e112d1b37cb5845c80ec42cbd52585ae38e1af4977d30de3622432f6020f95",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B5%D1%80%D0%BD%D0%BE%D0%B5_%D0%BE%D0%B7%D0%B5%D1%80%D0%BE_-_panoramio_%2813%29.jpg",
+      "title": "Черное озеро - panoramio (13).jpg",
+      "author": "Дмитрий Мозжухин",
+      "licence": "CC BY 3.0",
+      "attribution": "Черное озеро - panoramio (13).jpg — Дмитрий Мозжухин, CC BY 3.0",
+      "features": [
+        "blunt rocky summit above a sloping conifer belt",
+        "thin sunlit bank edging dark water",
+        "grassy shallows in the foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nacionalni_park_Durmitor_01.jpg",
+      "title": "Nacionalni park Durmitor 01.jpg",
+      "author": "FrDr",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nacionalni park Durmitor 01.jpg — FrDr, CC BY-SA 4.0",
+      "features": [
+        "blunt rocky summit above a sloping conifer belt",
+        "thin sunlit bank edging dark water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

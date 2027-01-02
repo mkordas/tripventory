@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-eiger",
+    "svgSha256": "4c6211b31c0575a6fa6fdd0c194353d9dff82d9a3a76ae2aa15bc87616db1149",
+    "placeSha256": "83dbf5247be1b4866de94dde13ec3deb6a637e61b99abc04e52dc6056d945ed5",
+    "briefSha256": "3486a70de0d6a4fbb7ebe1858f49ac5b13490d93067697e41a943c8a51d9271a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "14509e313cb4051e28b6728a1d269bc778b956ab265eacd507eeeceafa24c091",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/alps5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8178807947019867,
+        "nearestArtKey": "sight-eisriesenwelt",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "dark near-vertical north wall",
+            "sharp summit ridge",
+            "horizontal snow ledges"
+        ],
+        "notes": "Thin, nearly horizontal snow shelves cross the steep dark north wall. The wall broadens to the left below a sharp crest set right of centre.",
+        "inputBinding": [
+            "4c6211b31c0575a6fa6fdd0c194353d9dff82d9a3a76ae2aa15bc87616db1149",
+            "83dbf5247be1b4866de94dde13ec3deb6a637e61b99abc04e52dc6056d945ed5",
+            "3486a70de0d6a4fbb7ebe1858f49ac5b13490d93067697e41a943c8a51d9271a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "14509e313cb4051e28b6728a1d269bc778b956ab265eacd507eeeceafa24c091",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Grossglockner",
+                    "Mont Blanc",
+                    "Eiger",
+                    "Jungfrau",
+                    "Matterhorn"
+                ],
+                "selectedCandidate": "Eiger",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Eiger",
+                "inputBinding": [
+                    "4c6211b31c0575a6fa6fdd0c194353d9dff82d9a3a76ae2aa15bc87616db1149",
+                    "83dbf5247be1b4866de94dde13ec3deb6a637e61b99abc04e52dc6056d945ed5",
+                    "3486a70de0d6a4fbb7ebe1858f49ac5b13490d93067697e41a943c8a51d9271a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "14509e313cb4051e28b6728a1d269bc778b956ab265eacd507eeeceafa24c091",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "09ec73b34a8144b975c4b0811987d31e780c52149562cb0174af96ab79d0e64a"
+            }
+        ]
+    }
+}

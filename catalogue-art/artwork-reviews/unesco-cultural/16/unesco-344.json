@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-344",
+    "svgSha256": "8978da64329e208666aafb7d92bb256e8b356bf7b23c3f9357d79fdde6a3bbdd",
+    "placeSha256": "b79552382961c1c67c0235f61d4fd67d86c6bf4981c1af281a75735af0dcb49e",
+    "briefSha256": "38545289b031c25ede7375cf53617317ac28a0aa0503a00c778793e9ae208c4e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5b4307525c18a5d8d12f41f1199da6ab81f9ba37df72c1f2513158467fb597e4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6808510638297872,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three stacked tiers of Roman aqueduct arches",
+            "close rhythm of small openings along the top",
+            "rock banks and river"
+        ],
+        "notes": "Three distinct arcade tiers span the water between rock shelves. The small closely spaced upper openings contrast with the broad river arches.",
+        "inputBinding": [
+            "8978da64329e208666aafb7d92bb256e8b356bf7b23c3f9357d79fdde6a3bbdd",
+            "b79552382961c1c67c0235f61d4fd67d86c6bf4981c1af281a75735af0dcb49e",
+            "38545289b031c25ede7375cf53617317ac28a0aa0503a00c778793e9ae208c4e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5b4307525c18a5d8d12f41f1199da6ab81f9ba37df72c1f2513158467fb597e4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Maison Carrée of Nîmes",
+                    "Arles, Roman and Romanesque Monuments",
+                    "Roman Theatre and its Surroundings and the \"Triumphal Arch\" of Orange",
+                    "Pont du Gard (Roman Aqueduct)",
+                    "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge"
+                ],
+                "selectedCandidate": "Pont du Gard (Roman Aqueduct)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Pont du Gard (Roman Aqueduct)",
+                "inputBinding": [
+                    "8978da64329e208666aafb7d92bb256e8b356bf7b23c3f9357d79fdde6a3bbdd",
+                    "b79552382961c1c67c0235f61d4fd67d86c6bf4981c1af281a75735af0dcb49e",
+                    "38545289b031c25ede7375cf53617317ac28a0aa0503a00c778793e9ae208c4e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5b4307525c18a5d8d12f41f1199da6ab81f9ba37df72c1f2513158467fb597e4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ee7fd77cb45d1d0cd90424ef635bd373ae2b50a7509f091580dd102718864033"
+            }
+        ]
+    }
+}

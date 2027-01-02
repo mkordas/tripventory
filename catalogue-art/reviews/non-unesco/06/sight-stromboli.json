@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-stromboli",
+  "placeSha256": "ecd6b7938f8285267005cf33e55d53d1649ecfe99ebe41a26b0dedd980c8c6c2",
+  "briefSha256": "e12ad12b6bc2b4d645bb01ccfdd9d49b37efae573c84b37da5204bc7747b080d",
+  "author": "Codex /root/italy6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DenglerSW-Stromboli-20040928-1230x800.jpg",
+      "title": "DenglerSW-Stromboli-20040928-1230x800.jpg",
+      "author": "Steven W. Dengler",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "DenglerSW-Stromboli-20040928-1230x800.jpg — Steven W. Dengler, CC BY-SA 3.0",
+      "features": [
+        "steep isolated volcanic cone",
+        "summit plume",
+        "sea horizon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Stromboli_%28view_from_the_northeast%29.jpg",
+      "title": "Aerial image of Stromboli (view from the northeast).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of Stromboli (view from the northeast).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "steep isolated volcanic cone",
+        "sea horizon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

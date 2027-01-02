@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-western-wall-jerusalem",
+    "svgSha256": "f6d329a346a25ea0c568c279f17d7af36bd0c3f550e106bcc1ea87424ec99b18",
+    "placeSha256": "1f976005f4212ebd7b5744f50c17ba3c81cdb055f7d917ee0dd0dd8375e7206f",
+    "briefSha256": "70064a04321274be7ce13ac568401d6d19de0708f2f46c5960ac89bfc9714a0e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "030767d683f0665579f301b5125cfb0e137368f1b8c9262f4fd4e31fc7dd7cdc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8230088495575221,
+        "nearestArtKey": "unesco-323",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long pale masonry wall",
+            "oversized jointed lower blocks",
+            "trees above the parapet"
+        ],
+        "notes": "Broad staggered joints define oversized blocks in the bottom courses. Green tree crowns break the long straight parapet line.",
+        "inputBinding": [
+            "f6d329a346a25ea0c568c279f17d7af36bd0c3f550e106bcc1ea87424ec99b18",
+            "1f976005f4212ebd7b5744f50c17ba3c81cdb055f7d917ee0dd0dd8375e7206f",
+            "70064a04321274be7ce13ac568401d6d19de0708f2f46c5960ac89bfc9714a0e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "030767d683f0665579f301b5125cfb0e137368f1b8c9262f4fd4e31fc7dd7cdc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Caves of Maresha and Bet-Guvrin in the Judean Lowlands as a Microcosm of the Land of the Caves",
+                    "Western Wall and Old City of Jerusalem",
+                    "Dead Sea",
+                    "White City of Tel-Aviv – the Modern Movement",
+                    "Masada"
+                ],
+                "selectedCandidate": "Western Wall and Old City of Jerusalem",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Western Wall and Old City of Jerusalem",
+                "inputBinding": [
+                    "f6d329a346a25ea0c568c279f17d7af36bd0c3f550e106bcc1ea87424ec99b18",
+                    "1f976005f4212ebd7b5744f50c17ba3c81cdb055f7d917ee0dd0dd8375e7206f",
+                    "70064a04321274be7ce13ac568401d6d19de0708f2f46c5960ac89bfc9714a0e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "030767d683f0665579f301b5125cfb0e137368f1b8c9262f4fd4e31fc7dd7cdc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "49b9b302bc6201fcbe5f62d0ce58b57d96952542b144e685ebd55e6b2fe2404e"
+            }
+        ]
+    }
+}

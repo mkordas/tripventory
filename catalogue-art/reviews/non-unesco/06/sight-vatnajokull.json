@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-vatnajokull",
+  "placeSha256": "9356f7eeb1bd014b309a9d12aca66758f6e3dfe3ddee1a16768b8df0a8570f6d",
+  "briefSha256": "30223caaf84a5ea453234d8f5a88592c1b2929a93d0d928d26cfd3cef2dc2286",
+  "author": "Codex /root/ice6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_Skaftafell_Vatnaj%C3%B6kull_national_park_aerial_pano.jpg",
+      "title": "1 Skaftafell Vatnajökull national park aerial pano.jpg",
+      "author": "Chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 Skaftafell Vatnajökull national park aerial pano.jpg — Chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "crevassed glacier tongue",
+        "dark flanking mountains",
+        "proglacial lake with floating ice"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Skaftafell_Aerial_2023.jpg",
+      "title": "Skaftafell Aerial 2023.jpg",
+      "author": "Eysteinn Guðni Guðnason",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Skaftafell Aerial 2023.jpg — Eysteinn Guðni Guðnason, CC BY-SA 4.0",
+      "features": [
+        "crevassed glacier tongue",
+        "dark flanking mountains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

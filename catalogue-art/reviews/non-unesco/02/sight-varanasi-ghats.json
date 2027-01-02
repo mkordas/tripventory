@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-varanasi-ghats",
+  "placeSha256": "3d99789333501e34f6344ea227b19d48285b0fb3f5e7265d76c7c98a6d76d46c",
+  "briefSha256": "64c3668931eba06fa7cc1cd11e49424820b6e2564c352468c73ecc40a39df018",
+  "author": "Codex /root/south",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ahilya_Ghat_by_the_Ganges%2C_Varanasi.jpg",
+      "title": "Ahilya Ghat by the Ganges, Varanasi.jpg",
+      "author": "Ken Wieland",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Ahilya Ghat by the Ganges, Varanasi.jpg — Ken Wieland, CC BY-SA 2.0",
+      "features": [
+        "broad stone stairways to the Ganges",
+        "stacked riverfront buildings",
+        "long narrow boats at the waterline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Darbhanga_Ghat%2C_Varanasi.JPG",
+      "title": "Darbhanga Ghat, Varanasi.JPG",
+      "author": "Vrinda",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Darbhanga Ghat, Varanasi.JPG — Vrinda, CC BY-SA 3.0",
+      "features": [
+        "stacked riverfront buildings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

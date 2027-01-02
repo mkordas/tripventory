@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1239",
+  "placeSha256": "439783b03254466c8f6473f9d6aabbc3f315e0a6c106b37c50cb49d3cd2ef6bc",
+  "briefSha256": "57d25658ce3d853e4d3b5a85161fc6e41427386b985a8c45964eb7f421011223",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1239-003",
+    "rationale": "Großsiedlung Britz (Hufeisensiedlung, 1239bis-003, pinned 1239-003) — The apartments bend around a pond in the middle of the estate."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Luftbild_Hufeisen_in_der_Hufeisensiedlung.jpg",
+      "title": "Luftbild Hufeisen in der Hufeisensiedlung.jpg",
+      "author": "Sebastian Trommer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Luftbild Hufeisen in der Hufeisensiedlung.jpg — Sebastian Trommer, CC BY-SA 3.0",
+      "features": [
+        "horseshoe of flat-roofed housing",
+        "green court with a pond",
+        "repeated window bands"
+      ],
+      "representativeComponent": "Großsiedlung Britz (Hufeisensiedlung, 1239bis-003, pinned 1239-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1239-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hufeisensiedlung_Blick_von_Treppe_2013.jpg",
+      "title": "Hufeisensiedlung Blick von Treppe 2013.jpg",
+      "author": "Benbuschfeld",
+      "licence": "CC BY 3.0",
+      "attribution": "Hufeisensiedlung Blick von Treppe 2013.jpg — Benbuschfeld, CC BY 3.0",
+      "features": [
+        "green court with a pond",
+        "repeated window bands"
+      ],
+      "representativeComponent": "Großsiedlung Britz (Hufeisensiedlung, 1239bis-003, pinned 1239-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1239-003"
+    }
+  ]
+}

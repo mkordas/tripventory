@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-rhine-falls",
+  "placeSha256": "15740463e025dd83f721148f47ad660a71853a8bb6c38a85189126d2af738aa3",
+  "briefSha256": "edb484de67458281b665b8762150ebb540b02fb61193cd997552a7c113c36b70",
+  "author": "Codex /root/alps5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rheinfall_Panorama_Switzerland.jpg",
+      "title": "Rheinfall Panorama Switzerland.jpg",
+      "author": "RB / B0rder at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rheinfall Panorama Switzerland.jpg — RB / B0rder at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "broad low turbulent cascades",
+        "isolated rocks splitting the flow",
+        "wooded banks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RheinfallSchaffhausen.JPG",
+      "title": "RheinfallSchaffhausen.JPG",
+      "author": "Sven Scharr",
+      "licence": "CC BY 3.0",
+      "attribution": "RheinfallSchaffhausen.JPG — Sven Scharr, CC BY 3.0",
+      "features": [
+        "broad low turbulent cascades",
+        "isolated rocks splitting the flow",
+        "wooded banks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rhine_Falls%2C_close-up.jpg",
+      "title": "Rhine Falls, close-up.jpg",
+      "author": "Entopos",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rhine Falls, close-up.jpg — Entopos, CC BY-SA 3.0",
+      "features": [
+        "broad low turbulent cascades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

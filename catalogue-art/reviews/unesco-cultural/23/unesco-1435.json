@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1435",
+  "placeSha256": "1ac553c83e2b4b00bd9db89dc28b2170978ce1d6198ad4f502212f9aa1799a00",
+  "briefSha256": "b2d3368ecc9b2d85009c0d5d30838441fc8a23561513a0f12b6b2f3e9acdaad2",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Poverty_point_1938_USACE-1_retouched.jpg",
+      "title": "Poverty point 1938 USACE-1 retouched.jpg",
+      "author": "United States Army Corps of Engineers",
+      "licence": "Public Domain",
+      "attribution": "Poverty point 1938 USACE-1 retouched.jpg — United States Army Corps of Engineers, Public Domain",
+      "features": [
+        "six concentric C-shaped earthen ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Poverty_Point_Mounds_overview_HRoe_2013.jpg",
+      "title": "Poverty Point Mounds overview HRoe 2013.jpg",
+      "author": "Heironymous Rowe",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Poverty Point Mounds overview HRoe 2013.jpg — Heironymous Rowe, CC BY-SA 4.0",
+      "features": [
+        "six concentric C-shaped earthen ridges",
+        "large Mound A beyond the outer arc",
+        "winding bayou edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bird_Mound_at_Poverty_Point.jpg",
+      "title": "Bird Mound at Poverty Point.jpg",
+      "author": "Bart Everson",
+      "licence": "CC BY 2.0",
+      "attribution": "Bird Mound at Poverty Point.jpg — Bart Everson, CC BY 2.0",
+      "features": [
+        "large Mound A beyond the outer arc"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

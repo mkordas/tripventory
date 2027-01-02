@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-384",
+  "placeSha256": "67f3eb0f8634f1c2072302fba772ad3dd1299de5934efbe2c8ad28a0adb8b4f4",
+  "briefSha256": "2c1e2568a6c592b65d9094a9dbcb72842b8d5dbf29cd389b357c0c4a678fcee2",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Caceres_Spain_Plaza_Mayor_Arco.jpg",
+      "title": "Caceres Spain Plaza Mayor Arco.jpg",
+      "author": "JMSE",
+      "licence": "Public Domain",
+      "attribution": "Caceres Spain Plaza Mayor Arco.jpg — JMSE, Public domain",
+      "features": [
+        "square crenellated tower with projecting stone balcony",
+        "low three-arched portico with tiled roof",
+        "steps beside the chapel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_de_Bujaco.jpg",
+      "title": "Torre de Bujaco.jpg",
+      "author": "Angeleiden",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Torre de Bujaco.jpg — Angeleiden, CC BY-SA 4.0",
+      "features": [
+        "square crenellated tower with projecting stone balcony"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

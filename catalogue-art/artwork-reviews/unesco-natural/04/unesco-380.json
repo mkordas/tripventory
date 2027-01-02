@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-380",
+    "svgSha256": "3706d9e3536d1e30b6534f26916819243db33691250ff2d345f81510d3ee3692",
+    "placeSha256": "74553ac91e6111261a13a3cf7f5e75ec3679fb26aac024b20b65156c0ba5a6ef",
+    "briefSha256": "5ccec5135d86a4f96bbc68821c8ed7e287497eca123cbfd5029007a251a840ab",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "17b61db7e677674b3e6d19e57e68957e8eb83b51e37a93da90e764d056d639e5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7297297297297297,
+        "nearestArtKey": "unesco-299",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "twisting moss-clad trunks arching across a path",
+            "dense interwoven leafy canopy"
+        ],
+        "notes": "Moss-green strips follow winding trunks beneath an interlocking canopy. Leaning branches arch over a narrowing path.",
+        "inputBinding": [
+            "3706d9e3536d1e30b6534f26916819243db33691250ff2d345f81510d3ee3692",
+            "74553ac91e6111261a13a3cf7f5e75ec3679fb26aac024b20b65156c0ba5a6ef",
+            "5ccec5135d86a4f96bbc68821c8ed7e287497eca123cbfd5029007a251a840ab",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "17b61db7e677674b3e6d19e57e68957e8eb83b51e37a93da90e764d056d639e5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Laurisilva of Madeira",
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+                    "Garajonay National Park",
+                    "Chaîne des Puys - Limagne fault tectonic arena",
+                    "Doñana National Park"
+                ],
+                "selectedCandidate": "Garajonay National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Garajonay National Park",
+                "inputBinding": [
+                    "3706d9e3536d1e30b6534f26916819243db33691250ff2d345f81510d3ee3692",
+                    "74553ac91e6111261a13a3cf7f5e75ec3679fb26aac024b20b65156c0ba5a6ef",
+                    "5ccec5135d86a4f96bbc68821c8ed7e287497eca123cbfd5029007a251a840ab",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "17b61db7e677674b3e6d19e57e68957e8eb83b51e37a93da90e764d056d639e5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ddb38069a110cbd929a98eba5a5413999ef42be5f47540b45fff388513a83f05"
+            }
+        ]
+    }
+}

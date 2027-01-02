@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-930",
+  "placeSha256": "a7540278a7a2d6e7fa4eac9a56a941762b3a87117fca502db863957c83586723",
+  "briefSha256": "49376dff97030535db5520e3d2781bcc300c99c47d753de9b3e4915fce56787e",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palmeral%2C_Elche%2C_Espa%C3%B1a%2C_2014-07-05%2C_DD_23.JPG",
+      "title": "Palmeral, Elche, España, 2014-07-05, DD 23.JPG",
+      "author": "Diego Delso, delso.photo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palmeral, Elche, España, 2014-07-05, DD 23.JPG — Diego Delso, delso.photo, CC BY-SA 4.0",
+      "features": [
+        "dense date palms with spreading feathered crowns",
+        "rough upright trunks bordering open ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palmerar_d%27Elx.jpg",
+      "title": "Palmerar d'Elx.jpg",
+      "author": "Espencat",
+      "licence": "Public Domain",
+      "attribution": "Palmerar d'Elx.jpg — Espencat, Public domain",
+      "features": [
+        "dense date palms with spreading feathered crowns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

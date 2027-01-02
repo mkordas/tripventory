@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1199",
+    "svgSha256": "631e128765b33f1090d6ce32757284f7ff204b2f168b5c6dd860506c750baf28",
+    "placeSha256": "5d1feea22442202b6713c307d1a9bed11e322bba6f3e019a2591c729b123f100",
+    "briefSha256": "5700838d0cb3be965f479628187f2ed0636c861ac2fd26b2676749aa39e0ee9d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "14313d1da412881a86f5d410525ec8c8b2a8c2a971cf30ba06f60502f2154822",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.555045871559633,
+        "nearestArtKey": "unesco-1305",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "very tall tapering brick shaft with blunt narrow summit",
+            "projecting timbers near the top",
+            "curved path at the foot"
+        ],
+        "notes": "A very long banded shaft narrows to a short blunt tip. Two projecting crosspieces stand out near the summit, with a pale curving path at the base.",
+        "inputBinding": [
+            "631e128765b33f1090d6ce32757284f7ff204b2f168b5c6dd860506c750baf28",
+            "5d1feea22442202b6713c307d1a9bed11e322bba6f3e019a2591c729b123f100",
+            "5700838d0cb3be965f479628187f2ed0636c861ac2fd26b2676749aa39e0ee9d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "14313d1da412881a86f5d410525ec8c8b2a8c2a971cf30ba06f60502f2154822",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square brick body beneath a pale broad dome",
+                    "split earthen mound with path climbing into the cleft",
+                    "tall isolated rectangular portal with deep pointed recess",
+                    "short stout tiled minaret with flat rim",
+                    "very tall tapering brick shaft with blunt narrow summit"
+                ],
+                "selectedCandidate": "very tall tapering brick shaft with blunt narrow summit",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "very tall tapering brick shaft with blunt narrow summit",
+                "inputBinding": [
+                    "631e128765b33f1090d6ce32757284f7ff204b2f168b5c6dd860506c750baf28",
+                    "5d1feea22442202b6713c307d1a9bed11e322bba6f3e019a2591c729b123f100",
+                    "5700838d0cb3be965f479628187f2ed0636c861ac2fd26b2676749aa39e0ee9d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "14313d1da412881a86f5d410525ec8c8b2a8c2a971cf30ba06f60502f2154822",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0c0c319250167e47ac98ad782a3184d02a80b7164886654abf7e8b19279c8857"
+            }
+        ]
+    }
+}

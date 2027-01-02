@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1666",
+    "svgSha256": "03db9d0f08b2a1a8f4578640fd23e0c33023728d974e3eb14b1cd331d80b2f6e",
+    "placeSha256": "8c93a60e247e54560f0702368d5e46e4ab0b22dd5410285832feb236e44e0a97",
+    "briefSha256": "3d4e85703d3e986472981a3f083f18ce0e385a5b48d7051ff0642f74ed41f7b5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0d7dc9f4a3b6a51af594c4bd57ff45ab9cb1c926996e5e6f504abfb65b8dcc70",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8027397260273973,
+        "nearestArtKey": "sight-denali-national-park",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "chain of rounded burial mounds along a rising ridge",
+            "wooded lower slopes"
+        ],
+        "notes": "Rounded grassy summits overlap as they climb to the right. The darker wooded slope runs below them.",
+        "inputBinding": [
+            "03db9d0f08b2a1a8f4578640fd23e0c33023728d974e3eb14b1cd331d80b2f6e",
+            "8c93a60e247e54560f0702368d5e46e4ab0b22dd5410285832feb236e44e0a97",
+            "3d4e85703d3e986472981a3f083f18ce0e385a5b48d7051ff0642f74ed41f7b5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0d7dc9f4a3b6a51af594c4bd57ff45ab9cb1c926996e5e6f504abfb65b8dcc70",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "asymmetric roof with an off-centre triangular gable",
+                    "open veranda turning a corner",
+                    "whale forms on a broad rock panel",
+                    "three deep rows of upright printing blocks",
+                    "chain of rounded burial mounds along a rising ridge"
+                ],
+                "selectedCandidate": "chain of rounded burial mounds along a rising ridge",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "chain of rounded burial mounds along a rising ridge",
+                "inputBinding": [
+                    "03db9d0f08b2a1a8f4578640fd23e0c33023728d974e3eb14b1cd331d80b2f6e",
+                    "8c93a60e247e54560f0702368d5e46e4ab0b22dd5410285832feb236e44e0a97",
+                    "3d4e85703d3e986472981a3f083f18ce0e385a5b48d7051ff0642f74ed41f7b5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0d7dc9f4a3b6a51af594c4bd57ff45ab9cb1c926996e5e6f504abfb65b8dcc70",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6668498c646cce1574ca9760dae7e5c5049492d0398f6561b0edc5bd710e4d30"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-358",
+    "svgSha256": "0d7d0a8617f9c1824ac0a53d03b3b4068b12173b40758ba02d6b502389d80e4e",
+    "placeSha256": "95648a9e385142c1ffca6820ec737c99b64933333ee71266d2dc412eff45aab1",
+    "briefSha256": "e9339721ab4b16e1250849c84c08c8ec948cb3c219b8dc06935641fe48f90093",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "57946ee0748dd678db12ed2e665f0b522cd6f4aeda01ee7978625cd2ed9f1593",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8495575221238938,
+        "nearestArtKey": "unesco-1361",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "deep lobed recess above the doorway",
+            "oversized curling stone foliage on both jambs",
+            "plain ashlar flanks"
+        ],
+        "notes": "The narrow dark entrance sits below a lobed shadow within widening bands. Curling leaf silhouettes flank both jambs against plain coursed wings.",
+        "inputBinding": [
+            "0d7d0a8617f9c1824ac0a53d03b3b4068b12173b40758ba02d6b502389d80e4e",
+            "95648a9e385142c1ffca6820ec737c99b64933333ee71266d2dc412eff45aab1",
+            "e9339721ab4b16e1250849c84c08c8ec948cb3c219b8dc06935641fe48f90093",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "57946ee0748dd678db12ed2e665f0b522cd6f4aeda01ee7978625cd2ed9f1593",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Arslantepe Mound",
+                    "Göbekli Tepe",
+                    "Great Mosque and Hospital of Divriği",
+                    "Diyarbakır Fortress and Hevsel Gardens Cultural Landscape",
+                    "Nemrut Dağ"
+                ],
+                "selectedCandidate": "Great Mosque and Hospital of Divriği",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Great Mosque and Hospital of Divriği",
+                "inputBinding": [
+                    "0d7d0a8617f9c1824ac0a53d03b3b4068b12173b40758ba02d6b502389d80e4e",
+                    "95648a9e385142c1ffca6820ec737c99b64933333ee71266d2dc412eff45aab1",
+                    "e9339721ab4b16e1250849c84c08c8ec948cb3c219b8dc06935641fe48f90093",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "57946ee0748dd678db12ed2e665f0b522cd6f4aeda01ee7978625cd2ed9f1593",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2cf893b5cddca3b29a06c73d35a7894ab1a0f5e08d0c9c388dd930ab80ce3948"
+            }
+        ]
+    }
+}

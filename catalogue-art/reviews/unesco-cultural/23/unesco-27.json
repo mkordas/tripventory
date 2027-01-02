@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-27",
+  "placeSha256": "3bea165fe65c7b104f56be80816d7f654c9ceb4310ed7619f0593b47838e5e3b",
+  "briefSha256": "4cfd2f5a8db8475adc4e718a08a77ffe4690da8d77ce8ef3c5c01062dc727fc0",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cliff_Palace-Colorado-Mesa_Verde_NP.jpg",
+      "title": "Cliff Palace-Colorado-Mesa Verde NP.jpg",
+      "author": "Tobi 87",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cliff Palace-Colorado-Mesa Verde NP.jpg — Tobi 87, CC BY-SA 4.0",
+      "features": [
+        "broad rock overhang above clustered sandstone rooms",
+        "round tower",
+        "terraced rock shelf"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cliff_Palace.JPG",
+      "title": "Cliff Palace.JPG",
+      "author": "Rationalobserver",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cliff Palace.JPG — Rationalobserver, CC BY-SA 4.0",
+      "features": [
+        "broad rock overhang above clustered sandstone rooms",
+        "round tower",
+        "terraced rock shelf"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

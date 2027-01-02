@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-himeji-castle",
+    "svgSha256": "15195cde510281ff7a00a9f31b37e06601a0c732b633e99ecbb9b887d5f4a2ea",
+    "placeSha256": "a41f0f242235ce122860dac28c29785c0ed07ca1c45c95ca827b62c8c688a918",
+    "briefSha256": "9146f64dffadcec418cdfa76500022e3a68289909adc68b1ca10d621ae31a3c5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "168d02cc7c4c79eb7fc19a198862db21b5527b7b3953723db35194a2cf8b53b7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8299319727891157,
+        "nearestArtKey": "unesco-734",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white multi-tiered main keep",
+            "overlapping curved and triangular gables",
+            "battered stone walls"
+        ],
+        "notes": "The white keep steps up above a smaller tower at left. Curved and triangular gables overlap above the sloping stone base.",
+        "inputBinding": [
+            "15195cde510281ff7a00a9f31b37e06601a0c732b633e99ecbb9b887d5f4a2ea",
+            "a41f0f242235ce122860dac28c29785c0ed07ca1c45c95ca827b62c8c688a918",
+            "9146f64dffadcec418cdfa76500022e3a68289909adc68b1ca10d621ae31a3c5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "168d02cc7c4c79eb7fc19a198862db21b5527b7b3953723db35194a2cf8b53b7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mozu-Furuichi Kofun Group: Mounded Tombs of Ancient Japan",
+                    "Buddhist Monuments in the Horyu-ji Area",
+                    "Kinkaku-ji, Golden Pavilion",
+                    "Fushimi Inari Shrine",
+                    "Himeji Castle"
+                ],
+                "selectedCandidate": "Himeji Castle",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "Himeji Castle",
+                "inputBinding": [
+                    "15195cde510281ff7a00a9f31b37e06601a0c732b633e99ecbb9b887d5f4a2ea",
+                    "a41f0f242235ce122860dac28c29785c0ed07ca1c45c95ca827b62c8c688a918",
+                    "9146f64dffadcec418cdfa76500022e3a68289909adc68b1ca10d621ae31a3c5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "168d02cc7c4c79eb7fc19a198862db21b5527b7b3953723db35194a2cf8b53b7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fbbe2d58e0727d116cd9e41b5921fa1ffdba81c5c01be5bd1ec56c262b929e0c"
+            }
+        ]
+    }
+}

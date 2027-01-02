@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1279",
+  "placeSha256": "c9f44f1286528fe0b3e08322a87565f5cb960d3a1c3245174054e3689b0f241e",
+  "briefSha256": "4e481fece267cbb8eb44f2f03dacf536f39a43cc56442364a58e4bea2c961a22",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1279-001",
+    "rationale": "Taihuai (1279-001) — The white stupa rises against the low mountain slopes above Taihuai."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_White_Pagoda1.JPG",
+      "title": "Great White Pagoda1.JPG",
+      "author": "Angus Cepka",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Great White Pagoda1.JPG — Angus Cepka, CC BY-SA 3.0",
+      "features": [
+        "white bell body with rounded shoulders",
+        "ribbed taper below a broad canopy",
+        "stepped spreading base"
+      ],
+      "representativeComponent": "Taihuai (1279-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1279-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_White_Pagoda2.JPG",
+      "title": "Great White Pagoda2.JPG",
+      "author": "Angus Cepka",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Great White Pagoda2.JPG — Angus Cepka, CC BY-SA 3.0",
+      "features": [
+        "white bell body with rounded shoulders"
+      ],
+      "representativeComponent": "Taihuai (1279-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1279-001"
+    }
+  ]
+}

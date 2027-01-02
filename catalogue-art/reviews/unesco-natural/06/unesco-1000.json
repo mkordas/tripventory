@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1000",
+  "placeSha256": "fa1b39c64cf4773a30297473fe2f6db5e853a5c819c9661e407dc5b9266259cc",
+  "briefSha256": "5b6d4a9373a43207d2e8b884e6f6f7c225f607801a749f8cf6d2e726416171fd",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1000-001",
+    "rationale": "National Marine Park of Fernando de Noronha — The paired volcanic stacks stand just off Fernando de Noronha."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:EDUARDO_MURUCI_-_BAIA_DOS_PORCOS-%28recorte%29.jpg",
+      "title": "EDUARDO MURUCI - BAIA DOS PORCOS-(recorte).jpg",
+      "author": "Eduardo Muruci",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "EDUARDO MURUCI - BAIA DOS PORCOS-(recorte).jpg — Eduardo Muruci, CC BY-SA 3.0",
+      "features": [
+        "two steep Morros Dois Irmãos offshore",
+        "turquoise bay",
+        "angular rocky shore"
+      ],
+      "representativeComponent": "National Marine Park of Fernando de Noronha",
+      "componentScope": "COMPONENT",
+      "componentRef": "1000-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fernando_de_Noronha_-_PE_-_Dois_Irm%C3%A3os.jpg",
+      "title": "Fernando de Noronha - PE - Dois Irmãos.jpg",
+      "author": "CCINTRA",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fernando de Noronha - PE - Dois Irmãos.jpg — CCINTRA, CC BY-SA 3.0",
+      "features": [
+        "two steep Morros Dois Irmãos offshore",
+        "turquoise bay",
+        "angular rocky shore"
+      ],
+      "representativeComponent": "National Marine Park of Fernando de Noronha",
+      "componentScope": "COMPONENT",
+      "componentRef": "1000-001"
+    }
+  ]
+}

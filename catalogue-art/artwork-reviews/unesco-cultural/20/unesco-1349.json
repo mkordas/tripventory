@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1349",
+    "svgSha256": "087b60524038a51e9d0b3d25c7ca484776edcb8f3d574fe5311adfc220fe0f76",
+    "placeSha256": "dbe2d9d6cf8b5d7a483f440b333dcf86398d9396afa1a19ad668ce88bc87c505",
+    "briefSha256": "edf88d52a6465e878f180431e46a78306cf8ad590be99b796d8f4f8b96a2028e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5a2383fc2b7c9d59d9e0c3c8a57c64e20f19583e29e3b610500b4b45a55c706c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8131868131868132,
+        "nearestArtKey": "unesco-164",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "narrow canal houses with a sculpted neck gable",
+            "tree-lined quay",
+            "broken reflections below the bend"
+        ],
+        "notes": "Narrow fronts turn along the quay around a curved neck gable. A prominent tree marks the bend and fragments of the fronts reflect below.",
+        "inputBinding": [
+            "087b60524038a51e9d0b3d25c7ca484776edcb8f3d574fe5311adfc220fe0f76",
+            "dbe2d9d6cf8b5d7a483f440b333dcf86398d9396afa1a19ad668ce88bc87c505",
+            "edf88d52a6465e878f180431e46a78306cf8ad590be99b796d8f4f8b96a2028e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5a2383fc2b7c9d59d9e0c3c8a57c64e20f19583e29e3b610500b4b45a55c706c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rietveld Schröderhuis (Rietveld Schröder House)",
+                    "Mill Network at Kinderdijk-Elshout",
+                    "Seventeenth-Century Canal Ring Area of Amsterdam inside the Singelgracht",
+                    "Dutch Water Defence Lines",
+                    "Droogmakerij de Beemster (Beemster Polder)"
+                ],
+                "selectedCandidate": "Seventeenth-Century Canal Ring Area of Amsterdam inside the Singelgracht",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Seventeenth-Century Canal Ring Area of Amsterdam inside the Singelgracht",
+                "inputBinding": [
+                    "087b60524038a51e9d0b3d25c7ca484776edcb8f3d574fe5311adfc220fe0f76",
+                    "dbe2d9d6cf8b5d7a483f440b333dcf86398d9396afa1a19ad668ce88bc87c505",
+                    "edf88d52a6465e878f180431e46a78306cf8ad590be99b796d8f4f8b96a2028e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5a2383fc2b7c9d59d9e0c3c8a57c64e20f19583e29e3b610500b4b45a55c706c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d251999c850c8b1ecaffd251d5837b0f26730437242a1bd1cc56f5ee10824015"
+            }
+        ]
+    }
+}

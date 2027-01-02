@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1731",
+    "svgSha256": "386482ae84a78ffb180ebd81e5106a21d7610ffbc7174fd5e7cc12f8ab19831d",
+    "placeSha256": "210df4a8b083e5a2f49c2083dffa46f12462578f285fb12c5799ff9004fcfb90",
+    "briefSha256": "8b0f291ac29e9c6fc45b4bd1b6f3780fc94709e5d30862bff86b55c8e90a30f1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ccb29392ed3e00b4b9d4b88dea21a08813831e0b36839a1131829c153ef19173",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.763681592039801,
+        "nearestArtKey": "sight-bund-shanghai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two complete Ionic columns with scroll capitals",
+            "short broken shafts and layered foundations",
+            "rugged hill behind the temple"
+        ],
+        "notes": "Two complete shafts with paired capital scrolls tower over truncated columns and stepped foundation slabs against a craggy green hill.",
+        "inputBinding": [
+            "386482ae84a78ffb180ebd81e5106a21d7610ffbc7174fd5e7cc12f8ab19831d",
+            "210df4a8b083e5a2f49c2083dffa46f12462578f285fb12c5799ff9004fcfb90",
+            "8b0f291ac29e9c6fc45b4bd1b6f3780fc94709e5d30862bff86b55c8e90a30f1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ccb29392ed3e00b4b9d4b88dea21a08813831e0b36839a1131829c153ef19173",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep curved banks of stone seating descending to the right",
+                    "two complete Ionic columns with scroll capitals",
+                    "two tiers of paired columns",
+                    "long grassy arena cupped by curved stone seating",
+                    "scalloped travertine shelves holding blue pools"
+                ],
+                "selectedCandidate": "two complete Ionic columns with scroll capitals",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "two complete Ionic columns with scroll capitals",
+                "inputBinding": [
+                    "386482ae84a78ffb180ebd81e5106a21d7610ffbc7174fd5e7cc12f8ab19831d",
+                    "210df4a8b083e5a2f49c2083dffa46f12462578f285fb12c5799ff9004fcfb90",
+                    "8b0f291ac29e9c6fc45b4bd1b6f3780fc94709e5d30862bff86b55c8e90a30f1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ccb29392ed3e00b4b9d4b88dea21a08813831e0b36839a1131829c153ef19173",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b53312210c5908a7dde67ce9a020b38a2fcf2cc692b8ba23a60bd2763828b9df"
+            }
+        ]
+    }
+}

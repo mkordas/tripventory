@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-692",
+  "placeSha256": "a8366d4c224b5cf09cfee7d62c30af7f6fe907648234541807f601220604a41d",
+  "briefSha256": "cc4b932fb476c829c692342f22dd6868cfaef9c6db17df1543e4d601a785c944",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Syncerus_caffer_nanus_228193.jpg",
+      "title": "Syncerus caffer nanus 228193.jpg",
+      "author": "Matt Muir",
+      "licence": "CC BY 4.0",
+      "attribution": "Syncerus caffer nanus 228193.jpg — Matt Muir, CC BY 4.0",
+      "features": [
+        "short upswept horns and wide fringed ears",
+        "dark muzzle against a russet body",
+        "grass across the lower legs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Loxodonta_cyclotis_3970045.jpg",
+      "title": "Loxodonta cyclotis 3970045.jpg",
+      "author": "Matt Muir",
+      "licence": "CC BY 4.0",
+      "attribution": "Loxodonta cyclotis 3970045.jpg — Matt Muir, CC BY 4.0",
+      "features": [
+        "grass across the lower legs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

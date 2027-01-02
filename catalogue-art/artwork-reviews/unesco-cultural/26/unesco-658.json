@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-658",
+    "svgSha256": "479729e87c86e5bbdc0c1bd7a796090346c548a40bdae813597839fecb46e3b0",
+    "placeSha256": "f9cb8bfed28b2f724e8e78606e31188b786d23d9087a87c9a9c9e1869078b6dc",
+    "briefSha256": "cd7bd2d0b8849fdef0dfe5bb03bc2aac0996209d610d133aec6adb6ca09b57ae",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "210ba30b825b579d548f93a070be36c5075f5a02acd14615671b87f71047397a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8284313725490197,
+        "nearestArtKey": "unesco-1709",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "yellow and pale low houses with tiled eaves",
+            "contrasting base bands and tall barred windows",
+            "pointed church tower down the lane"
+        ],
+        "notes": "Yellow and pale facades with tiled eaves and contrasting base bands converge on the pointed church tower. Tall barred windows line the right side.",
+        "inputBinding": [
+            "479729e87c86e5bbdc0c1bd7a796090346c548a40bdae813597839fecb46e3b0",
+            "f9cb8bfed28b2f724e8e78606e31188b786d23d9087a87c9a9c9e1869078b6dc",
+            "cd7bd2d0b8849fdef0dfe5bb03bc2aac0996209d610d133aec6adb6ca09b57ae",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "210ba30b825b579d548f93a070be36c5075f5a02acd14615671b87f71047397a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "yellow and pale low houses with tiled eaves",
+                    "broad stone cathedral portal between narrower arches",
+                    "Santa Bárbara tower with projecting covered balcony",
+                    "tapering yellow clock tower with a pointed cap",
+                    "tall gridded red library slab"
+                ],
+                "selectedCandidate": "yellow and pale low houses with tiled eaves",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "yellow and pale low houses with tiled eaves",
+                "inputBinding": [
+                    "479729e87c86e5bbdc0c1bd7a796090346c548a40bdae813597839fecb46e3b0",
+                    "f9cb8bfed28b2f724e8e78606e31188b786d23d9087a87c9a9c9e1869078b6dc",
+                    "cd7bd2d0b8849fdef0dfe5bb03bc2aac0996209d610d133aec6adb6ca09b57ae",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "210ba30b825b579d548f93a070be36c5075f5a02acd14615671b87f71047397a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7b816f86756922ae8c8779ed18367287d8129ed605a2c7c7c929e85a07ae6511"
+            }
+        ]
+    }
+}

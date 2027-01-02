@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-potala-palace",
+    "svgSha256": "ce124a9cb1d7f781d31fa3953f35d1f5ccabb6119a8cc8c88a884c3c1ec5edab",
+    "placeSha256": "6c22268ea24ea0227b93192285d0d75c41c64c82ce834d41f98762ca786e6126",
+    "briefSha256": "43097ae7b3e7cb26b4a4d9ab8f2f8965d6f16fb92e953c8b5bfa17de0186ced7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "36a0be66313b66e36a707f2883f604a47858bc57f6617277e0ac49c3b62ea58b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8054711246200608,
+        "nearestArtKey": "unesco-323",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stepped white palace wings around a high red block",
+            "long banks of dark windows",
+            "diagonal ramps against the hill"
+        ],
+        "notes": "The red palace rises above stepped white wings. Rows of dark windows run across them and diagonal ramps cross the lower hillside.",
+        "inputBinding": [
+            "ce124a9cb1d7f781d31fa3953f35d1f5ccabb6119a8cc8c88a884c3c1ec5edab",
+            "6c22268ea24ea0227b93192285d0d75c41c64c82ce834d41f98762ca786e6126",
+            "43097ae7b3e7cb26b4a4d9ab8f2f8965d6f16fb92e953c8b5bfa17de0186ced7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "36a0be66313b66e36a707f2883f604a47858bc57f6617277e0ac49c3b62ea58b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "colossal seated Buddha between red cliff walls",
+                    "stepped white palace wings around a high red block",
+                    "single low stone arch with a stepped parapet",
+                    "battered earthen walls with eroded crest",
+                    "pointed river divider splitting the Min into two channels"
+                ],
+                "selectedCandidate": "stepped white palace wings around a high red block",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "stepped white palace wings around a high red block",
+                "inputBinding": [
+                    "ce124a9cb1d7f781d31fa3953f35d1f5ccabb6119a8cc8c88a884c3c1ec5edab",
+                    "6c22268ea24ea0227b93192285d0d75c41c64c82ce834d41f98762ca786e6126",
+                    "43097ae7b3e7cb26b4a4d9ab8f2f8965d6f16fb92e953c8b5bfa17de0186ced7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "36a0be66313b66e36a707f2883f604a47858bc57f6617277e0ac49c3b62ea58b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1441bbb502ce77ecedd8e1b6c003ebc0a29446f35a1b6f27f0f1c3504c51c9e5"
+            }
+        ]
+    }
+}

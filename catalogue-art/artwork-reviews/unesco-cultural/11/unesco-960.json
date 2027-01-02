@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-960",
+    "svgSha256": "902d14f1b7ce6d8e0b427c30a9acb80eaec435c286b54a0db953cae4f06bc911",
+    "placeSha256": "bc3a9e59238351dfe247344df7ea431bf4011f349eaf15f4f5e4b7da86292bff",
+    "briefSha256": "ba09d6a3e277dc4e8cebc6ac075665efedf443274f80182ed1cb559353ec2293",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e03180f3751bab24daf9b5ff38562645f21e58f5c40e70f4dbb115f3194f9632",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.815068493150685,
+        "nearestArtKey": "unesco-1687",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep conical church roof directly below fractured cliffs",
+            "low perimeter wall with round towers"
+        ],
+        "notes": "A steep church cone stands between fractured cliff faces. The low enclosure turns toward the viewer through two faceted bastions with rounded caps.",
+        "inputBinding": [
+            "902d14f1b7ce6d8e0b427c30a9acb80eaec435c286b54a0db953cae4f06bc911",
+            "bc3a9e59238351dfe247344df7ea431bf4011f349eaf15f4f5e4b7da86292bff",
+            "ba09d6a3e277dc4e8cebc6ac075665efedf443274f80182ed1cb559353ec2293",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e03180f3751bab24daf9b5ff38562645f21e58f5c40e70f4dbb115f3194f9632",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historical Monuments of Mtskheta",
+                    "Monasteries of Haghpat and Sanahin",
+                    "Cathedral and Churches of Echmiatsin and the Archaeological Site of Zvartnots",
+                    "Archaeological Site of Ani",
+                    "Monastery of Geghard and the Upper Azat Valley"
+                ],
+                "selectedCandidate": "Monastery of Geghard and the Upper Azat Valley",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Monastery of Geghard and the Upper Azat Valley",
+                "inputBinding": [
+                    "902d14f1b7ce6d8e0b427c30a9acb80eaec435c286b54a0db953cae4f06bc911",
+                    "bc3a9e59238351dfe247344df7ea431bf4011f349eaf15f4f5e4b7da86292bff",
+                    "ba09d6a3e277dc4e8cebc6ac075665efedf443274f80182ed1cb559353ec2293",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e03180f3751bab24daf9b5ff38562645f21e58f5c40e70f4dbb115f3194f9632",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cc0f0188f6ff62222b888ea244d1c65d8f6b675802ff8c5c14e140933eedd1b5"
+            }
+        ]
+    }
+}

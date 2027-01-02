@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-704",
+  "placeSha256": "30432c04067f9508aa967f0d94e55efcfebc606ce12e4fc9ecf13def27baf47e",
+  "briefSha256": "2ab6fc3533e431b2187d5baa2c312033cd88e77499cc1b9f91eb1ef0f6c49496",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%9B%B2%E9%98%9C%E5%AD%94%E5%BB%9F%E5%A4%A7%E6%88%90%E6%AE%BF.jpg",
+      "title": "曲阜孔廟大成殿.jpg",
+      "author": "kanegen",
+      "licence": "CC BY 2.0",
+      "attribution": "曲阜孔廟大成殿.jpg — kanegen, CC BY 2.0",
+      "features": [
+        "wide double yellow roof with upturned corners",
+        "carved stone columns before red doors",
+        "pale balustraded terrace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kong_Miao_-_Dacheng_Dian_-_P1050686.JPG",
+      "title": "Kong Miao - Dacheng Dian - P1050686.JPG",
+      "author": "User:Vmenkov",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kong Miao - Dacheng Dian - P1050686.JPG — User:Vmenkov, CC BY-SA 3.0",
+      "features": [
+        "carved stone columns before red doors",
+        "pale balustraded terrace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dachenghalldragonpillar.jpg",
+      "title": "Dachenghalldragonpillar.jpg",
+      "author": "Rolf Müller (User:Rolfmueller)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dachenghalldragonpillar.jpg — Rolf Müller (User:Rolfmueller), CC BY-SA 3.0",
+      "features": [
+        "carved stone columns before red doors"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

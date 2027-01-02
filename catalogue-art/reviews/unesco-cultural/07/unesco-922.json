@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-922",
+  "placeSha256": "6fbe9ac2c6f119af5d73b8d9e809a9a8da098cece89bb81ee15e334caa11f1a6",
+  "briefSha256": "446fc85f2a4f8c7d6f4f6283563615a9396028ff25f1b87b1c11e2838e4b0c0d",
+  "author": "Codex /root/east15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rani_ki_vav_02.jpg",
+      "title": "Rani ki vav 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rani ki vav 02.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "deep rectangular descent between stepped stone walls",
+        "stacked galleries on square pillars",
+        "deep horizontal ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rani_Ki_Vav%2C_Above_View.JPG",
+      "title": "Rani Ki Vav, Above View.JPG",
+      "author": "Azaz.sayyad",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Rani Ki Vav, Above View.JPG — Azaz.sayyad, CC BY-SA 3.0",
+      "features": [
+        "deep rectangular descent between stepped stone walls",
+        "stacked galleries on square pillars",
+        "deep horizontal ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rani_ki_vav1.jpg",
+      "title": "Rani ki vav1.jpg",
+      "author": "Kshitij Charania",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rani ki vav1.jpg — Kshitij Charania, CC BY-SA 4.0",
+      "features": [
+        "stacked galleries on square pillars",
+        "deep horizontal ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

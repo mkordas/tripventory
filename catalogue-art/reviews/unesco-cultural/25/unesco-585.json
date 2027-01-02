@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-585",
+  "placeSha256": "5191b5d9fb46c396526cc8d1402012695138fe5de767e547743ed14e8aec7fb7",
+  "briefSha256": "548febab10a37fa8958aef164940d33c1a552b2c9904b420dbcdd9e33c2cfc03",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MoreliaCathedral170627p1.jpg",
+      "title": "MoreliaCathedral170627p1.jpg",
+      "author": "Carlos Valenzuela",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "MoreliaCathedral170627p1.jpg — Carlos Valenzuela, CC BY-SA 4.0",
+      "features": [
+        "twin pink stone towers with octagonal upper lanterns",
+        "paired clock faces below bell openings",
+        "three portals facing an open forecourt"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral_of_morelia.JPG",
+      "title": "Catedral of morelia.JPG",
+      "author": "SEKVO",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Catedral of morelia.JPG — SEKVO, CC BY-SA 3.0",
+      "features": [
+        "twin pink stone towers with octagonal upper lanterns",
+        "three portals facing an open forecourt"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DecoratedPlazanexttoCathedralMorelia.jpg",
+      "title": "DecoratedPlazanexttoCathedralMorelia.jpg",
+      "author": "Amber Funderburk Vyn",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "DecoratedPlazanexttoCathedralMorelia.jpg — Amber Funderburk Vyn, CC BY-SA 4.0",
+      "features": [
+        "three portals facing an open forecourt"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -371,6 +371,14 @@ def validate_record(
                     ml = rule.get(ml_field)
                     if ml is not None and (isinstance(ml, bool) or not isinstance(ml, int) or ml < 0):
                         errors.append(f"{label}: securityRules[{i}].{ml_field} must be non-negative int")
+                extra = rule.get("additionalContainerLimitMl")
+                count = rule.get("additionalContainerCount")
+                if extra is not None or count is not None:
+                    if (type(extra) is not int or type(count) is not int or count <= 0
+                            or type(rule.get("containerLimitMl")) is not int or extra <= rule["containerLimitMl"]):
+                        errors.append(f"{label}: securityRules[{i}] additional allowance requires a positive count and a limit greater than the base limit")
+                    if not isinstance(rule.get("notesEn"), str) or not rule["notesEn"].strip():
+                        errors.append(f"{label}: securityRules[{i}] additional allowance requires a source note")
                 eids = rule.get("evidenceIds", [])
                 if not isinstance(eids, list) or any(eid not in evidence_ids for eid in eids):
                     errors.append(f"{label}: securityRules[{i}].evidenceIds references unknown evidence")

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-690",
+    "svgSha256": "43d526412e8416f0bbf2e60a77129cd0749d79bac69f0f00bab1fa69848a50ea",
+    "placeSha256": "94ba4d0f5b19ae37c860baaeaa7814d0b291013415d6e11a9a28774b7634b6b0",
+    "briefSha256": "84accc99a9bb9acbefb283fb6bdba1f3c6f19877e20239bbfb27d57f8e2d0bb4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cd978d21e39879c4a323683bb200c66300776a476ff869fbd3e7bec8eb5c35d4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6658415841584159,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "scalloped star-like cloister ring",
+            "central many-sided church with dark domed roof and lantern",
+            "pointed openings"
+        ],
+        "notes": "Scalloped roof sections enclose a star-shaped lawn. The folded church walls have pointed openings beneath a compact faceted dome and slim lantern.",
+        "inputBinding": [
+            "43d526412e8416f0bbf2e60a77129cd0749d79bac69f0f00bab1fa69848a50ea",
+            "94ba4d0f5b19ae37c860baaeaa7814d0b291013415d6e11a9a28774b7634b6b0",
+            "84accc99a9bb9acbefb283fb6bdba1f3c6f19877e20239bbfb27d57f8e2d0bb4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cd978d21e39879c4a323683bb200c66300776a476ff869fbd3e7bec8eb5c35d4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jewish Quarter and St Procopius' Basilica in Třebíč",
+                    "Landscape for Breeding and Training of Ceremonial Carriage Horses at Kladruby nad Labem",
+                    "Pilgrimage Church of St John of Nepomuk at Zelená Hora",
+                    "Litomyšl Castle",
+                    "Historic Centre of Telč"
+                ],
+                "selectedCandidate": "Pilgrimage Church of St John of Nepomuk at Zelená Hora",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Pilgrimage Church of St John of Nepomuk at Zelená Hora",
+                "inputBinding": [
+                    "43d526412e8416f0bbf2e60a77129cd0749d79bac69f0f00bab1fa69848a50ea",
+                    "94ba4d0f5b19ae37c860baaeaa7814d0b291013415d6e11a9a28774b7634b6b0",
+                    "84accc99a9bb9acbefb283fb6bdba1f3c6f19877e20239bbfb27d57f8e2d0bb4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cd978d21e39879c4a323683bb200c66300776a476ff869fbd3e7bec8eb5c35d4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6b687ff2e175328b1417ee7dde84620947d8034e554ea2052b6cfc241431fe67"
+            }
+        ]
+    }
+}

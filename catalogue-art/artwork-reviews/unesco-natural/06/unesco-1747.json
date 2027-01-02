@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1747",
+    "svgSha256": "fab706c485fb52ff5764f8986b928a57bbaadd8a44fe3080031b046090678f64",
+    "placeSha256": "bef4ee6df82483314b9467e507a2f5568bccb95a7ff120f5ab883c64bf777cd9",
+    "briefSha256": "1390ad3a6143fbc304745d6cc23b16155252dc98f3622ebba41767d265052a4b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bd72377d62bb88cbb6b4157be663b7009a180b03ca2938e3310c7cb30d070a51",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.844059405940594,
+        "nearestArtKey": "unesco-208",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall irregular limestone opening",
+            "dark sloping rubble bank",
+            "daylight reflected in the cave river"
+        ],
+        "notes": "A high uneven shaft of daylight opens to the right of a dark sloping rubble bank and reflects in broken pale stripes in the river.",
+        "inputBinding": [
+            "fab706c485fb52ff5764f8986b928a57bbaadd8a44fe3080031b046090678f64",
+            "bef4ee6df82483314b9467e507a2f5568bccb95a7ff120f5ab883c64bf777cd9",
+            "1390ad3a6143fbc304745d6cc23b16155252dc98f3622ebba41767d265052a4b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bd72377d62bb88cbb6b4157be663b7009a180b03ca2938e3310c7cb30d070a51",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "sweeping pale sand crescents",
+                    "tall irregular limestone opening",
+                    "ragged tapering daylight opening at Timimina",
+                    "giant anteater with long snout and sweeping bushy tail",
+                    "crooked summit of Monte Pascoal with a steep step on the left"
+                ],
+                "selectedCandidate": "tall irregular limestone opening",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "tall irregular limestone opening",
+                "inputBinding": [
+                    "fab706c485fb52ff5764f8986b928a57bbaadd8a44fe3080031b046090678f64",
+                    "bef4ee6df82483314b9467e507a2f5568bccb95a7ff120f5ab883c64bf777cd9",
+                    "1390ad3a6143fbc304745d6cc23b16155252dc98f3622ebba41767d265052a4b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bd72377d62bb88cbb6b4157be663b7009a180b03ca2938e3310c7cb30d070a51",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5d4832fc425a0e672864c1ee23ea9a842267a1bfee3114ac7581d2841d52370e"
+            }
+        ]
+    }
+}

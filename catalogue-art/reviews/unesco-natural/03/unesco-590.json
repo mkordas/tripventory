@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-590",
+  "placeSha256": "a8c4492364a4d8ff55298ca6455f4022e4fe351e9e21892377f8442183755ba1",
+  "briefSha256": "574f979d43721a9a4cf25d842baec9e3a9a17222c2da2659dd7333b687b836cb",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "590-001",
+    "rationale": "Khao Yai National Park — Haew Suwat in Khao Yai National Park pours from a short wooded ledge into a sheltered pool."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Haew_Suwat_Waterfall_Khao-Yai02.jpg",
+      "title": "Haew Suwat Waterfall Khao-Yai02.jpg",
+      "author": "Nawit science",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Haew Suwat Waterfall Khao-Yai02.jpg — Nawit science, CC BY-SA 4.0",
+      "features": [
+        "waterfall descending beside an overhanging rock frame",
+        "split white plunge into a pool",
+        "boulders and dense forest"
+      ],
+      "representativeComponent": "Khao Yai National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "590-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Haew_Suwat_Waterfall_Khao-Yai01.jpg",
+      "title": "Haew Suwat Waterfall Khao-Yai01.jpg",
+      "author": "Nawit science",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Haew Suwat Waterfall Khao-Yai01.jpg — Nawit science, CC BY-SA 4.0",
+      "features": [
+        "waterfall descending beside an overhanging rock frame",
+        "split white plunge into a pool",
+        "boulders and dense forest"
+      ],
+      "representativeComponent": "Khao Yai National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "590-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Haeo_Suwat_waterfall.JPG",
+      "title": "Haeo Suwat waterfall.JPG",
+      "author": "Chris huh",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Haeo Suwat waterfall.JPG — Chris huh, CC BY-SA 3.0",
+      "features": [
+        "split white plunge into a pool",
+        "boulders and dense forest"
+      ],
+      "representativeComponent": "Khao Yai National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "590-001"
+    }
+  ]
+}

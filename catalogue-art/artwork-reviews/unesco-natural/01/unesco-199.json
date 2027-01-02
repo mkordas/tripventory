@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-199",
+    "svgSha256": "f69754644bf585efaf7c1de83b17015e4f171b07b68702d71212441686e57c72",
+    "placeSha256": "2f86061babcf9a0e3c0356350d239a5081fa113cfef0de769e55320138d94aee",
+    "briefSha256": "39c3c0608ab472366031941e098ddb355a51783d27196496854d9619c9029396",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "28c83cdaf8bbaa1f3f711a100fb7133a34661c64d8ad7b5f112b477f5bee84ae",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9171195652173912,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8286334056399133,
+        "nearestArtKey": "unesco-1513",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "elephants gathered at the edge of the Rufiji",
+            "wide ears and lowered trunks",
+            "shallow river beside a wooded bank"
+        ],
+        "notes": "A broad-eared elephant faces the river with a second elephant side-on behind it. Their trunks hang low beside ripples in shallow water, with a sandy spit and wooded bank clearly visible at both sizes.",
+        "inputBinding": [
+            "f69754644bf585efaf7c1de83b17015e4f171b07b68702d71212441686e57c72",
+            "2f86061babcf9a0e3c0356350d239a5081fa113cfef0de769e55320138d94aee",
+            "39c3c0608ab472366031941e098ddb355a51783d27196496854d9619c9029396",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "28c83cdaf8bbaa1f3f711a100fb7133a34661c64d8ad7b5f112b477f5bee84ae",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-614b2ae53474",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ngorongoro Crater",
+                    "Selous Game Reserve",
+                    "Amboseli National Park",
+                    "Serengeti National Park",
+                    "Lake Malawi National Park"
+                ],
+                "selectedCandidate": "Amboseli National Park",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Selous Game Reserve",
+                "inputBinding": [
+                    "03721a6699fb609e3aad00d307711482a5c0394d11ee34939e273a2053929e95",
+                    "2f86061babcf9a0e3c0356350d239a5081fa113cfef0de769e55320138d94aee",
+                    "39c3c0608ab472366031941e098ddb355a51783d27196496854d9619c9029396",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "28c83cdaf8bbaa1f3f711a100fb7133a34661c64d8ad7b5f112b477f5bee84ae",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0ea5b4f50e20b588c81096189360836728babeebe90509077af533d41c5ae2b3"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lake Malawi National Park",
+                    "Ngorongoro Crater",
+                    "Amboseli National Park",
+                    "Serengeti National Park",
+                    "Selous Game Reserve"
+                ],
+                "selectedCandidate": "Selous Game Reserve",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27b",
+                "testId": "g4-614b2ae53474",
+                "expectedAnswer": "Selous Game Reserve",
+                "inputBinding": [
+                    "f69754644bf585efaf7c1de83b17015e4f171b07b68702d71212441686e57c72",
+                    "2f86061babcf9a0e3c0356350d239a5081fa113cfef0de769e55320138d94aee",
+                    "39c3c0608ab472366031941e098ddb355a51783d27196496854d9619c9029396",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "28c83cdaf8bbaa1f3f711a100fb7133a34661c64d8ad7b5f112b477f5bee84ae",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "80da433406c3d1102cb43de6751243fe7ad0b054646b0fda55ab33f4b91199c4"
+            }
+        ]
+    }
+}

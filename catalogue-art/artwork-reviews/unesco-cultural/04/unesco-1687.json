@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1687",
+    "svgSha256": "77b351b27f2dec42f148c05be69e7b00cc888661361fa1967f50338f69a15627",
+    "placeSha256": "b90d436defc1b481a8ffadcdf3de3027cbeb9c8d64fe622d55cfae90ea319456",
+    "briefSha256": "39fb732ac16c4570ef651ea7a7f76b6d0df4a8f194d138ab97d5a286b17148be",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f5516b1160c6ab5d9a40f7954f189c85f692f6ff3e029083e6faab5975947385",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8175182481751825,
+        "nearestArtKey": "sight-denali-national-park",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "round stone tower remains below trench edges",
+            "exposed rough stone face",
+            "narrow cut beside the tower"
+        ],
+        "notes": "The curved face of rough blocks sits below both banks. A narrow dark cut separates the exposed tower from the left trench wall.",
+        "inputBinding": [
+            "77b351b27f2dec42f148c05be69e7b00cc888661361fa1967f50338f69a15627",
+            "b90d436defc1b481a8ffadcdf3de3027cbeb9c8d64fe622d55cfae90ea319456",
+            "39fb732ac16c4570ef651ea7a7f76b6d0df4a8f194d138ab97d5a286b17148be",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f5516b1160c6ab5d9a40f7954f189c85f692f6ff3e029083e6faab5975947385",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "irregular pale salt shelf",
+                    "round stone tower remains below trench edges",
+                    "high rectangular stone enclosure with projecting pilasters",
+                    "curving courses of dry-stone terraces",
+                    "tiny door beneath a tall blocked portal"
+                ],
+                "selectedCandidate": "round stone tower remains below trench edges",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "round stone tower remains below trench edges",
+                "inputBinding": [
+                    "77b351b27f2dec42f148c05be69e7b00cc888661361fa1967f50338f69a15627",
+                    "b90d436defc1b481a8ffadcdf3de3027cbeb9c8d64fe622d55cfae90ea319456",
+                    "39fb732ac16c4570ef651ea7a7f76b6d0df4a8f194d138ab97d5a286b17148be",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f5516b1160c6ab5d9a40f7954f189c85f692f6ff3e029083e6faab5975947385",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6a40496a07b62d47130c372217ec2507465fdd246f9e665f5527b441575d29d0"
+            }
+        ]
+    }
+}

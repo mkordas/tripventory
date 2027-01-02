@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-741",
+  "placeSha256": "7acb657f917d1546c8cfc0b1091e24e4afe0e3349fd7aa1fba567b049aaef13b",
+  "briefSha256": "a7099dd95272ee28c530430bfa27244118e8c4561e3ef6eb9ab21f0e57057074",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lunenburg_waterfront_with_Fisheries_Museum%2C_Bluenose_II_and_Cape_Sable.jpg",
+      "title": "Lunenburg waterfront with Fisheries Museum, Bluenose II and Cape Sable.jpg",
+      "author": "Elviroyage",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lunenburg waterfront with Fisheries Museum, Bluenose II and Cape Sable.jpg — Elviroyage, CC BY-SA 4.0",
+      "features": [
+        "red gabled museum buildings on the wharf",
+        "paired tall schooner masts",
+        "houses climbing behind the waterfront"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lunenburg_Aerial.jpg",
+      "title": "Lunenburg Aerial.jpg",
+      "author": "Jvienneau",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lunenburg Aerial.jpg — Jvienneau, CC BY-SA 3.0",
+      "features": [
+        "red gabled museum buildings on the wharf",
+        "houses climbing behind the waterfront"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2013_Lunenburg_panorama.jpg",
+      "title": "2013 Lunenburg panorama.jpg",
+      "author": "Ryan Tanner",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2013 Lunenburg panorama.jpg — Ryan Tanner, CC BY-SA 4.0",
+      "features": [
+        "red gabled museum buildings on the wharf",
+        "houses climbing behind the waterfront"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

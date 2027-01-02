@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-sigiriya",
+    "svgSha256": "cf49cec50be6b9f255c6027de70bc6de2c48070fc99620aeb8abe317d3ec564b",
+    "placeSha256": "7ea284c7427597b09ead3bca2ef1d1cf34fa76db68bd0669dc0e41514d4bea6f",
+    "briefSha256": "4b44a1c23f6406c973d5cdbbae0f260a59a974c9d79b54415feb4212be9cbbf6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "29d21432a25c559a1309f4b01585c122f27acf6f5cc7217e35a2775d70b2a2db",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.847457627118644,
+        "nearestArtKey": "sight-ben-nevis",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "massive blunt rock with a long sloping crown",
+            "dark ledges above dense foliage",
+            "straight garden axis between pools"
+        ],
+        "notes": "The long blunt crown slopes to the right above a deep shadow band and dense trees. A straight walk divides paired pools below the cliff.",
+        "inputBinding": [
+            "cf49cec50be6b9f255c6027de70bc6de2c48070fc99620aeb8abe317d3ec564b",
+            "7ea284c7427597b09ead3bca2ef1d1cf34fa76db68bd0669dc0e41514d4bea6f",
+            "4b44a1c23f6406c973d5cdbbae0f260a59a974c9d79b54415feb4212be9cbbf6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "29d21432a25c559a1309f4b01585c122f27acf6f5cc7217e35a2775d70b2a2db",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sigiriya",
+                    "Sacred City of Kandy",
+                    "Ancient City of Polonnaruwa",
+                    "Rangiri Dambulla Cave Temple",
+                    "Sacred City of Anuradhapura"
+                ],
+                "selectedCandidate": "Sigiriya",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Sigiriya",
+                "inputBinding": [
+                    "cf49cec50be6b9f255c6027de70bc6de2c48070fc99620aeb8abe317d3ec564b",
+                    "7ea284c7427597b09ead3bca2ef1d1cf34fa76db68bd0669dc0e41514d4bea6f",
+                    "4b44a1c23f6406c973d5cdbbae0f260a59a974c9d79b54415feb4212be9cbbf6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "29d21432a25c559a1309f4b01585c122f27acf6f5cc7217e35a2775d70b2a2db",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2329118c2e616846efc4b388676e656f6917653d36febd745384f24000a6a802"
+            }
+        ]
+    }
+}

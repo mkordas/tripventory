@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1413",
+    "svgSha256": "69ca7ab5bde325319bd080bd7f15362f6d24da24138360414e9a94480c6428b3",
+    "placeSha256": "1acf24b98bdf0f52ab392b0fad636bd145fddd903ecaea0979a8e4c3119db128",
+    "briefSha256": "c6a5e5568d5301fb318e14f0fe94503379e20debad0e4d910e163277f0b3aa33",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "34348cef583c05f7b2a2a7b7fa8dac3321f2a4890cca90fa6587a2c16fa5e130",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8378378378378378,
+        "nearestArtKey": "unesco-1605",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Hercules on a steep pyramid above the arcaded Octagon",
+            "stepped cascades widening downhill",
+            "trees framing the water"
+        ],
+        "notes": "A small standing figure tops a steep pyramid over a faceted arcade. Stepped water broadens toward the foreground between lines of trees.",
+        "inputBinding": [
+            "69ca7ab5bde325319bd080bd7f15362f6d24da24138360414e9a94480c6428b3",
+            "1acf24b98bdf0f52ab392b0fad636bd145fddd903ecaea0979a8e4c3119db128",
+            "c6a5e5568d5301fb318e14f0fe94503379e20debad0e4d910e163277f0b3aa33",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "34348cef583c05f7b2a2a7b7fa8dac3321f2a4890cca90fa6587a2c16fa5e130",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Management System",
+                    "Bergpark Wilhelmshöhe",
+                    "Carolingian Westwork and Civitas Corvey",
+                    "Wartburg Castle",
+                    "Fagus Factory in Alfeld"
+                ],
+                "selectedCandidate": "Bergpark Wilhelmshöhe",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Bergpark Wilhelmshöhe",
+                "inputBinding": [
+                    "69ca7ab5bde325319bd080bd7f15362f6d24da24138360414e9a94480c6428b3",
+                    "1acf24b98bdf0f52ab392b0fad636bd145fddd903ecaea0979a8e4c3119db128",
+                    "c6a5e5568d5301fb318e14f0fe94503379e20debad0e4d910e163277f0b3aa33",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "34348cef583c05f7b2a2a7b7fa8dac3321f2a4890cca90fa6587a2c16fa5e130",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "36c2274f9c85840d656084df9f0e4b8cc806048c7dd71dde9552643346d67a2c"
+            }
+        ]
+    }
+}

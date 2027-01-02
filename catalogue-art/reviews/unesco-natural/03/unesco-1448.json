@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1448",
+  "placeSha256": "0f48d7b3972375038d0e8ce113780f2262d95d10bee4e2381d8cb8c72bf243e5",
+  "briefSha256": "1a74aab92b3273069ebf0cb7074e625ac62828c51f18af189d0afa51c00b53e9",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1448-002",
+    "rationale": "Daursky SNBR and Valley of Dzeren Nature Refuge — The Daursky SNBR and Valley of Dzeren Nature Refuge entry at 50°11′50″ N matches catalogue pin 1448-002. The two lakes illustrate a wet phase."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ISS006-E-47710_-_View_of_Torey_Lakes.jpg",
+      "title": "ISS006-E-47710 - View of Torey Lakes.jpg",
+      "author": "Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "licence": "Public Domain",
+      "attribution": "ISS006-E-47710 - View of Torey Lakes.jpg — Earth Science and Remote Sensing Unit, NASA Johnson Space Center, Public Domain",
+      "features": [
+        "paired Torey lake basins across open steppe",
+        "deeply indented western lake beside rounder eastern lake"
+      ],
+      "representativeComponent": "Daursky SNBR and Valley of Dzeren Nature Refuge",
+      "componentScope": "COMPONENT",
+      "componentRef": "1448-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BE%D0%BF%D0%BA%D0%B8_%D0%BD%D0%B0_%D1%81%D0%B5%D0%B2%D0%B5%D1%80%D0%B5_%D0%BE%D0%B7%D0%B5%D1%80%D0%B0_%D0%97%D1%83%D0%BD-%D0%A2%D0%BE%D1%80%D0%B5%D0%B9.jpg",
+      "title": "Сопки на севере озера Зун-Торей.jpg",
+      "author": "Антон Петров",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Сопки на севере озера Зун-Торей.jpg — Антон Петров, CC BY-SA 4.0",
+      "features": [
+        "low dry shore"
+      ],
+      "representativeComponent": "Daursky SNBR and Valley of Dzeren Nature Refuge",
+      "componentScope": "COMPONENT",
+      "componentRef": "1448-002"
+    }
+  ]
+}

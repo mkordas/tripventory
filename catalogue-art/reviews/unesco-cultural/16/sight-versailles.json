@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-versailles",
+  "placeSha256": "0c999ba536c8cdb7054f6cc10d552d4d05330a01b63dfa7f4d21b09f78caee6b",
+  "briefSha256": "acb0e386c82a95222b14c6980cea60164a47a6c36494436da209bbd806cec790",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Versailles_%28Orangerie%29.jpg",
+      "title": "Château de Versailles (Orangerie).jpg",
+      "author": "Nono vlf",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Château de Versailles (Orangerie).jpg — Nono vlf, CC BY-SA 4.0",
+      "features": [
+        "long flat palace cornice and projecting pavilion",
+        "terrace arcade over round clipped trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Orangerie_du_ch%C3%A2teau_de_Versailles_le_11_septembre_2015_-_78.jpg",
+      "title": "Orangerie du château de Versailles le 11 septembre 2015 - 78.jpg",
+      "author": "Lionel Allorge",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Orangerie du château de Versailles le 11 septembre 2015 - 78.jpg — Lionel Allorge, CC BY-SA 3.0",
+      "features": [
+        "long flat palace cornice and projecting pavilion",
+        "terrace arcade over round clipped trees",
+        "formal reflecting basin"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

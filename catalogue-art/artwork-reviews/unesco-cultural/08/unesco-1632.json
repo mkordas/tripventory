@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1632",
+    "svgSha256": "e1fd449367d082773d8a00b5d2011063440f4813b6cb71cd4dc7b7171b9ba5cf",
+    "placeSha256": "7884ffc08f6fc754495a38a27244eee660a8c9046ea9203a4362542282c66e74",
+    "briefSha256": "853328d371c84d6cdb25a3ca291b968454326a7bbe2839708996c63e1a705baa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e3147d28ad169369ed411e46f5f52f9881f13cf58413ecb65a599e55151d8d4c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.798469387755102,
+        "nearestArtKey": "sight-colosseum",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long thatched reconstruction with a deep triangular vent",
+            "low side entrance",
+            "open six-post timber tower"
+        ],
+        "notes": "Six offset uprights support the open platforms of the reconstructed tower. The long thatched building beside it has a dark triangular end vent and low side door.",
+        "inputBinding": [
+            "e1fd449367d082773d8a00b5d2011063440f4813b6cb71cd4dc7b7171b9ba5cf",
+            "7884ffc08f6fc754495a38a27244eee660a8c9046ea9203a4362542282c66e74",
+            "853328d371c84d6cdb25a3ca291b968454326a7bbe2839708996c63e1a705baa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e3147d28ad169369ed411e46f5f52f9881f13cf58413ecb65a599e55151d8d4c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad pyramidal roof with a small central cap",
+                    "long thatched reconstruction with a deep triangular vent",
+                    "swept roof with a central curved gable",
+                    "long two-storey brick warehouse crossed by pale timber framing",
+                    "deep narrow mine cut between unequal summits"
+                ],
+                "selectedCandidate": "long thatched reconstruction with a deep triangular vent",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "long thatched reconstruction with a deep triangular vent",
+                "inputBinding": [
+                    "e1fd449367d082773d8a00b5d2011063440f4813b6cb71cd4dc7b7171b9ba5cf",
+                    "7884ffc08f6fc754495a38a27244eee660a8c9046ea9203a4362542282c66e74",
+                    "853328d371c84d6cdb25a3ca291b968454326a7bbe2839708996c63e1a705baa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e3147d28ad169369ed411e46f5f52f9881f13cf58413ecb65a599e55151d8d4c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7273ee285292ebe11f866140461cf0bdbca17be6ec49735d8aafda3cee882216"
+            }
+        ]
+    }
+}

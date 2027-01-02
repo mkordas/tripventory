@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-159",
+  "placeSha256": "eed594ae83437baa22942cfdea8cfac1992962f77c57c3c733362de94f7956b1",
+  "briefSha256": "c1e8cbc4ec9714cafa4ea209729a5af3d9f550806a18d15050ba67b75c4200d7",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Harpia_harpyja_001_800.jpg",
+      "title": "Harpia harpyja 001 800.jpg",
+      "author": "http://www.birdphotos.com",
+      "licence": "CC BY 3.0",
+      "attribution": "Harpia harpyja 001 800.jpg — http://www.birdphotos.com, CC BY 3.0",
+      "features": [
+        "broad breast band and hooked bill",
+        "thick taloned legs on a branch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Portrait-of-a-Harpy-Eagle.jpg",
+      "title": "Portrait-of-a-Harpy-Eagle.jpg",
+      "author": "Bjørn Christian Tørrissen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Portrait-of-a-Harpy-Eagle.jpg — Bjørn Christian Tørrissen, CC BY-SA 3.0",
+      "features": [
+        "harpy eagle with divided crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Harpia_harpyja_-Belize_Zoo-8b.jpg",
+      "title": "Harpia harpyja -Belize Zoo-8b.jpg",
+      "author": "Michael Schamis",
+      "licence": "CC BY 2.0",
+      "attribution": "Harpia harpyja -Belize Zoo-8b.jpg — Michael Schamis, CC BY 2.0",
+      "features": [
+        "broad breast band and hooked bill",
+        "thick taloned legs on a branch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

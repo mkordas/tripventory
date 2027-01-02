@@ -147,10 +147,7 @@ internal fun ExplorePlacePreview(
     val countryNames = remember(place, detail, countryNamesByIso3) {
         previewCountryNames(detail, place.countryIso3, countryNamesByIso3)
     }
-    val categoryCode = place.categoryCode?.takeIf {
-        it in setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
-    }
-    val category = categoryCode?.let { strings.text(UiTextEntity.CATEGORY_PREFIX + it.lowercase()) }
+    val category = attractionCategoryLabel(place.categoryCode, canonicalArtKey, strings)
     val placeContext = countryNames + listOfNotNull(category?.takeUnless {
         place.name.equals(it, ignoreCase = true) || place.name.startsWith("$it ", ignoreCase = true)
     })

@@ -758,7 +758,7 @@ private fun RarestFindText(find: RarestFindDto) {
         Text(listOfNotNull(find.airportCode, find.name).distinct().joinToString(" · "),
             style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         if (find.kind == RarestFindKind.SIGHT) {
-            Text(entityKindLabel("ATTRACTION", find.categoryCode, strings),
+            Text(entityKindLabel("ATTRACTION", find.categoryCode, strings, find.artKey),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val heritageKind = unescoKind(find.unescoKind)

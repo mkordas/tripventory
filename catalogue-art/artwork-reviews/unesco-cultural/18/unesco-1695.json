@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1695",
+    "svgSha256": "85e885083ae5353507a6ae11f3b36abece57110e3a4886a01e4a4829d30dba29",
+    "placeSha256": "9cbc230b87c0b14eaa39f06912a7c067dc94bdf28ef6986ef05ca5b737b64a86",
+    "briefSha256": "7fc38485db516773eaace2c82f44cf5a622d81356430d68c4ce6dc1fa0c84a8e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2e4d723155adfefc1ede59f2c4940c3213c9075c9efaaab8c113f10f14bb4b48",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7282321899736148,
+        "nearestArtKey": "unesco-946",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single high humpback stone arch",
+            "small opening in the right spandrel",
+            "rocky gorge and narrow stream"
+        ],
+        "notes": "A single humpback arch spans the gorge above the stream. A much smaller opening pierces the right spandrel.",
+        "inputBinding": [
+            "85e885083ae5353507a6ae11f3b36abece57110e3a4886a01e4a4829d30dba29",
+            "9cbc230b87c0b14eaa39f06912a7c067dc94bdf28ef6986ef05ca5b737b64a86",
+            "7fc38485db516773eaace2c82f44cf5a622d81356430d68c4ce6dc1fa0c84a8e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2e4d723155adfefc1ede59f2c4940c3213c9075c9efaaab8c113f10f14bb4b48",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tiled monastic roofs perched on a narrow rock summit",
+                    "notched rocky crest with a narrow tooth beside a broader cliff",
+                    "single high humpback stone arch",
+                    "rocky summit with a low rampart and small lighthouse",
+                    "broad grass mound over a rectangular entrance"
+                ],
+                "selectedCandidate": "single high humpback stone arch",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "single high humpback stone arch",
+                "inputBinding": [
+                    "85e885083ae5353507a6ae11f3b36abece57110e3a4886a01e4a4829d30dba29",
+                    "9cbc230b87c0b14eaa39f06912a7c067dc94bdf28ef6986ef05ca5b737b64a86",
+                    "7fc38485db516773eaace2c82f44cf5a622d81356430d68c4ce6dc1fa0c84a8e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2e4d723155adfefc1ede59f2c4940c3213c9075c9efaaab8c113f10f14bb4b48",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "10a473bb0f033f78abcf7a553506744f1cd8341c54aeec25f0bbff731da57275"
+            }
+        ]
+    }
+}

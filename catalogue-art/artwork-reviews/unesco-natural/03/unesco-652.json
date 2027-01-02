@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-652",
+    "svgSha256": "0c811b3d3438cbbe7c829b05f5a3ff1e97d1e878f6ef42aaac282ce233225308",
+    "placeSha256": "de354dee478317545cc171e9a0c605a45abf51c965a2f38e4960030ab8318f18",
+    "briefSha256": "63bc2b031df4f4aaf3d8e0b4bb5332d11836a7b845109cfc41b370e71d23a6d3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d5fd8d9de6bd1a41586c43d95b8f68649f58dd2c1252655f5dfe56e46c3d1633",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8366336633663366,
+        "nearestArtKey": "unesco-312",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "jagged limestone overhangs above a dark cave mouth",
+            "hanging teeth diving towards the water",
+            "green river spreading from the opening"
+        ],
+        "notes": "Uneven limestone teeth hang over a deep dark recess. Green-blue water fans out from under the overhang.",
+        "inputBinding": [
+            "0c811b3d3438cbbe7c829b05f5a3ff1e97d1e878f6ef42aaac282ce233225308",
+            "de354dee478317545cc171e9a0c605a45abf51c965a2f38e4960030ab8318f18",
+            "63bc2b031df4f4aaf3d8e0b4bb5332d11836a7b845109cfc41b370e71d23a6d3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d5fd8d9de6bd1a41586c43d95b8f68649f58dd2c1252655f5dfe56e46c3d1633",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kinabalu Park",
+                    "Tubbataha Reefs Natural Park",
+                    "Gunung Mulu National Park",
+                    "Mount Hamiguitan Range Wildlife Sanctuary",
+                    "Puerto-Princesa Subterranean River National Park"
+                ],
+                "selectedCandidate": "Puerto-Princesa Subterranean River National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Puerto-Princesa Subterranean River National Park",
+                "inputBinding": [
+                    "0c811b3d3438cbbe7c829b05f5a3ff1e97d1e878f6ef42aaac282ce233225308",
+                    "de354dee478317545cc171e9a0c605a45abf51c965a2f38e4960030ab8318f18",
+                    "63bc2b031df4f4aaf3d8e0b4bb5332d11836a7b845109cfc41b370e71d23a6d3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d5fd8d9de6bd1a41586c43d95b8f68649f58dd2c1252655f5dfe56e46c3d1633",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "72cebe182e2251a492e1d5da7a94ade020d1f2502c4607bc86959c4126c8ad49"
+            }
+        ]
+    }
+}

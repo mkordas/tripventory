@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-444",
+  "placeSha256": "c5b5d1f6eb6a1a86bf88495545145043bb2e57daaa28adc6ba2e5691755959c7",
+  "briefSha256": "6b9aa04347fc50251e17cd3faf26984c1f63f8e8e2cf8f3817c26f961bdc1704",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ksar_A%C3%AFt_Benhaddou%2C_Marocco_%28%D8%A3%D9%8A%D8%AA_%D8%A8%D9%86_%D8%AD%D8%AF%D9%88%D8%8C_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%2C_%E2%B4%B0%E2%B5%A2%E2%B5%9C_%E2%B5%83%E2%B4%B0%E2%B4%B7%E2%B4%B7%E2%B5%93%29.jpg",
+      "title": "Ksar Aït Benhaddou, Marocco (أيت بن حدو، المغرب, ⴰⵢⵜ ⵃⴰⴷⴷⵓ).jpg",
+      "author": "Petar Milošević",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ksar Aït Benhaddou, Marocco (أيت بن حدو، المغرب, ⴰⵢⵜ ⵃⴰⴷⴷⵓ).jpg — Petar Milošević, CC BY-SA 4.0",
+      "features": [
+        "tapering earthen corner towers",
+        "stepped hillside houses",
+        "isolated summit building"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A%C3%AFt_Benhaddou%2C_a_Kasbah.JPG",
+      "title": "Aït Benhaddou, a Kasbah.JPG",
+      "author": "Donar Reiskoffer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Aït Benhaddou, a Kasbah.JPG — Donar Reiskoffer, CC BY-SA 3.0",
+      "features": [
+        "tapering earthen corner towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ait_Ben_Haddou_%2816112394620%29.jpg",
+      "title": "Ait Ben Haddou (16112394620).jpg",
+      "author": "jjmusgrove from Glen Allen, VA, United States",
+      "licence": "CC BY 2.0",
+      "attribution": "Ait Ben Haddou (16112394620).jpg — jjmusgrove from Glen Allen, VA, United States, CC BY 2.0",
+      "features": [
+        "isolated summit building"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

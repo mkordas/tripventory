@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1683",
+  "placeSha256": "011dd25b45bda5c0e871010820a775d36ac5d094efed64d787b33113d390fcd9",
+  "briefSha256": "ada1d1816d099942e742adb9ce4c5a817dffd93da6c11a4097434d6407d7e239",
+  "author": "Codex /root/east34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Planetarium_Eise_Eisinga_in_Franeker.jpg",
+      "title": "Planetarium Eise Eisinga in Franeker.jpg",
+      "author": "Erik Zachte",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Planetarium Eise Eisinga in Franeker.jpg — Erik Zachte, CC BY-SA 4.0",
+      "features": [
+        "blue ceiling with concentric orbital tracks",
+        "hanging golden sun",
+        "small round dials below the ceiling model"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eise_Eisinga_Planetarium_IMG_4409_%2841809000631%29.jpg",
+      "title": "Eise Eisinga Planetarium IMG 4409 (41809000631).jpg",
+      "author": "Willem van Valkenburg from Delft, Netherlands",
+      "licence": "CC BY 2.0",
+      "attribution": "Eise Eisinga Planetarium IMG 4409 (41809000631).jpg — Willem van Valkenburg from Delft, Netherlands, CC BY 2.0",
+      "features": [
+        "blue ceiling with concentric orbital tracks",
+        "hanging golden sun",
+        "small round dials below the ceiling model"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20180721_024_franeker.jpg",
+      "title": "20180721 024 franeker.jpg",
+      "author": "Jean Housen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20180721 024 franeker.jpg — Jean Housen, CC BY-SA 4.0",
+      "features": [
+        "blue ceiling with concentric orbital tracks",
+        "hanging golden sun"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

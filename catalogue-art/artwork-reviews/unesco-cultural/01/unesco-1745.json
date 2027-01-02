@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1745",
+    "svgSha256": "3fa6ca9ac471602909b100a6dd795de008e11f600e114c4b60ed5fa7dc153043",
+    "placeSha256": "55a70ea7717e46cc70f9bfc0082d92a6761a58db72330bd67d293be63698a6a5",
+    "briefSha256": "bc56b5933e6e2be131e513d190b44d81291aad4e1c5ca80e51aff4aaab39da46",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dcf6da1ba03197da835d9eaf03d4395d17740230fa94e144f8b9dc095745065f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8473282442748091,
+        "nearestArtKey": "sight-detian-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving dry-stone enclosure walls",
+            "tiered agricultural terraces",
+            "rocky Mandara slope"
+        ],
+        "notes": "Curved, broken courses of dry stone enclose nested platforms against a rocky hillside. Narrow ochre and green field terraces step down the slope below them.",
+        "inputBinding": [
+            "3fa6ca9ac471602909b100a6dd795de008e11f600e114c4b60ed5fa7dc153043",
+            "55a70ea7717e46cc70f9bfc0082d92a6761a58db72330bd67d293be63698a6a5",
+            "bc56b5933e6e2be131e513d190b44d81291aad4e1c5ca80e51aff4aaab39da46",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dcf6da1ba03197da835d9eaf03d4395d17740230fa94e144f8b9dc095745065f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-3eda5de71073",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sukur Cultural Landscape",
+                    "Historic Centre of Agadez",
+                    "Diy-Gid-Biy Cultural Landscape of the Mandara Mountains",
+                    "Osun-Osogbo Sacred Grove",
+                    "Ennedi Massif: Natural and Cultural Landscape"
+                ],
+                "selectedCandidate": "Sukur Cultural Landscape",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Diy-Gid-Biy Cultural Landscape of the Mandara Mountains",
+                "inputBinding": [
+                    "009edf5b20b90f02932a3239386e71e71999c4593da05f01346510ea5439b4a0",
+                    "55a70ea7717e46cc70f9bfc0082d92a6761a58db72330bd67d293be63698a6a5",
+                    "bc56b5933e6e2be131e513d190b44d81291aad4e1c5ca80e51aff4aaab39da46",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dcf6da1ba03197da835d9eaf03d4395d17740230fa94e144f8b9dc095745065f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a78ad1c3082e0f573a57548cb3d3b5fa07e9c1b26c76c0055b36edbc57471bd9"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ennedi Massif: Natural and Cultural Landscape",
+                    "Osun-Osogbo Sacred Grove",
+                    "Sukur Cultural Landscape",
+                    "Historic Centre of Agadez",
+                    "Diy-Gid-Biy Cultural Landscape of the Mandara Mountains"
+                ],
+                "selectedCandidate": "Diy-Gid-Biy Cultural Landscape of the Mandara Mountains",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09c",
+                "testId": "g4-3eda5de71073",
+                "expectedAnswer": "Diy-Gid-Biy Cultural Landscape of the Mandara Mountains",
+                "inputBinding": [
+                    "3fa6ca9ac471602909b100a6dd795de008e11f600e114c4b60ed5fa7dc153043",
+                    "55a70ea7717e46cc70f9bfc0082d92a6761a58db72330bd67d293be63698a6a5",
+                    "bc56b5933e6e2be131e513d190b44d81291aad4e1c5ca80e51aff4aaab39da46",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dcf6da1ba03197da835d9eaf03d4395d17740230fa94e144f8b9dc095745065f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2810d43ab6a05e947eca5f2ddd9b0fbefb0195b487c41742034f48ebcc39abdf"
+            }
+        ]
+    }
+}

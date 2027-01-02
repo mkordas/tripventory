@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-977",
+  "placeSha256": "557300bd94cc95ce6441a0f475c5c300ec5c39e390ee45a8ba1a584cfc274e43",
+  "briefSha256": "aa307b58aeb57b0260b60095453320a5e1369ea9d961e6e5dff3108cc45fbffc",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "977-003",
+    "rationale": "Kanghwa Dolmen Sites (977-003) — Light passes beneath a massive capstone on the Ganghwa grassland."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dolmen_at_Ganghwa_Island.jpg",
+      "title": "Dolmen at Ganghwa Island.jpg",
+      "author": "Taewangkorea",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dolmen at Ganghwa Island.jpg — Taewangkorea, CC BY-SA 4.0",
+      "features": [
+        "broad sloping capstone with a fractured left end",
+        "two leaning stone slabs separated by daylight",
+        "low grassy rise"
+      ],
+      "representativeComponent": "Kanghwa Dolmen Sites (977-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "977-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ganghwa_Bugeun-ri_dolmen.jpg",
+      "title": "Ganghwa Bugeun-ri dolmen.jpg",
+      "author": "ChongDae",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ganghwa Bugeun-ri dolmen.jpg — ChongDae, CC BY-SA 3.0",
+      "features": [
+        "broad sloping capstone with a fractured left end",
+        "two leaning stone slabs separated by daylight",
+        "low grassy rise"
+      ],
+      "representativeComponent": "Kanghwa Dolmen Sites (977-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "977-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Korea-Ganghwado-Dolmen-02.jpg",
+      "title": "Korea-Ganghwado-Dolmen-02.jpg",
+      "author": "Hairwizard91 at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Korea-Ganghwado-Dolmen-02.jpg — Hairwizard91 at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "broad sloping capstone with a fractured left end",
+        "two leaning stone slabs separated by daylight"
+      ],
+      "representativeComponent": "Kanghwa Dolmen Sites (977-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "977-003"
+    }
+  ]
+}

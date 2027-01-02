@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-663",
+  "placeSha256": "fe440a39dd681ce13456e56ed49567412c0a920355262ca5ee0852ccb2da555b",
+  "briefSha256": "a23f166fd861cf705659b8fd3a372cf5865fdf9bbb9575fcfc7b13379972b7f9",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fagus_crenata_fruits_s2.jpg",
+      "title": "Fagus crenata fruits s2.jpg",
+      "author": "Alpsdake",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fagus crenata fruits s2.jpg — Alpsdake, CC BY-SA 3.0",
+      "features": [
+        "Siebold beech twig bearing bristly fruit husks",
+        "wavy pointed oval leaves with strong side veins"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fagus_crenata_leaves_front.JPG",
+      "title": "Fagus crenata leaves front.JPG",
+      "author": "Alpsdake",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fagus crenata leaves front.JPG — Alpsdake, CC BY-SA 3.0",
+      "features": [
+        "wavy pointed oval leaves with strong side veins"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sirakami_santi.JPG",
+      "title": "Sirakami santi.JPG",
+      "author": "らんで",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Sirakami santi.JPG — らんで, CC BY-SA 3.0",
+      "features": [
+        "forested ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

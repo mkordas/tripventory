@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1293",
+    "svgSha256": "06e2bc76835c971e7f7a101870c9c0e2dc36ddb4e4acad2089ea942797259058",
+    "placeSha256": "612ece45a7fc4ea948523f6867acb269088ff2f636215d6c17a838196f25860d",
+    "briefSha256": "dad10a5496b0b3cab4ca331383edbd4fac56fd21822b3162577a2c604ae563b7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2bae63668c67a1376ec51baf3f15f5171a2b3a8a6937744e858b1273d2542c85",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8197674418604651,
+        "nearestArtKey": "unesco-13",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "isolated rounded outcrop with a tall carved facade",
+            "inward stepping crown above a broad cornice",
+            "small dark doorway at unfinished base"
+        ],
+        "notes": "Rounded natural rock surrounds the tall cut front. The inward staircase profile ends above a strong cornice and a small dark door opens at the rough foot.",
+        "inputBinding": [
+            "06e2bc76835c971e7f7a101870c9c0e2dc36ddb4e4acad2089ea942797259058",
+            "612ece45a7fc4ea948523f6867acb269088ff2f636215d6c17a838196f25860d",
+            "dad10a5496b0b3cab4ca331383edbd4fac56fd21822b3162577a2c604ae563b7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2bae63668c67a1376ec51baf3f15f5171a2b3a8a6937744e858b1273d2542c85",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stepped mudbrick palace walls with scooped crests",
+                    "stacked projecting wooden roshan bays",
+                    "isolated rounded outcrop with a tall carved facade",
+                    "thick rectangular perimeter with a broken end",
+                    "dark split sandstone face"
+                ],
+                "selectedCandidate": "isolated rounded outcrop with a tall carved facade",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "isolated rounded outcrop with a tall carved facade",
+                "inputBinding": [
+                    "06e2bc76835c971e7f7a101870c9c0e2dc36ddb4e4acad2089ea942797259058",
+                    "612ece45a7fc4ea948523f6867acb269088ff2f636215d6c17a838196f25860d",
+                    "dad10a5496b0b3cab4ca331383edbd4fac56fd21822b3162577a2c604ae563b7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2bae63668c67a1376ec51baf3f15f5171a2b3a8a6937744e858b1273d2542c85",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a4fbb54ff1a1f0b9d92ee4e9522ce7fc9198cb951c10bfb7d7c2cdffe62772c8"
+            }
+        ]
+    }
+}

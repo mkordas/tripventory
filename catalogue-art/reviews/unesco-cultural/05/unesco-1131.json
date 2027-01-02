@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1131",
+  "placeSha256": "93d69c48f12ce42e6430051c5b5d6dcd19b9aa56cf8a14f92087a9f1962106f5",
+  "briefSha256": "190572865036981804248002fd0db7cd6996f3029a390870bcdc217e8fac8fbf",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_exhibition_building_tulips_straight.jpg",
+      "title": "Royal exhibition building tulips straight.jpg",
+      "author": "Photograph taken by Diliff and straightened by Ian Fieggen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Royal exhibition building tulips straight.jpg — Photograph taken by Diliff and straightened by Ian Fieggen, CC BY-SA 3.0",
+      "features": [
+        "ribbed dome on a windowed drum",
+        "giant entrance arch between paired turrets",
+        "long lateral wings behind formal beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Melb_CBN_Exhibition_Building_3.jpg",
+      "title": "Melb CBN Exhibition Building 3.jpg",
+      "author": "orderinchaos",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Melb CBN Exhibition Building 3.jpg — orderinchaos, CC BY-SA 3.0",
+      "features": [
+        "ribbed dome on a windowed drum",
+        "giant entrance arch between paired turrets",
+        "long lateral wings behind formal beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Royal_Exhibition_Building_Pic_04.jpg",
+      "title": "Royal Exhibition Building Pic 04.jpg",
+      "author": "Tim Sabo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Royal Exhibition Building Pic 04.jpg — Tim Sabo, CC BY-SA 4.0",
+      "features": [
+        "ribbed dome on a windowed drum",
+        "long lateral wings behind formal beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1215",
+    "svgSha256": "b21c93d2dd47ad92902719d335acd30baf3a674365d082b024ed244941f63094",
+    "placeSha256": "02cae34e5108e0cb58a0b2538d1ba36472478c32df759f664f2dc7144db489d9",
+    "briefSha256": "970df9b5e130f8f51f1e0c78f41dafd6f585d086520c31d0086175c984e0b84a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fe0503ea8e6b280b9458e03da7db21dd18202803e3db40ea77b9e8787ba2a261",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6143617021276596,
+        "nearestArtKey": "unesco-433",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tapering chimney with brick upper courses",
+            "open mine headframe with diagonal brace",
+            "low mine buildings"
+        ],
+        "notes": "A tapering brick-topped stack stands apart from the open cross-braced headframe and diagonal strut, with low buildings at their feet.",
+        "inputBinding": [
+            "b21c93d2dd47ad92902719d335acd30baf3a674365d082b024ed244941f63094",
+            "02cae34e5108e0cb58a0b2538d1ba36472478c32df759f664f2dc7144db489d9",
+            "970df9b5e130f8f51f1e0c78f41dafd6f585d086520c31d0086175c984e0b84a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fe0503ea8e6b280b9458e03da7db21dd18202803e3db40ea77b9e8787ba2a261",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad upright sarsens carrying horizontal lintels",
+                    "tapering chimney with brick upper courses",
+                    "concave Georgian frontage with projecting ends",
+                    "stepped masonry furnace with a deep arched mouth",
+                    "quarry benches stepping into the mountainside"
+                ],
+                "selectedCandidate": "tapering chimney with brick upper courses",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "tapering chimney with brick upper courses",
+                "inputBinding": [
+                    "b21c93d2dd47ad92902719d335acd30baf3a674365d082b024ed244941f63094",
+                    "02cae34e5108e0cb58a0b2538d1ba36472478c32df759f664f2dc7144db489d9",
+                    "970df9b5e130f8f51f1e0c78f41dafd6f585d086520c31d0086175c984e0b84a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fe0503ea8e6b280b9458e03da7db21dd18202803e3db40ea77b9e8787ba2a261",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e06878e2e8e0e1818851afa0816b8cbcb5c7745b456b2771cdbc200fb88065f8"
+            }
+        ]
+    }
+}

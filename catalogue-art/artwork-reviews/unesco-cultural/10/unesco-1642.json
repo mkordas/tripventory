@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1642",
+    "svgSha256": "02d755ca63352d191fee11137dee300e3164140328eef522509dcf0367bb3cd1",
+    "placeSha256": "a4958a8face52746ef7dc3dfcf79385dcc49f2aa7546e50d2c904471399df5d9",
+    "briefSha256": "f86786d448931560421ed5900b05fc8d5d57657be29554e21857b39d49998c31",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4f5c39c7cf910bb97060b071d0320d2835a398bdfe605bfff8bb2557f05ea525",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8407643312101911,
+        "nearestArtKey": "unesco-22",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "jagged pale granite spires above wooded slopes",
+            "converging ridges",
+            "boulder strewn valley bed"
+        ],
+        "notes": "Jagged pale granite spires rise above opposing wooded ridges. The slopes converge on angular boulders scattered along the valley floor.",
+        "inputBinding": [
+            "02d755ca63352d191fee11137dee300e3164140328eef522509dcf0367bb3cd1",
+            "a4958a8face52746ef7dc3dfcf79385dcc49f2aa7546e50d2c904471399df5d9",
+            "f86786d448931560421ed5900b05fc8d5d57657be29554e21857b39d49998c31",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4f5c39c7cf910bb97060b071d0320d2835a398bdfe605bfff8bb2557f05ea525",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single tiled pavilion above a round arch",
+                    "wide curved tiled roof over open timber bays",
+                    "jagged pale granite spires above wooded slopes",
+                    "tall open red gate with a comb of uprights",
+                    "grassy domed mound on a stone plinth"
+                ],
+                "selectedCandidate": "jagged pale granite spires above wooded slopes",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "jagged pale granite spires above wooded slopes",
+                "inputBinding": [
+                    "02d755ca63352d191fee11137dee300e3164140328eef522509dcf0367bb3cd1",
+                    "a4958a8face52746ef7dc3dfcf79385dcc49f2aa7546e50d2c904471399df5d9",
+                    "f86786d448931560421ed5900b05fc8d5d57657be29554e21857b39d49998c31",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4f5c39c7cf910bb97060b071d0320d2835a398bdfe605bfff8bb2557f05ea525",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "20dd7aae5b2a3589ed535cbaee7ee3c992f3fd077b4c1ca30bebee0d3812cc5d"
+            }
+        ]
+    }
+}

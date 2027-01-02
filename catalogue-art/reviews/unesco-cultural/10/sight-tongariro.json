@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-tongariro",
+  "placeSha256": "1efa195c601947d0ca078c01e888685ff4c7397a3b0d1cb7f207cfdbd2e31678",
+  "briefSha256": "daf267c486989aa8c3a8e37ebd23874f0af02eea077f2fae566851a785556ea8",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "421-001",
+    "rationale": "First component (421-001) — Ngauruhoe rises sharply from a broad volcanic apron in Tongariro National Park."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_ngauruhoe.JPG",
+      "title": "Mount ngauruhoe.JPG",
+      "author": "Tobias Kierk",
+      "licence": "Public Domain",
+      "attribution": "Mount ngauruhoe.JPG — Tobias Kierk, Public domain",
+      "features": [
+        "steep isolated cone of Ngauruhoe",
+        "uneven reddish summit rim",
+        "dark radial scree gullies"
+      ],
+      "representativeComponent": "First component (421-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "421-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tongariro02.jpg",
+      "title": "Tongariro02.jpg",
+      "author": "KennyOMG",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tongariro02.jpg — KennyOMG, CC BY-SA 4.0",
+      "features": [
+        "steep isolated cone of Ngauruhoe",
+        "dark radial scree gullies"
+      ],
+      "representativeComponent": "First component (421-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "421-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ruapehu_and_Ngauruhoe.jpg",
+      "title": "Ruapehu and Ngauruhoe.jpg",
+      "author": "Jeremy Visser",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ruapehu and Ngauruhoe.jpg — Jeremy Visser, CC BY-SA 4.0",
+      "features": [
+        "steep isolated cone of Ngauruhoe"
+      ],
+      "representativeComponent": "First component (421-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "421-001"
+    }
+  ]
+}

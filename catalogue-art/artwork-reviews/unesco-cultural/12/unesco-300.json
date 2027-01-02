@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-300",
+    "svgSha256": "8e15e1b106a9837ebde335c2a1d40f953b78d4d54f20593e3c0664f4f47ae3e4",
+    "placeSha256": "3212e089f4df1c58a3197b0461101e5343ecc3384a7b976673a735586f02ea87",
+    "briefSha256": "01434e26fc0a15cc44191d0f5a949ae973fe5009affa0851a6cd419df16ac05b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "801fee6b1df6d8ad4cdc3219c696ec1f3a99cd948210e59678c84595626a7ca4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8233695652173914,
+        "nearestArtKey": "unesco-1110",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high square Château Frontenac tower with a steep copper roof",
+            "conical turrets on lower wings",
+            "rows of windows across brick walls"
+        ],
+        "notes": "A tall square block with a steep copper-toned roof rises over lower conical turrets. Window grids break up the red brick elevations.",
+        "inputBinding": [
+            "8e15e1b106a9837ebde335c2a1d40f953b78d4d54f20593e3c0664f4f47ae3e4",
+            "3212e089f4df1c58a3197b0461101e5343ecc3384a7b976673a735586f02ea87",
+            "01434e26fc0a15cc44191d0f5a949ae973fe5009affa0851a6cd419df16ac05b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "801fee6b1df6d8ad4cdc3219c696ec1f3a99cd948210e59678c84595626a7ca4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "CN Tower",
+                    "Historic District of Old Québec",
+                    "Rideau Canal",
+                    "Old Town Lunenburg",
+                    "Landscape of Grand Pré"
+                ],
+                "selectedCandidate": "Historic District of Old Québec",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Historic District of Old Québec",
+                "inputBinding": [
+                    "8e15e1b106a9837ebde335c2a1d40f953b78d4d54f20593e3c0664f4f47ae3e4",
+                    "3212e089f4df1c58a3197b0461101e5343ecc3384a7b976673a735586f02ea87",
+                    "01434e26fc0a15cc44191d0f5a949ae973fe5009affa0851a6cd419df16ac05b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "801fee6b1df6d8ad4cdc3219c696ec1f3a99cd948210e59678c84595626a7ca4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "145e4a669d795c024c39a1d87c46b5f5b5d4ef2143d7c20d5d593e8bbaf49dae"
+            }
+        ]
+    }
+}

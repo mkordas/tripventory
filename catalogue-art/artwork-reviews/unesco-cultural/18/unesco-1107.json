@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1107",
+    "svgSha256": "cbe0ceb9ace74e368c618b4b9522f57697769d947ff508a43a05846ec3df90bf",
+    "placeSha256": "626ca41f7245427d256757075ca17713dbfc8fe7a32f48f02034fd5338bbfb5d",
+    "briefSha256": "b79d83ce848355d55c5328ca7dba807a5b81720829106952a25d875dd90a6fce",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6d51897f117686dfabc4686d1435cad29178c11acd181801e9c28db6eaf45731",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7465564738292011,
+        "nearestArtKey": "unesco-777",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "isolated stone doorway between uneven columns",
+            "low rubble walls beside the opening",
+            "bare hills through the doorway"
+        ],
+        "notes": "A squared doorway rises between uneven column shafts. A muted ridge shows through its opening above low walls and scattered rubble.",
+        "inputBinding": [
+            "cbe0ceb9ace74e368c618b4b9522f57697769d947ff508a43a05846ec3df90bf",
+            "626ca41f7245427d256757075ca17713dbfc8fe7a32f48f02034fd5338bbfb5d",
+            "b79d83ce848355d55c5328ca7dba807a5b81720829106952a25d875dd90a6fce",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6d51897f117686dfabc4686d1435cad29178c11acd181801e9c28db6eaf45731",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long pale masonry wall",
+                    "irregular pale salt shelf",
+                    "flat fortress summit above sheer broken cliffs",
+                    "flaring chalk chamber beneath a round skylight",
+                    "isolated stone doorway between uneven columns"
+                ],
+                "selectedCandidate": "isolated stone doorway between uneven columns",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "isolated stone doorway between uneven columns",
+                "inputBinding": [
+                    "cbe0ceb9ace74e368c618b4b9522f57697769d947ff508a43a05846ec3df90bf",
+                    "626ca41f7245427d256757075ca17713dbfc8fe7a32f48f02034fd5338bbfb5d",
+                    "b79d83ce848355d55c5328ca7dba807a5b81720829106952a25d875dd90a6fce",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6d51897f117686dfabc4686d1435cad29178c11acd181801e9c28db6eaf45731",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d0c3c3f2df06da4551151a8a8c4224ef1802245970078abeb42cf064efc773e8"
+            }
+        ]
+    }
+}

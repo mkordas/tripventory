@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-97",
+  "placeSha256": "22024cb1b6497b1cefe392e49c4c6124707b749f1bb1bff6bfaa158602c64117",
+  "briefSha256": "8965dc7e48d691a680f86cd21df76c151e36fd12e6547f0c7ff60d5cc4347708",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sv._Duje_cathedral%2C_Split%2C_Croatia.JPG",
+      "title": "Sv. Duje cathedral, Split, Croatia.JPG",
+      "author": "Minestrone",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Sv. Duje cathedral, Split, Croatia.JPG — Minestrone, CC BY-SA 4.0",
+      "features": [
+        "tiered open bell tower with a small pointed cap",
+        "diagonal run of Peristyle arches",
+        "tall columns beneath the arches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Diocletian%27s_Palace_-_Peristyle.jpg",
+      "title": "Diocletian's Palace - Peristyle.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Diocletian's Palace - Peristyle.jpg — Bernard Gagnon, CC BY-SA 4.0",
+      "features": [
+        "diagonal run of Peristyle arches",
+        "tall columns beneath the arches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cathedral_of_Saint_Domnius_-_Bell_tower_02.jpg",
+      "title": "Cathedral of Saint Domnius - Bell tower 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cathedral of Saint Domnius - Bell tower 02.jpg — Bernard Gagnon, CC BY-SA 4.0",
+      "features": [
+        "tiered open bell tower with a small pointed cap"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

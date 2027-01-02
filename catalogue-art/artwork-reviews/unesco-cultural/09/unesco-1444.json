@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1444",
+    "svgSha256": "73835a2a8606aceb8a7cd9d29eed2b16c37bf9c4681949879467a33c5418fd44",
+    "placeSha256": "797579210af3fa4d863b91139d8438525122e7982f1fa94e7cc709035eceeb96",
+    "briefSha256": "462520c9084c819ba6c7dcca3c1ed4254242b205902a6d88cd494048458c4be7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "95f3f33dfccee461b47af0276a50bf83b7e640bb749309649f9c450ed1fbb57a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8018575851393189,
+        "nearestArtKey": "sight-yosemite",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall cylindrical brick stupa with a rounded shoulder",
+            "bright basal band above a stepped platform",
+            "fine summit spire"
+        ],
+        "notes": "A thin spire rises from the rounded shoulder of the tall weathered brick cylinder. A gold band separates it from the wide stepped platform.",
+        "inputBinding": [
+            "73835a2a8606aceb8a7cd9d29eed2b16c37bf9c4681949879467a33c5418fd44",
+            "797579210af3fa4d863b91139d8438525122e7982f1fa94e7cc709035eceeb96",
+            "462520c9084c819ba6c7dcca3c1ed4254242b205902a6d88cd494048458c4be7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "95f3f33dfccee461b47af0276a50bf83b7e640bb749309649f9c450ed1fbb57a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall cylindrical brick stupa with a rounded shoulder",
+                    "overlapping steep grey village roofs within the old tea landscape",
+                    "seated Buddha silhouette",
+                    "stepped brick pyramid with a blunt cap",
+                    "gilded bell stupa on a terraced base"
+                ],
+                "selectedCandidate": "tall cylindrical brick stupa with a rounded shoulder",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "tall cylindrical brick stupa with a rounded shoulder",
+                "inputBinding": [
+                    "73835a2a8606aceb8a7cd9d29eed2b16c37bf9c4681949879467a33c5418fd44",
+                    "797579210af3fa4d863b91139d8438525122e7982f1fa94e7cc709035eceeb96",
+                    "462520c9084c819ba6c7dcca3c1ed4254242b205902a6d88cd494048458c4be7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "95f3f33dfccee461b47af0276a50bf83b7e640bb749309649f9c450ed1fbb57a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0ed363f19f6ea60d1b9383a8e58d5265a7bfd2543af95220d7a1b722bf527134"
+            }
+        ]
+    }
+}

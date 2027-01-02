@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1116",
+  "placeSha256": "fe5cb937349b4677f25b262169f84e81e6f4dea6d4127e1de6d85a28d47117c8",
+  "briefSha256": "ad6a23da2a4d7bf35b3d5eb32cca5af726794a435207edfd5c419b6360fe5009",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cerro_de_los_siete_colores.jpg",
+      "title": "Cerro de los siete colores.jpg",
+      "author": "Augusto Sarita",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cerro de los siete colores.jpg — Augusto Sarita, CC BY-SA 3.0",
+      "features": [
+        "arched multicoloured beds of Cerro de los Siete Colores",
+        "dry valley below taller muted ridges",
+        "small houses among trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cerro_de_los_Siete_Colores_02.jpg",
+      "title": "Cerro de los Siete Colores 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cerro de los Siete Colores 02.jpg — Bernard Gagnon, CC BY-SA 4.0",
+      "features": [
+        "arched multicoloured beds of Cerro de los Siete Colores",
+        "dry valley below taller muted ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Purmamarca%2C_Jujuy.JPG",
+      "title": "Purmamarca, Jujuy.JPG",
+      "author": "Inmouchar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Purmamarca, Jujuy.JPG — Inmouchar, CC BY-SA 4.0",
+      "features": [
+        "dry valley below taller muted ridges",
+        "small houses among trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

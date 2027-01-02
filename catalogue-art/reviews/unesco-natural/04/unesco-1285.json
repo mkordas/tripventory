@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1285",
+  "placeSha256": "f236b82176951e3db0de5988bcbc2bde944e5d72c5db94031893cb3d544c9f38",
+  "briefSha256": "9d6cf04aab41b8288f15ef6b7bbdd3b0ad6ef28a239784a44ecc7b527065ac94",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Joggins_lycopsid.jpg",
+      "title": "Joggins lycopsid.jpg",
+      "author": "Rygel, M.C.",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Joggins lycopsid.jpg — Rygel, M.C., CC BY-SA 3.0",
+      "features": [
+        "standing fossil lycopsid trunk embedded in the cliff",
+        "broken horizontal beds around the trunk"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lycopsid_joggins_mcr1.JPG",
+      "title": "Lycopsid joggins mcr1.JPG",
+      "author": "Michael C. Rygel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lycopsid joggins mcr1.JPG — Michael C. Rygel, CC BY-SA 3.0",
+      "features": [
+        "standing fossil lycopsid trunk embedded in the cliff",
+        "broken horizontal beds around the trunk",
+        "flared root base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

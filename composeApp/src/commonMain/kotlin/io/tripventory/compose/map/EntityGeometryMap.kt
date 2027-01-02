@@ -28,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.art.ArtLod
@@ -76,16 +79,18 @@ internal class EntityShape(val points: List<UnwrappedPoint>, val outlines: List<
         }
     }
 
-    fun fitViewport(width: Float, height: Float, attractionContext: Boolean, closeLinks: Boolean = false): FlightRouteViewport {
+    fun fitViewport(
+        width: Float, height: Float, attractionContext: Boolean, closeLinks: Boolean = false, regional: Boolean = false,
+    ): FlightRouteViewport {
         if (all.isEmpty()) return FlightRouteViewport(1f, 0f, 0f)
         val minLat = all.minOf { it.latitude }
         val maxLat = all.maxOf { it.latitude }
         val minLon = all.minOf { it.longitude }
         val maxLon = all.maxOf { it.longitude }
-        val local = attractionContext && localAnchor(includeCluster = closeLinks) != null
+        val local = !regional && attractionContext && localAnchor(includeCluster = closeLinks) != null
         val close = local && (closeLinks || all.size > 1)
-        val halfLat = maxOf((maxLat - minLat) / 2, if (close) 0.055 else if (local) 0.19 else if (attractionContext) CONTEXT_HALF_SPAN_LAT else MIN_HALF_SPAN_LAT)
-        val halfLon = maxOf((maxLon - minLon) / 2, if (close) 0.095 else if (local) 0.34 else if (attractionContext) CONTEXT_HALF_SPAN_LON else MIN_HALF_SPAN_LON)
+        val halfLat = maxOf((maxLat - minLat) / 2, if (close) 0.055 else if (regional) REGIONAL_HALF_SPAN_LAT else if (local) 0.19 else if (attractionContext) CONTEXT_HALF_SPAN_LAT else MIN_HALF_SPAN_LAT)
+        val halfLon = maxOf((maxLon - minLon) / 2, if (close) 0.095 else if (regional) REGIONAL_HALF_SPAN_LON else if (local) 0.34 else if (attractionContext) CONTEXT_HALF_SPAN_LON else MIN_HALF_SPAN_LON)
         val cLat = (minLat + maxLat) / 2
         val cLon = (minLon + maxLon) / 2
         val corners = listOf(cLon - halfLon, cLon + halfLon).flatMap { lon ->
@@ -143,6 +148,9 @@ internal fun EntityGeometryMap(
     catalogue: PlaceOfflineCatalogue? = null,
     links: List<EntityRefDto> = emptyList(),
     entityId: String? = null,
+    /** Frames a city or hub in its wider region (coast, neighbours, nearby places) instead of a close crop. */
+    regional: Boolean = false,
+    corner: Dp = 16.dp,
 ) {
     val store = LocalPlaceArtStore.current
     var drawing by remember(store, artKey) { mutableStateOf(store.getSyncOrNull(artKey)) }
@@ -157,7 +165,7 @@ internal fun EntityGeometryMap(
     val border = if (dark) Color(0xFF71889B) else Color(0xFF9BA8B4)
     val accent = MaterialTheme.colorScheme.primary
     val shape = remember(geometry) { EntityShape.of(geometry) }
-    val attractionContext = shape.all.isNotEmpty() && (placeLabel != null || !artKey.isNullOrBlank())
+    val attractionContext = shape.all.isNotEmpty() && (regional || placeLabel != null || !artKey.isNullOrBlank())
     val contextCenterLon = shape.centerLongitude.takeIf { attractionContext }
     // Eligibility for a single art glyph is intentionally narrower than geographic context.
     val landmarkAnchor = shape.localAnchor(includeCluster = true).takeIf { attractionContext }
@@ -168,18 +176,19 @@ internal fun EntityGeometryMap(
             LocalLandmark(ref.name, lon, p.latitude)
         }
     }
-    val closeLinks = landmarkAnchor != null && linked.all {
+    val closeLinks = !regional && landmarkAnchor != null && linked.all {
         kotlin.math.abs(it.lat - landmarkAnchor.latitude) <= 0.055 &&
             kotlin.math.abs(it.lon - landmarkAnchor.longitude) <= 0.095
     }
     val revision = catalogue?.snapshotUpdates?.collectAsState()?.value
-    var landmarks by remember(catalogue, landmarkAnchor, entityId, revision) {
+    val languageCode = LocalUiStrings.current.language.code
+    var landmarks by remember(catalogue, landmarkAnchor, entityId, revision, languageCode) {
         mutableStateOf(emptyList<LocalLandmark>())
     }
-    LaunchedEffect(catalogue, landmarkAnchor, entityId, revision) {
+    LaunchedEffect(catalogue, landmarkAnchor, entityId, revision, languageCode) {
         if (catalogue != null && landmarkAnchor != null && entityId != null) {
             landmarks = cancellableRunCatching {
-                nearbyLandmarks(catalogue.all(), landmarkAnchor, entityId)
+                nearbyLandmarks(catalogue.all(), landmarkAnchor, entityId, languageCode)
             }.getOrNull().orEmpty()
         }
     }
@@ -201,14 +210,16 @@ internal fun EntityGeometryMap(
             key?.let { names[it] } ?: country
         }.distinct().joinToString(" · ")
     }
-    val mapCaption = countryContext.ifBlank { placeLabel.orEmpty() }
+    // The hero card names the country itself; a regional map labels it in place.
+    val mapCaption = if (regional) "" else countryContext.ifBlank { placeLabel.orEmpty() }
     val captionStyle = MaterialTheme.typography.labelMedium
     val visible = remember(allRings) { WorldMapData.visibleRings(sourceRings = allRings) }
     val labelRegions = remember(visible, attractionContext) { if (attractionContext) countryLabelRegions(visible) else emptyList() }
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = if (dark) Color(0xFFE0EDF5) else Color(0xFF24384E))
     val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val height = if (sidePanel) 248.dp else if (landmarkAnchor != null) (maxWidth * 0.6f).coerceIn(196.dp, 240.dp)
+        val height = if (regional) (maxWidth * 0.6f).coerceIn(200.dp, 280.dp)
+            else if (sidePanel) 248.dp else if (landmarkAnchor != null) (maxWidth * 0.6f).coerceIn(196.dp, 240.dp)
             else (maxWidth * 0.5f).coerceIn(180.dp, 320.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
@@ -219,8 +230,8 @@ internal fun EntityGeometryMap(
             mapCaption, style = captionStyle, maxLines = 2, overflow = TextOverflow.Ellipsis,
             constraints = Constraints(maxWidth = captionMaxWidth),
         ).size else null
-        val viewport = remember(shape, widthPx, heightPx, attractionContext, closeLinks) {
-            shape.fitViewport(widthPx, heightPx, attractionContext, closeLinks)
+        val viewport = remember(shape, widthPx, heightPx, attractionContext, closeLinks, regional) {
+            shape.fitViewport(widthPx, heightPx, attractionContext, closeLinks, regional)
         }
         fun screen(lon: Double, lat: Double): Offset {
             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, lat)
@@ -237,16 +248,33 @@ internal fun EntityGeometryMap(
         Box(Modifier.fillMaxWidth().height(height).testTag("entity-geometry-map")) {
             Canvas(Modifier.matchParentSize().then(
                 if (markerDrawing != null) Modifier.testTag("entity-geometry-art-ready-${artState.name.lowercase()}") else Modifier
-            ).clip(RoundedCornerShape(16.dp)).background(ocean).semantics { contentDescription = description }) {
+            ).clip(RoundedCornerShape(corner)).background(ocean)
+                .then(if (regional && dark) Modifier.background(Brush.radialGradient(listOf(Color(0xFF173252), ocean))) else Modifier)
+                .semantics { contentDescription = description }) {
                 clipRect {
                     withTransform({
                         translate(viewport.translateX, viewport.translateY)
                         scale(viewport.zoom, viewport.zoom, pivot = Offset.Zero)
                     }) {
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
+                            // A soft glow under the coast lifts the land off the water.
+                            if (regional) for (width in listOf(14f, 8f, 4f)) atlases.forEach { atlas -> atlas.rings.forEach {
+                                drawPath(it.path, accent.copy(alpha = 0.07f), style = Stroke(width = width.dp.toPx() / viewport.zoom))
+                            } }
                             atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, land) } }
                             atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, border, style = Stroke(width = 0.9.dp.toPx() / viewport.zoom)) } }
                             drawEntity(shape, accent, scale = 1f / viewport.zoom, skipPoint = markerDrawing != null)
+                        }
+                    }
+                    // Whole-degree graticule, like a printed atlas plate.
+                    if (regional) shape.points.firstOrNull()?.let { point ->
+                        val lat = kotlin.math.round(point.latitude)
+                        val lon = kotlin.math.round(point.longitude)
+                        val ink = accent.copy(alpha = 0.13f)
+                        val dash = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 4.dp.toPx()))
+                        for (step in -14..14 step 2) {
+                            drawLine(ink, screen(lon + step, lat - 16), screen(lon + step, lat + 16), 1.dp.toPx(), pathEffect = dash)
+                            drawLine(ink, screen(lon - 16, lat + step), screen(lon + 16, lat + step), 1.dp.toPx(), pathEffect = dash)
                         }
                     }
                     if (contextCenterLon != null) {
@@ -265,18 +293,21 @@ internal fun EntityGeometryMap(
                             val ink = labelStyle.color.copy(alpha = 0.8f)
                             if (kmPerDegree > 1.0) {
                                 val pxPerKm = (screen(lon + 1.0, lat).x - center.x) / kmPerDegree.toFloat()
-                                val km = listOf(50, 20, 10, 5, 2, 1).firstOrNull { it * pxPerKm <= 82.dp.toPx() }
+                                val steps = if (regional) listOf(500, 200, 100, 50) else listOf(50, 20, 10, 5, 2, 1)
+                                val km = steps.firstOrNull { it * pxPerKm <= 82.dp.toPx() }
                                 if (km != null) {
                                     val scaleText = labelMeasurer.measure("$km km", style = labelStyle)
-                                    val end = size.width - 16.dp.toPx()
+                                    val end = if (regional) 16.dp.toPx() + km * pxPerKm else size.width - 16.dp.toPx()
                                     val start = end - km * pxPerKm
-                                    val baseline = size.height - 16.dp.toPx()
+                                    // The hero card covers the foot of a regional map.
+                                    val baseline = if (regional) scaleText.size.height + 16.dp.toPx() else size.height - 16.dp.toPx()
                                     val top = baseline - scaleText.size.height - 6.dp.toPx()
-                                    val left = minOf(start, end - scaleText.size.width)
-                                    val area = Rect(left - 8.dp.toPx(), top - 4.dp.toPx(), size.width, size.height)
+                                    val textLeft = if (regional) start else end - scaleText.size.width
+                                    val left = minOf(start, textLeft)
+                                    val area = Rect(left - 8.dp.toPx(), top - 4.dp.toPx(), if (regional) maxOf(end, start + scaleText.size.width) else size.width, if (regional) baseline else size.height)
                                     if (avoided.none { it.overlaps(area) }) {
                                         avoided.add(area)
-                                        drawText(scaleText, topLeft = Offset(end - scaleText.size.width, top))
+                                        drawText(scaleText, topLeft = Offset(textLeft, top))
                                         drawLine(ink, Offset(start, baseline), Offset(end, baseline), 1.5.dp.toPx())
                                         for (x in listOf(start, end)) {
                                             drawLine(ink, Offset(x, baseline), Offset(x, baseline - 4.dp.toPx()), 1.5.dp.toPx())
@@ -347,7 +378,8 @@ internal fun EntityGeometryMap(
                                 if (count == 5) break
                             }
                         }
-                        drawCountryLabels(if (closeLinks) emptyList() else labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
+                        // A regional map leaves naming to the card: atlas labels can contradict it on disputed ground.
+                        drawCountryLabels(if (closeLinks || regional) emptyList() else labelRegions, names, labelMeasurer, dark, avoided, priorityKeys) { point ->
                             val lon = point.lon + 360.0 * kotlin.math.round((contextCenterLon - point.lon) / 360.0)
                             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon, point.lat)
                             Offset(nx * widthPx * viewport.zoom + viewport.translateX, ny * baseHeight * viewport.zoom + viewport.translateY)
@@ -389,7 +421,9 @@ internal fun EntityGeometryMap(
 
 internal data class LocalLandmark(val name: String, val lon: Double, val lat: Double)
 
-internal fun nearbyLandmarks(entries: List<PlaceSnapshotEntryDto>, anchor: UnwrappedPoint, id: String): List<LocalLandmark> =
+internal fun nearbyLandmarks(
+    entries: List<PlaceSnapshotEntryDto>, anchor: UnwrappedPoint, id: String, language: String = "en",
+): List<LocalLandmark> =
     entries.asSequence().filter { it.geoEntityId != id && it.lifecycleStatus == "ACTIVE" &&
         (it.entityType == "ATTRACTION" || it.isCuratedCity) && it.name.isNotBlank() }
         .mapNotNull { entry ->
@@ -398,7 +432,7 @@ internal fun nearbyLandmarks(entries: List<PlaceSnapshotEntryDto>, anchor: Unwra
             if (lat !in -90.0..90.0 || lon !in -180.0..180.0 || kotlin.math.abs(lat - anchor.latitude) > 1.0) return@mapNotNull null
             val unwrapped = lon + 360.0 * kotlin.math.round((anchor.longitude - lon) / 360.0)
             if (kotlin.math.abs(unwrapped - anchor.longitude) > 2.0) return@mapNotNull null
-            LocalLandmark(entry.name, unwrapped, lat)
+            LocalLandmark(entry.explore?.localizedNames?.get(language) ?: entry.name, unwrapped, lat)
         }.sortedBy { kotlin.math.abs(it.lon - anchor.longitude) + kotlin.math.abs(it.lat - anchor.latitude) }
         .take(64).toList()
 
@@ -432,4 +466,6 @@ private const val CONTEXT_HALF_SPAN_LON = 5.0
 private const val CONTEXT_HALF_SPAN_LAT = 3.5
 private const val MIN_HALF_SPAN_LON = 0.4
 private const val MIN_HALF_SPAN_LAT = 0.25
+private const val REGIONAL_HALF_SPAN_LON = 3.0
+private const val REGIONAL_HALF_SPAN_LAT = 2.0
 private const val MAX_ZOOM = 1800f

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-84",
+  "placeSha256": "87089726f03d2cc569134b999737b49ae13d76f2f76b3e6ab3b65502467d8f16",
+  "briefSha256": "aabf941d313e5c3796fba4788881584c81495f4dad5081d4a5fa38b1d9d5302d",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "84-001",
+    "rationale": "Colline de Vézelay (84-001) — A short tower and a high square belfry flank the broad arched entrance above the village."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:V%C3%A9zelay_-_Basilique_Sainte-Marie-Madeleine_-_Ext%C3%A9rieur_-_10.jpg",
+      "title": "Vézelay - Basilique Sainte-Marie-Madeleine - Extérieur - 10.jpg",
+      "author": "Benjamin Smith",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vézelay - Basilique Sainte-Marie-Madeleine - Extérieur - 10.jpg — Benjamin Smith, CC BY-SA 4.0",
+      "features": [
+        "uneven west towers above three round portals"
+      ],
+      "representativeComponent": "Colline de Vézelay (84-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "84-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_V%C3%A9zelay_Abbey_%28view_from_the_southwest%29.jpg",
+      "title": "Aerial image of Vézelay Abbey (view from the southwest).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of Vézelay Abbey (view from the southwest).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "long pitched nave with repeated side buttresses",
+        "trees and village roofs down the hill"
+      ],
+      "representativeComponent": "Colline de Vézelay (84-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "84-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:V%C3%A9zelay_-_Basilique_Sainte-Marie-Madeleine_-_Ext%C3%A9rieur_-_03.jpg",
+      "title": "Vézelay - Basilique Sainte-Marie-Madeleine - Extérieur - 03.jpg",
+      "author": "Benjamin Smith",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vézelay - Basilique Sainte-Marie-Madeleine - Extérieur - 03.jpg — Benjamin Smith, CC BY-SA 4.0",
+      "features": [
+        "long pitched nave with repeated side buttresses"
+      ],
+      "representativeComponent": "Colline de Vézelay (84-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "84-001"
+    }
+  ]
+}

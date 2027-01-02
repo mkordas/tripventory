@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-762",
+  "placeSha256": "699c22de6303a2803a76c1f1258d90f587f6817b1c7595db7ca3f5ba41af766a",
+  "briefSha256": "c62469a39217fac726f184b3a09a7e5c61b609958c4edfb36122ca4b96f06331",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gammelstads_kyrka.jpg",
+      "title": "Gammelstads kyrka.jpg",
+      "author": "Kateryna Baiduzha",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gammelstads kyrka.jpg — Kateryna Baiduzha, CC BY-SA 4.0",
+      "features": [
+        "white tiered bell tower with a pointed cap",
+        "red wooden church cottages with white trim",
+        "tapering lane between gables"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gammelstad_Gammelstad_21.JPG",
+      "title": "Gammelstad Gammelstad 21.JPG",
+      "author": "Zairon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gammelstad Gammelstad 21.JPG — Zairon, CC BY-SA 4.0",
+      "features": [
+        "red wooden church cottages with white trim",
+        "tapering lane between gables"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nederlule%C3%A5_Kyrkstad_2016_20.jpg",
+      "title": "Nederluleå Kyrkstad 2016 20.jpg",
+      "author": "Jan Ainali",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nederluleå Kyrkstad 2016 20.jpg — Jan Ainali, CC BY-SA 4.0",
+      "features": [
+        "white tiered bell tower with a pointed cap",
+        "red wooden church cottages with white trim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

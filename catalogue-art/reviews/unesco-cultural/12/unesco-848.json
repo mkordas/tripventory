@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-848",
+  "placeSha256": "a2badcdda9d65f94f3071a61e135a58322b358ff5655a80b174538e55dc14819",
+  "briefSha256": "5de19afea481ea7724c5751cf19f157ca9c06d0edc8779153cfe56f9ea219a1a",
+  "author": "Codex /root/south20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Khirokitia4.jpg",
+      "title": "Khirokitia4.jpg",
+      "author": "Ophelia2",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Khirokitia4.jpg — Ophelia2, CC BY-SA 3.0",
+      "features": [
+        "cluster of round stone foundations",
+        "broken rims around sunken floors",
+        "sloping stony ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chirokitia_1.JPG",
+      "title": "Chirokitia 1.JPG",
+      "author": "Ansgar Bovet",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chirokitia 1.JPG — Ansgar Bovet, CC BY-SA 3.0",
+      "features": [
+        "cluster of round stone foundations",
+        "broken rims around sunken floors",
+        "sloping stony ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Khirokitia3.jpg",
+      "title": "Khirokitia3.jpg",
+      "author": "Ophelia2",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Khirokitia3.jpg — Ophelia2, CC BY-SA 3.0",
+      "features": [
+        "broken rims around sunken floors",
+        "sloping stony ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

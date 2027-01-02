@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-345",
+  "placeSha256": "3d3b4d8eaaeba78a252e1d04355cc0e15641362e0bf1b4ef2f0bd0ce98511dc1",
+  "briefSha256": "1c1cd5452c3a0695cca0587a229357bf99e9460a6555fc30aa6c21548bcec212",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Carcassonne_-_Cit%C3%A9_-_Porte_Narbonnaise.jpg",
+      "title": "Carcassonne - Cité - Porte Narbonnaise.jpg",
+      "author": "Jean-Christophe BENOIST",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Carcassonne - Cité - Porte Narbonnaise.jpg — Jean-Christophe BENOIST, CC BY-SA 4.0",
+      "features": [
+        "paired cylindrical towers under steep pointed roofs",
+        "projecting gateway with a deep arch",
+        "crenellated curtains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Carcassonne_-_Cit%C3%A9_-_Remparts.jpg",
+      "title": "Carcassonne - Cité - Remparts.jpg",
+      "author": "Jean-Christophe BENOIST",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Carcassonne - Cité - Remparts.jpg — Jean-Christophe BENOIST, CC BY-SA 4.0",
+      "features": [
+        "crenellated curtains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-633",
+    "svgSha256": "f3dffecca7e32df9aff5d003b27139ba158e5c480f547de2a6b86d4ac9a483bb",
+    "placeSha256": "ae0daa8a7de9d66ac192051c4ed59c663c6e4725851c02ffbace72b49f206784",
+    "briefSha256": "4a2d6532db6f832249adf869008f096e1196461330682ec6c62d5948f3b99bbb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2de1febf21a03e4e7d8df6b956e59055f8431f8483ee95200dda703d2f146e0c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7660377358490567,
+        "nearestArtKey": "sight-matterhorn",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single onion dome on a slender drum",
+            "rounded gables over narrow bays",
+            "raised meadow above the water"
+        ],
+        "notes": "A single onion dome on a slim drum tops narrow round-gabled bays. The church stands on a raised green bank over a curving waterline.",
+        "inputBinding": [
+            "f3dffecca7e32df9aff5d003b27139ba158e5c480f547de2a6b86d4ac9a483bb",
+            "ae0daa8a7de9d66ac192051c4ed59c663c6e4725851c02ffbace72b49f206784",
+            "4a2d6532db6f832249adf869008f096e1196461330682ec6c62d5948f3b99bbb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2de1febf21a03e4e7d8df6b956e59055f8431f8483ee95200dda703d2f146e0c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep faceted tent of the Ascension Church",
+                    "Saint Basil’s patterned onion domes around a tall tent roof",
+                    "green onion dome cluster above the white church",
+                    "gold central onion dome among starry blue cupolas",
+                    "single onion dome on a slender drum"
+                ],
+                "selectedCandidate": "single onion dome on a slender drum",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "single onion dome on a slender drum",
+                "inputBinding": [
+                    "f3dffecca7e32df9aff5d003b27139ba158e5c480f547de2a6b86d4ac9a483bb",
+                    "ae0daa8a7de9d66ac192051c4ed59c663c6e4725851c02ffbace72b49f206784",
+                    "4a2d6532db6f832249adf869008f096e1196461330682ec6c62d5948f3b99bbb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2de1febf21a03e4e7d8df6b956e59055f8431f8483ee95200dda703d2f146e0c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b7216d3207a91e2b3ee6e9c993b2cd9bbfb18792e600dcd9c4669451e947faa9"
+            }
+        ]
+    }
+}

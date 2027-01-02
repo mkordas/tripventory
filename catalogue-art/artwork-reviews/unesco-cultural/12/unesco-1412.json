@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1412",
+    "svgSha256": "136cf0582a9f7365962259d1c08342efe29db1be05d1d1b18fc43515f3cdb681",
+    "placeSha256": "3cee89967eca4aa2565d94d1516864fbac93cd3b693c83a11a66fe1686f0401c",
+    "briefSha256": "ac7cb3623acfba278a801315c723212fe1dcb347809c4642560ba4a25831b4bc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d68053a7bbd3d64cd92a499b1448cc46e02b6a8d27f193645291547477bc33b2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8038147138964578,
+        "nearestArtKey": "sight-fiji-viti-levu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "open tapered Basque chalupa remains",
+            "exposed curved ribs inside the hull",
+            "low rocky harbour shore"
+        ],
+        "notes": "The open chalupa narrows toward the right. Exposed curved ribs cross its interior and a separate low rocky shoreline runs behind the dry display.",
+        "inputBinding": [
+            "136cf0582a9f7365962259d1c08342efe29db1be05d1d1b18fc43515f3cdb681",
+            "3cee89967eca4aa2565d94d1516864fbac93cd3b693c83a11a66fe1686f0401c",
+            "ac7cb3623acfba278a801315c723212fe1dcb347809c4642560ba4a25831b4bc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d68053a7bbd3d64cd92a499b1448cc46e02b6a8d27f193645291547477bc33b2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "L’Anse aux Meadows National Historic Site",
+                    "Old Town Lunenburg",
+                    "Landscape of Grand Pré",
+                    "Red Bay Basque Whaling Station",
+                    "Historic District of Old Québec"
+                ],
+                "selectedCandidate": "Red Bay Basque Whaling Station",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Red Bay Basque Whaling Station",
+                "inputBinding": [
+                    "136cf0582a9f7365962259d1c08342efe29db1be05d1d1b18fc43515f3cdb681",
+                    "3cee89967eca4aa2565d94d1516864fbac93cd3b693c83a11a66fe1686f0401c",
+                    "ac7cb3623acfba278a801315c723212fe1dcb347809c4642560ba4a25831b4bc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d68053a7bbd3d64cd92a499b1448cc46e02b6a8d27f193645291547477bc33b2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a2fa59911b99238ada0dee9949a20ab43b9c0e372312b6fd8ebd160838718ea2"
+            }
+        ]
+    }
+}

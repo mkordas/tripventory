@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1193",
+    "svgSha256": "8dee5832a23f47a36a41b82ea01f700be2ff0fef589d482b152a8c6d71aee68b",
+    "placeSha256": "3d0d98b3e2ed7e1c5d362dd81e60768d0ff79a71a1b36ded34abb44ac12bd522",
+    "briefSha256": "237824ed1687242eb2a140e3d935828d822d247f2bde056cc195e5c754ee7699",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "77e215aa8897b48a30fa9cc9521494b81e521a09d5ed8b99da6eb58e35eb7c51",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7071428571428572,
+        "nearestArtKey": "unesco-312",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Steller’s sea eagle with massive hooked bill",
+            "pale shoulder and wedge of white tail",
+            "broken sea ice"
+        ],
+        "notes": "The large hooked yellow bill, pale shoulder patch and white tail wedge stand out above fractured blue-white ice.",
+        "inputBinding": [
+            "8dee5832a23f47a36a41b82ea01f700be2ff0fef589d482b152a8c6d71aee68b",
+            "3d0d98b3e2ed7e1c5d362dd81e60768d0ff79a71a1b36ded34abb44ac12bd522",
+            "237824ed1687242eb2a140e3d935828d822d247f2bde056cc195e5c754ee7699",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "77e215aa8897b48a30fa9cc9521494b81e521a09d5ed8b99da6eb58e35eb7c51",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Amami-Oshima Island, Tokunoshima Island, Northern part of Okinawa Island, and Iriomote Island",
+                    "Ogasawara Islands",
+                    "Yakushima",
+                    "Shirakami-Sanchi",
+                    "Shiretoko"
+                ],
+                "selectedCandidate": "Shiretoko",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Shiretoko",
+                "inputBinding": [
+                    "8dee5832a23f47a36a41b82ea01f700be2ff0fef589d482b152a8c6d71aee68b",
+                    "3d0d98b3e2ed7e1c5d362dd81e60768d0ff79a71a1b36ded34abb44ac12bd522",
+                    "237824ed1687242eb2a140e3d935828d822d247f2bde056cc195e5c754ee7699",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "77e215aa8897b48a30fa9cc9521494b81e521a09d5ed8b99da6eb58e35eb7c51",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3f1b6452961f467353ca098a7293c91839bf0cc15ebe6a8d0a60cd3807236e07"
+            }
+        ]
+    }
+}

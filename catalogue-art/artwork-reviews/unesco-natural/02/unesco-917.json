@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-917",
+    "svgSha256": "c6038f343a3a61e64b91669200293b35eba120a743e5e6cdbf656b0342f0b6c4",
+    "placeSha256": "c6ed9493e61fd910ed0869f4911b8fedda5600c674f3ee87bbf7132877603f19",
+    "briefSha256": "f0590114d4f10de347088625d5b08286aa3ffe98ad69cd7aa4279b121e6750ed",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cbbb9fff7fbfbd044ac71a9e49880a5d9f8528dddc9b6e817855d6fd82f44646",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7958236658932715,
+        "nearestArtKey": "unesco-778",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three sandstone towers joined at the base",
+            "uneven broken caps",
+            "forested valley below"
+        ],
+        "notes": "Three sandstone pillars descend in height to the right, with fractured caps, a shared spur and green valley slopes.",
+        "inputBinding": [
+            "c6038f343a3a61e64b91669200293b35eba120a743e5e6cdbf656b0342f0b6c4",
+            "c6ed9493e61fd910ed0869f4911b8fedda5600c674f3ee87bbf7132877603f19",
+            "f0590114d4f10de347088625d5b08286aa3ffe98ad69cd7aa4279b121e6750ed",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cbbb9fff7fbfbd044ac71a9e49880a5d9f8528dddc9b6e817855d6fd82f44646",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three sandstone towers joined at the base",
+                    "two lobes of a dune lake divided by a wooded point",
+                    "male regent bowerbird with golden crown and nape",
+                    "stepped Mount Lidgbird beside flat-topped Mount Gower",
+                    "short deep Thylacoleo skull with gaping jaw and opposed incisor tips"
+                ],
+                "selectedCandidate": "three sandstone towers joined at the base",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "three sandstone towers joined at the base",
+                "inputBinding": [
+                    "c6038f343a3a61e64b91669200293b35eba120a743e5e6cdbf656b0342f0b6c4",
+                    "c6ed9493e61fd910ed0869f4911b8fedda5600c674f3ee87bbf7132877603f19",
+                    "f0590114d4f10de347088625d5b08286aa3ffe98ad69cd7aa4279b121e6750ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cbbb9fff7fbfbd044ac71a9e49880a5d9f8528dddc9b6e817855d6fd82f44646",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f8ffe37548eb643f85aaa7114f8a0cf6c2b8c1ea2ea3c4b8857d21a9b10deac3"
+            }
+        ]
+    }
+}

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-bali",
+  "placeSha256": "217a950064cd96a42e9e8d64773f7b98bd26ab24198fa85aab9bd81bcf33f5ff",
+  "briefSha256": "23012a42279f7e341ee6a38d50fd0026c2797c69fc691508eadf19a2db8570a9",
+  "author": "Codex /root/east",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Brantan_Bali_Pura-Ulun-Danu-Bratan-01.jpg",
+      "title": "Brantan Bali Pura-Ulun-Danu-Bratan-01.jpg",
+      "author": "CEphoto, Uwe Aranas",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Brantan Bali Pura-Ulun-Danu-Bratan-01.jpg — CEphoto, Uwe Aranas, CC BY-SA 3.0",
+      "features": [
+        "eleven stacked roofs of the tall meru",
+        "smaller three-tiered shrine"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:007_Iconic_View_of_Temple%2C_Pura_Ulun_Danu_Beratan%2C_Bali%2C_photograph_by_Anandajoti_Bhikkhu.jpg",
+      "title": "007 Iconic View of Temple, Pura Ulun Danu Beratan, Bali, photograph by Anandajoti Bhikkhu.jpg",
+      "author": "Anandajoti",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "007 Iconic View of Temple, Pura Ulun Danu Beratan, Bali, photograph by Anandajoti Bhikkhu.jpg — Anandajoti, CC BY-SA 4.0",
+      "features": [
+        "eleven stacked roofs of the tall meru",
+        "smaller three-tiered shrine",
+        "flower-edged islets in lake water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:008_The_11-Tiered_Temple%2C_Pura_Ulun_Danu_Beratan%2C_Bali%2C_photograph_by_Anandajoti_Bhikkhu.jpg",
+      "title": "008 The 11-Tiered Temple, Pura Ulun Danu Beratan, Bali, photograph by Anandajoti Bhikkhu.jpg",
+      "author": "Anandajoti",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "008 The 11-Tiered Temple, Pura Ulun Danu Beratan, Bali, photograph by Anandajoti Bhikkhu.jpg — Anandajoti, CC BY-SA 4.0",
+      "features": [
+        "eleven stacked roofs of the tall meru",
+        "flower-edged islets in lake water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:012_The_3-Tiered_Temple%2C_Pura_Ulun_Danu_Beratan%2C_Bali%2C_photograph_by_Anandajoti_Bhikkhu.jpg",
+      "title": "012 The 3-Tiered Temple, Pura Ulun Danu Beratan, Bali, photograph by Anandajoti Bhikkhu.jpg",
+      "author": "Anandajoti",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "012 The 3-Tiered Temple, Pura Ulun Danu Beratan, Bali, photograph by Anandajoti Bhikkhu.jpg — Anandajoti, CC BY-SA 4.0",
+      "features": [
+        "smaller three-tiered shrine",
+        "flower-edged islets in lake water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

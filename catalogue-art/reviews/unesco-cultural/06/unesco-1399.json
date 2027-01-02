@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1399",
+  "placeSha256": "48870865196ec616f77cd3e7bcf81402e3a1a9ba5597976f500aefcb8da304f2",
+  "briefSha256": "98b0eeece990c4c1577e3df5df5201ac46fb1c59db4db666a85a96aa4c6c2fe1",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BeachStreetLevuka.jpg",
+      "title": "BeachStreetLevuka.jpg",
+      "author": "Anton Leddin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "BeachStreetLevuka.jpg — Anton Leddin, CC BY-SA 3.0",
+      "features": [
+        "row of low shopfronts under sloping awnings",
+        "slender posts across shaded openings",
+        "varied stepped and rounded false fronts"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beach_street_levuka_war_memorial.jpg",
+      "title": "Beach street levuka war memorial.jpg",
+      "author": "User:Melbar",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Beach street levuka war memorial.jpg — User:Melbar, CC BY-SA 3.0",
+      "features": [
+        "row of low shopfronts under sloping awnings",
+        "slender posts across shaded openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

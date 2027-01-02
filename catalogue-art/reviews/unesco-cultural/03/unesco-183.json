@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-183",
+  "placeSha256": "d51ae713329e242393d9e2103aabb3d5d47b56693011e6d05dc20c879328d66e",
+  "briefSha256": "31fd05f5207d9b850d0dd5eab8155a9415ee4b6cdccd1d592444dbeec2cad7e0",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arch_of_Septimius_Severus%2C_Leptis_Magna12.jpg",
+      "title": "Arch of Septimius Severus, Leptis Magna12.jpg",
+      "author": "NH53",
+      "licence": "CC BY 2.0",
+      "attribution": "Arch of Septimius Severus, Leptis Magna12.jpg — NH53, CC BY 2.0",
+      "features": [
+        "two adjoining arched faces",
+        "projecting corner columns",
+        "split pediments"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Leptis_Magna_Arch_of_Septimius_Severus.jpg",
+      "title": "Leptis Magna Arch of Septimius Severus.jpg",
+      "author": "Daviegunn",
+      "licence": "Public Domain",
+      "attribution": "Leptis Magna Arch of Septimius Severus.jpg — Daviegunn, Public Domain",
+      "features": [
+        "two adjoining arched faces",
+        "projecting corner columns",
+        "split pediments"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-666",
+  "placeSha256": "5d4a258eee232ca7fac374ee088106eafb2564a5db1c332fc6f93e738a386e3c",
+  "briefSha256": "96ba10130fe115eda093605d0e494c10ba20b987ec4a66e39d729062a51f6c72",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mayadevi_Temple.jpg",
+      "title": "Mayadevi Temple.jpg",
+      "author": "Harry Paudyal",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mayadevi Temple.jpg — Harry Paudyal, CC BY-SA 4.0",
+      "features": [
+        "low white Maya Devi Temple with stepped parapet",
+        "slender Ashoka pillar to the left",
+        "pond reflection"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BRP_Lumbini_Ashoka_pillar.jpg",
+      "title": "BRP Lumbini Ashoka pillar.jpg",
+      "author": "Bibek Raj Pandeya",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "BRP Lumbini Ashoka pillar.jpg — Bibek Raj Pandeya, CC BY-SA 4.0",
+      "features": [
+        "slender Ashoka pillar to the left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BRP_Lumbini_Mayadevi_temple.jpg",
+      "title": "BRP Lumbini Mayadevi temple.jpg",
+      "author": "Bibek Raj Pandeya",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "BRP Lumbini Mayadevi temple.jpg — Bibek Raj Pandeya, CC BY-SA 4.0",
+      "features": [
+        "low white Maya Devi Temple with stepped parapet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

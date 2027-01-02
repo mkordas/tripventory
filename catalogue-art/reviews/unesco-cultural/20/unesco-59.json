@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-59",
+  "placeSha256": "979687292376b8fe9f312671b6c7a126e07d9ca9d757a55e6260bb3a9f6ca592",
+  "briefSha256": "684d9d8a90355bb0973e7c8cac4c987492a4d5b8b231d9fa497245a52727108f",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "59-001",
+    "rationale": "Bryggen wharf (59-001) — The row faces the harbour with a dark passage between its nearest storehouses."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bryggen%2C_Bergen%2C_Noruega%2C_2019-09-08%2C_DD_115-117_PAN.jpg",
+      "title": "Bryggen, Bergen, Noruega, 2019-09-08, DD 115-117 PAN.jpg",
+      "author": "Diego Delso, delso.photo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bryggen, Bergen, Noruega, 2019-09-08, DD 115-117 PAN.jpg — Diego Delso, delso.photo, CC BY-SA 4.0",
+      "features": [
+        "close row of narrow timber warehouse gables",
+        "open passage under the red fronts"
+      ],
+      "representativeComponent": "Bryggen wharf (59-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "59-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Bryggen_buidlings_in_Bergen%2C_Norway_in_2026.jpg",
+      "title": "The Bryggen buidlings in Bergen, Norway in 2026.jpg",
+      "author": "Stch2022",
+      "licence": "CC0",
+      "attribution": "The Bryggen buidlings in Bergen, Norway in 2026.jpg — Stch2022, CC0",
+      "features": [
+        "close row of narrow timber warehouse gables",
+        "quay at the waterline"
+      ],
+      "representativeComponent": "Bryggen wharf (59-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "59-001"
+    }
+  ]
+}

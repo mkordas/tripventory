@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-602",
+    "svgSha256": "3edfe3a48cf622203fe7984a5cbd0056dcfc24e94073c1885f5854e30cb46d19",
+    "placeSha256": "a6e259d9353168bae21fc9166cc52ff8b1beab95ffcb5fb89c97ea9d8a5b7e5f",
+    "briefSha256": "0b27a199ad666d3c389dae622edb150600a4325534c7a92cdb1eaf22b3c9e7ef",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "04eaf38a1ecc5b96edcd942e29c80d251c53a46a2f91e98cbf8fbf361cd91810",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.683046683046683,
+        "nearestArtKey": "sight-sahara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tapered Kalyan minaret with wide pierced crown",
+            "blue tiled dome across the square",
+            "tall recessed entrance"
+        ],
+        "notes": "The tapering minaret on the right flares into a pierced crown. A blue dome rises by the tall recessed portal across the paved court.",
+        "inputBinding": [
+            "3edfe3a48cf622203fe7984a5cbd0056dcfc24e94073c1885f5854e30cb46d19",
+            "a6e259d9353168bae21fc9166cc52ff8b1beab95ffcb5fb89c97ea9d8a5b7e5f",
+            "0b27a199ad666d3c389dae622edb150600a4325534c7a92cdb1eaf22b3c9e7ef",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "04eaf38a1ecc5b96edcd942e29c80d251c53a46a2f91e98cbf8fbf361cd91810",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Silk Roads: Zarafshan-Karakum Corridor",
+                    "Registan, Samarkand",
+                    "Historic Centre of Bukhara",
+                    "Historic Centre of Shakhrisyabz",
+                    "Itchan Kala"
+                ],
+                "selectedCandidate": "Historic Centre of Bukhara",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "Historic Centre of Bukhara",
+                "inputBinding": [
+                    "3edfe3a48cf622203fe7984a5cbd0056dcfc24e94073c1885f5854e30cb46d19",
+                    "a6e259d9353168bae21fc9166cc52ff8b1beab95ffcb5fb89c97ea9d8a5b7e5f",
+                    "0b27a199ad666d3c389dae622edb150600a4325534c7a92cdb1eaf22b3c9e7ef",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "04eaf38a1ecc5b96edcd942e29c80d251c53a46a2f91e98cbf8fbf361cd91810",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "34516c681ce8fbf59a10b96ba69bf24eeed4174fe74856be1980ba5800df2099"
+            }
+        ]
+    }
+}

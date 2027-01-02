@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-546",
+  "placeSha256": "0f4f3037eec6d67d273a6d53b6630f8064501eb0ada0b743d4487c569d097c92",
+  "briefSha256": "88f289106c9213cbc46b4da044c582e299c3175526f9afb640082a2f70333f23",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "546-001",
+    "rationale": "Monastery (546bis-001; pinned 546-001) — The projecting upper floor casts a shadow across the stone tracery in the cloister garden."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:KlosterMaulbronnBrunnenhaus.jpg",
+      "title": "KlosterMaulbronnBrunnenhaus.jpg",
+      "author": "Bastian Gläßer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "KlosterMaulbronnBrunnenhaus.jpg — Bastian Gläßer, CC BY-SA 3.0",
+      "features": [
+        "polygonal fountain house with tall pointed windows",
+        "projecting timber upper storey beneath a steep faceted roof",
+        "lower cloister tracery along the garden"
+      ],
+      "representativeComponent": "Monastery (546bis-001; pinned 546-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "546-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kloster%2C_Klausur%2C_Kreuzgang%2C_Nordseite_mit_Brunnenstube_Maulbronn_20220702_0618.jpg",
+      "title": "Kloster, Klausur, Kreuzgang, Nordseite mit Brunnenstube Maulbronn 20220702 0618.jpg",
+      "author": "Tilman2007",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kloster, Klausur, Kreuzgang, Nordseite mit Brunnenstube Maulbronn 20220702 0618.jpg — Tilman2007, CC BY-SA 4.0",
+      "features": [
+        "polygonal fountain house with tall pointed windows",
+        "projecting timber upper storey beneath a steep faceted roof",
+        "lower cloister tracery along the garden"
+      ],
+      "representativeComponent": "Monastery (546bis-001; pinned 546-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "546-001"
+    }
+  ]
+}

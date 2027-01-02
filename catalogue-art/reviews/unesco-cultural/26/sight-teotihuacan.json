@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-teotihuacan",
+  "placeSha256": "024bfae87329eb77e963b6e7f4d785aa443f7f9c683fd08b592954ba85383659",
+  "briefSha256": "855a4fd70b30a53751e280757105d9625621e40bb47c22a31ad2df0cc837c3c7",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ZA77_Teotihuac%C3%A1n_edo_de_mex_Herberto_de_la_rosa.jpg",
+      "title": "ZA77 Teotihuacán edo de mex Herberto de la rosa.jpg",
+      "author": "Hdlrosa",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "ZA77 Teotihuacán edo de mex Herberto de la rosa.jpg — Hdlrosa, CC BY-SA 4.0",
+      "features": [
+        "broad truncated Pyramid of the Sun",
+        "avenue running beside low platforms"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Teotihuacan_Sun_Front.jpg",
+      "title": "Teotihuacan Sun Front.jpg",
+      "author": "Malkowo",
+      "licence": "CC BY 4.0",
+      "attribution": "Teotihuacan Sun Front.jpg — Malkowo, CC BY 4.0",
+      "features": [
+        "broad truncated Pyramid of the Sun",
+        "steep central stair across stepped tiers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

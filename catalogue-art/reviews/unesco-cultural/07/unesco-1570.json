@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1570",
+  "placeSha256": "3f2a28d8cbad05e72e363858c3ab394deb8b07f84da4128106e23f194a330368",
+  "briefSha256": "70c6d0a5e26721ed9a58e01bc59b95e2630102bb3705b4298b54c6f3bc3c94c3",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ramappa_Temple_%28Human_Scale%29.jpg",
+      "title": "Ramappa Temple (Human Scale).jpg",
+      "author": "Nirav Lad",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ramappa Temple (Human Scale).jpg — Nirav Lad, CC BY-SA 4.0",
+      "features": [
+        "broad zigzag platform beneath a projecting pillared porch",
+        "deep folded eaves",
+        "pale tiered tower at right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ramappa_Temple_6.jpg",
+      "title": "Ramappa Temple 6.jpg",
+      "author": "Rangan Datta Wiki",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ramappa Temple 6.jpg — Rangan Datta Wiki, CC BY-SA 4.0",
+      "features": [
+        "deep folded eaves",
+        "pale tiered tower at right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ramappa_VIEW.jpg",
+      "title": "Ramappa VIEW.jpg",
+      "author": "Torchtelangana",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ramappa VIEW.jpg — Torchtelangana, CC BY-SA 4.0",
+      "features": [
+        "broad zigzag platform beneath a projecting pillared porch",
+        "deep folded eaves"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

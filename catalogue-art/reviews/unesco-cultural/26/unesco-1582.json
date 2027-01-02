@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1582",
+  "placeSha256": "cad46c7fa98a5e4463dd5424501cf185ffc1dcebcb665a2f9daa0f82d5620ac6",
+  "briefSha256": "a5518f7e265d961d2ddc559476fb74330a7c13cd8e44a6f9be1cef290a02837d",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1582-005",
+    "rationale": "Archaeological Site of Panamá Viejo (1582rev-005) — The old port is recalled by its cathedral shell above the ruins."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_de_panama_viejo.jpg",
+      "title": "Torre de panama viejo.jpg",
+      "author": "Melpanama",
+      "licence": "CC BY 3.0",
+      "attribution": "Torre de panama viejo.jpg — Melpanama, CC BY 3.0",
+      "features": [
+        "tall square roofless cathedral tower",
+        "paired arched belfry openings",
+        "broken lower walls adjoining the tower"
+      ],
+      "representativeComponent": "Archaeological Site of Panamá Viejo (1582rev-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1582-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_de_la_Catedral%2C_Panam%C3%A1.jpg",
+      "title": "Torre de la Catedral, Panamá.jpg",
+      "author": "Ivo Kruusamägi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Torre de la Catedral, Panamá.jpg — Ivo Kruusamägi, CC BY-SA 4.0",
+      "features": [
+        "tall square roofless cathedral tower",
+        "broken lower walls adjoining the tower"
+      ],
+      "representativeComponent": "Archaeological Site of Panamá Viejo (1582rev-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1582-005"
+    }
+  ]
+}

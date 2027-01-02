@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-kangchenjunga",
+  "placeSha256": "c3af6e7d4105228f229b0387a31a757f0690889c7dd84f574d4670c0265a8bf3",
+  "briefSha256": "419a0a9020f02daeed9b9f9f679ed5ae82697650d0c4ac70238817877a07de38",
+  "author": "Codex /root/himal3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_Kangchenjunga_from_Darjeeling.jpg",
+      "title": "Panorama Kangchenjunga from Darjeeling.jpg",
+      "author": "Carsten.nebel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Panorama Kangchenjunga from Darjeeling.jpg — Carsten.nebel, CC BY-SA 3.0",
+      "features": [
+        "long skyline of grouped snowy summits",
+        "warm first light on the upper slopes",
+        "dark blue lower ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Five_Treasures_of_Snow.jpg",
+      "title": "Five Treasures of Snow.jpg",
+      "author": "Thebrowniris",
+      "licence": "CC BY 3.0",
+      "attribution": "Five Treasures of Snow.jpg — Thebrowniris, CC BY 3.0",
+      "features": [
+        "long skyline of grouped snowy summits"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "ticket": "TV-853",
+  "shard": "unesco-cultural/09",
+  "revision": 1,
+  "artworkCommit": "497d33762ed446473990bf484dfd547e60424f08",
+  "evidenceCommit": "db138dcc1b486ec2ae7826164a68811af2fcfc7d",
+  "approvedBy": "owner",
+  "decision": "Akceptuję",
+  "reviewedCommit": "645db2b039de1cd4f5ef77916252db110c4dd197",
+  "campaignPR": 1269,
+  "manifest": "G5-01.tsv",
+  "manifestSha256": "e476991779716a3e06f7eec1db4b8216b0d446e9db7dcd307f427d6447be3292",
+  "svgSha256": {
+    "unesco-1748": "81bf7e27fd2ea671b15a47640108f44d8d78ebe55990a5c4b6a2bbd9e4a2d91b",
+    "unesco-1667": "d47370d0430dd41b4406bd8f801751b75617666b648cfb36d5a6b2e0cc825d53",
+    "unesco-1224": "e1a21ae7c982fab8a7c50c959540c568ed0d139d34a343bfc4de039aa1151cc2",
+    "unesco-1532": "e0b8d7ed24c7acedc81226505abac9fee8754c377a012a54b23c0b8a3ad6b0b5",
+    "unesco-1477": "175bb8a66c52e78e30ee38e4d41e563fbdaa752abb2e6b4dfe4070f295be9637",
+    "unesco-816": "19876b35d77bbd9f8d412b2f8209201510fe7dc8900a5f1cf4a3892eecc2b248"
+  }
+}

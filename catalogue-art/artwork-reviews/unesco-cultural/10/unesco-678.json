@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-678",
+    "svgSha256": "8bb78189307560a2edc1083860a031663f80a7e607672f8cc53c0c117397f548",
+    "placeSha256": "5b6248a2a8fd3d7b14ff0a4f319c100c4b96add32ca5e79cf19da4b696c58f5a",
+    "briefSha256": "77f350ccfb42cc2419ed8e1f70da263e14fa2385d4e07a89f0437de012677181",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2877fd03b546fbe8eb50f7858de50322aea8f58cf760bf405e66e1cfb953edf6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8151447661469933,
+        "nearestArtKey": "unesco-1670",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "golden central roof above a red gallery",
+            "paired projecting wings with darker stacked roofs",
+            "bridge crossing to the central gates"
+        ],
+        "notes": "The gold roof sits over a red gallery between projecting wings with paired darker roofs. The bridge approaches the three central gates from the lower right.",
+        "inputBinding": [
+            "8bb78189307560a2edc1083860a031663f80a7e607672f8cc53c0c117397f548",
+            "5b6248a2a8fd3d7b14ff0a4f319c100c4b96add32ca5e79cf19da4b696c58f5a",
+            "77f350ccfb42cc2419ed8e1f70da263e14fa2385d4e07a89f0437de012677181",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2877fd03b546fbe8eb50f7858de50322aea8f58cf760bf405e66e1cfb953edf6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep limestone karst towers enclosing winding waterway",
+                    "covered Japanese bridge with curved tiled roof",
+                    "three round passages under a low flat parapet",
+                    "red brick Cham sanctuary towers",
+                    "golden central roof above a red gallery"
+                ],
+                "selectedCandidate": "golden central roof above a red gallery",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "golden central roof above a red gallery",
+                "inputBinding": [
+                    "8bb78189307560a2edc1083860a031663f80a7e607672f8cc53c0c117397f548",
+                    "5b6248a2a8fd3d7b14ff0a4f319c100c4b96add32ca5e79cf19da4b696c58f5a",
+                    "77f350ccfb42cc2419ed8e1f70da263e14fa2385d4e07a89f0437de012677181",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2877fd03b546fbe8eb50f7858de50322aea8f58cf760bf405e66e1cfb953edf6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3d0ed6aa18e4a5d84b3e5cfcfd5afbd97a9a659d9c194e349d65e2ab1bfee8d5"
+            }
+        ]
+    }
+}

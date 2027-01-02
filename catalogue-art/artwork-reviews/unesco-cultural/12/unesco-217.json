@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-217",
+    "svgSha256": "3be093a546c890931fe2f0533ec80f027563908fbb7e4274006f855de8ba1be2",
+    "placeSha256": "342b359f15ceef2c12a5995cea3cdfbd75d0d4ecbbb23f1e84c8a78a838b9718",
+    "briefSha256": "ae96165e2ba7682052e63ba43937008d461f9d6bfcb3cac71cda0ddb52c5547b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8ec2b8cc346b5ddc6d94f4400f4fe92d8d04d0df67fb9f485d061fdbb073f6e5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8277404921700223,
+        "nearestArtKey": "unesco-1076",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad cylindrical drum above scalloped brick gables",
+            "broken square tower to the left",
+            "arched entrance in alternating stone and brick courses"
+        ],
+        "notes": "The broad faceted drum rises over scalloped red gables. A broken tower stump stands to the left of the round portal in banded masonry.",
+        "inputBinding": [
+            "3be093a546c890931fe2f0533ec80f027563908fbb7e4274006f855de8ba1be2",
+            "342b359f15ceef2c12a5995cea3cdfbd75d0d4ecbbb23f1e84c8a78a838b9718",
+            "ae96165e2ba7682052e63ba43937008d461f9d6bfcb3cac71cda0ddb52c5547b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8ec2b8cc346b5ddc6d94f4400f4fe92d8d04d0df67fb9f485d061fdbb073f6e5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Thracian Tomb of Sveshtari",
+                    "Rock-Hewn Churches of Ivanovo",
+                    "Ancient City of Nessebar",
+                    "Thracian Tomb of Kazanlak",
+                    "Madara Rider"
+                ],
+                "selectedCandidate": "Ancient City of Nessebar",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Ancient City of Nessebar",
+                "inputBinding": [
+                    "3be093a546c890931fe2f0533ec80f027563908fbb7e4274006f855de8ba1be2",
+                    "342b359f15ceef2c12a5995cea3cdfbd75d0d4ecbbb23f1e84c8a78a838b9718",
+                    "ae96165e2ba7682052e63ba43937008d461f9d6bfcb3cac71cda0ddb52c5547b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8ec2b8cc346b5ddc6d94f4400f4fe92d8d04d0df67fb9f485d061fdbb073f6e5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f76dc03baa1562a3931a80cc6edc66e145c7cf7de33067b19e2651c7b03670ed"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-450",
+    "svgSha256": "15462c477486848d517962fbfc2224efd2f5a322d8996dee79149c176ccb1ca5",
+    "placeSha256": "19e9f75febbe2540a7f8fb1ac2e68d053559c847626a40f8cf0d6cfcdc3ad1c6",
+    "briefSha256": "7238e2599540ef838d492013a15b12cf8e60e42a7014e6684a8dfdb430dabf11",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4dd70bc82a0fcefbbde4a8bda51e404497e94648636160bc902f258375f2c9af",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8386308068459658,
+        "nearestArtKey": "unesco-449",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "octagonal pavilion with red flared roof",
+            "open gallery between pale pillars",
+            "layered white base beside a scalloped wall"
+        ],
+        "notes": "Faceted white courses support the octagonal gallery. Pale pillars separate the openings beneath a flared red roof, with a scalloped wall at right.",
+        "inputBinding": [
+            "15462c477486848d517962fbfc2224efd2f5a322d8996dee79149c176ccb1ca5",
+            "19e9f75febbe2540a7f8fb1ac2e68d053559c847626a40f8cf0d6cfcdc3ad1c6",
+            "7238e2599540ef838d492013a15b12cf8e60e42a7014e6684a8dfdb430dabf11",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4dd70bc82a0fcefbbde4a8bda51e404497e94648636160bc902f258375f2c9af",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient City of Polonnaruwa",
+                    "Sigiriya",
+                    "Sacred City of Kandy",
+                    "Sacred City of Anuradhapura",
+                    "Rangiri Dambulla Cave Temple"
+                ],
+                "selectedCandidate": "Sacred City of Kandy",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Sacred City of Kandy",
+                "inputBinding": [
+                    "15462c477486848d517962fbfc2224efd2f5a322d8996dee79149c176ccb1ca5",
+                    "19e9f75febbe2540a7f8fb1ac2e68d053559c847626a40f8cf0d6cfcdc3ad1c6",
+                    "7238e2599540ef838d492013a15b12cf8e60e42a7014e6684a8dfdb430dabf11",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4dd70bc82a0fcefbbde4a8bda51e404497e94648636160bc902f258375f2c9af",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "821cd539392fa8b4e4f2e7ed73dac7b8169a6ac2cf84e4b2951772cf8b5da0aa"
+            }
+        ]
+    }
+}

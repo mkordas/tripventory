@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-kinkaku-ji",
+  "placeSha256": "b00392547e40947e8cd0b0e7bc04292abe4ffd01456c2fc3c9edc89851bb9779",
+  "briefSha256": "0c194d821e65989eaf87029d1f5a11b85b14f69ccc896317759bcb6135f8ac3a",
+  "author": "Codex /root/south16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "688-013",
+    "rationale": "Rokuon-ji (Kinkaku-ji) (688-013) — The upper floors seem to float above the dark verandah at the waterline."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Golden_Pavilion_Kinkaku-ji_water_mirror_2024.jpg",
+      "title": "Golden Pavilion Kinkaku-ji water mirror 2024.jpg",
+      "author": "Nacaru",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Golden Pavilion Kinkaku-ji water mirror 2024.jpg — Nacaru, CC BY-SA 4.0",
+      "features": [
+        "three-storey pavilion with two sweeping roofs",
+        "pale base beneath two gold storeys",
+        "broken pond reflection"
+      ],
+      "representativeComponent": "Rokuon-ji (Kinkaku-ji) (688-013)",
+      "componentScope": "COMPONENT",
+      "componentRef": "688-013"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kinkaku-ji%2C_Kyoto.jpg",
+      "title": "Kinkaku-ji, Kyoto.jpg",
+      "author": "27curlyta",
+      "licence": "CC0",
+      "attribution": "Kinkaku-ji, Kyoto.jpg — 27curlyta, CC0",
+      "features": [
+        "three-storey pavilion with two sweeping roofs",
+        "pale base beneath two gold storeys"
+      ],
+      "representativeComponent": "Rokuon-ji (Kinkaku-ji) (688-013)",
+      "componentScope": "COMPONENT",
+      "componentRef": "688-013"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kinkaku-ji_the_Golden_Temple_in_Kyoto_overlooking_the_lake_-_high_rez.JPG",
+      "title": "Kinkaku-ji the Golden Temple in Kyoto overlooking the lake - high rez.JPG",
+      "author": "Jaycangel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kinkaku-ji the Golden Temple in Kyoto overlooking the lake - high rez.JPG — Jaycangel, CC BY-SA 3.0",
+      "features": [
+        "three-storey pavilion with two sweeping roofs",
+        "pale base beneath two gold storeys"
+      ],
+      "representativeComponent": "Rokuon-ji (Kinkaku-ji) (688-013)",
+      "componentScope": "COMPONENT",
+      "componentRef": "688-013"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-plitvice-lakes",
+    "svgSha256": "1eb62ba6c6ae383a12c10fb4c927118b22bc31412e0aeb4f1d7b9e5ada52072b",
+    "placeSha256": "bb0ac050d0be0bbb6e7663c8a466265a866cffe06b965dbdbe26f91d3486041f",
+    "briefSha256": "c35433b5abd77c1590c8198a72aa39151610c24aaab7f9d09ce8fb8ba280e931",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9ad1b8a7ee7d837f7d8618e05c3845262063588218a35f9af01fbbe549b30047",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8360215053763441,
+        "nearestArtKey": "unesco-1506",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curved boardwalk crossing below a wooded lake barrier",
+            "short white cascades through foliage",
+            "turquoise pools at different levels"
+        ],
+        "notes": "The segmented walkway bends beneath white falls interrupting the green barrier. Separate turquoise areas above and below mark the two levels.",
+        "inputBinding": [
+            "1eb62ba6c6ae383a12c10fb4c927118b22bc31412e0aeb4f1d7b9e5ada52072b",
+            "bb0ac050d0be0bbb6e7663c8a466265a866cffe06b965dbdbe26f91d3486041f",
+            "c35433b5abd77c1590c8198a72aa39151610c24aaab7f9d09ce8fb8ba280e931",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9ad1b8a7ee7d837f7d8618e05c3845262063588218a35f9af01fbbe549b30047",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Vjetrenica Cave, Ravno",
+                    "Plitvice Lakes National Park",
+                    "Evaporitic Karst and Caves of Northern Apennines",
+                    "Triglav National Park",
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+                ],
+                "selectedCandidate": "Plitvice Lakes National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Plitvice Lakes National Park",
+                "inputBinding": [
+                    "1eb62ba6c6ae383a12c10fb4c927118b22bc31412e0aeb4f1d7b9e5ada52072b",
+                    "bb0ac050d0be0bbb6e7663c8a466265a866cffe06b965dbdbe26f91d3486041f",
+                    "c35433b5abd77c1590c8198a72aa39151610c24aaab7f9d09ce8fb8ba280e931",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9ad1b8a7ee7d837f7d8618e05c3845262063588218a35f9af01fbbe549b30047",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e065516f0e8fd4b97852f6c094ad6dd6d6fa5f850e19aa5df99814b758eae28b"
+            }
+        ]
+    }
+}

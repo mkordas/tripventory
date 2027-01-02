@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-433",
+  "placeSha256": "ca4d5ba04e115438260c62710f4b6488f15f3ab331ec29cf0bb97bfc4ad248df",
+  "briefSha256": "1c96874e7dd91e8e0af029dd90a9cf66c40d628af3b15200a4df82610d3bf8cc",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bahla_Fort.jpg",
+      "title": "Bahla Fort.jpg",
+      "author": "Francisco Anzola",
+      "licence": "CC BY 2.0",
+      "attribution": "Bahla Fort.jpg — Francisco Anzola, CC BY 2.0",
+      "features": [
+        "tall tapering round tower beside high earthen curtain",
+        "lower banded round tower",
+        "stepped outer walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bahla_Fort_in_Oman_1.JPG",
+      "title": "Bahla Fort in Oman 1.JPG",
+      "author": "Dudva",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bahla Fort in Oman 1.JPG — Dudva, CC BY-SA 4.0",
+      "features": [
+        "lower banded round tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bahla_Fort_-_Oman.jpg",
+      "title": "Bahla Fort - Oman.jpg",
+      "author": "Fabio Achilli from Milano, Italy",
+      "licence": "CC BY 2.0",
+      "attribution": "Bahla Fort - Oman.jpg — Fabio Achilli from Milano, Italy, CC BY 2.0",
+      "features": [
+        "stepped outer walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

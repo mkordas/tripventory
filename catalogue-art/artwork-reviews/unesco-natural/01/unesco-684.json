@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-684",
+    "svgSha256": "019e4632fc64166ac1ae46aa6ea056b83a6dabe9c6467f679328af488edbb94c",
+    "placeSha256": "0e4ac1332c58d576f715510d2de3eb4460c33121b333c6b443c03a84567f229b",
+    "briefSha256": "e104efa837d119739ca0dc52af9cc71fca38aec7b525405b658bfc6256449ec0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4ba1ba3fa4eab9cec57cfd56e94374f9f0c9a6eef94b6ccc4b8619e8e7b325fd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8280542986425339,
+        "nearestArtKey": "unesco-1474",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep snow-streaked Rwenzori ridges",
+            "branching giant groundsels with dense rosettes",
+            "low cloud against broken rock"
+        ],
+        "notes": "A low cloud crosses the lower right rock face below steep snowy ridges. Branching groundsels carry dense pointed rosettes at left.",
+        "inputBinding": [
+            "019e4632fc64166ac1ae46aa6ea056b83a6dabe9c6467f679328af488edbb94c",
+            "0e4ac1332c58d576f715510d2de3eb4460c33121b333c6b443c03a84567f229b",
+            "e104efa837d119739ca0dc52af9cc71fca38aec7b525405b658bfc6256449ec0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4ba1ba3fa4eab9cec57cfd56e94374f9f0c9a6eef94b6ccc4b8619e8e7b325fd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep snow-streaked Rwenzori ridges",
+                    "mountain gorilla face",
+                    "striped hindquarters and upper legs",
+                    "mountain gorilla sheltering an infant",
+                    "young eastern chimpanzee seated on a branch"
+                ],
+                "selectedCandidate": "steep snow-streaked Rwenzori ridges",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "steep snow-streaked Rwenzori ridges",
+                "inputBinding": [
+                    "019e4632fc64166ac1ae46aa6ea056b83a6dabe9c6467f679328af488edbb94c",
+                    "0e4ac1332c58d576f715510d2de3eb4460c33121b333c6b443c03a84567f229b",
+                    "e104efa837d119739ca0dc52af9cc71fca38aec7b525405b658bfc6256449ec0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4ba1ba3fa4eab9cec57cfd56e94374f9f0c9a6eef94b6ccc4b8619e8e7b325fd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "22479b2f0bcd3085ea85e20e11295bce6dad5733dc5e79f868b1c8468c61d8f7"
+            }
+        ]
+    }
+}

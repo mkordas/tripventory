@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1586",
+  "placeSha256": "6165d4cd29d96fddf40a073d64d87e6457277e25d67f6d9700de56c9a82a8e22",
+  "briefSha256": "3e275a0e481c1ff41f85903fc2bfbdc5381961b0904cb7d63d8d1f48f136c682",
+  "author": "Codex /root/west10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1586-003",
+    "rationale": "Kigali Genocide Memorial entrance at Gisozi A — A quiet approach leads through the entrance to the memorial."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Genocide_Memorial_site_of_Gisozi_Kigali_Genocide_Memorial_021.jpg",
+      "title": "Genocide Memorial site of Gisozi Kigali Genocide Memorial 021.jpg",
+      "author": "Yamen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Genocide Memorial site of Gisozi Kigali Genocide Memorial 021.jpg — Yamen, CC BY-SA 4.0",
+      "features": [
+        "pale arch across memorial entrance",
+        "two flanking structures",
+        "tree-lined paved approach"
+      ],
+      "representativeComponent": "Kigali Genocide Memorial entrance at Gisozi A",
+      "componentScope": "COMPONENT",
+      "componentRef": "1586-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kigali_Genocide_Memorial_site.jpg",
+      "title": "Kigali Genocide Memorial site.jpg",
+      "author": "Brenney Nickson",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kigali Genocide Memorial site.jpg — Brenney Nickson, CC BY-SA 4.0",
+      "features": [
+        "pale arch across memorial entrance",
+        "two flanking structures",
+        "tree-lined paved approach"
+      ],
+      "representativeComponent": "Kigali Genocide Memorial entrance at Gisozi A",
+      "componentScope": "COMPONENT",
+      "componentRef": "1586-003"
+    }
+  ]
+}

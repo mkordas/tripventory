@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1711",
+    "svgSha256": "3e2ff935132e498c6dcc9680b4493591fe5dcdc4e60a897bcc0256549cfcd51b",
+    "placeSha256": "14946667f45eb324c3ef0bbe19ad01993866b4226cc57a6783a472158021be68",
+    "briefSha256": "cd482419eb2df0733d51f63d44fc71b2e72ec5a92b35abfd7e1c736316652d41",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "23455255879be6da3299d4d4370cb34a5ad003065a4115b834c1e78bb1449d19",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.76,
+        "nearestArtKey": "sight-alcatraz",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad grassy burial mound topped by a tiny domed pavilion",
+            "arched brick entrance at the foot",
+            "line of slender trees"
+        ],
+        "notes": "Slender trees rise behind the broad green mound at both scales. A tiny domed pavilion sits above the narrow descending passage to a red arched entrance.",
+        "inputBinding": [
+            "3e2ff935132e498c6dcc9680b4493591fe5dcdc4e60a897bcc0256549cfcd51b",
+            "14946667f45eb324c3ef0bbe19ad01993866b4226cc57a6783a472158021be68",
+            "cd482419eb2df0733d51f63d44fc71b2e72ec5a92b35abfd7e1c736316652d41",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "23455255879be6da3299d4d4370cb34a5ad003065a4115b834c1e78bb1449d19",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mahabodhi Temple Complex at Bodh Gaya",
+                    "Khangchendzonga National Park",
+                    "Moidams – the Mound-Burial System of the Ahom Dynasty",
+                    "Santiniketan",
+                    "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar"
+                ],
+                "selectedCandidate": "Moidams – the Mound-Burial System of the Ahom Dynasty",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Moidams – the Mound-Burial System of the Ahom Dynasty",
+                "inputBinding": [
+                    "3e2ff935132e498c6dcc9680b4493591fe5dcdc4e60a897bcc0256549cfcd51b",
+                    "14946667f45eb324c3ef0bbe19ad01993866b4226cc57a6783a472158021be68",
+                    "cd482419eb2df0733d51f63d44fc71b2e72ec5a92b35abfd7e1c736316652d41",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "23455255879be6da3299d4d4370cb34a5ad003065a4115b834c1e78bb1449d19",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ef1764e0c628087208ad15426969448b3530398416a7949dce411d2a1a3ee036"
+            }
+        ]
+    }
+}

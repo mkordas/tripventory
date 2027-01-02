@@ -1,20 +1,22 @@
 # Release runbook
 
-Status: dry-run only (TV-715). TV-275 requires explicit owner approval before any cloud provisioning, signing or cutover.
+Status: the existing Web and direct Android production channels are enabled for formal manual delivery under OP-07. TV-275 still requires explicit owner approval and evidence for new infrastructure, staging, store distribution, iOS and separate cutover.
 Related: [Owner decisions OP-03](../architecture/OWNER_DECISIONS.md), [backlog](../implementation/NEXT_BACKLOG.md), [release workflow](../../.github/workflows/release.yml).
 
 ## 1. Safety contract
 
-- Release is manual only; merging, pushing or scheduling never deploys.
+- The formal Release workflow is manual only. The existing hourly Web and green-main Android delivery triggers are unchanged.
 - Dry run is the default. It runs Gradle configuration and resolves the task graph; dependency/toolchain downloads and ordinary CI usage are possible, but no Gradle task action, signing, publication or cloud provisioning is intended or enabled.
-- Staging and production have separate environments, projects, identities, credentials, data and endpoints. Never use production data or signing material in staging.
-- Real requests must select main and the target environment; missing or blank provisional configuration fails closed. Even complete configuration cannot bypass the unconditional TV-275 gate.
+- The current production origin is `https://tripventory.app`, backed by the existing `tripventory-test` service. Existing protected environments are `tripventory-test` and `android-phone`; their names are retained to preserve identity and signing. A future separate staging environment must not use production data or signing material.
+- Real production requests must select main, production and dry_run=false. Existing channel enablement variables, exact green main CI with deployable artifacts, airline asset gates, and actual Web/APK receipts are mandatory; missing evidence fails closed. The separate staging/store provisioning path remains blocked.
 - No cloud resources or commercial plans may be purchased under TV-715. Normal GitHub Actions usage is subject to repository allowances.
-- The owner must create both environments, restrict deployment branches to main and configure required production reviewers, prevent self-review where supported and disable administrator bypass where supported. Verify these protections actually exist before enabling TV-275; environment names in YAML do not create protection rules.
+- Production delivery dispatches the existing protected workflows rather than executing GCP or signing operations itself. It has no cloud or signing secrets and does not change environment protection rules. Additional environments, reviewers and provisioning for the broader TV-275 cutover require separate owner approval.
 
 ## 2. Environment configuration
 
-Use these same names in each GitHub environment, with different values. This is a provisional manual-signing contract; TV-275 must finalize the exact signing/distribution approach and verify the full configuration rather than just presence.
+For existing production, keep repository variables `TEST_DEPLOY_ENABLED=true` and `PHONE_APK_ENABLED=true`, and the already configured environment-specific values in `tripventory-test` and `android-phone`. The current manual Release must not duplicate or rotate these credentials.
+
+The table below is the still-blocked provisional staging/store signing contract for the broader TV-275 cutover. Do not populate it merely to release the existing channels.
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
@@ -39,18 +41,20 @@ After the release workflow is present on the default branch, open Actions → Re
 
 Graph checks cover verifyJvm, backend bootJar, production Web/Wasm webpack and Android bundleRelease. They do not execute tests, builds, signing or publication. iOS archive and final Web packaging are explicitly unverified placeholders; iOS requires the pinned Xcode 27.2/macOS runner. TV-275 must validate the exact packaging and signing commands. No paid resources or environment approval are required for dry run.
 
-For a non-dry-run request, use main. Expect the protected environment preflight to fail on missing configuration, or on the unconditional gate when configuration is complete. A GitHub environment deployment record is not proof of actual deployment. Do not create real secrets merely to test this negative path; the CI test exercises it with synthetic values.
+For a real release, select main, production, and disable dry_run. The workflow qualifies the most recent green main with deployable CI artifacts, validates the selected asset pack, and only dispatches the existing hourly Web or Android phone workflow if that channel is behind. It reuses active runs rather than duplicating them, observes exact run IDs, and reports success only after both public Web origins show a qualified revision with health UP and a public phone release has a matching green CI run number, commit tag and APK SHA-256 digest. If either is newer than the selected minimum, it must independently have green main provenance. Web retains the established 02:00–09:00 Warsaw maintenance window. Neither a skipped job nor a fake environment deployment record is proof.
 
-## 4. Preconditions to enable real releases (TV-275)
+A non-dry-run staging request still fails closed at the legacy TV-275 gate. Do not add secrets to test this negative path.
 
-These are mandatory future gates, not claims about the current workflow:
+## 4. Preconditions for additional infrastructure and store cutover (TV-275)
+
+These are mandatory future gates for the broader infrastructure, separate staging and store/iOS cutover, not claims about the existing live channels:
 
 1. Record owner approval for TV-275, budgets, provider rights, privacy and mobile signing. Verify environment protections, identity bindings and separate resources.
 2. Select an immutable commit on main. Require successful CI and release qualification for that exact SHA: JVM/PostGIS integration, Android, iOS and full Chromium/Firefox/WebKit matrix. A successful smoke run alone is insufficient.
 3. Build once; record commit, artifact digests/checksums, build provenance, schema version, mobile versions and verification evidence. Promote the same qualified backend/web artifact from staging to production; environment-specific runtime config is external. Where mobile signing/configuration requires distinct artifacts, record and qualify the exact production artifact separately.
 4. Verify staging using isolated test accounts, a restore drill, and the health checks below. Require recorded staging evidence for the same release candidate.
 5. Establish a last-known-good compatible artifact and encrypted recovery point, test migration compatibility, agree on RPO/RTO and monitoring thresholds, then obtain explicit production approval.
-6. Only TV-275 may replace the unconditional gate with a real pipeline enforcing these preconditions. No release without passing gates; no direct deployment from an arbitrary branch/tag.
+6. The separate staging/store provisioning gate remains blocked until all these preconditions are met. OP-07 only authorizes the existing production delivery paths; no arbitrary branch/tag release.
 
 ## 5. Health and promotion checks
 
@@ -87,4 +91,4 @@ For production recovery after approval: declare incident, stop affected writes/t
 
 ## 9. Ownership
 
-Owner approves TV-275, budgets, provider rights, production protections and cutover. Release operator starts the workflow, gathers evidence and executes approved procedures. Production reviewer independently approves each real release. No current owner approval or real environment configuration is implied by this runbook.
+Owner explicitly approved production delivery through the current channels under OP-07. Owner approval is still required for broader TV-275 budgets, provider rights, new infrastructure, store accounts and cutover. The operator gathers evidence without claiming unverified recovery, native device or store gates passed.

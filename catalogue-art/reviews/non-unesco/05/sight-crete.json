@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-crete",
+  "placeSha256": "940fc3a36647dbd229387ecc887ab0441f2aa898dab65ae2f067aca68b6c77c2",
+  "briefSha256": "f59fc64a9221dab13b66411031862a591c935440c1bd521e6f8f470e6139ef95",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/north5",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Knossos_-_North_Portico_02.jpg",
+      "title": "Knossos - North Portico 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Knossos - North Portico 02.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "red tapered columns",
+        "flat projecting lintel",
+        "stone terrace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Knossos_Westbastion_05.jpg",
+      "title": "Knossos Westbastion 05.jpg",
+      "author": "Olaf Tausch",
+      "licence": "CC BY 3.0",
+      "attribution": "Knossos Westbastion 05.jpg — Olaf Tausch, CC BY 3.0",
+      "features": [
+        "red tapered columns",
+        "flat projecting lintel",
+        "stone terrace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Knossos_south_propylaeum.jpg",
+      "title": "Knossos south propylaeum.jpg",
+      "author": "Jebulon",
+      "licence": "CC0",
+      "attribution": "Knossos south propylaeum.jpg — Jebulon, CC0",
+      "features": [
+        "red tapered columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

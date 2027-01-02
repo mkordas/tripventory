@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-2",
+  "placeSha256": "3df3cc36a13643e825b837f07e8050392c782c13ef59ed027190cb7c1ad498ff",
+  "briefSha256": "74c368dadc3396c522db9b13586d9e5aae509314bfdb85f7d2ca4ca6d25ff780",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A_view_from_the_Roof_deck_%28Palacio_de_Pizarro%29_Historic_Center_of_Quito%2C_pic.bb2633.jpg",
+      "title": "A view from the Roof deck (Palacio de Pizarro) Historic Center of Quito, pic.bb2633.jpg",
+      "author": "David Adam Kess",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "A view from the Roof deck (Palacio de Pizarro) Historic Center of Quito, pic.bb2633.jpg — David Adam Kess, CC BY-SA 4.0",
+      "features": [
+        "white cathedral flank with a domed porch and corner tower",
+        "steep built-up hill",
+        "palace colonnade receding beside the square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Plaza_Grande_-_Quito.jpg",
+      "title": "Plaza Grande - Quito.jpg",
+      "author": "Ángel M. Felicísimo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Plaza Grande - Quito.jpg — Ángel M. Felicísimo, CC BY-SA 4.0",
+      "features": [
+        "white cathedral flank with a domed porch and corner tower",
+        "palace colonnade receding beside the square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-138",
+  "placeSha256": "e4dabe96311356c56784964a3452d203afe73942c326b6ff6486c32d070d7460",
+  "briefSha256": "2df10ce5ca80895b605cf4f7aa95d6aa652ad455f8b7842c61f28fa95dd42c53",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great_Bath%2C_Mohenjo-daro_20160806_JYN-03.jpg",
+      "title": "Great Bath, Mohenjo-daro 20160806 JYN-03.jpg",
+      "author": "Aakashaliraza",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Great Bath, Mohenjo-daro 20160806 JYN-03.jpg — Aakashaliraza, CC BY-SA 4.0",
+      "features": [
+        "sunken rectangular brick bath",
+        "central stair between raised cheeks",
+        "long flanking masonry ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Great_Bath_of_Moenjodaro_by_smn121-5.JPG",
+      "title": "The Great Bath of Moenjodaro by smn121-5.JPG",
+      "author": "Smn121",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The Great Bath of Moenjodaro by smn121-5.JPG — Smn121, CC BY-SA 3.0",
+      "features": [
+        "central stair between raised cheeks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Great_Bath_of_Moenjodaro.jpg",
+      "title": "The Great Bath of Moenjodaro.jpg",
+      "author": "سیانف",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "The Great Bath of Moenjodaro.jpg — سیانف, CC BY-SA 3.0",
+      "features": [
+        "sunken rectangular brick bath",
+        "long flanking masonry ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

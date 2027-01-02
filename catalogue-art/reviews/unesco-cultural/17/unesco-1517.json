@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1517",
+  "placeSha256": "425015d6607ad6f7e76c271e1657779d4175ef5e12673cecc4b6341eb4e2654c",
+  "briefSha256": "d9af36b7d4c18fcaf8e5172281ea542be36b059fc0afe1fd31c2838f554562e2",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_imposing_basilica_next_to_the_Forum_and_its_gagantic_pillars%2C_also_known_as_Basilica_B%2C_Philippi_%287272621716%29.jpg",
+      "title": "The imposing basilica next to the Forum and its gagantic pillars, also known as Basilica B, Philippi (7272621716).jpg",
+      "author": "Carole Raddato from FRANKFURT, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "The imposing basilica next to the Forum and its gagantic pillars, also known as Basilica B, Philippi (7272621716).jpg — Carole Raddato from FRANKFURT, Germany, CC BY-SA 2.0",
+      "features": [
+        "two jagged high piers linked by a lower brick arch",
+        "two slender columns with broad capitals in front",
+        "striped masonry beside the arch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilique_B_%C3%A0_Philippes.JPG",
+      "title": "Basilique B à Philippes.JPG",
+      "author": "ChristianeB",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Basilique B à Philippes.JPG — ChristianeB, CC BY-SA 3.0",
+      "features": [
+        "two jagged high piers linked by a lower brick arch",
+        "two slender columns with broad capitals in front",
+        "striped masonry beside the arch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

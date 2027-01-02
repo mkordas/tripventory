@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-306",
+  "placeSha256": "c6c6ecf7e7081d3e4a9afe1dbd67670a929c050593c391b39770e276512610e8",
+  "briefSha256": "21435cb5df5785a2810d7097fbfb1d62a9dbb70199e9637d67b0ce730beb6195",
+  "author": "Codex /root/south10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Motherandchild_Matobo.jpg",
+      "title": "Motherandchild Matobo.jpg",
+      "author": "Babakathy",
+      "licence": "Public Domain",
+      "attribution": "Motherandchild Matobo.jpg — Babakathy, Public Domain",
+      "features": [
+        "balancing granite boulders",
+        "small capstone above a narrow waist",
+        "rounded rocky base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Balancing_Rocks_in_Matopos_National_Park.jpg",
+      "title": "Balancing Rocks in Matopos National Park.jpg",
+      "author": "Susan Adams",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Balancing Rocks in Matopos National Park.jpg — Susan Adams, CC BY-SA 2.0",
+      "features": [
+        "balancing granite boulders",
+        "small capstone above a narrow waist",
+        "rounded rocky base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

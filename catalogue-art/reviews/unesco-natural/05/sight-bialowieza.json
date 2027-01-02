@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-bialowieza",
+  "placeSha256": "2e0714497b795d98e0c7920c6be3aad22b0806958b33cf839988e9845df326fd",
+  "briefSha256": "06c73726b9f7850956c4204d6caec9deb52f3805aec9216808595cdfa2202a22",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "33-002",
+    "rationale": "Białowieża Forest in Poland (33ter-002) — A heavy mane and short horns stand out against the vertical trunks of the Polish component."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:European_bison_%28Bison_bonasus%29_male_Bia%C5%82owieza.jpg",
+      "title": "European bison (Bison bonasus) male Białowieza.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "European bison (Bison bonasus) male Białowieza.jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "European bison with high shoulder and lowered horned head"
+      ],
+      "representativeComponent": "Białowieża Forest in Poland (33ter-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "33-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:European_Bison.JPG",
+      "title": "European Bison.JPG",
+      "author": "Talks Presenters 09 (talk)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "European Bison.JPG — Talks Presenters 09 (talk), CC BY-SA 3.0",
+      "features": [
+        "European bison with high shoulder and lowered horned head"
+      ],
+      "representativeComponent": "Białowieża Forest in Poland (33ter-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "33-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bialowieza_National_Park_in_Poland0029.JPG",
+      "title": "Bialowieza National Park in Poland0029.JPG",
+      "author": "Jacek Karczmarz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Bialowieza National Park in Poland0029.JPG — Jacek Karczmarz, CC BY-SA 3.0",
+      "features": [
+        "old broadleaf trunks",
+        "fallen hollow wood"
+      ],
+      "representativeComponent": "Białowieża Forest in Poland (33ter-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "33-002"
+    }
+  ]
+}

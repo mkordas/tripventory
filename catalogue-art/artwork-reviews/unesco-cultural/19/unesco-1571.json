@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1571",
+    "svgSha256": "a743d0ddfc5a1fe746eb92c4cc2bb16a3b27e8ad2730365cf2d6c1f79425a49d",
+    "placeSha256": "41597f4c55752f77c4f58535c7c21de7040e3f3d146c3ea927092936bb04af0b",
+    "briefSha256": "54c36aea78d6382d89e98b4c7d9304911b0d4410f8fb00f4b9145eab3224f9b1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "901b86f7a0e27d283bf0052123d395efefafe3127c71e51511ad3f748c679bb8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8497409326424871,
+        "nearestArtKey": "unesco-1633",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "overlapping steep vineyard spurs",
+            "vine rows bending with the contours",
+            "small roofed buildings above the vines"
+        ],
+        "notes": "Contrasting rows of vines bend over overlapping steep ridges. Small pitched roofs stand above the planting on the right slope.",
+        "inputBinding": [
+            "a743d0ddfc5a1fe746eb92c4cc2bb16a3b27e8ad2730365cf2d6c1f79425a49d",
+            "41597f4c55752f77c4f58535c7c21de7040e3f3d146c3ea927092936bb04af0b",
+            "54c36aea78d6382d89e98b4c7d9304911b0d4410f8fb00f4b9145eab3224f9b1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "901b86f7a0e27d283bf0052123d395efefafe3127c71e51511ad3f748c679bb8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Doge's Palace",
+                    "Venice and its Lagoon",
+                    "City of Vicenza and the Palladian Villas of the Veneto",
+                    "Le Colline del Prosecco di Conegliano e Valdobbiadene",
+                    "Padua’s fourteenth-century fresco cycles"
+                ],
+                "selectedCandidate": "Le Colline del Prosecco di Conegliano e Valdobbiadene",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Le Colline del Prosecco di Conegliano e Valdobbiadene",
+                "inputBinding": [
+                    "a743d0ddfc5a1fe746eb92c4cc2bb16a3b27e8ad2730365cf2d6c1f79425a49d",
+                    "41597f4c55752f77c4f58535c7c21de7040e3f3d146c3ea927092936bb04af0b",
+                    "54c36aea78d6382d89e98b4c7d9304911b0d4410f8fb00f4b9145eab3224f9b1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "901b86f7a0e27d283bf0052123d395efefafe3127c71e51511ad3f748c679bb8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f98d2d01fa65ce5d816003b2723b32e011951175f9f4536e85e53f902fc9cf13"
+            }
+        ]
+    }
+}

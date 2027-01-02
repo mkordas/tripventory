@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-793",
+    "svgSha256": "434dfd79811dc528f4a5690312c45dd2a7cc69d4d75f2ba4ee8a8f004f27b389",
+    "placeSha256": "a005fc348b0d8a4306e535ec457addc95cdc5a6efcee0ac7f8d00e42f5f7cc07",
+    "briefSha256": "22082ebccf5cf4e6e640538ce2f702184887cb50220f771bb70a2cd368d31de4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "014fa8eb0f355e334458b6964ef7d8a9a8399c2e4f719b20df878dc02223e1b1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8378378378378378,
+        "nearestArtKey": "unesco-278",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "central horseshoe gateway",
+            "green geometric panels",
+            "projecting flanking bays on columns"
+        ],
+        "notes": "The central pointed horseshoe opening narrows at its base. Projecting side bays carry blue-green geometric panels above paired slender supports.",
+        "inputBinding": [
+            "434dfd79811dc528f4a5690312c45dd2a7cc69d4d75f2ba4ee8a8f004f27b389",
+            "a005fc348b0d8a4306e535ec457addc95cdc5a6efcee0ac7f8d00e42f5f7cc07",
+            "22082ebccf5cf4e6e640538ce2f702184887cb50220f771bb70a2cd368d31de4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "014fa8eb0f355e334458b6964ef7d8a9a8399c2e4f719b20df878dc02223e1b1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rabat, Modern Capital and Historic City: a Shared Heritage",
+                    "Archaeological Site of Volubilis",
+                    "Historic City of Meknes",
+                    "Medina of Tétouan (formerly known as Titawin)",
+                    "Medina of Fez"
+                ],
+                "selectedCandidate": "Historic City of Meknes",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Historic City of Meknes",
+                "inputBinding": [
+                    "434dfd79811dc528f4a5690312c45dd2a7cc69d4d75f2ba4ee8a8f004f27b389",
+                    "a005fc348b0d8a4306e535ec457addc95cdc5a6efcee0ac7f8d00e42f5f7cc07",
+                    "22082ebccf5cf4e6e640538ce2f702184887cb50220f771bb70a2cd368d31de4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "014fa8eb0f355e334458b6964ef7d8a9a8399c2e4f719b20df878dc02223e1b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5bcc4df7548ab9451c4151a85e8712b6656a9a4ee7755c7fef5774c36805d3e5"
+            }
+        ]
+    }
+}

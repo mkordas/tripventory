@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1376",
+  "placeSha256": "5d4961d85890fdb1bdaa17f80d561e7bcd2b58f4b9b3d890fc8340eff29b746b",
+  "briefSha256": "846d7f7ef093732043c518a0b2f51e3c4f027d8af4c8a90f167a3b5b8ce8c128",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Parliament_Building_%2846667270015%29.jpg",
+      "title": "Parliament Building (46667270015).jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Parliament Building (46667270015).jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "crenellated Parliament clock tower with corner pinnacles",
+        "pointed stone arcade beside the tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bridgetown%2C_Barbados%2C_April_2007.jpg",
+      "title": "Bridgetown, Barbados, April 2007.jpg",
+      "author": "ROxBo at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Bridgetown, Barbados, April 2007.jpg — ROxBo at English Wikipedia, Public Domain",
+      "features": [
+        "crenellated Parliament clock tower with corner pinnacles"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BridgetownBarbadosPanarama.jpg",
+      "title": "BridgetownBarbadosPanarama.jpg",
+      "author": "UpstateNYer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "BridgetownBarbadosPanarama.jpg — UpstateNYer, CC BY-SA 3.0",
+      "features": [
+        "low arched bridge spanning the inlet"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

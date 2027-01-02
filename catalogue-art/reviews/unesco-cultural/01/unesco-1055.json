@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1055",
+  "placeSha256": "6fc0b71a36f650769d362342d70aceacb17f1e436a447689e5f701b4d3662ecb",
+  "briefSha256": "561b7ed991a2c896736d9442732c597850ea172d96a1dc07266fd03859078354",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Swahili_door_and_traditional_coral_walls_in_Lamu%2C_Kenya.jpg",
+      "title": "Swahili door and traditional coral walls in Lamu, Kenya.jpg",
+      "author": "Elena.laps",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Swahili door and traditional coral walls in Lamu, Kenya.jpg — Elena.laps, CC BY-SA 4.0",
+      "features": [
+        "carved wooden double door",
+        "light coral walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lamu_Streets.jpg",
+      "title": "Lamu Streets.jpg",
+      "author": "Ahmedshayo14",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lamu Streets.jpg — Ahmedshayo14, CC BY-SA 4.0",
+      "features": [
+        "narrow street"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Five_Century_Old_Lamu_Swahili_Door.jpg",
+      "title": "Five Century Old Lamu Swahili Door.jpg",
+      "author": "Ahmedshayo14",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Five Century Old Lamu Swahili Door.jpg — Ahmedshayo14, CC BY-SA 4.0",
+      "features": [
+        "carved wooden double door"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lamu_old_town_street.jpg",
+      "title": "Lamu old town street.jpg",
+      "author": "Mzein04",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lamu old town street.jpg — Mzein04, CC BY-SA 4.0",
+      "features": [
+        "narrow street",
+        "light coral walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

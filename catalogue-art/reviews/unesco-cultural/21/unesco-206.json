@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-206",
+  "placeSha256": "4574f26bc3e800f8d5d6ac35a10155e17102eae61a39d61d28e13b780ad65c62",
+  "briefSha256": "eb295fb8530654ebd9cc464acb85b41304fd9a5dc2326f1a9467636a3b7da796",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Angra_do_Hero%C3%ADsmo_at_dusk%2C_seen_from_Alto_da_Mem%C3%B3ria%2C_Azores%2C_Portugal_%28PPL2-Enhanced%29_julesvernex2.jpg",
+      "title": "Angra do Heroísmo at dusk, seen from Alto da Memória, Azores, Portugal (PPL2-Enhanced) julesvernex2.jpg",
+      "author": "Jules Verne Times Two",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Angra do Heroísmo at dusk, seen from Alto da Memória, Azores, Portugal (PPL2-Enhanced) julesvernex2.jpg — Jules Verne Times Two, CC BY-SA 4.0",
+      "features": [
+        "broad twin-humped Monte Brasil rising from the sea",
+        "dense red roofs of Angra"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iglesia_de_la_Misericordia%2C_Angra_do_Hero%C3%ADsmo%2C_isla_de_Terceira%2C_Azores%2C_Portugal%2C_2020-07-25%2C_DD_13.jpg",
+      "title": "Iglesia de la Misericordia, Angra do Heroísmo, isla de Terceira, Azores, Portugal, 2020-07-25, DD 13.jpg",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Iglesia de la Misericordia, Angra do Heroísmo, isla de Terceira, Azores, Portugal, 2020-07-25, DD 13.jpg — Diego Delso, CC BY-SA 4.0",
+      "features": [
+        "blue and white twin towers of Misericórdia"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

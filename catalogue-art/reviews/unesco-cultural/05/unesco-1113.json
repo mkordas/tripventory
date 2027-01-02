@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1113",
+  "placeSha256": "b3942976160ecca55f69173b05d828f27d46e39150aaba71ccccf6318734a184",
+  "briefSha256": "590dcb55544572b7579d0a9a100160582568ddedbc8aa51c626222368070fe05",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1113-003",
+    "rationale": "Chengqi Lou in Gaobei Tulou Cluster (1113-003) — The broad circular eaves shelter upper windows above the single prominent front entrance."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:China_Fujian_Yongding_Gaobei_Chengqi_Lou.jpg",
+      "title": "China Fujian Yongding Gaobei Chengqi Lou.jpg",
+      "author": "Lennartbj",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "China Fujian Yongding Gaobei Chengqi Lou.jpg — Lennartbj, CC BY-SA 4.0",
+      "features": [
+        "round earth house with an open ring of tiled eaves",
+        "small high windows around a framed portal"
+      ],
+      "representativeComponent": "Chengqi Lou in Gaobei Tulou Cluster (1113-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1113-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Earth_building-chengqi2.jpg",
+      "title": "Earth building-chengqi2.jpg",
+      "author": "Bolobolo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Earth building-chengqi2.jpg — Bolobolo, CC BY-SA 3.0",
+      "features": [
+        "nested roofs in the courtyard"
+      ],
+      "representativeComponent": "Chengqi Lou in Gaobei Tulou Cluster (1113-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1113-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chengqilou.JPG",
+      "title": "Chengqilou.JPG",
+      "author": "Gisling",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chengqilou.JPG — Gisling, CC BY-SA 3.0",
+      "features": [
+        "small high windows around a framed portal"
+      ],
+      "representativeComponent": "Chengqi Lou in Gaobei Tulou Cluster (1113-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1113-003"
+    }
+  ]
+}

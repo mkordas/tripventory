@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1370",
+    "svgSha256": "85aeda7512d5d3032407b83d74a99563881efbc7a8af5da577c334ef850be29f",
+    "placeSha256": "ae20bc93566e61470a7cd9f2b4e8cf561308d4702ce993a0b6b7171a4fce3ddb",
+    "briefSha256": "18d68f65d1871368e5fc746e6552cbc31f7e79855c28304d09fe129608383194",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "db4ee6f2dc15c22b1950f7799840588f6155c88c4b2ab9fb2291f1c4d5b3cc7d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8399014778325123,
+        "nearestArtKey": "unesco-208",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "flaring chalk chamber beneath a round skylight",
+            "shaft of sunlight striking the floor",
+            "uneven cut ledges around the neck"
+        ],
+        "notes": "The chalk chamber flares below a round skylight. A beam passes the irregular cut ledges and ends in a bright patch on the floor.",
+        "inputBinding": [
+            "85aeda7512d5d3032407b83d74a99563881efbc7a8af5da577c334ef850be29f",
+            "ae20bc93566e61470a7cd9f2b4e8cf561308d4702ce993a0b6b7171a4fce3ddb",
+            "18d68f65d1871368e5fc746e6552cbc31f7e79855c28304d09fe129608383194",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "db4ee6f2dc15c22b1950f7799840588f6155c88c4b2ab9fb2291f1c4d5b3cc7d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Masada",
+                    "Western Wall and Old City of Jerusalem",
+                    "Dead Sea",
+                    "Caves of Maresha and Bet-Guvrin in the Judean Lowlands as a Microcosm of the Land of the Caves",
+                    "White City of Tel-Aviv – the Modern Movement"
+                ],
+                "selectedCandidate": "Caves of Maresha and Bet-Guvrin in the Judean Lowlands as a Microcosm of the Land of the Caves",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Caves of Maresha and Bet-Guvrin in the Judean Lowlands as a Microcosm of the Land of the Caves",
+                "inputBinding": [
+                    "85aeda7512d5d3032407b83d74a99563881efbc7a8af5da577c334ef850be29f",
+                    "ae20bc93566e61470a7cd9f2b4e8cf561308d4702ce993a0b6b7171a4fce3ddb",
+                    "18d68f65d1871368e5fc746e6552cbc31f7e79855c28304d09fe129608383194",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "db4ee6f2dc15c22b1950f7799840588f6155c88c4b2ab9fb2291f1c4d5b3cc7d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "60e7a3e4215374b80341ffbbe54b07b9d6323cc1d0b895a517924197e55f7107"
+            }
+        ]
+    }
+}

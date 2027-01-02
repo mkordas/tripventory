@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-130",
+    "svgSha256": "b12d9ff6400dca6dad87baa034200a73926df917c2cdd587f135e6c346c43745",
+    "placeSha256": "2d17c3ac053e5798745381ad935e5006a8f21d38464c27f301d1e05455b504d7",
+    "briefSha256": "1dbe1ac819d54e82632c8c5778d505c093c76b713e6be302137bcb2a7b1f190e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f60127e713e2a80c03da3e31358e717d7c851188574f6d2948f5656588fe9f7e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.822265625,
+        "nearestArtKey": "unesco-43",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "nested rock-cut doorway of Ħal Saflieni",
+            "curving ribs above carved uprights",
+            "deep adjoining recesses"
+        ],
+        "notes": "Curved ceiling ribs sweep over carved supports. Successive rock frames surround the dark inner opening between deep side recesses.",
+        "inputBinding": [
+            "b12d9ff6400dca6dad87baa034200a73926df917c2cdd587f135e6c346c43745",
+            "2d17c3ac053e5798745381ad935e5006a8f21d38464c27f301d1e05455b504d7",
+            "1dbe1ac819d54e82632c8c5778d505c093c76b713e6be302137bcb2a7b1f190e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f60127e713e2a80c03da3e31358e717d7c851188574f6d2948f5656588fe9f7e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ħal Saflieni Hypogeum",
+                    "Late Baroque Towns of the Val di Noto (South-Eastern Sicily)",
+                    "City of Valletta",
+                    "Megalithic Temples of Malta",
+                    "Syracuse and the Rocky Necropolis of Pantalica"
+                ],
+                "selectedCandidate": "Ħal Saflieni Hypogeum",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Ħal Saflieni Hypogeum",
+                "inputBinding": [
+                    "b12d9ff6400dca6dad87baa034200a73926df917c2cdd587f135e6c346c43745",
+                    "2d17c3ac053e5798745381ad935e5006a8f21d38464c27f301d1e05455b504d7",
+                    "1dbe1ac819d54e82632c8c5778d505c093c76b713e6be302137bcb2a7b1f190e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f60127e713e2a80c03da3e31358e717d7c851188574f6d2948f5656588fe9f7e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "db7b151075764379d13c6ab00a8751eb8e5fe656175639f27a1b84538429e0aa"
+            }
+        ]
+    }
+}

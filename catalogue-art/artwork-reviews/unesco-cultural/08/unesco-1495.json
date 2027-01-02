@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1495",
+    "svgSha256": "57548ed91ee3231fc680f68525a8e4833787520320eec0c1a6defa3ca53296c9",
+    "placeSha256": "b9d9fb15edc0cbd0c6a59c4b3cf7a7561b426c659cc42a6139a1597451c8903a",
+    "briefSha256": "71c397fbd14c76f220c992859435c0722fcbd708d25b7762cd319561619e5d69",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7c771d81cb34050d6c82a62b1577d90e64311ed3b698cea6c158ee3def5f99bc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.84472049689441,
+        "nearestArtKey": "unesco-188",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "narrow pointed steeple above a pale stepped facade",
+            "three tall pointed windows",
+            "triple pointed entrance arcade"
+        ],
+        "notes": "A narrow spire rises over the pale central gable and lower side aisles. Three pointed windows stand directly above the three arches of the porch.",
+        "inputBinding": [
+            "57548ed91ee3231fc680f68525a8e4833787520320eec0c1a6defa3ca53296c9",
+            "b9d9fb15edc0cbd0c6a59c4b3cf7a7561b426c659cc42a6139a1597451c8903a",
+            "71c397fbd14c76f220c992859435c0722fcbd708d25b7762cd319561619e5d69",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7c771d81cb34050d6c82a62b1577d90e64311ed3b698cea6c158ee3def5f99bc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wooded island rising gradually to an off-centre crest",
+                    "narrow pointed steeple above a pale stepped facade",
+                    "stepped skyline of abandoned concrete apartment blocks",
+                    "broad upturned cap over vermilion uprights",
+                    "exposed iron dome ribs above the drum"
+                ],
+                "selectedCandidate": "narrow pointed steeple above a pale stepped facade",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "narrow pointed steeple above a pale stepped facade",
+                "inputBinding": [
+                    "57548ed91ee3231fc680f68525a8e4833787520320eec0c1a6defa3ca53296c9",
+                    "b9d9fb15edc0cbd0c6a59c4b3cf7a7561b426c659cc42a6139a1597451c8903a",
+                    "71c397fbd14c76f220c992859435c0722fcbd708d25b7762cd319561619e5d69",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7c771d81cb34050d6c82a62b1577d90e64311ed3b698cea6c158ee3def5f99bc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ee655a5553e1c7312234b9bd68b3ba12f5abbb64da719077cc91c73fdcdd31dc"
+            }
+        ]
+    }
+}

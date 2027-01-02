@@ -1,0 +1,103 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-847",
+    "svgSha256": "016c53579ebb9beee042743818654fe67a2000924037d594203a40f22241c160",
+    "placeSha256": "e2a1b17c299b7d239b6585142bc83ae8ed0ce7050ff347c134e635369ba5b943",
+    "briefSha256": "c5ea611a5cb7f38f0d97bc2d3bddd4fc51ed2947fa881f33e0ab0c1513692b28",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "179aac35319200b8c4df4571bce4a3977b0fc9a93b0278b0ce900bf8346c1362",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.845679012345679,
+        "nearestArtKey": "sight-eisriesenwelt",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long red tiled High Castle roof beneath a square crenellated tower",
+            "projecting hipped Dansker with a stone base",
+            "paired round turrets with conical roofs at the left of the brick curtain wall",
+            "Nogat River with broken reflections"
+        ],
+        "notes": "A square crenellated tower rises above the long red roof on the right. The hipped Dansker projects forward with a pale stone base. Two cone-roofed turrets terminate the brick wall on the left above broken red and pale reflections in the Nogat.",
+        "inputBinding": [
+            "016c53579ebb9beee042743818654fe67a2000924037d594203a40f22241c160",
+            "e2a1b17c299b7d239b6585142bc83ae8ed0ce7050ff347c134e635369ba5b943",
+            "c5ea611a5cb7f38f0d97bc2d3bddd4fc51ed2947fa881f33e0ab0c1513692b28",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "179aac35319200b8c4df4571bce4a3977b0fc9a93b0278b0ce900bf8346c1362",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1b0e1e8689ba",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Medieval Town of Toruń",
+                    "Centennial Hall in Wrocław",
+                    "Castle of the Teutonic Order in Malbork",
+                    "Gdynia Modernist City Centre",
+                    "Historic Centre of Warsaw"
+                ],
+                "selectedCandidate": "Medieval Town of Toruń",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Castle of the Teutonic Order in Malbork",
+                "inputBinding": [
+                    "0e3af115b831d6b896bde7692cf5b12d577b89eff3896e73d266728fbaa9545e",
+                    "e2a1b17c299b7d239b6585142bc83ae8ed0ce7050ff347c134e635369ba5b943",
+                    "8d914b44088679c6c407a82504383242c60ab8926f3c2c6021b1ccf5c35b5314",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6ff0af4c686097648aa66b06294b25cbac1f683b33fda1dd5cdd845c53147ffe",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e4eefbb3ff5abd3086244e442e9d8713dcfed16b138dc38a1cbfe7bab119a858"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Warsaw",
+                    "Castle of the Teutonic Order in Malbork",
+                    "Medieval Town of Toruń",
+                    "Centennial Hall in Wrocław",
+                    "Gdynia Modernist City Centre"
+                ],
+                "selectedCandidate": "Castle of the Teutonic Order in Malbork",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34c",
+                "testId": "g4-1b0e1e8689ba",
+                "expectedAnswer": "Castle of the Teutonic Order in Malbork",
+                "inputBinding": [
+                    "016c53579ebb9beee042743818654fe67a2000924037d594203a40f22241c160",
+                    "e2a1b17c299b7d239b6585142bc83ae8ed0ce7050ff347c134e635369ba5b943",
+                    "c5ea611a5cb7f38f0d97bc2d3bddd4fc51ed2947fa881f33e0ab0c1513692b28",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "179aac35319200b8c4df4571bce4a3977b0fc9a93b0278b0ce900bf8346c1362",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5bc2fce224d103733a51e63c4496e276af14b13826fe93c310e18d2de28bde4e"
+            }
+        ]
+    }
+}

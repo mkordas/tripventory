@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-309",
+  "placeSha256": "8c22cc1abcaa4a2c8c5025bf3d9a483d89107d95b9e50519e9473475d0a384fa",
+  "briefSha256": "b70f3e9ec02e8079a973980c5e039ba99d8e081fb97f111ab82572708afabcd5",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Salvadorpelourinho.jpg",
+      "title": "Salvadorpelourinho.jpg",
+      "author": "Andrevruas",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Salvadorpelourinho.jpg — Andrevruas, CC BY-SA 3.0",
+      "features": [
+        "stepped colourful multistorey houses",
+        "paired ornate towers of Rosário dos Pretos on the right",
+        "sloping cobbled square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pelourinho_-_Igreja_Rosario_dos_Pretos.jpg",
+      "title": "Pelourinho - Igreja Rosario dos Pretos.jpg",
+      "author": "Ciroamado",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pelourinho - Igreja Rosario dos Pretos.jpg — Ciroamado, CC BY-SA 4.0",
+      "features": [
+        "stepped colourful multistorey houses",
+        "paired ornate towers of Rosário dos Pretos on the right",
+        "sloping cobbled square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Largo_do_Pelourinho_-_Salvador.JPG",
+      "title": "Largo do Pelourinho - Salvador.JPG",
+      "author": "André Urel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Largo do Pelourinho - Salvador.JPG — André Urel, CC BY-SA 4.0",
+      "features": [
+        "stepped colourful multistorey houses",
+        "sloping cobbled square"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

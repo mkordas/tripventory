@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-687",
+    "svgSha256": "4d15e963ff2c92c4eb9225e671da82f96154720e5b7f839f6213e9ce4686e26b",
+    "placeSha256": "a5fc3b44a388595fa95fdcd8adc54eaf77939fa038f51d66f8aea205211f15c0",
+    "briefSha256": "89a2b8950328936afb24a3ce897da4a5e1cb621fc84636405143241a94ceae65",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "23fc106d1dee2f08a4782ce476a569ebfe87a2d4f563748e913ca79826193db9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8053830227743272,
+        "nearestArtKey": "unesco-515",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high angular rusted pipe elbow beside a tall chimney",
+            "round capped vessels",
+            "metal service platforms"
+        ],
+        "notes": "A rust-coloured elbow rises over the left platform beside a tall chimney. Rounded vessel tops and horizontal service decks remain distinct.",
+        "inputBinding": [
+            "4d15e963ff2c92c4eb9225e671da82f96154720e5b7f839f6213e9ce4686e26b",
+            "a5fc3b44a388595fa95fdcd8adc54eaf77939fa038f51d66f8aea205211f15c0",
+            "89a2b8950328936afb24a3ce897da4a5e1cb621fc84636405143241a94ceae65",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "23fc106d1dee2f08a4782ce476a569ebfe87a2d4f563748e913ca79826193db9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Upper Middle Rhine Valley",
+                    "Roman Monuments, Cathedral of St Peter and Church of Our Lady in Trier",
+                    "ShUM Sites of Speyer, Worms and Mainz",
+                    "Speyer Cathedral",
+                    "Völklingen Ironworks"
+                ],
+                "selectedCandidate": "Völklingen Ironworks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Völklingen Ironworks",
+                "inputBinding": [
+                    "4d15e963ff2c92c4eb9225e671da82f96154720e5b7f839f6213e9ce4686e26b",
+                    "a5fc3b44a388595fa95fdcd8adc54eaf77939fa038f51d66f8aea205211f15c0",
+                    "89a2b8950328936afb24a3ce897da4a5e1cb621fc84636405143241a94ceae65",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "23fc106d1dee2f08a4782ce476a569ebfe87a2d4f563748e913ca79826193db9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8a1bea023eafff94676ad2822b4581cd40c61ef475c8392a992dfbd43e9e71e1"
+            }
+        ]
+    }
+}

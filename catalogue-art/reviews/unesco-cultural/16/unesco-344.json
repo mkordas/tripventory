@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-344",
+  "placeSha256": "b79552382961c1c67c0235f61d4fd67d86c6bf4981c1af281a75735af0dcb49e",
+  "briefSha256": "38545289b031c25ede7375cf53617317ac28a0aa0503a00c778793e9ae208c4e",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard_BLS.jpg",
+      "title": "Pont du Gard BLS.jpg",
+      "author": "Benh LIEU SONG (Flickr)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Pont du Gard BLS.jpg — Benh LIEU SONG (Flickr), CC BY-SA 3.0",
+      "features": [
+        "three stacked tiers of Roman aqueduct arches",
+        "close rhythm of small openings along the top",
+        "rock banks and river"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard_HDR_2.jpg",
+      "title": "Pont du Gard HDR 2.jpg",
+      "author": "Jan Hager",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pont du Gard HDR 2.jpg — Jan Hager, CC BY-SA 4.0",
+      "features": [
+        "three stacked tiers of Roman aqueduct arches",
+        "close rhythm of small openings along the top",
+        "rock banks and river"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

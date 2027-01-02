@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1553",
+    "svgSha256": "65cb647e8f49b4fdbb95b80bc342a5fc094f7ab2aeb8cbc9fe82b6976374bce0",
+    "placeSha256": "8308c8c8e6b70d0586e778a1fb117581b7e6b5d6eaa709d6ff4de3a4477934e3",
+    "briefSha256": "e2a15f844e33f6a791f327cada088d59581e670be5d850d821297b08ccd83873",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b924bb5e87c1469246486f937515803fa0fe2885aa69e0fffdd5f21014c2a9aa",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8315334773218143,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "sweeping grass-covered bank open on the water side",
+            "low settlement meadow",
+            "inlet against the open ends"
+        ],
+        "notes": "A rounded grassy bank curls around the lower meadow. Both ends meet the inlet at right, preserving the open waterside plan seen in the survey.",
+        "inputBinding": [
+            "65cb647e8f49b4fdbb95b80bc342a5fc094f7ab2aeb8cbc9fe82b6976374bce0",
+            "8308c8c8e6b70d0586e778a1fb117581b7e6b5d6eaa709d6ff4de3a4477934e3",
+            "e2a15f844e33f6a791f327cada088d59581e670be5d850d821297b08ccd83873",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b924bb5e87c1469246486f937515803fa0fe2885aa69e0fffdd5f21014c2a9aa",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ornate Weser Renaissance town hall facade",
+                    "Lübeck brick town hall screen with five narrow pinnacles",
+                    "ornate golden-roofed Schwerin Castle on lake island",
+                    "sweeping grass-covered bank open on the water side",
+                    "sharp ship-like corner of Chilehaus"
+                ],
+                "selectedCandidate": "sweeping grass-covered bank open on the water side",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "sweeping grass-covered bank open on the water side",
+                "inputBinding": [
+                    "65cb647e8f49b4fdbb95b80bc342a5fc094f7ab2aeb8cbc9fe82b6976374bce0",
+                    "8308c8c8e6b70d0586e778a1fb117581b7e6b5d6eaa709d6ff4de3a4477934e3",
+                    "e2a15f844e33f6a791f327cada088d59581e670be5d850d821297b08ccd83873",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b924bb5e87c1469246486f937515803fa0fe2885aa69e0fffdd5f21014c2a9aa",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f23b4e65b8e7bcd6e6a06bb9584615cbdbf77408b4dfdb948ad6fe59475d2efc"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-737",
+    "svgSha256": "707dde4126015b641c0361070436a764b13a78ae4bd010483d887949a4703630",
+    "placeSha256": "b0e1453f840c3d2904d2670a86f3eb5ad75cf51ac1836a3d2d1770b94b3ae424",
+    "briefSha256": "2fd2acc2765ad10d6f83528e9dab237ec47a5a0e224eb62add73da9db7155325",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "84065313e8259e161581487f54f460cab5428a4a0fc988f94ca5597b515c97cb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7288135593220338,
+        "nearestArtKey": "unesco-705",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three deep rows of upright printing blocks",
+            "raised timber racks receding down the aisle",
+            "light across the passage"
+        ],
+        "notes": "Three shelf levels of upright blocks recede on raised timber supports. Bands of light cross the aisle from the right.",
+        "inputBinding": [
+            "707dde4126015b641c0361070436a764b13a78ae4bd010483d887949a4703630",
+            "b0e1453f840c3d2904d2670a86f3eb5ad75cf51ac1836a3d2d1770b94b3ae424",
+            "2fd2acc2765ad10d6f83528e9dab237ec47a5a0e224eb62add73da9db7155325",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "84065313e8259e161581487f54f460cab5428a4a0fc988f94ca5597b515c97cb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Villages of Korea: Hahoe and Yangdong",
+                    "Seowon, Korean Neo-Confucian Academies",
+                    "Haeinsa Temple Janggyeong Panjeon, the Depositories for the Tripitaka Koreana Woodblocks",
+                    "Sansa, Buddhist Mountain Monasteries in Korea",
+                    "Gaya Tumuli"
+                ],
+                "selectedCandidate": "Haeinsa Temple Janggyeong Panjeon, the Depositories for the Tripitaka Koreana Woodblocks",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Haeinsa Temple Janggyeong Panjeon, the Depositories for the Tripitaka Koreana Woodblocks",
+                "inputBinding": [
+                    "707dde4126015b641c0361070436a764b13a78ae4bd010483d887949a4703630",
+                    "b0e1453f840c3d2904d2670a86f3eb5ad75cf51ac1836a3d2d1770b94b3ae424",
+                    "2fd2acc2765ad10d6f83528e9dab237ec47a5a0e224eb62add73da9db7155325",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "84065313e8259e161581487f54f460cab5428a4a0fc988f94ca5597b515c97cb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "95d0b2007ccd37ac40a4dbdaceb4121291fd5883de544a068525e4b111f0faa4"
+            }
+        ]
+    }
+}

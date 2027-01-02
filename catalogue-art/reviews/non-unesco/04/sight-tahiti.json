@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-tahiti",
+  "placeSha256": "b073b388e277104314143d4ba36f017f4bf8a53bf4defe39484258daaa2ece4d",
+  "briefSha256": "4fc6c6051d367cf59318a0df88ed1a10e62d6c7e4dd658bd3670c0099ae8c955",
+  "author": "Codex /root/isles4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Orohena_and_Aorai_from_Pito_Hiti.jpg",
+      "title": "Orohena and Aorai from Pito Hiti.jpg",
+      "author": "Bernhardwalzl",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Orohena and Aorai from Pito Hiti.jpg — Bernhardwalzl, CC BY-SA 4.0",
+      "features": [
+        "unequal summits of Orohena and Aorai",
+        "cloud banks crossing the upper slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mont.Orohena.JPG",
+      "title": "Mont.Orohena.JPG",
+      "author": "FRED at French Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mont.Orohena.JPG — FRED at French Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "cloud banks crossing the upper slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Papeete_-_Marina_Taina.JPG",
+      "title": "Papeete - Marina Taina.JPG",
+      "author": "Remi Jouan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Papeete - Marina Taina.JPG — Remi Jouan, CC BY-SA 3.0",
+      "features": [
+        "green flanks descending to blue coastal water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

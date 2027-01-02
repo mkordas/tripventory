@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-17",
+  "placeSha256": "2fe2f363fc05e68a802478485c5f0b326269976750a6ab372751fb0e232c36a6",
+  "briefSha256": "abb9467584cbae81b323f7aeada4f3de529480c5a4d993bd9a94747ab2ebc79e",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Omo_River_02.jpg",
+      "title": "Omo River 02.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Omo River 02.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "open river valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Omo_Kibish_-_MCN_4152_%28cropped%29.jpg",
+      "title": "Omo Kibish - MCN 4152 (cropped).jpg",
+      "author": "GuillaumeG",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Omo Kibish - MCN 4152 (cropped).jpg — GuillaumeG, CC BY-SA 4.0",
+      "features": [
+        "schematic fossil cranium profile"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kibish_formation_area_of_archaeology_dig.jpg",
+      "title": "Kibish formation area of archaeology dig.jpg",
+      "author": "John Fleagle",
+      "licence": "Public Domain",
+      "attribution": "Kibish formation area of archaeology dig.jpg — John Fleagle, Public domain",
+      "features": [
+        "layered Omo River sediments"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

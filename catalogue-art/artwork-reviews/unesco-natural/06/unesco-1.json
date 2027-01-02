@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1",
+    "svgSha256": "4f41279eb5d607a3f1bbc8db1a421df098b1f3ff87ec07e5ee8103ab87a3fa25",
+    "placeSha256": "8048dec662b4ac414dd97e398c996ad345dc23f0e9e1ea20ea38e154e4c55bc0",
+    "briefSha256": "87111bd474079e5a25c9c00f09dafa99d81407f693f37f7a94b46bb4a86741fe",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cf17ac6866ac930ea387c827746c9ad42d1cbc47dd75be4a4c364de6edf77fd6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7907608695652174,
+        "nearestArtKey": "unesco-1647",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "blunt raised muzzle and serrated dorsal crest",
+            "splayed forefoot on rough lava",
+            "sea beyond the rock"
+        ],
+        "notes": "The iguana lifts a squared muzzle above a toothed crest line, spreading its front toes on angular lava against the blue sea.",
+        "inputBinding": [
+            "4f41279eb5d607a3f1bbc8db1a421df098b1f3ff87ec07e5ee8103ab87a3fa25",
+            "8048dec662b4ac414dd97e398c996ad345dc23f0e9e1ea20ea38e154e4c55bc0",
+            "87111bd474079e5a25c9c00f09dafa99d81407f693f37f7a94b46bb4a86741fe",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cf17ac6866ac930ea387c827746c9ad42d1cbc47dd75be4a4c364de6edf77fd6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cocos Island National Park",
+                    "Coiba National Park and its Special Zone of Marine Protection",
+                    "Sangay National Park",
+                    "Malpelo Fauna and Flora Sanctuary",
+                    "Galápagos Islands"
+                ],
+                "selectedCandidate": "Galápagos Islands",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "Galápagos Islands",
+                "inputBinding": [
+                    "4f41279eb5d607a3f1bbc8db1a421df098b1f3ff87ec07e5ee8103ab87a3fa25",
+                    "8048dec662b4ac414dd97e398c996ad345dc23f0e9e1ea20ea38e154e4c55bc0",
+                    "87111bd474079e5a25c9c00f09dafa99d81407f693f37f7a94b46bb4a86741fe",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cf17ac6866ac930ea387c827746c9ad42d1cbc47dd75be4a4c364de6edf77fd6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b893225e437620124bb5b464f954a9fce79b0a56b04e9807eddd80f8f5a2ee47"
+            }
+        ]
+    }
+}

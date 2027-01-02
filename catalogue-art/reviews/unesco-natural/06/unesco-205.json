@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-205",
+  "placeSha256": "2afed89c39b7dd5743370d66af341c83cf4ef41929a533b49b46cbb91c5d975b",
+  "briefSha256": "187d5e6f0f986191223f1b9513ad7fa73adaff87b3af7e00f0cb60a1e7c8d416",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DirkvdM_cloudforest.jpg",
+      "title": "DirkvdM cloudforest.jpg",
+      "author": "Dirk van der Made (DirkvdM)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "DirkvdM cloudforest.jpg — Dirk van der Made (DirkvdM), CC BY-SA 3.0",
+      "features": [
+        "crooked emergent tree with an uneven crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cordillera_de_Talamanca_CRI_07_2016_7470.jpg",
+      "title": "Cordillera de Talamanca CRI 07 2016 7470.jpg",
+      "author": "Mariordo (Mario Roberto Durán Ortiz)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cordillera de Talamanca CRI 07 2016 7470.jpg — Mariordo (Mario Roberto Durán Ortiz), CC BY-SA 4.0",
+      "features": [
+        "cloud bank curling along a high ridge",
+        "deep valley folds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-310",
+    "svgSha256": "586d5f91c0765c1cb03b1ecadcc0eec653adf90d8bd0ee6ab81d5a99801167cb",
+    "placeSha256": "5eba5f9848cc07dd2e75201c5f7aeaf8434856588cf83d02389c14eb93d86f74",
+    "briefSha256": "9c48d6d3da82d2b282c8d6aa86e4ebf3881dcec624aa9e5036aa8e9716b23b8b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "60f1ea34843bb8ce19ee158f3c39924e5d1f713db83c392a0413d4d573a6d7e8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7827298050139275,
+        "nearestArtKey": "sight-eyjafjallajokull",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "right-facing red bison with high shoulders and lowered head",
+            "slender dark legs beneath the heavy body",
+            "uneven ochre rock field"
+        ],
+        "notes": "A right-facing red bison has a high shoulder hump and lowered head. Narrow dark legs extend below its broad body onto irregular ochre rock.",
+        "inputBinding": [
+            "586d5f91c0765c1cb03b1ecadcc0eec653adf90d8bd0ee6ab81d5a99801167cb",
+            "5eba5f9848cc07dd2e75201c5f7aeaf8434856588cf83d02389c14eb93d86f74",
+            "9c48d6d3da82d2b282c8d6aa86e4ebf3881dcec624aa9e5036aa8e9716b23b8b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "60f1ea34843bb8ce19ee158f3c39924e5d1f713db83c392a0413d4d573a6d7e8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "red sediment face between pale rock shoulders",
+                    "twin pierced stone spires on square towers",
+                    "two tall iron lattice towers supporting high horizontal span",
+                    "right-facing red bison with high shoulders and lowered head",
+                    "stone Camino waymarker with scallop motif"
+                ],
+                "selectedCandidate": "right-facing red bison with high shoulders and lowered head",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "right-facing red bison with high shoulders and lowered head",
+                "inputBinding": [
+                    "586d5f91c0765c1cb03b1ecadcc0eec653adf90d8bd0ee6ab81d5a99801167cb",
+                    "5eba5f9848cc07dd2e75201c5f7aeaf8434856588cf83d02389c14eb93d86f74",
+                    "9c48d6d3da82d2b282c8d6aa86e4ebf3881dcec624aa9e5036aa8e9716b23b8b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "60f1ea34843bb8ce19ee158f3c39924e5d1f713db83c392a0413d4d573a6d7e8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "560b7c7c0a5a451f7ff5c6951bea11bcd108285bed5553e4e730472d6f6fa343"
+            }
+        ]
+    }
+}

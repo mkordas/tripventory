@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-816",
+  "placeSha256": "2fa0f1011bef892592685d5ba535793f27542af2feecbd9efd3419dd4b2670c5",
+  "briefSha256": "aaf8b52db36ea7c5e9ce7cb238dbc060ad95e71af513aebb038fbfcd995c8597",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Changdeokgung-Injeongjeon.jpg",
+      "title": "Changdeokgung-Injeongjeon.jpg",
+      "author": "Jordan Wooley",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Changdeokgung-Injeongjeon.jpg — Jordan Wooley, CC BY-SA 2.0",
+      "features": [
+        "two tiers of flared tiled eaves",
+        "five timber bays with a central opening",
+        "stepped stone terrace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seoul%2C_Jongno_District%2C_Changdeokgung_Palace_%28Injeongjeon%29.jpg",
+      "title": "Seoul, Jongno District, Changdeokgung Palace (Injeongjeon).jpg",
+      "author": "Dr. Thomas Liptak",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Seoul, Jongno District, Changdeokgung Palace (Injeongjeon).jpg — Dr. Thomas Liptak, CC BY-SA 4.0",
+      "features": [
+        "two tiers of flared tiled eaves",
+        "five timber bays with a central opening",
+        "stepped stone terrace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

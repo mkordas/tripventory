@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1452",
+  "placeSha256": "8dc857560fd306213b01c1741b7ae356ffb00c080a6efa2b8ce3a487b481f1b0",
+  "briefSha256": "942172c8eae337bf83fc7c0d36848a4ae6fa0ee86f0f610a9f2e81a0ab47a5d0",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1452-008",
+    "rationale": "Cumalikizik Village (1452-008) — Opposing upper storeys almost close the sky above the lane."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cumal%C4%B1k%C4%B1z%C4%B1k_Evleri.jpg",
+      "title": "Cumalıkızık Evleri.jpg",
+      "author": "Hamdigumus",
+      "licence": "CC0",
+      "attribution": "Cumalıkızık Evleri.jpg — Hamdigumus, CC0",
+      "features": [
+        "coloured timber-framed upper floors projecting above stone bases",
+        "narrow cobbled lane",
+        "broad timber eaves"
+      ],
+      "representativeComponent": "Cumalikizik Village (1452-008)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1452-008"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Turkey-1394_%282216630548%29.jpg",
+      "title": "Turkey-1394 (2216630548).jpg",
+      "author": "Dennis G. Jarvis",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Turkey-1394 (2216630548).jpg — Dennis G. Jarvis, CC BY-SA 2.0",
+      "features": [
+        "coloured timber-framed upper floors projecting above stone bases",
+        "broad timber eaves"
+      ],
+      "representativeComponent": "Cumalikizik Village (1452-008)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1452-008"
+    }
+  ]
+}

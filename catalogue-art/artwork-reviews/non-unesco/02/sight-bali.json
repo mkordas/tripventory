@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-bali",
+    "svgSha256": "b7602a85a65dc1b23138ccf52b01539d22b4d978af3328d3dfb62422bb958672",
+    "placeSha256": "217a950064cd96a42e9e8d64773f7b98bd26ab24198fa85aab9bd81bcf33f5ff",
+    "briefSha256": "23012a42279f7e341ee6a38d50fd0026c2797c69fc691508eadf19a2db8570a9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9046debfb7c219026b86c7a59cc7f8c6dd0916344fee1952a9a67a98e69cf15d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6947368421052632,
+        "nearestArtKey": "sight-bund-shanghai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "eleven stacked roofs of the tall meru",
+            "smaller three-tiered shrine",
+            "flower-edged islets in lake water"
+        ],
+        "notes": "I counted eleven stacked roofs on the left meru and three on the separate right shrine in the plate, matching the 008 and 012 temple views. Red flower borders edge the two islets with lake water visible between them.",
+        "inputBinding": [
+            "b7602a85a65dc1b23138ccf52b01539d22b4d978af3328d3dfb62422bb958672",
+            "217a950064cd96a42e9e8d64773f7b98bd26ab24198fa85aab9bd81bcf33f5ff",
+            "23012a42279f7e341ee6a38d50fd0026c2797c69fc691508eadf19a2db8570a9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9046debfb7c219026b86c7a59cc7f8c6dd0916344fee1952a9a67a98e69cf15d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "vertical limestone karst cliffs",
+                    "long-armed orangutan reaching overhead",
+                    "towering limestone cliffs",
+                    "Komodo dragon silhouette",
+                    "eleven stacked roofs of the tall meru"
+                ],
+                "selectedCandidate": "eleven stacked roofs of the tall meru",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "eleven stacked roofs of the tall meru",
+                "inputBinding": [
+                    "b7602a85a65dc1b23138ccf52b01539d22b4d978af3328d3dfb62422bb958672",
+                    "217a950064cd96a42e9e8d64773f7b98bd26ab24198fa85aab9bd81bcf33f5ff",
+                    "23012a42279f7e341ee6a38d50fd0026c2797c69fc691508eadf19a2db8570a9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9046debfb7c219026b86c7a59cc7f8c6dd0916344fee1952a9a67a98e69cf15d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cc2d965b3af0cb3261a2b80f179a3e403948925df86c7305c9c2e6b1a8e4f743"
+            }
+        ]
+    }
+}

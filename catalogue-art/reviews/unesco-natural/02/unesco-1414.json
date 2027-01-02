@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1414",
+  "placeSha256": "84e06d2e59a9f5c5b3f1c3619367a774592e46f51d715fe80132f245cb720ece",
+  "briefSha256": "76e05fd5240da9bdac95157d2d03b84468e206eba81b3b53381ec36046b4beff",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1414-004",
+    "rationale": "Bogda, Tianchi — The WHC map identifies Bogda as 1414-004. A wedge of trees divides the lake from the high snowfields."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Heavenly_Lake_%E5%A4%A9%E6%B1%A0_%288064381762%29.jpg",
+      "title": "The Heavenly Lake 天池 (8064381762).jpg",
+      "author": "Caitriana Nicholson from 北京 ~ Beijing, 中国 ~ China",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "The Heavenly Lake 天池 (8064381762).jpg — Caitriana Nicholson from 北京 ~ Beijing, 中国 ~ China, CC BY-SA 2.0",
+      "features": [
+        "broken snow ridge over Tianchi",
+        "dark conifer headlands",
+        "wide alpine lake"
+      ],
+      "representativeComponent": "Bogda, Tianchi",
+      "componentScope": "COMPONENT",
+      "componentRef": "1414-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tianchi_Lake.jpg",
+      "title": "Tianchi Lake.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tianchi Lake.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "dark conifer headlands",
+        "wide alpine lake"
+      ],
+      "representativeComponent": "Bogda, Tianchi",
+      "componentScope": "COMPONENT",
+      "componentRef": "1414-004"
+    }
+  ]
+}

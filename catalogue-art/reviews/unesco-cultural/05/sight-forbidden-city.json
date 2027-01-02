@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-forbidden-city",
+  "placeSha256": "b3c2dd7caf270ae764229fac0b9d2f193f70e29d9c4ca23f817afae385c03920",
+  "briefSha256": "0d7cd754b79e989ade8cae4e902193de3fd1a083ecd174261cc56aee27d27377",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "439-001",
+    "rationale": "The Imperial Palace of the Ming and Qing Dynasties in Beijing (439-001) — The U-shaped entrance encloses the approach to the Beijing palace."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Meridian_Gate_%28Forbidden_City%29_2015_December_%28morning%29.jpg",
+      "title": "Meridian Gate (Forbidden City) 2015 December (morning).jpg",
+      "author": "Morio",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Meridian Gate (Forbidden City) 2015 December (morning).jpg — Morio, CC BY-SA 4.0",
+      "features": [
+        "central double yellow roof above a broad red gate wall",
+        "paired projecting wings with roofed corner towers"
+      ],
+      "representativeComponent": "The Imperial Palace of the Ming and Qing Dynasties in Beijing (439-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "439-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20200110_Meridian_Gate-1.jpg",
+      "title": "20200110 Meridian Gate-1.jpg",
+      "author": "Balon Greyjoy",
+      "licence": "CC0",
+      "attribution": "20200110 Meridian Gate-1.jpg — Balon Greyjoy, CC0",
+      "features": [
+        "central double yellow roof above a broad red gate wall",
+        "three central portals"
+      ],
+      "representativeComponent": "The Imperial Palace of the Ming and Qing Dynasties in Beijing (439-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "439-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Meridian_Gate%2C_Beijing.jpg",
+      "title": "Meridian Gate, Beijing.jpg",
+      "author": "Legolas1024",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Meridian Gate, Beijing.jpg — Legolas1024, CC BY-SA 4.0",
+      "features": [
+        "central double yellow roof above a broad red gate wall",
+        "paired projecting wings with roofed corner towers"
+      ],
+      "representativeComponent": "The Imperial Palace of the Ming and Qing Dynasties in Beijing (439-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "439-001"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-olympus",
+  "placeSha256": "c1dd652b492f99f8ff2e551f1de72b10b3801bfd48e4e5bee53298fcd2df8f0d",
+  "briefSha256": "09588cef9b1477ac0e939419a7b7b47150ec555a1ba01355493077355b52a989",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/north5",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Olympus_National_Park_30.jpg",
+      "title": "Olympus National Park 30.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Olympus National Park 30.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "jagged limestone crest",
+        "deep summit notch",
+        "steep scree slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mytikas_peak_02.jpg",
+      "title": "Mytikas peak 02.jpg",
+      "author": "Stolbovsky",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mytikas peak 02.jpg — Stolbovsky, CC BY-SA 3.0",
+      "features": [
+        "jagged limestone crest",
+        "steep scree slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

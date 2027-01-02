@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-951",
+    "svgSha256": "85dfd89ab64422df9979997f38e9d783c79923bd7a1c510520a60f2ebc5c8f47",
+    "placeSha256": "5e221e35de03989ba16887eb64d56103c4653c010502e520802704ed0557fefe",
+    "briefSha256": "93988f191d407f223ff7349244a4932cfe2302957f5296bed45b659185d03677",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d6b01cc07e046ac3aa9f75aa2257931e3fc0dfd415c2400f2bd83844a8b8ae8a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7763157894736842,
+        "nearestArtKey": "sight-krka-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low slanting Phong Nha Cave mouth",
+            "river running under the limestone roof",
+            "trees clinging to the fractured cliff"
+        ],
+        "notes": "An oblique dark wedge opens beneath fractured limestone. River bands reach into the recess and trees follow the cliff edge.",
+        "inputBinding": [
+            "85dfd89ab64422df9979997f38e9d783c79923bd7a1c510520a60f2ebc5c8f47",
+            "5e221e35de03989ba16887eb64d56103c4653c010502e520802704ed0557fefe",
+            "93988f191d407f223ff7349244a4932cfe2302957f5296bed45b659185d03677",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d6b01cc07e046ac3aa9f75aa2257931e3fc0dfd415c2400f2bd83844a8b8ae8a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low slanting Phong Nha Cave mouth",
+                    "waterfall descending beside an overhanging rock frame",
+                    "large hornbill silhouette with distinctive bill",
+                    "tiger in woodland grass clearing",
+                    "curved segmented Leanchoilia impression"
+                ],
+                "selectedCandidate": "low slanting Phong Nha Cave mouth",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "low slanting Phong Nha Cave mouth",
+                "inputBinding": [
+                    "85dfd89ab64422df9979997f38e9d783c79923bd7a1c510520a60f2ebc5c8f47",
+                    "5e221e35de03989ba16887eb64d56103c4653c010502e520802704ed0557fefe",
+                    "93988f191d407f223ff7349244a4932cfe2302957f5296bed45b659185d03677",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d6b01cc07e046ac3aa9f75aa2257931e3fc0dfd415c2400f2bd83844a8b8ae8a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "feb435b234bbcdc1af558bf472f4bdc26385d005734318e4e67530bd7cd7a2b2"
+            }
+        ]
+    }
+}

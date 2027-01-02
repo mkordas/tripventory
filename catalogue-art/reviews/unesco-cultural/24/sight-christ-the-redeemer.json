@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-christ-the-redeemer",
+  "placeSha256": "cd6d9a266ded4a889f60eea8930a4f6f333b946548fc08345eae9523ad4bafea",
+  "briefSha256": "20961d931668d7c67f279baefcf9a94aabbd9fccc1f88409cf338e3a9a06f1e2",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Carioca Mountain Range, Tijuca National Park and Botanic Gardens (1100rev-003; pinned 1100-003) — The folds fall from the arms to the upright body high above the trees."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:O_Cristo_Redentor.JPG",
+      "title": "O Cristo Redentor.JPG",
+      "author": "KátiaLira",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "O Cristo Redentor.JPG — KátiaLira, CC BY-SA 3.0",
+      "features": [
+        "Christ with open hands and horizontal arms",
+        "draped sleeves and long straight robe",
+        "dark pedestal on a narrow summit"
+      ],
+      "representativeComponent": "Carioca Mountain Range, Tijuca National Park and Botanic Gardens (1100rev-003; pinned 1100-003)",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cristo_Redentor_Rio_de_Janeiro_Dezembro_de_2020.jpg",
+      "title": "Cristo Redentor Rio de Janeiro Dezembro de 2020.jpg",
+      "author": "Yeuxpapilon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cristo Redentor Rio de Janeiro Dezembro de 2020.jpg — Yeuxpapilon, CC BY-SA 4.0",
+      "features": [
+        "Christ with open hands and horizontal arms",
+        "dark pedestal on a narrow summit"
+      ],
+      "representativeComponent": "Carioca Mountain Range, Tijuca National Park and Botanic Gardens (1100rev-003; pinned 1100-003)",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Visita_de_estudantes_ao_Cristo_Redentor%2C_Acervo_do_Instituto_Moreira_Salles.jpg",
+      "title": "Visita de estudantes ao Cristo Redentor, Acervo do Instituto Moreira Salles.jpg",
+      "author": "Núcleo de digitalização / IMS",
+      "licence": "Public Domain",
+      "attribution": "Visita de estudantes ao Cristo Redentor, Acervo do Instituto Moreira Salles.jpg — Núcleo de digitalização / IMS, Public domain",
+      "features": [
+        "Christ with open hands and horizontal arms",
+        "draped sleeves and long straight robe"
+      ],
+      "representativeComponent": "Carioca Mountain Range, Tijuca National Park and Botanic Gardens (1100rev-003; pinned 1100-003)",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

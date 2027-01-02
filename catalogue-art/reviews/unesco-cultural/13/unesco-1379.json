@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1379",
+  "placeSha256": "46fc75cac097a3b47937388f4b82bc40325624b4949c654e391873d2f0fa18b7",
+  "briefSha256": "4c33bbcc4e019d5647828d8c876097306dacef23c53b1d1587aad98c294f1cc4",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Markgr%C3%A4fliches_Opernhaus_20230105.jpg",
+      "title": "Markgräfliches Opernhaus 20230105.jpg",
+      "author": "Roehrensee",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Markgräfliches Opernhaus 20230105.jpg — Roehrensee, CC BY-SA 4.0",
+      "features": [
+        "gilded proscenium with a high central cartouche",
+        "gathered red swags above the stage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Markgr%C3%A4fliches_Opernhaus_20230105a.jpg",
+      "title": "Markgräfliches Opernhaus 20230105a.jpg",
+      "author": "Roehrensee",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Markgräfliches Opernhaus 20230105a.jpg — Roehrensee, CC BY-SA 4.0",
+      "features": [
+        "gilded proscenium with a high central cartouche",
+        "three curving tiers of boxes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Op%C3%A9ra_des_margraves_int%C3%A9rieur_Bayreuth.JPG",
+      "title": "Opéra des margraves intérieur Bayreuth.JPG",
+      "author": "Dbopp",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Opéra des margraves intérieur Bayreuth.JPG — Dbopp, CC BY-SA 3.0",
+      "features": [
+        "three curving tiers of boxes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

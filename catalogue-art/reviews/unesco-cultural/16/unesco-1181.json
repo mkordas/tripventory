@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1181",
+  "placeSha256": "7eddbd56c685c9fe20539894877fabe395a6f984e06b2338d4d47fa65c2ec052",
+  "briefSha256": "52dd6d0cc8bce8c6476f6db23afed8c4fbfe62c4f033a1c9e72e5a483b0592b1",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eglise_Saint_Joseph.jpg",
+      "title": "Eglise Saint Joseph.jpg",
+      "author": "Davorine",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Eglise Saint Joseph.jpg — Davorine, CC BY-SA 3.0",
+      "features": [
+        "tall faceted concrete tower with a stepped lantern"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Le_Havre_vue_de_la_plage.JPG",
+      "title": "Le Havre vue de la plage.JPG",
+      "author": "Velvet",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Le Havre vue de la plage.JPG — Velvet, CC BY-SA 3.0",
+      "features": [
+        "tall faceted concrete tower with a stepped lantern",
+        "flat-topped waterfront apartment blocks",
+        "regular grid of recessed windows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

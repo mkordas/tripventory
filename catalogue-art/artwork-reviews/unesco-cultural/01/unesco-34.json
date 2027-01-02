@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-34",
+    "svgSha256": "36a0000abc2b8f149b416da8de9531bea2dc393b2c61e37229e105e03fc144dd",
+    "placeSha256": "9c287a1c8d0da7f8c147be3630c4ca8a78eeaf4d43ffea5a5e074119b177215e",
+    "briefSha256": "ee4c6da34161a6aac70d56a68e641eb14bb3dea086740d3fdc0ec161d76cec40",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "37f0eb108da5f5249e0b4c59ccd8fa799f87b52420383e956469e2cf6cc3567e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/coast9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7807807807807807,
+        "nearestArtKey": "sight-hokkaido",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "whitewashed fort with round end tower",
+            "gun line above beach",
+            "Atlantic shoreline"
+        ],
+        "notes": "A rounded white end tower anchors a line of dark guns on the pale parapet. The beach lies between the fort and bands of Atlantic surf.",
+        "inputBinding": [
+            "36a0000abc2b8f149b416da8de9531bea2dc393b2c61e37229e105e03fc144dd",
+            "9c287a1c8d0da7f8c147be3630c4ca8a78eeaf4d43ffea5a5e074119b177215e",
+            "ee4c6da34161a6aac70d56a68e641eb14bb3dea086740d3fdc0ec161d76cec40",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "37f0eb108da5f5249e0b4c59ccd8fa799f87b52420383e956469e2cf6cc3567e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "whitewashed fort with round end tower",
+                    "cylindrical earthen takienta towers with conical roofs",
+                    "long two-storey street frontage",
+                    "steep thatched eaves",
+                    "low red earthen enclosure"
+                ],
+                "selectedCandidate": "whitewashed fort with round end tower",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "whitewashed fort with round end tower",
+                "inputBinding": [
+                    "36a0000abc2b8f149b416da8de9531bea2dc393b2c61e37229e105e03fc144dd",
+                    "9c287a1c8d0da7f8c147be3630c4ca8a78eeaf4d43ffea5a5e074119b177215e",
+                    "ee4c6da34161a6aac70d56a68e641eb14bb3dea086740d3fdc0ec161d76cec40",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "37f0eb108da5f5249e0b4c59ccd8fa799f87b52420383e956469e2cf6cc3567e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "527ce8d69d12e7df8cae8dd8b02775fc25098b1b2a784c0c961985c3c210dbe9"
+            }
+        ]
+    }
+}

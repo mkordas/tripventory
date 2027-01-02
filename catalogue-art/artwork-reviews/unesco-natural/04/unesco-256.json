@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-256",
+    "svgSha256": "9911884618828b25c622a2e6125df8bb30db53648a640dde00aec228d3cba6b2",
+    "placeSha256": "81731e41804b28ae7f6597f500ab1ab2552a021281932201caaa89b3dd66a67d",
+    "briefSha256": "3c3729db329d3589768c9ffdc2c7cf9ea5420a5a57876d0429b71cbb5856924a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "59902eca8f66bf7ab4c08a182a1b23984b17cc07ec3606e081c195abb899140a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7458563535911602,
+        "nearestArtKey": "sight-eyjafjallajokull",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "wood bison with high shoulder hump and lowered head",
+            "short upturned horn above shaggy cheek",
+            "grassy woodland edge"
+        ],
+        "notes": "The bison has a high hump, lowered head, shaggy cheek and upturned horn. Grass tufts mark the woodland edge with a partly obscured green tree behind the rump, clearer on the plate.",
+        "inputBinding": [
+            "9911884618828b25c622a2e6125df8bb30db53648a640dde00aec228d3cba6b2",
+            "81731e41804b28ae7f6597f500ab1ab2552a021281932201caaa89b3dd66a67d",
+            "3c3729db329d3589768c9ffdc2c7cf9ea5420a5a57876d0429b71cbb5856924a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "59902eca8f66bf7ab4c08a182a1b23984b17cc07ec3606e081c195abb899140a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Nahanni National Park",
+                    "Canadian Rocky Mountain Parks",
+                    "Jasper National Park",
+                    "Banff National Park",
+                    "Wood Buffalo National Park"
+                ],
+                "selectedCandidate": "Wood Buffalo National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Wood Buffalo National Park",
+                "inputBinding": [
+                    "9911884618828b25c622a2e6125df8bb30db53648a640dde00aec228d3cba6b2",
+                    "81731e41804b28ae7f6597f500ab1ab2552a021281932201caaa89b3dd66a67d",
+                    "3c3729db329d3589768c9ffdc2c7cf9ea5420a5a57876d0429b71cbb5856924a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "59902eca8f66bf7ab4c08a182a1b23984b17cc07ec3606e081c195abb899140a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0b24e8d92e21490d85c92e037ed752345082a71b64e2c32a17227ffcb78efe55"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1339",
+    "svgSha256": "ced27a37953965f49fa02f9c7b741fb5b3cd87984a9d585f400c57aea2ba0919",
+    "placeSha256": "249aa92ede414c00145b837b9fcd0c62f19dbee22a63398643860d893a2dd028",
+    "briefSha256": "1bab163b983457de59a630f4a326be4e2ed16d5c04acc1af7f876846dfed4559",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5905824a1449079019cb1e43e486629567e02046881c09603da15342b073372a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8448753462603878,
+        "nearestArtKey": "unesco-1111",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "elongated lagoon with a broken southern rim",
+            "low narrow islets",
+            "curving pale reef edge"
+        ],
+        "notes": "The pale western hook bends into the indented north reef around a wide teal lagoon. Narrow islets interrupt the gap along the southern rim.",
+        "inputBinding": [
+            "ced27a37953965f49fa02f9c7b741fb5b3cd87984a9d585f400c57aea2ba0919",
+            "249aa92ede414c00145b837b9fcd0c62f19dbee22a63398643860d893a2dd028",
+            "1bab163b983457de59a630f4a326be4e2ed16d5c04acc1af7f876846dfed4559",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5905824a1449079019cb1e43e486629567e02046881c09603da15342b073372a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Nan Madol: Ceremonial Centre of Eastern Micronesia",
+                    "Bikini Atoll Nuclear Test Site",
+                    "Chief Roi Mata’s Domain",
+                    "Rock Islands Southern Lagoon",
+                    "Kuk Early Agricultural Site"
+                ],
+                "selectedCandidate": "Bikini Atoll Nuclear Test Site",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Bikini Atoll Nuclear Test Site",
+                "inputBinding": [
+                    "ced27a37953965f49fa02f9c7b741fb5b3cd87984a9d585f400c57aea2ba0919",
+                    "249aa92ede414c00145b837b9fcd0c62f19dbee22a63398643860d893a2dd028",
+                    "1bab163b983457de59a630f4a326be4e2ed16d5c04acc1af7f876846dfed4559",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5905824a1449079019cb1e43e486629567e02046881c09603da15342b073372a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "459784f6826a65255c369ccbf3bdc18b2885a07d4bfac9a78565d7eb2f1104e4"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1399",
+    "svgSha256": "95c3c8d1fb560e42a0b0e43f6f9ddcea0fecda01f60081d8897c3674f5a11971",
+    "placeSha256": "48870865196ec616f77cd3e7bcf81402e3a1a9ba5597976f500aefcb8da304f2",
+    "briefSha256": "98b0eeece990c4c1577e3df5df5201ac46fb1c59db4db666a85a96aa4c6c2fe1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4f0f1d16b1ee1e433fb736d7b1ef447c6b7401323b5c1a586816767d53447974",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7754010695187166,
+        "nearestArtKey": "unesco-1561",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "row of low shopfronts under sloping awnings",
+            "slender posts across shaded openings",
+            "varied stepped and rounded false fronts"
+        ],
+        "notes": "A row of low shops recedes leftward under sloping awnings. Thin posts cross shaded openings and stepped and rounded false fronts rise above the veranda line.",
+        "inputBinding": [
+            "95c3c8d1fb560e42a0b0e43f6f9ddcea0fecda01f60081d8897c3674f5a11971",
+            "48870865196ec616f77cd3e7bcf81402e3a1a9ba5597976f500aefcb8da304f2",
+            "98b0eeece990c4c1577e3df5df5201ac46fb1c59db4db666a85a96aa4c6c2fe1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4f0f1d16b1ee1e433fb736d7b1ef447c6b7401323b5c1a586816767d53447974",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low tropical island shoreline",
+                    "steep triangular Mitre Peak",
+                    "row of low shopfronts under sloping awnings",
+                    "round yellow door with diamond pane",
+                    "overlapping pointed roof shells with an off-centre high crest"
+                ],
+                "selectedCandidate": "row of low shopfronts under sloping awnings",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "row of low shopfronts under sloping awnings",
+                "inputBinding": [
+                    "95c3c8d1fb560e42a0b0e43f6f9ddcea0fecda01f60081d8897c3674f5a11971",
+                    "48870865196ec616f77cd3e7bcf81402e3a1a9ba5597976f500aefcb8da304f2",
+                    "98b0eeece990c4c1577e3df5df5201ac46fb1c59db4db666a85a96aa4c6c2fe1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4f0f1d16b1ee1e433fb736d7b1ef447c6b7401323b5c1a586816767d53447974",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "77e401eb3fb6b39e0fbe6aa3d09c247a72a4f51a9cd588a3fdf17543de697c23"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1115",
+    "svgSha256": "517ca61f412b72f188f47c0d409230429e80054af6a15fb82760492ad81a6e3b",
+    "placeSha256": "a45c9078f7ba22f12f8f621e5749a5dfb9bfb8c53a279d7aaf30e974ec2ffbb8",
+    "briefSha256": "41091ccc28d77f38c7cbe8d4cf1141e1a7c33607a0c54a2233a9279f3bcd7ad3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3a302179067f6663f392598b8684f5638509faa1bba481aa6aa6b9b8b1d16373",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7361111111111112,
+        "nearestArtKey": "unesco-17",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long beach on a hooked Ouvéa crescent cupping a broad lagoon",
+            "broken outer reef arc",
+            "small separate Beautemps-Beaupré atoll"
+        ],
+        "notes": "A pale hooked beach encloses a broad lagoon beneath a fragmented outer arc. The smaller atoll is detached above and left of the hook.",
+        "inputBinding": [
+            "517ca61f412b72f188f47c0d409230429e80054af6a15fb82760492ad81a6e3b",
+            "a45c9078f7ba22f12f8f621e5749a5dfb9bfb8c53a279d7aaf30e974ec2ffbb8",
+            "41091ccc28d77f38c7cbe8d4cf1141e1a7c33607a0c54a2233a9279f3bcd7ad3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3a302179067f6663f392598b8684f5638509faa1bba481aa6aa6b9b8b1d16373",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "group of upright king penguins",
+                    "steep snow-covered cone of Kronotsky",
+                    "long beach on a hooked Ouvéa crescent cupping a broad lagoon",
+                    "Amur tiger with striped flanks and pale cheeks",
+                    "low raised coral limestone scarp with cave mouths"
+                ],
+                "selectedCandidate": "long beach on a hooked Ouvéa crescent cupping a broad lagoon",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "long beach on a hooked Ouvéa crescent cupping a broad lagoon",
+                "inputBinding": [
+                    "517ca61f412b72f188f47c0d409230429e80054af6a15fb82760492ad81a6e3b",
+                    "a45c9078f7ba22f12f8f621e5749a5dfb9bfb8c53a279d7aaf30e974ec2ffbb8",
+                    "41091ccc28d77f38c7cbe8d4cf1141e1a7c33607a0c54a2233a9279f3bcd7ad3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3a302179067f6663f392598b8684f5638509faa1bba481aa6aa6b9b8b1d16373",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "571a8e5e2a6abb1266def3201cb1c163eec6a5841f7a41bfb778bcfbfdea9756"
+            }
+        ]
+    }
+}

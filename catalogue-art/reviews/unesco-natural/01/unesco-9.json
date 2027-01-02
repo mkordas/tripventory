@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-9",
+  "placeSha256": "8585e3cf7ea1d86220e4026d5282e3ffc493e34fe1a61956f1c20363743e794b",
+  "briefSha256": "7cf425389aceb8d33447433984c9d8c3185450969dbad02585d1657fed0cb75f",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Geladas_near_Chennek.jpg",
+      "title": "Geladas near Chennek.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Geladas near Chennek.jpg — Bernard Gagnon, CC BY-SA 3.0",
+      "features": [
+        "male gelada with a shaggy mantle",
+        "bare chest patch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Semien_Mountains_9.jpg",
+      "title": "Semien Mountains 9.jpg",
+      "author": "Hulivili",
+      "licence": "CC BY 2.0",
+      "attribution": "Semien Mountains 9.jpg — Hulivili, CC BY 2.0",
+      "features": [
+        "steep broken cliff edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Simien_National_Park.jpg",
+      "title": "Simien National Park.jpg",
+      "author": "Readaroo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Simien National Park.jpg — Readaroo, CC BY-SA 4.0",
+      "features": [
+        "steep broken cliff edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

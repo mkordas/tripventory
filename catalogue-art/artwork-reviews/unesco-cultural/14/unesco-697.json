@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-697",
+    "svgSha256": "c7c7acab321643fc206e7a8702ef80711bfd2dbb35de68a8d9fd58b08f1ebc64",
+    "placeSha256": "eceab8ddb84c0b877b8406e89d88933d82b0f70cc8775fffb97763e754f19e70",
+    "briefSha256": "6b4de3e6de5611aa83daf8d093f79118e9681ffba21de44736616530438006c5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "deca3e40c13883b4878f781653aea9366bc6ace68cd1976b668afab71410f806",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8368298368298368,
+        "nearestArtKey": "sight-senso-ji",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two unequal Jelling stones with a broad angular right stone",
+            "white gabled porch with a round light over a dark door",
+            "sloping church roof"
+        ],
+        "notes": "A narrow left stone and wider angular right stone flank the approach to a white gabled porch. A round light sits above its dark doorway under the sloping church roof.",
+        "inputBinding": [
+            "c7c7acab321643fc206e7a8702ef80711bfd2dbb35de68a8d9fd58b08f1ebc64",
+            "eceab8ddb84c0b877b8406e89d88933d82b0f70cc8775fffb97763e754f19e70",
+            "6b4de3e6de5611aa83daf8d093f79118e9681ffba21de44736616530438006c5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "deca3e40c13883b4878f781653aea9366bc6ace68cd1976b668afab71410f806",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jelling Mounds, Runic Stones and Church",
+                    "The par force hunting landscape in North Zealand",
+                    "Kronborg Castle",
+                    "Viking-Age Ring Fortresses",
+                    "Roskilde Cathedral"
+                ],
+                "selectedCandidate": "Jelling Mounds, Runic Stones and Church",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Jelling Mounds, Runic Stones and Church",
+                "inputBinding": [
+                    "c7c7acab321643fc206e7a8702ef80711bfd2dbb35de68a8d9fd58b08f1ebc64",
+                    "eceab8ddb84c0b877b8406e89d88933d82b0f70cc8775fffb97763e754f19e70",
+                    "6b4de3e6de5611aa83daf8d093f79118e9681ffba21de44736616530438006c5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "deca3e40c13883b4878f781653aea9366bc6ace68cd1976b668afab71410f806",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2ac795dbbc3988b734b382a722b7ae4030d9779f8b6013b11d9ed13c42bc5f8a"
+            }
+        ]
+    }
+}

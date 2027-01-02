@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-543",
+    "svgSha256": "3c0cb585d3d5dffa0862482086320b71e7448b4f4ad4dbf488b24fed50469761",
+    "placeSha256": "8d7372a43c0009818853c8f7d5a434fb3840640e047686f623652f6e6d9e42e5",
+    "briefSha256": "7354d91cece6875cb12f4672b4d3abdcc5b42251d00ec2133a50597e061d7698",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "39d82b2268560b33e396e12cfc0fd70583a5083d5e2ecf478089173e13b49985",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6535626535626535,
+        "nearestArtKey": "unesco-750",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "short stout tiled minaret with flat rim",
+            "alternating turquoise and patterned bands",
+            "narrow lane between high wall and arcade"
+        ],
+        "notes": "The broad flat-ended tower has turquoise strips alternating with diamond bands. A high plain wall faces the low arcade across the tapering lane.",
+        "inputBinding": [
+            "3c0cb585d3d5dffa0862482086320b71e7448b4f4ad4dbf488b24fed50469761",
+            "8d7372a43c0009818853c8f7d5a434fb3840640e047686f623652f6e6d9e42e5",
+            "7354d91cece6875cb12f4672b4d3abdcc5b42251d00ec2133a50597e061d7698",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "39d82b2268560b33e396e12cfc0fd70583a5083d5e2ecf478089173e13b49985",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Registan, Samarkand",
+                    "Itchan Kala",
+                    "Silk Roads: Zarafshan-Karakum Corridor",
+                    "Historic Centre of Shakhrisyabz",
+                    "Historic Centre of Bukhara"
+                ],
+                "selectedCandidate": "Itchan Kala",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "Itchan Kala",
+                "inputBinding": [
+                    "3c0cb585d3d5dffa0862482086320b71e7448b4f4ad4dbf488b24fed50469761",
+                    "8d7372a43c0009818853c8f7d5a434fb3840640e047686f623652f6e6d9e42e5",
+                    "7354d91cece6875cb12f4672b4d3abdcc5b42251d00ec2133a50597e061d7698",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "39d82b2268560b33e396e12cfc0fd70583a5083d5e2ecf478089173e13b49985",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "332d7011db0543c89b7c1551c4c4fd71b869916434781c1add66e05b09655afe"
+            }
+        ]
+    }
+}

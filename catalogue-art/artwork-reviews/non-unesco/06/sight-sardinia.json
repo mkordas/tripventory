@@ -1,0 +1,128 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-sardinia",
+    "svgSha256": "75bddb2182ea3a3649ae5a1741bbed7b1b18257b7c8de40f62d0c5a0ad00c158",
+    "placeSha256": "edb73c497d907f4b4f2d1eb56cc52d6c0c2c533f6586c5a58c48bbf73d700168",
+    "briefSha256": "439707d5debec12229ebf60ee1191340986a352f044dc7f0f0ce2bd9e8247b02",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "02da99dc56ca7268a9333b2b63f99eb01b059fe75cffaf882cb9f866453b310a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/italy6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8279883381924198,
+        "nearestArtKey": "sight-tonga-tongatapu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "limestone needle",
+            "rocky cove",
+            "turquoise water"
+        ],
+        "notes": "A slender pale rock spire rises above scrub and the broken limestone edge of the cove. Turquoise water extends beneath the dark shoreline recess.",
+        "inputBinding": [
+            "75bddb2182ea3a3649ae5a1741bbed7b1b18257b7c8de40f62d0c5a0ad00c158",
+            "edb73c497d907f4b4f2d1eb56cc52d6c0c2c533f6586c5a58c48bbf73d700168",
+            "439707d5debec12229ebf60ee1191340986a352f044dc7f0f0ce2bd9e8247b02",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "02da99dc56ca7268a9333b2b63f99eb01b059fe75cffaf882cb9f866453b310a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sicily",
+                    "Mallorca",
+                    "Corsica",
+                    "Malta",
+                    "Sardinia"
+                ],
+                "selectedCandidate": "Corsica",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Sardinia",
+                "inputBinding": [
+                    "d2b2c258a661891033798f46d4d8e684ec43c505495ca031a0b7cd8c61223101",
+                    "edb73c497d907f4b4f2d1eb56cc52d6c0c2c533f6586c5a58c48bbf73d700168",
+                    "439707d5debec12229ebf60ee1191340986a352f044dc7f0f0ce2bd9e8247b02",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "02da99dc56ca7268a9333b2b63f99eb01b059fe75cffaf882cb9f866453b310a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6e05a45e8352f3b1248225c2d170f02ebdd185779bd613dd56135e7cd2c9f0a5"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Corsica",
+                    "Sardinia",
+                    "Mallorca",
+                    "Sicily",
+                    "Malta"
+                ],
+                "selectedCandidate": "Sardinia",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06b",
+                "testId": "g4-1f5c549deb4e",
+                "expectedAnswer": "Sardinia",
+                "inputBinding": [
+                    "bc5611c39e444cb804295ca419b5796a8138d9c216923e7ef53ffc706b3fff4a",
+                    "edb73c497d907f4b4f2d1eb56cc52d6c0c2c533f6586c5a58c48bbf73d700168",
+                    "439707d5debec12229ebf60ee1191340986a352f044dc7f0f0ce2bd9e8247b02",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "02da99dc56ca7268a9333b2b63f99eb01b059fe75cffaf882cb9f866453b310a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "08f17319c55b0bebdb77fc874db41b058d64e84ad08745a635b5f8914d325687"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mallorca",
+                    "Sardinia",
+                    "Sicily",
+                    "Corsica",
+                    "Malta"
+                ],
+                "selectedCandidate": "Sardinia",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Sardinia",
+                "inputBinding": [
+                    "75bddb2182ea3a3649ae5a1741bbed7b1b18257b7c8de40f62d0c5a0ad00c158",
+                    "edb73c497d907f4b4f2d1eb56cc52d6c0c2c533f6586c5a58c48bbf73d700168",
+                    "439707d5debec12229ebf60ee1191340986a352f044dc7f0f0ce2bd9e8247b02",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "02da99dc56ca7268a9333b2b63f99eb01b059fe75cffaf882cb9f866453b310a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3f3ce6d602ab4ee6fc9a87aeb490f2f64131a9c4d06c51f2d684260757606b76"
+            }
+        ]
+    }
+}

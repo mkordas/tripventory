@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-prambanan",
+  "placeSha256": "b1d332e38433407a882ae53d47cca0e780a4caed7271effd5eea47c513ae6083",
+  "briefSha256": "93e347fe563abe3366c281a2879228611c6b8ae3d175536db9e978f5d65a04d4",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Candi_Prambanan%3B_candi_Hindu_terindah_di_Asia_Tenggara.jpg",
+      "title": "Candi Prambanan; candi Hindu terindah di Asia Tenggara.jpg",
+      "author": "Anggara Wikan Prasetya",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Candi Prambanan; candi Hindu terindah di Asia Tenggara.jpg — Anggara Wikan Prasetya, CC BY-SA 4.0",
+      "features": [
+        "high pointed temple between two smaller spires",
+        "dense stepped tiers of stone pinnacles"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shiva_Temple_of_Prambanan_in_Java_Indonesia.jpg",
+      "title": "Shiva Temple of Prambanan in Java Indonesia.jpg",
+      "author": "Gunawan Kartapranata",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Shiva Temple of Prambanan in Java Indonesia.jpg — Gunawan Kartapranata, CC BY-SA 4.0",
+      "features": [
+        "dense stepped tiers of stone pinnacles",
+        "stair rising to a recessed doorway"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg",
+      "title": "Yogyakarta Indonesia Prambanan-temple-complex-02.jpg",
+      "author": "CEphoto, Uwe Aranas",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Yogyakarta Indonesia Prambanan-temple-complex-02.jpg — CEphoto, Uwe Aranas, CC BY-SA 3.0",
+      "features": [
+        "high pointed temple between two smaller spires",
+        "dense stepped tiers of stone pinnacles"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

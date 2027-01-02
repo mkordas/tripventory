@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-293",
+    "svgSha256": "f4adb8260214f20d281d575536f7677a151ffeeacf02cda401a93db5aae3850c",
+    "placeSha256": "333813b7a6ef4c47e3e8143e38d8f0f9580b18b8d4cb73522dbfa84e31af1640",
+    "briefSha256": "bd1eda1da194439e50c5bb5ce40611a4b1636e957c94deb9a77698fa6596496e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2aa04bf6858a8957768b7bc654cb4e94ee0e236f5dbaceb2bffa4f3f5bbb462c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6862745098039216,
+        "nearestArtKey": "sight-santorini",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "receding row of stone arches",
+            "square end pier and slender interior columns",
+            "open street between ruins"
+        ],
+        "notes": "Arches recede from the square end pier on slender columns. A broad street separates the arcade from the broken masonry opposite.",
+        "inputBinding": [
+            "f4adb8260214f20d281d575536f7677a151ffeeacf02cda401a93db5aae3850c",
+            "333813b7a6ef4c47e3e8143e38d8f0f9580b18b8d4cb73522dbfa84e31af1640",
+            "bd1eda1da194439e50c5bb5ce40611a4b1636e957c94deb9a77698fa6596496e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2aa04bf6858a8957768b7bc654cb4e94ee0e236f5dbaceb2bffa4f3f5bbb462c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Baalbek",
+                    "Mount Amel Castles",
+                    "Byblos",
+                    "Anjar",
+                    "Ouadi Qadisha (the Holy Valley) and the Forest of the Cedars of God (Horsh Arz el-Rab)"
+                ],
+                "selectedCandidate": "Anjar",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Anjar",
+                "inputBinding": [
+                    "f4adb8260214f20d281d575536f7677a151ffeeacf02cda401a93db5aae3850c",
+                    "333813b7a6ef4c47e3e8143e38d8f0f9580b18b8d4cb73522dbfa84e31af1640",
+                    "bd1eda1da194439e50c5bb5ce40611a4b1636e957c94deb9a77698fa6596496e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2aa04bf6858a8957768b7bc654cb4e94ee0e236f5dbaceb2bffa4f3f5bbb462c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cc1da60d403b88cf15948767c7fafe5bc173e7c65eaa89160aaee0576dd8ea4a"
+            }
+        ]
+    }
+}

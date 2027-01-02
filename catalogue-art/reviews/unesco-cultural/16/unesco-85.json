@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-85",
+  "placeSha256": "85daac412de576cd42ba6f397962b82023ba58c1d170eb8b1f9324ea6e60ce20",
+  "briefSha256": "31d1e43197ebfe25086c17c07986c2a1d96a08933c934071d8bfc895ebcba550",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "85-011",
+    "rationale": "Lascaux (Montignac) (85bis-011, pinned 85-011) — The opposing horns reach into the curved vault above smaller runs of pigment."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lascaux_painting.jpg",
+      "title": "Lascaux painting.jpg",
+      "author": "EU",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lascaux painting.jpg — EU, CC BY-SA 3.0",
+      "features": [
+        "two opposing horned heads outlined on uneven rock",
+        "long tapering horns above pale muzzles",
+        "ochre animals below the larger outlines"
+      ],
+      "representativeComponent": "Lascaux (Montignac) (85bis-011, pinned 85-011)",
+      "componentScope": "COMPONENT",
+      "componentRef": "85-011"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lascaux_II%2C_Salle_des_taureaux-4970.jpg",
+      "title": "Lascaux II, Salle des taureaux-4970.jpg",
+      "author": "Elke Wetzig (User:Elya)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lascaux II, Salle des taureaux-4970.jpg — Elke Wetzig (User:Elya), CC BY-SA 4.0",
+      "features": [
+        "two opposing horned heads outlined on uneven rock",
+        "ochre animals below the larger outlines"
+      ],
+      "representativeComponent": "Lascaux (Montignac) (85bis-011, pinned 85-011)",
+      "componentScope": "COMPONENT",
+      "componentRef": "85-011"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lascaux_II.jpg",
+      "title": "Lascaux II.jpg",
+      "author": "Jack Versloot",
+      "licence": "CC BY 2.0",
+      "attribution": "Lascaux II.jpg — Jack Versloot, CC BY 2.0",
+      "features": [
+        "ochre animals below the larger outlines"
+      ],
+      "representativeComponent": "Lascaux (Montignac) (85bis-011, pinned 85-011)",
+      "componentScope": "COMPONENT",
+      "componentRef": "85-011"
+    }
+  ]
+}

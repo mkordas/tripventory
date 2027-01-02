@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-978",
+    "svgSha256": "09e8812d83c5aff3d8eb81af44bc1c147b145fd107f7073fe8aa1df4ede3690e",
+    "placeSha256": "cc6ec6204b00750aa99c61ab539cb1cb6f1f39c5b49fca95c6b969c5102a9ef5",
+    "briefSha256": "2e8ed2f8cdf76dd34d3acb78cfd4b45a0cb21ada011ad2fdfc9bb08940c78159",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "03318a186f070cf2bb405c9f5125333be69230bb1be5524f9c006633c0958fa7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8453038674033149,
+        "nearestArtKey": "unesco-1295",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rocky summit with a low rampart and small lighthouse",
+            "long angled sea defences",
+            "pedimented church below the rock"
+        ],
+        "notes": "A small lighthouse and low rampart crown the rock. Angled sea walls extend left from the pedimented church below.",
+        "inputBinding": [
+            "09e8812d83c5aff3d8eb81af44bc1c147b145fd107f7073fe8aa1df4ede3690e",
+            "cc6ec6204b00750aa99c61ab539cb1cb6f1f39c5b49fca95c6b969c5102a9ef5",
+            "2e8ed2f8cdf76dd34d3acb78cfd4b45a0cb21ada011ad2fdfc9bb08940c78159",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "03318a186f070cf2bb405c9f5125333be69230bb1be5524f9c006633c0958fa7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "rocky summit with a low rampart and small lighthouse",
+                    "tiled monastic roofs perched on a narrow rock summit",
+                    "broad grass mound over a rectangular entrance",
+                    "rugged Mytikas summit crest with adjoining rocky peaks",
+                    "single high-arched stone Zagori bridge"
+                ],
+                "selectedCandidate": "rocky summit with a low rampart and small lighthouse",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "rocky summit with a low rampart and small lighthouse",
+                "inputBinding": [
+                    "09e8812d83c5aff3d8eb81af44bc1c147b145fd107f7073fe8aa1df4ede3690e",
+                    "cc6ec6204b00750aa99c61ab539cb1cb6f1f39c5b49fca95c6b969c5102a9ef5",
+                    "2e8ed2f8cdf76dd34d3acb78cfd4b45a0cb21ada011ad2fdfc9bb08940c78159",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "03318a186f070cf2bb405c9f5125333be69230bb1be5524f9c006633c0958fa7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "39a6016ec7f8d321a41632c4d920a6f82b46cee23631b3bdbf6f59b37fed71b3"
+            }
+        ]
+    }
+}

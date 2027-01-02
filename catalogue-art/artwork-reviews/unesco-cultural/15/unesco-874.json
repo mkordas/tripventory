@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-874",
+    "svgSha256": "c877dff219c5f44bc3af92bfaaf10af74a73627c3115b77cb04b3c5eb511cb6a",
+    "placeSha256": "d4aa052d19cfa417ae0a6285abc39dfa757ae4fd3400a1250551e7292398efcd",
+    "briefSha256": "02ad5ae0d596c51405deb2ac6afa4ea2f91ca5b08b657f0dadc236ae7d5dd833",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5e404288dc8b6a4dd1bb4b8bb81afb812ed0075e1e063996b5916500766ecfcd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8472505091649695,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "scooped granite shelter beneath a projecting brow",
+            "narrow second cavity to the right",
+            "faint reddish pigment on the stone"
+        ],
+        "notes": "An overhanging brow shelters the broad left hollow with a small red pigment patch. A projecting ridge separates the narrower right cavity.",
+        "inputBinding": [
+            "c877dff219c5f44bc3af92bfaaf10af74a73627c3115b77cb04b3c5eb511cb6a",
+            "d4aa052d19cfa417ae0a6285abc39dfa757ae4fd3400a1250551e7292398efcd",
+            "02ad5ae0d596c51405deb2ac6afa4ea2f91ca5b08b657f0dadc236ae7d5dd833",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5e404288dc8b6a4dd1bb4b8bb81afb812ed0075e1e063996b5916500766ecfcd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "dense date palms with spreading feathered crowns",
+                    "square brick tower with paired double bell openings",
+                    "scooped granite shelter beneath a projecting brow",
+                    "helical stone shafts branching directly into vault ribs",
+                    "stacked projecting wooden balconies on a tall house"
+                ],
+                "selectedCandidate": "scooped granite shelter beneath a projecting brow",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "scooped granite shelter beneath a projecting brow",
+                "inputBinding": [
+                    "c877dff219c5f44bc3af92bfaaf10af74a73627c3115b77cb04b3c5eb511cb6a",
+                    "d4aa052d19cfa417ae0a6285abc39dfa757ae4fd3400a1250551e7292398efcd",
+                    "02ad5ae0d596c51405deb2ac6afa4ea2f91ca5b08b657f0dadc236ae7d5dd833",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5e404288dc8b6a4dd1bb4b8bb81afb812ed0075e1e063996b5916500766ecfcd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a0f07de6d23aefd0673809b5e13cb9e0e3c38125f30f93e430c490d973aa1efa"
+            }
+        ]
+    }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1099",
+  "placeSha256": "2dd9535f6b9ed609a2eb1fd64a4601277b2db1f3fa4088193501ed5d4ce9b033",
+  "briefSha256": "a3bc165ddc9afe7f35d2eb99e2ad97a3166298111fd60d90b4f08f0127f83546",
+  "author": "Codex /root/south10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:UP_rhino.JPG",
+      "title": "UP rhino.JPG",
+      "author": "Sian Tiley-Nel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "UP rhino.JPG — Sian Tiley-Nel, CC BY-SA 4.0",
+      "features": [
+        "golden rhinoceros artefact",
+        "single forward horn and raised tail"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MapungubweHill.jpg",
+      "title": "MapungubweHill.jpg",
+      "author": "JJ van Zyl",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "MapungubweHill.jpg — JJ van Zyl, CC BY-SA 3.0",
+      "features": [
+        "low rocky hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

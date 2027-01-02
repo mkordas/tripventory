@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1508",
+    "svgSha256": "47f7bbec24fce24b5e19392ac712cff731f6f156ca50002c1ee79a1688edbc0a",
+    "placeSha256": "b39d9b72d290d409859e8acbe41b97d95535560a033c80176958a4edbd458261",
+    "briefSha256": "b6a7e570e3a476021adf5b7b42e98c5a0c4aa00c888cebea275060acc3c3715b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1f50e4e277f1d5a24ad725d0fc452e6ac979730a40d6b84a6bfd246b9e9f8ed2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8272727272727273,
+        "nearestArtKey": "sight-acropolis",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pale vertical limestone face divided by dark fissures",
+            "scattered red pigment bands on the rock",
+            "dense riverside vegetation above a narrow waterline"
+        ],
+        "notes": "Dark clefts split the pale vertical rock, with scattered groups of red marks on its face. Dense greenery separates the cliff from a narrow river strip.",
+        "inputBinding": [
+            "47f7bbec24fce24b5e19392ac712cff731f6f156ca50002c1ee79a1688edbc0a",
+            "b39d9b72d290d409859e8acbe41b97d95535560a033c80176958a4edbd458261",
+            "b6a7e570e3a476021adf5b7b42e98c5a0c4aa00c888cebea275060acc3c3715b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1f50e4e277f1d5a24ad725d0fc452e6ac979730a40d6b84a6bfd246b9e9f8ed2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pale vertical limestone face divided by dark fissures",
+                    "curving ribbons of water wrapped around a projecting ridge",
+                    "overlapping steep grey village roofs within the old tea landscape",
+                    "tall square diaolou with a projecting rooftop balcony",
+                    "high masonry gateway with one narrow arched passage"
+                ],
+                "selectedCandidate": "pale vertical limestone face divided by dark fissures",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "pale vertical limestone face divided by dark fissures",
+                "inputBinding": [
+                    "47f7bbec24fce24b5e19392ac712cff731f6f156ca50002c1ee79a1688edbc0a",
+                    "b39d9b72d290d409859e8acbe41b97d95535560a033c80176958a4edbd458261",
+                    "b6a7e570e3a476021adf5b7b42e98c5a0c4aa00c888cebea275060acc3c3715b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1f50e4e277f1d5a24ad725d0fc452e6ac979730a40d6b84a6bfd246b9e9f8ed2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7f2263bfcfef08e1a6124a2a9ef8586f3afed234d42018b8bec3e44544301f08"
+            }
+        ]
+    }
+}

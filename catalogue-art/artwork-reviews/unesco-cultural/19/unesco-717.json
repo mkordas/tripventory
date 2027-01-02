@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-717",
+    "svgSha256": "9341f3e230825ad6271c016a50089b59b6e641eeef696bfd349f287966fd1d5e",
+    "placeSha256": "fdcc21c23974d6099786a8268d2cf87c72c1f4f839ca2b332bc1739d4a080835",
+    "briefSha256": "ce2567581eb577f468e291faa8223aba6a597f459e477c92c91f906d42caf2bb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5b0b34e41bfa2cbcb67a69a6710f3d43d8cb3e280450e015691c0eb962d61bfe",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7390029325513197,
+        "nearestArtKey": "unesco-495",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "shell of paving divided by radial seams",
+            "slender Torre del Mangia with a pale double crown",
+            "stepped brick Palazzo Pubblico"
+        ],
+        "notes": "Pale radial seams divide the shell-shaped paving below the stepped brick palace. The slender clock tower rises at left to a pale two-stage crown.",
+        "inputBinding": [
+            "9341f3e230825ad6271c016a50089b59b6e641eeef696bfd349f287966fd1d5e",
+            "fdcc21c23974d6099786a8268d2cf87c72c1f4f839ca2b332bc1739d4a080835",
+            "ce2567581eb577f468e291faa8223aba6a597f459e477c92c91f906d42caf2bb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5b0b34e41bfa2cbcb67a69a6710f3d43d8cb3e280450e015691c0eb962d61bfe",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of San Gimignano",
+                    "Historic Centre of the City of Pienza",
+                    "Florence Cathedral",
+                    "Historic Centre of Siena",
+                    "Val d'Orcia"
+                ],
+                "selectedCandidate": "Historic Centre of Siena",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Historic Centre of Siena",
+                "inputBinding": [
+                    "9341f3e230825ad6271c016a50089b59b6e641eeef696bfd349f287966fd1d5e",
+                    "fdcc21c23974d6099786a8268d2cf87c72c1f4f839ca2b332bc1739d4a080835",
+                    "ce2567581eb577f468e291faa8223aba6a597f459e477c92c91f906d42caf2bb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5b0b34e41bfa2cbcb67a69a6710f3d43d8cb3e280450e015691c0eb962d61bfe",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9e51d2567411351050de387e6c54695dde803f477f57732b7f4540b824d79eed"
+            }
+        ]
+    }
+}

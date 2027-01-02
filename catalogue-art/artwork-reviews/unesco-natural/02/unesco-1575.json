@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1575",
+    "svgSha256": "1d04eea6523a4aae3e62ff3e46b9c925470d794a69313315d6e59c9ae1f7f596",
+    "placeSha256": "327840e0fc0cf9e7b554970e8b4a062a3e896d15ee3fb8179a50e9a8925681bc",
+    "briefSha256": "d6e23ee93d5f4b5a0f69ab7493766dde6e16b6a3de765cec6942c7899a0add89",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "035a1e8be9cc80f314453e876981a8481fade51dc6d934ad29efa56925bcd519",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8418491484184915,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rust and dark bands of Barberton iron formation",
+            "rounded greenstone belt ridges"
+        ],
+        "notes": "Rust and dark seams cross the chipped rock diagonally below two rounded green ridge tops.",
+        "inputBinding": [
+            "1d04eea6523a4aae3e62ff3e46b9c925470d794a69313315d6e59c9ae1f7f596",
+            "327840e0fc0cf9e7b554970e8b4a062a3e896d15ee3fb8179a50e9a8925681bc",
+            "d6e23ee93d5f4b5a0f69ab7493766dde6e16b6a3de765cec6942c7899a0add89",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "035a1e8be9cc80f314453e876981a8481fade51dc6d934ad29efa56925bcd519",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "iSimangaliso Wetland Park – Maputo National Park",
+                    "Cape Floral Region Protected Areas",
+                    "Kruger National Park",
+                    "Vredefort Dome",
+                    "Barberton Makhonjwa Mountains"
+                ],
+                "selectedCandidate": "Barberton Makhonjwa Mountains",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Barberton Makhonjwa Mountains",
+                "inputBinding": [
+                    "1d04eea6523a4aae3e62ff3e46b9c925470d794a69313315d6e59c9ae1f7f596",
+                    "327840e0fc0cf9e7b554970e8b4a062a3e896d15ee3fb8179a50e9a8925681bc",
+                    "d6e23ee93d5f4b5a0f69ab7493766dde6e16b6a3de765cec6942c7899a0add89",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "035a1e8be9cc80f314453e876981a8481fade51dc6d934ad29efa56925bcd519",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9c32636de1978091381db30e88cd2d97ad60c2d1faf968ce893a41c58b5f0f8b"
+            }
+        ]
+    }
+}

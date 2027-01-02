@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-974",
+    "svgSha256": "f1f40df23f868f3ef1db1e07893b326b32034e959bedc0c6457a78754e7fcd61",
+    "placeSha256": "5f517c0b1925ad14313b5067b4de4f4933e134981203655fd18c48ed448fbc6f",
+    "briefSha256": "994a3fcb5ba117d688e0f37e7c1b8ca535c1992930fd209be149c822ce492ac1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "056b3b20d373c29f275a58d023805c3d3af443bbde52a4db18f921315c9b9388",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8078817733990148,
+        "nearestArtKey": "unesco-269",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square crossing tower with a steep pyramidal cap",
+            "pale stepped nave and aisle under separate tiled roofs",
+            "bands of low field crops"
+        ],
+        "notes": "A steep pyramid caps the square tower on the right. Separate red roofs step down from the nave to the long aisle, with spreading crop rows below.",
+        "inputBinding": [
+            "f1f40df23f868f3ef1db1e07893b326b32034e959bedc0c6457a78754e7fcd61",
+            "5f517c0b1925ad14313b5067b4de4f4933e134981203655fd18c48ed448fbc6f",
+            "994a3fcb5ba117d688e0f37e7c1b8ca535c1992930fd209be149c822ce492ac1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "056b3b20d373c29f275a58d023805c3d3af443bbde52a4db18f921315c9b9388",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Caves and Ice Age Art in the Swabian Jura",
+                    "Monastic Island of Reichenau",
+                    "Neuschwanstein Castle",
+                    "Pilgrimage Church of Wies",
+                    "Prehistoric Pile Dwellings around the Alps"
+                ],
+                "selectedCandidate": "Monastic Island of Reichenau",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Monastic Island of Reichenau",
+                "inputBinding": [
+                    "f1f40df23f868f3ef1db1e07893b326b32034e959bedc0c6457a78754e7fcd61",
+                    "5f517c0b1925ad14313b5067b4de4f4933e134981203655fd18c48ed448fbc6f",
+                    "994a3fcb5ba117d688e0f37e7c1b8ca535c1992930fd209be149c822ce492ac1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "056b3b20d373c29f275a58d023805c3d3af443bbde52a4db18f921315c9b9388",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "802efda9d411f591f5e39c8b782831c6d8947abd4059e6e5e03f1058319e83ee"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-okinawa",
+    "svgSha256": "5e1e029ebb894456821740df76c468f9a91b758d106c1cc5a9904af78a54d08d",
+    "placeSha256": "46c24e4fd57cf717f15676c2d5818bdee921174c925aecec75c965978b537efe",
+    "briefSha256": "d90c197b7a6b655ddf01ca960b7bb0cedd1dc0c21e75549a85ee62bcf3ed1213",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b553fcad507634d501346940a5985cce3de39866441d4f442af3536cca348498",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/asia3",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8152492668621701,
+        "nearestArtKey": "sight-namib",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "undercut limestone cliff projecting over the sea",
+            "low grassy cap",
+            "clear turquoise water at the cliff foot"
+        ],
+        "notes": "The grass runs low across the projecting limestone. Turquoise sea is visible under the overhang and along its foot, combining the profile and water views of Manzamo.",
+        "inputBinding": [
+            "5e1e029ebb894456821740df76c468f9a91b758d106c1cc5a9904af78a54d08d",
+            "46c24e4fd57cf717f15676c2d5818bdee921174c925aecec75c965978b537efe",
+            "d90c197b7a6b655ddf01ca960b7bb0cedd1dc0c21e75549a85ee62bcf3ed1213",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b553fcad507634d501346940a5985cce3de39866441d4f442af3536cca348498",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ee2121d5ca9",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Borneo",
+                    "Okinawa",
+                    "Hokkaido",
+                    "Palawan",
+                    "Jeju"
+                ],
+                "selectedCandidate": "Okinawa",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Okinawa",
+                "inputBinding": [
+                    "5e1e029ebb894456821740df76c468f9a91b758d106c1cc5a9904af78a54d08d",
+                    "46c24e4fd57cf717f15676c2d5818bdee921174c925aecec75c965978b537efe",
+                    "d90c197b7a6b655ddf01ca960b7bb0cedd1dc0c21e75549a85ee62bcf3ed1213",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b553fcad507634d501346940a5985cce3de39866441d4f442af3536cca348498",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7d7e2371678a022fee6194a626eac25a1c72866a925ad6b21ff3deb94d18feab"
+            }
+        ]
+    }
+}

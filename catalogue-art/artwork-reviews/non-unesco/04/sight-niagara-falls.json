@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-niagara-falls",
+    "svgSha256": "56b75b78eb08287230a5ab7a77187beab52be478167d03bf07a50165e27a3d9d",
+    "placeSha256": "bb1c9d97a5878a6b3d4faf81668aeceadfc0e093899e5137cdcf0a69e55ddf58",
+    "briefSha256": "a04ddb190ccf5f5df5b7ea6bdb34597253ed7431ae30deb8e0abfdba339bafd3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5071897faeaf26f099ee411f3540260139698c5889085d32a5cf0fa2c37db8b7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8325581395348837,
+        "nearestArtKey": "sight-jog-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad curving lip",
+            "white vertical curtain of water",
+            "dense plume of spray"
+        ],
+        "notes": "The brink wraps around a central spray plume. White vertical streams remain visible on both sides of the mist, preserving the Horseshoe Falls curve.",
+        "inputBinding": [
+            "56b75b78eb08287230a5ab7a77187beab52be478167d03bf07a50165e27a3d9d",
+            "bb1c9d97a5878a6b3d4faf81668aeceadfc0e093899e5137cdcf0a69e55ddf58",
+            "a04ddb190ccf5f5df5b7ea6bdb34597253ed7431ae30deb8e0abfdba339bafd3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5071897faeaf26f099ee411f3540260139698c5889085d32a5cf0fa2c37db8b7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide rectangular water curtain",
+                    "upper and lower waterfall drops",
+                    "two successive waterfall tiers",
+                    "broad low turbulent cascades",
+                    "broad curving lip"
+                ],
+                "selectedCandidate": "broad curving lip",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "broad curving lip",
+                "inputBinding": [
+                    "56b75b78eb08287230a5ab7a77187beab52be478167d03bf07a50165e27a3d9d",
+                    "bb1c9d97a5878a6b3d4faf81668aeceadfc0e093899e5137cdcf0a69e55ddf58",
+                    "a04ddb190ccf5f5df5b7ea6bdb34597253ed7431ae30deb8e0abfdba339bafd3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5071897faeaf26f099ee411f3540260139698c5889085d32a5cf0fa2c37db8b7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0b6301ab7e0a4d779d621ed8a79052d5e36d2008a0e078710b256722f61b9c7b"
+            }
+        ]
+    }
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-719",
+  "placeSha256": "4059964887980ec177361d7c4923b4befc8b1ce3b688933c5b7f23104e62702b",
+  "briefSha256": "e395e0d35cf1468242c336eda3df4c0826cf99fcba8bbd8b4ec3085653ea3b05",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "719-002",
+    "rationale": "Pechoro-Ilychskiy Nature Reserve — A dark band of uninterrupted forest follows the upper Pechora beneath a low flat ridge."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%87%D0%BE%D1%80%D0%BE-%D0%98%D0%BB%D1%8B%D1%87%D1%81%D0%BA%D0%B8%D0%B9_%D0%B7%D0%B0%D0%BF%D0%BE%D0%B2%D0%B5%D0%B4%D0%BD%D0%B8%D0%BA._%D0%92%D0%B5%D1%80%D1%85%D0%BE%D0%B2%D1%8C%D1%8F_%D0%9F%D0%B5%D1%87%D0%BE%D1%80%D1%8B_%D0%B8_%D0%B3%D0%BE%D1%80%D0%B0_%D0%9C%D0%B5%D0%B4%D0%B2%D0%B5%D0%B6%D0%B8%D0%B9_%D0%BA%D0%B0%D0%BC%D0%B5%D0%BD%D1%8C.jpg",
+      "title": "Печоро-Илычский заповедник. Верховья Печоры и гора Медвежий камень.jpg",
+      "author": "Таша Сибирцева",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Печоро-Илычский заповедник. Верховья Печоры и гора Медвежий камень.jpg — Таша Сибирцева, CC BY-SA 4.0",
+      "features": [
+        "continuous canopy of spired boreal conifers",
+        "low stepped ridge",
+        "gravel riverbank"
+      ],
+      "representativeComponent": "Pechoro-Ilychskiy Nature Reserve",
+      "componentScope": "COMPONENT",
+      "componentRef": "719-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D0%BA%D0%B0%D1%82_%D0%BD%D0%B0%D0%B4_%D1%82%D0%B0%D0%B9%D0%B3%D0%BE%D0%B9_%D0%9F%D0%B5%D1%87%D0%BE%D1%80%D0%BE-%D0%98%D0%BB%D1%8B%D1%87%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B7%D0%B0%D0%BF%D0%BE%D0%B2%D0%B5%D0%B4%D0%BD%D0%B8%D0%BA%D0%B0%2C_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD_%D1%80%D0%B5%D0%BA%D0%B8_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B0%D1%8F_%D0%9F%D0%BE%D1%80%D0%BE%D0%B6%D0%BD%D1%8F%D1%8F.jpg",
+      "title": "Закат над тайгой Печоро-Илычского заповедника, район реки Большая Порожняя.jpg",
+      "author": "Таша Сибирцева",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Закат над тайгой Печоро-Илычского заповедника, район реки Большая Порожняя.jpg — Таша Сибирцева, CC BY-SA 4.0",
+      "features": [
+        "continuous canopy of spired boreal conifers"
+      ],
+      "representativeComponent": "Pechoro-Ilychskiy Nature Reserve",
+      "componentScope": "COMPONENT",
+      "componentRef": "719-002"
+    }
+  ]
+}

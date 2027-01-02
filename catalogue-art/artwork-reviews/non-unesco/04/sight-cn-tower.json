@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-cn-tower",
+    "svgSha256": "bb25bbe82677d5076ed6b6980d025ffc28ac1f0d63b03538adb97d41c9d5cd64",
+    "placeSha256": "382c4c0a1c2b8b3b4f827ab09bfec679a5c4f0438eae2c89e7661272613544f5",
+    "briefSha256": "1ac82799f7810a8ce1707b74285d5fcc1fadf5f54f06c7c89f1dc7fe1fbef00c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "92e1f3920b727d8cb39729bf67b8b25a24127c20e57b62a6a79148b6ae407f65",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.579185520361991,
+        "nearestArtKey": "sight-burj-khalifa",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tapered concrete shaft",
+            "wide tiered observation pod",
+            "upper pod and slender striped mast"
+        ],
+        "notes": "The tapered shaft carries a wide banded observation deck. A smaller upper pod and a slender striped antenna continue above it, matching the Toronto skyline view.",
+        "inputBinding": [
+            "bb25bbe82677d5076ed6b6980d025ffc28ac1f0d63b03538adb97d41c9d5cd64",
+            "382c4c0a1c2b8b3b4f827ab09bfec679a5c4f0438eae2c89e7661272613544f5",
+            "1ac82799f7810a8ce1707b74285d5fcc1fadf5f54f06c7c89f1dc7fe1fbef00c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "92e1f3920b727d8cb39729bf67b8b25a24127c20e57b62a6a79148b6ae407f65",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic District of Old Québec",
+                    "CN Tower",
+                    "Landscape of Grand Pré",
+                    "Old Town Lunenburg",
+                    "Rideau Canal"
+                ],
+                "selectedCandidate": "CN Tower",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "CN Tower",
+                "inputBinding": [
+                    "bb25bbe82677d5076ed6b6980d025ffc28ac1f0d63b03538adb97d41c9d5cd64",
+                    "382c4c0a1c2b8b3b4f827ab09bfec679a5c4f0438eae2c89e7661272613544f5",
+                    "1ac82799f7810a8ce1707b74285d5fcc1fadf5f54f06c7c89f1dc7fe1fbef00c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "92e1f3920b727d8cb39729bf67b8b25a24127c20e57b62a6a79148b6ae407f65",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c6cbdc373ab06004ab1758dff9fba41f3a4e1789409b6d61ebd17e383e0a6c21"
+            }
+        ]
+    }
+}

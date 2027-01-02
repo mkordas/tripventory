@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-310",
+  "placeSha256": "5eba5f9848cc07dd2e75201c5f7aeaf8434856588cf83d02389c14eb93d86f74",
+  "briefSha256": "9c48d6d3da82d2b282c8d6aa86e4ebf3881dcec624aa9e5036aa8e9716b23b8b",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "310-001",
+    "rationale": "Altamira (310-001) — The outline of the bison follows a low relief in the cave ceiling."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:9_Bisonte_Magdaleniense_pol%C3%ADcromo.jpg",
+      "title": "9 Bisonte Magdaleniense polícromo.jpg",
+      "author": "Museo de Altamira y D. Rodríguez",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "9 Bisonte Magdaleniense polícromo.jpg — Museo de Altamira y D. Rodríguez, CC BY-SA 3.0",
+      "features": [
+        "right-facing red bison with high shoulders and lowered head",
+        "slender dark legs beneath the heavy body",
+        "uneven ochre rock field"
+      ],
+      "representativeComponent": "Altamira (310-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "310-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:12_Vista_general_del_techo_de_pol%C3%ADcromos.jpg",
+      "title": "12 Vista general del techo de polícromos.jpg",
+      "author": "Museo de Altamira y D. Rodríguez",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "12 Vista general del techo de polícromos.jpg — Museo de Altamira y D. Rodríguez, CC BY-SA 3.0",
+      "features": [
+        "uneven ochre rock field"
+      ],
+      "representativeComponent": "Altamira (310-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "310-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reproduction_cave_of_Altamira_01.jpg",
+      "title": "Reproduction cave of Altamira 01.jpg",
+      "author": "User:MatthiasKabel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Reproduction cave of Altamira 01.jpg — User:MatthiasKabel, CC BY-SA 3.0",
+      "features": [
+        "slender dark legs beneath the heavy body",
+        "uneven ochre rock field"
+      ],
+      "representativeComponent": "Altamira (310-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "310-001"
+    }
+  ]
+}

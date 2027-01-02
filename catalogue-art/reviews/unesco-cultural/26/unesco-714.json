@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-714",
+  "placeSha256": "be25c72bb05ee0f70d59db8d743ad91770d6ba2fd7b0df2d371682ea582bfba5",
+  "briefSha256": "998872af33dbe0d9fcc1fe56f229f87f6ac5d2762a1d0ed52577a0d6e1caf5dd",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Replica_of_La_Cueva_Pintada_-_Northern_Cultures_-_National_Museum_of_Antropology_-_Mexico_2024.jpg",
+      "title": "Replica of La Cueva Pintada - Northern Cultures - National Museum of Antropology - Mexico 2024.jpg",
+      "author": "José Luiz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Replica of La Cueva Pintada - Northern Cultures - National Museum of Antropology - Mexico 2024.jpg — José Luiz, CC BY-SA 4.0",
+      "features": [
+        "ochre rock beneath a dark overhang"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:San_Francisco_de_la_Sierra_Canyon_270.jpg",
+      "title": "San Francisco de la Sierra Canyon 270.jpg",
+      "author": "Farwestern Photo by Gregg M. Erickson",
+      "licence": "CC BY 3.0",
+      "attribution": "San Francisco de la Sierra Canyon 270.jpg — Farwestern Photo by Gregg M. Erickson, CC BY 3.0",
+      "features": [
+        "broad desert canyon with a sheer flat-topped rim",
+        "branching columnar cactus"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

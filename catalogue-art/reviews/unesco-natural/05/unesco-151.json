@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-151",
+  "placeSha256": "eafb19d21ea81d67214defb8ea119418483c3b7f5d69e8ca1ea5d359540932c3",
+  "briefSha256": "1efcbd44c78e1c81a9a3553c0ae49b9e8de984008c0b23317da04a5b36da873a",
+  "author": "Codex /root/south31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "151-001",
+    "rationale": "Olympic Mountains — Bigleaf maples arch above the Hoh valley floor in the interior mountain section."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BIG_LEAF_MAPLES_HOH.jpg",
+      "title": "BIG LEAF MAPLES HOH.jpg",
+      "author": "User:Doug Dolde",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "BIG LEAF MAPLES HOH.jpg — User:Doug Dolde, CC BY-SA 3.0",
+      "features": [
+        "forking moss-covered maple trunks",
+        "long moss curtains suspended from boughs",
+        "low green forest floor"
+      ],
+      "representativeComponent": "Olympic Mountains",
+      "componentScope": "COMPONENT",
+      "componentRef": "151-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:NurseryTree.JPG",
+      "title": "NurseryTree.JPG",
+      "author": "Anastacia12182",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "NurseryTree.JPG — Anastacia12182, CC BY-SA 3.0",
+      "features": [
+        "low green forest floor"
+      ],
+      "representativeComponent": "Olympic Mountains",
+      "componentScope": "COMPONENT",
+      "componentRef": "151-001"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-353",
+    "svgSha256": "4494997d47a6d314b3b02c5f949d3e54c3ec78a97e03888bf292fb87c0f0aa62",
+    "placeSha256": "cc01d841f03758dc1b02df1af293f8dfd8c0490a332ae62ddbed273adb0e58aa",
+    "briefSha256": "d12fa0db6c37362cd877c31a9f421d454aef35d0ed2aca289e1ecc8bfbfe7134",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fbf61aff0deb947f3c211311cb39ebaf094dbc07d2951210024c3b95e0035683",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8173076923076923,
+        "nearestArtKey": "unesco-38",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "D-shaped great house ruins",
+            "circular kiva depressions among rectangular rooms",
+            "dry canyon bluff"
+        ],
+        "notes": "The straight front and curved rear form a D below a dry bluff. Dark oval kivas contrast with rectangular rooms and a central partition.",
+        "inputBinding": [
+            "4494997d47a6d314b3b02c5f949d3e54c3ec78a97e03888bf292fb87c0f0aa62",
+            "cc01d841f03758dc1b02df1af293f8dfd8c0490a332ae62ddbed273adb0e58aa",
+            "d12fa0db6c37362cd877c31a9f421d454aef35d0ed2aca289e1ecc8bfbfe7134",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fbf61aff0deb947f3c211311cb39ebaf094dbc07d2951210024c3b95e0035683",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "four carved presidential faces in granite",
+                    "stepped red adobe dwellings",
+                    "broad rock overhang above clustered sandstone rooms",
+                    "row of nine tall white block-letter structures",
+                    "D-shaped great house ruins"
+                ],
+                "selectedCandidate": "D-shaped great house ruins",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "D-shaped great house ruins",
+                "inputBinding": [
+                    "4494997d47a6d314b3b02c5f949d3e54c3ec78a97e03888bf292fb87c0f0aa62",
+                    "cc01d841f03758dc1b02df1af293f8dfd8c0490a332ae62ddbed273adb0e58aa",
+                    "d12fa0db6c37362cd877c31a9f421d454aef35d0ed2aca289e1ecc8bfbfe7134",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fbf61aff0deb947f3c211311cb39ebaf094dbc07d2951210024c3b95e0035683",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "016197230643203907cf1fc65edb4e4c6a9e78504142062dcd9c3d7a3ec8821f"
+            }
+        ]
+    }
+}

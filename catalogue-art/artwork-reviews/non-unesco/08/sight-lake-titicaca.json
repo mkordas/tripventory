@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-lake-titicaca",
+    "svgSha256": "1ee1e7198d60ae102b55e173abbbf67a1b8e624334fb2d2f67d58d3f5b43c526",
+    "placeSha256": "cfd983f934fccfa2bfb2e6cb6fbde42e95261d3674f1be9b7b9f32547f51f3e6",
+    "briefSha256": "19e80a583054af3644c37479911bbe9cfbc400eda8660cc42ac34377b0d16974",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4f783453acbebcbea4f38d90ba948d8122eea39bae679d67045986c1317283d0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peru8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8489932885906041,
+        "nearestArtKey": "sight-hekla",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "reed island and bundled reed boat",
+            "vast high-altitude lake",
+            "distant Andean horizon"
+        ],
+        "notes": "Bindings divide a long reed hull with upturned ends. Two thatched dwellings sit on a reed island behind the boat, with blue lake water below and low Andean ridges on the horizon.",
+        "inputBinding": [
+            "1ee1e7198d60ae102b55e173abbbf67a1b8e624334fb2d2f67d58d3f5b43c526",
+            "cfd983f934fccfa2bfb2e6cb6fbde42e95261d3674f1be9b7b9f32547f51f3e6",
+            "19e80a583054af3644c37479911bbe9cfbc400eda8660cc42ac34377b0d16974",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4f783453acbebcbea4f38d90ba948d8122eea39bae679d67045986c1317283d0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "white sillar volcanic-stone archways and cathedral facade",
+                    "monolithic stone Gateway of the Sun with carved lintel",
+                    "steep Huayna Picchu peak above stepped Inca terraces",
+                    "reed island and bundled reed boat",
+                    "massive tightly fitted Inca polygonal stone wall"
+                ],
+                "selectedCandidate": "reed island and bundled reed boat",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "reed island and bundled reed boat",
+                "inputBinding": [
+                    "1ee1e7198d60ae102b55e173abbbf67a1b8e624334fb2d2f67d58d3f5b43c526",
+                    "cfd983f934fccfa2bfb2e6cb6fbde42e95261d3674f1be9b7b9f32547f51f3e6",
+                    "19e80a583054af3644c37479911bbe9cfbc400eda8660cc42ac34377b0d16974",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4f783453acbebcbea4f38d90ba948d8122eea39bae679d67045986c1317283d0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "060a83b34879af48df7f85375b9342dc99c6219bae5757d12088fff3d118a56c"
+            }
+        ]
+    }
+}

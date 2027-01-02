@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-815",
+    "svgSha256": "c7d07d8babf1e16ba666ac116798c03ee1474768431fb1f449d96f1ed03613a9",
+    "placeSha256": "f66c6c7d98ed8b761bffcf4f5563cc16ec32b755f83793f75dc0b78a301de3bc",
+    "briefSha256": "e29bb9d079647cb39efa3d3a2560ab976a276240d50dcf0e6a341128ea97dcb8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "67c488a017a5fe68aced69b6200eb45ca60e41739e70902818ee975299f25c30",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8448275862068966,
+        "nearestArtKey": "unesco-902",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "column-ringed drum and shallow dome",
+            "single-storey round-arched galleries returning on both sides",
+            "open paved court"
+        ],
+        "notes": "A shallow dome now caps the column-ringed drum above a single tier of round arches. Both galleries turn forward around the open patterned paving.",
+        "inputBinding": [
+            "c7d07d8babf1e16ba666ac116798c03ee1474768431fb1f449d96f1ed03613a9",
+            "f66c6c7d98ed8b761bffcf4f5563cc16ec32b755f83793f75dc0b78a301de3bc",
+            "e29bb9d079647cb39efa3d3a2560ab976a276240d50dcf0e6a341128ea97dcb8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "67c488a017a5fe68aced69b6200eb45ca60e41739e70902818ee975299f25c30",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Town of Guanajuato and Adjacent Mines",
+                    "Hospicio Cabañas, Guadalajara",
+                    "Historic Centre of Zacatecas",
+                    "Historic Centre of Morelia",
+                    "Agave Landscape and Ancient Industrial Facilities of Tequila"
+                ],
+                "selectedCandidate": "Hospicio Cabañas, Guadalajara",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Hospicio Cabañas, Guadalajara",
+                "inputBinding": [
+                    "c7d07d8babf1e16ba666ac116798c03ee1474768431fb1f449d96f1ed03613a9",
+                    "f66c6c7d98ed8b761bffcf4f5563cc16ec32b755f83793f75dc0b78a301de3bc",
+                    "e29bb9d079647cb39efa3d3a2560ab976a276240d50dcf0e6a341128ea97dcb8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "67c488a017a5fe68aced69b6200eb45ca60e41739e70902818ee975299f25c30",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cf55d490e7a2c6b76fed33011a1e3ba92d4ae8bd637a465bc1d04193289d4615"
+            }
+        ]
+    }
+}

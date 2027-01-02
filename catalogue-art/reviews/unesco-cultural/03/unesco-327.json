@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-327",
+  "placeSha256": "27bceadced60a8787f7dacaf2c6ba1e3e4b557e0f3ee022f1ad6538f44fdd4b0",
+  "briefSha256": "aa1c3c5439d5565269b586f1f0918d7e8200a2e7b93c6ca9e1ef64b3867a9edd",
+  "author": "Codex /root/east11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2005_0416DesertPalaces0122.jpg",
+      "title": "2005 0416DesertPalaces0122.jpg",
+      "author": "Daad Dallal",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2005 0416DesertPalaces0122.jpg — Daad Dallal, CC BY-SA 4.0",
+      "features": [
+        "three adjoining rounded vault ends",
+        "dark rectangular entrance",
+        "lower domed bath wing"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20100922_qasr_amra05.JPG",
+      "title": "20100922 qasr amra05.JPG",
+      "author": "Jean Housen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "20100922 qasr amra05.JPG — Jean Housen, CC BY-SA 3.0",
+      "features": [
+        "three adjoining rounded vault ends",
+        "dark rectangular entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qusayr_Amra.jpg",
+      "title": "Qusayr Amra.jpg",
+      "author": "Daniel Case",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Qusayr Amra.jpg — Daniel Case, CC BY-SA 3.0",
+      "features": [
+        "three adjoining rounded vault ends",
+        "dark rectangular entrance",
+        "lower domed bath wing"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

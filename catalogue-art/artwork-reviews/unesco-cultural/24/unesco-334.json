@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-334",
+    "svgSha256": "ce199daa2cc96bfb38990ab506a96831c9137f4fff82e94139d2c75454b4405d",
+    "placeSha256": "2959d4a881851ac87decf1fb36231b9385298096b8ffe1c53fd4577421894006",
+    "briefSha256": "fa98ff0c983ac4d8b7ec8fb1b405dd042f4cdc6c6fcaf86d25a939359a4a7648",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c59e80edb46a9042e7934fca8503223d153d775325fc218fd6d4e116c7185b09",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8387850467289719,
+        "nearestArtKey": "unesco-347",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "twin capped belfries flanking a scrolling central gable",
+            "stair between sweeping white parapets",
+            "stone prophets on pedestals"
+        ],
+        "notes": "Twin capped towers frame a scrolling gable. The stairs rise between white parapets and stone figures raised on plinths.",
+        "inputBinding": [
+            "ce199daa2cc96bfb38990ab506a96831c9137f4fff82e94139d2c75454b4405d",
+            "2959d4a881851ac87decf1fb36231b9385298096b8ffe1c53fd4577421894006",
+            "fa98ff0c983ac4d8b7ec8fb1b405dd042f4cdc6c6fcaf86d25a939359a4a7648",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c59e80edb46a9042e7934fca8503223d153d775325fc218fd6d4e116c7185b09",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Pampulha Modern Ensemble",
+                    "Valongo Wharf Archaeological Site",
+                    "Historic Centre of the Town of Diamantina",
+                    "Historic Town of Ouro Preto",
+                    "Sanctuary of Bom Jesus do Congonhas"
+                ],
+                "selectedCandidate": "Sanctuary of Bom Jesus do Congonhas",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Sanctuary of Bom Jesus do Congonhas",
+                "inputBinding": [
+                    "ce199daa2cc96bfb38990ab506a96831c9137f4fff82e94139d2c75454b4405d",
+                    "2959d4a881851ac87decf1fb36231b9385298096b8ffe1c53fd4577421894006",
+                    "fa98ff0c983ac4d8b7ec8fb1b405dd042f4cdc6c6fcaf86d25a939359a4a7648",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c59e80edb46a9042e7934fca8503223d153d775325fc218fd6d4e116c7185b09",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5817159b861cc5b84142240772ddc2dd82db37c617cc6e7e2cd4e2c32833475f"
+            }
+        ]
+    }
+}

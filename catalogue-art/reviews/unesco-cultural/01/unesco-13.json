@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-13",
+  "placeSha256": "46c8cea508ed6a4f81cb1aad222fca7a3ba86011bf8dbdd0743a348044c8070b",
+  "briefSha256": "cca47a37624b1bdf53e3b96ab67b05b8497faa84546592b64bac34ce141848fd",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "13-001",
+    "rationale": "Gombore II-2 — Tracks of different sizes survive in a trampled surface at Gombore II-2."
+  },
+  "sources": [
+    {
+      "url": "https://www.nature.com/articles/s41598-018-21158-7/figures/2",
+      "title": "Archaeology and ichnology at Gombore II-2, Melka Kunture, Ethiopia: everyday life of a mixed-age hominin group 700,000 years ago. Figure 2",
+      "author": "Altamura F, Bennett MR, D'Août K, Gaudzinski-Windheuser S, Melis RT, Reynolds SC, Mussi M.",
+      "licence": "CC BY 4.0",
+      "attribution": "Archaeology and ichnology at Gombore II-2, Melka Kunture, Ethiopia: everyday life of a mixed-age hominin group 700,000 years ago. Figure 2 — Altamura F, Bennett MR, D'Août K, Gaudzinski-Windheuser S, Melis RT, Reynolds SC, Mussi M. 2018 doi:10.1038/s41598-018-21158-7 CC BY 4.0",
+      "features": [
+        "two schematic hominin footprint impressions",
+        "flat sediment slab"
+      ],
+      "representativeComponent": "Gombore II-2",
+      "componentScope": "COMPONENT",
+      "componentRef": "13-001"
+    },
+    {
+      "url": "https://www.nature.com/articles/s41598-018-21158-7/figures/3",
+      "title": "Archaeology and ichnology at Gombore II-2, Melka Kunture, Ethiopia: everyday life of a mixed-age hominin group 700,000 years ago. Figure 3",
+      "author": "Altamura F, Bennett MR, D'Août K, Gaudzinski-Windheuser S, Melis RT, Reynolds SC, Mussi M.",
+      "licence": "CC BY 4.0",
+      "attribution": "Archaeology and ichnology at Gombore II-2, Melka Kunture, Ethiopia: everyday life of a mixed-age hominin group 700,000 years ago. Figure 3 — Altamura F, Bennett MR, D'Août K, Gaudzinski-Windheuser S, Melis RT, Reynolds SC, Mussi M. 2018 doi:10.1038/s41598-018-21158-7 CC BY 4.0",
+      "features": [
+        "two schematic hominin footprint impressions",
+        "flat sediment slab"
+      ],
+      "representativeComponent": "Gombore II-2",
+      "componentScope": "COMPONENT",
+      "componentRef": "13-001"
+    }
+  ]
+}

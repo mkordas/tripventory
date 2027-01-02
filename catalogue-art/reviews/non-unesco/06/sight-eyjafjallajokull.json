@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-eyjafjallajokull",
+  "placeSha256": "9a7fef5accc7c9f646936c8078e862cd86af723b651fc56d2975b90b72f4536f",
+  "briefSha256": "cc2b8fb7f409408ad168a6b36eb25b8b96aa84c9fcef6286adb5c2f12f86a933",
+  "author": "Codex /root/ice6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eyjafjallaj%C3%B6kull_Glacier_-_29.8.09.jpg",
+      "title": "Eyjafjallajökull Glacier - 29.8.09.jpg",
+      "author": "Remy Osman",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Eyjafjallajökull Glacier - 29.8.09.jpg — Remy Osman, CC BY-SA 3.0",
+      "features": [
+        "broad snow-covered volcanic crown",
+        "dark broken lower slopes",
+        "small farm in green valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%9E%C3%B3rsm%C3%B6rk_Eyjafjallaj%C3%B6kull_1_Iceland_%28cropped%29.jpg",
+      "title": "Þórsmörk Eyjafjallajökull 1 Iceland (cropped).jpg",
+      "author": "TommyBee",
+      "licence": "Public Domain",
+      "attribution": "Þórsmörk Eyjafjallajökull 1 Iceland (cropped).jpg — TommyBee, Public domain",
+      "features": [
+        "broad snow-covered volcanic crown",
+        "dark broken lower slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

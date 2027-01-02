@@ -32,6 +32,9 @@ class BriefingQuickFactsTest {
         assertNull(briefingQuickFacts(k(identity="old-physical"),"physical","ALC",flight,strings))
         val conditional=base.copy(securityRules=listOf(SecurityRuleDto("r","t1",containerLimitMl=2000,notesEn="One container only")),wifiNetworks=emptyList())
         assertEquals("?",assertNotNull(briefingQuickFacts(k(conditional),"physical","ALC",flight,strings)).liquidsValue)
+        val compound=base.copy(securityRules=listOf(SecurityRuleDto("compound",containerLimitMl=100,
+            additionalContainerLimitMl=2000,additionalContainerCount=1)))
+        assertEquals("?",assertNotNull(briefingQuickFacts(k(compound),"physical","ALC",flight,strings)).liquidsValue)
         val restricted=base.copy(securityRules=listOf(SecurityRuleDto("fast",queue="FAST_TRACK",containerLimitMl=2000)),
             wifiNetworks=listOf(WifiNetworkDto("lounge-only",terminal="all",zone="MIXED",isFree=true,loungeBranchId="lounge")))
         val result=assertNotNull(briefingQuickFacts(k(restricted),"physical","ALC",flight,strings))

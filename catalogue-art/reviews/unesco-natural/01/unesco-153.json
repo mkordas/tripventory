@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-153",
+  "placeSha256": "bfc82c249808ec013537378887634b7d8e794bbdc7ba1303376e5b4c20e5c754",
+  "briefSha256": "0d545267de06b40d829f7ea2a7766aac39bb884c6d37f3c37a23d6a4401bf838",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Western_Derby_Eland_%28Taurotragus_derbianus_derbianus%29_3.jpg",
+      "title": "Western Derby Eland (Taurotragus derbianus derbianus) 3.jpg",
+      "author": "Tom Junek",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Western Derby Eland (Taurotragus derbianus derbianus) 3.jpg — Tom Junek, CC BY-SA 3.0",
+      "features": [
+        "Derby eland with widely twisting horns",
+        "large ears and hanging dewlap",
+        "fine vertical flank stripes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Western_Derby_Eland_%28Taurotragus_derbianus_derbianus%29_1.jpg",
+      "title": "Western Derby Eland (Taurotragus derbianus derbianus) 1.jpg",
+      "author": "Tom Junek",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Western Derby Eland (Taurotragus derbianus derbianus) 1.jpg — Tom Junek, CC BY-SA 3.0",
+      "features": [
+        "Derby eland with widely twisting horns",
+        "large ears and hanging dewlap"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Giant_eland_%28Taurotragus_derbianus_derbianus%29_male.jpg",
+      "title": "Giant eland (Taurotragus derbianus derbianus) male.jpg",
+      "author": "Charles J. Sharp",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Giant eland (Taurotragus derbianus derbianus) male.jpg — Charles J. Sharp, CC BY-SA 4.0",
+      "features": [
+        "large ears and hanging dewlap",
+        "fine vertical flank stripes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

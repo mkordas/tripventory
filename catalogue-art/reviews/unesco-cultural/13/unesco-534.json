@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-534",
+  "placeSha256": "6d4bf8635d87198f4c558d3acf3b4d10413d0f8876833b37eb0433bb307af51d",
+  "briefSha256": "404edb2ddc07229c6c1b637a7117944216307a33cb48da2cc9e118a7947d71f7",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "534-001",
+    "rationale": "Parks of Wörlitz, Insel Stein (534bis-001, pinned 534-001) — A villa and a miniature Vesuvius share one island in the landscaped park."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Woerlitz_Stein_Hamilton.jpg",
+      "title": "Woerlitz Stein Hamilton.jpg",
+      "author": "Doris Antony, Berlin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Woerlitz Stein Hamilton.jpg — Doris Antony, Berlin, CC BY-SA 3.0",
+      "features": [
+        "red Villa Hamilton on a rocky island",
+        "artificial volcano beside the villa",
+        "dark grotto opening at water level"
+      ],
+      "representativeComponent": "Parks of Wörlitz, Insel Stein (534bis-001, pinned 534-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "534-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Insel_Stein_W%C3%B6rlitz.jpg",
+      "title": "Insel Stein Wörlitz.jpg",
+      "author": "Heinz Fräßdorf",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Insel Stein Wörlitz.jpg — Heinz Fräßdorf, CC BY-SA 4.0",
+      "features": [
+        "red Villa Hamilton on a rocky island",
+        "artificial volcano beside the villa",
+        "dark grotto opening at water level"
+      ],
+      "representativeComponent": "Parks of Wörlitz, Insel Stein (534bis-001, pinned 534-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "534-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:W%C3%B6rlitzer_Vesuv_-_160615.jpg",
+      "title": "Wörlitzer Vesuv - 160615.jpg",
+      "author": "Rolf Cosar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Wörlitzer Vesuv - 160615.jpg — Rolf Cosar, CC BY-SA 4.0",
+      "features": [
+        "artificial volcano beside the villa"
+      ],
+      "representativeComponent": "Parks of Wörlitz, Insel Stein (534bis-001, pinned 534-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "534-001"
+    }
+  ]
+}

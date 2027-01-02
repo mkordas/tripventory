@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1306",
+  "placeSha256": "c248976333da5105805b4d3e8135a43b3d05cd9879d8a4f711a9b9520e380791",
+  "briefSha256": "5577124aba1f6538b51e4d72644c47390f3204fb631e3e9a257269590be8c8b4",
+  "author": "Codex /root/west13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1306-008",
+    "rationale": "Port Arthur Historic Site (1306-008) — Ranks of empty windows face the water below the wooded ridge."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PortArthurPenitentiary.jpg",
+      "title": "PortArthurPenitentiary.jpg",
+      "author": "Martybugs at en.wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "PortArthurPenitentiary.jpg — Martybugs at en.wikipedia, CC BY-SA 3.0",
+      "features": [
+        "roofless four-storey prison block",
+        "lower attached ruins with chimney",
+        "waterfront below wooded slopes"
+      ],
+      "representativeComponent": "Port Arthur Historic Site (1306-008)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1306-008"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Port_Arthur%2C_Tasmania.JPG",
+      "title": "Port Arthur, Tasmania.JPG",
+      "author": "EurovisionNim",
+      "licence": "CC BY 4.0",
+      "attribution": "Port Arthur, Tasmania.JPG — EurovisionNim, CC BY 4.0",
+      "features": [
+        "roofless four-storey prison block",
+        "lower attached ruins with chimney",
+        "waterfront below wooded slopes"
+      ],
+      "representativeComponent": "Port Arthur Historic Site (1306-008)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1306-008"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Port_Arthur_Panorama.jpg",
+      "title": "Port Arthur Panorama.jpg",
+      "author": "JJ Harrison (https://www.jjharrison.com.au/)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Port Arthur Panorama.jpg — JJ Harrison (https://www.jjharrison.com.au/), CC BY-SA 3.0",
+      "features": [
+        "roofless four-storey prison block",
+        "lower attached ruins with chimney",
+        "waterfront below wooded slopes"
+      ],
+      "representativeComponent": "Port Arthur Historic Site (1306-008)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1306-008"
+    }
+  ]
+}

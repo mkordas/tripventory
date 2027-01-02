@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1253",
+  "placeSha256": "7d578d71690c3cbb2c81ff93f235a84670b151e8f602aaaa98788cbb757f1c8c",
+  "briefSha256": "46d86ac10b1371e784f1ed94f63b8d2cf07e540c6cd5108a7dedf4e5cd04273a",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Felix_Romuliana.jpg",
+      "title": "Felix Romuliana.jpg",
+      "author": "Goran Andjelic",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Felix Romuliana.jpg — Goran Andjelic, CC BY-SA 4.0",
+      "features": [
+        "three isolated striped masonry piers",
+        "broken enclosing wall",
+        "low brick footings beside grass"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%BE%D0%BC%D1%83%D0%BB%D0%B8%D1%98%D0%B0%D0%BD%D0%B012.jpg",
+      "title": "Ромулијана12.jpg",
+      "author": "Nenabor",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ромулијана12.jpg — Nenabor, CC BY-SA 3.0",
+      "features": [
+        "broken enclosing wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

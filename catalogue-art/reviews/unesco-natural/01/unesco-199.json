@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-199",
+  "placeSha256": "2f86061babcf9a0e3c0356350d239a5081fa113cfef0de769e55320138d94aee",
+  "briefSha256": "39c3c0608ab472366031941e098ddb355a51783d27196496854d9619c9029396",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ElefantenAmRufiji.jpg",
+      "title": "ElefantenAmRufiji.jpg",
+      "author": "Panii",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "ElefantenAmRufiji.jpg — Panii, CC BY-SA 3.0",
+      "features": [
+        "elephants gathered at the edge of the Rufiji",
+        "wide ears and lowered trunks",
+        "shallow river beside a wooded bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SelousSandRivers.jpg",
+      "title": "SelousSandRivers.jpg",
+      "author": "Panii at German Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "SelousSandRivers.jpg — Panii at German Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "shallow river beside a wooded bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Laika_ac_Selous_%289859223394%29.jpg",
+      "title": "Laika ac Selous (9859223394).jpg",
+      "author": "Laika ac from USA",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Laika ac Selous (9859223394).jpg — Laika ac from USA, CC BY-SA 2.0",
+      "features": [
+        "shallow river beside a wooded bank"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

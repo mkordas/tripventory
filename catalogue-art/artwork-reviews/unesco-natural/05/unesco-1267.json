@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1267",
+    "svgSha256": "0d1ec29873bc190c96917a5f997687befcbf59f29dc006e32dca80c93190859c",
+    "placeSha256": "f8b83177a31f6702f472be2428242cb0ee28e0ab7f41a3bba8c3f059632ab185",
+    "briefSha256": "a27e211eca49520d84e346f4ebd4443adb1688a95d156abb9e1634121da5522b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "159bd4f42fce6a30870064b4de8920702340e9db083b394595e6d3f8ddba7897",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7479674796747967,
+        "nearestArtKey": "sight-mount-roraima",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long tapered spit beside a blunt volcanic cliff",
+            "low notched crater rim with layered flanks",
+            "surf edging the spit and outer shelf"
+        ],
+        "notes": "The spit narrows to the left of the blunt cut face. A low indented rim tops contrasting flank planes and white surf traces the shelf and point.",
+        "inputBinding": [
+            "0d1ec29873bc190c96917a5f997687befcbf59f29dc006e32dca80c93190859c",
+            "f8b83177a31f6702f472be2428242cb0ee28e0ab7f41a3bba8c3f059632ab185",
+            "a27e211eca49520d84e346f4ebd4443adb1688a95d156abb9e1634121da5522b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "159bd4f42fce6a30870064b4de8920702340e9db083b394595e6d3f8ddba7897",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "West Norwegian Fjords – Geirangerfjord and Nærøyfjord",
+                    "Giant's Causeway and Causeway Coast",
+                    "Vatnajökull National Park",
+                    "Surtsey",
+                    "The Flow Country"
+                ],
+                "selectedCandidate": "Surtsey",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Surtsey",
+                "inputBinding": [
+                    "0d1ec29873bc190c96917a5f997687befcbf59f29dc006e32dca80c93190859c",
+                    "f8b83177a31f6702f472be2428242cb0ee28e0ab7f41a3bba8c3f059632ab185",
+                    "a27e211eca49520d84e346f4ebd4443adb1688a95d156abb9e1634121da5522b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "159bd4f42fce6a30870064b4de8920702340e9db083b394595e6d3f8ddba7897",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0443942e80a65175b3a1ea0cf8d3c995bf09eab2d5899db092ad226eb6d44a17"
+            }
+        ]
+    }
+}

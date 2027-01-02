@@ -2,10 +2,10 @@
   "schemaVersion": 2,
   "artKey": "sight-masai-mara",
   "placeSha256": "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
-  "briefSha256": "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
+  "briefSha256": "506fda1a5a8ec432d472634038b12db303a4f04bfff4e80aeb7f5c0a9a985112",
   "author": "Codex TV-837",
-  "reviewer": "Codex factual_review",
-  "reviewedOn": "2026-12-30",
+  "reviewer": "Codex /root/review TV-837-r4-brief",
+  "reviewedOn": "2026-12-31",
   "sources": [
     {
       "url": "https://commons.wikimedia.org/wiki/File:GnusAndZebrasInMaraMasai.jpg",

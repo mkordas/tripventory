@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,cobalt">
+  <g id="backdrop">
+    <path class="t-light" d="M3 31.8L42 32.7L82 28.2L91 66.9L56 79.5L5 66.9Z"/>
+    <path class="t-mid" d="M8 30.9L22 26.4L44 27.3L59 21.9L84 21.9L81 34.5L17 38.1Z"/>
+    <path class="t-a2" d="M3 38.1L43 37.2L12 42.6L7 55.2L3 51.6Z"/>
+    <path class="t-shade" d="M6 23.7Q14 18.3 24 22.8L34 23.7Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-a2" d="M6 38.1L61 37.2L79 62.4L58 67.8L27 62.4L8 51.6Z"/>
+    <path class="t-light" d="M23 42.6L31 28.2L76 22.8L88 28.2L89 66L75 68.7L61 62.4L40 57L35 50.7Z"/>
+    <path class="t-ink" d="M22 41.7L30 28.2L54 24.6L86 26.4L89 42.6L79 39.9L72 44.4L67 41.7L56 44.4L49 50.7L42 48L30 48.9Z"/>
+    <path class="t-shade" d="M22 41.7L30 28.2L40 30L35 37.2L36 42.6L45 40.8L42 48L30 48.9Z"/>
+    <path class="t-paper" d="M33 48.9L45 45.3L50 48.9L58 43.5Q65 39 72 45.3L82 42.6L88 48L84 59.7L72 54.3L63 57L50 53.4L39 54.3Z"/>
+    <path class="t-foliage" d="M28 30L36 26.4L46 26.4Q49 23.7 57 25.5L64 24.6Q71 22.8 75 23.7L87 23.7L89 30L73 28.2L62 31.8L46 29.1Z"/>
+    <path class="t-mid" d="M53 59.7L64 53.4L73 56.1L83 51.6L88 55.2L89 77.7L72 84L62 67.8Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-a1" d="M34 30.9L51 31.8L40 34.5ZM49 38.1L55 30.9L54 38.1L44 43.5ZM60 40.8L72 31.8L66 39.9ZM80 30L86 32.7L85 39.9L81 37.2ZM63 58.8L71 57L76 60.6L69 64.2Z"/>
+    <path class="t-shade" d="M38 36.3L47 34.5L42 39ZM55 42.6L60 33.6L65 33.6ZM74 40.8L78 31.8L80 36.3ZM42 52.5L54 50.7L52 54.3L45 55.2ZM57 59.7L66 56.1L62 62.4ZM74 63.3L81 55.2L83 60.6L88 58.8L84 66Z"/>
+    <path class="t-a2" d="M10 45.3L29 46.2L34 57L23 52.5ZM15 58.8L31 56.1L44 64.2L30 66.9Z"/>
+    <path class="t-light" d="M9 44.4L21 42.6L16 45.3ZM13 53.4L28 55.2L21 57ZM26 66.9L39 66L50 69.6ZM49 73.2L57 70.5L58 72.3Z"/>
+    <path class="t-foliage" d="M71 77.7L70 67.8L75 72.3L80 62.4L81 72.3L90 65.1L87 75.9Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-ink" d="M24 48.9L36 50.7L34 54.3L47 55.2L55 60.6L44 58.8L35 57.9ZM41 62.4L54 61.5L64 68.7L55 67.8L52 64.2Z"/>
+  </g>
+</svg>

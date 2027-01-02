@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1539",
+  "placeSha256": "3437fc1efe1dfc8fd3a14f5f0f49630ab5c25054b72404391d5e4e3e2bcddec7",
+  "briefSha256": "b5492a1e3b1795e1a2c8b116d207efa5ef5b8ae05edc6d061f87298875850042",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Podziemia-ciekawostki_%21_23.JPG",
+      "title": "Podziemia-ciekawostki ! 23.JPG",
+      "author": "Marfryd6360",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Podziemia-ciekawostki ! 23.JPG — Marfryd6360, CC BY-SA 4.0",
+      "features": [
+        "low masonry vault around a dark channel",
+        "water reflecting the gallery walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SZTOLNIA_G%C5%81%C4%98BOKA_FRYDERYK_-_cz%C4%99%C5%9B%C4%87_trasy_turystycznej_pn._Sztolnia_Czarnego_Pastr%C4%85ga.jpg",
+      "title": "SZTOLNIA GŁĘBOKA FRYDERYK - część trasy turystycznej pn. Sztolnia Czarnego Pastrąga.jpg",
+      "author": "Stowarzyszenie Miłośników Ziemi Tarnogórskiej",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "SZTOLNIA GŁĘBOKA FRYDERYK - część trasy turystycznej pn. Sztolnia Czarnego Pastrąga.jpg — Stowarzyszenie Miłośników Ziemi Tarnogórskiej, CC BY-SA 4.0",
+      "features": [
+        "water reflecting the gallery walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

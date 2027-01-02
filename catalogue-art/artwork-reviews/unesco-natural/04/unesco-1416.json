@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1416",
+    "svgSha256": "25f175802b03319f275639e47278ad3c6eea9f415f130d9a7c5846c91be43109",
+    "placeSha256": "9b02e0ae97610ee18f7bd9b1f00a3b9661f5e6d3dd0369058a12a39731449cd7",
+    "briefSha256": "37e321b53a44f74a499be58250db04acd0d677a0426aaa16e6c9a98c78e6f71f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a6acb7bf3371c40b41e701c62ea2d9b1ef0d7efc3238a9fd343714af64936936",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8376068376068376,
+        "nearestArtKey": "sight-ben-nevis",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "old Højerup church on a chalk precipice",
+            "stepped tower gables",
+            "banded undercut pale rock above the sea"
+        ],
+        "notes": "A square church tower with stepped gables rises above the chalk edge. Dark bands mark undercut ledges over a strip of sea.",
+        "inputBinding": [
+            "25f175802b03319f275639e47278ad3c6eea9f415f130d9a7c5846c91be43109",
+            "9b02e0ae97610ee18f7bd9b1f00a3b9661f5e6d3dd0369058a12a39731449cd7",
+            "37e321b53a44f74a499be58250db04acd0d677a0426aaa16e6c9a98c78e6f71f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a6acb7bf3371c40b41e701c62ea2d9b1ef0d7efc3238a9fd343714af64936936",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Møns Klint",
+                    "Messel Pit Fossil Site",
+                    "Stevns Klint",
+                    "Wadden Sea",
+                    "The Bony Fish Fossils of the Western Limfjord – Evolution and Climate Adaptation in the Earliest Eocene"
+                ],
+                "selectedCandidate": "Stevns Klint",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Stevns Klint",
+                "inputBinding": [
+                    "25f175802b03319f275639e47278ad3c6eea9f415f130d9a7c5846c91be43109",
+                    "9b02e0ae97610ee18f7bd9b1f00a3b9661f5e6d3dd0369058a12a39731449cd7",
+                    "37e321b53a44f74a499be58250db04acd0d677a0426aaa16e6c9a98c78e6f71f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a6acb7bf3371c40b41e701c62ea2d9b1ef0d7efc3238a9fd343714af64936936",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7bacea1d211a91b6e6ffa0d8794b4aa049e1774e2b53a97e4138b884a953ecc9"
+            }
+        ]
+    }
+}

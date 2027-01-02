@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-913",
+    "svgSha256": "95907b6ee06bd9d66548c24944b9a6be25f87fe529837000b103fa4d0030eefb",
+    "placeSha256": "2a957cf98ccd030a3ca1fc2e3eb0f9dc16c227e325fe37c32ee5740229671373",
+    "briefSha256": "40ad9bea37972166ef4618cf55ec892ab2bb0456f890f9eea42013878c122c39",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e0a504e6b577d354f011ca4d2d6f77ddbb5c76c88fbf16f997e063d2ede20f29",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8148148148148148,
+        "nearestArtKey": "sight-kaieteur-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "swept roof with a central curved gable",
+            "dense bands of carved brackets above pale columns",
+            "central passage between side bays"
+        ],
+        "notes": "The roof rises over a curved central gable and lifts again at both tips. Dense tiers of brackets sit over pale columns framing a dark passage between side bays.",
+        "inputBinding": [
+            "95907b6ee06bd9d66548c24944b9a6be25f87fe529837000b103fa4d0030eefb",
+            "2a957cf98ccd030a3ca1fc2e3eb0f9dc16c227e325fe37c32ee5740229671373",
+            "40ad9bea37972166ef4618cf55ec892ab2bb0456f890f9eea42013878c122c39",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e0a504e6b577d354f011ca4d2d6f77ddbb5c76c88fbf16f997e063d2ede20f29",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long two-storey brick warehouse crossed by pale timber framing",
+                    "deep narrow mine cut between unequal summits",
+                    "steep thick triangular thatch",
+                    "large central red lantern",
+                    "swept roof with a central curved gable"
+                ],
+                "selectedCandidate": "swept roof with a central curved gable",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "swept roof with a central curved gable",
+                "inputBinding": [
+                    "95907b6ee06bd9d66548c24944b9a6be25f87fe529837000b103fa4d0030eefb",
+                    "2a957cf98ccd030a3ca1fc2e3eb0f9dc16c227e325fe37c32ee5740229671373",
+                    "40ad9bea37972166ef4618cf55ec892ab2bb0456f890f9eea42013878c122c39",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e0a504e6b577d354f011ca4d2d6f77ddbb5c76c88fbf16f997e063d2ede20f29",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c86051a471075e117c2327a76130c804f70b80c7960b9ed2b5e30528fd4e1c4c"
+            }
+        ]
+    }
+}

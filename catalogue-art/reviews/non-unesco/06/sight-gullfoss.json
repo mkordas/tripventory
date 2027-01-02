@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-gullfoss",
+  "placeSha256": "4287f87c28ea5b76fcebd04922a228754f2f335190e52dfe1d8b182f88deda41",
+  "briefSha256": "b8c1ead468a638a11a549e6db05c387dc6bfc95dae369010cb395b4923352990",
+  "author": "Codex /root/ice6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gullfoss_from_the_Air_%28cropped%29.jpg",
+      "title": "Gullfoss from the Air (cropped).jpg",
+      "author": "Nickspix",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gullfoss from the Air (cropped).jpg — Nickspix, CC BY-SA 4.0",
+      "features": [
+        "two broad waterfall steps",
+        "acute bend into a gorge",
+        "rising spray"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Iceland_-_2017-02-22_-_Gullfoss_-_3684.jpg",
+      "title": "Iceland - 2017-02-22 - Gullfoss - 3684.jpg",
+      "author": "Pierre-Selim Huard",
+      "licence": "CC BY 4.0",
+      "attribution": "Iceland - 2017-02-22 - Gullfoss - 3684.jpg — Pierre-Selim Huard, CC BY 4.0",
+      "features": [
+        "two broad waterfall steps",
+        "acute bend into a gorge",
+        "rising spray"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

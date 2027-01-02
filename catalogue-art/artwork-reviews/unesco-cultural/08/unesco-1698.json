@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1698",
+    "svgSha256": "a902e125d012bdb685e9379ad2c54f28b826ee01adc62e8ea76538cb54e0f0c5",
+    "placeSha256": "8b201c0bf9d662ddbce3a21c1f3e26a209e4a1cb017cc5a2e5d3ffc6e7c8c6ae",
+    "briefSha256": "a539203d10748ca581cb8a12ccf38611012644da5ea0d05083bac029b6ecdb73",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3baf74373a509596508194c67e69e58674892213ebc18149eecda60f24473e2b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8302469135802469,
+        "nearestArtKey": "unesco-1495",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "deep narrow mine cut between unequal summits",
+            "steep exposed inner wall",
+            "wooded outer slopes"
+        ],
+        "notes": "A narrow cut separates the taller left summit from a lower right shoulder. Exposed steep faces in the cleft contrast with the wooded outer slopes.",
+        "inputBinding": [
+            "a902e125d012bdb685e9379ad2c54f28b826ee01adc62e8ea76538cb54e0f0c5",
+            "8b201c0bf9d662ddbce3a21c1f3e26a209e4a1cb017cc5a2e5d3ffc6e7c8c6ae",
+            "a539203d10748ca581cb8a12ccf38611012644da5ea0d05083bac029b6ecdb73",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3baf74373a509596508194c67e69e58674892213ebc18149eecda60f24473e2b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "swept roof with a central curved gable",
+                    "long two-storey brick warehouse crossed by pale timber framing",
+                    "deep narrow mine cut between unequal summits",
+                    "broad pyramidal roof with a small central cap",
+                    "steep thick triangular thatch"
+                ],
+                "selectedCandidate": "deep narrow mine cut between unequal summits",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "deep narrow mine cut between unequal summits",
+                "inputBinding": [
+                    "a902e125d012bdb685e9379ad2c54f28b826ee01adc62e8ea76538cb54e0f0c5",
+                    "8b201c0bf9d662ddbce3a21c1f3e26a209e4a1cb017cc5a2e5d3ffc6e7c8c6ae",
+                    "a539203d10748ca581cb8a12ccf38611012644da5ea0d05083bac029b6ecdb73",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3baf74373a509596508194c67e69e58674892213ebc18149eecda60f24473e2b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e7710b4abf729d1104222d2fa3e21f6ff8515a4876e746928094e32401d33ed1"
+            }
+        ]
+    }
+}

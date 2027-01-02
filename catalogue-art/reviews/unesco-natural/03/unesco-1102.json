@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1102",
+  "placeSha256": "073110d6685c4c3fec0d842f2774c4a26f4d575ed445ef1c07f2d2929a2da712",
+  "briefSha256": "8754b618ecf7f03e461561448e1bf57c9f5293402bf88be232a298f290b5b862",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1102-005",
+    "rationale": "Korgalzhyn State Nature Reserve (WHC 1102rev-002) — Two waders stand against a low strip of steppe."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:010_Greater_flamingos_male_and_female_in_the_Camargue_during_mating_season_Photo_by_Giles_Laurent.jpg",
+      "title": "010 Greater flamingos male and female in the Camargue during mating season Photo by Giles Laurent.jpg",
+      "author": "Giles Laurent",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "010 Greater flamingos male and female in the Camargue during mating season Photo by Giles Laurent.jpg — Giles Laurent, CC BY-SA 4.0",
+      "features": [
+        "paired greater flamingos with long sinuous necks",
+        "dark downturned bill tips and stilt legs"
+      ],
+      "representativeComponent": "Korgalzhyn State Nature Reserve (WHC 1102rev-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1102-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Korgalzhinskiy_Nature_Reserve.JPG",
+      "title": "Korgalzhinskiy Nature Reserve.JPG",
+      "author": "Tomiris",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Korgalzhinskiy Nature Reserve.JPG — Tomiris, CC BY-SA 3.0",
+      "features": [
+        "flat steppe lake margin"
+      ],
+      "representativeComponent": "Korgalzhyn State Nature Reserve (WHC 1102rev-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1102-005"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1572",
+  "placeSha256": "a058b760f3325d0cc4cc117fab7d247ae94e25f06047a7e677e7861970e03727",
+  "briefSha256": "681c131ca17c0c1eacf1c6e36e8ba67dc4d7f4c0c71b8dfa282530534cddedb5",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Urfa_G%C3%B6beklitepe_Building_B_5326.jpg",
+      "title": "Urfa Göbeklitepe Building B 5326.jpg",
+      "author": "Dosseman",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Urfa Göbeklitepe Building B 5326.jpg — Dosseman, CC BY-SA 4.0",
+      "features": [
+        "two tall central T-shaped limestone pillars",
+        "lower standing stones embedded in a round rubble wall",
+        "small rectangular basin at floor level"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:G%C3%B6bekli_Tepe%2C_Urfa.jpg",
+      "title": "Göbekli Tepe, Urfa.jpg",
+      "author": "Teomancimit",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Göbekli Tepe, Urfa.jpg — Teomancimit, CC BY-SA 3.0",
+      "features": [
+        "lower standing stones embedded in a round rubble wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-970",
+    "svgSha256": "02035e4aceedb14265e6834e49bd9a9c8e3f9c1bd8ae407af95735bcbcaf5c8d",
+    "placeSha256": "18c07aeb50f4f45b57b9e4d288ebd74fb1743d2c41fa85692cf0c6c73d53d90e",
+    "briefSha256": "c362e24c9fdd61b623db5120633c7fd70f3210f6e946ff7b048e0c6787a11beb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a79218f30efae8aec67672d8982c1aff7fa962ab8a8ed07962869a8a13abb21d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7966101694915254,
+        "nearestArtKey": "unesco-1696",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "large dome to the left of twin Baroque towers",
+            "long yellow abbey range on a high bank",
+            "tree-lined water below"
+        ],
+        "notes": "A large cupola sits left of the two smaller Baroque towers. The long yellow wing overlooks trees and water from a raised bank.",
+        "inputBinding": [
+            "02035e4aceedb14265e6834e49bd9a9c8e3f9c1bd8ae407af95735bcbcaf5c8d",
+            "18c07aeb50f4f45b57b9e4d288ebd74fb1743d2c41fa85692cf0c6c73d53d90e",
+            "c362e24c9fdd61b623db5120633c7fd70f3210f6e946ff7b048e0c6787a11beb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a79218f30efae8aec67672d8982c1aff7fa962ab8a8ed07962869a8a13abb21d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wachau Cultural Landscape",
+                    "Semmering Railway",
+                    "Frontiers of the Roman Empire – The Danube Limes (Western Segment)",
+                    "Schönbrunn Palace",
+                    "Historic Centre of Vienna"
+                ],
+                "selectedCandidate": "Wachau Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Wachau Cultural Landscape",
+                "inputBinding": [
+                    "02035e4aceedb14265e6834e49bd9a9c8e3f9c1bd8ae407af95735bcbcaf5c8d",
+                    "18c07aeb50f4f45b57b9e4d288ebd74fb1743d2c41fa85692cf0c6c73d53d90e",
+                    "c362e24c9fdd61b623db5120633c7fd70f3210f6e946ff7b048e0c6787a11beb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a79218f30efae8aec67672d8982c1aff7fa962ab8a8ed07962869a8a13abb21d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "04335f7a2a2338efd3386ee093b15896d6943f159afe6eb22f9f5f76fb4e8281"
+            }
+        ]
+    }
+}

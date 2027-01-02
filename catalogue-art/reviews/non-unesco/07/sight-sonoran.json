@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-sonoran",
+  "placeSha256": "3caaf087efadf5dd9379c5f26c58863d99fb825acf7773b2b0b8ff2d329c00b7",
+  "briefSha256": "5d8832affbdaed2c353ef8438d8d09b41d2215acd12d023332d3e38338de328a",
+  "author": "Codex /root/cities7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Saguaro_National_Park_-_Flickr_-_Joe_Parks.jpg",
+      "title": "Saguaro National Park - Flickr - Joe Parks.jpg",
+      "author": "Joe Parks from Berkeley, CA",
+      "licence": "CC BY 2.0",
+      "attribution": "Saguaro National Park - Flickr - Joe Parks.jpg — Joe Parks from Berkeley, CA, CC BY 2.0",
+      "features": [
+        "tall branching saguaro cacti",
+        "rocky hills",
+        "dry open ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Carnegiea_gigantea_in_Saguaro_National_Park_near_Tucson%2C_Arizona_during_November_%2858%29.jpg",
+      "title": "Carnegiea gigantea in Saguaro National Park near Tucson, Arizona during November (58).jpg",
+      "author": "WClarke",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Carnegiea gigantea in Saguaro National Park near Tucson, Arizona during November (58).jpg — WClarke, CC BY-SA 3.0",
+      "features": [
+        "tall branching saguaro cacti",
+        "rocky hills",
+        "dry open ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Old_growth_Saguaro_Cactus_at_Sunrise_Near_Phoenix_AZ.jpg",
+      "title": "Old growth Saguaro Cactus at Sunrise Near Phoenix AZ.jpg",
+      "author": "Ray Redstone",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Old growth Saguaro Cactus at Sunrise Near Phoenix AZ.jpg — Ray Redstone, CC BY-SA 4.0",
+      "features": [
+        "tall branching saguaro cacti",
+        "rocky hills",
+        "dry open ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

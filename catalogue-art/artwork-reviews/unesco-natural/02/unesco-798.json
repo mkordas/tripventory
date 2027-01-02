@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-798",
+    "svgSha256": "7b4770082c344192ca1ddf8b55b09f8ff8f9a4dc1f214eb92452fb63264dbb14",
+    "placeSha256": "6f97acce03da67f80b7cdbc74e6e022ee07c835f5bb33a9addaf04c765b5ed08",
+    "briefSha256": "642bfed5aafa1b9c02458fbb9e8c52b0020477f347ffdf0aa8d4e0233116e3fe",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "964158a33037e09ab170fc5bc57bbff005319dd83eb658ac4250fa59281f75a1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.526595744680851,
+        "nearestArtKey": "unesco-316",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "spotted deer with raised ears",
+            "pale spots along the flank",
+            "upright mangrove breathing roots"
+        ],
+        "notes": "The forward-facing deer raises both ears above a pale-spotted flank. Short upright breathing roots interrupt the mud at its feet.",
+        "inputBinding": [
+            "7b4770082c344192ca1ddf8b55b09f8ff8f9a4dc1f214eb92452fb63264dbb14",
+            "6f97acce03da67f80b7cdbc74e6e022ee07c835f5bb33a9addaf04c765b5ed08",
+            "642bfed5aafa1b9c02458fbb9e8c52b0020477f347ffdf0aa8d4e0233116e3fe",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "964158a33037e09ab170fc5bc57bbff005319dd83eb658ac4250fa59281f75a1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "spotted deer with raised ears",
+                    "snowy Kongde Ri skyline",
+                    "golden langur silhouette on branch",
+                    "greater one-horned rhinoceros in tall elephant grass",
+                    "Bengal tiger silhouette at mangrove creek"
+                ],
+                "selectedCandidate": "spotted deer with raised ears",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "spotted deer with raised ears",
+                "inputBinding": [
+                    "7b4770082c344192ca1ddf8b55b09f8ff8f9a4dc1f214eb92452fb63264dbb14",
+                    "6f97acce03da67f80b7cdbc74e6e022ee07c835f5bb33a9addaf04c765b5ed08",
+                    "642bfed5aafa1b9c02458fbb9e8c52b0020477f347ffdf0aa8d4e0233116e3fe",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "964158a33037e09ab170fc5bc57bbff005319dd83eb658ac4250fa59281f75a1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "58d4850f3db8c796a36458677601865b4569703c50727ce3dcdc112fbade1b13"
+            }
+        ]
+    }
+}

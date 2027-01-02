@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1529",
+  "placeSha256": "c785f8c7cb32334881472fbaa97efae5990510837cb3217f2559e54af092dde7",
+  "briefSha256": "363682cba41865706dba1e14cadec5f45a2d4e4607b1d5bce19e38438037c9b7",
+  "author": "Codex /root/east35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Marae%2C_Raiatea_2.jpg",
+      "title": "Marae, Raiatea 2.jpg",
+      "author": "Michel-georges bernard",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Marae, Raiatea 2.jpg — Michel-georges bernard, CC BY-SA 3.0",
+      "features": [
+        "broad stone pavement with a low front edge",
+        "pale upright slab before a row of darker stones",
+        "spreading shoreline tree and lagoon"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Marae_Taputapuatea.jpg",
+      "title": "Marae Taputapuatea.jpg",
+      "author": "Kulia Petz",
+      "licence": "CC BY 2.0",
+      "attribution": "Marae Taputapuatea.jpg — Kulia Petz, CC BY 2.0",
+      "features": [
+        "broad stone pavement with a low front edge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

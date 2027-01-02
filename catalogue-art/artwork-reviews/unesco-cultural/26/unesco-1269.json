@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1269",
+    "svgSha256": "2e913f3216d1ca5a108e1283c9c1e5b01b952c794b4b702baf3b5ee9ee60bcab",
+    "placeSha256": "546b1e547eb9ae94a74818b2fc0b2a5d1caf54a0ba1d28f76011e51bdc7e3279",
+    "briefSha256": "98cafcf96951fcab5ea8a4fa0e6b9f117241f4cb1af6b2c744ea793f56b8f44d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9ec57097ff27efe1694be95c87bc89aa520092ef016e00e6df8aefde3ec61f23",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.782608695652174,
+        "nearestArtKey": "unesco-1713",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad stepped stone platform",
+            "sunken circular enclosure",
+            "stairs cut through its rim"
+        ],
+        "notes": "A broad stepped platform rises left of the circular enclosure. The dark inner face shows the floor below the rim with steps descending from its far edge.",
+        "inputBinding": [
+            "2e913f3216d1ca5a108e1283c9c1e5b01b952c794b4b702baf3b5ee9ee60bcab",
+            "546b1e547eb9ae94a74818b2fc0b2a5d1caf54a0ba1d28f76011e51bdc7e3279",
+            "98cafcf96951fcab5ea8a4fa0e6b9f117241f4cb1af6b2c744ea793f56b8f44d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9ec57097ff27efe1694be95c87bc89aa520092ef016e00e6df8aefde3ec61f23",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chavin (Archaeological Site)",
+                    "Río Abiseo National Park",
+                    "Sacred City of Caral-Supe",
+                    "Historic Centre of Lima",
+                    "Chankillo Archaeoastronomical Complex"
+                ],
+                "selectedCandidate": "Sacred City of Caral-Supe",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Sacred City of Caral-Supe",
+                "inputBinding": [
+                    "2e913f3216d1ca5a108e1283c9c1e5b01b952c794b4b702baf3b5ee9ee60bcab",
+                    "546b1e547eb9ae94a74818b2fc0b2a5d1caf54a0ba1d28f76011e51bdc7e3279",
+                    "98cafcf96951fcab5ea8a4fa0e6b9f117241f4cb1af6b2c744ea793f56b8f44d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9ec57097ff27efe1694be95c87bc89aa520092ef016e00e6df8aefde3ec61f23",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "76452ad6982e52f784b7b656d8d1ceddd53c6391204dd8fd1f6ade14a06a4ed5"
+            }
+        ]
+    }
+}

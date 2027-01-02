@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-972",
+  "placeSha256": "b715bebde41645182641459734127de724068a0e7001bfc9ead6f1fb9d7d8493",
+  "briefSha256": "f1a8346c86c214716d3b1ee7ca65594adc65d6d015e10ab06c4e3d554dcf2619",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "972-003",
+    "rationale": "Nakijin-jô site (972-003) — The stone curtain follows the contour of the hill at Nakijin."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nakijin_Okinawa_Japan_Nakikjin-Castle-01.jpg",
+      "title": "Nakijin Okinawa Japan Nakikjin-Castle-01.jpg",
+      "author": "CEphoto, Uwe Aranas",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Nakijin Okinawa Japan Nakikjin-Castle-01.jpg — Photo by CEphoto, Uwe Aranas, CC BY-SA 3.0",
+      "features": [
+        "long undulating stone rampart with a projecting corner",
+        "rough irregular masonry",
+        "grassy approach with a curving path"
+      ],
+      "representativeComponent": "Nakijin-jô site (972-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "972-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nakijingusuku-200703.jpg",
+      "title": "Nakijingusuku-200703.jpg",
+      "author": "E-190",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Nakijingusuku-200703.jpg — E-190, CC BY-SA 3.0",
+      "features": [
+        "long undulating stone rampart with a projecting corner",
+        "rough irregular masonry"
+      ],
+      "representativeComponent": "Nakijin-jô site (972-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "972-003"
+    }
+  ]
+}

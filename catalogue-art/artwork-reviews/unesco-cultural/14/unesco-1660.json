@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1660",
+    "svgSha256": "c196f186e978d73db45bfcb41aa072ad5c3a606edf8dd7c9229945a1082d5c45",
+    "placeSha256": "7f050b2ae7fb12d16a39b0860283c23f7dfcfcb40f202072def3be67fd7b3cfe",
+    "briefSha256": "3bbc2db6ac5aad5842185e3f610d75ed98319799d562b7065424cf6781154980",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b60e802a8bc8b1a2a096499782406765b5c44ededc77df11ad2573ad283ff27a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7992957746478874,
+        "nearestArtKey": "unesco-1668",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Trelleborg circular grassy bank cut by four gates",
+            "crossing interior routes",
+            "low ship-shaped foundation outlines"
+        ],
+        "notes": "Four gaps interrupt the raised grassy ring where the two paths cross its perimeter. Low pointed oval foundations sit within the quadrants.",
+        "inputBinding": [
+            "c196f186e978d73db45bfcb41aa072ad5c3a606edf8dd7c9229945a1082d5c45",
+            "7f050b2ae7fb12d16a39b0860283c23f7dfcfcb40f202072def3be67fd7b3cfe",
+            "3bbc2db6ac5aad5842185e3f610d75ed98319799d562b7065424cf6781154980",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b60e802a8bc8b1a2a096499782406765b5c44ededc77df11ad2573ad283ff27a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "eight straight avenues radiating through Store Dyrehave",
+                    "Trelleborg circular grassy bank cut by four gates",
+                    "paired needle spires above red brick towers",
+                    "Kronborg corner towers flanking a long low wing",
+                    "two unequal Jelling stones with a broad angular right stone"
+                ],
+                "selectedCandidate": "Trelleborg circular grassy bank cut by four gates",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Trelleborg circular grassy bank cut by four gates",
+                "inputBinding": [
+                    "c196f186e978d73db45bfcb41aa072ad5c3a606edf8dd7c9229945a1082d5c45",
+                    "7f050b2ae7fb12d16a39b0860283c23f7dfcfcb40f202072def3be67fd7b3cfe",
+                    "3bbc2db6ac5aad5842185e3f610d75ed98319799d562b7065424cf6781154980",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b60e802a8bc8b1a2a096499782406765b5c44ededc77df11ad2573ad283ff27a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e8754121b80d1b7f530dfa91f3ab4cfd4409b6876c79facbf278be410b6518d8"
+            }
+        ]
+    }
+}

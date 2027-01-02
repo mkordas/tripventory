@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-602",
+  "placeSha256": "a6e259d9353168bae21fc9166cc52ff8b1beab95ffcb5fb89c97ea9d8a5b7e5f",
+  "briefSha256": "0b27a199ad666d3c389dae622edb150600a4325534c7a92cdb1eaf22b3c9e7ef",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kalon-Ensemble_Buchara.jpg",
+      "title": "Kalon-Ensemble Buchara.jpg",
+      "author": "Euyasik",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kalon-Ensemble Buchara.jpg — Euyasik, CC BY-SA 3.0",
+      "features": [
+        "tapered Kalyan minaret with wide pierced crown",
+        "blue tiled dome across the square",
+        "tall recessed entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Poi_Kalon.jpg",
+      "title": "Poi Kalon.jpg",
+      "author": "Официальный веб-сайт Агентства культурного наследия Республики Узбекистан",
+      "licence": "CC BY 4.0",
+      "attribution": "Poi Kalon.jpg — Официальный веб-сайт Агентства культурного наследия Республики Узбекистан, CC BY 4.0",
+      "features": [
+        "tapered Kalyan minaret with wide pierced crown",
+        "blue tiled dome across the square",
+        "tall recessed entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Le_minaret_et_la_mosqu%C3%A9e_Kalon_%28Boukhara%2C_Ouzb%C3%A9kistan%29_%285658826884%29.jpg",
+      "title": "Le minaret et la mosquée Kalon (Boukhara, Ouzbékistan) (5658826884).jpg",
+      "author": "Jean-Pierre Dalbéra from Paris, France",
+      "licence": "CC BY 2.0",
+      "attribution": "Le minaret et la mosquée Kalon (Boukhara, Ouzbékistan) (5658826884).jpg — Jean-Pierre Dalbéra from Paris, France, CC BY 2.0",
+      "features": [
+        "tapered Kalyan minaret with wide pierced crown",
+        "tall recessed entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

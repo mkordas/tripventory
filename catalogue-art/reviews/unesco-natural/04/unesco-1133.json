@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1133",
+  "placeSha256": "83faf349bf733feb74d1a75a283d5ce0780fa7c4ce14f3c257b53a975fcb6d00",
+  "briefSha256": "610ca437ae6454c67a9b91208fab7a22219f1158bb995772ec25d9b10a8fc000",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1133-091",
+    "rationale": "Stužica - Bukovské Vrchy (Poloniny) (1133quinquies-091) — Deadwood lies beneath the standing beeches of this Slovak primeval forest."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stu%C5%BEica.JPG",
+      "title": "Stužica.JPG",
+      "author": "Matus halas at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Stužica.JPG — Matus halas at English Wikipedia, Public domain",
+      "features": [
+        "tall smooth beech trunks rising into leafy crowns",
+        "fallen wood crossing the forest floor"
+      ],
+      "representativeComponent": "Stužica - Bukovské Vrchy (Poloniny) (1133quinquies-091)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1133-091"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Prales_Stu%C5%BEica.jpg",
+      "title": "Prales Stužica.jpg",
+      "author": "Martin Michálek",
+      "licence": "CC BY 2.0",
+      "attribution": "Prales Stužica.jpg — Martin Michálek, CC BY 2.0",
+      "features": [
+        "tall smooth beech trunks rising into leafy crowns",
+        "fallen wood crossing the forest floor"
+      ],
+      "representativeComponent": "Stužica - Bukovské Vrchy (Poloniny) (1133quinquies-091)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1133-091"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FagusSylvaticaBark.jpg",
+      "title": "FagusSylvaticaBark.jpg",
+      "author": "Awinch1001",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "FagusSylvaticaBark.jpg — Awinch1001, CC BY-SA 4.0",
+      "features": [
+        "tall smooth beech trunks rising into leafy crowns"
+      ],
+      "representativeComponent": "Stužica - Bukovské Vrchy (Poloniny) (1133quinquies-091)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1133-091"
+    }
+  ]
+}

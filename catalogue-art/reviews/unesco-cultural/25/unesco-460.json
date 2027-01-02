@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-460",
+  "placeSha256": "deeb56ac0e6640d94b41d83744cf1f918475a0a78af14f31fdeddcd98939effa",
+  "briefSha256": "d3c51372ddbad5b6ef490fcd3756466963481425c69def5dc9d27f2f5fc596a7",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "460-001",
+    "rationale": "Ciudad de Trinidad (460-001) — The bell tower rises above the compact town of Trinidad."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trinidad_in_Kuba.jpg",
+      "title": "Trinidad in Kuba.jpg",
+      "author": "Schwarzenfelder",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Trinidad in Kuba.jpg — Schwarzenfelder, CC BY-SA 4.0",
+      "features": [
+        "Trinidad convent tower with a low dome and arched belfry",
+        "layered tiled roofs",
+        "tall palm among the houses"
+      ],
+      "representativeComponent": "Ciudad de Trinidad (460-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "460-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2008-06-07_Trinidad_D_Bruyere.JPG",
+      "title": "2008-06-07 Trinidad D Bruyere.JPG",
+      "author": "Delphine Bruyere",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "2008-06-07 Trinidad D Bruyere.JPG — Delphine Bruyere, CC BY-SA 3.0",
+      "features": [
+        "Trinidad convent tower with a low dome and arched belfry",
+        "layered tiled roofs",
+        "tall palm among the houses"
+      ],
+      "representativeComponent": "Ciudad de Trinidad (460-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "460-001"
+    }
+  ]
+}

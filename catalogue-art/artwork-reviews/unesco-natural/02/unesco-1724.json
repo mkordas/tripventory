@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1724",
+    "svgSha256": "fe60d5c4fd56b544c554af65f31c79347a049f831098a6b4240038fdaeb962dd",
+    "placeSha256": "75180acc15477e13912b0501259c01a45bb18944e4ea7e17da1f290451119424",
+    "briefSha256": "6e0e3db4ca661044ea5836f6f3b5cad8f05ec1f4223643986e76e0b7b58d3f3e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b1a20e58953dad6c1495ea8caaa9421e9d60a215c5c0b4879be04fa47274c0a4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5730858468677494,
+        "nearestArtKey": "unesco-697",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long dark Zygonyx dragonfly with two pairs of clear wings",
+            "steep craggy sides of a stony wadi"
+        ],
+        "notes": "Dark elongated abdomen with distinct segment marks below two pairs of clear wings. Steep rocky wadi walls flank the dragonfly at both sizes.",
+        "inputBinding": [
+            "fe60d5c4fd56b544c554af65f31c79347a049f831098a6b4240038fdaeb962dd",
+            "75180acc15477e13912b0501259c01a45bb18944e4ea7e17da1f290451119424",
+            "6e0e3db4ca661044ea5836f6f3b5cad8f05ec1f4223643986e76e0b7b58d3f3e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b1a20e58953dad6c1495ea8caaa9421e9d60a215c5c0b4879be04fa47274c0a4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Wadi Wurayah",
+                    "Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park",
+                    "Socotra Archipelago",
+                    "‘Uruq Bani Ma’arid",
+                    "Aqaba Marine Reserve"
+                ],
+                "selectedCandidate": "Wadi Wurayah",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Wadi Wurayah",
+                "inputBinding": [
+                    "fe60d5c4fd56b544c554af65f31c79347a049f831098a6b4240038fdaeb962dd",
+                    "75180acc15477e13912b0501259c01a45bb18944e4ea7e17da1f290451119424",
+                    "6e0e3db4ca661044ea5836f6f3b5cad8f05ec1f4223643986e76e0b7b58d3f3e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b1a20e58953dad6c1495ea8caaa9421e9d60a215c5c0b4879be04fa47274c0a4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "01deb7b722b9ee500ac9d1ddd2e26a0dcf1da447dac4b072bbf7f2df1b36a57b"
+            }
+        ]
+    }
+}

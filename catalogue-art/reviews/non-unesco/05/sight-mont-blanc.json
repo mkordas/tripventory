@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mont-blanc",
+  "placeSha256": "5cd8023e073e720a58e0e40ade9d1f5ef0a1076bbf1740db38af66dedb81d037",
+  "briefSha256": "f882f1cacd3fa0faa97a00ae3efccf850b0786196cf8d224b45db39f84f607bb",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/north5",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mont_Blanc_Aiguille.jpg",
+      "title": "Mont Blanc Aiguille.jpg",
+      "author": "Hseugut",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mont Blanc Aiguille.jpg — Hseugut, CC BY-SA 4.0",
+      "features": [
+        "rounded snow summit",
+        "descending glacier",
+        "dark rock ribs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A_view_of_Mont_Blanc_from_the_Tour_du_Mont_Blanc%2C_2007.jpg",
+      "title": "A view of Mont Blanc from the Tour du Mont Blanc, 2007.jpg",
+      "author": "Ldh98",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "A view of Mont Blanc from the Tour du Mont Blanc, 2007.jpg — Ldh98, CC BY-SA 3.0",
+      "features": [
+        "rounded snow summit",
+        "descending glacier",
+        "dark rock ribs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

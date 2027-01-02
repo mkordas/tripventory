@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1455",
+  "placeSha256": "2f955c5db9c7b5c71c72dcbd051751edf2da90d165f88ce3baa90e0aea50faae",
+  "briefSha256": "0fb69158ee450a7ee9da30f37d50840807ff5ef58ed1d930e5924a9b040ea249",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1455-001",
+    "rationale": "Susa archaeological complex (1455-001), Apadana — The rhythm of the column footings survives on the floor of the palace at Susa."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Apadana%2C_Shush%2C_Iran%2C_5_October_2017.jpg",
+      "title": "Apadana, Shush, Iran, 5 October 2017.jpg",
+      "author": "Mohammad.m.nazari",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Apadana, Shush, Iran, 5 October 2017.jpg — Mohammad.m.nazari, CC BY-SA 4.0",
+      "features": [
+        "broken square stone block with chipped upper course",
+        "receding rows of stone bases",
+        "flat exposed palace ground"
+      ],
+      "representativeComponent": "Susa archaeological complex (1455-001), Apadana",
+      "componentScope": "COMPONENT",
+      "componentRef": "1455-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Apadana_palace_by_adel_bazmeh.jpg",
+      "title": "Apadana palace by adel bazmeh.jpg",
+      "author": "Adel Bazmeh",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Apadana palace by adel bazmeh.jpg — Adel Bazmeh, CC BY-SA 4.0",
+      "features": [
+        "receding rows of stone bases",
+        "flat exposed palace ground"
+      ],
+      "representativeComponent": "Susa archaeological complex (1455-001), Apadana",
+      "componentScope": "COMPONENT",
+      "componentRef": "1455-001"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-753",
+  "placeSha256": "9fc85e1e4887c06b9bf3c52b889d63323b0b556d7f517bbc5725767944688dbd",
+  "briefSha256": "dfbf61834e297f9be2e5c3ee5447e5210f85b86421b7f654967eb03ad7054791",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "753-001",
+    "rationale": "La médina d'Essaouira (753rev-001), Skala de la Ville — A line of cannon overlooks breaking waves along the medina rampart."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Skala_de_Ville.jpg",
+      "title": "Skala de Ville.jpg",
+      "author": "Jerzy Strzelecki",
+      "licence": "CC BY 3.0",
+      "attribution": "Skala de Ville.jpg — Jerzy Strzelecki, CC BY 3.0",
+      "features": [
+        "receding stone parapet",
+        "row of historic cannon",
+        "Atlantic breakers"
+      ],
+      "representativeComponent": "La médina d'Essaouira (753rev-001), Skala de la Ville",
+      "componentScope": "COMPONENT",
+      "componentRef": "753-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%22Ein_bemerkenswertes_historisches_Denkmal%22._16.jpg",
+      "title": "\"Ein bemerkenswertes historisches Denkmal\". 16.jpg",
+      "author": "Holger Uwe Schmitt",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "\"Ein bemerkenswertes historisches Denkmal\". 16.jpg — Holger Uwe Schmitt, CC BY-SA 4.0",
+      "features": [
+        "receding stone parapet",
+        "row of historic cannon",
+        "Atlantic breakers"
+      ],
+      "representativeComponent": "La médina d'Essaouira (753rev-001), Skala de la Ville",
+      "componentScope": "COMPONENT",
+      "componentRef": "753-001"
+    }
+  ]
+}

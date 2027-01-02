@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-792",
+  "placeSha256": "a25f4f5f0c8cb28909f82998df53742a6a89ee9846cba87749f1a69c13aae2d9",
+  "briefSha256": "89b16f6284defe2bfbd3dafe193d208fea282d28ab745eecd0401daa4dc4af2d",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:El_Acueducto_en_la_Ciudad_de_Quer%C3%A9taro.jpg",
+      "title": "El Acueducto en la Ciudad de Querétaro.jpg",
+      "author": "Asomarte",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "El Acueducto en la Ciudad de Querétaro.jpg — Asomarte, CC BY-SA 4.0",
+      "features": [
+        "receding single tier of tall round arches",
+        "pink corner masonry around mottled stone piers",
+        "parallel curb below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Acueducto_de_Quer%C3%A9taro_-_Santiago_de_Quer%C3%A9taro%2C_M%C3%A9xico.jpg",
+      "title": "Acueducto de Querétaro - Santiago de Querétaro, México.jpg",
+      "author": "Juan Carlos Fonseca Mata",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Acueducto de Querétaro - Santiago de Querétaro, México.jpg — Juan Carlos Fonseca Mata, CC BY-SA 4.0",
+      "features": [
+        "receding single tier of tall round arches",
+        "pink corner masonry around mottled stone piers",
+        "parallel curb below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SantiagoQro2.jpg",
+      "title": "SantiagoQro2.jpg",
+      "author": "Microstar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "SantiagoQro2.jpg — Microstar, CC BY-SA 4.0",
+      "features": [
+        "receding single tier of tall round arches"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

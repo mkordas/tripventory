@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-79",
+    "svgSha256": "d2e104d4c233fdb57b2213fd2bf151efab7023f9217f15149893a6985ae1f0e9",
+    "placeSha256": "b36428d8ce27fa42f166ea918bc35f29d739b97df8c5fc277ecf8fb4ae025479",
+    "briefSha256": "7e3a78051ae534e490473b8dbfa42087ef6b2feb7ec4801e935d94cf44435f14",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "af41f403a9c8e2ea3ff9e3e70506d2545e4219e2777b90b4d261503c54f61005",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8406862745098039,
+        "nearestArtKey": "sight-sicily",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curving mosaic bands turning back at a radial junction",
+            "twisted guilloche within the maze",
+            "contrasting rows of tesserae"
+        ],
+        "notes": "Curved mosaic strips reverse at a squared radial turn. Interlocking red and pale loops suggest the guilloche and a dark segmented row marks individual tesserae.",
+        "inputBinding": [
+            "d2e104d4c233fdb57b2213fd2bf151efab7023f9217f15149893a6985ae1f0e9",
+            "b36428d8ce27fa42f166ea918bc35f29d739b97df8c5fc277ecf8fb4ae025479",
+            "7e3a78051ae534e490473b8dbfa42087ef6b2feb7ec4801e935d94cf44435f14",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "af41f403a9c8e2ea3ff9e3e70506d2545e4219e2777b90b4d261503c54f61005",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "curving mosaic bands turning back at a radial junction",
+                    "massive stone sea walls and old Acre rooftops",
+                    "cluster of round stone foundations",
+                    "gold-domed Shrine of the Báb above symmetrical garden terraces",
+                    "broad sloping roof with a low overhanging eave"
+                ],
+                "selectedCandidate": "curving mosaic bands turning back at a radial junction",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "curving mosaic bands turning back at a radial junction",
+                "inputBinding": [
+                    "d2e104d4c233fdb57b2213fd2bf151efab7023f9217f15149893a6985ae1f0e9",
+                    "b36428d8ce27fa42f166ea918bc35f29d739b97df8c5fc277ecf8fb4ae025479",
+                    "7e3a78051ae534e490473b8dbfa42087ef6b2feb7ec4801e935d94cf44435f14",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "af41f403a9c8e2ea3ff9e3e70506d2545e4219e2777b90b4d261503c54f61005",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "96ed824377361e4371144791cfd7b5b90dbd57f93f0d289ae5822f8520e8497e"
+            }
+        ]
+    }
+}

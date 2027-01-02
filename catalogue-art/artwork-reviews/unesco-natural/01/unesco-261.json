@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-261",
+    "svgSha256": "067f3d1785cdc2a76ac7005d937a7267ba3cc046ac4962f58b7b381c98094bf3",
+    "placeSha256": "e8ffd90a1c00b1f040bfd31c371e043520b652356afc26f57fd8dac08f4e4501",
+    "briefSha256": "8d0757c66f7c87cac0bc31c5be410eab94e379159a9da9257ef048710ea31fe2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e7509b758b32a842d0b59d6b3e1dd16f9eb611877a5685bb031830c958354736",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7977777777777778,
+        "nearestArtKey": "unesco-26",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "huge paired lobes of the coco de mer seed",
+            "deep median cleft",
+            "pleated fan of palm foliage"
+        ],
+        "notes": "Two large seed lobes separate along a deep central cleft below a pleated green fan.",
+        "inputBinding": [
+            "067f3d1785cdc2a76ac7005d937a7267ba3cc046ac4962f58b7b381c98094bf3",
+            "e8ffd90a1c00b1f040bfd31c371e043520b652356afc26f57fd8dac08f4e4501",
+            "8d0757c66f7c87cac0bc31c5be410eab94e379159a9da9257ef048710ea31fe2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e7509b758b32a842d0b59d6b3e1dd16f9eb611877a5685bb031830c958354736",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Vallée de Mai Nature Reserve",
+                    "Rainforests of the Atsinanana",
+                    "Aldabra Atoll",
+                    "Andrefana Dry Forests",
+                    "Amboseli National Park"
+                ],
+                "selectedCandidate": "Vallée de Mai Nature Reserve",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Vallée de Mai Nature Reserve",
+                "inputBinding": [
+                    "067f3d1785cdc2a76ac7005d937a7267ba3cc046ac4962f58b7b381c98094bf3",
+                    "e8ffd90a1c00b1f040bfd31c371e043520b652356afc26f57fd8dac08f4e4501",
+                    "8d0757c66f7c87cac0bc31c5be410eab94e379159a9da9257ef048710ea31fe2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e7509b758b32a842d0b59d6b3e1dd16f9eb611877a5685bb031830c958354736",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fc12a5f960311933165cd681cca8bcf520a03161d445b0d35e3deca73f772c3b"
+            }
+        ]
+    }
+}

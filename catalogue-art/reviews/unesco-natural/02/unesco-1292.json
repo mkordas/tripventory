@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1292",
+  "placeSha256": "36832fb987cbcfe6b7f36013d6bc12a7cee086430b2a9802344515b2544eabee",
+  "briefSha256": "420d4bfecad9b5f3bf0534ab7f3b959288714c9814c49814d3ad3a0ce841a3a7",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:19194-SanQingShan_%2846786622272%29.jpg",
+      "title": "19194-SanQingShan (46786622272).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "19194-SanQingShan (46786622272).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "blade of granite tilted above a bulky outcrop",
+        "narrow split pinnacles",
+        "trees rooted on high ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:19190-SanQingShan_%2845434925915%29.jpg",
+      "title": "19190-SanQingShan (45434925915).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "19190-SanQingShan (45434925915).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "blade of granite tilted above a bulky outcrop",
+        "narrow split pinnacles",
+        "trees rooted on high ledges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:19267-SanQingShan_%2845624205064%29.jpg",
+      "title": "19267-SanQingShan (45624205064).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "19267-SanQingShan (45624205064).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "blade of granite tilted above a bulky outcrop",
+        "narrow split pinnacles"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

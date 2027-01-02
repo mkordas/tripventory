@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1548",
+    "svgSha256": "b30add6525670541b31da63c2d83e46bdf724c149f7279cb073a673a2644bb60",
+    "placeSha256": "c3d0e28d1595f20fbc17b90174debc3b5156ee74370c3b490416857c1f70682f",
+    "briefSha256": "58fb96d0bbe6d4b06e728b6f99db553e665efd82b99a977ddd1ace8573d04f99",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "124415811098801e63055224aba5d111c41d8cbaf5535d4eef4e81dbf5600d76",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8081534772182254,
+        "nearestArtKey": "sight-varanasi-ghats",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped courses of exposed wharf paving",
+            "uneven broken slab edges beside a lower recess",
+            "long arcaded street façade beyond the cut"
+        ],
+        "notes": "Broken slab courses step down beside a dark excavation. A long repetitive arcade follows the street beyond the cut on the left.",
+        "inputBinding": [
+            "b30add6525670541b31da63c2d83e46bdf724c149f7279cb073a673a2644bb60",
+            "c3d0e28d1595f20fbc17b90174debc3b5156ee74370c3b490416857c1f70682f",
+            "58fb96d0bbe6d4b06e728b6f99db553e665efd82b99a977ddd1ace8573d04f99",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "124415811098801e63055224aba5d111c41d8cbaf5535d4eef4e81dbf5600d76",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sanctuary of Bom Jesus do Congonhas",
+                    "Paraty and Ilha Grande – Culture and Biodiversity",
+                    "Christ the Redeemer",
+                    "Sítio Roberto Burle Marx",
+                    "Valongo Wharf Archaeological Site"
+                ],
+                "selectedCandidate": "Valongo Wharf Archaeological Site",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Valongo Wharf Archaeological Site",
+                "inputBinding": [
+                    "b30add6525670541b31da63c2d83e46bdf724c149f7279cb073a673a2644bb60",
+                    "c3d0e28d1595f20fbc17b90174debc3b5156ee74370c3b490416857c1f70682f",
+                    "58fb96d0bbe6d4b06e728b6f99db553e665efd82b99a977ddd1ace8573d04f99",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "124415811098801e63055224aba5d111c41d8cbaf5535d4eef4e81dbf5600d76",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f00236eeba75460307cc03b4b3d402b232f937562d4e71e6797e6e18d16246b2"
+            }
+        ]
+    }
+}

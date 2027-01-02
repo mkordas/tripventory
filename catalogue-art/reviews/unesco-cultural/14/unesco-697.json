@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-697",
+  "placeSha256": "eceab8ddb84c0b877b8406e89d88933d82b0f70cc8775fffb97763e754f19e70",
+  "briefSha256": "6b4de3e6de5611aa83daf8d093f79118e9681ffba21de44736616530438006c5",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:JELLING_CHURCH%2C_DENMARK.jpg",
+      "title": "JELLING CHURCH, DENMARK.jpg",
+      "author": "JERRYE & ROY KLOTZ MD",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "JELLING CHURCH, DENMARK.jpg — JERRYE & ROY KLOTZ MD, CC BY-SA 3.0",
+      "features": [
+        "two unequal Jelling stones with a broad angular right stone",
+        "white gabled porch with a round light over a dark door",
+        "sloping church roof"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Runesten_i_Jelling.jpg",
+      "title": "Runesten i Jelling.jpg",
+      "author": "Alicudi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Runesten i Jelling.jpg — Alicudi, CC BY-SA 3.0",
+      "features": [
+        "two unequal Jelling stones with a broad angular right stone"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

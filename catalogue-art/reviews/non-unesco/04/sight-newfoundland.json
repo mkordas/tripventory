@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-newfoundland",
+  "placeSha256": "487398032041ea4299998daf6289f00ae6158adc9d254ba3ad04e3a2d5bdfd1c",
+  "briefSha256": "299c35606ed3d3600924243061f0998167aa1d84494a4cc9727c930e8c761b1f",
+  "author": "Codex /root/north4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Twillingate_Hr%2C_Newfoundland%2C_canada.jpg",
+      "title": "Twillingate Hr, Newfoundland, canada.jpg",
+      "author": "Shhewitt",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Twillingate Hr, Newfoundland, canada.jpg — Shhewitt, CC BY-SA 4.0",
+      "features": [
+        "low rocky Atlantic headland",
+        "small clustered coastal houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1998-07-30_Twillingate_Eisberg_21.jpg",
+      "title": "1998-07-30 Twillingate Eisberg 21.jpg",
+      "author": "Eduard47",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1998-07-30 Twillingate Eisberg 21.jpg — Eduard47, CC BY-SA 4.0",
+      "features": [
+        "sculpted offshore iceberg"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-783",
+    "svgSha256": "9c0fd54222bd1cb43900fbb5acd0794723a4adc017c0a9896f9e1564133b32b7",
+    "placeSha256": "0382aef5ecae8896c0c49987ee102888be49d1e95a9c98fcb6e9ad34463fea7d",
+    "briefSha256": "7259683ad5327209ab9aea36844f4540ce3fea41665509914736c0ba0eb34a83",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c927e64a1f9cc4f5ad29612c92f1172febdc5bd973790757517ebe261d73b7d9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7917808219178082,
+        "nearestArtKey": "sight-hassan-ii-mosque",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall cylindrical tower with pointed open crown and slender spire",
+            "lower pitched church roof with a separate slender turret",
+            "high arched windows between buttresses"
+        ],
+        "notes": "A tall rounded shaft has a pierced pointed crown with a short central spike. The lower church has its own slim turret and tall arched windows divided by buttresses. The main spire is compressed compared with the photograph.",
+        "inputBinding": [
+            "9c0fd54222bd1cb43900fbb5acd0794723a4adc017c0a9896f9e1564133b32b7",
+            "0382aef5ecae8896c0c49987ee102888be49d1e95a9c98fcb6e9ad34463fea7d",
+            "7259683ad5327209ab9aea36844f4540ce3fea41665509914736c0ba0eb34a83",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c927e64a1f9cc4f5ad29612c92f1172febdc5bd973790757517ebe261d73b7d9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall cylindrical tower with pointed open crown and slender spire",
+                    "St Servatius with twin pyramidal towers above a stone terrace",
+                    "Bauhaus glass workshop corner above inset supports",
+                    "red Villa Hamilton on a rocky island",
+                    "two tall pinnacled western spires and two shorter domed eastern towers"
+                ],
+                "selectedCandidate": "tall cylindrical tower with pointed open crown and slender spire",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "tall cylindrical tower with pointed open crown and slender spire",
+                "inputBinding": [
+                    "9c0fd54222bd1cb43900fbb5acd0794723a4adc017c0a9896f9e1564133b32b7",
+                    "0382aef5ecae8896c0c49987ee102888be49d1e95a9c98fcb6e9ad34463fea7d",
+                    "7259683ad5327209ab9aea36844f4540ce3fea41665509914736c0ba0eb34a83",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c927e64a1f9cc4f5ad29612c92f1172febdc5bd973790757517ebe261d73b7d9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f36acab47b4dc4bf767e4312fc3a83f72864f211d985e22bca3c59de3a626fcc"
+            }
+        ]
+    }
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-333",
+  "placeSha256": "10f994d0e488740ba04ef3e7ce1246ab6629bbf913814882212a71180ee170a3",
+  "briefSha256": "243d4c294a3ca0b15bd0ffa69e78a65551c60fe050b1a64332fee798217122e0",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nevado_Huascar%C3%A1n3.jpg",
+      "title": "Nevado Huascarán3.jpg",
+      "author": "Ondando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nevado Huascarán3.jpg — Ondando, CC BY-SA 4.0",
+      "features": [
+        "uneven twin snow summits of Huascarán",
+        "deep saddle above dark rock"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Huascaran_viewed_from_Yungay%2C_Peru_%28cropped%29.jpg",
+      "title": "Mount Huascaran viewed from Yungay, Peru (cropped).jpg",
+      "author": "Inti Runa Viajero",
+      "licence": "CC BY 2.0",
+      "attribution": "Mount Huascaran viewed from Yungay, Peru (cropped).jpg — Inti Runa Viajero, CC BY 2.0",
+      "features": [
+        "uneven twin snow summits of Huascarán",
+        "deep saddle above dark rock"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Laguna_Llanganuco.jpg",
+      "title": "Laguna Llanganuco.jpg",
+      "author": "Joasan500",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Laguna Llanganuco.jpg — Joasan500, CC BY-SA 4.0",
+      "features": [
+        "glacial lake between steep valley sides"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

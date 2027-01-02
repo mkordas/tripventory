@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-153",
+    "svgSha256": "cfa387e73d279a5a263a90bd3320cf738443959df6dda11ab5c776ee95f26881",
+    "placeSha256": "bfc82c249808ec013537378887634b7d8e794bbdc7ba1303376e5b4c20e5c754",
+    "briefSha256": "0d545267de06b40d829f7ea2a7766aac39bb884c6d37f3c37a23d6a4401bf838",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d2d65f86e07a8f39aec7dc71f2c819959cbc115760acf385ebe7bdf8a6aeb105",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7101827676240209,
+        "nearestArtKey": "sight-fitz-roy",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Derby eland with widely twisting horns",
+            "large ears and hanging dewlap",
+            "fine vertical flank stripes"
+        ],
+        "notes": "Twisting horns spread over broad ears and a hanging dewlap. Narrow vertical stripes mark the visible flank.",
+        "inputBinding": [
+            "cfa387e73d279a5a263a90bd3320cf738443959df6dda11ab5c776ee95f26881",
+            "bfc82c249808ec013537378887634b7d8e794bbdc7ba1303376e5b4c20e5c754",
+            "0d545267de06b40d829f7ea2a7766aac39bb884c6d37f3c37a23d6a4401bf838",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d2d65f86e07a8f39aec7dc71f2c819959cbc115760acf385ebe7bdf8a6aeb105",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Coastal and Marine Ecosystems of the Bijagós Archipelago – Omatí Minhô",
+                    "Gola-Tiwai Complex",
+                    "Mount Nimba Strict Nature Reserve",
+                    "Niokolo-Koba National Park",
+                    "Djoudj National Bird Sanctuary"
+                ],
+                "selectedCandidate": "Niokolo-Koba National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Niokolo-Koba National Park",
+                "inputBinding": [
+                    "cfa387e73d279a5a263a90bd3320cf738443959df6dda11ab5c776ee95f26881",
+                    "bfc82c249808ec013537378887634b7d8e794bbdc7ba1303376e5b4c20e5c754",
+                    "0d545267de06b40d829f7ea2a7766aac39bb884c6d37f3c37a23d6a4401bf838",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d2d65f86e07a8f39aec7dc71f2c819959cbc115760acf385ebe7bdf8a6aeb105",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2c411e986caaf6bbbb3b920e1e571bb049e7281df0ddc94bf84d3cee0095e749"
+            }
+        ]
+    }
+}

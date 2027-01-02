@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-839",
+    "svgSha256": "d37830c836bc7eff67dc83257f5d1d1d50c539abf9de800cd5dac60985c2b011",
+    "placeSha256": "a5353da5d362e0eb57712eb0306b0e20d16bd86c224177d896c8f024ff4c2d30",
+    "briefSha256": "34baa7cf681a3898955039a566fb547afd9d642610ef98b5de594a27d5c5381c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "93251367cee5f271c7b1ac784db5936bb4419ff62eeb255ad00d2fdbdf5ac6ab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7455919395465995,
+        "nearestArtKey": "unesco-1721",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "compact Cuban tody with a long straight bill",
+            "bright throat patch beneath a round green head",
+            "layered forested hills"
+        ],
+        "notes": "The compact Cuban tody has a rounded green head and vivid red throat patch below its long straight bill. The bill projects into clear space above overlapping wooded hills.",
+        "inputBinding": [
+            "d37830c836bc7eff67dc83257f5d1d1d50c539abf9de800cd5dac60985c2b011",
+            "a5353da5d362e0eb57712eb0306b0e20d16bd86c224177d896c8f024ff4c2d30",
+            "34baa7cf681a3898955039a566fb547afd9d642610ef98b5de594a27d5c5381c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "93251367cee5f271c7b1ac784db5936bb4419ff62eeb255ad00d2fdbdf5ac6ab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-f0e6c776c45e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Desembarco del Granma National Park",
+                    "Alejandro de Humboldt National Park",
+                    "Belize Barrier Reef Reserve System",
+                    "Río Plátano Biosphere Reserve",
+                    "Sian Ka'an"
+                ],
+                "selectedCandidate": "Sian Ka'an",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "Alejandro de Humboldt National Park",
+                "inputBinding": [
+                    "5dc60769dcb2b90254ede03c6c106de9c88ccfff3276e84cc2e3ce03c783808c",
+                    "a5353da5d362e0eb57712eb0306b0e20d16bd86c224177d896c8f024ff4c2d30",
+                    "62f85617264d73f2c1f93c6bf144fea6a31629b1c25c1ba2963624e7cf8d9b1f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "666dc811c5e07e62c14d2fdf68d0e3019287af7866b7d0e345694da90ce6a17d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "43e1756ef48a938d541aaa5f6a61f0b6b4b3956e9f71107011f26fc7d8c2604f"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Desembarco del Granma National Park",
+                    "Río Plátano Biosphere Reserve",
+                    "Sian Ka'an",
+                    "Belize Barrier Reef Reserve System",
+                    "Alejandro de Humboldt National Park"
+                ],
+                "selectedCandidate": "Alejandro de Humboldt National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32b",
+                "testId": "g4-f0e6c776c45e",
+                "expectedAnswer": "Alejandro de Humboldt National Park",
+                "inputBinding": [
+                    "d37830c836bc7eff67dc83257f5d1d1d50c539abf9de800cd5dac60985c2b011",
+                    "a5353da5d362e0eb57712eb0306b0e20d16bd86c224177d896c8f024ff4c2d30",
+                    "34baa7cf681a3898955039a566fb547afd9d642610ef98b5de594a27d5c5381c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "93251367cee5f271c7b1ac784db5936bb4419ff62eeb255ad00d2fdbdf5ac6ab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2386213b17761306af3be1e93239e7913d0046c5a02b6c73e69f2722033d65a1"
+            }
+        ]
+    }
+}

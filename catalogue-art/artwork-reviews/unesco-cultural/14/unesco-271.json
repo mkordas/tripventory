@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-271",
+    "svgSha256": "2dfb6c090d25d9c54e2f1d434a125a9e3a7b7a2f4ae7232bfb612a6c22f10630",
+    "placeSha256": "0686f2199ae51db5f440fc5f6c66678b9f8ae66a27a95885085cfde493bfb2d1",
+    "briefSha256": "1380b052e4c67c55cbfb504b48a2f2082b649da4381653bb17ffa7f4dfcf1d3c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6b62c0ce9d462c07f5e54b0eb9fbc8365c2bb77b8f198ad1a9c878883744ca04",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8213256484149856,
+        "nearestArtKey": "unesco-316",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "narrow onion capped bell tower",
+            "broad nave with high hipped roof",
+            "tall round headed windows above meadow grass"
+        ],
+        "notes": "A slim onion-capped tower clears the high hipped nave roof. Tall arched windows face open meadow.",
+        "inputBinding": [
+            "2dfb6c090d25d9c54e2f1d434a125a9e3a7b7a2f4ae7232bfb612a6c22f10630",
+            "0686f2199ae51db5f440fc5f6c66678b9f8ae66a27a95885085cfde493bfb2d1",
+            "1380b052e4c67c55cbfb504b48a2f2082b649da4381653bb17ffa7f4dfcf1d3c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6b62c0ce9d462c07f5e54b0eb9fbc8365c2bb77b8f198ad1a9c878883744ca04",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Monastic Island of Reichenau",
+                    "Neuschwanstein Castle",
+                    "Caves and Ice Age Art in the Swabian Jura",
+                    "Water Management System of Augsburg",
+                    "Pilgrimage Church of Wies"
+                ],
+                "selectedCandidate": "Pilgrimage Church of Wies",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Pilgrimage Church of Wies",
+                "inputBinding": [
+                    "2dfb6c090d25d9c54e2f1d434a125a9e3a7b7a2f4ae7232bfb612a6c22f10630",
+                    "0686f2199ae51db5f440fc5f6c66678b9f8ae66a27a95885085cfde493bfb2d1",
+                    "1380b052e4c67c55cbfb504b48a2f2082b649da4381653bb17ffa7f4dfcf1d3c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6b62c0ce9d462c07f5e54b0eb9fbc8365c2bb77b8f198ad1a9c878883744ca04",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2537b849e0143f504a577fc8172cc7aab8dbf733b028165c8a82fd78c6185b4c"
+            }
+        ]
+    }
+}

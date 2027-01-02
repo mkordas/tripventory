@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-709",
+  "placeSha256": "f64e42e46c72261c40427af4d6f123899fe7eae8d534bccee89007979aba88db",
+  "briefSha256": "3d34ca94268b7ae18040b2089c1d3d46073b25dc7daf3b380cd7fbf99411e865",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Village_Chazhashi.jpg",
+      "title": "Village Chazhashi.jpg",
+      "author": "Jaba1977",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Village Chazhashi.jpg — Jaba1977, CC BY-SA 4.0",
+      "features": [
+        "tall tapering Svan towers with projecting crowns",
+        "clustered low houses",
+        "steep green slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ushguli_Svaneti_Georgia.JPG",
+      "title": "Ushguli Svaneti Georgia.JPG",
+      "author": "Florian Pinel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ushguli Svaneti Georgia.JPG — Florian Pinel, CC BY-SA 3.0",
+      "features": [
+        "tall tapering Svan towers with projecting crowns",
+        "clustered low houses",
+        "steep green slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ushguli%2C_Svaneti%2C_Georgia_%2833%29.jpg",
+      "title": "Ushguli, Svaneti, Georgia (33).jpg",
+      "author": "Carole Raddato",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Ushguli, Svaneti, Georgia (33).jpg — Carole Raddato, CC BY-SA 2.0",
+      "features": [
+        "tall tapering Svan towers with projecting crowns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 import base64
+import contextlib
+import os
 import hashlib
 import io
 import json
@@ -11,6 +13,7 @@ import struct
 import unittest
 from unittest.mock import patch
 import urllib.error
+import urllib.parse
 import xml.etree.ElementTree as ElementTree
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -18,6 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts/map-tiles"))
 import pack  # noqa: E402
 import render  # noqa: E402
 import publish  # noqa: E402
+import check_oidc_claims as oidc  # noqa: E402
 
 APP = ROOT / "composeApp/src/commonMain/kotlin/io/tripventory/compose"
 
@@ -47,6 +51,89 @@ def webp_tile(marker=0):
         ),
     )
     return base64.b64decode(encoded[marker])
+
+
+class OidcDiagnosisTest(unittest.TestCase):
+    def environment(self, **overrides):
+        env = {
+            "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": oidc.REQUIRED["repository"],
+            "GITHUB_REF": oidc.REQUIRED["ref"], "GITHUB_EVENT_NAME": oidc.REQUIRED["event_name"],
+            "GITHUB_WORKFLOW_REF": oidc.REQUIRED["workflow_ref"], "MAP_TILES_WIF_PROVIDER": oidc.PROVIDER,
+            "ACTIONS_ID_TOKEN_REQUEST_URL": "https://pipelines.actions.githubusercontent.com/token?api-version=2&audience=wrong",
+            "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "synthetic-request-secret",
+        }
+        return dict(env, **overrides)
+
+    def test_exact_subject_formats_and_no_arbitrary_claim_values(self):
+        for subject, expected in ((oidc.LEGACY_SUB, "legacy-exact"), (oidc.IMMUTABLE_SUB, "immutable-exact"), ("other-private-value", "other")):
+            with self.subTest(expected=expected):
+                result = oidc.summarize(dict(oidc.REQUIRED, sub=subject, private="private-claim"))
+                self.assertEqual(expected, result.pop("sub_format"))
+                self.assertEqual(set(oidc.REQUIRED), set(result))
+                self.assertEqual({"match"}, set(result.values()))
+                self.assertNotIn("private", json.dumps(result))
+        self.assertEqual("missing", oidc.summarize({})["sub_format"])
+        claims = dict(oidc.REQUIRED)
+        del claims["environment"]
+        claims["ref"] = "private-ref"
+        result = oidc.summarize(claims)
+        self.assertEqual("missing", result["environment"])
+        self.assertEqual("mismatch", result["ref"])
+        self.assertNotIn("private-ref", json.dumps(result))
+
+    def test_fetch_pins_auth_v3_audience_and_reads_only_in_memory(self):
+        claims = dict(oidc.REQUIRED, sub=oidc.IMMUTABLE_SUB)
+        payload = base64.urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip("=")
+        token = f"header.{payload}.signature"
+        opener = SimpleNamespace(open=lambda request, timeout: self.assert_request(request, timeout, token))
+        with patch.dict(os.environ, self.environment(), clear=True), patch.object(oidc.urllib.request, "build_opener", return_value=opener) as build:
+            self.assertEqual(claims, oidc.fetch())
+            self.assertIs(build.call_args.args[0], oidc.NoRedirect)
+
+    def assert_request(self, request, timeout, token):
+        parsed = urllib.parse.urlsplit(request.full_url)
+        self.assertEqual("pipelines.actions.githubusercontent.com", parsed.hostname)
+        self.assertEqual(["https://iam.googleapis.com/" + oidc.PROVIDER], urllib.parse.parse_qs(parsed.query)["audience"])
+        self.assertEqual("Bearer synthetic-request-secret", request.get_header("Authorization"))
+        self.assertEqual(15, timeout)
+        return io.BytesIO(json.dumps({"value": token}).encode())
+
+    def test_invalid_context_or_target_never_sends_request(self):
+        invalid = [
+            {"GITHUB_REF": "refs/heads/other"}, {"GITHUB_WORKFLOW_REF": "other-workflow"},
+            {"GITHUB_EVENT_NAME": "pull_request"}, {"MAP_TILES_WIF_PROVIDER": "different-provider"},
+            {"ACTIONS_ID_TOKEN_REQUEST_URL": "https://actions.githubusercontent.com.evil.example/token"},
+            {"ACTIONS_ID_TOKEN_REQUEST_URL": "http://pipelines.actions.githubusercontent.com/token"},
+            {"ACTIONS_ID_TOKEN_REQUEST_URL": "https://user@pipelines.actions.githubusercontent.com/token"},
+            {"ACTIONS_ID_TOKEN_REQUEST_URL": "https://pipelines.actions.githubusercontent.com:8443/token"},
+        ]
+        for overrides in invalid:
+            with self.subTest(overrides=overrides), patch.dict(os.environ, self.environment(**overrides), clear=True), patch.object(oidc.urllib.request, "build_opener") as build:
+                with self.assertRaises(ValueError):
+                    oidc.fetch()
+                build.assert_not_called()
+        self.assertIsNone(oidc.NoRedirect().redirect_request(None, None, 302, "", {}, "https://other.example"))
+
+    def test_failure_logs_only_static_message_and_does_not_log_raw_token(self):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with patch.object(oidc, "fetch", side_effect=ValueError("synthetic-secret-jwt")), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            self.assertEqual(1, oidc.main())
+        self.assertEqual("", stdout.getvalue())
+        self.assertNotIn("synthetic-secret-jwt", stderr.getvalue())
+        self.assertIn("no credentials or claims logged", stderr.getvalue())
+
+    def test_diagnosis_job_excludes_publication_render_and_index(self):
+        workflow = (ROOT / ".github/workflows/map-tiles.yml").read_text()
+        diagnosis, remainder = workflow.split("  oidc-diagnosis:\n", 1)[1].split("  publication-preflight:\n", 1)
+        self.assertIn("inputs.diagnose_only", diagnosis)
+        self.assertIn("github.ref == 'refs/heads/main'", diagnosis)
+        self.assertIn('[[ "$PUBLISH" == false && "$BUCKET_VERIFIED" == false && -z "$COUNTRIES" ]]', diagnosis)
+        self.assertIn("persist-credentials: false", diagnosis)
+        for forbidden in ("google-github-actions", "upload-artifact", "pack.py", "publish.py", "gcloud"):
+            self.assertNotIn(forbidden, diagnosis)
+        self.assertEqual(3, remainder.count("!inputs.diagnose_only"))
+        self.assertIn("needs.publication-preflight.result == 'success'", remainder)
+        self.assertIn("needs.draw.result == 'success'", remainder)
 
 
 class MapTilesTest(unittest.TestCase):

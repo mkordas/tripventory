@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-805",
+  "placeSha256": "018e97c6ca2b58f6e75d6295d9e723b205da4d9418581d19645a08ca955edbb8",
+  "briefSha256": "091b6837b6349105f814e5b703142e267206e8df97c1eb90c2f45adde3411298",
+  "author": "Codex /root/east23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "805-002",
+    "rationale": "Suso Monastery and Archaeological Sites (805-002) — An intimate entrance wing shelters against the much taller square stone block."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monasterio_de_Suso_%282%29.jpg",
+      "title": "Monasterio de Suso (2).jpg",
+      "author": "aherrero",
+      "licence": "CC BY 2.0",
+      "attribution": "Monasterio de Suso (2).jpg — aherrero, CC BY 2.0",
+      "features": [
+        "small square belfry over two broad tiers of tiled eaves",
+        "arched entrance in a low left wing",
+        "wooded slope on the right"
+      ],
+      "representativeComponent": "Suso Monastery and Archaeological Sites (805-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "805-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monasterio_de_Suso.jpg",
+      "title": "Monasterio de Suso.jpg",
+      "author": "Luis Javier Modino Martinez",
+      "licence": "CC BY 2.0",
+      "attribution": "Monasterio de Suso.jpg — Luis Javier Modino Martinez, CC BY 2.0",
+      "features": [
+        "small square belfry over two broad tiers of tiled eaves",
+        "arched entrance in a low left wing",
+        "wooded slope on the right"
+      ],
+      "representativeComponent": "Suso Monastery and Archaeological Sites (805-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "805-002"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1178",
+  "placeSha256": "2168b2085aa6381767b4aa503807f003cd91974cb2295fd46584f775a1854678",
+  "briefSha256": "eab8668e40db814a64bbea080b200f1aa8ea047509ce820f13cccfefb5539786",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Humberstone.jpg",
+      "title": "Humberstone.jpg",
+      "author": "rewbs.soal",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Humberstone.jpg — rewbs.soal, CC BY-SA 2.0",
+      "features": [
+        "tall industrial stack enclosed in metal latticework",
+        "low rust-roofed factory sheds",
+        "bare pampa scattered with foundations"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Oficinas_salitreras_de_Humberstone_y_Santa_Laura%2C_Chile%2C_2016-02-11%2C_DD_82.jpg",
+      "title": "Oficinas salitreras de Humberstone y Santa Laura, Chile, 2016-02-11, DD 82.jpg",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Oficinas salitreras de Humberstone y Santa Laura, Chile, 2016-02-11, DD 82.jpg — Diego Delso, CC BY-SA 4.0",
+      "features": [
+        "tall industrial stack enclosed in metal latticework",
+        "low rust-roofed factory sheds",
+        "bare pampa scattered with foundations"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

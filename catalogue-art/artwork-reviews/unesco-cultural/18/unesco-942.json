@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-942",
+    "svgSha256": "67cfe40815a8dfb52e34ee9671a37369fa9a31efa2f1585dfd813fc90120f95c",
+    "placeSha256": "90370ea1992e36ed88df229e1be9e3fc4073c00d7fab10e47aec706e02949e7e",
+    "briefSha256": "6a7e321faa92e04b636ea5b489f729d32e615964c956b4ba8416f06d589212d5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "21bd911d853caf3fd58fb9a8c436bca681fc9aa4f0205ad19c69ad2c8bbd5cac",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8367875647668394,
+        "nearestArtKey": "unesco-1656",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high battlemented monastery walls",
+            "projecting stone bastions",
+            "white cubic houses below"
+        ],
+        "notes": "The battlemented crest and projecting, tapered stone bastions stand above a staggered cluster of white cubic houses.",
+        "inputBinding": [
+            "67cfe40815a8dfb52e34ee9671a37369fa9a31efa2f1585dfd813fc90120f95c",
+            "90370ea1992e36ed88df229e1be9e3fc4073c00d7fab10e47aec706e02949e7e",
+            "6a7e321faa92e04b636ea5b489f729d32e615964c956b4ba8416f06d589212d5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "21bd911d853caf3fd58fb9a8c436bca681fc9aa4f0205ad19c69ad2c8bbd5cac",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "single broken column shaft without capital",
+                    "high battlemented monastery walls",
+                    "file of pale lions leaning forward on straight forelegs",
+                    "blue dome",
+                    "twin round towers flanking a narrow arch"
+                ],
+                "selectedCandidate": "high battlemented monastery walls",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "high battlemented monastery walls",
+                "inputBinding": [
+                    "67cfe40815a8dfb52e34ee9671a37369fa9a31efa2f1585dfd813fc90120f95c",
+                    "90370ea1992e36ed88df229e1be9e3fc4073c00d7fab10e47aec706e02949e7e",
+                    "6a7e321faa92e04b636ea5b489f729d32e615964c956b4ba8416f06d589212d5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "21bd911d853caf3fd58fb9a8c436bca681fc9aa4f0205ad19c69ad2c8bbd5cac",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c055eefe26c568c3ccaca754c5a61d97bef3474fadeeb12381336b2fcf83ab67"
+            }
+        ]
+    }
+}

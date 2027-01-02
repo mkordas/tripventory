@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-448",
+  "placeSha256": "0cb2aa3e4efbdf881eb3ceb08d87c6c4e89b883bb14ed0aff200fd99c7dc7cb4",
+  "briefSha256": "87ddec4a8d61eb5f50fde9fd0410abcc22da6e735f5037451635c564ac1e0ff2",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nemrut_mountain_and_blue_sky.jpg",
+      "title": "Nemrut mountain and blue sky.jpg",
+      "author": "Efekan06",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nemrut mountain and blue sky.jpg — Efekan06, CC BY-SA 4.0",
+      "features": [
+        "weathered stone heads with tall pointed caps",
+        "rounded summit tumulus"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Nemrut_-_East_Terrace_%284961323529%29.jpg",
+      "title": "Mount Nemrut - East Terrace (4961323529).jpg",
+      "author": "Klearchos Kapoutsis from Santorini, Greece",
+      "licence": "CC BY 2.0",
+      "attribution": "Mount Nemrut - East Terrace (4961323529).jpg — Klearchos Kapoutsis from Santorini, Greece, CC BY 2.0",
+      "features": [
+        "stepped mass of headless seated statues",
+        "rounded summit tumulus"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:APOLLON_NEMRUT_MOUNTAIN.jpg",
+      "title": "APOLLON NEMRUT MOUNTAIN.jpg",
+      "author": "Mkrc85",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "APOLLON NEMRUT MOUNTAIN.jpg — Mkrc85, CC BY-SA 4.0",
+      "features": [
+        "weathered stone heads with tall pointed caps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

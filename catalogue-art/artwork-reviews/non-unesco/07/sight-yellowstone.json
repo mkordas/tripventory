@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-yellowstone",
+    "svgSha256": "ce77452d56c97448d08b490c7ba280a0b3e8485425e8281dddee066f51c71283",
+    "placeSha256": "b8eee38a8a7215ea4427926590ad705a5646219c6a203cb24461d4770e590c64",
+    "briefSha256": "e220932ef1737c8c3a847df24b596aefbb18053678c1ca51141614c3eb017723",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "04fba473f0aacabf219a92a7fe525ac304e790b7c6a04968f75538012751f5f9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7748344370860927,
+        "nearestArtKey": "sight-krakatoa",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "Old Faithful geyser plume",
+            "steaming mineral ground",
+            "distant conifer line"
+        ],
+        "notes": "A dense jet of white spray rises from a low ochre and pale mineral shelf. Steam spreads sideways at ground level in front of a distant line of pointed conifers.",
+        "inputBinding": [
+            "ce77452d56c97448d08b490c7ba280a0b3e8485425e8281dddee066f51c71283",
+            "b8eee38a8a7215ea4427926590ad705a5646219c6a203cb24461d4770e590c64",
+            "e220932ef1737c8c3a847df24b596aefbb18053678c1ca51141614c3eb017723",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "04fba473f0aacabf219a92a7fe525ac304e790b7c6a04968f75538012751f5f9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Old Faithful geyser plume",
+                    "towering red sandstone walls",
+                    "distinctive sheared Half Dome granite silhouette",
+                    "long glacial lake framed by steep Rocky Mountain ridges",
+                    "freestanding red sandstone arch"
+                ],
+                "selectedCandidate": "Old Faithful geyser plume",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Old Faithful geyser plume",
+                "inputBinding": [
+                    "ce77452d56c97448d08b490c7ba280a0b3e8485425e8281dddee066f51c71283",
+                    "b8eee38a8a7215ea4427926590ad705a5646219c6a203cb24461d4770e590c64",
+                    "e220932ef1737c8c3a847df24b596aefbb18053678c1ca51141614c3eb017723",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "04fba473f0aacabf219a92a7fe525ac304e790b7c6a04968f75538012751f5f9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "88811dd3112a705ac61a18facd755650d8276dba3205de4e84cb5d264d5b0422"
+            }
+        ]
+    }
+}

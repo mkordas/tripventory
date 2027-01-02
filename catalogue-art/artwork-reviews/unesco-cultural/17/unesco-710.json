@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-710",
+    "svgSha256": "ff14ea64712d87104a39fb062a27a47b41757f3862e59b066ad699a82ffcd08b",
+    "placeSha256": "9386aaf33044f275034ca21a1477bbdf58c89c78e6fa9470b38bec13ddcb0d63",
+    "briefSha256": "b66e49e7e68df93391fc9acef8c8e4afd03f83cdcc67bee45023d85dc67a0758",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "00a8661ec20dee35ad89d20aa6eba51ae5ec6dc4fd51338976e01d1e9a77fb25",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7604166666666666,
+        "nearestArtKey": "unesco-364",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "conical roof above a tall arcaded drum",
+            "separate open bell tower with a pointed cap",
+            "wooded slope"
+        ],
+        "notes": "The tall arcaded church drum and separate open belfry each carry a pointed roof. A scalloped wooded slope rises behind the gables.",
+        "inputBinding": [
+            "ff14ea64712d87104a39fb062a27a47b41757f3862e59b066ad699a82ffcd08b",
+            "9386aaf33044f275034ca21a1477bbdf58c89c78e6fa9470b38bec13ddcb0d63",
+            "b66e49e7e68df93391fc9acef8c8e4afd03f83cdcc67bee45023d85dc67a0758",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "00a8661ec20dee35ad89d20aa6eba51ae5ec6dc4fd51338976e01d1e9a77fb25",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Upper Svaneti",
+                    "Monasteries of Haghpat and Sanahin",
+                    "Gelati Monastery",
+                    "Historical Monuments of Mtskheta",
+                    "Archaeological Site of Ani"
+                ],
+                "selectedCandidate": "Gelati Monastery",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Gelati Monastery",
+                "inputBinding": [
+                    "ff14ea64712d87104a39fb062a27a47b41757f3862e59b066ad699a82ffcd08b",
+                    "9386aaf33044f275034ca21a1477bbdf58c89c78e6fa9470b38bec13ddcb0d63",
+                    "b66e49e7e68df93391fc9acef8c8e4afd03f83cdcc67bee45023d85dc67a0758",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "00a8661ec20dee35ad89d20aa6eba51ae5ec6dc4fd51338976e01d1e9a77fb25",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4b303948ed802142644ba1f785336f2dcb5b41ef86d05cfcaeb78a8120bca856"
+            }
+        ]
+    }
+}

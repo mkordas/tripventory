@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1006",
+    "svgSha256": "8f6c101304d169562433b6b6c62175974ae7ac159f6a4352a133fda2e7be8e1f",
+    "placeSha256": "b9ff664ee5e375b66c216c04bbee7cf13d425d73a06e9b469eabbb2d4419899b",
+    "briefSha256": "617b8f0c1647224903ce51b8297a069c766b59d37e5db9f38ca32350ef171b07",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e55e23129ae0c7e8c7e5e5f1ff12ec91d3f4f66dbd8458db7edc24ee0bd37c05",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8470588235294118,
+        "nearestArtKey": "unesco-1222",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low irregular openings in the chalk",
+            "thick natural pier between passages",
+            "dark nodules in rough pale walls"
+        ],
+        "notes": "Two uneven low passages open on either side of a thick natural pier. Angular darker inclusions dot the pale fractured chalk.",
+        "inputBinding": [
+            "8f6c101304d169562433b6b6c62175974ae7ac159f6a4352a133fda2e7be8e1f",
+            "b9ff664ee5e375b66c216c04bbee7cf13d425d73a06e9b469eabbb2d4419899b",
+            "617b8f0c1647224903ce51b8297a069c766b59d37e5db9f38ca32350ef171b07",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e55e23129ae0c7e8c7e5e5f1ff12ec91d3f4f66dbd8458db7edc24ee0bd37c05",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Notre-Dame Cathedral in Tournai",
+                    "Neolithic Flint Mines at Spiennes (Mons)",
+                    "Major Town Houses of the Architect Victor Horta (Brussels)",
+                    "The Four Lifts on the Canal du Centre and their Environs, La Louvière and Le Roeulx (Hainaut)",
+                    "Major Mining Sites of Wallonia"
+                ],
+                "selectedCandidate": "Neolithic Flint Mines at Spiennes (Mons)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Neolithic Flint Mines at Spiennes (Mons)",
+                "inputBinding": [
+                    "8f6c101304d169562433b6b6c62175974ae7ac159f6a4352a133fda2e7be8e1f",
+                    "b9ff664ee5e375b66c216c04bbee7cf13d425d73a06e9b469eabbb2d4419899b",
+                    "617b8f0c1647224903ce51b8297a069c766b59d37e5db9f38ca32350ef171b07",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e55e23129ae0c7e8c7e5e5f1ff12ec91d3f4f66dbd8458db7edc24ee0bd37c05",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2420e352ed08b225c67e3a0dd3bbfdc30bd29290e996d7f1331e54b020f630b0"
+            }
+        ]
+    }
+}

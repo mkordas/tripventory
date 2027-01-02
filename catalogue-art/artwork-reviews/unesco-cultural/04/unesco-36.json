@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-36",
+    "svgSha256": "9b9f8f8698b46fdbadff1d9ad50807a5c01dfb871be4e91ff1102786391fd87d",
+    "placeSha256": "a3b5f32fd1e72a15e318fc6e81314b41c14815286b84b513d5d4f08d74ecc768",
+    "briefSha256": "2a59813956b4692da7b0c91ca199cc23d6771e4d0b91a8a20b3bdb55c45f5d73",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f9521d46f781351e46650813de0ec772493b9720ca58b3dfe953329a55c89685",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7146892655367232,
+        "nearestArtKey": "unesco-444",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall square minaret with a diamond lattice panel",
+            "band of narrow arches below the crown",
+            "courtyard arcades"
+        ],
+        "notes": "The tall square shaft carries a diamond screen below a tight row of narrow crown arches. Court arcades extend on both sides.",
+        "inputBinding": [
+            "9b9f8f8698b46fdbadff1d9ad50807a5c01dfb871be4e91ff1102786391fd87d",
+            "a3b5f32fd1e72a15e318fc6e81314b41c14815286b84b513d5d4f08d74ecc768",
+            "2a59813956b4692da7b0c91ca199cc23d6771e4d0b91a8a20b3bdb55c45f5d73",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f9521d46f781351e46650813de0ec772493b9720ca58b3dfe953329a55c89685",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Village of Sidi Bou Saïd",
+                    "Punic Town of Kerkuane and its Necropolis",
+                    "Medina of Tunis",
+                    "Dougga / Thugga",
+                    "Ruins of Carthage"
+                ],
+                "selectedCandidate": "Medina of Tunis",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Medina of Tunis",
+                "inputBinding": [
+                    "9b9f8f8698b46fdbadff1d9ad50807a5c01dfb871be4e91ff1102786391fd87d",
+                    "a3b5f32fd1e72a15e318fc6e81314b41c14815286b84b513d5d4f08d74ecc768",
+                    "2a59813956b4692da7b0c91ca199cc23d6771e4d0b91a8a20b3bdb55c45f5d73",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f9521d46f781351e46650813de0ec772493b9720ca58b3dfe953329a55c89685",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ef3eb03e200ee19c2c9dc4071699004563322c0c42047550e5ac3e9785205bc4"
+            }
+        ]
+    }
+}

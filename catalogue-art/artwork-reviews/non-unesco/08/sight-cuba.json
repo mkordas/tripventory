@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-cuba",
+    "svgSha256": "db88c362e9585f058b4c5605ac9125c653730f9e8e9f2576d8af858c3bfb5416",
+    "placeSha256": "82f781678b150053373e691ec357abee82b78706e3281305af58d27dfa0a78db",
+    "briefSha256": "306d1afb40de990663cf916d2247912e337353b24f9ddf4f1caf9542e6f36f40",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6ba0d911e68f7fad17031ac0b8890eb0eb9e69e60e4b61328c595dd378287a11",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south42",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7937219730941704,
+        "nearestArtKey": "unesco-1642",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch42",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rounded vintage car with high domed roof and long hood",
+            "round headlights above wide chrome grille",
+            "curving seawall below varied waterfront facades"
+        ],
+        "notes": "At both sizes the right-facing saloon has a high arched roof, extended hood and two round lamps above wide horizontal chrome bars. The pale seawall curves past the rear wing below a stepped row of waterfront facades, clearest on the plate.",
+        "inputBinding": [
+            "db88c362e9585f058b4c5605ac9125c653730f9e8e9f2576d8af858c3bfb5416",
+            "82f781678b150053373e691ec357abee82b78706e3281305af58d27dfa0a78db",
+            "306d1afb40de990663cf916d2247912e337353b24f9ddf4f1caf9542e6f36f40",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6ba0d911e68f7fad17031ac0b8890eb0eb9e69e60e4b61328c595dd378287a11",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind42a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a9cca3a4d417",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jamaica",
+                    "Galápagos Islands",
+                    "Easter Island",
+                    "Saint Lucia",
+                    "Cuba"
+                ],
+                "selectedCandidate": "Cuba",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind42a",
+                "testId": "g4-a9cca3a4d417",
+                "expectedAnswer": "Cuba",
+                "inputBinding": [
+                    "db88c362e9585f058b4c5605ac9125c653730f9e8e9f2576d8af858c3bfb5416",
+                    "82f781678b150053373e691ec357abee82b78706e3281305af58d27dfa0a78db",
+                    "306d1afb40de990663cf916d2247912e337353b24f9ddf4f1caf9542e6f36f40",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6ba0d911e68f7fad17031ac0b8890eb0eb9e69e60e4b61328c595dd378287a11",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "70e4582c456f2283c385a4f2eee289f1de56c1ae44e36ca53e30e4b341cd0961"
+            }
+        ]
+    }
+}

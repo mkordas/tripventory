@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1465",
+    "svgSha256": "cb9325f010911e4382c6c3df719269a5f09dc3cdeb05645beb2ae6987546df15",
+    "placeSha256": "f0b00c2235c6b3c828c2cedf90f2096b92f9ea512b721a8a6b94a3cb14e6ed91",
+    "briefSha256": "8fde828790e454a7112fa4226ee65dde421c2cbf7a713b9b562c02073ec13796",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "257cdf656db7f5ad54557c4a16a69d07a6ae6cc5b8d7f0cd6917cd29c8ef1512",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8382352941176471,
+        "nearestArtKey": "sight-k2",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "vine-covered slope beneath an abbey belfry",
+            "dark bulbous cap above pale tower",
+            "wooded upper slope"
+        ],
+        "notes": "Rows of vines cross a rising field below the pale belfry and darker onion cap. A scalloped wooded ridge backs the tower.",
+        "inputBinding": [
+            "cb9325f010911e4382c6c3df719269a5f09dc3cdeb05645beb2ae6987546df15",
+            "f0b00c2235c6b3c828c2cedf90f2096b92f9ea512b721a8a6b94a3cb14e6ed91",
+            "8fde828790e454a7112fa4226ee65dde421c2cbf7a713b9b562c02073ec13796",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "257cdf656db7f5ad54557c4a16a69d07a6ae6cc5b8d7f0cd6917cd29c8ef1512",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "twin flat-topped square bell towers and central circular rose window",
+                    "vine-covered slope beneath an abbey belfry",
+                    "paired horseshoe flights curling around an arched opening",
+                    "matching openwork towers with blunt tops",
+                    "octagonal turret rising above a square keep"
+                ],
+                "selectedCandidate": "vine-covered slope beneath an abbey belfry",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "vine-covered slope beneath an abbey belfry",
+                "inputBinding": [
+                    "cb9325f010911e4382c6c3df719269a5f09dc3cdeb05645beb2ae6987546df15",
+                    "f0b00c2235c6b3c828c2cedf90f2096b92f9ea512b721a8a6b94a3cb14e6ed91",
+                    "8fde828790e454a7112fa4226ee65dde421c2cbf7a713b9b562c02073ec13796",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "257cdf656db7f5ad54557c4a16a69d07a6ae6cc5b8d7f0cd6917cd29c8ef1512",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "926a83245a4b5465e6aa26bbccc8146b5093bb3a0e696a0fa9c7756d62ca3232"
+            }
+        ]
+    }
+}

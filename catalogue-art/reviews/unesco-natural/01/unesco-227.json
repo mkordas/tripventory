@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-227",
+  "placeSha256": "d63f1b4d71503b54de12b76ac7f955f108eba3dbcf32e2720a3522883b847dac",
+  "briefSha256": "5a4a48b604f71418201a644daec5c1212f4358d4dfc50a09b7027955c7cc63b3",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Comoe_river.jpg",
+      "title": "Comoe river.jpg",
+      "author": "ETF89",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Comoe river.jpg — ETF89, CC BY-SA 4.0",
+      "features": [
+        "broad Comoé river tapering into gallery forest",
+        "low outcrop of flat rocks in the current"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Comoe_savannah.jpg",
+      "title": "Comoe savannah.jpg",
+      "author": "ETF89",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Comoe savannah.jpg — ETF89, CC BY-SA 4.0",
+      "features": [
+        "broad Comoé river tapering into gallery forest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

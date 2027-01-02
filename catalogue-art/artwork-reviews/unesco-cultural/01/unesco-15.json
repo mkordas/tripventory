@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-15",
+    "svgSha256": "9be969fcb875e7950d490f09e6322dba4a41218dfe321fbee1e5c1b87d1d3c8d",
+    "placeSha256": "37662b538074fdb6e2f223dacf2494924d2c1158935103594331d0565ea30ac8",
+    "briefSha256": "e259d29e663d187ccb9cd7fe6500360d161df3cf6666a3ba060d39e672f9e906",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5a739619c8fe7212b69aae05b5bd50e35bc7d44dafc64d9129a10835f9cd508c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east9",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7263157894736842,
+        "nearestArtKey": "unesco-1602",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch09",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall carved Aksumite stone stela",
+            "stacked false-window reliefs",
+            "stone platform"
+        ],
+        "notes": "The dominant rounded stone stela has stacked recessed false windows over a larger door panel. It rises from a stepped stone platform between smaller uprights.",
+        "inputBinding": [
+            "9be969fcb875e7950d490f09e6322dba4a41218dfe321fbee1e5c1b87d1d3c8d",
+            "37662b538074fdb6e2f223dacf2494924d2c1158935103594331d0565ea30ac8",
+            "e259d29e663d187ccb9cd7fe6500360d161df3cf6666a3ba060d39e672f9e906",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5a739619c8fe7212b69aae05b5bd50e35bc7d44dafc64d9129a10835f9cd508c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind09b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-9aa92bb1525b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lalibela Rock Churches",
+                    "Aksum",
+                    "Melka Kunture and Balchit: Archaeological and Palaeontological Sites in the Highland Area of Ethiopia",
+                    "Fasil Ghebbi, Gondar Region",
+                    "Lower Valley of the Awash"
+                ],
+                "selectedCandidate": "Aksum",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind09b",
+                "testId": "g4-9aa92bb1525b",
+                "expectedAnswer": "Aksum",
+                "inputBinding": [
+                    "9be969fcb875e7950d490f09e6322dba4a41218dfe321fbee1e5c1b87d1d3c8d",
+                    "37662b538074fdb6e2f223dacf2494924d2c1158935103594331d0565ea30ac8",
+                    "e259d29e663d187ccb9cd7fe6500360d161df3cf6666a3ba060d39e672f9e906",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5a739619c8fe7212b69aae05b5bd50e35bc7d44dafc64d9129a10835f9cd508c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "72ef4b6a867aeb55adaa1d29afcbdaca286b46e6f60abaebf4cf3d198efa05ae"
+            }
+        ]
+    }
+}

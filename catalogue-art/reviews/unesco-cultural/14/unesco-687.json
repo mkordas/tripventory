@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-687",
+  "placeSha256": "a5fc3b44a388595fa95fdcd8adc54eaf77939fa038f51d66f8aea205211f15c0",
+  "briefSha256": "89a2b8950328936afb24a3ce897da4a5e1cb621fc84636405143241a94ceae65",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:VH_pano5_1.jpg",
+      "title": "VH pano5 1.jpg",
+      "author": "Lokilech",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "VH pano5 1.jpg — Lokilech, CC BY-SA 3.0",
+      "features": [
+        "high angular rusted pipe elbow beside a tall chimney",
+        "round capped vessels",
+        "metal service platforms"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:VH_pano10.jpg",
+      "title": "VH pano10.jpg",
+      "author": "Lokilech",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "VH pano10.jpg — Lokilech, CC BY-SA 3.0",
+      "features": [
+        "high angular rusted pipe elbow beside a tall chimney",
+        "metal service platforms"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_V%C3%B6lklingen_Ironworks_%28view_from_the_south%29.jpg",
+      "title": "Aerial image of the Völklingen Ironworks (view from the south).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of the Völklingen Ironworks (view from the south).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "high angular rusted pipe elbow beside a tall chimney",
+        "round capped vessels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

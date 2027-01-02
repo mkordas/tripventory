@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-940",
+    "svgSha256": "ad248c7380876a4dab091f6788fec49fcc0d6d3d6ed3c7ff2f977a470583dca9",
+    "placeSha256": "326d992e83cd12cb83d7438fcf8f261b467023e3a7c7edc48b6011780cc7f9c7",
+    "briefSha256": "343bf5a8f5e2fab0a4473d9d4f5d321e28135bd44cbe00f73cfee69147604c50",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a79802c9f1185edad637c41747a4df7eab797581482c0da16fb8b9f8396e58fc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8145161290322581,
+        "nearestArtKey": "unesco-685",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "twin pinnacled timber towers",
+            "large circular window in triangular gable front",
+            "three dark entrance arches"
+        ],
+        "notes": "Two slim pinnacled towers frame the triangular front. A large circular tracery window sits over three dark entrance arches.",
+        "inputBinding": [
+            "ad248c7380876a4dab091f6788fec49fcc0d6d3d6ed3c7ff2f977a470583dca9",
+            "326d992e83cd12cb83d7438fcf8f261b467023e3a7c7edc48b6011780cc7f9c7",
+            "343bf5a8f5e2fab0a4473d9d4f5d321e28135bd44cbe00f73cfee69147604c50",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a79802c9f1185edad637c41747a4df7eab797581482c0da16fb8b9f8396e58fc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Bridgetown and its Garrison",
+                    "Jodensavanne Archaeological Site: Jodensavanne Settlement and Cassipora Creek Cemetery",
+                    "Ciudad Universitaria de Caracas",
+                    "Historic Inner City of Paramaribo",
+                    "Amazonia Theaters"
+                ],
+                "selectedCandidate": "Historic Inner City of Paramaribo",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Historic Inner City of Paramaribo",
+                "inputBinding": [
+                    "ad248c7380876a4dab091f6788fec49fcc0d6d3d6ed3c7ff2f977a470583dca9",
+                    "326d992e83cd12cb83d7438fcf8f261b467023e3a7c7edc48b6011780cc7f9c7",
+                    "343bf5a8f5e2fab0a4473d9d4f5d321e28135bd44cbe00f73cfee69147604c50",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a79802c9f1185edad637c41747a4df7eab797581482c0da16fb8b9f8396e58fc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f75c41f3d123500c57e2665f88083178e8a4a46238c456329cbfdeb277ee5e45"
+            }
+        ]
+    }
+}

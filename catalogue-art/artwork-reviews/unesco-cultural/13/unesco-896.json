@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-896",
+    "svgSha256": "40e65dd346c925355f60a09b2f3dce765d8d7cea6bdb46778a1fe93a2490d0d4",
+    "placeSha256": "01d0e8bf775255f601c031061655fd2b88b1bdc71e732376444e281cd2a16829",
+    "briefSha256": "587be86895dc89846ccbf0c81c58b3b1788a46a0672580835818c84cbccaa1e8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "55ff89b99168bff4be6a673501d35533663b30e685f9850ea3dabf3fe77bee94",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8336842105263158,
+        "nearestArtKey": "unesco-22",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long flat entablature on a continuous Ionic colonnade",
+            "broad central stairs",
+            "raised rectangular attic behind the main roofline"
+        ],
+        "notes": "The uninterrupted colonnade has small widened capitals and a long flat entablature seen obliquely. The broad flight of steps leads up beneath the raised central attic. Ionic scrolls are reduced to cap marks.",
+        "inputBinding": [
+            "40e65dd346c925355f60a09b2f3dce765d8d7cea6bdb46778a1fe93a2490d0d4",
+            "01d0e8bf775255f601c031061655fd2b88b1bdc71e732376444e281cd2a16829",
+            "587be86895dc89846ccbf0c81c58b3b1788a46a0672580835818c84cbccaa1e8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "55ff89b99168bff4be6a673501d35533663b30e685f9850ea3dabf3fe77bee94",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Palaces and Parks of Potsdam and Berlin",
+                    "Museumsinsel (Museum Island), Berlin",
+                    "Berlin Modernism Housing Estates",
+                    "Brandenburg Gate",
+                    "Garden Kingdom of Dessau-Wörlitz"
+                ],
+                "selectedCandidate": "Museumsinsel (Museum Island), Berlin",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Museumsinsel (Museum Island), Berlin",
+                "inputBinding": [
+                    "40e65dd346c925355f60a09b2f3dce765d8d7cea6bdb46778a1fe93a2490d0d4",
+                    "01d0e8bf775255f601c031061655fd2b88b1bdc71e732376444e281cd2a16829",
+                    "587be86895dc89846ccbf0c81c58b3b1788a46a0672580835818c84cbccaa1e8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "55ff89b99168bff4be6a673501d35533663b30e685f9850ea3dabf3fe77bee94",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1ff285d06135492c7e31c0ca5bf4e08f729b696a6d987d6f04662acb6638d077"
+            }
+        ]
+    }
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-836",
+  "placeSha256": "dd33b6e7567872540e353122834b1b2fca8017ec0fdeff59c7ec158997e339f1",
+  "briefSha256": "357f4630da01c04f339b3f637657ff14e45fade2a672a56999b8196d0a78516b",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Volubilis_basilica_exterior.jpg",
+      "title": "Volubilis basilica exterior.jpg",
+      "author": "Prioryman",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Volubilis basilica exterior.jpg — Prioryman, CC BY-SA 3.0",
+      "features": [
+        "receding round-arched arcade",
+        "broken upper masonry"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Volubilis_basilica_interior.jpg",
+      "title": "Volubilis basilica interior.jpg",
+      "author": "Prioryman",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Volubilis basilica interior.jpg — Prioryman, CC BY-SA 3.0",
+      "features": [
+        "receding round-arched arcade",
+        "freestanding stone columns",
+        "broken upper masonry"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Basilica_and_Capitoline_Temple.jpg",
+      "title": "Basilica and Capitoline Temple.jpg",
+      "author": "CarlOttersen",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Basilica and Capitoline Temple.jpg — CarlOttersen, CC BY-SA 4.0",
+      "features": [
+        "receding round-arched arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

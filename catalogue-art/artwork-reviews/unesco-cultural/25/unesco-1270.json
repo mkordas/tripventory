@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1270",
+    "svgSha256": "c5fd8261c34a838b9601b9ca13d58c16a66316f51571854bc3ca20780952e277",
+    "placeSha256": "dfb2c14345b8f206b108fadaaf7899c5c0defbfaada488618c35e7fdc1429226",
+    "briefSha256": "4b9d3abcd158f115895378da592c1febbadc3c460dc1586c86d723e5a0de3bc2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fcfa103af64a89d8f2bb3a7626b2763baf86fa9f81c2ed42dbb5e4035aae6759",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8324175824175825,
+        "nearestArtKey": "unesco-1487",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall square La Merced bell tower",
+            "swept shoulders over the three entrances",
+            "lower neighbouring facade along the plaza"
+        ],
+        "notes": "The tall square corner belfry rises above swept shoulders and three portals, with a much lower plaza facade at left.",
+        "inputBinding": [
+            "c5fd8261c34a838b9601b9ca13d58c16a66316f51571854bc3ca20780952e277",
+            "dfb2c14345b8f206b108fadaaf7899c5c0defbfaada488618c35e7fdc1429226",
+            "4b9d3abcd158f115895378da592c1febbadc3c460dc1586c86d723e5a0de3bc2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fcfa103af64a89d8f2bb3a7626b2763baf86fa9f81c2ed42dbb5e4035aae6759",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Camagüey",
+                    "Trinidad and the Valley de los Ingenios",
+                    "Archaeological Landscape of the First Coffee Plantations in the South-East of Cuba",
+                    "Urban Historic Centre of Cienfuegos",
+                    "San Pedro de la Roca Castle, Santiago de Cuba"
+                ],
+                "selectedCandidate": "Historic Centre of Camagüey",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Historic Centre of Camagüey",
+                "inputBinding": [
+                    "c5fd8261c34a838b9601b9ca13d58c16a66316f51571854bc3ca20780952e277",
+                    "dfb2c14345b8f206b108fadaaf7899c5c0defbfaada488618c35e7fdc1429226",
+                    "4b9d3abcd158f115895378da592c1febbadc3c460dc1586c86d723e5a0de3bc2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fcfa103af64a89d8f2bb3a7626b2763baf86fa9f81c2ed42dbb5e4035aae6759",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dccbfd48de55509a4d63fb7d4207a35d23428b1e593d10f0c944a1f83a6c2084"
+            }
+        ]
+    }
+}

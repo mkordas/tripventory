@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1422",
+    "svgSha256": "471301599e9b136c8f9d71a8f60a0475f8a77852e30ca57adbf6c2583ed97d76",
+    "placeSha256": "bab3dfedb0a0de1a411cc8741bb1b39a7e57a33f6f2b24c71e3e317136100871",
+    "briefSha256": "8379838787457fc8ac35b0d8613828f757abf49e71b027f9286f82c1ba8df9f5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f62857027b55532a84d140ee60072058782676a157eb8fb2cd7329cdd2834a77",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.821917808219178,
+        "nearestArtKey": "sight-reed-flute-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three rounded openings within a single decorated arch",
+            "row of tall arched tile panels above",
+            "garden pool between trees"
+        ],
+        "notes": "A decorated arch encloses three round-headed openings with a wider central bay. Tall arched panels line the upper storey above a blue pool flanked by trees.",
+        "inputBinding": [
+            "471301599e9b136c8f9d71a8f60a0475f8a77852e30ca57adbf6c2583ed97d76",
+            "bab3dfedb0a0de1a411cc8741bb1b39a7e57a33f6f2b24c71e3e317136100871",
+            "8379838787457fc8ac35b0d8613828f757abf49e71b027f9286f82c1ba8df9f5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f62857027b55532a84d140ee60072058782676a157eb8fb2cd7329cdd2834a77",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Soltaniyeh",
+                    "Trans-Iranian Railway",
+                    "The Persian Caravanserai",
+                    "Alamūt Castle and Related Fortifications",
+                    "Golestan Palace"
+                ],
+                "selectedCandidate": "Golestan Palace",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Golestan Palace",
+                "inputBinding": [
+                    "471301599e9b136c8f9d71a8f60a0475f8a77852e30ca57adbf6c2583ed97d76",
+                    "bab3dfedb0a0de1a411cc8741bb1b39a7e57a33f6f2b24c71e3e317136100871",
+                    "8379838787457fc8ac35b0d8613828f757abf49e71b027f9286f82c1ba8df9f5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f62857027b55532a84d140ee60072058782676a157eb8fb2cd7329cdd2834a77",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "af31c74865e9223f1b1cc5a7d51c362be5d5d1d88fc4035a1eeffb1322e6ec65"
+            }
+        ]
+    }
+}

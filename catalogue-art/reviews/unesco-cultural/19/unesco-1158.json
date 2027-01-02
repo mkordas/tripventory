@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1158",
+  "placeSha256": "aa99636c7a21e3948e1ef4d8df6be2c082e44afd48d7d994dd934c42891e1d8d",
+  "briefSha256": "faab041ab25130ab94786ca495c6c611b6814232c2b29ada1fb0222b7e7ebdbc",
+  "author": "Codex /root/west33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1158-001",
+    "rationale": "Cerveteri, Etruscan Necropolis of Banditaccia — An open lane follows the rounded forms of the Cerveteri tombs."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cerveteri%2C_necropoli_della_banditaccia%2C_via_sepolcrale_principale%2C_01.jpg",
+      "title": "Cerveteri, necropoli della banditaccia, via sepolcrale principale, 01.jpg",
+      "author": "Sailko",
+      "licence": "CC BY 3.0",
+      "attribution": "Cerveteri, necropoli della banditaccia, via sepolcrale principale, 01.jpg — Sailko, CC BY 3.0",
+      "features": [
+        "grass-covered circular tumuli on cut stone drums",
+        "path between mounds under umbrella pines"
+      ],
+      "representativeComponent": "Cerveteri, Etruscan Necropolis of Banditaccia",
+      "componentScope": "COMPONENT",
+      "componentRef": "1158-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20251007_cerv2.jpg",
+      "title": "20251007 cerv2.jpg",
+      "author": "Wombatjpw",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20251007 cerv2.jpg — Wombatjpw, CC BY-SA 4.0",
+      "features": [
+        "grass-covered circular tumuli on cut stone drums",
+        "dark recessed entrance in a narrow cutting",
+        "path between mounds under umbrella pines"
+      ],
+      "representativeComponent": "Cerveteri, Etruscan Necropolis of Banditaccia",
+      "componentScope": "COMPONENT",
+      "componentRef": "1158-001"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1360",
+  "placeSha256": "a2d0c66f211473ebbc01ee049373add11218f827908cc42714ea8f6f18387799",
+  "briefSha256": "28a2185d6f23940498f664ed317c4ef4315c043e17b679e9be7197eddb716f4d",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1360-099",
+    "rationale": "Terrils Jumeaux 28 (1360-099) — The twin heaps of pit six at Ruitz and Haillicourt rise abruptly above the fields within the Jumeaux component."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Photos_Lionel_terrils.jpg",
+      "title": "Photos Lionel terrils.jpg",
+      "author": "Thomlens (photo by Lionel)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photos Lionel terrils.jpg — Thomlens (photo by Lionel), CC BY-SA 4.0",
+      "features": [
+        "paired conical spoil heaps with a deep saddle",
+        "patches of scrub across dark slopes",
+        "low cultivated foreground"
+      ],
+      "representativeComponent": "Terrils Jumeaux 28 (1360-099)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1360-099"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ruitz.-_Terrils_2_et_3_dit_6_de_Bruay_Est_et_Ouest_%28en2018%29_%281%29.JPG",
+      "title": "Ruitz.- Terrils 2 et 3 dit 6 de Bruay Est et Ouest (en2018) (1).JPG",
+      "author": "© Pierre André",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ruitz.- Terrils 2 et 3 dit 6 de Bruay Est et Ouest (en2018) (1).JPG — © Pierre André, CC BY-SA 4.0",
+      "features": [
+        "patches of scrub across dark slopes"
+      ],
+      "representativeComponent": "Terrils Jumeaux 28 (1360-099)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1360-099"
+    }
+  ]
+}

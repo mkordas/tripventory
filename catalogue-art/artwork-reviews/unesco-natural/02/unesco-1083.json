@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1083",
+    "svgSha256": "ba38126d71c6a2386a794f93d70b9a7dcbaea1924b667ff29b2751866152fb40",
+    "placeSha256": "00f7f9d035a32dbcf63515d33832c24d38588ce00d03f1bff3a7308cfd1f9a26",
+    "briefSha256": "d3a8dcdeae0777f873ba71c4b7bd92d69b414ef1ddb21fa96be6dbfa7e0a2d86",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3f418bffb21fd276da9919e535efe45008e323c1d2e1c7d99131fbf9a2a0a946",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8051643192488263,
+        "nearestArtKey": "sight-etosha",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three separate nearly parallel rivers",
+            "steep continuous dividing ridges",
+            "deep bends in the gorge floors"
+        ],
+        "notes": "Three distinct winding blue courses follow a similar direction, divided by steep unbroken ridges and exiting separately.",
+        "inputBinding": [
+            "ba38126d71c6a2386a794f93d70b9a7dcbaea1924b667ff29b2751866152fb40",
+            "00f7f9d035a32dbcf63515d33832c24d38588ce00d03f1bff3a7308cfd1f9a26",
+            "d3a8dcdeae0777f873ba71c4b7bd92d69b414ef1ddb21fa96be6dbfa7e0a2d86",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3f418bffb21fd276da9919e535efe45008e323c1d2e1c7d99131fbf9a2a0a946",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three separate nearly parallel rivers",
+                    "giant panda with rounded ears and dark eye patches",
+                    "submerged branching trunks crossing clear lake water",
+                    "curved segmented Leanchoilia impression",
+                    "staircase of scalloped travertine rims"
+                ],
+                "selectedCandidate": "three separate nearly parallel rivers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "three separate nearly parallel rivers",
+                "inputBinding": [
+                    "ba38126d71c6a2386a794f93d70b9a7dcbaea1924b667ff29b2751866152fb40",
+                    "00f7f9d035a32dbcf63515d33832c24d38588ce00d03f1bff3a7308cfd1f9a26",
+                    "d3a8dcdeae0777f873ba71c4b7bd92d69b414ef1ddb21fa96be6dbfa7e0a2d86",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3f418bffb21fd276da9919e535efe45008e323c1d2e1c7d99131fbf9a2a0a946",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ae7df042b2319b1c63f678ca677096666d6027b32a3b074d56ade231f079f1ea"
+            }
+        ]
+    }
+}

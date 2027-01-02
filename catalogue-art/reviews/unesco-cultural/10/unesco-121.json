@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-121",
+  "placeSha256": "d5d9befc3ce06d26986ccaeab1667be287729342d1e82739aca103a5495041a2",
+  "briefSha256": "7e8319201cf1a7a8c6360e5976d9e1e7f6e35dfaeb0c18c5c9f783d16b57ae36",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "121-004",
+    "rationale": "Swayambhu (121-004) — The compact square and long taper balance on a smooth hemisphere at Swayambhu."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Swayambhunath_2018.jpg",
+      "title": "Swayambhunath 2018.jpg",
+      "author": "Nabin K. Sapkota",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Swayambhunath 2018.jpg — Nabin K. Sapkota, CC BY-SA 4.0",
+      "features": [
+        "broad white Swayambhu dome",
+        "square harmika",
+        "tapering ringed gilded spire with umbrella"
+      ],
+      "representativeComponent": "Swayambhu (121-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "121-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Swoyambhu_Mahachaitya_04.jpg",
+      "title": "Swoyambhu Mahachaitya 04.jpg",
+      "author": "Arnav shk",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Swoyambhu Mahachaitya 04.jpg — Arnav shk, CC BY-SA 4.0",
+      "features": [
+        "broad white Swayambhu dome",
+        "square harmika",
+        "tapering ringed gilded spire with umbrella"
+      ],
+      "representativeComponent": "Swayambhu (121-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "121-004"
+    }
+  ]
+}

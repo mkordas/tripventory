@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1510",
+  "placeSha256": "7bd3f3e0e3c6e70d2fe810f39ff23c521e4ba3d7e384e7cbfaa23214d5b80f2e",
+  "briefSha256": "71c605193c360d4e128968c23039b1f803a08ef93839bb786859e633ce5b1a63",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1510-001",
+    "rationale": "Isla Socorro — Socorro’s sloping volcanic shore sits above a giant ray emblematic of these Pacific waters."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Manta_birostris-Thailand4.jpg",
+      "title": "Manta birostris-Thailand4.jpg",
+      "author": "jon hanson from london, UK",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Manta birostris-Thailand4.jpg — jon hanson from london, UK, CC BY-SA 2.0",
+      "features": [
+        "banking oceanic manta with pointed wings",
+        "paired cephalic fins and trailing whip tail"
+      ],
+      "representativeComponent": "Isla Socorro",
+      "componentScope": "COMPONENT",
+      "componentRef": "1510-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Socorro_Island.jpg",
+      "title": "Socorro Island.jpg",
+      "author": "NOAA",
+      "licence": "Public Domain",
+      "attribution": "Socorro Island.jpg — NOAA, Public domain",
+      "features": [
+        "low rocky island coast"
+      ],
+      "representativeComponent": "Isla Socorro",
+      "componentScope": "COMPONENT",
+      "componentRef": "1510-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Giant_oceanic_manta_ray.jpg",
+      "title": "Giant oceanic manta ray.jpg",
+      "author": "Daniel Sasse",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Giant oceanic manta ray.jpg — Daniel Sasse, CC BY-SA 4.0",
+      "features": [
+        "banking oceanic manta with pointed wings"
+      ],
+      "representativeComponent": "Isla Socorro",
+      "componentScope": "COMPONENT",
+      "componentRef": "1510-001"
+    }
+  ]
+}

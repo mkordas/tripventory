@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-348",
+  "placeSha256": "ad2359c15e317f0f7e33b8adbce5dfb71a35909180281b111bede483e1783bce",
+  "briefSha256": "2db47da28ce005f008d13eefd2fd597f667b363c4237659295c27b31df8055e4",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "348-001",
+    "rationale": "Town of Avila intra-muros (348-001) — The repeated towers follow the rising ground beneath Ávila’s walled town."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%81vila_24-8-2002.jpg",
+      "title": "Ávila 24-8-2002.jpg",
+      "author": "Pelayo2",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ávila 24-8-2002.jpg — Pelayo2, CC BY-SA 3.0",
+      "features": [
+        "receding round towers projecting from a battlemented wall",
+        "rising grassy bank with exposed rocks"
+      ],
+      "representativeComponent": "Town of Avila intra-muros (348-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "348-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Avila_001.jpg",
+      "title": "Avila 001.jpg",
+      "author": "Anual",
+      "licence": "CC BY 3.0",
+      "attribution": "Avila 001.jpg — Anual, CC BY 3.0",
+      "features": [
+        "receding round towers projecting from a battlemented wall",
+        "rising grassy bank with exposed rocks"
+      ],
+      "representativeComponent": "Town of Avila intra-muros (348-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "348-001"
+    }
+  ]
+}

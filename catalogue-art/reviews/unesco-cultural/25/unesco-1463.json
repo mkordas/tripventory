@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1463",
+  "placeSha256": "786ad5297cd67d6b85c8da01d24ac1523d2a56c8626c8cabb65b9689af542d1b",
+  "briefSha256": "824f3ba657b21fb264f21fdfa5faf2e7f2b19a6cbf5c25cecae2e342f39730a0",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Acueducto_del_Padre_tembleque.JPG",
+      "title": "Acueducto del Padre tembleque.JPG",
+      "author": "Carmelita Thierry",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Acueducto del Padre tembleque.JPG — Carmelita Thierry, CC BY-SA 3.0",
+      "features": [
+        "single high arcade on slender masonry piers",
+        "smaller arch and hooded niche beneath one span",
+        "dry valley scrub"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Acueducto_del_Padre_Tembleque%2C_Patrimonio_Cultural_de_la_Humanidad.jpg",
+      "title": "Acueducto del Padre Tembleque, Patrimonio Cultural de la Humanidad.jpg",
+      "author": "Subsecretaría de Turismo del Estado de México",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Acueducto del Padre Tembleque, Patrimonio Cultural de la Humanidad.jpg — Subsecretaría de Turismo del Estado de México, CC BY-SA 4.0",
+      "features": [
+        "single high arcade on slender masonry piers",
+        "dry valley scrub"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aqueduct_bridge_of_Tepeyahualco.jpg",
+      "title": "Aqueduct bridge of Tepeyahualco.jpg",
+      "author": "Daniel Alarcon",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Aqueduct bridge of Tepeyahualco.jpg — Daniel Alarcon, CC BY-SA 2.0",
+      "features": [
+        "single high arcade on slender masonry piers",
+        "smaller arch and hooded niche beneath one span"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

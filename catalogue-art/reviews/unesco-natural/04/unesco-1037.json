@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1037",
+  "placeSha256": "631fc73f4c088d252ee9d91c8e66cd7e3eca106a2125e75efc7a797ad41b67da",
+  "briefSha256": "9aa8d38640d51e483e8bd97877a0008951fc0ac38462016686a7f223cb0abb29",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Switzerland%2C_Bettmeralp_%2819505442736%29.jpg",
+      "title": "Switzerland, Bettmeralp (19505442736).jpg",
+      "author": "Robert J Heath",
+      "licence": "CC BY 2.0",
+      "attribution": "Switzerland, Bettmeralp (19505442736).jpg — Robert J Heath, CC BY 2.0",
+      "features": [
+        "long sweeping bend of the Great Aletsch Glacier",
+        "parallel dark medial moraines",
+        "steep enclosing ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Switzerland_%2814399363612%29.jpg",
+      "title": "Switzerland (14399363612).jpg",
+      "author": "NASA Goddard Space Flight Center from Greenbelt, MD, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Switzerland (14399363612).jpg — NASA Goddard Space Flight Center from Greenbelt, MD, USA, CC BY 2.0",
+      "features": [
+        "long sweeping bend of the Great Aletsch Glacier",
+        "steep enclosing ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eggishorn_panorama.jpg",
+      "title": "Eggishorn panorama.jpg",
+      "author": "100zax",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Eggishorn panorama.jpg — 100zax, CC BY-SA 3.0",
+      "features": [
+        "long sweeping bend of the Great Aletsch Glacier",
+        "steep enclosing ridges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

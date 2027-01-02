@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-345",
+    "svgSha256": "c09249f2b74310090a34014cd24471a1efe3be2af6d1f80ab996903c0b306353",
+    "placeSha256": "3d3b4d8eaaeba78a252e1d04355cc0e15641362e0bf1b4ef2f0bd0ce98511dc1",
+    "briefSha256": "1c1cd5452c3a0695cca0587a229357bf99e9460a6555fc30aa6c21548bcec212",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "99d0d577d6061b415d053366d82ddeeff0a6e3a0dcf995c5f4b5061cc2b9342d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8108108108108109,
+        "nearestArtKey": "unesco-1259",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired cylindrical towers under steep pointed roofs",
+            "projecting gateway with a deep arch",
+            "crenellated curtains"
+        ],
+        "notes": "Two round towers with unequal conical roofs rise behind the projecting deep arch. The stepped battlements read most clearly across the gate between the towers.",
+        "inputBinding": [
+            "c09249f2b74310090a34014cd24471a1efe3be2af6d1f80ab996903c0b306353",
+            "3d3b4d8eaaeba78a252e1d04355cc0e15641362e0bf1b4ef2f0bd0ce98511dc1",
+            "1c1cd5452c3a0695cca0587a229357bf99e9460a6555fc30aa6c21548bcec212",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "99d0d577d6061b415d053366d82ddeeff0a6e3a0dcf995c5f4b5061cc2b9342d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Causses and the Cévennes, Mediterranean agro-pastoral Cultural Landscape",
+                    "Canal du Midi",
+                    "Episcopal City of Albi",
+                    "Historic Fortified City of Carcassonne",
+                    "Royal Capetian Fortresses of Languedoc"
+                ],
+                "selectedCandidate": "Historic Fortified City of Carcassonne",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Historic Fortified City of Carcassonne",
+                "inputBinding": [
+                    "c09249f2b74310090a34014cd24471a1efe3be2af6d1f80ab996903c0b306353",
+                    "3d3b4d8eaaeba78a252e1d04355cc0e15641362e0bf1b4ef2f0bd0ce98511dc1",
+                    "1c1cd5452c3a0695cca0587a229357bf99e9460a6555fc30aa6c21548bcec212",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "99d0d577d6061b415d053366d82ddeeff0a6e3a0dcf995c5f4b5061cc2b9342d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6b6d9465f12a2e9d43f737aae1a70c3539753218c10010e1fc88a943f957fae0"
+            }
+        ]
+    }
+}

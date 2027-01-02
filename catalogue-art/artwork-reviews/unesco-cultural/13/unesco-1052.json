@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1052",
+    "svgSha256": "31df94c094d0529745eda852e982dc6322227df912376ef797cc870f5ec42a60",
+    "placeSha256": "87155f227a0aa9f0a54322df45719c412bb729633380b0c1dd75a3d2787e18f6",
+    "briefSha256": "acfc16671761240a3c30d5f5c3d82b7236b8f962b8524e95dd9b12182fe52b54",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1bea884e7af132b513616a3d5a3e5e2e6831875ff3eb864fc1fdd9f83f3d5033",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8195121951219512,
+        "nearestArtKey": "unesco-1006",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "deep horizontal terrace fascia over a glass wall",
+            "recessed rectangular upper storey",
+            "stair descending into the garden at left"
+        ],
+        "notes": "The white fascia projects well beyond the glass wall under a recessed top floor. The diagonal stair at left reaches into the garden.",
+        "inputBinding": [
+            "31df94c094d0529745eda852e982dc6322227df912376ef797cc870f5ec42a60",
+            "87155f227a0aa9f0a54322df45719c412bb729633380b0c1dd75a3d2787e18f6",
+            "acfc16671761240a3c30d5f5c3d82b7236b8f962b8524e95dd9b12182fe52b54",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1bea884e7af132b513616a3d5a3e5e2e6831875ff3eb864fc1fdd9f83f3d5033",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Holy Trinity Column in Olomouc",
+                    "Lednice-Valtice Cultural Landscape",
+                    "Jewish Quarter and St Procopius' Basilica in Třebíč",
+                    "Tugendhat Villa in Brno",
+                    "Gardens and Castle at Kroměříž"
+                ],
+                "selectedCandidate": "Tugendhat Villa in Brno",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "Tugendhat Villa in Brno",
+                "inputBinding": [
+                    "31df94c094d0529745eda852e982dc6322227df912376ef797cc870f5ec42a60",
+                    "87155f227a0aa9f0a54322df45719c412bb729633380b0c1dd75a3d2787e18f6",
+                    "acfc16671761240a3c30d5f5c3d82b7236b8f962b8524e95dd9b12182fe52b54",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1bea884e7af132b513616a3d5a3e5e2e6831875ff3eb864fc1fdd9f83f3d5033",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "140e7256d60362d27ca1a52fd7c65e6244e0c783fdd6ab09ff566de1e300714e"
+            }
+        ]
+    }
+}

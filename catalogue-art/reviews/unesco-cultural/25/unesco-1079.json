@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1079",
+  "placeSha256": "3e20b68324128ccede784b2764a1e9606a2d3907c113b402e8b98684cdbeaccd",
+  "briefSha256": "6641ab31bdf001b57a6f4e3d485cbdd6accf3fdf1665ba87d197ef59f3f6e212",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1079-001",
+    "rationale": "Santiago de Jalpan (1079-001) — One tapering belfry lifts above the warm relief of Santiago de Jalpan."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Misi%C3%B3n_Santiago_de_Jalpan.jpg",
+      "title": "Misión Santiago de Jalpan.jpg",
+      "author": "Tobiascontreras",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Misión Santiago de Jalpan.jpg — Tobiascontreras, CC BY-SA 3.0",
+      "features": [
+        "scalloped relief façade with diamond window below round clock",
+        "one tiered bell tower on the left",
+        "arched central portal"
+      ],
+      "representativeComponent": "Santiago de Jalpan (1079-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1079-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PortalJalpanChurch.JPG",
+      "title": "PortalJalpanChurch.JPG",
+      "author": "AlejandroLinaresGarcia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "PortalJalpanChurch.JPG — AlejandroLinaresGarcia, CC BY-SA 4.0",
+      "features": [
+        "scalloped relief façade with diamond window below round clock",
+        "arched central portal"
+      ],
+      "representativeComponent": "Santiago de Jalpan (1079-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1079-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Misi%C3%B3n_de_Jalpan_de_Serra.jpg",
+      "title": "Misión de Jalpan de Serra.jpg",
+      "author": "Tobiascontreras",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Misión de Jalpan de Serra.jpg — Tobiascontreras, CC BY-SA 3.0",
+      "features": [
+        "scalloped relief façade with diamond window below round clock",
+        "one tiered bell tower on the left",
+        "arched central portal"
+      ],
+      "representativeComponent": "Santiago de Jalpan (1079-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1079-001"
+    }
+  ]
+}

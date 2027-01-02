@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-cook",
+  "placeSha256": "60100aea2df67c379d2e5b25801791587608f7bc516f0bae391b87b5aed88d52",
+  "briefSha256": "bdf825b824a5505f43d2c82d60b1a2edc9c471a52ef7379c01627a328d473d1f",
+  "author": "Codex /root/pacific3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aoraki_%28Mount_Cook%29_from_Hooker_Glacier_Lake.jpg",
+      "title": "Aoraki (Mount Cook) from Hooker Glacier Lake.jpg",
+      "author": "Atanamir",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aoraki (Mount Cook) from Hooker Glacier Lake.jpg — Atanamir, CC BY-SA 4.0",
+      "features": [
+        "sharp snowy summit and broken descending right ridge",
+        "floating ice on Hooker Lake",
+        "dark converging valley walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hooker_Valley_towards_Aoraki_Mount_Cook_at_sunset.jpg",
+      "title": "Hooker Valley towards Aoraki Mount Cook at sunset.jpg",
+      "author": "Pseudopanax at English Wikipedia",
+      "licence": "CC BY 3.0",
+      "attribution": "Hooker Valley towards Aoraki Mount Cook at sunset.jpg — Pseudopanax at English Wikipedia, CC BY 3.0",
+      "features": [
+        "sharp snowy summit and broken descending right ridge",
+        "dark converging valley walls"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

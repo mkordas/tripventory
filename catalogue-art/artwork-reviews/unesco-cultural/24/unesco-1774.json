@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1774",
+    "svgSha256": "2a48f6c9ec0163be7ddd177272dd552280c69f6e29e872483803a9abec141aa0",
+    "placeSha256": "89288ba162641314c3422a3173502414ae8366c9a797fe8706ac2b7997873493",
+    "briefSha256": "3665ba76e5794b5ab3afc5a35d4874cb22502ece8c2714d25b0b8c427aa001bf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7a35f7f309e11626b5e3a76861aa67a38d0bc951ede0a7ec3107b80816074c88",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7359601449275361,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8114285714285714,
+        "nearestArtKey": "sight-tahiti",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "patterned dome behind a segmental pediment",
+            "pink theatre with pale colonnade",
+            "five entrance arches"
+        ],
+        "notes": "The patterned dome rises behind the curved pediment. A pale colonnade spans five dark entrance arches on the pink theatre.",
+        "inputBinding": [
+            "2a48f6c9ec0163be7ddd177272dd552280c69f6e29e872483803a9abec141aa0",
+            "89288ba162641314c3422a3173502414ae8366c9a797fe8706ac2b7997873493",
+            "3665ba76e5794b5ab3afc5a35d4874cb22502ece8c2714d25b0b8c427aa001bf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7a35f7f309e11626b5e3a76861aa67a38d0bc951ede0a7ec3107b80816074c88",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "large rounded opening high through the sandstone wall",
+                    "unequal opposing bowls beside twin slab towers",
+                    "patterned dome behind a segmental pediment",
+                    "slender pointed Rosário church tower",
+                    "patterned azulejo townhouse with arched ground floor"
+                ],
+                "selectedCandidate": "patterned dome behind a segmental pediment",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "patterned dome behind a segmental pediment",
+                "inputBinding": [
+                    "2a48f6c9ec0163be7ddd177272dd552280c69f6e29e872483803a9abec141aa0",
+                    "89288ba162641314c3422a3173502414ae8366c9a797fe8706ac2b7997873493",
+                    "3665ba76e5794b5ab3afc5a35d4874cb22502ece8c2714d25b0b8c427aa001bf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7a35f7f309e11626b5e3a76861aa67a38d0bc951ede0a7ec3107b80816074c88",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a9756fb03493b9ff46cf82069177701b948d8a5b349e4a135b230845ab67b1f4"
+            }
+        ]
+    }
+}

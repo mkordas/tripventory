@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-908",
+  "placeSha256": "591e152f1bc87b33c43d576157b2d8243f58aaf07f9d70850419309bc750853a",
+  "briefSha256": "9da064bae2bc563ebe8e515fe73303ba851964cab404a24103bc1c667c97743e",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Salina_%28view_from_the_southwest%29.jpg",
+      "title": "Aerial image of Salina (view from the southwest).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of Salina (view from the southwest).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "twin volcanic cones joined by a deep saddle",
+        "broader broken summit on the right",
+        "radial gullies descending to the sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Isole_Eolie_dall%27alto.jpg",
+      "title": "Isole Eolie dall'alto.jpg",
+      "author": "Mariom990",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Isole Eolie dall'alto.jpg — Mariom990, CC BY-SA 4.0",
+      "features": [
+        "radial gullies descending to the sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

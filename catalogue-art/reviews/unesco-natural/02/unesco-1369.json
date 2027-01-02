@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1369",
+  "placeSha256": "421fd30ec56fac9de08e00fc033f1b0d9a9072d20b53aa6b825363c5db5ecd4b",
+  "briefSha256": "9d957c22de3f8fd9f56ae57988f8a0375ea5df6ddf6bbd8b9957911614b2d7f8",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Whale_shark_Australia.jpg",
+      "title": "Whale shark Australia.jpg",
+      "author": "Brocken Inaglory (Mbz1)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Whale shark Australia.jpg — Brocken Inaglory (Mbz1), CC BY-SA 3.0",
+      "features": [
+        "broad blunt whale shark head",
+        "rows of pale spots and gill slits"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Similan_Dive_Center_-_great_whale_shark.jpg",
+      "title": "Similan Dive Center - great whale shark.jpg",
+      "author": "Abe Khao Lak",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Similan Dive Center - great whale shark.jpg — Abe Khao Lak, CC BY-SA 4.0",
+      "features": [
+        "broad blunt whale shark head",
+        "rows of pale spots and gill slits",
+        "tall crescent tail"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

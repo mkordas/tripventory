@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1743",
+  "placeSha256": "d0caf65deb7f925cf02c97663b576baa5113a7393207964d83590a395d196c37",
+  "briefSha256": "8a6f02d4215e27a39e28732c63fe58ccd288e6b0415e38043a9ffde70d74fc50",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%92%D1%8B%D1%85%D0%BE%D0%B4_%D0%B8%D0%B7_%D0%9A%D0%B0%D0%BF%D0%BE%D0%B2%D0%BE%D0%B9.jpg",
+      "title": "Выход из Каповой.jpg",
+      "author": "Элиза Азатовна Мусина",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Выход из Каповой.jpg — Элиза Азатовна Мусина, CC BY-SA 4.0",
+      "features": [
+        "low cave recess pinched by a slanting limestone buttress"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Shulgan_River.jpg",
+      "title": "The Shulgan River.jpg",
+      "author": "SoloveiYegor",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The Shulgan River.jpg — SoloveiYegor, CC BY-SA 4.0",
+      "features": [
+        "low cave recess pinched by a slanting limestone buttress",
+        "Shulgan pool beneath the overhang"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

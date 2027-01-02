@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1278",
+  "placeSha256": "8813b3a709cfd9e20b66181a09e3299f838538e706353060d826397e71df5982",
+  "briefSha256": "f0453c6c8d5573260dd71688b1832c28f38a87b3ece33a6e389b7b4546a41f40",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1278-003",
+    "rationale": "Kaesong Namdae Gate (1278rev-003; pinned 1278-003) — The single storey of the Kaesong south gate sits on a compact stone block."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nam_Gate_in_Kaesong_%285063812320%29.jpg",
+      "title": "Nam Gate in Kaesong (5063812320).jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Nam Gate in Kaesong (5063812320).jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "wide curved tiled roof over open timber bays",
+        "stone base with one round arch",
+        "upright end ridges"
+      ],
+      "representativeComponent": "Kaesong Namdae Gate (1278rev-003; pinned 1278-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1278-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1536_-_Nordkorea_2015_-_K%C3%A4song_%2822969502242%29.jpg",
+      "title": "1536 - Nordkorea 2015 - Käsong (22969502242).jpg",
+      "author": "Uwe Brodrecht",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "1536 - Nordkorea 2015 - Käsong (22969502242).jpg — Uwe Brodrecht, CC BY-SA 2.0",
+      "features": [
+        "wide curved tiled roof over open timber bays",
+        "stone base with one round arch"
+      ],
+      "representativeComponent": "Kaesong Namdae Gate (1278rev-003; pinned 1278-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1278-003"
+    }
+  ]
+}

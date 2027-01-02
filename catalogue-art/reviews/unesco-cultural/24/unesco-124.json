@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-124",
+  "placeSha256": "0d773b59adccb89155857c4c12730960df193c68551784da320b98359edd8120",
+  "briefSha256": "79f684594d11bd3a116d2b34459153632b33e45ae126c189fd255c8e1c89b62f",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Igreja_de_S%C3%A3o_Francisco_de_Assis_%28Ouro_Preto%2C_MG%29_cropped.jpg",
+      "title": "Igreja de São Francisco de Assis (Ouro Preto, MG) cropped.jpg",
+      "author": "Rodrigo Tetsuo Argenton",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Igreja de São Francisco de Assis (Ouro Preto, MG) cropped.jpg — Rodrigo Tetsuo Argenton, CC BY-SA 4.0",
+      "features": [
+        "paired rounded belfries with pointed finials",
+        "curving front with round relief over ornate portal"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:PedroVilela_Igreja_de_S.Francisco_de_Assis_Ouro_Preto_MG_%2825993838767%29.jpg",
+      "title": "PedroVilela Igreja de S.Francisco de Assis Ouro Preto MG (25993838767).jpg",
+      "author": "Pedro Vilela/MTur",
+      "licence": "Public Domain",
+      "attribution": "PedroVilela Igreja de S.Francisco de Assis Ouro Preto MG (25993838767).jpg — Pedro Vilela/MTur, Public domain",
+      "features": [
+        "paired rounded belfries with pointed finials",
+        "curving front with round relief over ornate portal",
+        "layered hillside houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Conjunto_arquitet%C3%B4nico_e_urban%C3%ADstico_de_Ouro_Preto.JPG",
+      "title": "Conjunto arquitetônico e urbanístico de Ouro Preto.JPG",
+      "author": "Raquel Mendes Silva",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Conjunto arquitetônico e urbanístico de Ouro Preto.JPG — Raquel Mendes Silva, CC BY-SA 4.0",
+      "features": [
+        "layered hillside houses"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

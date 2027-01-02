@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-640",
+  "placeSha256": "01160ef92e6d69b15bc90c3abe9a91b975cd8e3c74728891b3ae13762fd28279",
+  "briefSha256": "d3284c3f448add0a37ce48dc6ed51b958dcf8d405b498636b2ac2c54eefb99c6",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_zhangjiajie_huangshizhai_wulingyuan_panorama_2012.jpg",
+      "title": "1 zhangjiajie huangshizhai wulingyuan panorama 2012.jpg",
+      "author": "chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 zhangjiajie huangshizhai wulingyuan panorama 2012.jpg — chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "freestanding groups of narrow sandstone pillars",
+        "wooded crowns and lower canopy",
+        "deep open clefts"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wulingyuan_3.jpg",
+      "title": "Wulingyuan 3.jpg",
+      "author": "John Philip",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Wulingyuan 3.jpg — John Philip, CC BY-SA 2.0",
+      "features": [
+        "freestanding groups of narrow sandstone pillars",
+        "wooded crowns and lower canopy",
+        "deep open clefts"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

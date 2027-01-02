@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-738",
+    "svgSha256": "0107e56addc02fe68c8c251ee3d503cba22ff9dec5b01a1c1f36c08fca11c9e2",
+    "placeSha256": "9e13c938b30e83b9647331f1d181be5b8288ed5b980d2fabb4bc5a4e1200390c",
+    "briefSha256": "c4b9bcdf7d37e31c81d827f025f45fbc800a47989f63f64bec764cb0b67906c4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9585c3d14f1b1c771be02df5f512b91f290300cb3ad9026053ed747701652ce4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7980456026058632,
+        "nearestArtKey": "sight-tierra-del-fuego",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "very long single roof over the shrine hall",
+            "rhythm of red posts and closed bays",
+            "broad stone court"
+        ],
+        "notes": "One long roof recedes across a row of red posts and closed dark bays. The paving spreads out across the court in front.",
+        "inputBinding": [
+            "0107e56addc02fe68c8c251ee3d503cba22ff9dec5b01a1c1f36c08fca11c9e2",
+            "9e13c938b30e83b9647331f1d181be5b8288ed5b980d2fabb4bc5a4e1200390c",
+            "c4b9bcdf7d37e31c81d827f025f45fbc800a47989f63f64bec764cb0b67906c4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9585c3d14f1b1c771be02df5f512b91f290300cb3ad9026053ed747701652ce4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Changdeokgung Palace Complex",
+                    "Gyeongbokgung Palace",
+                    "Namhansanseong",
+                    "Royal Tombs of the Joseon Dynasty",
+                    "Jongmyo Shrine"
+                ],
+                "selectedCandidate": "Jongmyo Shrine",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Jongmyo Shrine",
+                "inputBinding": [
+                    "0107e56addc02fe68c8c251ee3d503cba22ff9dec5b01a1c1f36c08fca11c9e2",
+                    "9e13c938b30e83b9647331f1d181be5b8288ed5b980d2fabb4bc5a4e1200390c",
+                    "c4b9bcdf7d37e31c81d827f025f45fbc800a47989f63f64bec764cb0b67906c4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9585c3d14f1b1c771be02df5f512b91f290300cb3ad9026053ed747701652ce4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fc2274b4c1f36c8969a6ad570de24d6aed0d188d19155f83c7b31d4f245ca41d"
+            }
+        ]
+    }
+}

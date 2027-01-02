@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-596",
+    "svgSha256": "1ecb14ace3d3eaa43f2d4de2fbf2f2381f4fb9f0abf4220b96f142a9d92c3492",
+    "placeSha256": "c830027329c93d85b81d281b70021b5df5fb865b14b91099f378d04f15175062",
+    "briefSha256": "38f6ecb6675660a482978ccb261ac6da9446238bb8634fea9710325179047395",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ee3c30e1972a8a819b0fe0415c89570e3b57fcf71cd8a8a17c7040c9279128e5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8479809976247031,
+        "nearestArtKey": "unesco-42",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high stepped church roofs inside ring walls",
+            "square defensive towers with pointed caps",
+            "village roofs below"
+        ],
+        "notes": "Stepped church roofs rise above a curving enclosure between square towers with pointed caps. Village roofs appear below the outer wall.",
+        "inputBinding": [
+            "1ecb14ace3d3eaa43f2d4de2fbf2f2381f4fb9f0abf4220b96f142a9d92c3492",
+            "c830027329c93d85b81d281b70021b5df5fb865b14b91099f378d04f15175062",
+            "38f6ecb6675660a482978ccb261ac6da9446238bb8634fea9710325179047395",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ee3c30e1972a8a819b0fe0415c89570e3b57fcf71cd8a8a17c7040c9279128e5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Sighișoara clock face below a gallery and pinnacled roof",
+                    "Hurezi church with a five-arched porch and tall central drum",
+                    "high stepped church roofs inside ring walls",
+                    "great circular sanctuary with stone perimeter and upright timber posts",
+                    "paired openings of the present reconstructed Porta Praetoria"
+                ],
+                "selectedCandidate": "high stepped church roofs inside ring walls",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "high stepped church roofs inside ring walls",
+                "inputBinding": [
+                    "1ecb14ace3d3eaa43f2d4de2fbf2f2381f4fb9f0abf4220b96f142a9d92c3492",
+                    "c830027329c93d85b81d281b70021b5df5fb865b14b91099f378d04f15175062",
+                    "38f6ecb6675660a482978ccb261ac6da9446238bb8634fea9710325179047395",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ee3c30e1972a8a819b0fe0415c89570e3b57fcf71cd8a8a17c7040c9279128e5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "06d34b7b4a725def0f87cb2cf5766b7a3b170080befe4d4014d0385650e31a68"
+            }
+        ]
+    }
+}

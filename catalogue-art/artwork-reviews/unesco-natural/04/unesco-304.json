@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-304",
+    "svgSha256": "9e433e4bb88f84e063c2379780dccf901df77beddaac01f5f54e768a8f65ec69",
+    "placeSha256": "26a75ef20f05595accf6ae03b80939208b07833b2260df7b5004fdb0f3705bb4",
+    "briefSha256": "7b9a6397a6a321c962e1dafe75dc23a5410ca6fdd66dbcb7200e7520358c9b2e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b77cff90232fea7aff1d3d65c54e86e2d4cecb10bfd488f2442353761188b9b7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8238095238095238,
+        "nearestArtKey": "unesco-1315",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "turquoise Lake Louise between forested spurs",
+            "broad snowfields across the head of the valley",
+            "mountain reflections"
+        ],
+        "notes": "Forested spurs enclose the turquoise lake. A broad broken snowfield spans the valley head, with pale and dark reflections below.",
+        "inputBinding": [
+            "9e433e4bb88f84e063c2379780dccf901df77beddaac01f5f54e768a8f65ec69",
+            "26a75ef20f05595accf6ae03b80939208b07833b2260df7b5004fdb0f3705bb4",
+            "7b9a6397a6a321c962e1dafe75dc23a5410ca6fdd66dbcb7200e7520358c9b2e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b77cff90232fea7aff1d3d65c54e86e2d4cecb10bfd488f2442353761188b9b7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wood bison with high shoulder hump and lowered head",
+                    "small wooded point on a low spit",
+                    "Centrosaurus skull with pierced frill and tall nasal horn",
+                    "long serrated skyline with snowy gullies",
+                    "turquoise Lake Louise between forested spurs"
+                ],
+                "selectedCandidate": "turquoise Lake Louise between forested spurs",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "turquoise Lake Louise between forested spurs",
+                "inputBinding": [
+                    "9e433e4bb88f84e063c2379780dccf901df77beddaac01f5f54e768a8f65ec69",
+                    "26a75ef20f05595accf6ae03b80939208b07833b2260df7b5004fdb0f3705bb4",
+                    "7b9a6397a6a321c962e1dafe75dc23a5410ca6fdd66dbcb7200e7520358c9b2e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b77cff90232fea7aff1d3d65c54e86e2d4cecb10bfd488f2442353761188b9b7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a891d825d18031f54ee6e028c781cd19925c810f668077f7625f1e1b0dc90fd1"
+            }
+        ]
+    }
+}

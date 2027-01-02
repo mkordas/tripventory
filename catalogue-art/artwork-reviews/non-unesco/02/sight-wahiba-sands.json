@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-wahiba-sands",
+    "svgSha256": "c9938f7a0ee336c07a9dab1980d8bbcf12824e13a90a01f05af47ac376b0d43b",
+    "placeSha256": "155e58b6f8c82dc87483757f3f6d7a427bf61500a9adf60960ef4c1f90e0e00b",
+    "briefSha256": "8811d4a25ebfc7aa40465b7996e8578d773ea1cc05007bf5bb17a95912ab1b02",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "331a9257712e883013577d3435568aac24a506c43dbe13938be7c5a9d6080ee4",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8352941176470589,
+        "nearestArtKey": "sight-blue-nile-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white off-road vehicle descending an orange dune",
+            "paired tyre tracks",
+            "wind ripples on curved crests"
+        ],
+        "notes": "A white off-road vehicle angles downhill on the orange slope as in Wahiba Sands (12). Two dark tyre tracks curve back towards the crest. The fine wind ripples from (3) and (7) are simplified into light ribs along the near curved dune.",
+        "inputBinding": [
+            "c9938f7a0ee336c07a9dab1980d8bbcf12824e13a90a01f05af47ac376b0d43b",
+            "155e58b6f8c82dc87483757f3f6d7a427bf61500a9adf60960ef4c1f90e0e00b",
+            "8811d4a25ebfc7aa40465b7996e8578d773ea1cc05007bf5bb17a95912ab1b02",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "331a9257712e883013577d3435568aac24a506c43dbe13938be7c5a9d6080ee4",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a7f9a5ecf184",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "White Desert",
+                    "Rub' al Khali",
+                    "Wahiba Sands",
+                    "Thar Desert",
+                    "Sahara"
+                ],
+                "selectedCandidate": "Rub' al Khali",
+                "correct": false,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Wahiba Sands",
+                "inputBinding": [
+                    "89aa25c0d047f3bacdc25e5701ce22c10da8aa8eef6194ce5222ffe6abf9eff3",
+                    "155e58b6f8c82dc87483757f3f6d7a427bf61500a9adf60960ef4c1f90e0e00b",
+                    "8aa47023c8b1a85d47fc53764c872d01965c666a54fd79a22061a5da10664b0a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5277befdb4b19d7bd376af0f598f28bbe2bce6dc48b806cafb3cf6b66065f98e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7ac20a07d648aabde708b50a1fa67bce41a0d018f87fd3bae506425863a5cb0d"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rub' al Khali",
+                    "White Desert",
+                    "Thar Desert",
+                    "Wahiba Sands",
+                    "Sahara"
+                ],
+                "selectedCandidate": "Wahiba Sands",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02b",
+                "testId": "g4-a7f9a5ecf184",
+                "expectedAnswer": "Wahiba Sands",
+                "inputBinding": [
+                    "c9938f7a0ee336c07a9dab1980d8bbcf12824e13a90a01f05af47ac376b0d43b",
+                    "155e58b6f8c82dc87483757f3f6d7a427bf61500a9adf60960ef4c1f90e0e00b",
+                    "8811d4a25ebfc7aa40465b7996e8578d773ea1cc05007bf5bb17a95912ab1b02",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "331a9257712e883013577d3435568aac24a506c43dbe13938be7c5a9d6080ee4",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3880fcddce21935c7d89edfa76bd0f808ddebc0cbae4524fe827dc051903b1e3"
+            }
+        ]
+    }
+}

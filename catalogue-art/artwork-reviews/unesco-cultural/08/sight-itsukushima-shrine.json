@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-itsukushima-shrine",
+    "svgSha256": "ec3ecd947be0befd80d348ef1720c3d89a7f2a99118c1dc680c22cd456ce7789",
+    "placeSha256": "ef5d374daaf4621c4bde566220ee607510bc8f2423353027153bdcbef13494f5",
+    "briefSha256": "4d50799a435298594656d13b19f5d412419442bec84064f653000ecf843777ce",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "237f3b4a6631f2f76d8601c8aafa93d5d99d44ff29adcc792416ad9dff6f102f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6579572446555819,
+        "nearestArtKey": "unesco-194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad upturned cap over vermilion uprights",
+            "paired bracing posts at each foot",
+            "tidal water with broken reflections"
+        ],
+        "notes": "The long cap curves up at both ends over vermilion uprights. Two smaller supports brace each foot, with broken reflections in the tidal water.",
+        "inputBinding": [
+            "ec3ecd947be0befd80d348ef1720c3d89a7f2a99118c1dc680c22cd456ce7789",
+            "ef5d374daaf4621c4bde566220ee607510bc8f2423353027153bdcbef13494f5",
+            "4d50799a435298594656d13b19f5d412419442bec84064f653000ecf843777ce",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "237f3b4a6631f2f76d8601c8aafa93d5d99d44ff29adcc792416ad9dff6f102f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad upturned cap over vermilion uprights",
+                    "exposed iron dome ribs above the drum",
+                    "stepped skyline of abandoned concrete apartment blocks",
+                    "dark rectangular mine passage",
+                    "wooded island rising gradually to an off-centre crest"
+                ],
+                "selectedCandidate": "broad upturned cap over vermilion uprights",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "broad upturned cap over vermilion uprights",
+                "inputBinding": [
+                    "ec3ecd947be0befd80d348ef1720c3d89a7f2a99118c1dc680c22cd456ce7789",
+                    "ef5d374daaf4621c4bde566220ee607510bc8f2423353027153bdcbef13494f5",
+                    "4d50799a435298594656d13b19f5d412419442bec84064f653000ecf843777ce",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "237f3b4a6631f2f76d8601c8aafa93d5d99d44ff29adcc792416ad9dff6f102f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dc64d27c285b3be6043e57c00a348f2abeb8efa14b5baeb824d4135520788bde"
+            }
+        ]
+    }
+}

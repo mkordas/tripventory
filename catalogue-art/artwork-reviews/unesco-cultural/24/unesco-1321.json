@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1321",
+    "svgSha256": "0963ac1eb792e1ea4bc179ec70512d7967d94e8672a71ec9ee06e19a944c4e3b",
+    "placeSha256": "88acaba6df6996f054058ce9dca5ef791277345482339fc0db60a9922b37d6ac",
+    "briefSha256": "4b6675ca3eb466b3ff3dad75a11390bc7a7ce5aebfbb1dc8b04cdd6efe295189",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fea2307113c257175e58bf45b0a9cac8f74fb92201cd0a1edc3640399dbe0f06",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8388625592417062,
+        "nearestArtKey": "unesco-1044",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long white double house on slim pilotis",
+            "continuous ribbon window",
+            "open rooftop loggia"
+        ],
+        "notes": "The white double house stands on thin posts. Its long window band and open roof frame recede from the short left end.",
+        "inputBinding": [
+            "0963ac1eb792e1ea4bc179ec70512d7967d94e8672a71ec9ee06e19a944c4e3b",
+            "88acaba6df6996f054058ce9dca5ef791277345482339fc0db60a9922b37d6ac",
+            "4b6675ca3eb466b3ff3dad75a11390bc7a7ce5aebfbb1dc8b04cdd6efe295189",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fea2307113c257175e58bf45b0a9cac8f74fb92201cd0a1edc3640399dbe0f06",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pale square campanile with a broad arched belfry opening",
+                    "two separated square towers",
+                    "long white double house on slim pilotis",
+                    "train rounding a high curved deck",
+                    "pink dome on the rounded hotel corner"
+                ],
+                "selectedCandidate": "long white double house on slim pilotis",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "long white double house on slim pilotis",
+                "inputBinding": [
+                    "0963ac1eb792e1ea4bc179ec70512d7967d94e8672a71ec9ee06e19a944c4e3b",
+                    "88acaba6df6996f054058ce9dca5ef791277345482339fc0db60a9922b37d6ac",
+                    "4b6675ca3eb466b3ff3dad75a11390bc7a7ce5aebfbb1dc8b04cdd6efe295189",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fea2307113c257175e58bf45b0a9cac8f74fb92201cd0a1edc3640399dbe0f06",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6a99c24dd7de549287a1a9ec2d3b002b771f0b2f70566dffd26253ac80016bcd"
+            }
+        ]
+    }
+}

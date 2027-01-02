@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="olive,terracotta">
+  <g id="backdrop">
+    <path class="t-light" d="M3 54Q3 32 12 39Q13 20 24 30Q29 19 39 30L65 36Q79 17 85 34Q94 31 94 48V71H3Z"/>
+    <path class="t-mid" d="M3 69L92 64L94 79L81 84L62 82L50 88L12 83L3 77Z"/>
+    <path class="t-light" d="M5 77L29 75L39 78L53 77L40 82L9 79ZM56 84L84 78L74 84Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" d="M31 41V29L29 27Q31 20 38 16H41Q49 21 49 27L47 29V40Z"/>
+    <path class="t-a2" d="M31 27Q31 21 39 17Q47 21 49 27L46 30V40H37V29Z"/>
+    <path class="t-paper" d="M38 40V33Q38 30 41 30Q44 30 44 33V40Z"/>
+    <path class="t-shade" d="M6 66Q18 38 34 37Q50 34 63 44L90 63L86 70L63 78L15 73Z"/>
+    <path class="t-a1" d="M6 65Q23 34 39 38Q55 35 71 52L90 63L72 70L58 74L18 71Z"/>
+    <path class="t-foliage" d="M7 65Q27 39 38 39Q24 45 21 56L39 48L29 62L48 59L59 73L19 70Z"/>
+    <path class="t-ink" d="M45 52Q48 42 54 46L73 63L64 74Z"/>
+    <path class="t-a2" d="M47 52Q48 42 55 47L76 65L66 75Z"/>
+    <path class="t-paper" d="M49 53Q50 47 54 49L72 65L65 70Z"/>
+    <path class="t-a2" d="M61 77V68Q61 57 71 57Q81 58 81 67V74L73 79Z"/>
+    <path class="t-light" d="M74 58Q81 60 81 67V74L74 78Z"/>
+    <path class="t-paper" d="M65 78V67Q65 64 68.5 64Q72 64 72 67V78Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M32 26H47V29H32ZM34 32L36 31V38H34ZM65 57L77 60L71 59L65 61L62 65L60 63Z"/>
+    <path class="t-shade" d="M8 65L17 58L14 64L24 63L20 67ZM31 44L38 40L45 42L38 42ZM56 45L61 46L75 58L67 54Z"/>
+    <path class="t-ink" d="M19 70L55 73L61 71V74L56 76L21 73ZM79 69L89 64L87 68L80 71ZM40 19L42 20L45 25H43Z"/>
+    <path class="t-foliage" d="M7 59Q3 45 9 23Q14 36 12 54ZM15 50Q12 33 18 14Q23 19 21 44ZM22 42Q24 23 29 22Q33 28 31 38ZM60 42Q59 23 64 18Q71 28 66 46ZM69 48Q71 17 75 13Q81 24 78 55ZM80 55Q85 22 88 25Q94 37 92 61Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a2" d="M8 66L19 69L57 73L61 71L60 74L54 75L17 71L6 68Z"/>
+    <path class="t-ink" d="M46 51L49 52L62 65L61 68Z"/>
+  </g>
+</svg>

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-karnak-luxor",
+  "placeSha256": "65009f31e854e96904c65da94a36113992d79a070ace44b6b89ca0ea7b106ae2",
+  "briefSha256": "f5ed2274bad86191b12aef874a7015da0d4e3e058088581331278ffc7f21c328",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "87-001",
+    "rationale": "Great Hypostyle Hall at Temple of Karnak (087-001, catalogue 87-001) — The central aisle passes between immense columns opening out like papyrus."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Karnak_Hypostyle_Hall_R05.jpg",
+      "title": "Karnak Hypostyle Hall R05.jpg",
+      "author": "Marc Ryckaert",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Karnak Hypostyle Hall R05.jpg — Marc Ryckaert, CC BY-SA 4.0",
+      "features": [
+        "massive round shafts with flared papyrus capitals",
+        "receding parallel rows"
+      ],
+      "representativeComponent": "Great Hypostyle Hall at Temple of Karnak (087-001, catalogue 87-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "87-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Flickr_-_Gaspa_-_Tempio_di_Karnak%2C_grande_sala_ipostila_%281%29.jpg",
+      "title": "Flickr - Gaspa - Tempio di Karnak, grande sala ipostila (1).jpg",
+      "author": "Francesco Gasparetti from Senigallia, Italy",
+      "licence": "CC BY 2.0",
+      "attribution": "Flickr - Gaspa - Tempio di Karnak, grande sala ipostila (1).jpg — Francesco Gasparetti from Senigallia, Italy, CC BY 2.0",
+      "features": [
+        "massive round shafts with flared papyrus capitals",
+        "receding parallel rows"
+      ],
+      "representativeComponent": "Great Hypostyle Hall at Temple of Karnak (087-001, catalogue 87-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "87-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:By_ovedc_-_Karnak_temple_complex_-_33.jpg",
+      "title": "By ovedc - Karnak temple complex - 33.jpg",
+      "author": "Ovedc",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "By ovedc - Karnak temple complex - 33.jpg — Ovedc, CC BY-SA 4.0",
+      "features": [
+        "massive round shafts with flared papyrus capitals",
+        "bands of low relief"
+      ],
+      "representativeComponent": "Great Hypostyle Hall at Temple of Karnak (087-001, catalogue 87-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "87-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Columns_in_hypostyle_hall.jpg",
+      "title": "Columns in hypostyle hall.jpg",
+      "author": "Abdullah Arfa",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Columns in hypostyle hall.jpg — Abdullah Arfa, CC BY-SA 4.0",
+      "features": [
+        "massive round shafts with flared papyrus capitals",
+        "receding parallel rows"
+      ],
+      "representativeComponent": "Great Hypostyle Hall at Temple of Karnak (087-001, catalogue 87-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "87-001"
+    }
+  ]
+}

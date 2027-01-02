@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1067",
+  "placeSha256": "7dd89ee995930adea8f7a4eaf798fd681b1ea16c839d8ff888231aeb8ba4a475",
+  "briefSha256": "4e84dadeb128fb4db728390c45ec2d92a14d0e39f8989274c09979ac3f983b81",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1067-001",
+    "rationale": "Stralsund (1067-001) — Light passes through the high brick screen above the shadowed market arcade."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stralsund%2C_Rathaus_und_St._Nikolai.jpg",
+      "title": "Stralsund, Rathaus und St. Nikolai.jpg",
+      "author": "Trips200",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stralsund, Rathaus und St. Nikolai.jpg — Trips200, CC BY-SA 4.0",
+      "features": [
+        "six peaked brick bays with circular openings on the town hall screen",
+        "pointed ground arcade",
+        "square flat-topped church tower to the left"
+      ],
+      "representativeComponent": "Stralsund (1067-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1067-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stralsund_Alter_Markt_05.jpg",
+      "title": "Stralsund Alter Markt 05.jpg",
+      "author": "J.-H. Janßen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Stralsund Alter Markt 05.jpg — J.-H. Janßen, CC BY-SA 3.0",
+      "features": [
+        "six peaked brick bays with circular openings on the town hall screen",
+        "pointed ground arcade",
+        "square flat-topped church tower to the left"
+      ],
+      "representativeComponent": "Stralsund (1067-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1067-001"
+    }
+  ]
+}

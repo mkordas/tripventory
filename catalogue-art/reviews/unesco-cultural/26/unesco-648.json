@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-648",
+  "placeSha256": "a7b7ae86e2befaec548f03591936416a2b594d165e6c19e88265c27064b6c212",
+  "briefSha256": "55c2440f21f5de103e1458e25723a8ed337563b9278bee032fdfc16af7116c79",
+  "author": "Codex /root/south40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "648-001",
+    "rationale": "Jesuit Mission of La Santísima Trinidad de Paraná (648-001) — The old bell tower rises over the roofless masonry of Trinidad."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bell_tower_of_the_old_church_at_La_Sant%C3%ADsima_Trinidad_de_Paran%C3%A1%2C_Paraguay.jpg",
+      "title": "Bell tower of the old church at La Santísima Trinidad de Paraná, Paraguay.jpg",
+      "author": "Josep M. Gracia",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bell tower of the old church at La Santísima Trinidad de Paraná, Paraguay.jpg — Josep M. Gracia, CC BY-SA 4.0",
+      "features": [
+        "square stone bell tower with four raised corners",
+        "split stair base",
+        "broken adjoining walls"
+      ],
+      "representativeComponent": "Jesuit Mission of La Santísima Trinidad de Paraná (648-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "648-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Clock_tower_-_Jesuit_Reduction_of_Trinidad_-_Paraguay.JPG",
+      "title": "Clock tower - Jesuit Reduction of Trinidad - Paraguay.JPG",
+      "author": "Maurice Chédel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Clock tower - Jesuit Reduction of Trinidad - Paraguay.JPG — Maurice Chédel, CC BY-SA 3.0",
+      "features": [
+        "square stone bell tower with four raised corners",
+        "broken adjoining walls"
+      ],
+      "representativeComponent": "Jesuit Mission of La Santísima Trinidad de Paraná (648-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "648-001"
+    }
+  ]
+}

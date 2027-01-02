@@ -48,6 +48,49 @@ GOLDEN_PACK = {
 }
 
 
+# PR #1269, final owner approval G5-04. Pin both the source list and
+# the exact output of the production compiler before promotion.
+EDITION = SOURCE / "edition.tsv"
+EDITION_SHA256 = "29603825a542b4490137d6eedf831c75e89c3b67c6f38a902dfa763e08aaccd0"
+ATLAS_PACK = {
+    "places-00.bin": "00200bfa1ca72ca9c67ab8d698b5593538294d0599a05b84f376b496eb2a4227",
+    "places-01.bin": "cb388531a40dcab00361aa733ac4a67a880fc99d6bae8a5bc2e24428339191fb",
+    "places-02.bin": "04a0bafbea6c3dce080a92a18a72d09884c98ed0d27154886583ef610c3eab00",
+    "places-03.bin": "173faf1ca298c0c0e6550b0392ac48aa6a82df4819905c79862fa9b0608b1b56",
+    "places-index.bin": "c10fa1f2a6313f846a869adae7ed42a7d23a144223244dc6febd489517a26b53",
+}
+
+
+def verify_sha256(root, path, digest):
+    file = root / path
+    if not file.is_file() or file.resolve() != file or hashlib.sha256(file.read_bytes()).hexdigest() != digest:
+        raise ValueError(f"{path} differs from the approved Living Atlas edition")
+
+
+def verify_atlas(root):
+    verify_sha256(root, EDITION, EDITION_SHA256)
+    sources = {}
+    for line in (root / EDITION).read_text(encoding="utf-8").splitlines():
+        name, digest = line.split("\t")
+        if name in sources:
+            raise ValueError(f"Duplicate Living Atlas source: {name}")
+        verify_sha256(root, SOURCE.parent / name, digest)
+        sources[name] = digest
+    # The Living Atlas supersedes the earlier 24-key top-level bundle without
+    # replacing its owner's approved drawings. Independently tie the exact 21
+    # golden additions in the shipped edition back to the reviewed Git anchor.
+    for name in GOLDEN_ADDITIONS:
+        if name not in sources:
+            raise ValueError(f"Living Atlas omits approved golden drawing: {name}")
+        path = SOURCE.parent / name
+        blob = git(root, "rev-parse", f"{GOLDEN_ANCHOR}:{path}").decode().strip()
+        verify_blob(root, blob, path)
+    if {p.name for p in (root / PACK).iterdir()} != set(ATLAS_PACK):
+        raise ValueError("Expected the complete Living Atlas pack and index")
+    for name, digest in ATLAS_PACK.items():
+        verify_sha256(root, PACK / name, digest)
+
+
 def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args], stderr=subprocess.DEVNULL)
 
@@ -111,6 +154,10 @@ def check(root, base_ref):
         relative = path.relative_to(root)
         if (relative.is_relative_to(SOURCE) or path.stem in reserved_names) and relative not in approved_sources:
             raise ValueError(f"Unapproved production drawing or duplicate alias: {relative}")
+
+    if (root / EDITION).exists() or (base_ref and git(root, "ls-tree", "--name-only", base_ref, str(EDITION)).strip()):
+        verify_atlas(root)
+        return
 
     files = approval["packGitBlobs"]
     if set(files) != {"places-00.bin", "places-index.bin"} or set(p.name for p in (root / PACK).iterdir()) != set(files):

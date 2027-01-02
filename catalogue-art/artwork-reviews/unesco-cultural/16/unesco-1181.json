@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1181",
+    "svgSha256": "19a7c865733ca9613312d569064a5ac762820f5640c712a3be34f6c5bd529fa6",
+    "placeSha256": "7eddbd56c685c9fe20539894877fabe395a6f984e06b2338d4d47fa65c2ec052",
+    "briefSha256": "52dd6d0cc8bce8c6476f6db23afed8c4fbfe62c4f033a1c9e72e5a483b0592b1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4f16bb9302ada2af80223672e2c6de57ef9dbd85cc17673df176fb169425e0cf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7893333333333333,
+        "nearestArtKey": "unesco-569",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall faceted concrete tower with a stepped lantern",
+            "flat-topped waterfront apartment blocks",
+            "regular grid of recessed windows"
+        ],
+        "notes": "The faceted shaft ends in a stepped lantern to the right of flat-roofed waterfront blocks. Regular dark window grids articulate their faces.",
+        "inputBinding": [
+            "19a7c865733ca9613312d569064a5ac762820f5640c712a3be34f6c5bd529fa6",
+            "7eddbd56c685c9fe20539894877fabe395a6f984e06b2338d4d47fa65c2ec052",
+            "52dd6d0cc8bce8c6476f6db23afed8c4fbfe62c4f033a1c9e72e5a483b0592b1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4f16bb9302ada2af80223672e2c6de57ef9dbd85cc17673df176fb169425e0cf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Le Havre, the City Rebuilt by Auguste Perret",
+                    "Mont-Saint-Michel",
+                    "Beaches of the D-Day Landings, Normandy, 1944",
+                    "Amiens Cathedral",
+                    "Chartres Cathedral"
+                ],
+                "selectedCandidate": "Le Havre, the City Rebuilt by Auguste Perret",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Le Havre, the City Rebuilt by Auguste Perret",
+                "inputBinding": [
+                    "19a7c865733ca9613312d569064a5ac762820f5640c712a3be34f6c5bd529fa6",
+                    "7eddbd56c685c9fe20539894877fabe395a6f984e06b2338d4d47fa65c2ec052",
+                    "52dd6d0cc8bce8c6476f6db23afed8c4fbfe62c4f033a1c9e72e5a483b0592b1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4f16bb9302ada2af80223672e2c6de57ef9dbd85cc17673df176fb169425e0cf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9b24fc395499e716d9baf57808d304cc93d3904d54e93f4f8cd6d32ad9e13614"
+            }
+        ]
+    }
+}

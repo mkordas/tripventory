@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-611",
+    "svgSha256": "eaeed3af02b4a574bbdbc1f3823eb824e9e1c12fc206799ee8bcb10a82a859e3",
+    "placeSha256": "95cbbf870f577f49a51787a9a5cb1746c7f0933bd62afa4362f8b418cb58d1a3",
+    "briefSha256": "e3024ec8b9f6f21efe37f9591bf35a07da13c7570f35e54d5960e341d8419ba1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8d64005b6fa5136182c8e0617509ee0f5a5e497418d5b16216972362151324b5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.726063829787234,
+        "nearestArtKey": "sight-bund-shanghai",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "single tall pale minaret with a narrow crown",
+            "low pointed dome to the left",
+            "white perimeter wall"
+        ],
+        "notes": "A single pale minaret narrows above its collar on the right. A much lower pointed dome rises behind the white enclosure to the left.",
+        "inputBinding": [
+            "eaeed3af02b4a574bbdbc1f3823eb824e9e1c12fc206799ee8bcb10a82a859e3",
+            "95cbbf870f577f49a51787a9a5cb1746c7f0933bd62afa4362f8b418cb58d1a3",
+            "e3024ec8b9f6f21efe37f9591bf35a07da13c7570f35e54d5960e341d8419ba1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8d64005b6fa5136182c8e0617509ee0f5a5e497418d5b16216972362151324b5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low circular masonry wellhead",
+                    "stepped tower houses with flat parapets",
+                    "dense rank of flat-topped mudbrick towers",
+                    "five tall rectangular monoliths and a short sixth on the left",
+                    "single tall pale minaret with a narrow crown"
+                ],
+                "selectedCandidate": "single tall pale minaret with a narrow crown",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "single tall pale minaret with a narrow crown",
+                "inputBinding": [
+                    "eaeed3af02b4a574bbdbc1f3823eb824e9e1c12fc206799ee8bcb10a82a859e3",
+                    "95cbbf870f577f49a51787a9a5cb1746c7f0933bd62afa4362f8b418cb58d1a3",
+                    "e3024ec8b9f6f21efe37f9591bf35a07da13c7570f35e54d5960e341d8419ba1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8d64005b6fa5136182c8e0617509ee0f5a5e497418d5b16216972362151324b5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "182ec4cbe4ba8ee16f7184b99e64698d0b48789b7ff610797d31f20ca354b706"
+            }
+        ]
+    }
+}

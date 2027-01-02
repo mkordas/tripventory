@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-203",
+    "svgSha256": "f33bb9675da0ded5d8ffac426fd0cf17056fcb226cba18b6e90c4e5a5341ce49",
+    "placeSha256": "5616fd19068defbbef9187ddbe4138cd3490611a3ea82fa9ad8d283a6a60f780",
+    "briefSha256": "f1c4ab1895791586137faada2cdf9601bc8296b622bfb779c817d1b6a4955a34",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c7525521307e9af9895e18402a6a655683cfcc53846f7f2755f99b20aadd0481",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8273381294964028,
+        "nearestArtKey": "unesco-332",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "six rusticated columns with alternating projecting blocks",
+            "round oculus in a triangular pediment",
+            "raised hipped roof above the portico"
+        ],
+        "notes": "Six shafts alternate broad blocks and narrower sections across the dark porch. A round opening punctures the pediment beneath a raised hipped roof.",
+        "inputBinding": [
+            "f33bb9675da0ded5d8ffac426fd0cf17056fcb226cba18b6e90c4e5a5341ce49",
+            "5616fd19068defbbef9187ddbe4138cd3490611a3ea82fa9ad8d283a6a60f780",
+            "f1c4ab1895791586137faada2cdf9601bc8296b622bfb779c817d1b6a4955a34",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c7525521307e9af9895e18402a6a655683cfcc53846f7f2755f99b20aadd0481",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "cluster of narrow basilica towers behind a rounded apse",
+                    "long low range with a tiny open bell gable",
+                    "six rusticated columns with alternating projecting blocks",
+                    "uneven west towers above three round portals",
+                    "parallel rows of vines converging on a twin-towered stone château"
+                ],
+                "selectedCandidate": "six rusticated columns with alternating projecting blocks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "six rusticated columns with alternating projecting blocks",
+                "inputBinding": [
+                    "f33bb9675da0ded5d8ffac426fd0cf17056fcb226cba18b6e90c4e5a5341ce49",
+                    "5616fd19068defbbef9187ddbe4138cd3490611a3ea82fa9ad8d283a6a60f780",
+                    "f1c4ab1895791586137faada2cdf9601bc8296b622bfb779c817d1b6a4955a34",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c7525521307e9af9895e18402a6a655683cfcc53846f7f2755f99b20aadd0481",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1eee0014b4bb142262af6afa997aed42749ff79b396202bca45d905986173bda"
+            }
+        ]
+    }
+}

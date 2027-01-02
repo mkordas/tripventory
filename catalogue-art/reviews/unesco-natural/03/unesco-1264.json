@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1264",
+  "placeSha256": "9e0ed85f86056a86fb47849a8d45e6380d5239e28aeece593f0710dfb6b8534c",
+  "briefSha256": "3ce4fa62c0fe93415f77163d1afe5a288b13388b84527f63828a39bdf01aff9f",
+  "author": "Codex /root/east29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1264-007",
+    "rationale": "Seongsan Ilchulbong Tuff Cone — Waves break against a low volcanic crown on Jeju."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg",
+      "title": "Seongsan Ilchulbong from the air.jpg",
+      "author": "English: Korea.net / Korean Culture and Information Service한국어: 코리아넷 / 해외문화홍보원",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Seongsan Ilchulbong from the air.jpg — English: Korea.net / Korean Culture and Information Service한국어: 코리아넷 / 해외문화홍보원, CC BY-SA 2.0",
+      "features": [
+        "Seongsan Ilchulbong tuff cone with a broad grassy bowl",
+        "notched rim above steep sea cliffs",
+        "surf around the rock base"
+      ],
+      "representativeComponent": "Seongsan Ilchulbong Tuff Cone",
+      "componentScope": "COMPONENT",
+      "componentRef": "1264-007"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20130211_JEJU-%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89_%EB%93%B1%EC%82%B0%EA%B8%B8.jpg",
+      "title": "20130211 JEJU-성산일출봉 등산길.jpg",
+      "author": "YOSEPH SETIAWAN (陳요셉)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "20130211 JEJU-성산일출봉 등산길.jpg — YOSEPH SETIAWAN (陳요셉), CC BY-SA 3.0",
+      "features": [
+        "notched rim above steep sea cliffs"
+      ],
+      "representativeComponent": "Seongsan Ilchulbong Tuff Cone",
+      "componentScope": "COMPONENT",
+      "componentRef": "1264-007"
+    }
+  ]
+}

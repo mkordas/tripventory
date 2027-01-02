@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1214",
+  "placeSha256": "8d7c12e78a9217d12b7474fcb322eeec53e0f814950541c9faa3ac955029ff37",
+  "briefSha256": "f0df7d471c3dda0fdad640973c2f35f7b2429678ea8e28539879de1eacfcd364",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chile%2C_Sewell_en_nieve_%282959968911%29.jpg",
+      "title": "Chile, Sewell en nieve (2959968911).jpg",
+      "author": "Marcelo Páez Bermúdez",
+      "licence": "CC BY 2.0",
+      "attribution": "Chile, Sewell en nieve (2959968911).jpg — Marcelo Páez Bermúdez, CC BY 2.0",
+      "features": [
+        "red multistorey block beside a blue gabled entrance",
+        "railed outdoor stair rising through snow",
+        "steep snowy Andes beneath an elevated industrial shed"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Sewell_flickr.jpg",
+      "title": "Sewell flickr.jpg",
+      "author": "Setnom from Chile",
+      "licence": "CC BY 2.0",
+      "attribution": "Sewell flickr.jpg — Setnom from Chile, CC BY 2.0",
+      "features": [
+        "red multistorey block beside a blue gabled entrance",
+        "steep snowy Andes beneath an elevated industrial shed"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

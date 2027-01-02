@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-724",
+  "placeSha256": "f7c99d4ed141a1bda8ad1dbd02f7881a4bf6c05539db5e340892a4e713230c24",
+  "briefSha256": "077b314da12649fb168b62850606de601120c3e5d7836e4850ded580da27f9d7",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "724-001",
+    "rationale": "Dečani Monastery — Pale bands of stone wrap the monastery church."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Visoki_De%C4%8Dani%2C_exterior_view_%28Julian_Ny%C4%8Da%29.jpg",
+      "title": "Visoki Dečani, exterior view (Julian Nyča).jpg",
+      "author": "Julian Nyča",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Visoki Dečani, exterior view (Julian Nyča).jpg — Julian Nyča, CC BY-SA 4.0",
+      "features": [
+        "shallow dome on a tall windowed drum",
+        "stepped gable above an arched portal",
+        "striped stone side wall"
+      ],
+      "representativeComponent": "Dečani Monastery",
+      "componentScope": "COMPONENT",
+      "componentRef": "724-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Manastir_Visoki_De%C4%8Dani_%28%D0%9C%D0%B0%D0%BD%D0%B0%D1%81%D1%82%D0%B8%D1%80_%D0%92%D0%B8%D1%81%D0%BE%D0%BA%D0%B8_%D0%94%D0%B5%D1%87%D0%B0%D0%BD%D0%B8%29_-_by_Pudelek..jpg",
+      "title": "Manastir Visoki Dečani (Манастир Високи Дечани) - by Pudelek..jpg",
+      "author": "Pudelek (Marcin Szala)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Manastir Visoki Dečani (Манастир Високи Дечани) - by Pudelek..jpg — Pudelek (Marcin Szala), CC BY-SA 3.0",
+      "features": [
+        "shallow dome on a tall windowed drum",
+        "stepped gable above an arched portal",
+        "striped stone side wall"
+      ],
+      "representativeComponent": "Dečani Monastery",
+      "componentScope": "COMPONENT",
+      "componentRef": "724-001"
+    }
+  ]
+}

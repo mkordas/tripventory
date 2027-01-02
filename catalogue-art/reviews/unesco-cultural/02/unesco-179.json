@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-179",
+  "placeSha256": "7ea7f26334c3aaec611de283f83521132e49579341227868d38ad6db405eb6df",
+  "briefSha256": "e4faeb034259c61181c9005bc178f960aa2811e29157ab2cafb225e1f8918f37",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/south10",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DJANET_8.jpg",
+      "title": "DJANET 8.jpg",
+      "author": "BRAHIM DJELLOUL",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "DJANET 8.jpg — BRAHIM DJELLOUL, CC BY-SA 4.0",
+      "features": [
+        "rock columns with deep vertical clefts",
+        "tapered scree slopes",
+        "arid valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rock_columns_at_Tassili_n%27Ajjer.jpg",
+      "title": "Rock columns at Tassili n'Ajjer.jpg",
+      "author": "Dagelf",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rock columns at Tassili n'Ajjer.jpg — Dagelf, CC BY-SA 4.0",
+      "features": [
+        "rock columns with deep vertical clefts",
+        "arid valley"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

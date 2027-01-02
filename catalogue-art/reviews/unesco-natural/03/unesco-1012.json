@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1012",
+  "placeSha256": "24e329eb455472f8b69c023e54aa2442586df153e07590b3dfc13f3e2fad5e93",
+  "briefSha256": "d6eac7abedbd8a2267331e0a39361a0d92d50b6b2dd985178b096d59b9aa7624",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kinabalu_Sabah_Borneo_Kampong_Kundasang_2.jpg",
+      "title": "Kinabalu Sabah Borneo Kampong Kundasang 2.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kinabalu Sabah Borneo Kampong Kundasang 2.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "broad granite massif with a toothed crown",
+        "steep bare crags",
+        "forested lower slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Laban_Rata_Mount_Kinabalu_2.jpg",
+      "title": "Laban Rata Mount Kinabalu 2.jpg",
+      "author": "kallerna",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Laban Rata Mount Kinabalu 2.jpg — kallerna, CC BY-SA 4.0",
+      "features": [
+        "steep bare crags"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

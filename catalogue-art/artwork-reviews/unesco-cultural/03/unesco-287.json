@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-287",
+    "svgSha256": "57052ff959fe04df9f55796096f69a4cfa9b0c291bf37895959c88517dc17802",
+    "placeSha256": "58b464f2e1611a288af63ed4248e8b1c28a8aca07b95f6ca35b72712b067e520",
+    "briefSha256": "120ff7e8f757665c9fcc5451a382aee5ce970b18cc047cc68a2766a926ecf078",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2884340c393dda22606b43fa5ca10b6195b4b22da49f9652ee1dc9ea1fc78f53",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.821608040201005,
+        "nearestArtKey": "unesco-1183",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long-necked spotted giraffe painting",
+            "weathered stone surface",
+            "desert rock pinnacles"
+        ],
+        "notes": "A spotted, long-necked giraffe lies flat against a cracked pale stone face. A smaller pointed desert outcrop projects at lower right.",
+        "inputBinding": [
+            "57052ff959fe04df9f55796096f69a4cfa9b0c291bf37895959c88517dc17802",
+            "58b464f2e1611a288af63ed4248e8b1c28a8aca07b95f6ca35b72712b067e520",
+            "120ff7e8f757665c9fcc5451a382aee5ce970b18cc047cc68a2766a926ecf078",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2884340c393dda22606b43fa5ca10b6195b4b22da49f9652ee1dc9ea1fc78f53",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rock-Art Sites of Tadrart Acacus",
+                    "Archaeological Site of Cyrene",
+                    "Archaeological Site of Sabratha",
+                    "Archaeological Site of Leptis Magna",
+                    "Old Town of Ghadamès"
+                ],
+                "selectedCandidate": "Rock-Art Sites of Tadrart Acacus",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Rock-Art Sites of Tadrart Acacus",
+                "inputBinding": [
+                    "57052ff959fe04df9f55796096f69a4cfa9b0c291bf37895959c88517dc17802",
+                    "58b464f2e1611a288af63ed4248e8b1c28a8aca07b95f6ca35b72712b067e520",
+                    "120ff7e8f757665c9fcc5451a382aee5ce970b18cc047cc68a2766a926ecf078",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2884340c393dda22606b43fa5ca10b6195b4b22da49f9652ee1dc9ea1fc78f53",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "57705aa931a22a081f830acad4dd9f2152737674a8b327d1ae4fdcdf80bdbe7f"
+            }
+        ]
+    }
+}

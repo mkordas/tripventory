@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-696",
+    "svgSha256": "df1e9333ad154a5eef4c3a875792db40a1f066fb70d54e21955db61cef1c3477",
+    "placeSha256": "d290b1b6fd14ae1c32cf9c0cb0219a48f963419aefc812929be4b40ad7bb2257",
+    "briefSha256": "3149eb2908ffb5ca349913451f3a7bac8bda8c433829a6efea822621ae2a2222",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fb8fd9c292027d3127063cd44229a7679023507a62c174ba155e7a1461d18efb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8052631578947368,
+        "nearestArtKey": "sight-sheikh-zayed-mosque",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Kronborg corner towers flanking a long low wing",
+            "taller pierced copper spire left of centre",
+            "low defensive bank"
+        ],
+        "notes": "Corner towers bracket the long low wing. A taller pierced copper spire stands left of centre above the low grassy defences.",
+        "inputBinding": [
+            "df1e9333ad154a5eef4c3a875792db40a1f066fb70d54e21955db61cef1c3477",
+            "d290b1b6fd14ae1c32cf9c0cb0219a48f963419aefc812929be4b40ad7bb2257",
+            "3149eb2908ffb5ca349913451f3a7bac8bda8c433829a6efea822621ae2a2222",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fb8fd9c292027d3127063cd44229a7679023507a62c174ba155e7a1461d18efb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kronborg Castle",
+                    "Viking-Age Ring Fortresses",
+                    "Jelling Mounds, Runic Stones and Church",
+                    "The par force hunting landscape in North Zealand",
+                    "Roskilde Cathedral"
+                ],
+                "selectedCandidate": "Kronborg Castle",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Kronborg Castle",
+                "inputBinding": [
+                    "df1e9333ad154a5eef4c3a875792db40a1f066fb70d54e21955db61cef1c3477",
+                    "d290b1b6fd14ae1c32cf9c0cb0219a48f963419aefc812929be4b40ad7bb2257",
+                    "3149eb2908ffb5ca349913451f3a7bac8bda8c433829a6efea822621ae2a2222",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fb8fd9c292027d3127063cd44229a7679023507a62c174ba155e7a1461d18efb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8b9ce99df7e415740e40b9949074b4e99df746860d608a2b2c261f21e254c27f"
+            }
+        ]
+    }
+}

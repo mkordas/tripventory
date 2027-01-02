@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-140",
+  "placeSha256": "d54b5f4cab77f9341b6776367a7f35b8c783009992d03e4b5b1010d41e4d7c62",
+  "briefSha256": "3a0bc8b8904d645aecb67e1a38ce706949afb242942dd0cae0a4b56c46d86e70",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "140-001",
+    "rationale": "Takht-I-Bahi (140-001) — At Takht-i-Bahi the tightly packed monastic courts occupy a steep shoulder of the hill."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Takht-e-bahi.jpg",
+      "title": "Takht-e-bahi.jpg",
+      "author": "Asif Nawaz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Takht-e-bahi.jpg — Asif Nawaz, CC BY-SA 3.0",
+      "features": [
+        "terraced cluster of stone courts",
+        "repeated deep niches around an open court",
+        "steep green hillside"
+      ],
+      "representativeComponent": "Takht-I-Bahi (140-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "140-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Takht-i-Bahi_Buddhist_Monastery.jpg",
+      "title": "Takht-i-Bahi Buddhist Monastery.jpg",
+      "author": "Muzamil Hassain Toori",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Takht-i-Bahi Buddhist Monastery.jpg — Muzamil Hassain Toori, CC BY-SA 4.0",
+      "features": [
+        "terraced cluster of stone courts",
+        "repeated deep niches around an open court"
+      ],
+      "representativeComponent": "Takht-I-Bahi (140-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "140-001"
+    }
+  ]
+}

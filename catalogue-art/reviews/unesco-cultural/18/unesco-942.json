@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-942",
+  "placeSha256": "90370ea1992e36ed88df229e1be9e3fc4073c00d7fab10e47aec706e02949e7e",
+  "briefSha256": "6a7e321faa92e04b636ea5b489f729d32e615964c956b4ba8416f06d589212d5",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chora_di_Patmos_con_il_Monastero_di_San_Giovanni_%22il_teologo%22.JPG",
+      "title": "Chora di Patmos con il Monastero di San Giovanni \"il teologo\".JPG",
+      "author": "Valeria Casali",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Chora di Patmos con il Monastero di San Giovanni \"il teologo\".JPG — Valeria Casali, CC BY-SA 3.0",
+      "features": [
+        "high battlemented monastery walls",
+        "projecting stone bastions",
+        "white cubic houses below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chora-of-Patmos.JPG",
+      "title": "Chora-of-Patmos.JPG",
+      "author": "Chris Vlachos",
+      "licence": "CC BY 3.0",
+      "attribution": "Chora-of-Patmos.JPG — Chris Vlachos, CC BY 3.0",
+      "features": [
+        "high battlemented monastery walls",
+        "projecting stone bastions",
+        "white cubic houses below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

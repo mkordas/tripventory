@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1585",
+  "placeSha256": "d8fdbf7a0f2656b82f321594019a41f166b675337be8530ca8c64cd84a4cd4ae",
+  "briefSha256": "815911717c59329a5c6bf4007fb2b8ecf83cb84f9a9aba3b9fca2e7aff8f223d",
+  "author": "Codex /root/east16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RAI_60-878_Veresk_%28cropped%29_1.jpg",
+      "title": "RAI 60-878 Veresk (cropped) 1.jpg",
+      "author": "Kabelleger / David Gubler",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "RAI 60-878 Veresk (cropped) 1.jpg — Kabelleger / David Gubler, CC BY-SA 4.0",
+      "features": [
+        "high broad arch joining two rock faces",
+        "graduated spandrel openings",
+        "small train on the straight deck"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:VERESK_Bridge_-_panoramio.jpg",
+      "title": "VERESK Bridge - panoramio.jpg",
+      "author": "Alireza Shakernia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "VERESK Bridge - panoramio.jpg — Alireza Shakernia, CC BY-SA 3.0",
+      "features": [
+        "high broad arch joining two rock faces",
+        "graduated spandrel openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

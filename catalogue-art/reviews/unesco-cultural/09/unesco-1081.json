@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1081",
+  "placeSha256": "d1e2e42de3311253fa9a1a8f9958c93ec4b74cf0874e2e08d4a3583cbed49749",
+  "briefSha256": "82c657d94ea5abcbe0d86e15477eacfcceca502acd07a301051e6e009b502295",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Uurtiin_Tokhoi_Cliff.jpg",
+      "title": "Uurtiin Tokhoi Cliff.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC0",
+      "attribution": "Uurtiin Tokhoi Cliff.jpg — Bernard Gagnon, CC0",
+      "features": [
+        "tight river bend around a broad steppe spur",
+        "pale cut bank",
+        "trees on the inner gravel shore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:05_2-2_Razgled_%2810%29.JPG",
+      "title": "05 2-2 Razgled (10).JPG",
+      "author": "Ljuba brank",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "05 2-2 Razgled (10).JPG — Ljuba brank, CC BY-SA 4.0",
+      "features": [
+        "pale cut bank",
+        "trees on the inner gravel shore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

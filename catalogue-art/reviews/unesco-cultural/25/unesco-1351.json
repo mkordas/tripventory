@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1351",
+  "placeSha256": "71d66acab715d90655b14869a08b100fb04b31d8892960762130012166422b57",
+  "briefSha256": "8acbe85665d131b4e2c6d8f6b1edf505988eb00c83f950b7cfb6a0d8d28d36bf",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1351-020",
+    "rationale": "Bridge of Ojuelos (WHC 1351-019 at 21.80528, −101.75861 corresponds to catalogue 1351-020) — The Camino Real crosses the highland on a low succession of pointed vaults."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Puente_del_Camino_Real_de_Tierra_Adentro_de_Ojuelos.JPG",
+      "title": "Puente del Camino Real de Tierra Adentro de Ojuelos.JPG",
+      "author": "Orbistertius",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Puente del Camino Real de Tierra Adentro de Ojuelos.JPG — Orbistertius, CC BY-SA 3.0",
+      "features": [
+        "low stone crossing with repeated pointed arches",
+        "squat dark pier bases",
+        "foreground prickly pear pads"
+      ],
+      "representativeComponent": "Bridge of Ojuelos (WHC 1351-019 at 21.80528, −101.75861 corresponds to catalogue 1351-020)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1351-020"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Puente_de_Ojuelos.jpg",
+      "title": "Puente de Ojuelos.jpg",
+      "author": "Otongo1",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Puente de Ojuelos.jpg — Otongo1, CC BY-SA 4.0",
+      "features": [
+        "low stone crossing with repeated pointed arches",
+        "squat dark pier bases",
+        "foreground prickly pear pads"
+      ],
+      "representativeComponent": "Bridge of Ojuelos (WHC 1351-019 at 21.80528, −101.75861 corresponds to catalogue 1351-020)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1351-020"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-phuket",
+  "placeSha256": "b2d0d5ef6440307d79ca28d1cf521fac2863aa7af65d68f544b74a6e7eda9054",
+  "briefSha256": "3439665195901cca1595ff3391b14f0876fd4a8790fa64afa63d7f066acd0d8c",
+  "author": "Codex /root/isles4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Karonbeach_2004.jpg",
+      "title": "Karonbeach 2004.jpg",
+      "author": "Thorfinn Stainforth",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Karonbeach 2004.jpg — Thorfinn Stainforth, CC BY-SA 3.0",
+      "features": [
+        "leaning coconut palm",
+        "long pale sandy strand",
+        "low wooded headland above the Andaman Sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:KataNoiBeach.jpg",
+      "title": "KataNoiBeach.jpg",
+      "author": "PHG",
+      "licence": "Public Domain",
+      "attribution": "KataNoiBeach.jpg — PHG, Public domain",
+      "features": [
+        "long pale sandy strand",
+        "low wooded headland above the Andaman Sea"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

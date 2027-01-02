@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-208",
+    "svgSha256": "4989e42a883cf8a697a052c5af8754d8af33698274c7357251641769e29faae9",
+    "placeSha256": "dc2dc2f5f7fb4d43cdb409c88f3b3f96bafcc4f7cb9f05d499dad1dd028c262d",
+    "briefSha256": "2544c44f23a282a00641b7585f91c28a9f8c1ca195a349bd96604ac4e75e2c38",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "28f2876029b59f4e763338727590859879b042b9093df4d12335980299a01e13",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8293838862559242,
+        "nearestArtKey": "unesco-1769",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall empty round-headed niche widening below the shoulders",
+            "small cave openings",
+            "fractured cliff face"
+        ],
+        "notes": "The empty round-headed recess broadens below its shoulders. Small cave mouths punctuate the broken cliff on both sides.",
+        "inputBinding": [
+            "4989e42a883cf8a697a052c5af8754d8af33698274c7357251641769e29faae9",
+            "dc2dc2f5f7fb4d43cdb409c88f3b3f96bafcc4f7cb9f05d499dad1dd028c262d",
+            "2544c44f23a282a00641b7585f91c28a9f8c1ca195a349bd96604ac4e75e2c38",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "28f2876029b59f4e763338727590859879b042b9093df4d12335980299a01e13",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "slender brick shaft narrowing in stages",
+                    "giant ruined Ak-Saray palace portal",
+                    "tall empty round-headed niche widening below the shoulders",
+                    "documented stone remains of Hulbuk palace entrance",
+                    "terraced stone monastery courts on steep hill"
+                ],
+                "selectedCandidate": "tall empty round-headed niche widening below the shoulders",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "tall empty round-headed niche widening below the shoulders",
+                "inputBinding": [
+                    "4989e42a883cf8a697a052c5af8754d8af33698274c7357251641769e29faae9",
+                    "dc2dc2f5f7fb4d43cdb409c88f3b3f96bafcc4f7cb9f05d499dad1dd028c262d",
+                    "2544c44f23a282a00641b7585f91c28a9f8c1ca195a349bd96604ac4e75e2c38",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "28f2876029b59f4e763338727590859879b042b9093df4d12335980299a01e13",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "bff0abe58ee7e6690bf8646c07cdbca5b13caec2b660249b04300d86aa656472"
+            }
+        ]
+    }
+}

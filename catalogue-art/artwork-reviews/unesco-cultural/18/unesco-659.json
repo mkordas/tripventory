@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-659",
+    "svgSha256": "396285fb9007217be268862c520294700bf307cbba3179315910888464e511d2",
+    "placeSha256": "c1e3905735bdbf4cf5bc922e01dafa0f7a21dc120e4e33cffb0f73698277d110",
+    "briefSha256": "0b9c0a457423aa6c3c1c65c029a848a9b18ab2484e6813cdf758b7d29eee3ddd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "97862d54ee3584127bde1a7603e04b742db7fbfbfa6c0ec3207ad4ab8564a104",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9171195652173912,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8462962962962963,
+        "nearestArtKey": "unesco-736",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "dark passage below a smaller roof-box opening",
+            "broad entrance stone with spirals",
+            "contrasting masonry flanks"
+        ],
+        "notes": "Both sizes show contrasting masonry on either side of the dark passage and smaller roof-box above. Three distinct spirals span the broad entrance stone, and the grassy mound remains visible above the wall.",
+        "inputBinding": [
+            "396285fb9007217be268862c520294700bf307cbba3179315910888464e511d2",
+            "c1e3905735bdbf4cf5bc922e01dafa0f7a21dc120e4e33cffb0f73698277d110",
+            "0b9c0a457423aa6c3c1c65c029a848a9b18ab2484e6813cdf758b7d29eee3ddd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "97862d54ee3584127bde1a7603e04b742db7fbfbfa6c0ec3207ad4ab8564a104",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c674550aca67",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The English Lake District",
+                    "The Slate Landscape of Northwest Wales",
+                    "Castles and Town Walls of King Edward in Gwynedd",
+                    "Brú na Bóinne - Archaeological Ensemble of the Bend of the Boyne",
+                    "Sceilg Mhichíl"
+                ],
+                "selectedCandidate": "The Slate Landscape of Northwest Wales",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Brú na Bóinne - Archaeological Ensemble of the Bend of the Boyne",
+                "inputBinding": [
+                    "c0a8419f98f796dcbb8a671e949b1e9b712cdbfac111cdb9f0e46059a5da86fc",
+                    "c1e3905735bdbf4cf5bc922e01dafa0f7a21dc120e4e33cffb0f73698277d110",
+                    "7741c442b9f9d6b900425ecdaa45280bee1e5efc124c809f098b78c956e708df",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6c90ab652b9cdec5a689e4c39c60b866faac0c0f95186e7658e6a9c08e39dc0f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "de9aeb2989431b9476517cca9e18f372982133da2b246439cc1f60732c8c47db"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Castles and Town Walls of King Edward in Gwynedd",
+                    "Brú na Bóinne - Archaeological Ensemble of the Bend of the Boyne",
+                    "The Slate Landscape of Northwest Wales",
+                    "The English Lake District",
+                    "Sceilg Mhichíl"
+                ],
+                "selectedCandidate": "Brú na Bóinne - Archaeological Ensemble of the Bend of the Boyne",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26b",
+                "testId": "g4-c674550aca67",
+                "expectedAnswer": "Brú na Bóinne - Archaeological Ensemble of the Bend of the Boyne",
+                "inputBinding": [
+                    "396285fb9007217be268862c520294700bf307cbba3179315910888464e511d2",
+                    "c1e3905735bdbf4cf5bc922e01dafa0f7a21dc120e4e33cffb0f73698277d110",
+                    "0b9c0a457423aa6c3c1c65c029a848a9b18ab2484e6813cdf758b7d29eee3ddd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "97862d54ee3584127bde1a7603e04b742db7fbfbfa6c0ec3207ad4ab8564a104",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "eca8ead2245e479a4aa595684d105086fc8e07a0029f6c3068cf4a12c0eb1119"
+            }
+        ]
+    }
+}

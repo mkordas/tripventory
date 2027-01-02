@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1187",
+  "placeSha256": "f6da5f8df58ca962ae4d82dcc3243c80e29b8fc2b3bfe28747491107a22c069e",
+  "briefSha256": "55c90ea237e65e6cfbf84e01a96757b80869c3f67859738c7b6a7ab7663d5b6b",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1187-001",
+    "rationale": "FUGLENAES Fuglenes (1187-001) — The globe crowns the monument at the northern end of the survey arc in Hammerfest."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hammerfest%2C_fuglenes%2C_memoriale_per_l%27arco_geodetico_di_struve%2C_misurato_a_partire_da_qui%2C_colonna_02.jpg",
+      "title": "Hammerfest, fuglenes, memoriale per l'arco geodetico di struve, misurato a partire da qui, colonna 02.jpg",
+      "author": "Francesco Bini",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hammerfest, fuglenes, memoriale per l'arco geodetico di struve, misurato a partire da qui, colonna 02.jpg — Francesco Bini, CC BY-SA 4.0",
+      "features": [
+        "large globe on a projecting square capital",
+        "tapering stone column",
+        "broad stepped pedestal"
+      ],
+      "representativeComponent": "FUGLENAES Fuglenes (1187-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1187-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hammerfest_Meridianstein.jpg",
+      "title": "Hammerfest Meridianstein.jpg",
+      "author": "Clemensfranz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hammerfest Meridianstein.jpg — Clemensfranz, CC BY-SA 3.0",
+      "features": [
+        "large globe on a projecting square capital",
+        "tapering stone column",
+        "broad stepped pedestal"
+      ],
+      "representativeComponent": "FUGLENAES Fuglenes (1187-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1187-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hammerfest%2C_fuglenes%2C_memoriale_per_l%27arco_geodetico_di_struve%2C_misurato_a_partire_da_qui%2C_colonna_05.jpg",
+      "title": "Hammerfest, fuglenes, memoriale per l'arco geodetico di struve, misurato a partire da qui, colonna 05.jpg",
+      "author": "Francesco Bini",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hammerfest, fuglenes, memoriale per l'arco geodetico di struve, misurato a partire da qui, colonna 05.jpg — Francesco Bini, CC BY-SA 4.0",
+      "features": [
+        "large globe on a projecting square capital",
+        "tapering stone column",
+        "broad stepped pedestal"
+      ],
+      "representativeComponent": "FUGLENAES Fuglenes (1187-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1187-001"
+    }
+  ]
+}

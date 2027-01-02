@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1220",
+    "svgSha256": "80468b88208f48a8518be3541c59cacdda33bd7d73717ff2015cd9fbb5a66315",
+    "placeSha256": "3df5a785e9c94532be284bd1e314a7d7078ebc19c3d4192f65f2b8d47314f7e5",
+    "briefSha256": "89fb40106af5f3cf78efece3195344f292e0cf141a8e8ccddc848484f8c7984b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c5718f74ef3cd21834f69bcad57ac377389c78e8bf27cd92b09c257064664448",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8469387755102041,
+        "nearestArtKey": "sight-machu-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "gold dome over the pale Shrine of the Báb",
+            "central stair through formal terraces",
+            "paired rows of trees"
+        ],
+        "notes": "A central stair narrows through successive terraces lined by paired trees toward the pale shrine and gold dome.",
+        "inputBinding": [
+            "80468b88208f48a8518be3541c59cacdda33bd7d73717ff2015cd9fbb5a66315",
+            "3df5a785e9c94532be284bd1e314a7d7078ebc19c3d4192f65f2b8d47314f7e5",
+            "89fb40106af5f3cf78efece3195344f292e0cf141a8e8ccddc848484f8c7984b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c5718f74ef3cd21834f69bcad57ac377389c78e8bf27cd92b09c257064664448",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall tapered opening in a scalloped cliff",
+                    "projecting stone sea wall beneath a red pointed belfry",
+                    "gold dome over the pale Shrine of the Báb",
+                    "open passage between staggered masonry projections",
+                    "three recessed arches framing a single open central door"
+                ],
+                "selectedCandidate": "gold dome over the pale Shrine of the Báb",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "gold dome over the pale Shrine of the Báb",
+                "inputBinding": [
+                    "80468b88208f48a8518be3541c59cacdda33bd7d73717ff2015cd9fbb5a66315",
+                    "3df5a785e9c94532be284bd1e314a7d7078ebc19c3d4192f65f2b8d47314f7e5",
+                    "89fb40106af5f3cf78efece3195344f292e0cf141a8e8ccddc848484f8c7984b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c5718f74ef3cd21834f69bcad57ac377389c78e8bf27cd92b09c257064664448",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b317e82f4132bf6674d1efa9f09761d3a8162f77ec2f01f4b61b4f1a8c42e0ff"
+            }
+        ]
+    }
+}

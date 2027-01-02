@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1285",
+    "svgSha256": "9c6dfff80bc7711be3a539f519ae1cb9b3db06ac36a237968987d1941452c9cf",
+    "placeSha256": "f236b82176951e3db0de5988bcbc2bde944e5d72c5db94031893cb3d544c9f38",
+    "briefSha256": "9d6cf04aab41b8288f15ef6b7bbdd3b0ad6ef28a239784a44ecc7b527065ac94",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ccf1f3884c5ce1848d7f7bbdd5585d368bb74e7c399ac3b1ad64315261902808",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8414918414918415,
+        "nearestArtKey": "sight-sicily",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "standing fossil lycopsid trunk embedded in the cliff",
+            "broken horizontal beds around the trunk",
+            "flared root base"
+        ],
+        "notes": "A tapering upright fossil trunk cuts through broken horizontal cliff beds. Its lower end flares into separate spreading roots.",
+        "inputBinding": [
+            "9c6dfff80bc7711be3a539f519ae1cb9b3db06ac36a237968987d1941452c9cf",
+            "f236b82176951e3db0de5988bcbc2bde944e5d72c5db94031893cb3d544c9f38",
+            "9d6cf04aab41b8288f15ef6b7bbdd3b0ad6ef28a239784a44ecc7b527065ac94",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ccf1f3884c5ce1848d7f7bbdd5585d368bb74e7c399ac3b1ad64315261902808",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gros Morne National Park",
+                    "Joggins Fossil Cliffs",
+                    "Anticosti",
+                    "Mistaken Point",
+                    "Miguasha National Park"
+                ],
+                "selectedCandidate": "Joggins Fossil Cliffs",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "Joggins Fossil Cliffs",
+                "inputBinding": [
+                    "9c6dfff80bc7711be3a539f519ae1cb9b3db06ac36a237968987d1941452c9cf",
+                    "f236b82176951e3db0de5988bcbc2bde944e5d72c5db94031893cb3d544c9f38",
+                    "9d6cf04aab41b8288f15ef6b7bbdd3b0ad6ef28a239784a44ecc7b527065ac94",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ccf1f3884c5ce1848d7f7bbdd5585d368bb74e7c399ac3b1ad64315261902808",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b9e7e8f7997086d7d06ac2d52d03966cad7cb71482d81cdd173495760352b173"
+            }
+        ]
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-852",
+  "placeSha256": "e5aa335f0e80337d1c46fb7760b8c2383dc583d810aeff9c8ea5820895cecd16",
+  "briefSha256": "170c5353e3c0a2c4809bd4e846c155896f56b17d4f525115f86497a009f05c21",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Edificio_modernista_en_Alberta_iela_2a%2C_Riga%2C_Letonia%2C_2012-08-07%2C_DD_02.JPG",
+      "title": "Edificio modernista en Alberta iela 2a, Riga, Letonia, 2012-08-07, DD 02.JPG",
+      "author": "Diego Delso (Poco a poco)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Edificio modernista en Alberta iela 2a, Riga, Letonia, 2012-08-07, DD 02.JPG — Diego Delso (Poco a poco), CC BY-SA 3.0",
+      "features": [
+        "ornamental Riga attic with open arches",
+        "long red vertical insets between windows",
+        "sculpted masks below the openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alberta_iela_2a_%28Riga%29%2C_2006_%2801%29.jpg",
+      "title": "Alberta iela 2a (Riga), 2006 (01).jpg",
+      "author": "Bahnfrend",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Alberta iela 2a (Riga), 2006 (01).jpg — Bahnfrend, CC BY-SA 4.0",
+      "features": [
+        "ornamental Riga attic with open arches",
+        "long red vertical insets between windows",
+        "sculpted masks below the openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

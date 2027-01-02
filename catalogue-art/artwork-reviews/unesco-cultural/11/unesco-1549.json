@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1549",
+    "svgSha256": "e6379f82ca83e3c5cad021ef484de14a94c9a6c9c58ce6956f137881d1c8fe94",
+    "placeSha256": "90022577a5df707d15d8ddc007d7f59027e920f275fc67cd793d68a81ab6d2ce",
+    "briefSha256": "2fbc9a948f1b0295b54a09e691d8f6fe07534460a59aabb80e50e3777d699018",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fabfda37e0cda1f8b86deffe88704f8cc125e35ca37ab8f46074d6ecc4100551",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7887640449438202,
+        "nearestArtKey": "sight-senso-ji",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two tiers of broad central shebeke windows",
+            "paired recessed entrances and diamond ornament",
+            "wide projecting eaves"
+        ],
+        "notes": "Two broad tiers of gridded windows sit between paired pointed entrance recesses. Diamond patterns flank them below projecting eaves.",
+        "inputBinding": [
+            "e6379f82ca83e3c5cad021ef484de14a94c9a6c9c58ce6956f137881d1c8fe94",
+            "90022577a5df707d15d8ddc007d7f59027e920f275fc67cd793d68a81ab6d2ce",
+            "2fbc9a948f1b0295b54a09e691d8f6fe07534460a59aabb80e50e3777d699018",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fabfda37e0cda1f8b86deffe88704f8cc125e35ca37ab8f46074d6ecc4100551",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Walled City of Baku with the Shirvanshah's Palace and Maiden Tower",
+                    "Citadel, Ancient City and Fortress Buildings of Derbent",
+                    "Cultural Landscape of Khinalig People and “Köç Yolu” Transhumance Route",
+                    "Gobustan Rock Art Cultural Landscape",
+                    "Historic Centre of Sheki with the Khan’s Palace"
+                ],
+                "selectedCandidate": "Historic Centre of Sheki with the Khan’s Palace",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Historic Centre of Sheki with the Khan’s Palace",
+                "inputBinding": [
+                    "e6379f82ca83e3c5cad021ef484de14a94c9a6c9c58ce6956f137881d1c8fe94",
+                    "90022577a5df707d15d8ddc007d7f59027e920f275fc67cd793d68a81ab6d2ce",
+                    "2fbc9a948f1b0295b54a09e691d8f6fe07534460a59aabb80e50e3777d699018",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fabfda37e0cda1f8b86deffe88704f8cc125e35ca37ab8f46074d6ecc4100551",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6085283c5c02b94ed2cd5191c0278688b3dab36c94d59196df0ccdc39fe03a92"
+            }
+        ]
+    }
+}

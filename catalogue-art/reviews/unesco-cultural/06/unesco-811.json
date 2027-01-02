@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-811",
+  "placeSha256": "e14dbaa9bcc692fb87ab86cf71b0ed7bd530e130bea5a5ce4952362a1ba2a8d3",
+  "briefSha256": "63a204cbff0ca3d71577d036cc136ce90a828c289d48038e5133b6d868e78b3c",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "811-001",
+    "rationale": "Dayan Old Town (811-001) — Steps beside the canal climb to the small bridge in Dayan."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kegong_Square_canal_1.JPG",
+      "title": "Kegong Square canal 1.JPG",
+      "author": "BrokenSphere",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kegong Square canal 1.JPG — BrokenSphere, CC BY-SA 3.0",
+      "features": [
+        "single low stone arch with a stepped parapet",
+        "dark tiled eaves above timber fronts",
+        "narrow reflective canal"
+      ],
+      "representativeComponent": "Dayan Old Town (811-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "811-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1_lijiang_old_town_2012a.jpg",
+      "title": "1 lijiang old town 2012a.jpg",
+      "author": "chensiyuan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "1 lijiang old town 2012a.jpg — chensiyuan, CC BY-SA 4.0",
+      "features": [
+        "single low stone arch with a stepped parapet",
+        "dark tiled eaves above timber fronts",
+        "narrow reflective canal"
+      ],
+      "representativeComponent": "Dayan Old Town (811-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "811-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Town_of_Lijiang_%2821183527932%29.jpg",
+      "title": "Old Town of Lijiang (21183527932).jpg",
+      "author": "Luca Casartelli",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Old Town of Lijiang (21183527932).jpg — Luca Casartelli, CC BY-SA 2.0",
+      "features": [
+        "dark tiled eaves above timber fronts",
+        "narrow reflective canal"
+      ],
+      "representativeComponent": "Dayan Old Town (811-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "811-001"
+    }
+  ]
+}

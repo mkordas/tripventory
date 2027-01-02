@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-377",
+  "placeSha256": "af4185a7e412e318158685f249e6e96247d8e07e1279a3f465a80f3fc20c9bf7",
+  "briefSha256": "118ef9c0ecded6451ad59732fb29282c29cfa42a6ba2920c0226ff3638fb4f34",
+  "author": "Codex /root/east37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "377-001",
+    "rationale": "Hattousa and Ibikçam Forest (377-001) — Two guardian reliefs face the visitor at the Hittite city wall."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lion_Gate%2C_Hattusa_13_%28cropped%29.jpg",
+      "title": "Lion Gate, Hattusa 13 (cropped).jpg",
+      "author": "Carole Raddato from FRANKFURT, Germany",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Lion Gate, Hattusa 13 (cropped).jpg — Carole Raddato from FRANKFURT, Germany, CC BY-SA 2.0",
+      "features": [
+        "inward leaning stone jambs around an open passage",
+        "pair of projecting stone lions with open jaws",
+        "large irregular wall blocks"
+      ],
+      "representativeComponent": "Hattousa and Ibikçam Forest (377-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "377-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lion_Gate_in_Hattusa.jpg",
+      "title": "Lion Gate in Hattusa.jpg",
+      "author": "KapuskaCoFabli",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lion Gate in Hattusa.jpg — KapuskaCoFabli, CC BY-SA 4.0",
+      "features": [
+        "inward leaning stone jambs around an open passage",
+        "pair of projecting stone lions with open jaws",
+        "large irregular wall blocks"
+      ],
+      "representativeComponent": "Hattousa and Ibikçam Forest (377-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "377-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bo%C4%9Fazk%C3%B6y-Alacah%C3%B6y%C3%BCk_National_Park_-_Lions%27_Gate%2C_%C3%87orum%2C_Turkey.jpg",
+      "title": "Boğazköy-Alacahöyük National Park - Lions' Gate, Çorum, Turkey.jpg",
+      "author": "Murat Özsoy 1958",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Boğazköy-Alacahöyük National Park - Lions' Gate, Çorum, Turkey.jpg — Murat Özsoy 1958, CC BY-SA 4.0",
+      "features": [
+        "pair of projecting stone lions with open jaws",
+        "large irregular wall blocks"
+      ],
+      "representativeComponent": "Hattousa and Ibikçam Forest (377-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "377-001"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-684",
+  "placeSha256": "0e4ac1332c58d576f715510d2de3eb4460c33121b333c6b443c03a84567f229b",
+  "briefSha256": "e104efa837d119739ca0dc52af9cc71fca38aec7b525405b658bfc6256449ec0",
+  "author": "Codex /root/south27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1172_ruwenzori.jpg",
+      "title": "1172 ruwenzori.jpg",
+      "author": "Nick06",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "1172 ruwenzori.jpg — Nick06, CC BY-SA 3.0",
+      "features": [
+        "steep snow-streaked Rwenzori ridges",
+        "branching giant groundsels with dense rosettes",
+        "low cloud against broken rock"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MargheritaPeak.jpg",
+      "title": "MargheritaPeak.jpg",
+      "author": "Albert Backer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "MargheritaPeak.jpg — Albert Backer, CC BY-SA 3.0",
+      "features": [
+        "steep snow-streaked Rwenzori ridges",
+        "low cloud against broken rock"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

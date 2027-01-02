@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-823",
+  "placeSha256": "07986fb007e72b59f9fc41ba37b523c13850baaba4e01f1b6cdeec794bf3087d",
+  "briefSha256": "e4e45963642e368e58deb61fb5b7b6c07b6e0baccbc0fed484a56476a1784da9",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "823-004",
+    "rationale": "Palazzina di Caccia di Stupinigi (WHC 823-006, catalogue 823-004) — The hunting lodge faces an open court under its distinctive stag."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nichelino%2C_palazzina_di_caccia_di_Stupinigi_%2808%29.jpg",
+      "title": "Nichelino, palazzina di caccia di Stupinigi (08).jpg",
+      "author": "Gianni Careddu",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nichelino, palazzina di caccia di Stupinigi (08).jpg — Gianni Careddu, CC BY-SA 4.0",
+      "features": [
+        "rounded central pavilion with a stag on the roof",
+        "three entrance arches beneath tall windows"
+      ],
+      "representativeComponent": "Palazzina di Caccia di Stupinigi (WHC 823-006, catalogue 823-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "823-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_the_Palazzina_di_caccia_of_Stupinigi.jpg",
+      "title": "Exterior of the Palazzina di caccia of Stupinigi.jpg",
+      "author": "Paris Orlando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Exterior of the Palazzina di caccia of Stupinigi.jpg — Paris Orlando, CC BY-SA 4.0",
+      "features": [
+        "three entrance arches beneath tall windows",
+        "splayed wings bordering an axial garden path"
+      ],
+      "representativeComponent": "Palazzina di Caccia di Stupinigi (WHC 823-006, catalogue 823-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "823-004"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-svalbard",
+  "placeSha256": "10c9b9448dac253225c762cecac4f3e5183fab1d8f9e761c1d4272834828e328",
+  "briefSha256": "f5a7bdceb03e37e4e9c9e292d08c6723617e62e0afc4e7e86a7c831d65f1f2d7",
+  "author": "Codex /root/north41",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Svalbard_Global_Seed_Vault%2C_Longyearbyen%2C_Norway.jpg",
+      "title": "Svalbard Global Seed Vault, Longyearbyen, Norway.jpg",
+      "author": "Michael Major for Crop Trust",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Svalbard Global Seed Vault, Longyearbyen, Norway.jpg — Michael Major for Crop Trust, CC BY-SA 4.0",
+      "features": [
+        "tall concrete portal receding into a snowbank",
+        "blue-green light panel above a slatted grille and double doors",
+        "approach bridge with triangular rail supports"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Svalbard_Global_Seed_Vault_February_2025.jpg",
+      "title": "Svalbard Global Seed Vault February 2025.jpg",
+      "author": "Michael Major for Crop Trust",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Svalbard Global Seed Vault February 2025.jpg — Michael Major for Crop Trust, CC BY-SA 2.0",
+      "features": [
+        "tall concrete portal receding into a snowbank",
+        "blue-green light panel above a slatted grille and double doors",
+        "approach bridge with triangular rail supports"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

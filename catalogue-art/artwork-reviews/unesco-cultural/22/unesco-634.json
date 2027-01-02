@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-634",
+    "svgSha256": "8539fa02870d1e5be8341e06a26bd01aa23c27fbf4a090ed38b96e46fde18390",
+    "placeSha256": "330e730c5b23b3e7daa0bce779275ddb6aba6c191808f2eb9063362f25e90be3",
+    "briefSha256": "7ab6403e8838290011bf1747976936301ce971a54ee5a79e9555f03a4e517be3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d7a0f554c5004dbc6522b891ad8f9bbd9ec383c3f61b53ee5bfe7b85d138f513",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8163265306122449,
+        "nearestArtKey": "unesco-1625",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "steep faceted tent of the Ascension Church",
+            "pointed gable tiers above the raised arched gallery"
+        ],
+        "notes": "A very steep faceted tent narrows to a small lantern. Pointed gables rise in tiers above the arched gallery and side stair.",
+        "inputBinding": [
+            "8539fa02870d1e5be8341e06a26bd01aa23c27fbf4a090ed38b96e46fde18390",
+            "330e730c5b23b3e7daa0bce779275ddb6aba6c191808f2eb9063362f25e90be3",
+            "7ab6403e8838290011bf1747976936301ce971a54ee5a79e9555f03a4e517be3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d7a0f554c5004dbc6522b891ad8f9bbd9ec383c3f61b53ee5bfe7b85d138f513",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Architectural Ensemble of the Trinity Sergius Lavra in Sergiev Posad",
+                    "Church of the Ascension, Kolomenskoye",
+                    "Ensemble of the Novodevichy Convent",
+                    "Red Square and the Kremlin",
+                    "White Monuments of Vladimir and Suzdal"
+                ],
+                "selectedCandidate": "Church of the Ascension, Kolomenskoye",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Church of the Ascension, Kolomenskoye",
+                "inputBinding": [
+                    "8539fa02870d1e5be8341e06a26bd01aa23c27fbf4a090ed38b96e46fde18390",
+                    "330e730c5b23b3e7daa0bce779275ddb6aba6c191808f2eb9063362f25e90be3",
+                    "7ab6403e8838290011bf1747976936301ce971a54ee5a79e9555f03a4e517be3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d7a0f554c5004dbc6522b891ad8f9bbd9ec383c3f61b53ee5bfe7b85d138f513",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "77d6e3a407fe78d2a27061cdaed569f77feff41e31a76961c99f460ce2ed2d85"
+            }
+        ]
+    }
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-825",
+  "placeSha256": "9cfcf832d1080d6db8986824f00aa33c87cbd6ae9439708af338689d45144348",
+  "briefSha256": "299bc9d8523361ceef85a0d10b7c10ce53c441b32272c42d458b8a8a2330620e",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:FiAquileia19.jpg",
+      "title": "FiAquileia19.jpg",
+      "author": "Ziegler175",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "FiAquileia19.jpg — Ziegler175, CC BY-SA 3.0",
+      "features": [
+        "snails with spiral shells gathered on a low stand",
+        "two angular floral panels beneath the scene",
+        "interlaced bands at the sides"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mosaici_dell%27aula_del_vescovo_teodoro%2C_iv_secolo%2C_10_canestro_con_lumache_1.jpg",
+      "title": "Mosaici dell'aula del vescovo teodoro, iv secolo, 10 canestro con lumache 1.jpg",
+      "author": "Sailko",
+      "licence": "CC BY 3.0",
+      "attribution": "Mosaici dell'aula del vescovo teodoro, iv secolo, 10 canestro con lumache 1.jpg — Sailko, CC BY 3.0",
+      "features": [
+        "snails with spiral shells gathered on a low stand",
+        "two angular floral panels beneath the scene",
+        "interlaced bands at the sides"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aquileia_Basilica_-_Ausgrabungen_Mosaik_12.jpg",
+      "title": "Aquileia Basilica - Ausgrabungen Mosaik 12.jpg",
+      "author": "Wolfgang Sauber",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Aquileia Basilica - Ausgrabungen Mosaik 12.jpg — Wolfgang Sauber, CC BY-SA 3.0",
+      "features": [
+        "two angular floral panels beneath the scene"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

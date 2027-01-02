@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-896",
+  "placeSha256": "01d0e8bf775255f601c031061655fd2b88b1bdc71e732376444e281cd2a16829",
+  "briefSha256": "587be86895dc89846ccbf0c81c58b3b1788a46a0672580835818c84cbccaa1e8",
+  "author": "Codex /root/south21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Altes_Museum_%28Berlin%29_%286339770591%29.jpg",
+      "title": "Altes Museum (Berlin) (6339770591).jpg",
+      "author": "Jean-Pierre Dalbéra from Paris, France",
+      "licence": "CC BY 2.0",
+      "attribution": "Altes Museum (Berlin) (6339770591).jpg — Jean-Pierre Dalbéra from Paris, France, CC BY 2.0",
+      "features": [
+        "long flat entablature on a continuous Ionic colonnade",
+        "broad central stairs",
+        "raised rectangular attic behind the main roofline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2017-10-14_Altes_Museum-6647.jpg",
+      "title": "2017-10-14 Altes Museum-6647.jpg",
+      "author": "Dr. Zeltsam",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2017-10-14 Altes Museum-6647.jpg — Dr. Zeltsam, CC BY-SA 4.0",
+      "features": [
+        "long flat entablature on a continuous Ionic colonnade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Altes_Museum_%28Berlin%29_%286340513828%29.jpg",
+      "title": "Altes Museum (Berlin) (6340513828).jpg",
+      "author": "Jean-Pierre Dalbéra from Paris, France",
+      "licence": "CC BY 2.0",
+      "attribution": "Altes Museum (Berlin) (6340513828).jpg — Jean-Pierre Dalbéra from Paris, France, CC BY 2.0",
+      "features": [
+        "long flat entablature on a continuous Ionic colonnade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1712",
+    "svgSha256": "0df8c36c8bcabd908cb802e71d59942730904064c1aa89a9beb9fa4404685907",
+    "placeSha256": "c2612ed27e6a15914648de944aa1e6dd28659f8ece755a9cea4e8548bbcd7a74",
+    "briefSha256": "6ba3ac0e1c581d5f13d48fcb52cd0a9c0752eb9cabfc7c309a3bc2b56547f20d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7c266447f04bdaed63754929d5416e9910cce7656876790e3af7b680070512a1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.842948717948718,
+        "nearestArtKey": "sight-wahiba-sands",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "thick rectangular perimeter with a broken end",
+            "two dense banks of small rooms",
+            "open central lane"
+        ],
+        "notes": "The thick perimeter breaks at one end. Two close grids of roofless chambers flank a clear central strip.",
+        "inputBinding": [
+            "0df8c36c8bcabd908cb802e71d59942730904064c1aa89a9beb9fa4404685907",
+            "c2612ed27e6a15914648de944aa1e6dd28659f8ece755a9cea4e8548bbcd7a74",
+            "6ba3ac0e1c581d5f13d48fcb52cd0a9c0752eb9cabfc7c309a3bc2b56547f20d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7c266447f04bdaed63754929d5416e9910cce7656876790e3af7b680070512a1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "At-Turaif District in ad-Dir'iyah",
+                    "Ḥimā Cultural Area",
+                    "Al-Ahsa Oasis, an Evolving Cultural Landscape",
+                    "The Cultural Landscape of Al-Faw Archaeological Area",
+                    "Historic Jeddah, the Gate to Makkah"
+                ],
+                "selectedCandidate": "The Cultural Landscape of Al-Faw Archaeological Area",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "The Cultural Landscape of Al-Faw Archaeological Area",
+                "inputBinding": [
+                    "0df8c36c8bcabd908cb802e71d59942730904064c1aa89a9beb9fa4404685907",
+                    "c2612ed27e6a15914648de944aa1e6dd28659f8ece755a9cea4e8548bbcd7a74",
+                    "6ba3ac0e1c581d5f13d48fcb52cd0a9c0752eb9cabfc7c309a3bc2b56547f20d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7c266447f04bdaed63754929d5416e9910cce7656876790e3af7b680070512a1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8b3e9f8fc16e01ed39691ab3bb05601e228ed3076136211c7455bac0a75c7b8a"
+            }
+        ]
+    }
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-st-helens",
+  "placeSha256": "0d7fcec6fa1fc698fac57ad27782a22c4ea21a75c331ecf4f9d2e059c5a58659",
+  "briefSha256": "594c0da3a7caf735f04fe12ec12ae7d429efe5304accaca8202b03714bcffa19",
+  "author": "Codex /root/cities7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MSH06_aerial_crater_from_north_high_angle_09-12-06.jpg",
+      "title": "MSH06 aerial crater from north high angle 09-12-06.jpg",
+      "author": "Willie Scott, USGS",
+      "licence": "Public Domain",
+      "attribution": "MSH06 aerial crater from north high angle 09-12-06.jpg — Willie Scott, USGS, Public domain",
+      "features": [
+        "open horseshoe crater",
+        "truncated volcanic summit",
+        "inner lava dome"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MSH06_aerial_crater_dome_glaciers_from_north_10-22-06.jpg",
+      "title": "MSH06 aerial crater dome glaciers from north 10-22-06.jpg",
+      "author": "John Pallister, USGS",
+      "licence": "Public Domain",
+      "attribution": "MSH06 aerial crater dome glaciers from north 10-22-06.jpg — John Pallister, USGS, Public domain",
+      "features": [
+        "open horseshoe crater",
+        "truncated volcanic summit",
+        "inner lava dome"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mt_St_Helens_NVM_July_2018.jpg",
+      "title": "Mt St Helens NVM July 2018.jpg",
+      "author": "Reywas92",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mt St Helens NVM July 2018.jpg — Reywas92, CC BY-SA 4.0",
+      "features": [
+        "open horseshoe crater",
+        "truncated volcanic summit"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

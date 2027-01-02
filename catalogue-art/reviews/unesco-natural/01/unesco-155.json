@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-155",
+  "placeSha256": "9a74b9113afb5ed2191404d659dbb02ca75b646afd4026dc3558ab414ddc8806",
+  "briefSha256": "f5fa284705cae230c3db2b1d6da2b119f9b11e1aa8128961a9acf6935c3920f5",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nimba_Range.jpg",
+      "title": "Nimba Range.jpg",
+      "author": "Yakoo1986",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nimba Range.jpg — Yakoo1986, CC BY-SA 4.0",
+      "features": [
+        "long uneven ridge with a high rounded crest",
+        "lower forested folds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nimba_mountainridge.jpg",
+      "title": "Nimba mountainridge.jpg",
+      "author": "Yakoo1986",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nimba mountainridge.jpg — Yakoo1986, CC BY-SA 4.0",
+      "features": [
+        "long uneven ridge with a high rounded crest",
+        "lower forested folds",
+        "tall grass in the foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nimba_savana.jpg",
+      "title": "Nimba savana.jpg",
+      "author": "Yakoo1986",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nimba savana.jpg — Yakoo1986, CC BY-SA 4.0",
+      "features": [
+        "tall grass in the foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

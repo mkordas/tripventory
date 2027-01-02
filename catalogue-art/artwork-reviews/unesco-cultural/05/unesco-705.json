@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-705",
+    "svgSha256": "edc5e1dcccddac162f7382a7a0e44580954130ed8a48a578b9fa332023aa7468",
+    "placeSha256": "ed31a6de80af821397bc688d72fa352e98539cc463338ae91b094f2ffbcda469",
+    "briefSha256": "cb97de2cb5c8b4652c730488734620bceb51500a71708c6a28175b77fb36e2fd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1da8f0d264888a3dc3fc10880265414e6ed3e34eb2c833cae43d3a32b2328e84",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7403189066059226,
+        "nearestArtKey": "sight-varanasi-ghats",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "narrow stone stair on a cliff ledge rising under tiled eaves",
+            "red wall and stone parapet",
+            "forested drop beside the stairs"
+        ],
+        "notes": "Narrow steps climb beside the red wall under an upturned tiled eave. A low stone railing separates the ledge from the wooded drop.",
+        "inputBinding": [
+            "edc5e1dcccddac162f7382a7a0e44580954130ed8a48a578b9fa332023aa7468",
+            "ed31a6de80af821397bc688d72fa352e98539cc463338ae91b094f2ffbcda469",
+            "cb97de2cb5c8b4652c730488734620bceb51500a71708c6a28175b77fb36e2fd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1da8f0d264888a3dc3fc10880265414e6ed3e34eb2c833cae43d3a32b2328e84",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stone administrative compound walls",
+                    "tapered brick tower with fifteen close eaves",
+                    "seated Vairocana in a carved cliff recess",
+                    "two life-sized terracotta soldier silhouettes with distinct head and armour outlines",
+                    "narrow stone stair on a cliff ledge rising under tiled eaves"
+                ],
+                "selectedCandidate": "narrow stone stair on a cliff ledge rising under tiled eaves",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "narrow stone stair on a cliff ledge rising under tiled eaves",
+                "inputBinding": [
+                    "edc5e1dcccddac162f7382a7a0e44580954130ed8a48a578b9fa332023aa7468",
+                    "ed31a6de80af821397bc688d72fa352e98539cc463338ae91b094f2ffbcda469",
+                    "cb97de2cb5c8b4652c730488734620bceb51500a71708c6a28175b77fb36e2fd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1da8f0d264888a3dc3fc10880265414e6ed3e34eb2c833cae43d3a32b2328e84",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7043404104684ed8bd987d429cf3ba98bfc4036a413948aa34678f52676ea9a7"
+            }
+        ]
+    }
+}

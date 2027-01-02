@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-abu-simbel",
+  "placeSha256": "0ec8743444ae0ea50426f14013e73290edaf386e5bbd7e6b05867bc3c0715a09",
+  "briefSha256": "771b0049d3147f19a20f7e7b83cb6030f653cb74c616864f6d7abd4579cd77ae",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "88-001",
+    "rationale": "Great Temple of Ramesses II at Abu Simbel (88-001) — Three crowned heads remain above the four seats on the Great Temple front."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Abu_Simbel_Temple_May_30_2007.jpg",
+      "title": "Abu Simbel Temple May 30 2007.jpg",
+      "author": "Than217 at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Abu Simbel Temple May 30 2007.jpg — Than217 at English Wikipedia, Public Domain",
+      "features": [
+        "four seated colossi with the second from left broken above the lap",
+        "recessed rectangular doorway",
+        "rock-cut facade"
+      ],
+      "representativeComponent": "Great Temple of Ramesses II at Abu Simbel (88-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "88-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ramsis%2C_Aswan_Governorate%2C_Egypt_-_panoramio.jpg",
+      "title": "Ramsis, Aswan Governorate, Egypt - panoramio.jpg",
+      "author": "youssef_alam",
+      "licence": "CC BY 3.0",
+      "attribution": "Ramsis, Aswan Governorate, Egypt - panoramio.jpg — youssef_alam, CC BY 3.0",
+      "features": [
+        "four seated colossi with the second from left broken above the lap",
+        "rock-cut facade"
+      ],
+      "representativeComponent": "Great Temple of Ramesses II at Abu Simbel (88-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "88-001"
+    }
+  ]
+}

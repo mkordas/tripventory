@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-494",
+  "placeSha256": "d2c7f9c1a3d092b4285b9f562418f76c2b53e15d090a427976dd4227178d827c",
+  "briefSha256": "4becad43e7bbe2d060a9a3c80d658666c284a5aff340010002170fe92c8019be",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "494-004",
+    "rationale": "Parc National du Tsingy de Bemaraha (494bis-004) — Thin limestone fins stand above pockets of forest."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tsingy_de_Bemaraha_Strict_Nature_Reserve.jpg",
+      "title": "Tsingy de Bemaraha Strict Nature Reserve.jpg",
+      "author": "ASMaloney at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Tsingy de Bemaraha Strict Nature Reserve.jpg — ASMaloney at English Wikipedia, Public domain",
+      "features": [
+        "clusters of sharp limestone needles",
+        "deep clefts between fluted walls"
+      ],
+      "representativeComponent": "Parc National du Tsingy de Bemaraha (494bis-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "494-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tsingy_de_Bemaraha.jpg",
+      "title": "Tsingy de Bemaraha.jpg",
+      "author": "My father (who approves of its use)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tsingy de Bemaraha.jpg — My father (who approves of its use), CC BY-SA 3.0",
+      "features": [
+        "clusters of sharp limestone needles",
+        "deep clefts between fluted walls",
+        "vegetation in sheltered gaps"
+      ],
+      "representativeComponent": "Parc National du Tsingy de Bemaraha (494bis-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "494-004"
+    }
+  ]
+}

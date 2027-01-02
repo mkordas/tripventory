@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-456",
+  "placeSha256": "6c686e010708bf09e330edba12ea74344ef4ee539b88a2d3bfda9142814d6e90",
+  "briefSha256": "b456ceaa4d0379a96df2d920252b2537a15fb6d3c74e9d28daa6f9b817b07407",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "456-002",
+    "rationale": "Rotunda (456-002) — The surviving minaret rises against two broad rings of masonry."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rotunda_of_Galerius_%28February_2009%29.jpg",
+      "title": "Rotunda of Galerius (February 2009).jpg",
+      "author": "George M. Groutas",
+      "licence": "CC BY 2.0",
+      "attribution": "Rotunda of Galerius (February 2009).jpg — George M. Groutas, CC BY 2.0",
+      "features": [
+        "broad cylindrical brick mass with a low roof",
+        "stepped circular eaves",
+        "arched recesses and slender minaret"
+      ],
+      "representativeComponent": "Rotunda (456-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "456-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%CE%A1%CE%BF%CF%84%CF%8C%CE%BD%CF%84%CE%B1_7.jpg",
+      "title": "Ροτόντα 7.jpg",
+      "author": "Iakovos Marneros",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ροτόντα 7.jpg — Iakovos Marneros, CC BY-SA 4.0",
+      "features": [
+        "broad cylindrical brick mass with a low roof",
+        "stepped circular eaves",
+        "arched recesses and slender minaret"
+      ],
+      "representativeComponent": "Rotunda (456-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "456-002"
+    }
+  ]
+}

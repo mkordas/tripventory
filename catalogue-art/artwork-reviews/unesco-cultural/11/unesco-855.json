@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-855",
+    "svgSha256": "a02eb07748bc8a70129870e3bf1274db8a010d324d1e651ae59023244b516efa",
+    "placeSha256": "fdf0c6c33965879a0ca3a4a10af01da6966e0c86efe44dca7bf96106e45ea9d4",
+    "briefSha256": "9844ce296285b3b6c8b9fa10ba6594d69e60b86a5e4f4238e8c459004ff913c6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "25e31ee73bd518b81d15a477bddb9ee9a5079187200a00c3990a91fd2b9c3ecb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.787746170678337,
+        "nearestArtKey": "unesco-850",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "whitewashed gabled row with a dark continuous foot",
+            "grass court",
+            "tall tree trunks in front"
+        ],
+        "notes": "White gables recede along a continuous dark base. Two tall foreground trunks cross the green court in front of the row.",
+        "inputBinding": [
+            "a02eb07748bc8a70129870e3bf1274db8a010d324d1e651ae59023244b516efa",
+            "fdf0c6c33965879a0ca3a4a10af01da6966e0c86efe44dca7bf96106e45ea9d4",
+            "9844ce296285b3b6c8b9fa10ba6594d69e60b86a5e4f4238e8c459004ff913c6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "25e31ee73bd518b81d15a477bddb9ee9a5079187200a00c3990a91fd2b9c3ecb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pale flat-roofed villa in stepped rectangular volumes",
+                    "curved stair with broad rounded first treads",
+                    "whitewashed gabled row with a dark continuous foot",
+                    "upright timber screw press",
+                    "Gothic spire rising from the long Town Hall roof"
+                ],
+                "selectedCandidate": "whitewashed gabled row with a dark continuous foot",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "whitewashed gabled row with a dark continuous foot",
+                "inputBinding": [
+                    "a02eb07748bc8a70129870e3bf1274db8a010d324d1e651ae59023244b516efa",
+                    "fdf0c6c33965879a0ca3a4a10af01da6966e0c86efe44dca7bf96106e45ea9d4",
+                    "9844ce296285b3b6c8b9fa10ba6594d69e60b86a5e4f4238e8c459004ff913c6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "25e31ee73bd518b81d15a477bddb9ee9a5079187200a00c3990a91fd2b9c3ecb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2d2b0a4e35ed19b102923d84fecf08145b17becd1494455fff9930ce23b45fbf"
+            }
+        ]
+    }
+}

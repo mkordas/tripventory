@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1013",
+  "placeSha256": "2e419664bb25577656da56120556b9f2b44a8db52e02a7ac6350cb676d1c2591",
+  "briefSha256": "f9c8d4d890a90a01e8e51dde88b32da3a06faa99e013668a81fa16ee1f66ddf9",
+  "author": "Codex /root/south29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mulu_Pinnacles.jpg",
+      "title": "Mulu Pinnacles.jpg",
+      "author": "Nur Nafis Naim",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mulu Pinnacles.jpg — Nur Nafis Naim, CC BY-SA 4.0",
+      "features": [
+        "clusters of tall limestone blades",
+        "vertical fluting and deep clefts",
+        "forest between the blades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pinnacles_at_Mulu_2.jpg",
+      "title": "Pinnacles at Mulu 2.jpg",
+      "author": "Paul White",
+      "licence": "CC BY 2.0",
+      "attribution": "Pinnacles at Mulu 2.jpg — Paul White, CC BY 2.0",
+      "features": [
+        "clusters of tall limestone blades",
+        "vertical fluting and deep clefts",
+        "forest between the blades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1744",
+    "svgSha256": "55aabcee0415a9b9e90e1d11b3b3c47b87905830dff13613e5a2ec1e6601e83d",
+    "placeSha256": "a929f80f8fe4bdd91eb25980ccaa7e1bbfd8b72075e71faadcdf6907904bece5",
+    "briefSha256": "08cd6a3f4bd4f8527d7d88cb85a44bee8c79ad56321492620514968bb12d87e3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "55423e2eefe78641af82991fe64a93b01b333073ee789e1af64276063a7e8bdc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8054919908466819,
+        "nearestArtKey": "unesco-287",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low dark cave under a sloping rock lip",
+            "thick fractured beds of limestone",
+            "grassy threshold"
+        ],
+        "notes": "Thick, fractured rock beds dip rightward over a low shadowed mouth. A grassy shelf and small boulder mark its threshold.",
+        "inputBinding": [
+            "55aabcee0415a9b9e90e1d11b3b3c47b87905830dff13613e5a2ec1e6601e83d",
+            "a929f80f8fe4bdd91eb25980ccaa7e1bbfd8b72075e71faadcdf6907904bece5",
+            "08cd6a3f4bd4f8527d7d88cb85a44bee8c79ad56321492620514968bb12d87e3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "55423e2eefe78641af82991fe64a93b01b333073ee789e1af64276063a7e8bdc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long straight passage dividing low mudbrick room walls",
+                    "broad receding brick terraces",
+                    "broken square stone block with chipped upper course",
+                    "low dark cave under a sloping rock lip",
+                    "larger carved ruler facing a file of smaller figures"
+                ],
+                "selectedCandidate": "low dark cave under a sloping rock lip",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "low dark cave under a sloping rock lip",
+                "inputBinding": [
+                    "55aabcee0415a9b9e90e1d11b3b3c47b87905830dff13613e5a2ec1e6601e83d",
+                    "a929f80f8fe4bdd91eb25980ccaa7e1bbfd8b72075e71faadcdf6907904bece5",
+                    "08cd6a3f4bd4f8527d7d88cb85a44bee8c79ad56321492620514968bb12d87e3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "55423e2eefe78641af82991fe64a93b01b333073ee789e1af64276063a7e8bdc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f58a0ec6159c687419895b1f4eca07b1fdc9842e6b45c7852b79e60515bec163"
+            }
+        ]
+    }
+}

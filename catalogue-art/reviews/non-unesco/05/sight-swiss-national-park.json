@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-swiss-national-park",
+  "placeSha256": "ac6ea6ce64aa507237ab49a2790b69d7ab82a4f9da5b4c35caea805351c0f860",
+  "briefSha256": "8bfe48a185aa17cc9d30bc58fcbf909771b59e9ff525c7fa464af6deab51bc9b",
+  "author": "Codex /root/alps5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg",
+      "title": "003 Wild Alpine Ibex Sunset Creux du Van Mont Racine Photo by Giles Laurent.jpg",
+      "author": "Giles Laurent",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "003 Wild Alpine Ibex Sunset Creux du Van Mont Racine Photo by Giles Laurent.jpg — Giles Laurent, CC BY-SA 4.0",
+      "features": [
+        "ibex with long backward-curving horns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zwischen_Chamanna_Cluozza_und_Fuorcla_Val_Sassa.jpg",
+      "title": "Zwischen Chamanna Cluozza und Fuorcla Val Sassa.jpg",
+      "author": "Keimzelle",
+      "licence": "CC0",
+      "attribution": "Zwischen Chamanna Cluozza und Fuorcla Val Sassa.jpg — Keimzelle, CC0",
+      "features": [
+        "steep high valley",
+        "rocky slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

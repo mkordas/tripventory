@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1446",
+    "svgSha256": "aa282454633ec17b23672bfd72a50d1ed9cf66bf1faca9e28018e263ef93269e",
+    "placeSha256": "391a700c1f42f8ccca36a9cbabb202e19cf921891bce2fe0339acd442ff8e866",
+    "briefSha256": "a13c89157a26f36b5c7e3d4f6911fff586fd7505e4243cc3bbfb165e8653981e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "50ab85b9d6740a59759be2f71aec363b734f7d3e2b048556c29302e234eb1a4a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8225806451612904,
+        "nearestArtKey": "unesco-179",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stone descent to a recessed pool",
+            "pitched timber shelter to one side",
+            "larger gabled shelter uphill"
+        ],
+        "notes": "A broad stair leads down from the uphill gable to a sunken pool. A smaller pitched shelter on posts stands to the right of the water.",
+        "inputBinding": [
+            "aa282454633ec17b23672bfd72a50d1ed9cf66bf1faca9e28018e263ef93269e",
+            "391a700c1f42f8ccca36a9cbabb202e19cf921891bce2fe0339acd442ff8e866",
+            "a13c89157a26f36b5c7e3d4f6911fff586fd7505e4243cc3bbfb165e8653981e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "50ab85b9d6740a59759be2f71aec363b734f7d3e2b048556c29302e234eb1a4a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dead Sea",
+                    "Um er-Rasas (Kastrom Mefa'a)",
+                    "As-Salt - The Place of Tolerance and Urban Hospitality",
+                    "Umm Al-Jimāl",
+                    "Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)"
+                ],
+                "selectedCandidate": "Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)",
+                "inputBinding": [
+                    "aa282454633ec17b23672bfd72a50d1ed9cf66bf1faca9e28018e263ef93269e",
+                    "391a700c1f42f8ccca36a9cbabb202e19cf921891bce2fe0339acd442ff8e866",
+                    "a13c89157a26f36b5c7e3d4f6911fff586fd7505e4243cc3bbfb165e8653981e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "50ab85b9d6740a59759be2f71aec363b734f7d3e2b048556c29302e234eb1a4a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4012216daaf9a6cd7ad4394e44855fa8eb07774bdfb5aef8e6df4e635898779a"
+            }
+        ]
+    }
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-neuschwanstein",
+  "placeSha256": "3ce3223fa3cc06eacc17ecc7547f2f321f22bb917a132f03c0014a4b442e870e",
+  "briefSha256": "286a2ef1838ba72de31f4a38219b91da7ba526cb959fdc5254967b2142a3056b",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1726-001",
+    "rationale": "Neuschwanstein Castle (1726-001) — Neuschwanstein stretches along the crest, with a much lower court between its palace and watchtower."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_%2845_mm%29.jpg",
+      "title": "Schloss Neuschwanstein (45 mm).jpg",
+      "author": "AuHaidhausen",
+      "licence": "CC BY 4.0",
+      "attribution": "Schloss Neuschwanstein (45 mm).jpg — AuHaidhausen, CC BY 4.0",
+      "features": [
+        "tall gabled palace with slender pointed turrets",
+        "separate square tower under a shallow cap",
+        "wooded crag"
+      ],
+      "representativeComponent": "Neuschwanstein Castle (1726-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1726-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schwangau_-_Schloss_Neuschwanstein_%28a%29.JPG",
+      "title": "Schwangau - Schloss Neuschwanstein (a).JPG",
+      "author": "C.Stadler/Bwag (talk / email)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Schwangau - Schloss Neuschwanstein (a).JPG — C.Stadler/Bwag (talk / email), CC BY-SA 4.0",
+      "features": [
+        "tall gabled palace with slender pointed turrets",
+        "separate square tower under a shallow cap",
+        "wooded crag"
+      ],
+      "representativeComponent": "Neuschwanstein Castle (1726-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1726-001"
+    }
+  ]
+}

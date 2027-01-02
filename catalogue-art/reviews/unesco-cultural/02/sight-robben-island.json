@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-robben-island",
+  "placeSha256": "986f3efb07cc1ba4190ec19746ab8177c328bf4aa9e42cd392d69fc2d6af69b7",
+  "briefSha256": "206ce41a0e7f567fc0ce2814d3f6164b8774107b6a5cea087b109b1e9fb1bd41",
+  "author": "Codex /root/south10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:B-Section%2C_Maximum_Security_Prison%2C_Robben_Island_%2801%29.jpg",
+      "title": "B-Section, Maximum Security Prison, Robben Island (01).jpg",
+      "author": "Moheen Reeyad",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "B-Section, Maximum Security Prison, Robben Island (01).jpg — Moheen Reeyad, CC BY-SA 4.0",
+      "features": [
+        "low prison cell block",
+        "small barred windows above a dark stone base",
+        "paved exercise yard"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maximum_Security_Prison%2C_Robben_Island_%2801%29.jpg",
+      "title": "Maximum Security Prison, Robben Island (01).jpg",
+      "author": "Moheen Reeyad",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Maximum Security Prison, Robben Island (01).jpg — Moheen Reeyad, CC BY-SA 4.0",
+      "features": [
+        "low prison cell block"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maximum_Security_Prison%2C_Robben_Island_%2802%29.jpg",
+      "title": "Maximum Security Prison, Robben Island (02).jpg",
+      "author": "Moheen Reeyad",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Maximum Security Prison, Robben Island (02).jpg — Moheen Reeyad, CC BY-SA 4.0",
+      "features": [
+        "low prison cell block"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

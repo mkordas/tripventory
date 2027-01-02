@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-725",
+  "placeSha256": "439b1133f8adb1c7c65f67842b38bcdc96fbcba47d2309119130d33b935e7266",
+  "briefSha256": "d1e48d7aff09e343a69aa4d0a07365c56b9e786945b85f64b145ae871690fac5",
+  "author": "Codex /root/west31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "725-004",
+    "rationale": "Domica Cave, component neighbouring Silica and Jasov — Reflected stone curtains double the height of the chamber above the terraced pools at Domica."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Domica_Cave_22.jpg",
+      "title": "Domica Cave 22.jpg",
+      "author": "Jojo, en:Jojo_1, pl:Jojo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Domica Cave 22.jpg — Jojo, en:Jojo_1, pl:Jojo, CC BY-SA 3.0",
+      "features": [
+        "scalloped rimstone basins stepping below a broad pendant wall",
+        "fluted stalactite fringe",
+        "reflections in still water"
+      ],
+      "representativeComponent": "Domica Cave, component neighbouring Silica and Jasov",
+      "componentScope": "COMPONENT",
+      "componentRef": "725-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Domica_Cave_13.jpg",
+      "title": "Domica Cave 13.jpg",
+      "author": "Jojo, en:Jojo_1, pl:Jojo",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Domica Cave 13.jpg — Jojo, en:Jojo_1, pl:Jojo, CC BY-SA 3.0",
+      "features": [
+        "fluted stalactite fringe",
+        "reflections in still water"
+      ],
+      "representativeComponent": "Domica Cave, component neighbouring Silica and Jasov",
+      "componentScope": "COMPONENT",
+      "componentRef": "725-004"
+    }
+  ]
+}

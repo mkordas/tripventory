@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-596",
+  "placeSha256": "c830027329c93d85b81d281b70021b5df5fb865b14b91099f378d04f15175062",
+  "briefSha256": "38f6ecb6675660a482978ccb261ac6da9446238bb8634fea9710325179047395",
+  "author": "Codex /root/south35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "596-001",
+    "rationale": "Village of Biertan — The fortified church dominates a tightly clustered Saxon village."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kirchenburg_Birth%C3%A4lm.jpg",
+      "title": "Kirchenburg Birthälm.jpg",
+      "author": "Otto Schemmel",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kirchenburg Birthälm.jpg — Otto Schemmel, CC BY-SA 3.0",
+      "features": [
+        "high stepped church roofs inside ring walls",
+        "square defensive towers with pointed caps",
+        "village roofs below"
+      ],
+      "representativeComponent": "Village of Biertan",
+      "componentScope": "COMPONENT",
+      "componentRef": "596-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Biertan_002.jpg",
+      "title": "Biertan 002.jpg",
+      "author": "Vislupus",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Biertan 002.jpg — Vislupus, CC BY-SA 4.0",
+      "features": [
+        "high stepped church roofs inside ring walls",
+        "square defensive towers with pointed caps"
+      ],
+      "representativeComponent": "Village of Biertan",
+      "componentScope": "COMPONENT",
+      "componentRef": "596-001"
+    }
+  ]
+}

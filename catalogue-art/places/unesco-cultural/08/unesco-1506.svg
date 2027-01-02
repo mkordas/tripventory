@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="ochre,teal">
+  <g id="backdrop">
+    <path class="t-light" d="M11.3 39L12.7 22L29.9 13L34.6 10L54.8 4L61.8 6L73.5 5L82.6 14L88.4 36L79.5 63L65.1 81L41.9 89L25.7 92L12.5 83L5.8 72Z"/>
+    <path class="t-mid" d="M12 55L13.1 35L23.9 20L21.2 45L17.5 68L7.9 73ZM73 12L84.1 19L86.9 40L75 62Z"/>
+    <path class="t-a2" d="M14.8 76L59.4 79L61.6 85L41.1 89L22.1 91L17 84Z"/>
+    <path class="t-ink" d="M20.6 87Q31 84 39.4 87L31.6 88ZM44 86L60.9 83L52.2 86Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-shade" d="M15.6 63L19.4 43L21 24L43.4 13L55.3 6L64.6 9L67.6 15L76.5 20L79.1 42L73.4 51L75 64L56.1 77L20.2 73Z"/>
+    <path class="t-a1" d="M15.9 66L18.5 43L20.2 24L42.6 17L62.6 11L72.3 16L77.5 33L63.4 68L53.7 79L20.1 75Z"/>
+    <path class="t-ink" d="M15.8 70L19.5 50L21.7 34L26.5 27L43.6 16L56.8 11L48.6 25L30.6 38L32.9 53L38.1 64L24.7 74ZM60.8 21L73.5 28L78.2 43L71.3 54L72.2 63L58 71L61.7 59L69.9 39Z"/>
+    <path class="t-mid" d="M26 50Q27.5 23 53.9 23L63.7 28L69.2 43L55.9 72L34 66Z"/>
+    <path class="t-light" d="M31.2 49L42.4 32L55.5 28L63.6 37L64.1 53L53.6 68L36.5 64Z"/>
+    <path class="t-paper" d="M36.2 61L38 47Q44.7 33 52.7 34Q60.7 35 60.1 48L52.5 63Z"/>
+    <path class="t-a2" d="M43 56L53 55L54.1 63L57.2 67L53.5 70L56.1 81L38.2 88L15.4 84L29.3 71L29.9 66Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-shade" d="M20.7 40L26.8 30L27 37L24.7 44L26 55L21.4 61ZM53.7 15L62.3 13L58.5 20L46.9 25ZM71.4 35L74.4 41L70.1 51L71 60L62.7 66L69 53Z"/>
+    <path class="t-a1" d="M33.4 50L38.3 41L36.2 53L39.5 59L36.1 63ZM56.1 29L61.4 31L64.5 41L59.1 35Z"/>
+    <path class="t-mid" d="M15.7 59L19.3 64L19.7 76L14.5 71ZM67.5 20L75 24L78.8 35L68.7 27Z"/>
+    <path class="t-paper" d="M28.6 69L40.4 68L33.4 71ZM40.1 78L55.8 76L50.7 80L42.5 80Z"/>
+    <path class="t-ink" d="M51.3 60L54.1 63L48 62ZM18.8 78L28 74L34.5 76Z"/>
+    <path class="t-shade" d="M41.7 45L46.3 38L51.3 37L46.5 41L44.3 49L45.4 56L40.7 58ZM54.6 37L57.8 42L57 51L56.1 47Z"/>
+    <path class="t-a1" d="M53.7 51L54.7 55L52 56ZM61 43L65 48L60.8 57L57.6 59L61.1 51Z"/>
+    <path class="t-light" d="M47.1 56L51.8 57L52.1 60L44.4 59Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-ink" d="M37.7 63L47.2 64L40.5 66ZM41.2 70L56.4 69L48.1 73ZM25.3 80L38.1 77L46.5 82Z"/>
+    <path class="t-a1" d="M17.9 26L33.7 19L24.8 27L18.8 33Z"/>
+  </g>
+</svg>

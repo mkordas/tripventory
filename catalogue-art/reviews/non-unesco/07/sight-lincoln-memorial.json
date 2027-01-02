@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-lincoln-memorial",
+  "placeSha256": "5a3b5d9e25e378d168d33d4b839dbe59560f10bd8003fa96a9231f04d18c6d4e",
+  "briefSha256": "77784c824540f175802e29ff80d01acd3ffe41e7aa7338281f0e89c7b43157f4",
+  "author": "Codex /root/south7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lincoln_Memorial_east_side.JPG",
+      "title": "Lincoln Memorial east side.JPG",
+      "author": "Martin Falbisoner",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lincoln Memorial east side.JPG — Martin Falbisoner, CC BY-SA 3.0",
+      "features": [
+        "rectangular Doric temple colonnade",
+        "wide entrance steps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Lincoln_Memorial_Statue%2C_with_inscription_in_background.jpg",
+      "title": "The Lincoln Memorial Statue, with inscription in background.jpg",
+      "author": "MC BSU",
+      "licence": "CC0",
+      "attribution": "The Lincoln Memorial Statue, with inscription in background.jpg — MC BSU, CC0",
+      "features": [
+        "seated figure within the central bays"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

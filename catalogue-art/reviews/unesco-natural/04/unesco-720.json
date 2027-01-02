@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-720",
+  "placeSha256": "2af90c9a0e80ac7dec7163d4a559150213f3d3421d72e04dcadb3ce9d5adc563",
+  "briefSha256": "c144851c289cb8b096586f7dfc4a6d731d5e1013dcd6a3370422998243e1c5e1",
+  "author": "Codex /root/east30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Masillamys_Senckenberg_2007-01.JPG",
+      "title": "Masillamys Senckenberg 2007-01.JPG",
+      "author": "Gerbil",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Masillamys Senckenberg 2007-01.JPG — Gerbil, CC BY-SA 3.0",
+      "features": [
+        "arched Masillamys skeleton with long curved tail",
+        "lowered skull and bent hind leg"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MesselShaleSplitting.JPG",
+      "title": "MesselShaleSplitting.JPG",
+      "author": "Wilson44691",
+      "licence": "Public Domain",
+      "attribution": "MesselShaleSplitting.JPG — Wilson44691, Public domain",
+      "features": [
+        "thin broken shale edges"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

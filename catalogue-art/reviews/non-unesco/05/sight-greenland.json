@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-greenland",
+  "placeSha256": "6a82606921dce896f911d5e20c0e79e581f9b4a62661712c5b04a447f2e0ad8a",
+  "briefSha256": "74420d6fe1e3e204a52b0593a9b4875868c7da5e7dc4a2db3b902ac24bbc4544",
+  "author": "Codex /root/north5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ilulissat_Icefjord.jpg",
+      "title": "Ilulissat Icefjord.jpg",
+      "author": "Quintin Soloviev",
+      "licence": "CC BY 4.0",
+      "attribution": "Ilulissat Icefjord.jpg — Quintin Soloviev, CC BY 4.0",
+      "features": [
+        "large floating icebergs",
+        "glacier-fed fjord"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:049_Umgekippter_Eisberg_-_der_Schmutz_ist_nun_oben.jpg",
+      "title": "049 Umgekippter Eisberg - der Schmutz ist nun oben.jpg",
+      "author": "Ekki3",
+      "licence": "CC BY 4.0",
+      "attribution": "049 Umgekippter Eisberg - der Schmutz ist nun oben.jpg — Ekki3, CC BY 4.0",
+      "features": [
+        "glacier-fed fjord",
+        "low bare Arctic mountains"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

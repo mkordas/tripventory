@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-oahu",
+  "placeSha256": "aa2774d8ecc1a9291f4c9016e736d164ffc8e9640dd1e8ea74610440db901955",
+  "briefSha256": "f079aaa70d6a9543171f00feb374943038b332261b86f813337db8071f746d49",
+  "author": "Codex /root/cities7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Waikiki_Diamond_Head_CC.jpg",
+      "title": "Waikiki Diamond Head CC.jpg",
+      "author": "Father of JGKlein, used with permission",
+      "licence": "Public Domain",
+      "attribution": "Waikiki Diamond Head CC.jpg — Father of JGKlein, used with permission, Public domain",
+      "features": [
+        "Diamond Head tuff cone",
+        "Pacific water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Waikiki_Beach%2C_Honolulu.JPG",
+      "title": "Waikiki Beach, Honolulu.JPG",
+      "author": "Cristo Vlahos",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Waikiki Beach, Honolulu.JPG — Cristo Vlahos, CC BY-SA 3.0",
+      "features": [
+        "curved sandy beach",
+        "Pacific water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Waikiki%2C_Honolulu_Panorama_%2816191692896%29.jpg",
+      "title": "Waikiki, Honolulu Panorama (16191692896).jpg",
+      "author": "Edmund Garman from Salem, Oregon, USA",
+      "licence": "CC BY 2.0",
+      "attribution": "Waikiki, Honolulu Panorama (16191692896).jpg — Edmund Garman from Salem, Oregon, USA, CC BY 2.0",
+      "features": [
+        "curved sandy beach",
+        "Pacific water"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

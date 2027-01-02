@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-vesuvius",
+  "placeSha256": "8082e69f5caac85777dac31f7bbcda05d47b541dbc06cfa8cef02a1b2c9aee8d",
+  "briefSha256": "c860375baa90a4235795c1a1e36e49f2e909dfe0e92082bb7da159062cd30c85",
+  "author": "Codex /root/italy6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Il_cratere_del_Vulcano_-_panoramio.jpg",
+      "title": "Il cratere del Vulcano - panoramio.jpg",
+      "author": "pietro scerrato",
+      "licence": "CC BY 3.0",
+      "attribution": "Il cratere del Vulcano - panoramio.jpg — pietro scerrato, CC BY 3.0",
+      "features": [
+        "broad truncated cone",
+        "lower Monte Somma ridge",
+        "built-up bay shore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Naplesbay01.jpg",
+      "title": "Naplesbay01.jpg",
+      "author": "Jeffmatt at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Naplesbay01.jpg — Jeffmatt at English Wikipedia, Public domain",
+      "features": [
+        "broad truncated cone",
+        "lower Monte Somma ridge",
+        "built-up bay shore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1361",
+    "svgSha256": "974607970fd4c75d8dc4cda16f3ecd79b448e72aa0ef2c91ed837982a3bd2402",
+    "placeSha256": "e25f6040eab2402532d71f34718e854f886fc293d672e162be6f6106024b46c1",
+    "briefSha256": "fb68d5120f2c431812e4f40445fc60900d497574f0cca435a7a558365a2f6c87",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a1737714c4fad1d30bb02a3614cfcdc870e3da17854450a7d6bc2bbb9182717f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8080495356037152,
+        "nearestArtKey": "unesco-102",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stacked projecting wooden roshan bays",
+            "narrow central window stack",
+            "pale masonry strips"
+        ],
+        "notes": "Paired stacks of projecting green screens frame a narrow vertical run of windows with slim pale masonry strips on either side.",
+        "inputBinding": [
+            "974607970fd4c75d8dc4cda16f3ecd79b448e72aa0ef2c91ed837982a3bd2402",
+            "e25f6040eab2402532d71f34718e854f886fc293d672e162be6f6106024b46c1",
+            "fb68d5120f2c431812e4f40445fc60900d497574f0cca435a7a558365a2f6c87",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a1737714c4fad1d30bb02a3614cfcdc870e3da17854450a7d6bc2bbb9182717f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Cultural Landscape of Al-Faw Archaeological Area",
+                    "Ḥimā Cultural Area",
+                    "Rock Art in the Hail Region of Saudi Arabia",
+                    "Historic Jeddah, the Gate to Makkah",
+                    "Hegra Archaeological Site (al-Hijr / Madâin Sâlih)"
+                ],
+                "selectedCandidate": "Historic Jeddah, the Gate to Makkah",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Historic Jeddah, the Gate to Makkah",
+                "inputBinding": [
+                    "974607970fd4c75d8dc4cda16f3ecd79b448e72aa0ef2c91ed837982a3bd2402",
+                    "e25f6040eab2402532d71f34718e854f886fc293d672e162be6f6106024b46c1",
+                    "fb68d5120f2c431812e4f40445fc60900d497574f0cca435a7a558365a2f6c87",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a1737714c4fad1d30bb02a3614cfcdc870e3da17854450a7d6bc2bbb9182717f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e34ab877fd4ba6055e34b301b5c67ebd782b8947b46642bbc9efe0b28150f675"
+            }
+        ]
+    }
+}

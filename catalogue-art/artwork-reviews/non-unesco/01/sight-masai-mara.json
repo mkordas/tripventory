@@ -1,49 +1,49 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-masai-mara",
-    "svgSha256": "b663b3c899c09e56e2e33facef063be9e32ec1a54d4babdcc76be3476d85e74f",
+    "svgSha256": "97f3c356f6676baae479e273b353ebdbe3ed071a29b0613294db11f195693095",
     "placeSha256": "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
-    "briefSha256": "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
+    "briefSha256": "506fda1a5a8ec432d472634038b12db303a4f04bfff4e80aeb7f5c0a9a985112",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-    "factualReviewSha256": "6eafa36eb8c3f418c9caa210014ddfd04cc3a39afdd0550b96ab6a976a0e946f",
+    "factualReviewSha256": "910f70a17ea8e488caed29a4b213a223243c738e4aeb3f4f077f758c09e62438",
     "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
     "author": "Codex TV-837",
     "g1": {
         "passed": true,
-        "occupancyRatio": 0.8718297101449275,
+        "occupancyRatio": 0.8944746376811593,
         "legibleAt24dp": true,
         "checkedOn": "2026-12-31"
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.7058823529411765,
-        "nearestArtKey": "sight-sahara",
+        "maxIoU": 0.8232758620689655,
+        "nearestArtKey": "sight-iguazu-falls",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
-        "reviewer": "Codex factual_review",
+        "reviewer": "Codex /root/fidelity4",
         "reviewedOn": "2026-12-31",
         "verifiedFeatures": [
             "wildebeest gathered into a winding herd",
             "zebra among the grazers",
             "open grassland"
         ],
-        "notes": "A horned herd curves behind the striped zebra.",
+        "notes": "The smaller grazers form a shallow bend over open ochre grass, gathering at the right behind the horned wildebeest. The striped zebra stays distinct alongside it. At 48 px the herd reads as a group, with individual animals clearer on the plate.",
         "inputBinding": [
-            "b663b3c899c09e56e2e33facef063be9e32ec1a54d4babdcc76be3476d85e74f",
+            "97f3c356f6676baae479e273b353ebdbe3ed071a29b0613294db11f195693095",
             "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
-            "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
+            "506fda1a5a8ec432d472634038b12db303a4f04bfff4e80aeb7f5c0a9a985112",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-            "6eafa36eb8c3f418c9caa210014ddfd04cc3a39afdd0550b96ab6a976a0e946f",
+            "910f70a17ea8e488caed29a4b213a223243c738e4aeb3f4f077f758c09e62438",
             "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
         ]
     },
     "g4": {
         "passed": true,
-        "reviewer": "Codex-refresh-blind-837",
+        "reviewer": "Codex /root/recognition4",
         "reviewedOn": "2026-12-31",
-        "testId": "g4-68180ed8a978",
+        "testId": "g4-00be7cbe7bb8",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -96,6 +96,58 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "ac56f95f2ca7ef419d0b99fc3ae43554e52086ef1bbfd1ba3dbb886cdb8d1ad0"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Serengeti National Park",
+                    "Maasai Mara National Reserve",
+                    "Amboseli National Park",
+                    "Lake Turkana National Parks",
+                    "Kenya Lake System in the Great Rift Valley"
+                ],
+                "selectedCandidate": "Maasai Mara National Reserve",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind_r2",
+                "testId": "g4-d0b0603b57d7",
+                "expectedAnswer": "Maasai Mara National Reserve",
+                "inputBinding": [
+                    "990fa465cdf27f802ae7329e29091cd390d456aba3744a8672c5c09340db2003",
+                    "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
+                    "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6eafa36eb8c3f418c9caa210014ddfd04cc3a39afdd0550b96ab6a976a0e946f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2622781d84edc6c8aa55245ebdf9d73e1a12700e34bfe1d47a51ea2be9789607"
+            },
+            {
+                "attemptNumber": 4,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Amboseli National Park",
+                    "Lake Turkana National Parks",
+                    "Serengeti National Park",
+                    "Kenya Lake System in the Great Rift Valley",
+                    "Maasai Mara National Reserve"
+                ],
+                "selectedCandidate": "Maasai Mara National Reserve",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/recognition4",
+                "testId": "g4-00be7cbe7bb8",
+                "expectedAnswer": "Maasai Mara National Reserve",
+                "inputBinding": [
+                    "97f3c356f6676baae479e273b353ebdbe3ed071a29b0613294db11f195693095",
+                    "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
+                    "506fda1a5a8ec432d472634038b12db303a4f04bfff4e80aeb7f5c0a9a985112",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "910f70a17ea8e488caed29a4b213a223243c738e4aeb3f4f077f758c09e62438",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e1d709f121a7f6c5b4a607cd56311fecc8ffd04858daa60a8eafcaefd816eb29"
             }
         ]
     }

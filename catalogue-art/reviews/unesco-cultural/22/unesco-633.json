@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-633",
+  "placeSha256": "ae0daa8a7de9d66ac192051c4ed59c663c6e4725851c02ffbace72b49f206784",
+  "briefSha256": "4a2d6532db6f832249adf869008f096e1196461330682ec6c62d5948f3b99bbb",
+  "author": "Codex /root/east36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "633-004",
+    "rationale": "Church of the Intercession on the River Nerl — The isolated church rises from its grassy knoll."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9A%D1%80%D0%B0%D1%81%D0%B0%D0%B2%D0%B8%D1%86%D0%B0._%D0%A6%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C_%D0%9F%D0%BE%D0%BA%D1%80%D0%BE%D0%B2%D0%B0_%D0%BD%D0%B0_%D0%9D%D0%B5%D1%80%D0%BB%D0%B8.jpg",
+      "title": "Красавица. Церковь Покрова на Нерли.jpg",
+      "author": "Сергей Свердлов",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Красавица. Церковь Покрова на Нерли.jpg — Сергей Свердлов, CC BY-SA 3.0",
+      "features": [
+        "single onion dome on a slender drum",
+        "rounded gables over narrow bays",
+        "raised meadow above the water"
+      ],
+      "representativeComponent": "Church of the Intercession on the River Nerl",
+      "componentScope": "COMPONENT",
+      "componentRef": "633-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B5%D1%87%D0%BD%D0%B0%D1%8F_%D1%86%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C.jpg",
+      "title": "Речная церковь.jpg",
+      "author": "E.3",
+      "licence": "CC0",
+      "attribution": "Речная церковь.jpg — E.3, CC0",
+      "features": [
+        "single onion dome on a slender drum",
+        "rounded gables over narrow bays",
+        "raised meadow above the water"
+      ],
+      "representativeComponent": "Church of the Intercession on the River Nerl",
+      "componentScope": "COMPONENT",
+      "componentRef": "633-004"
+    }
+  ]
+}

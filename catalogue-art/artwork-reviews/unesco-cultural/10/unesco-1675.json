@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1675",
+    "svgSha256": "905ea3fecb48809c673f3b240739e22ca049b9d085042f748b6094954a79b9d8",
+    "placeSha256": "dccb0bc2d1d7639201bf9e55784513216c6f4e191589ca5401fa25412e5565cb",
+    "briefSha256": "796a07a3d4a11054532404f4a2679e6747d6f9eeefd5da3a3594d6a3113588d2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0a35c7144a921d2c403141f6b22a9240043e5ec25d5d67c90ca908f7a44cd889",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8227848101265823,
+        "nearestArtKey": "sight-golden-temple-amritsar",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall isolated rectangular portal with deep pointed recess",
+            "small through door below a second arch",
+            "patterned border and low lateral wall"
+        ],
+        "notes": "The high rectangular portal rises above low flanking walls. A diamond border encloses a deep pointed recess with a second smaller arch over a ground-level door.",
+        "inputBinding": [
+            "905ea3fecb48809c673f3b240739e22ca049b9d085042f748b6094954a79b9d8",
+            "dccb0bc2d1d7639201bf9e55784513216c6f4e191589ca5401fa25412e5565cb",
+            "796a07a3d4a11054532404f4a2679e6747d6f9eeefd5da3a3594d6a3113588d2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0a35c7144a921d2c403141f6b22a9240043e5ec25d5d67c90ca908f7a44cd889",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two immense disconnected brick piers",
+                    "three tall pointed madrasa portals around an open square",
+                    "tall isolated rectangular portal with deep pointed recess",
+                    "rounded mudbrick room with a circular floor feature",
+                    "tapered Kalyan minaret with wide pierced crown"
+                ],
+                "selectedCandidate": "tall isolated rectangular portal with deep pointed recess",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "tall isolated rectangular portal with deep pointed recess",
+                "inputBinding": [
+                    "905ea3fecb48809c673f3b240739e22ca049b9d085042f748b6094954a79b9d8",
+                    "dccb0bc2d1d7639201bf9e55784513216c6f4e191589ca5401fa25412e5565cb",
+                    "796a07a3d4a11054532404f4a2679e6747d6f9eeefd5da3a3594d6a3113588d2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0a35c7144a921d2c403141f6b22a9240043e5ec25d5d67c90ca908f7a44cd889",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0cef70a9406a210bda369a30c2e60e21085dba5d88cd9d0fee3d298795e93e84"
+            }
+        ]
+    }
+}

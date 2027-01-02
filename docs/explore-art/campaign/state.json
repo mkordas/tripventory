@@ -1,0 +1,66 @@
+{
+  "edition": "d09b4755634314890e6c3c91ceee1f8d035915a5f755d6ec065f42f75c9dd979",
+  "branch": "feat/complete-living-atlas-svg-catalogue",
+  "current": null,
+  "currentShard": null,
+  "status": "owner_approved",
+  "lastApprovedBatch": "G5-04",
+  "nextPending": null,
+  "finalAudit": "TV-901",
+  "artworkCommit": null,
+  "sourcePR": null,
+  "campaignPR": 1269,
+  "previousReview": "4d63afab030ffaede3ef1452d76e6d74d9bc8595",
+  "revision": 1,
+  "ownerPreviewTheme": "dark",
+  "lastApproval": "G5-04.json",
+  "ownerReview": {
+    "interval": 6,
+    "unit": "new drawings",
+    "pending": 0,
+    "queue": [],
+    "publication": {
+      "lastPushed": "4d63afab030ffaede3ef1452d76e6d74d9bc8595",
+      "status": "draft",
+      "throughTicket": "TV-901",
+      "reason": "Last verified snapshot before recording the final approval. Owner authorizes merge subject to completion and passing checks."
+    },
+    "nextDecision": null,
+    "carryOver": [],
+    "active": null
+  },
+  "audit": {
+    "ticket": "TV-901",
+    "status": "implemented",
+    "canonical": 1474,
+    "reviewed": 1474,
+    "failedKeys": [],
+    "final": "passed",
+    "ledger": "TV-901.tsv",
+    "attempts": 1685
+  },
+  "previousExclusions": {
+    "TV-842": [
+      "sight-iceland",
+      "sight-malta",
+      "sight-svalbard"
+    ],
+    "TV-844": [
+      "sight-cuba",
+      "sight-jamaica",
+      "sight-saint-lucia"
+    ]
+  },
+  "scopeExclusions": {},
+  "islandSupplement": {
+    "keys": [
+      "sight-iceland",
+      "sight-malta",
+      "sight-svalbard",
+      "sight-cuba",
+      "sight-jamaica",
+      "sight-saint-lucia"
+    ],
+    "status": "approved"
+  }
+}

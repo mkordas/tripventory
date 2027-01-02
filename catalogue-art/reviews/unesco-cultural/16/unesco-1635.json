@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1635",
+  "placeSha256": "31549c9583d4fac12ac3ede1d9fef1beaab8196ddf3e7e68ff80215a3f57af59",
+  "briefSha256": "34eaff9f7dc7f74100ac2b5a24b06db9a0b8d32b2f320989866b431e717ca21c",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nice_H%C3%B4tel_Negresco_Ext%C3%A9rieur_07.jpg",
+      "title": "Nice Hôtel Negresco Extérieur 07.jpg",
+      "author": "Zairon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nice Hôtel Negresco Extérieur 07.jpg — Zairon, CC BY-SA 4.0",
+      "features": [
+        "pink dome on the rounded hotel corner",
+        "curving pale facade with tall windows",
+        "street palms"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:H%C3%B4tel_5_%C3%A9toiles_Le_Negresco.jpg",
+      "title": "Hôtel 5 étoiles Le Negresco.jpg",
+      "author": "Montgomery06",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hôtel 5 étoiles Le Negresco.jpg — Montgomery06, CC BY-SA 3.0",
+      "features": [
+        "curving pale facade with tall windows",
+        "street palms"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

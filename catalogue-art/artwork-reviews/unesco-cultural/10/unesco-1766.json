@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1766",
+    "svgSha256": "4d82b885254cf7f508650b89935ce57aabe5bf0bf0e7756aa8bba33f27b0cda9",
+    "placeSha256": "60c73a11375f9323334745d16313f112a0d5a5c605070577c5fee3cb7e6f61ff",
+    "briefSha256": "e26e015fe829a0fb6e5a6cd4b3ed311791b197af9dd68f90c5f9c983fac903bd",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c8395fab0436c0ab84682bfe933aaee6d3b89ba4600f1986860418f50f7ab165",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8405405405405405,
+        "nearestArtKey": "unesco-35",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "projecting white box with vertical ribs",
+            "diamond lattice panels above recessed glazing",
+            "diagonal exterior stair"
+        ],
+        "notes": "The white upper box projects beyond the dark glazing. Upright ribs and crossed diagonals simplify the diamond screens, with an exterior stair climbing at the right corner.",
+        "inputBinding": [
+            "4d82b885254cf7f508650b89935ce57aabe5bf0bf0e7756aa8bba33f27b0cda9",
+            "60c73a11375f9323334745d16313f112a0d5a5c605070577c5fee3cb7e6f61ff",
+            "e26e015fe829a0fb6e5a6cd4b3ed311791b197af9dd68f90c5f9c983fac903bd",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c8395fab0436c0ab84682bfe933aaee6d3b89ba4600f1986860418f50f7ab165",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tapered Kalyan minaret with wide pierced crown",
+                    "projecting white box with vertical ribs",
+                    "three tall pointed madrasa portals around an open square",
+                    "tall isolated rectangular portal with deep pointed recess",
+                    "two immense disconnected brick piers"
+                ],
+                "selectedCandidate": "projecting white box with vertical ribs",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "projecting white box with vertical ribs",
+                "inputBinding": [
+                    "4d82b885254cf7f508650b89935ce57aabe5bf0bf0e7756aa8bba33f27b0cda9",
+                    "60c73a11375f9323334745d16313f112a0d5a5c605070577c5fee3cb7e6f61ff",
+                    "e26e015fe829a0fb6e5a6cd4b3ed311791b197af9dd68f90c5f9c983fac903bd",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c8395fab0436c0ab84682bfe933aaee6d3b89ba4600f1986860418f50f7ab165",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "24a047b51c63e960da89d058933d2f728ef5211cf5d26cacd8f0b3241f89f06d"
+            }
+        ]
+    }
+}

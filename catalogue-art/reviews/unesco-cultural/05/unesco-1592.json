@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1592",
+  "placeSha256": "bd7629f632b1b9a2b9df4e4b0e035554b029c01f978a8898b6368532e32c789a",
+  "briefSha256": "8589c70352dc5903bc39b6d162091d3f364b8d21a9eb0b53bb58c2c352dd99f8",
+  "author": "Codex /root/east13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1592-004",
+    "rationale": "Area of City Site (1592-004), Fanshan jade cong — The King of Jade Cong from Fanshan tomb 12 in the city site contrasts a drilled circle with four heavy corners."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jade_Cong_King%2C_2018-06-09_01.jpg",
+      "title": "Jade Cong King, 2018-06-09 01.jpg",
+      "author": "Siyuwj",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Jade Cong King, 2018-06-09 01.jpg — Siyuwj, CC BY-SA 4.0",
+      "features": [
+        "squat square jade body with a circular raised rim and bore",
+        "horizontal divisions at the corners",
+        "broad vertical panel down each visible face"
+      ],
+      "representativeComponent": "Area of City Site (1592-004), Fanshan jade cong",
+      "componentScope": "COMPONENT",
+      "componentRef": "1592-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20241207_King_of_jade_cong_in_the_Zhejiang_Provincial_Museum.jpg",
+      "title": "20241207 King of jade cong in the Zhejiang Provincial Museum.jpg",
+      "author": "Yumeto",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20241207 King of jade cong in the Zhejiang Provincial Museum.jpg — Yumeto, CC BY-SA 4.0",
+      "features": [
+        "horizontal divisions at the corners",
+        "broad vertical panel down each visible face"
+      ],
+      "representativeComponent": "Area of City Site (1592-004), Fanshan jade cong",
+      "componentScope": "COMPONENT",
+      "componentRef": "1592-004"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gardens-by-the-bay",
+    "svgSha256": "2030c89ba4f6482d2c33d0b69e67426162968e00b5aee59a82e0025e1bf491a7",
+    "placeSha256": "b27e4037285a709c2b59646e09334079eb1fd18fc5ae92e624ec32a9331e5771",
+    "briefSha256": "8a5be95ad6a1e906c54217ac04af1e633525fa5dcc7a295447dc5bce03917e43",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a053ae8fd3ff1b96519a679a54f2e15caeb0509cb1a1f6bcf36e6c92b3b18b23",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/isles4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6226415094339622,
+        "nearestArtKey": "sight-tahiti",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "flared open lattice crowns",
+            "tall planted trunks of unequal height",
+            "suspended walkway linking trunks"
+        ],
+        "notes": "Three planted trunks of differing heights flare into open lattice crowns. A pale curved walkway crosses the trunks below the crowns as in the Supertree Grove views.",
+        "inputBinding": [
+            "2030c89ba4f6482d2c33d0b69e67426162968e00b5aee59a82e0025e1bf491a7",
+            "b27e4037285a709c2b59646e09334079eb1fd18fc5ae92e624ec32a9331e5771",
+            "8a5be95ad6a1e906c54217ac04af1e633525fa5dcc7a295447dc5bce03917e43",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a053ae8fd3ff1b96519a679a54f2e15caeb0509cb1a1f6bcf36e6c92b3b18b23",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gardens by the Bay",
+                    "Marina Bay Sands",
+                    "Forest Research Institute Malaysia Forest Park Selangor",
+                    "Petronas Towers",
+                    "Singapore Botanic Gardens"
+                ],
+                "selectedCandidate": "Gardens by the Bay",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Gardens by the Bay",
+                "inputBinding": [
+                    "2030c89ba4f6482d2c33d0b69e67426162968e00b5aee59a82e0025e1bf491a7",
+                    "b27e4037285a709c2b59646e09334079eb1fd18fc5ae92e624ec32a9331e5771",
+                    "8a5be95ad6a1e906c54217ac04af1e633525fa5dcc7a295447dc5bce03917e43",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a053ae8fd3ff1b96519a679a54f2e15caeb0509cb1a1f6bcf36e6c92b3b18b23",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "afab96ae205a5dfa3f377c0b7033bc5d81069e1cd1b61121f2b0537379ca8633"
+            }
+        ]
+    }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-287",
+  "placeSha256": "58b464f2e1611a288af63ed4248e8b1c28a8aca07b95f6ca35b72712b067e520",
+  "briefSha256": "120ff7e8f757665c9fcc5451a382aee5ce970b18cc047cc68a2766a926ecf078",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tadrart_Acacus_1.jpg",
+      "title": "Tadrart Acacus 1.jpg",
+      "author": "Roberto D'Angelo (roberdan)",
+      "licence": "Public Domain",
+      "attribution": "Tadrart Acacus 1.jpg — Roberto D'Angelo (roberdan), Public Domain",
+      "features": [
+        "long-necked spotted giraffe painting",
+        "weathered stone surface"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Akakus-Gebirge_-_Bizarre_Felsformationen.jpg",
+      "title": "Akakus-Gebirge - Bizarre Felsformationen.jpg",
+      "author": "Franzfoto",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Akakus-Gebirge - Bizarre Felsformationen.jpg — Franzfoto, CC BY-SA 3.0",
+      "features": [
+        "desert rock pinnacles"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-614",
+  "placeSha256": "6c63a7a572ccfcc37b88c75e8422fbdf9b8dfe6345e45c2356de17e83dffb4c2",
+  "briefSha256": "d957cf78c62ad1e845b028d7df9ac62136555a670350bbafb70f4c86bedd1c7a",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "614-001",
+    "rationale": "Çukur - the Hole (614-001) — Low round roofs interrupt the dense pattern of pitched tiles on the valley side."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20180107_Safranbolu_1943_%2839779017602%29.jpg",
+      "title": "20180107 Safranbolu 1943 (39779017602).jpg",
+      "author": "Ray Swi-hymn from Sijhih-Taipei, Taiwan",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "20180107 Safranbolu 1943 (39779017602).jpg — Ray Swi-hymn from Sijhih-Taipei, Taiwan, CC BY-SA 2.0",
+      "features": [
+        "stepped white houses with dark window grids and tiled hipped roofs",
+        "paired low tiled domes",
+        "slender pointed minaret"
+      ],
+      "representativeComponent": "Çukur - the Hole (614-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "614-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20180107_Safranbolu_1942_%2839810646531%29.jpg",
+      "title": "20180107 Safranbolu 1942 (39810646531).jpg",
+      "author": "Ray Swi-hymn from Sijhih-Taipei, Taiwan",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "20180107 Safranbolu 1942 (39810646531).jpg — Ray Swi-hymn from Sijhih-Taipei, Taiwan, CC BY-SA 2.0",
+      "features": [
+        "stepped white houses with dark window grids and tiled hipped roofs"
+      ],
+      "representativeComponent": "Çukur - the Hole (614-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "614-001"
+    }
+  ]
+}

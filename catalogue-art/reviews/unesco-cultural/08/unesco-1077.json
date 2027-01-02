@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1077",
+  "placeSha256": "7d8fb4c0ab28c4fb41e5a540494ab6b6a4580c892b81b1be5dcf23a2a2752cb1",
+  "briefSha256": "5782b751eef9118828e658cbb9d2b1a998833a38551b4c3715e5cb722938daf8",
+  "author": "Codex /root/west16",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Takhte_Soleyman_%285%29.jpg",
+      "title": "Takhte Soleyman (5).jpg",
+      "author": "Elaheabed",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Takhte Soleyman (5).jpg — Elaheabed, CC BY-SA 4.0",
+      "features": [
+        "oval blue lake",
+        "rolling open hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:040313-TakhteSoleyman-IMG_7275-2.jpg",
+      "title": "040313-TakhteSoleyman-IMG 7275-2.jpg",
+      "author": "Safa.daneshvar",
+      "licence": "CC0 1.0",
+      "attribution": "040313-TakhteSoleyman-IMG 7275-2.jpg — Safa.daneshvar, CC0 1.0",
+      "features": [
+        "broken high masonry against low ruins",
+        "rolling open hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:040313-TakhteSoleyman-IMG_7269-2.jpg",
+      "title": "040313-TakhteSoleyman-IMG 7269-2.jpg",
+      "author": "Safa.daneshvar",
+      "licence": "CC0 1.0",
+      "attribution": "040313-TakhteSoleyman-IMG 7269-2.jpg — Safa.daneshvar, CC0 1.0",
+      "features": [
+        "oval blue lake",
+        "broken high masonry against low ruins",
+        "rolling open hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

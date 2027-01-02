@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1287",
+  "placeSha256": "8aae3615ad6bedef17bc4889ad95107a9ce8ac4d2d6bad5c8a91a2a4a6a2c20e",
+  "briefSha256": "1f28a059eb4028434b6ed54032fbe2dea388fbb301eebafd470222d9dd23d9a7",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1287-001",
+    "rationale": "Mantoue — The palace and Castello di San Giorgio rise from the same low shore in Mantua."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mantova_-_Profilo_di_Mantova.jpg",
+      "title": "Mantova - Profilo di Mantova.jpg",
+      "author": "Massimo Telò",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mantova - Profilo di Mantova.jpg — Massimo Telò, CC BY-SA 3.0",
+      "features": [
+        "low irregular Ducal Palace frontage beside the lake",
+        "square projecting castle towers on the right",
+        "bell tower and dome behind the roofs"
+      ],
+      "representativeComponent": "Mantoue",
+      "componentScope": "COMPONENT",
+      "componentRef": "1287-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:48CastelloSGiorgio.jpg",
+      "title": "48CastelloSGiorgio.jpg",
+      "author": "MarkusMark",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "48CastelloSGiorgio.jpg — MarkusMark, CC BY-SA 3.0",
+      "features": [
+        "square projecting castle towers on the right"
+      ],
+      "representativeComponent": "Mantoue",
+      "componentScope": "COMPONENT",
+      "componentRef": "1287-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mantova-Castello_di_San_Giorgio6.jpg",
+      "title": "Mantova-Castello di San Giorgio6.jpg",
+      "author": "Davide Papalini",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mantova-Castello di San Giorgio6.jpg — Davide Papalini, CC BY-SA 3.0",
+      "features": [
+        "square projecting castle towers on the right"
+      ],
+      "representativeComponent": "Mantoue",
+      "componentScope": "COMPONENT",
+      "componentRef": "1287-001"
+    }
+  ]
+}

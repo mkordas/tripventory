@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-krka-falls",
+  "placeSha256": "05dc115efb71ac5626a8813d6402e13eb73f6b44593ad6c14d871e6974976dc3",
+  "briefSha256": "0805eaecd2ab959cadbd76db4aafcf3ef13600b39cd091ca00efa2aa449b1d27",
+  "author": "Codex /root/ice6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Krkawatervallen.jpg",
+      "title": "Krkawatervallen.jpg",
+      "author": "Rkoster",
+      "licence": "CC BY 4.0",
+      "attribution": "Krkawatervallen.jpg — Rkoster, CC BY 4.0",
+      "features": [
+        "tiered travertine falls",
+        "wooded islets separating cascades",
+        "green pool"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:KRKA_juga_-_KRKA_Waterfall_%282%29.jpg",
+      "title": "KRKA juga - KRKA Waterfall (2).jpg",
+      "author": "Kristian Pikner",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "KRKA juga - KRKA Waterfall (2).jpg — Kristian Pikner, CC BY-SA 4.0",
+      "features": [
+        "tiered travertine falls",
+        "wooded islets separating cascades",
+        "green pool"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Krk_waterfalls.jpg",
+      "title": "Krk waterfalls.jpg",
+      "author": "Version13 at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Krk waterfalls.jpg — Version13 at English Wikipedia, Public domain",
+      "features": [
+        "tiered travertine falls",
+        "wooded islets separating cascades",
+        "green pool"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

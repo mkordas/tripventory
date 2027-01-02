@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-880",
+    "svgSha256": "86662ddb17062cf4828d5cd27b857f7a0226a0a6cb9f5b527190bbe3fb5938d4",
+    "placeSha256": "3647d074ce96d2b09d77719e2d23c6a42c7050f2fe7a6e7b42c4ddd8ecb3fb82",
+    "briefSha256": "f32e2da850b8f18ffc22f898d7ee0108b72036df7800cd0653ebb1c311e15a03",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bc0bc18333cf1a904072260353c77b271f1c828164b156249c67cf4037648771",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8353658536585366,
+        "nearestArtKey": "unesco-1268",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tiered Tower of Buddhist Incense",
+            "pale high terrace among trees",
+            "lake below the wooded hill"
+        ],
+        "notes": "The tiered tower rises above a tall pale terrace cut into the wooded hill. A strip of lake with broken reflections fills the foreground.",
+        "inputBinding": [
+            "86662ddb17062cf4828d5cd27b857f7a0226a0a6cb9f5b527190bbe3fb5938d4",
+            "3647d074ce96d2b09d77719e2d23c6a42c7050f2fe7a6e7b42c4ddd8ecb3fb82",
+            "f32e2da850b8f18ffc22f898d7ee0108b72036df7800cd0653ebb1c311e15a03",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bc0bc18333cf1a904072260353c77b271f1c828164b156249c67cf4037648771",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Temple of Heaven: an Imperial Sacrificial Altar in Beijing",
+                    "Summer Palace, an Imperial Garden in Beijing",
+                    "Forbidden City",
+                    "Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital",
+                    "Peking Man Site at Zhoukoudian"
+                ],
+                "selectedCandidate": "Summer Palace, an Imperial Garden in Beijing",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Summer Palace, an Imperial Garden in Beijing",
+                "inputBinding": [
+                    "86662ddb17062cf4828d5cd27b857f7a0226a0a6cb9f5b527190bbe3fb5938d4",
+                    "3647d074ce96d2b09d77719e2d23c6a42c7050f2fe7a6e7b42c4ddd8ecb3fb82",
+                    "f32e2da850b8f18ffc22f898d7ee0108b72036df7800cd0653ebb1c311e15a03",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bc0bc18333cf1a904072260353c77b271f1c828164b156249c67cf4037648771",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "931e7b7b1fee40285c9ac9f64e699becf2cf40c2629a82788013dda94880a614"
+            }
+        ]
+    }
+}

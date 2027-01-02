@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1130",
+  "placeSha256": "327138848ca3d7ad600820790874d856acad6987eb837621c4b1ed1ef6dc4170",
+  "briefSha256": "fb486c46fd9d14afcff238623e10ce00e9b0a952e4a751f2c9dc9025a086a377",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ziqqurat_Ashur_and_Ashur_city_walls.jpg",
+      "title": "Ziqqurat Ashur and Ashur city walls.jpg",
+      "author": "Fakhri Mahmood",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ziqqurat Ashur and Ashur city walls.jpg — Fakhri Mahmood, CC BY-SA 4.0",
+      "features": [
+        "rounded eroded ziggurat mound",
+        "deep vertical gullies",
+        "low broken walls across the foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Assur_Gertrude_Bell.jpg",
+      "title": "Assur Gertrude Bell.jpg",
+      "author": "Gertrude Bell",
+      "licence": "Public Domain",
+      "attribution": "Assur Gertrude Bell.jpg — Gertrude Bell, Public Domain",
+      "features": [
+        "rounded eroded ziggurat mound",
+        "deep vertical gullies",
+        "low broken walls across the foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

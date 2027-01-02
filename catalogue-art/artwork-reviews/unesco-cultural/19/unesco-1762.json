@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1762",
+    "svgSha256": "0f931a2cf277a9d5cd9ad415331dd685790d6e69eda34cf4597823acdca3cab6",
+    "placeSha256": "248ac39138b79fa740a29ebd65624daff6124d5e6ce13c6306d5fe1f73d899dc",
+    "briefSha256": "e31f657ff3cd1e895bb798072f4f6f42bbb2653418297478fe0c1a84b38031e9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "740d10ae5462e1ccd06c4740c7b6bd624ff3a084b5889373fa198821bedc7a25",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.84,
+        "nearestArtKey": "unesco-1422",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stage between stacked tiers of wooden theatre boxes",
+            "blue fabric swags over box openings",
+            "oval ceiling decoration around a central light"
+        ],
+        "notes": "Three levels of warm-framed boxes flank the central stage. Blue swags hang over the openings beneath an oval radial ceiling ornament and central light.",
+        "inputBinding": [
+            "0f931a2cf277a9d5cd9ad415331dd685790d6e69eda34cf4597823acdca3cab6",
+            "248ac39138b79fa740a29ebd65624daff6124d5e6ce13c6306d5fe1f73d899dc",
+            "e31f657ff3cd1e895bb798072f4f6f42bbb2653418297478fe0c1a84b38031e9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "740d10ae5462e1ccd06c4740c7b6bd624ff3a084b5889373fa198821bedc7a25",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall round-headed opening with a decorated stucco arch",
+                    "upper gabled church rising above a lower arched entrance",
+                    "triangular cathedral front with three round-headed bays",
+                    "paired thin cylindrical turrets with pointed caps",
+                    "stage between stacked tiers of wooden theatre boxes"
+                ],
+                "selectedCandidate": "stage between stacked tiers of wooden theatre boxes",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "stage between stacked tiers of wooden theatre boxes",
+                "inputBinding": [
+                    "0f931a2cf277a9d5cd9ad415331dd685790d6e69eda34cf4597823acdca3cab6",
+                    "248ac39138b79fa740a29ebd65624daff6124d5e6ce13c6306d5fe1f73d899dc",
+                    "e31f657ff3cd1e895bb798072f4f6f42bbb2653418297478fe0c1a84b38031e9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "740d10ae5462e1ccd06c4740c7b6bd624ff3a084b5889373fa198821bedc7a25",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4ae36833cd3a3dde45ba3f8cec3bd72aac2975c76d5fea135dd3fb6038e96467"
+            }
+        ]
+    }
+}

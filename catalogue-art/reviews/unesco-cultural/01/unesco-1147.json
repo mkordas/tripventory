@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1147",
+  "placeSha256": "1199961e22763c3c977cf59407b972deed97568c6106c393219b0f5f656cde99",
+  "briefSha256": "74278d5da82ad8a89f08e7787249894c181a23885c52c04a6c53affafdf9b426",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1147-001",
+    "rationale": "Parc National de Lopé-Okanda; Doda; Mokékou (1147rev-001; pinned 1147-001) — Forest meets open grassland in the national park."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lop%C3%A9_National_Park_river_crop.jpg",
+      "title": "Lopé National Park river crop.jpg",
+      "author": "FX",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lopé National Park river crop.jpg — FX, CC BY-SA 3.0",
+      "features": [
+        "curving forest margins",
+        "rounded savanna hills"
+      ],
+      "representativeComponent": "Parc National de Lopé-Okanda; Doda; Mokékou (1147rev-001; pinned 1147-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1147-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Elephants_in_Lop%C3%A9_National_Park.JPG",
+      "title": "Elephants in Lopé National Park.JPG",
+      "author": "Ngangorica",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Elephants in Lopé National Park.JPG — Ngangorica, CC BY-SA 4.0",
+      "features": [
+        "curving forest margins"
+      ],
+      "representativeComponent": "Parc National de Lopé-Okanda; Doda; Mokékou (1147rev-001; pinned 1147-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1147-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:La-lop%C3%A9-gabon.jpg",
+      "title": "La-lopé-gabon.jpg",
+      "author": "Vincent.vaquin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "La-lopé-gabon.jpg — Vincent.vaquin, CC BY-SA 3.0",
+      "features": [
+        "curving forest margins",
+        "rounded savanna hills"
+      ],
+      "representativeComponent": "Parc National de Lopé-Okanda; Doda; Mokékou (1147rev-001; pinned 1147-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1147-001"
+    }
+  ]
+}

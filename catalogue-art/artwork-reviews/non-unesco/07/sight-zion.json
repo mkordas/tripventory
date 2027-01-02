@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-zion",
+    "svgSha256": "3f10e3902e02d38d7511acb29340e1bd477cd78a8e1c2b480ed7f35cffcb7a75",
+    "placeSha256": "99344dd4c746e48c45f2c72780e1bd61c4fa3c41111ee2caf6f4b841415e4953",
+    "briefSha256": "01928364ab6efa28df1ccf54bb69f55f8f01af0991253b7e62bbb0f4b4dfd1aa",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7c88b3a18d05ddc7ac3ff525ad294ba0b50a410945dc571ed6248b25d95cf934",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8336594911937377,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "towering red sandstone walls",
+            "narrow river corridor",
+            "layered cliff bands"
+        ],
+        "notes": "Banded red sandstone walls overlap and nearly meet across the narrow gorge. A thin winding river emerges at the pinch point and widens toward the foreground.",
+        "inputBinding": [
+            "3f10e3902e02d38d7511acb29340e1bd477cd78a8e1c2b480ed7f35cffcb7a75",
+            "99344dd4c746e48c45f2c72780e1bd61c4fa3c41111ee2caf6f4b841415e4953",
+            "01928364ab6efa28df1ccf54bb69f55f8f01af0991253b7e62bbb0f4b4dfd1aa",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7c88b3a18d05ddc7ac3ff525ad294ba0b50a410945dc571ed6248b25d95cf934",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Arches National Park",
+                    "Yosemite National Park",
+                    "Zion National Park",
+                    "Yellowstone National Park",
+                    "Redwood National and State Parks"
+                ],
+                "selectedCandidate": "Zion National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Zion National Park",
+                "inputBinding": [
+                    "3f10e3902e02d38d7511acb29340e1bd477cd78a8e1c2b480ed7f35cffcb7a75",
+                    "99344dd4c746e48c45f2c72780e1bd61c4fa3c41111ee2caf6f4b841415e4953",
+                    "01928364ab6efa28df1ccf54bb69f55f8f01af0991253b7e62bbb0f4b4dfd1aa",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7c88b3a18d05ddc7ac3ff525ad294ba0b50a410945dc571ed6248b25d95cf934",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "104850fbe8dc2288b4b8748e6ec7f28047f8d381a80df4e0422daff79bbc47cf"
+            }
+        ]
+    }
+}

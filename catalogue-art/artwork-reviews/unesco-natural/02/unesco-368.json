@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-368",
+    "svgSha256": "b0d732eb0780d8bc66adad9b5807bd86dd108c080f99f5096636f146ec49da60",
+    "placeSha256": "6bd1153b6352313a4bcb11663017a69f4c619b471c6100738c48afc54057aa99",
+    "briefSha256": "3a1b3f9dec7e2598082012b4815559b9bff172d9826d1f736c75a66a57fe0f79",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "125169cd2c5591af07295392d0e7185a85712185e7608b53861c8c43ac89964e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5740072202166066,
+        "nearestArtKey": "sight-fuji",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "male regent bowerbird with golden crown and nape",
+            "bright wing patch and long dark tail",
+            "feet clasping a branch"
+        ],
+        "notes": "Gold crown and nape match the wing patch. Two feet meet the branch and a long dark-centered tail extends below it.",
+        "inputBinding": [
+            "b0d732eb0780d8bc66adad9b5807bd86dd108c080f99f5096636f146ec49da60",
+            "6bd1153b6352313a4bcb11663017a69f4c619b471c6100738c48afc54057aa99",
+            "3a1b3f9dec7e2598082012b4815559b9bff172d9826d1f736c75a66a57fe0f79",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "125169cd2c5591af07295392d0e7185a85712185e7608b53861c8c43ac89964e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "short deep Thylacoleo skull with gaping jaw and opposed incisor tips",
+                    "two lobes of a dune lake divided by a wooded point",
+                    "male regent bowerbird with golden crown and nape",
+                    "three sandstone towers joined at the base",
+                    "stepped Mount Lidgbird beside flat-topped Mount Gower"
+                ],
+                "selectedCandidate": "male regent bowerbird with golden crown and nape",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "male regent bowerbird with golden crown and nape",
+                "inputBinding": [
+                    "b0d732eb0780d8bc66adad9b5807bd86dd108c080f99f5096636f146ec49da60",
+                    "6bd1153b6352313a4bcb11663017a69f4c619b471c6100738c48afc54057aa99",
+                    "3a1b3f9dec7e2598082012b4815559b9bff172d9826d1f736c75a66a57fe0f79",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "125169cd2c5591af07295392d0e7185a85712185e7608b53861c8c43ac89964e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5e4ec64aae1fe39d718628b3c2f05ebeb36f37d7b4e285ee3e4ca4f109678d40"
+            }
+        ]
+    }
+}

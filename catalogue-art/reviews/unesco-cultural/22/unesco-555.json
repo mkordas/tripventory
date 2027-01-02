@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-555",
+  "placeSha256": "11ad1024815e89da67bab854af3db07aa986b4be61fdbf389056eebb1f9e7cd1",
+  "briefSha256": "7f3b3b813954943c9bcb6d58bb8c49b1ef4cc65d40664dcd481eaa83a3114b52",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "555-002",
+    "rationale": "Hovgården (555-002) — The royal cemetery of Hovgården shapes the island pasture above Mälaren."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hovg%C3%A5rden_Adels%C3%B6_2012a.jpg",
+      "title": "Hovgården Adelsö 2012a.jpg",
+      "author": "Holger.Ellgaard",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Hovgården Adelsö 2012a.jpg — Holger.Ellgaard, CC BY-SA 3.0",
+      "features": [
+        "cluster of rounded grass burial mounds",
+        "island pasture falling towards a lake",
+        "scattered shrubs on the crests"
+      ],
+      "representativeComponent": "Hovgården (555-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "555-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kungsh%C3%B6garna_Adels%C3%B6_48_2_September_2013_03.jpg",
+      "title": "Kungshögarna Adelsö 48 2 September 2013 03.jpg",
+      "author": "Arild Vågen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kungshögarna Adelsö 48 2 September 2013 03.jpg — Arild Vågen, CC BY-SA 3.0",
+      "features": [
+        "cluster of rounded grass burial mounds",
+        "scattered shrubs on the crests"
+      ],
+      "representativeComponent": "Hovgården (555-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "555-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hovg%C3%A5rden_Royal_Tumuli_%26_Adels%C3%B6_Church_2009.jpg",
+      "title": "Hovgården Royal Tumuli & Adelsö Church 2009.jpg",
+      "author": "Jacob Truedson Demitz",
+      "licence": "Public Domain",
+      "attribution": "Hovgården Royal Tumuli & Adelsö Church 2009.jpg — Jacob Truedson Demitz, Public domain",
+      "features": [
+        "cluster of rounded grass burial mounds",
+        "scattered shrubs on the crests"
+      ],
+      "representativeComponent": "Hovgården (555-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "555-002"
+    }
+  ]
+}

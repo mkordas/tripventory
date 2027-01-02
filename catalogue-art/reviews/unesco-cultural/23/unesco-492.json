@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-492",
+  "placeSha256": "cc87648ebec1710e95a5f2653eb380a939a2f63c888a02fda5b4e472770b5645",
+  "briefSha256": "b5cafe35d3542e141cdfbea5c38e6bb0ea7178072b4866eb2113f4070cf3b912",
+  "author": "Codex /root/south37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Taos_Pueblo_2017-05-05.jpg",
+      "title": "Taos Pueblo 2017-05-05.jpg",
+      "author": "John Mackenzie Burke",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Taos Pueblo 2017-05-05.jpg — John Mackenzie Burke, CC BY-SA 4.0",
+      "features": [
+        "stepped red adobe dwellings",
+        "exposed timber beam ends"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:TaosLadder.jpg",
+      "title": "TaosLadder.jpg",
+      "author": "John Robin",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "TaosLadder.jpg — John Robin, CC BY-SA 4.0",
+      "features": [
+        "exposed timber beam ends",
+        "leaning wooden ladder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

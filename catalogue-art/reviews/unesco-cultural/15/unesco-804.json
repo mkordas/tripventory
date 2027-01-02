@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-804",
+  "placeSha256": "744f644e1b82136c7e35e50fa299312bf966efc815f949a2efc94b35fff96a1b",
+  "briefSha256": "a1d50484a72a616359e1eb818a4ca184e40ac01db80bcf268702798d2f3dc332",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "804-001",
+    "rationale": "Palau de la Música Catalana (804-001) — At the Palau de la Música Catalana sculpture and tile interrupt the red brickwork."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palau_m%C3%BAsica_catalana_exterior.jpg",
+      "title": "Palau música catalana exterior.jpg",
+      "author": "Doomuu",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Palau música catalana exterior.jpg — Doomuu, CC BY-SA 4.0",
+      "features": [
+        "red brick corner with a projecting pale sculpture group",
+        "patterned columns",
+        "arched openings"
+      ],
+      "representativeComponent": "Palau de la Música Catalana (804-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "804-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Modernisme.jpg",
+      "title": "Modernisme.jpg",
+      "author": "Jaume Meneses",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Modernisme.jpg — Jaume Meneses, CC BY-SA 2.0",
+      "features": [
+        "red brick corner with a projecting pale sculpture group",
+        "arched openings"
+      ],
+      "representativeComponent": "Palau de la Música Catalana (804-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "804-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DiM_PalaudelaMusica_6345.jpg",
+      "title": "DiM PalaudelaMusica 6345.jpg",
+      "author": "Amadalvarez",
+      "licence": "CC BY 3.0",
+      "attribution": "DiM PalaudelaMusica 6345.jpg — Amadalvarez, CC BY 3.0",
+      "features": [
+        "patterned columns"
+      ],
+      "representativeComponent": "Palau de la Música Catalana (804-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "804-001"
+    }
+  ]
+}

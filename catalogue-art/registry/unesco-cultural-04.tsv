@@ -1,43 +1,43 @@
 # Living Atlas place-art registry shard unesco-cultural/04 (TV-812; ticket TV-848).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-837	837	unesco-cultural/04	false	BRIEFED		
-unesco-1058	1058	unesco-cultural/04	false	BRIEFED		
-unesco-1401	1401	unesco-cultural/04	false	BRIEFED		
-unesco-750	750	unesco-cultural/04	false	BRIEFED		
-unesco-1207	1207	unesco-cultural/04	false	BRIEFED		
-unesco-1537	1537	unesco-cultural/04	false	BRIEFED		
-unesco-434	434	unesco-cultural/04	false	BRIEFED		
-unesco-433	433	unesco-cultural/04	false	BRIEFED		
-unesco-1010	1010	unesco-cultural/04	false	BRIEFED		
-unesco-1687	1687	unesco-cultural/04	false	BRIEFED		
-unesco-1433	1433	unesco-cultural/04	false	BRIEFED		
-unesco-1565	1565	unesco-cultural/04	false	BRIEFED		
-unesco-1492	1492	unesco-cultural/04	false	BRIEFED		
-unesco-1749	1749	unesco-cultural/04	false	BRIEFED		
-unesco-1809	1809	unesco-cultural/04	false	BRIEFED		
-unesco-1402	1402	unesco-cultural/04	false	BRIEFED		
-unesco-1563	1563	unesco-cultural/04	false	BRIEFED		
-unesco-1329	1329	unesco-cultural/04	false	BRIEFED		
-unesco-1293	1293	unesco-cultural/04	false	BRIEFED		
-unesco-1361	1361	unesco-cultural/04	false	BRIEFED		
-unesco-1472	1472	unesco-cultural/04	false	BRIEFED		
-unesco-1712	1712	unesco-cultural/04	false	BRIEFED		
-unesco-1619	1619	unesco-cultural/04	false	BRIEFED		
-unesco-1073	1073	unesco-cultural/04	false	BRIEFED		
-sight-pyramids-of-meroe	pyramids-of-meroe	unesco-cultural/04	false	BRIEFED		
-unesco-21	21	unesco-cultural/04	false	BRIEFED		
-unesco-22	22	unesco-cultural/04	false	BRIEFED		
-unesco-20	20	unesco-cultural/04	false	BRIEFED		
-unesco-1348	1348	unesco-cultural/04	false	BRIEFED		
-unesco-1229	1229	unesco-cultural/04	false	BRIEFED		
-unesco-23	23	unesco-cultural/04	false	BRIEFED		
-unesco-38	38	unesco-cultural/04	false	BRIEFED		
-unesco-1640	1640	unesco-cultural/04	false	BRIEFED		
-unesco-794	794	unesco-cultural/04	false	BRIEFED		
-unesco-499	499	unesco-cultural/04	false	BRIEFED		
-unesco-498	498	unesco-cultural/04	false	BRIEFED		
-unesco-36	36	unesco-cultural/04	false	BRIEFED		
-unesco-332	332	unesco-cultural/04	false	BRIEFED		
-sight-carthage	carthage	unesco-cultural/04	false	BRIEFED		
-unesco-1769	1769	unesco-cultural/04	false	BRIEFED		
+unesco-837	837	unesco-cultural/04	false	REVIEWED	ecb5aba951fe9dce1bdf5eafa16b421477571c8d599f2a8c701067d86b0e6f8c	
+unesco-1058	1058	unesco-cultural/04	false	REVIEWED	bb6ec9d8141a42afe073b7f65a7cb93f3f732ca37fa9524bc340a910db94bd1f	
+unesco-1401	1401	unesco-cultural/04	false	REVIEWED	b1f8371c67e745f29ff1677a5eeb325532fbbde88b43e04ff5789736d51d6af5	
+unesco-750	750	unesco-cultural/04	false	REVIEWED	40ac34eca22e4167b4272c2040bbd31a7dede3335e1ed2baac28777b8789d0b0	
+unesco-1207	1207	unesco-cultural/04	false	REVIEWED	5da8f99eee64e943372013e112c5a4170b58e672e322574903f1006f8cb710bf	
+unesco-1537	1537	unesco-cultural/04	false	REVIEWED	22c2b5bbea13f7aa9749f71a8fcf12e186d1b551072ddd6c768eee082c83bb6e	
+unesco-434	434	unesco-cultural/04	false	REVIEWED	22273fe0d978d5da9f83b4aa306ac1712c1046f31f03e31ce4b65c0cf9629d5e	
+unesco-433	433	unesco-cultural/04	false	REVIEWED	f37d72ef51c877abd1ef2e6339ded5f2d47f171cad7a979a64088fb692116119	
+unesco-1010	1010	unesco-cultural/04	false	REVIEWED	145902b28d6091f30462a3b1fba8c0b61514384e7fa29b21f86dd2e25f92691f	
+unesco-1687	1687	unesco-cultural/04	false	REVIEWED	77b351b27f2dec42f148c05be69e7b00cc888661361fa1967f50338f69a15627	
+unesco-1433	1433	unesco-cultural/04	false	REVIEWED	17cf46da1d617307297a05903dfb499101bc98202cc5eb495959c04794114aab	
+unesco-1565	1565	unesco-cultural/04	false	REVIEWED	a637f5cf7cf3d203733e2ef4e83f333a1e97f38ab97133febbd316fdd0ab964d	
+unesco-1492	1492	unesco-cultural/04	false	REVIEWED	21b660858345889c7931429888fb39033840ed7be1870d61ca4564ebef17af16	
+unesco-1749	1749	unesco-cultural/04	false	REVIEWED	f0bfe53d8fd390c62eac1d64d190f35107dbe518e06914d8f13c875dc10c04f7	
+unesco-1809	1809	unesco-cultural/04	false	REVIEWED	62fa42d20341a7b85e4efe8bdba67038bf4317321194b8a838ad5e25fe6fa103	
+unesco-1402	1402	unesco-cultural/04	false	REVIEWED	757dcb27ce172e93a1dd73ddf9024349ba88ec3c5c10e2c24aee87851f25e4ae	
+unesco-1563	1563	unesco-cultural/04	false	REVIEWED	aabe7a5ded13236b1dcb7693a6f8a6f7c6fea29031851a509fe71dd5d5796df0	
+unesco-1329	1329	unesco-cultural/04	false	REVIEWED	024ae8cc6c6e9730e19552b5e2f976d0d0d6b52e0a7d5ec2137986b881032e99	
+unesco-1293	1293	unesco-cultural/04	false	REVIEWED	06e2bc76835c971e7f7a101870c9c0e2dc36ddb4e4acad2089ea942797259058	
+unesco-1361	1361	unesco-cultural/04	false	REVIEWED	974607970fd4c75d8dc4cda16f3ecd79b448e72aa0ef2c91ed837982a3bd2402	
+unesco-1472	1472	unesco-cultural/04	false	REVIEWED	b97a268f3faf3197fc58d8c99c01fb8d9e2a742f21cb4fd9a9d365dd332ce46d	
+unesco-1712	1712	unesco-cultural/04	false	REVIEWED	0df8c36c8bcabd908cb802e71d59942730904064c1aa89a9beb9fa4404685907	
+unesco-1619	1619	unesco-cultural/04	false	REVIEWED	5b44de617479690ce7aeb87e14a260cf71d18b90840048d2f3d01983d193241e	
+unesco-1073	1073	unesco-cultural/04	false	REVIEWED	dcf2d8026909e1e696b919dee4b9fa5880b8c27d6420089ddb5aa0ab0c05870c	
+sight-pyramids-of-meroe	pyramids-of-meroe	unesco-cultural/04	false	REVIEWED	a9e030bfae21f1dae9ee541caa341d5ddc609d54ce70c9b6f229c4995393b627	
+unesco-21	21	unesco-cultural/04	false	REVIEWED	6bbee1197b79c1d643649b622ec0359ed6cf8bd1f22a12eda9569168b1af6b83	
+unesco-22	22	unesco-cultural/04	false	REVIEWED	8500cefb797095ce2e5d38fc002d594239c937d03f68d33e18855fc123e8e646	
+unesco-20	20	unesco-cultural/04	false	REVIEWED	f5c0496c96cd691e23dfd42066650a2d61be3884edfae509e47a06108610399a	
+unesco-1348	1348	unesco-cultural/04	false	REVIEWED	a266c4833b7380cda1eb38a22fd5947b61097a709c4d9d49379b4b31e76709e0	
+unesco-1229	1229	unesco-cultural/04	false	REVIEWED	a26e3c84533fa6a749fb01b3eb17d3db976c75b676d06d3916f171dfa194e72f	
+unesco-23	23	unesco-cultural/04	false	REVIEWED	cf0dca80ebc0b5a1927fa87a0a260b3529b965eb8758035296ed9cbadd45f3ab	
+unesco-38	38	unesco-cultural/04	false	REVIEWED	63f57859aaa85d8f9265aebd9b3671fbb2b5f44f00e0163c93bda29d4fe851eb	
+unesco-1640	1640	unesco-cultural/04	false	REVIEWED	6a8030acf8e28c65147efd88f2c61e78730c3412f2cda1abbf95bd9135db11da	
+unesco-794	794	unesco-cultural/04	false	REVIEWED	366f8ede90bd3fa238cc1a1058c9112ebb6ce0a8c08665507b54c7a036bdc14b	
+unesco-499	499	unesco-cultural/04	false	REVIEWED	72af3b847fc8bda161af59e72dc65a1fc121ba839a8671ef87c83997ac398e23	
+unesco-498	498	unesco-cultural/04	false	REVIEWED	d89c3ec99f28e1185b6c9bbe0af55b649ae40433ed03c62e2a6d2f5f19841b00	
+unesco-36	36	unesco-cultural/04	false	REVIEWED	9b9f8f8698b46fdbadff1d9ad50807a5c01dfb871be4e91ff1102786391fd87d	
+unesco-332	332	unesco-cultural/04	false	REVIEWED	a994fa1d3fde0c205164024e7fa1ef262db73a1bf014ffacbfbddb4192cdc9b8	
+sight-carthage	carthage	unesco-cultural/04	false	REVIEWED	22efcb1251071bc8809f70102a991d60007166c24e4bed918977d672cca51ab2	
+unesco-1769	1769	unesco-cultural/04	false	REVIEWED	9c8150a81e8cbb2bfa2e608b504c7b87d060715cf2088d6d0e58ea0b35249464	

@@ -15,6 +15,12 @@ run_case() { # name expected files
 }
 
 #        name                 jvm   web   android ios   ui
+run_case "map publication diagnostics only" "false false false false false" $'scripts/map-tiles/check_oidc_claims.py\nscripts/tests/test_map_tiles.py\n.github/workflows/map-tiles.yml'
+run_case "map diagnostics plus product country index" "true true true false true" $'scripts/map-tiles/check_oidc_claims.py\ncomposeApp/src/commonMain/composeResources/files/map/offline_countries.json'
+run_case "map diagnostics plus native source" "true false false true true" $'scripts/tests/test_map_tiles.py\ncomposeApp/src/iosMain/kotlin/Map.kt'
+run_case "map diagnostics plus unclassified generator remains full" "true true true true false" $'scripts/map-tiles/check_oidc_claims.py\nscripts/map-tiles/pack.py'
+run_case "map diagnostics unknown neighbor remains full" "true true true true false" $'scripts/map-tiles/check_oidc_claims.py\nscripts/map-tiles/other.py'
+run_case "classifier with maps cannot prove exact insertion in stdin mode" "true true true true false" $'scripts/ci-changes.sh\nscripts/map-tiles/check_oidc_claims.py\n.github/workflows/map-tiles.yml'
 run_case "Experience validator only" "true false false false false" $'scripts/validate-experience-intelligence.py\nscripts/tests/test_validate_experience_intelligence.py'
 run_case "Experience validator plus backend" "true true false false false" $'scripts/validate-experience-intelligence.py\nbackend/src/main/kotlin/A.kt'
 run_case "Experience validator plus iOS" "true false false true false" $'scripts/tests/test_validate_experience_intelligence.py\niosApp/App.swift'
@@ -539,5 +545,48 @@ check_pr_scope "action definitions on main" "release" push
 if (cd "$tmp" && bash "$root/scripts/ci-pr-checks.sh" missing-base HEAD 2>/dev/null); then
   echo "FAIL catalogue: unknown base accepted"; fail=1
 fi
+
+# Real git diff: the classifier itself is normally broad. Only its initial
+# exact insertion with the publication-only paths is proved by the comparator.
+map_tmp="$(mktemp -d)"
+map_git() { git -C "$map_tmp" "$@"; }
+map_git init -q
+map_git config user.name 'Map selector fixture'
+map_git config user.email 'fixture@example.invalid'
+mkdir -p "$map_tmp/scripts/map-tiles" "$map_tmp/scripts/tests" "$map_tmp/.github/workflows"
+sed '/^# BEGIN map-publication-only routing$/,/^# END map-publication-only routing$/d' "$root/scripts/ci-changes.sh" > "$map_tmp/scripts/ci-changes.sh"
+map_git add -A; map_git commit -qm base
+map_base="$(map_git rev-parse HEAD)"
+cp "$root/scripts/ci-changes.sh" "$map_tmp/scripts/ci-changes.sh"
+printf diagnostic > "$map_tmp/scripts/map-tiles/check_oidc_claims.py"
+printf fixture > "$map_tmp/scripts/tests/test_map_tiles.py"
+printf workflow > "$map_tmp/.github/workflows/map-tiles.yml"
+printf notes > "$map_tmp/scripts/map-tiles/README.md"
+printf fixture > "$map_tmp/scripts/test-ci-changes.sh"
+map_git add -A; map_git commit -qm exact-insertion
+map_tip="$(map_git rev-parse HEAD)"
+check_map_scope() {
+  local name="$1" expected="$2" base="$3" got
+  got="$(cd "$map_tmp" && bash scripts/ci-changes.sh "$base" | sed -E 's/^[a-z]+=//' | paste -sd' ' -)"
+  if [ "$got" = "$expected" ]; then echo "ok   $name"; else echo "FAIL $name: expected '$expected' got '$got'"; fail=1; fi
+}
+check_map_scope 'git-mode map-only classifier insertion' 'false false false false false' "$map_base"
+printf '\n# unrelated selector edit\n' >> "$map_tmp/scripts/ci-changes.sh"
+map_git add -A; map_git commit -qm outside-block
+check_map_scope 'git-mode unrelated selector edit remains broad' 'true true true true false' "$map_base"
+map_git reset -q --hard "$map_tip"
+mkdir -p "$map_tmp/composeApp/src/commonMain/composeResources/files/map"
+printf product > "$map_tmp/composeApp/src/commonMain/composeResources/files/map/offline_countries.json"
+map_git add -A; map_git commit -qm mixed-product
+check_map_scope 'git-mode selector insertion with real product changes remains broad' 'true true true true true' "$map_base"
+map_git reset -q --hard "$map_tip"
+sed '/^# BEGIN map-publication-only routing$/a\
+# unrelated edit inside an already installed block
+' "$map_tmp/scripts/ci-changes.sh" > "$map_tmp/changed"
+mv "$map_tmp/changed" "$map_tmp/scripts/ci-changes.sh"
+printf 'new' >> "$map_tmp/scripts/map-tiles/check_oidc_claims.py"
+map_git add -A; map_git commit -qm future-block-edit
+check_map_scope 'git-mode edits after initial install remain broad' 'true true true true false' "$map_tip"
+rm -rf "$map_tmp"
 
 [ "$fail" -eq 0 ] && echo "all ci-changes cases passed" || { echo "ci-changes tests FAILED" >&2; exit 1; }

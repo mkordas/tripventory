@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1200",
+    "svgSha256": "405c4a981fb14f37cef684431b2f4e4c06e00ebba791766bc5ff0570389bf03f",
+    "placeSha256": "6014f6f8fc775320e3e613ca61943dcd3603b613acbe5aceb7378f841f9d2bb6",
+    "briefSha256": "cd2990d89f1865c21789abd5f4eddbabdac2da1a5143f849abd3748001068db0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "64afd497fbfba15c2e838619a374dd49f5828034edd43e4cac62948e42566ddc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8181818181818182,
+        "nearestArtKey": "unesco-1006",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "fan of stepped limestone seats cut into the slope",
+            "radial aisles converging on an open orchestra",
+            "irregular rocky ledge above the seats"
+        ],
+        "notes": "Curved stepped seats fan out below an uneven rock ledge. Dark radial aisles run toward the open orchestra and foreground rubble.",
+        "inputBinding": [
+            "405c4a981fb14f37cef684431b2f4e4c06e00ebba791766bc5ff0570389bf03f",
+            "6014f6f8fc775320e3e613ca61943dcd3603b613acbe5aceb7378f841f9d2bb6",
+            "cd2990d89f1865c21789abd5f4eddbabdac2da1a5143f849abd3748001068db0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "64afd497fbfba15c2e838619a374dd49f5828034edd43e4cac62948e42566ddc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall central pediment joined by curved shoulders to twin towers",
+                    "fan of stepped limestone seats cut into the slope",
+                    "cluster of red half domes beneath a taller domed bell tower",
+                    "six Doric columns beneath a shallow pediment",
+                    "Roman villa mosaic floor with documented geometric or animal motifs"
+                ],
+                "selectedCandidate": "fan of stepped limestone seats cut into the slope",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "fan of stepped limestone seats cut into the slope",
+                "inputBinding": [
+                    "405c4a981fb14f37cef684431b2f4e4c06e00ebba791766bc5ff0570389bf03f",
+                    "6014f6f8fc775320e3e613ca61943dcd3603b613acbe5aceb7378f841f9d2bb6",
+                    "cd2990d89f1865c21789abd5f4eddbabdac2da1a5143f849abd3748001068db0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "64afd497fbfba15c2e838619a374dd49f5828034edd43e4cac62948e42566ddc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "841924a683a06405372f47f44448817537e463dde7d8bb9560137ea0ae29e0dc"
+            }
+        ]
+    }
+}

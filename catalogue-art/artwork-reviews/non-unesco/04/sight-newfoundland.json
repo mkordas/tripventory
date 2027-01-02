@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-newfoundland",
+    "svgSha256": "9d2b66837635ddd97d31d969213d3fbf0224bb9cfa924692461c5993ca9cdfd0",
+    "placeSha256": "487398032041ea4299998daf6289f00ae6158adc9d254ba3ad04e3a2d5bdfd1c",
+    "briefSha256": "299c35606ed3d3600924243061f0998167aa1d84494a4cc9727c930e8c761b1f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "62cb8901b1823b537adc70e6a1c38ae430528c9d320650117ffe3c176703d82c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8390804597701149,
+        "nearestArtKey": "sight-taklamakan",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "sculpted offshore iceberg",
+            "low rocky Atlantic headland",
+            "small clustered coastal houses"
+        ],
+        "notes": "Clustered gabled houses occupy a low rocky headland. A separate sculpted iceberg with a tall left spur and hollow on the right recalls the offshore Twillingate photograph.",
+        "inputBinding": [
+            "9d2b66837635ddd97d31d969213d3fbf0224bb9cfa924692461c5993ca9cdfd0",
+            "487398032041ea4299998daf6289f00ae6158adc9d254ba3ad04e3a2d5bdfd1c",
+            "299c35606ed3d3600924243061f0998167aa1d84494a4cc9727c930e8c761b1f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "62cb8901b1823b537adc70e6a1c38ae430528c9d320650117ffe3c176703d82c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-eab098ba675f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "large floating icebergs",
+                    "sculpted offshore iceberg",
+                    "steaming geothermal ground",
+                    "steep grass-covered sea cliffs",
+                    "paired Sete Cidades lakes"
+                ],
+                "selectedCandidate": "sculpted offshore iceberg",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "sculpted offshore iceberg",
+                "inputBinding": [
+                    "9d2b66837635ddd97d31d969213d3fbf0224bb9cfa924692461c5993ca9cdfd0",
+                    "487398032041ea4299998daf6289f00ae6158adc9d254ba3ad04e3a2d5bdfd1c",
+                    "299c35606ed3d3600924243061f0998167aa1d84494a4cc9727c930e8c761b1f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "62cb8901b1823b537adc70e6a1c38ae430528c9d320650117ffe3c176703d82c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b326bf18747dce68d8010225be87172da83fdfa82855f2f43fd64cd5e2947a6e"
+            }
+        ]
+    }
+}

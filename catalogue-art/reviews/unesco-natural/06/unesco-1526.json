@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1526",
+  "placeSha256": "6867e62a3a705a8eea90106f73f13c53ea787472e7b7f9ae8a3a6510c8f20641",
+  "briefSha256": "fd82fc29d4abbb3522feb6c5971740bcad1e9a90b346fd875329ab85b0e95526",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ALERCE_O_LAHUAN_-_Parque_Nacional_Los_Alerces_-_Chubut_-_Argentina_-_panoramio.jpg",
+      "title": "ALERCE O LAHUAN - Parque Nacional Los Alerces - Chubut - Argentina - panoramio.jpg",
+      "author": "littletroll",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "ALERCE O LAHUAN - Parque Nacional Los Alerces - Chubut - Argentina - panoramio.jpg — littletroll, CC BY-SA 3.0",
+      "features": [
+        "massive alerce trunk with long bark furrows",
+        "dense Patagonian woodland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cerro_de_los_tres_picos_-_Parque_Los_Alerces.jpg",
+      "title": "Cerro de los tres picos - Parque Los Alerces.jpg",
+      "author": "TitiNicola",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Cerro de los tres picos - Parque Los Alerces.jpg — TitiNicola, CC BY-SA 4.0",
+      "features": [
+        "glacial lake between mountain shoulders"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Parque_Nacional_Los_Alerces_Argentina_-_panoramio_%281%29.jpg",
+      "title": "Parque Nacional Los Alerces Argentina - panoramio (1).jpg",
+      "author": "Hiroki Ogawa",
+      "licence": "CC BY 3.0",
+      "attribution": "Parque Nacional Los Alerces Argentina - panoramio (1).jpg — Hiroki Ogawa, CC BY 3.0",
+      "features": [
+        "dense Patagonian woodland",
+        "glacial lake between mountain shoulders"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

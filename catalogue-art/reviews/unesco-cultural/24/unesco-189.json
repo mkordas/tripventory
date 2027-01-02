@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-189",
+  "placeSha256": "d50d60488845b89a04db1091c96d0f3006da5511af40093fb58dc41ca63c62f6",
+  "briefSha256": "a9dd04e4adcc7759193db9658ff7a666ac803e0f1063f61f2de2b4885edb4c22",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Convento_de_S%C3%A3o_Francisco_-_Olinda_-_Pernambuco_-_Brasil.jpg",
+      "title": "Convento de São Francisco - Olinda - Pernambuco - Brasil.jpg",
+      "author": "Valdiney Pimenta",
+      "licence": "CC BY 2.0",
+      "attribution": "Convento de São Francisco - Olinda - Pernambuco - Brasil.jpg — Valdiney Pimenta, CC BY 2.0",
+      "features": [
+        "three-arched convent front with one tower on the left",
+        "tiled roofs among palms",
+        "sea beyond the hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Convento_de_S%C3%A3o_Francisco_-_Olinda%2C_Brasil.jpg",
+      "title": "Convento de São Francisco - Olinda, Brasil.jpg",
+      "author": "Prefeitura de Olinda",
+      "licence": "CC BY 2.0",
+      "attribution": "Convento de São Francisco - Olinda, Brasil.jpg — Prefeitura de Olinda, CC BY 2.0",
+      "features": [
+        "three-arched convent front with one tower on the left",
+        "tiled roofs among palms",
+        "sea beyond the hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

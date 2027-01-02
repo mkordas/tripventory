@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1025",
+    "svgSha256": "8d530b5dd3220377dfaae59565ebbf1d879d215364044b2ef7801a77d1b61558",
+    "placeSha256": "96622ef268be3483381f39148a756309b03bf2e6d3b6a962e826de357d77625e",
+    "briefSha256": "1fc6f9bd1ca5956b98cff319a80b2de4c2b802358df92856cbe657ab62510e10",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8fa15ad35132355971699f4b72fa7fcfc88a8877f9a71805e0dfd4bd7cf9aae6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8349282296650717,
+        "nearestArtKey": "sight-rugen",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding tiers of the Hundred Fountains",
+            "projecting mask spouts in greenery",
+            "sprays above the upper channel"
+        ],
+        "notes": "Three projecting masks spill into a channel receding to the left. Green banks separate the tiers and sprays rise above the top ledge.",
+        "inputBinding": [
+            "8d530b5dd3220377dfaae59565ebbf1d879d215364044b2ef7801a77d1b61558",
+            "96622ef268be3483381f39148a756309b03bf2e6d3b6a962e826de357d77625e",
+            "1fc6f9bd1ca5956b98cff319a80b2de4c2b802358df92856cbe657ab62510e10",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8fa15ad35132355971699f4b72fa7fcfc88a8877f9a71805e0dfd4bd7cf9aae6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Villa d'Este, Tivoli",
+                    "Colosseum",
+                    "Etruscan Necropolises of Cerveteri and Tarquinia",
+                    "Villa Adriana (Tivoli)",
+                    "Trevi Fountain"
+                ],
+                "selectedCandidate": "Villa d'Este, Tivoli",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Villa d'Este, Tivoli",
+                "inputBinding": [
+                    "8d530b5dd3220377dfaae59565ebbf1d879d215364044b2ef7801a77d1b61558",
+                    "96622ef268be3483381f39148a756309b03bf2e6d3b6a962e826de357d77625e",
+                    "1fc6f9bd1ca5956b98cff319a80b2de4c2b802358df92856cbe657ab62510e10",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8fa15ad35132355971699f4b72fa7fcfc88a8877f9a71805e0dfd4bd7cf9aae6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "940e7e7cbf8075226d224e3fe63478e8c63fc1829a66c94dd60dda1a4bb016ef"
+            }
+        ]
+    }
+}

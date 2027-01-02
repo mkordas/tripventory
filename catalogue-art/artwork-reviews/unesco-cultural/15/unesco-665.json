@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-665",
+    "svgSha256": "0216abcb34ed6b5d62a6fa4e3ed658c6ad80ffd6e5200427aafaec9fdf4ddaac",
+    "placeSha256": "5a52a37865e4c8bfed61598cfe1a7d648187af7f49b213f44aeb1e41ad3471f5",
+    "briefSha256": "3860de83f8f2e565efa64d7f89eedda9897df6222be318a6c1e28c9646c00cc1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bfc5f34f99c65dad0fc73fc0b8b45f4e1a2c4474daf49205b31ffd76418ea2ec",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east23",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.834319526627219,
+        "nearestArtKey": "sight-yosemite-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch23",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "unequal fortified square towers framing the monastery front",
+            "paired pointed portals",
+            "slender Gothic pinnacles"
+        ],
+        "notes": "The right fortified square tower rises above its counterpart. Two pointed portals sit side by side in the pale screen beneath slender pinnacles.",
+        "inputBinding": [
+            "0216abcb34ed6b5d62a6fa4e3ed658c6ad80ffd6e5200427aafaec9fdf4ddaac",
+            "5a52a37865e4c8bfed61598cfe1a7d648187af7f49b213f44aeb1e41ad3471f5",
+            "3860de83f8f2e565efa64d7f89eedda9897df6222be318a6c1e28c9646c00cc1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bfc5f34f99c65dad0fc73fc0b8b45f4e1a2c4474daf49205b31ffd76418ea2ec",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind23a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-7503f737483a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Royal Monastery of Santa María de Guadalupe",
+                    "Historic City of Toledo",
+                    "Old Town of Cáceres",
+                    "Old Town of Ávila with its Extra-Muros Churches",
+                    "Archaeological Ensemble of Mérida"
+                ],
+                "selectedCandidate": "Royal Monastery of Santa María de Guadalupe",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind23a",
+                "testId": "g4-7503f737483a",
+                "expectedAnswer": "Royal Monastery of Santa María de Guadalupe",
+                "inputBinding": [
+                    "0216abcb34ed6b5d62a6fa4e3ed658c6ad80ffd6e5200427aafaec9fdf4ddaac",
+                    "5a52a37865e4c8bfed61598cfe1a7d648187af7f49b213f44aeb1e41ad3471f5",
+                    "3860de83f8f2e565efa64d7f89eedda9897df6222be318a6c1e28c9646c00cc1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bfc5f34f99c65dad0fc73fc0b8b45f4e1a2c4474daf49205b31ffd76418ea2ec",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "165c9a39de8e5a7e683c7ac818927c1d699445b0ce7d0c1c558476034f4f8445"
+            }
+        ]
+    }
+}

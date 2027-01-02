@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1136",
+    "svgSha256": "341a6a21ca1b23b0cea719cdf15b9d27a91e638b293ffc745059756cccf5d361",
+    "placeSha256": "10f45743338a40973293165daaf62b19e23946f986c0b8829283db6af9a4f9cf",
+    "briefSha256": "9719d85e47d0394a2966c226a0d6280ac340b82b0fb4f0bb43ea963614e6b920",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "414b6c91a32e20c7a926f3189dfa7623fbd32e9cba7a4bfe6e557305c2f0b54a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8479166666666667,
+        "nearestArtKey": "sight-fushimi-inari",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "deep pale square window reveal with fine cross mullions",
+            "leafy garden filling the opening",
+            "exposed dark ceiling beams and low furniture"
+        ],
+        "notes": "The deep light reveal surrounds a cross-divided window filled with foliage. Dark beams lead toward it above low seating and a table.",
+        "inputBinding": [
+            "341a6a21ca1b23b0cea719cdf15b9d27a91e638b293ffc745059756cccf5d361",
+            "10f45743338a40973293165daaf62b19e23946f986c0b8829283db6af9a4f9cf",
+            "9719d85e47d0394a2966c226a0d6280ac340b82b0fb4f0bb43ea963614e6b920",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "414b6c91a32e20c7a926f3189dfa7623fbd32e9cba7a4bfe6e557305c2f0b54a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Teotihuacan",
+                    "Central University City Campus of the Universidad Nacional Autónoma de México (UNAM)",
+                    "Luis Barragán House and Studio",
+                    "Earliest 16th-Century Monasteries on the Slopes of Popocatepetl",
+                    "Historic Centre of Mexico City and Xochimilco"
+                ],
+                "selectedCandidate": "Luis Barragán House and Studio",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "Luis Barragán House and Studio",
+                "inputBinding": [
+                    "341a6a21ca1b23b0cea719cdf15b9d27a91e638b293ffc745059756cccf5d361",
+                    "10f45743338a40973293165daaf62b19e23946f986c0b8829283db6af9a4f9cf",
+                    "9719d85e47d0394a2966c226a0d6280ac340b82b0fb4f0bb43ea963614e6b920",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "414b6c91a32e20c7a926f3189dfa7623fbd32e9cba7a4bfe6e557305c2f0b54a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1bf90c4633c803fc4f74881a1672e838d8405beaa44d09139eff942a1228c210"
+            }
+        ]
+    }
+}

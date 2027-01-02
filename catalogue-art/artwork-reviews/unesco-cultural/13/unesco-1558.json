@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1558",
+    "svgSha256": "ef9225778804587d396eadf49b321e8efe3f99250f88cf24bc6ac84e0cff4cab",
+    "placeSha256": "f65555a80f8804d321b65edd1f6dc9010d4c859f6a6718d6ee7a8a4a74c9d532",
+    "briefSha256": "199ee5275e3b3b4ca4b34a8d013aa67162102618ad52edc23dfd52b1a89cc2ed",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "271a388b60cacb5f2ecdda604d17efbda6b2e68c3cd5ddd3d92168397a8721c5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.815347721822542,
+        "nearestArtKey": "unesco-1413",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "slender banded chimney rising behind a clipped corner",
+            "three rows of rectangular upper windows",
+            "arched ground-floor openings"
+        ],
+        "notes": "A single striped chimney rises behind the clipped corner. Three levels of rectangular windows contrast with the arched ground floor.",
+        "inputBinding": [
+            "ef9225778804587d396eadf49b321e8efe3f99250f88cf24bc6ac84e0cff4cab",
+            "f65555a80f8804d321b65edd1f6dc9010d4c859f6a6718d6ee7a8a4a74c9d532",
+            "199ee5275e3b3b4ca4b34a8d013aa67162102618ad52edc23dfd52b1a89cc2ed",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "271a388b60cacb5f2ecdda604d17efbda6b2e68c3cd5ddd3d92168397a8721c5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad2dd4f0098b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three concave tent roofs with a taller middle peak",
+                    "open mine headframe with inclined braces",
+                    "slender banded chimney rising behind a clipped corner",
+                    "Gothic Old Town Bridge Tower with a tall roof and corner turrets",
+                    "St. Vitus Cathedral spires above long palace ridge"
+                ],
+                "selectedCandidate": "slender banded chimney rising behind a clipped corner",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "slender banded chimney rising behind a clipped corner",
+                "inputBinding": [
+                    "ef9225778804587d396eadf49b321e8efe3f99250f88cf24bc6ac84e0cff4cab",
+                    "f65555a80f8804d321b65edd1f6dc9010d4c859f6a6718d6ee7a8a4a74c9d532",
+                    "199ee5275e3b3b4ca4b34a8d013aa67162102618ad52edc23dfd52b1a89cc2ed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "271a388b60cacb5f2ecdda604d17efbda6b2e68c3cd5ddd3d92168397a8721c5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6df3feffbc51de9e85024c563e6aab90ff87544d21103970623923375da3ea2f"
+            }
+        ]
+    }
+}

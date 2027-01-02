@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1133",
+    "svgSha256": "0dc6e7fd7f4b39af77174bfcd6e5cdecd80393ba7df4f2d2f868bdefcf840506",
+    "placeSha256": "83faf349bf733feb74d1a75a283d5ce0780fa7c4ce14f3c257b53a975fcb6d00",
+    "briefSha256": "610ca437ae6454c67a9b91208fab7a22219f1158bb995772ec25d9b10a8fc000",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "745699873317c952a010d76920cf8f3db96c6c987587bdf5798f3a214696e465",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west30",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5979899497487438,
+        "nearestArtKey": "unesco-1597",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch30",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall smooth beech trunks rising into leafy crowns",
+            "fallen wood crossing the forest floor"
+        ],
+        "notes": "Smooth pale trunks fork under green crowns. A fallen log crosses the gap diagonally on the forest floor.",
+        "inputBinding": [
+            "0dc6e7fd7f4b39af77174bfcd6e5cdecd80393ba7df4f2d2f868bdefcf840506",
+            "83faf349bf733feb74d1a75a283d5ce0780fa7c4ce14f3c257b53a975fcb6d00",
+            "610ca437ae6454c67a9b91208fab7a22219f1158bb995772ec25d9b10a8fc000",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "745699873317c952a010d76920cf8f3db96c6c987587bdf5798f3a214696e465",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind30b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-be14387c73e1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "large stalactite gallery",
+                    "low dark opening beneath an uneven limestone roof",
+                    "cylindrical summit shelter",
+                    "stepped turquoise lakes",
+                    "tall smooth beech trunks rising into leafy crowns"
+                ],
+                "selectedCandidate": "tall smooth beech trunks rising into leafy crowns",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind30b",
+                "testId": "g4-be14387c73e1",
+                "expectedAnswer": "tall smooth beech trunks rising into leafy crowns",
+                "inputBinding": [
+                    "0dc6e7fd7f4b39af77174bfcd6e5cdecd80393ba7df4f2d2f868bdefcf840506",
+                    "83faf349bf733feb74d1a75a283d5ce0780fa7c4ce14f3c257b53a975fcb6d00",
+                    "610ca437ae6454c67a9b91208fab7a22219f1158bb995772ec25d9b10a8fc000",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "745699873317c952a010d76920cf8f3db96c6c987587bdf5798f3a214696e465",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "041056b1236727334c0a189be569d46ae1e3c540b01643c3c40813c60ac00faa"
+            }
+        ]
+    }
+}

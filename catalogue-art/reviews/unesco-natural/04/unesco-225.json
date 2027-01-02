@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-225",
+  "placeSha256": "c7e8f112909a32481ad8931cc7a2b154257219d48ae6e8ff99b5d0d6aedb6127",
+  "briefSha256": "12d9d3c5d5625ddc7e2e8c807a1a505f9787cfd0d3a080781390fc80f621397c",
+  "author": "Codex /root/west30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vihren_Pirin_IMG_8794.jpg",
+      "title": "Vihren Pirin IMG 8794.jpg",
+      "author": "Dido3",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vihren Pirin IMG 8794.jpg — Dido3, CC BY-SA 4.0",
+      "features": [
+        "pale marble summit of Vihren",
+        "deep ribs on the tawny face",
+        "dark conifers below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vihren_Peak.jpg",
+      "title": "Vihren Peak.jpg",
+      "author": "DanailVasilev",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vihren Peak.jpg — DanailVasilev, CC BY-SA 4.0",
+      "features": [
+        "pale marble summit of Vihren",
+        "dark conifers below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vihren_Pirin_IMG_8898.jpg",
+      "title": "Vihren Pirin IMG 8898.jpg",
+      "author": "Dido3",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Vihren Pirin IMG 8898.jpg — Dido3, CC BY-SA 4.0",
+      "features": [
+        "pale marble summit of Vihren",
+        "deep ribs on the tawny face"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

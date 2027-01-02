@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-162",
+  "placeSha256": "bd8a883e66378fccee6fec12085a4501709117565a20dc6120f0e6786fe92769",
+  "briefSha256": "e2e1a57a0dcdbcda3521c357a5a3c4131d3630a325ee084190348c24b402698b",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:0_Amiens_-_Cath%C3%A9drale_Notre-Dame_%281%29.JPG",
+      "title": "0 Amiens - Cathédrale Notre-Dame (1).JPG",
+      "author": "Jean-Pol GRANDMONT",
+      "licence": "CC BY 3.0",
+      "attribution": "0 Amiens - Cathédrale Notre-Dame (1).JPG — Jean-Pol GRANDMONT, CC BY 3.0",
+      "features": [
+        "unequal open west towers with the left taller",
+        "large central rose between paired belfry openings",
+        "three deep pointed portals with a larger middle arch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amiens_cath%C3%A9drale10.JPG",
+      "title": "Amiens cathédrale10.JPG",
+      "author": "Welleschik",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Amiens cathédrale10.JPG — Welleschik, CC BY-SA 3.0",
+      "features": [
+        "three deep pointed portals with a larger middle arch"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

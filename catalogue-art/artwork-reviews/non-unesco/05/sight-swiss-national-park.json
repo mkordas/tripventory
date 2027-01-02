@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-swiss-national-park",
+    "svgSha256": "528495226b0769750dd6a407a9a5d473cbd69d87f8ab871dae33fd5602559f91",
+    "placeSha256": "ac6ea6ce64aa507237ab49a2790b69d7ab82a4f9da5b4c35caea805351c0f860",
+    "briefSha256": "8bfe48a185aa17cc9d30bc58fcbf909771b59e9ff525c7fa464af6deab51bc9b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "84697655e60bb76b351ffeb6fc8008bb38ef1715e8f7093e5a87e23ec518d5b1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/alps5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7382198952879581,
+        "nearestArtKey": "sight-gasherbrum-ii",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "ibex with long backward-curving horns",
+            "steep high valley",
+            "rocky slope"
+        ],
+        "notes": "Two long ridged horns sweep backwards over the ibex. Its feet stand on broken rock between steep valley walls.",
+        "inputBinding": [
+            "528495226b0769750dd6a407a9a5d473cbd69d87f8ab871dae33fd5602559f91",
+            "ac6ea6ce64aa507237ab49a2790b69d7ab82a4f9da5b4c35caea805351c0f860",
+            "8bfe48a185aa17cc9d30bc58fcbf909771b59e9ff525c7fa464af6deab51bc9b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "84697655e60bb76b351ffeb6fc8008bb38ef1715e8f7093e5a87e23ec518d5b1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Swiss National Park",
+                    "Swiss Alps Jungfrau-Aletsch",
+                    "Swiss Tectonic Arena Sardona",
+                    "Monte San Giorgio",
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+                ],
+                "selectedCandidate": "Swiss National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Swiss National Park",
+                "inputBinding": [
+                    "528495226b0769750dd6a407a9a5d473cbd69d87f8ab871dae33fd5602559f91",
+                    "ac6ea6ce64aa507237ab49a2790b69d7ab82a4f9da5b4c35caea805351c0f860",
+                    "8bfe48a185aa17cc9d30bc58fcbf909771b59e9ff525c7fa464af6deab51bc9b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "84697655e60bb76b351ffeb6fc8008bb38ef1715e8f7093e5a87e23ec518d5b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a368df28856e086757a4bf2f3b910f05406df835b310e8833a900a1555485f28"
+            }
+        ]
+    }
+}

@@ -1,0 +1,77 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1203",
+    "svgSha256": "8d49e7b9c0858adcd202f3467bf10a41877ffd78fce65bc7e9cca19a722d670a",
+    "placeSha256": "53269fe496ef0a9eb6c87a14917eab36b0274b359146208beb96cfd8e7a2a403",
+    "briefSha256": "23d465aa5e5d86b79fc4e0078a83f43905e1ad7ec829dbf729bf060431fd5246",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0a042e2499e98fba5c1d04a83d3cbf51882f36867e61e73942f0d26a5f832bf1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6535796766743649,
+        "nearestArtKey": "sight-trevi-fountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "sambar stag with large spreading ears",
+            "slender forked antlers and dark shaggy neck",
+            "dense grass tussocks",
+            "misty forest edge"
+        ],
+        "notes": "Broad ears and fine forked antlers spread above a dark shaggy throat. Dense grass fills the foreground and a gray mist band crosses the green forest edge in both views.",
+        "inputBinding": [
+            "8d49e7b9c0858adcd202f3467bf10a41877ffd78fce65bc7e9cca19a722d670a",
+            "53269fe496ef0a9eb6c87a14917eab36b0274b359146208beb96cfd8e7a2a403",
+            "23d465aa5e5d86b79fc4e0078a83f43905e1ad7ec829dbf729bf060431fd5246",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0a042e2499e98fba5c1d04a83d3cbf51882f36867e61e73942f0d26a5f832bf1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Sri Lanka blue magpie with long pale-tipped tail",
+                    "spotted deer with raised ears",
+                    "Nilgiri tahr with short swept horns",
+                    "sambar stag with large spreading ears",
+                    "striped Bengal tiger with a long curved tail"
+                ],
+                "selectedCandidate": "sambar stag with large spreading ears",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "sambar stag with large spreading ears",
+                "inputBinding": [
+                    "8d49e7b9c0858adcd202f3467bf10a41877ffd78fce65bc7e9cca19a722d670a",
+                    "53269fe496ef0a9eb6c87a14917eab36b0274b359146208beb96cfd8e7a2a403",
+                    "23d465aa5e5d86b79fc4e0078a83f43905e1ad7ec829dbf729bf060431fd5246",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0a042e2499e98fba5c1d04a83d3cbf51882f36867e61e73942f0d26a5f832bf1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d1459c4d03006ff91e56df4bb6f2a581019cb9a773b9435e1d51b89487f849e0"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-899",
+    "svgSha256": "1469778b7fee6f341334192e8b248801d608c4ed1de30d0758588a2dbcaf095e",
+    "placeSha256": "b1f4147e8a4e5272ffae9f7346a249cefeb803c0527e6681747c461f7c441f2c",
+    "briefSha256": "e5a4250a63a51e99e7c07ffd3305e4eb6d91203e5e239a664ec3a9a1013bf330",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d0eda3e9a5136df46a06c848ebb362e6f9d6f3afb535a4b4e53567efa2a371b2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.821505376344086,
+        "nearestArtKey": "unesco-201",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rectangular fields cut by straight ditches",
+            "crossing farm roads",
+            "tree avenue beside a pitched farmhouse"
+        ],
+        "notes": "A continuous pale crossroad meets the tree-lined avenue in the foreground. Straight blue ditches divide rectangular fields beside the pitched farmhouse.",
+        "inputBinding": [
+            "1469778b7fee6f341334192e8b248801d608c4ed1de30d0758588a2dbcaf095e",
+            "b1f4147e8a4e5272ffae9f7346a249cefeb803c0527e6681747c461f7c441f2c",
+            "e5a4250a63a51e99e7c07ffd3305e4eb6d91203e5e239a664ec3a9a1013bf330",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d0eda3e9a5136df46a06c848ebb362e6f9d6f3afb535a4b4e53567efa2a371b2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Seventeenth-Century Canal Ring Area of Amsterdam inside the Singelgracht",
+                    "Droogmakerij de Beemster (Beemster Polder)",
+                    "Schokland and Surroundings",
+                    "Rietveld Schröderhuis (Rietveld Schröder House)",
+                    "Dutch Water Defence Lines"
+                ],
+                "selectedCandidate": "Droogmakerij de Beemster (Beemster Polder)",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "Droogmakerij de Beemster (Beemster Polder)",
+                "inputBinding": [
+                    "1469778b7fee6f341334192e8b248801d608c4ed1de30d0758588a2dbcaf095e",
+                    "b1f4147e8a4e5272ffae9f7346a249cefeb803c0527e6681747c461f7c441f2c",
+                    "e5a4250a63a51e99e7c07ffd3305e4eb6d91203e5e239a664ec3a9a1013bf330",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d0eda3e9a5136df46a06c848ebb362e6f9d6f3afb535a4b4e53567efa2a371b2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "12f2fac215545c5faa1e692edcbff7fb1bfd76eeb52c24dd95bb7dbabb7cd38e"
+            }
+        ]
+    }
+}

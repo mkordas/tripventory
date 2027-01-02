@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-bora-bora",
+  "placeSha256": "bc5723fe42b06ffca2845e6b52d85e8e148a2b901c072cbc3e8b8de0a17b7d3d",
+  "briefSha256": "05deabf4102136f0d8a8e18b74bba22c3ce5a5bd07a0225028c952aff22d12bb",
+  "author": "Codex /root/isles4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Otemanu_Bora_Bora.jpg",
+      "title": "Mount Otemanu Bora Bora.jpg",
+      "author": "Athos33320",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mount Otemanu Bora Bora.jpg — Athos33320, CC BY-SA 4.0",
+      "features": [
+        "craggy crown of Mount Otemanu"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:DL2A_Four_Seasons_Bora_Bora_20.jpg",
+      "title": "DL2A Four Seasons Bora Bora 20.jpg",
+      "author": "Didierlefort",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "DL2A Four Seasons Bora Bora 20.jpg — Didierlefort, CC BY-SA 3.0",
+      "features": [
+        "low reef islet edging a turquoise lagoon",
+        "curved jetty of overwater bungalows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Borabora-LeMeridien-Aerial2-HD.jpg",
+      "title": "Borabora-LeMeridien-Aerial2-HD.jpg",
+      "author": "Didierlefort",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Borabora-LeMeridien-Aerial2-HD.jpg — Didierlefort, CC BY-SA 3.0",
+      "features": [
+        "low reef islet edging a turquoise lagoon",
+        "curved jetty of overwater bungalows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

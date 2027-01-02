@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1459",
+    "svgSha256": "6290f301189e7ffc40c088670443f7697b75736b135769e80031c2ef97c5015e",
+    "placeSha256": "34378983971b4f490e81f4e6ff35b468b2225d53d5c49e313c98597490356f05",
+    "briefSha256": "e69dc9e4000493c9a0cd085d054f8aee0ef40f4730bca59abd31addd641dac93",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "477899920c0cbf7ba4114b3b63dc0ad6ec90f15571e33c6d10b204e4100001ee",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8148148148148148,
+        "nearestArtKey": "unesco-1406",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "straight coastal Inka road narrowing to a distant opening",
+            "high eroded earthen wall edges",
+            "fitted stone courses at the foot"
+        ],
+        "notes": "The straight track converges on a small bright opening. Broken earthen crests rise over staggered stone courses on both sides.",
+        "inputBinding": [
+            "6290f301189e7ffc40c088670443f7697b75736b135769e80031c2ef97c5015e",
+            "34378983971b4f490e81f4e6ff35b468b2225d53d5c49e313c98597490356f05",
+            "e69dc9e4000493c9a0cd085d054f8aee0ef40f4730bca59abd31addd641dac93",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "477899920c0cbf7ba4114b3b63dc0ad6ec90f15571e33c6d10b204e4100001ee",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "straight coastal Inka road narrowing to a distant opening",
+                    "massive tightly fitted Inca polygonal stone wall",
+                    "white sillar volcanic-stone archways and cathedral facade",
+                    "steep Huayna Picchu peak above stepped Inca terraces",
+                    "continuous hummingbird geoglyph outline"
+                ],
+                "selectedCandidate": "straight coastal Inka road narrowing to a distant opening",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "straight coastal Inka road narrowing to a distant opening",
+                "inputBinding": [
+                    "6290f301189e7ffc40c088670443f7697b75736b135769e80031c2ef97c5015e",
+                    "34378983971b4f490e81f4e6ff35b468b2225d53d5c49e313c98597490356f05",
+                    "e69dc9e4000493c9a0cd085d054f8aee0ef40f4730bca59abd31addd641dac93",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "477899920c0cbf7ba4114b3b63dc0ad6ec90f15571e33c6d10b204e4100001ee",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "075f51c1354a70b39064cfd9f8592cc0338e562ac279edacd877876e36d49264"
+            }
+        ]
+    }
+}

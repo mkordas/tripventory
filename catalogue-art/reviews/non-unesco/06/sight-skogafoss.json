@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-skogafoss",
+  "placeSha256": "9d43d2096f8beee36590772f55fedb48e72db046b058d39e9c0dee8385cfc4be",
+  "briefSha256": "fcacbaf40d1009679e1cf74baa5d535076be109eb4873d801182bc20add875dd",
+  "author": "Codex /root/ice6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2008-05-24_35_Sk%C3%B3gafoss.jpg",
+      "title": "2008-05-24 35 Skógafoss.jpg",
+      "author": "Hansueli Krapf",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "2008-05-24 35 Skógafoss.jpg — Hansueli Krapf, CC BY-SA 3.0",
+      "features": [
+        "rectangular waterfall",
+        "straight lip between dark cliffs",
+        "mist at the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Earth%27s_Hair_-_Flickr_-_FerTravelPhoto.jpg",
+      "title": "Earth's Hair - Flickr - FerTravelPhoto.jpg",
+      "author": "Fernando Garcia from Bogota, Colombia",
+      "licence": "CC BY 2.0",
+      "attribution": "Earth's Hair - Flickr - FerTravelPhoto.jpg — Fernando Garcia from Bogota, Colombia, CC BY 2.0",
+      "features": [
+        "rectangular waterfall",
+        "straight lip between dark cliffs",
+        "mist at the base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

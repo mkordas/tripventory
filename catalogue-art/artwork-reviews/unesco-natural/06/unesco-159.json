@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-159",
+    "svgSha256": "8710d303130fdca372dae4b4961932f29a455733fab42302b4b38f445926668d",
+    "placeSha256": "eed594ae83437baa22942cfdea8cfac1992962f77c57c3c733362de94f7956b1",
+    "briefSha256": "c1e8cbc4ec9714cafa4ea209729a5af3d9f550806a18d15050ba67b75c4200d7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "876c9fe0ddb859122379b0511eedb3062160d8d81edf99bd32e8a9ed2215efe8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7696793002915452,
+        "nearestArtKey": "unesco-1293",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "harpy eagle with divided crest",
+            "broad breast band and hooked bill",
+            "thick taloned legs on a branch"
+        ],
+        "notes": "Three separate crest plumes rise above the hooked bill. A dark breast band contrasts with thick pale legs and strong yellow talons gripping a bough.",
+        "inputBinding": [
+            "8710d303130fdca372dae4b4961932f29a455733fab42302b4b38f445926668d",
+            "eed594ae83437baa22942cfdea8cfac1992962f77c57c3c733362de94f7956b1",
+            "c1e8cbc4ec9714cafa4ea209729a5af3d9f550806a18d15050ba67b75c4200d7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "876c9fe0ddb859122379b0511eedb3062160d8d81edf99bd32e8a9ed2215efe8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "wide winding Atrato channel",
+                    "harpy eagle with divided crest",
+                    "thick blunt branches of cauliflower coral",
+                    "crooked emergent tree with an uneven crown",
+                    "group of hammerheads with broad scalloped heads"
+                ],
+                "selectedCandidate": "harpy eagle with divided crest",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "harpy eagle with divided crest",
+                "inputBinding": [
+                    "8710d303130fdca372dae4b4961932f29a455733fab42302b4b38f445926668d",
+                    "eed594ae83437baa22942cfdea8cfac1992962f77c57c3c733362de94f7956b1",
+                    "c1e8cbc4ec9714cafa4ea209729a5af3d9f550806a18d15050ba67b75c4200d7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "876c9fe0ddb859122379b0511eedb3062160d8d81edf99bd32e8a9ed2215efe8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "39294db2b3bded6202564c4bf51269d243dc600ca59d662f20562546280994dc"
+            }
+        ]
+    }
+}

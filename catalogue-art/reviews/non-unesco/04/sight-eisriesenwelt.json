@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-eisriesenwelt",
+  "placeSha256": "41779779e545638d674eeb35452bd7464f8d54b7dbc5a7bd8fde4910f596f1e4",
+  "briefSha256": "223c908855d3540d1356b757cdf83eb38d99c3590c4cebfd2822f6ecac706ec2",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/north4",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Werfen_Eisriesenwelt_4.jpg",
+      "title": "Werfen Eisriesenwelt 4.jpg",
+      "author": "Zairon",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Werfen Eisriesenwelt 4.jpg — Zairon, CC BY-SA 3.0",
+      "features": [
+        "broad scalloped ice curtain",
+        "tapering hanging icicles",
+        "dark rock chamber"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eisriesenwelt_Werfen_Austria_01.jpg",
+      "title": "Eisriesenwelt Werfen Austria 01.jpg",
+      "author": "MatthiasKabel, modified by Werckmeister / Wildfeuer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Eisriesenwelt Werfen Austria 01.jpg — MatthiasKabel, modified by Werckmeister / Wildfeuer, CC BY-SA 3.0",
+      "features": [
+        "dark rock chamber"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

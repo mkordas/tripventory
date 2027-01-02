@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-549",
+  "placeSha256": "918bd107e1120f92f932f499b3638c754b8197b005faf962416a6d1acdffca96",
+  "briefSha256": "4874d96ddefd4a1ce934f3a3b4495fee4d023a804972aaea246f5b01655015ed",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Reggia_di_Caserta%2C_prospettiva_dalla_fontana_di_Venere_e_Adone_-_panoramio.jpg",
+      "title": "Reggia di Caserta, prospettiva dalla fontana di Venere e Adone - panoramio.jpg",
+      "author": "Carlo Pelagalli",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Reggia di Caserta, prospettiva dalla fontana di Venere e Adone - panoramio.jpg — Carlo Pelagalli, CC BY-SA 3.0",
+      "features": [
+        "long descending sequence of rectangular pools",
+        "paired paths bordered by trees",
+        "distant horizontal palace at the head of the view"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Palace_of_Caserta_%28view_from_the_south%29.jpg",
+      "title": "Aerial image of the Palace of Caserta (view from the south).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of the Palace of Caserta (view from the south).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "paired paths bordered by trees",
+        "distant horizontal palace at the head of the view"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

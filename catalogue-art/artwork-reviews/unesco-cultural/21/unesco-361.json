@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-361",
+    "svgSha256": "a634f2e2aa311e437cc36c4c112be460a918903ed1f677f02c9e8fd02136a035",
+    "placeSha256": "111d97e61682a1b0036dac680428177946a82bff01d4f2a6e9ce7a80ad8689d0",
+    "briefSha256": "67ef169560f30c76b50cd7fc572b2633616ee80f2546e5823f753156251383eb",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3f7895c2b70dea326791f1feca123c7d19df7f789c964d851459c8ee748ba2e6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7302231237322515,
+        "nearestArtKey": "unesco-725",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "fluted colonnade under a broken stone lintel",
+            "flared Corinthian capitals",
+            "high rough block podium"
+        ],
+        "notes": "Light and shade suggest fluting below flared capitals. The broken lintel stops short of the last shafts on the high block-marked base.",
+        "inputBinding": [
+            "a634f2e2aa311e437cc36c4c112be460a918903ed1f677f02c9e8fd02136a035",
+            "111d97e61682a1b0036dac680428177946a82bff01d4f2a6e9ce7a80ad8689d0",
+            "67ef169560f30c76b50cd7fc572b2633616ee80f2546e5823f753156251383eb",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3f7895c2b70dea326791f1feca123c7d19df7f789c964d851459c8ee748ba2e6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Manueline window between carved trunk-like shafts",
+                    "slanting arched bridge to a narrow gateway",
+                    "fluted colonnade under a broken stone lintel",
+                    "square Belém keep above a low broad bastion",
+                    "paired carillon towers flanking a pediment"
+                ],
+                "selectedCandidate": "fluted colonnade under a broken stone lintel",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "fluted colonnade under a broken stone lintel",
+                "inputBinding": [
+                    "a634f2e2aa311e437cc36c4c112be460a918903ed1f677f02c9e8fd02136a035",
+                    "111d97e61682a1b0036dac680428177946a82bff01d4f2a6e9ce7a80ad8689d0",
+                    "67ef169560f30c76b50cd7fc572b2633616ee80f2546e5823f753156251383eb",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3f7895c2b70dea326791f1feca123c7d19df7f789c964d851459c8ee748ba2e6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8a5ebb9f68b439de065aeb591906907689d46556185a2f84835fbadfa03a6cd4"
+            }
+        ]
+    }
+}

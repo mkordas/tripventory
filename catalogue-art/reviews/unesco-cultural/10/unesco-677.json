@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-677",
+  "placeSha256": "c6f287b46a2d537ebb51c9904eda0f9193162c3f224b0f22138e5989df9b2cfd",
+  "briefSha256": "e4f87759e05189deb0f8384c60724644cbfa566f944e2c31898abe06dff8b882",
+  "author": "Codex /root/west18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "677-003",
+    "rationale": "Church of San Agustin (Paoay) (677-003) — The buttresses of Paoay step back behind the carved front while the belfry stands apart."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paoay_Church_and_Bell_Tower.jpg",
+      "title": "Paoay Church and Bell Tower.jpg",
+      "author": "Luzviminda7641",
+      "licence": "CC0 1.0",
+      "attribution": "Paoay Church and Bell Tower.jpg — Luzviminda7641, CC0 1.0",
+      "features": [
+        "Paoay church with stepped triangular pediment",
+        "detached bell tower on the left",
+        "sweeping side buttresses"
+      ],
+      "representativeComponent": "Church of San Agustin (Paoay) (677-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "677-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paoay_Church_-_Ilocos2171.jpg",
+      "title": "Paoay Church - Ilocos2171.jpg",
+      "author": "lumoplank",
+      "licence": "CC0 1.0",
+      "attribution": "Paoay Church - Ilocos2171.jpg — lumoplank, CC0 1.0",
+      "features": [
+        "Paoay church with stepped triangular pediment",
+        "detached bell tower on the left",
+        "sweeping side buttresses"
+      ],
+      "representativeComponent": "Church of San Agustin (Paoay) (677-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "677-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paoay_Church_facade_%28Marcos_Avenue%2C_Paoay%2C_Ilocos_Norte%3B_11-16-2022%29.jpg",
+      "title": "Paoay Church facade (Marcos Avenue, Paoay, Ilocos Norte; 11-16-2022).jpg",
+      "author": "Patrickroque01",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Paoay Church facade (Marcos Avenue, Paoay, Ilocos Norte; 11-16-2022).jpg — Patrickroque01, CC BY-SA 4.0",
+      "features": [
+        "Paoay church with stepped triangular pediment"
+      ],
+      "representativeComponent": "Church of San Agustin (Paoay) (677-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "677-003"
+    }
+  ]
+}

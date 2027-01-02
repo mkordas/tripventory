@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1039",
+    "svgSha256": "7344d4ef9522595969874507cb9d2c722941c482dc34b548fbe00f5bd4f2b976",
+    "placeSha256": "e40679b4402c26aeac399fa2c8452c27a2fa2456674458843179cf6ac64f9b4a",
+    "briefSha256": "d9f6eb96ee5cfcece86fa2e9cbff3a76bd551f23e1aa55b64f8f73819717dff7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e8bf4faf5ccd1ffe5c2477483e1c876ef7250b2c647065078a6b3e316e714441",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8460038986354775,
+        "nearestArtKey": "sight-fingal-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "monumental seated Buddha against an open cliff recess",
+            "smaller standing sculpture to the right",
+            "robe folds passing over one shoulder"
+        ],
+        "notes": "A monumental seated Buddha fills the exposed recess. Folds descend across one shoulder and a smaller upright figure stands to the right against the cliff.",
+        "inputBinding": [
+            "7344d4ef9522595969874507cb9d2c722941c482dc34b548fbe00f5bd4f2b976",
+            "e40679b4402c26aeac399fa2c8452c27a2fa2456674458843179cf6ac64f9b4a",
+            "d9f6eb96ee5cfcece86fa2e9cbff3a76bd551f23e1aa55b64f8f73819717dff7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e8bf4faf5ccd1ffe5c2477483e1c876ef7250b2c647065078a6b3e316e714441",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "monumental seated Buddha against an open cliff recess",
+                    "square crenellated tower on a ridge",
+                    "tiered Tower of Buddhist Incense",
+                    "white bell body with rounded shoulders",
+                    "low angular cave mouth under a projecting rock brow"
+                ],
+                "selectedCandidate": "monumental seated Buddha against an open cliff recess",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "monumental seated Buddha against an open cliff recess",
+                "inputBinding": [
+                    "7344d4ef9522595969874507cb9d2c722941c482dc34b548fbe00f5bd4f2b976",
+                    "e40679b4402c26aeac399fa2c8452c27a2fa2456674458843179cf6ac64f9b4a",
+                    "d9f6eb96ee5cfcece86fa2e9cbff3a76bd551f23e1aa55b64f8f73819717dff7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e8bf4faf5ccd1ffe5c2477483e1c876ef7250b2c647065078a6b3e316e714441",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7de8e2a386bfe634a86ac645b920af4138c2ffd34818cbe56376d988e32ad21d"
+            }
+        ]
+    }
+}

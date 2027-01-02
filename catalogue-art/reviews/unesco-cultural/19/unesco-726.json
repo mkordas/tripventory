@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-726",
+  "placeSha256": "5d8968eafe885a08a9ae1c273b6fbb1e119103ce697536b5f7a413f41e0e584b",
+  "briefSha256": "f147748a7916461e0ae7d1d69d6e44cfc0f27ea0bbae044dd7c1e2df1660d83b",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "726-001",
+    "rationale": "Historical Centre of Naples — A double triumphal arch cuts through the dark mass of the Neapolitan fortress."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Napoli_BW_2013-05-16_14-05-18_DxO.jpg",
+      "title": "Napoli BW 2013-05-16 14-05-18 DxO.jpg",
+      "author": "Berthold Werner",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Napoli BW 2013-05-16 14-05-18 DxO.jpg — Berthold Werner, CC BY-SA 3.0",
+      "features": [
+        "stacked pale arches between round towers",
+        "projecting crenellated crowns",
+        "narrow vertical runs of tower windows"
+      ],
+      "representativeComponent": "Historical Centre of Naples",
+      "componentScope": "COMPONENT",
+      "componentRef": "726-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Municip.jpg",
+      "title": "Municip.jpg",
+      "author": "Little john at Italian Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Municip.jpg — Little john at Italian Wikipedia, Public domain",
+      "features": [
+        "stacked pale arches between round towers",
+        "projecting crenellated crowns"
+      ],
+      "representativeComponent": "Historical Centre of Naples",
+      "componentScope": "COMPONENT",
+      "componentRef": "726-001"
+    }
+  ]
+}

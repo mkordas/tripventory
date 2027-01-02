@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1310",
+  "placeSha256": "3c0f929f9e90408453ba24918a8d1031764a3da22e1d7550f346da36e6bceb30",
+  "briefSha256": "14870cb985913d8b3004a3093101eedce8574749b1e220be58340af6dd781225",
+  "author": "Codex /root/east9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Forte_Real_de_S%C3%A3o_Filipe%2C_Cidade_Velha%2C_Cape_Verde.jpg",
+      "title": "Forte Real de São Filipe, Cidade Velha, Cape Verde.jpg",
+      "author": "Xandu",
+      "licence": "Public Domain",
+      "attribution": "Forte Real de São Filipe, Cidade Velha, Cape Verde.jpg — Xandu, Public domain",
+      "features": [
+        "hilltop Fort Real de São Filipe",
+        "small coastal settlement below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Forte_Real_de_Sao_Filipe_-_2014.jpg",
+      "title": "Forte Real de Sao Filipe - 2014.jpg",
+      "author": "Reino Baptista",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Forte Real de Sao Filipe - 2014.jpg — Reino Baptista, CC BY-SA 4.0",
+      "features": [
+        "hilltop Fort Real de São Filipe",
+        "angular defensive bastions"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:CidadeVelha-SaoFelipe2.jpg",
+      "title": "CidadeVelha-SaoFelipe2.jpg",
+      "author": "Gagum from Lisbon, Portugal",
+      "licence": "CC BY 2.0",
+      "attribution": "CidadeVelha-SaoFelipe2.jpg — Gagum from Lisbon, Portugal, CC BY 2.0",
+      "features": [
+        "hilltop Fort Real de São Filipe",
+        "angular defensive bastions"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1680",
+    "svgSha256": "061a74e48e124cf0e0f5c947adb91ab749a49b0fac9a45739a52c7142faa007c",
+    "placeSha256": "543b66a1cd6f5a3c11985338d7aa0200e5f5a4739a4a806fac1afa8ca5b54c8e",
+    "briefSha256": "3dd33a3855aa8973d5ec9a6f63d63708a28439b4e652021defd9e468041ddd4a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9b8950ab63c0a09205ee16e435ff6a1e873b69357754069cd5c24210bcb2fc12",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8301886792452831,
+        "nearestArtKey": "sight-wahiba-sands",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two freestanding brick gateposts",
+            "low synagogue foundations with a taller window remnant",
+            "forested clearing"
+        ],
+        "notes": "Two separate brick posts frame low foundation courses and a taller right-hand window fragment surrounded by trees and grass.",
+        "inputBinding": [
+            "061a74e48e124cf0e0f5c947adb91ab749a49b0fac9a45739a52c7142faa007c",
+            "543b66a1cd6f5a3c11985338d7aa0200e5f5a4739a4a806fac1afa8ca5b54c8e",
+            "3dd33a3855aa8973d5ec9a6f63d63708a28439b4e652021defd9e468041ddd4a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9b8950ab63c0a09205ee16e435ff6a1e873b69357754069cd5c24210bcb2fc12",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "twin pinnacled timber towers",
+                    "two freestanding brick gateposts",
+                    "crenellated Parliament clock tower with corner pinnacles",
+                    "tall gridded red library slab",
+                    "patterned dome behind a segmental pediment"
+                ],
+                "selectedCandidate": "two freestanding brick gateposts",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "two freestanding brick gateposts",
+                "inputBinding": [
+                    "061a74e48e124cf0e0f5c947adb91ab749a49b0fac9a45739a52c7142faa007c",
+                    "543b66a1cd6f5a3c11985338d7aa0200e5f5a4739a4a806fac1afa8ca5b54c8e",
+                    "3dd33a3855aa8973d5ec9a6f63d63708a28439b4e652021defd9e468041ddd4a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9b8950ab63c0a09205ee16e435ff6a1e873b69357754069cd5c24210bcb2fc12",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2fa24cd3c5a993c6be853b5a40fb6e53c827adbb5f65c24d86f21e7a5ae5758d"
+            }
+        ]
+    }
+}

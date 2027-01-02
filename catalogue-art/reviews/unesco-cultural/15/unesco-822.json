@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-822",
+  "placeSha256": "01305986f6bfd5521844428eaed83ee4fdc09f8371d98d129f92e814ef16638d",
+  "briefSha256": "a73f94339153460e29220692c456c39c3c070e2395b059eb47fb168f85b4fb0d",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Old_Town_of_Tallinn%2C_Tallinn%2C_Estonia_-_panoramio_%2858%29.jpg",
+      "title": "Old Town of Tallinn, Tallinn, Estonia - panoramio (58).jpg",
+      "author": "Ben Bender",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Old Town of Tallinn, Tallinn, Estonia - panoramio (58).jpg — Ben Bender, CC BY-SA 3.0",
+      "features": [
+        "steep conical roofs on round wall towers",
+        "tall needle spire above a square church tower",
+        "overlapping pitched roofs among trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tallinna_vanalinn_p%C3%A4ikeset%C3%B5usu_ajal.jpg",
+      "title": "Tallinna vanalinn päikesetõusu ajal.jpg",
+      "author": "Hendrik Mändla",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Tallinna vanalinn päikesetõusu ajal.jpg — Hendrik Mändla, CC BY-SA 4.0",
+      "features": [
+        "steep conical roofs on round wall towers",
+        "tall needle spire above a square church tower",
+        "overlapping pitched roofs among trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tallinn_Town_Wall_Mai_2008_2.jpg",
+      "title": "Tallinn Town Wall Mai 2008 2.jpg",
+      "author": "Sargoth",
+      "licence": "Public Domain",
+      "attribution": "Tallinn Town Wall Mai 2008 2.jpg — Sargoth, Public Domain",
+      "features": [
+        "steep conical roofs on round wall towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

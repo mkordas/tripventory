@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1765",
+    "svgSha256": "bffdc03c6cd79a547036a27631fcb770df65c2ce9ee532cff02bc20b22a40013",
+    "placeSha256": "7fd23c49c6b6890cd5e4212cd98bb26e42523cba0171bdc9e155cbae95bd2047",
+    "briefSha256": "7cd57092d2bf01af0e4cf71aae1fc652067094d9afbcff2d7288bb2014e87018",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ec34a64f24e7d57d2328ed3382c3942c52e1cd80d22fe8916b53f08981275d0d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7551020408163265,
+        "nearestArtKey": "unesco-1305",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pear-shaped porcelain bottle with tall narrow neck",
+            "flared lip above a low ring foot",
+            "cobalt underglaze bands"
+        ],
+        "notes": "Cobalt bands wrap the pear-shaped porcelain body and narrow neck. The lip flares outward while the base rests on a shallow ring foot.",
+        "inputBinding": [
+            "bffdc03c6cd79a547036a27631fcb770df65c2ce9ee532cff02bc20b22a40013",
+            "7fd23c49c6b6890cd5e4212cd98bb26e42523cba0171bdc9e155cbae95bd2047",
+            "7cd57092d2bf01af0e4cf71aae1fc652067094d9afbcff2d7288bb2014e87018",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ec34a64f24e7d57d2328ed3382c3942c52e1cd80d22fe8916b53f08981275d0d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "slender granite pinnacle crowned by a spreading pine",
+                    "white village walls encircling a curved pool",
+                    "blunt wooded cliff above a deep cleft",
+                    "pear-shaped porcelain bottle with tall narrow neck",
+                    "winding Nine-Bend River between steep rounded rock cliffs"
+                ],
+                "selectedCandidate": "pear-shaped porcelain bottle with tall narrow neck",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "pear-shaped porcelain bottle with tall narrow neck",
+                "inputBinding": [
+                    "bffdc03c6cd79a547036a27631fcb770df65c2ce9ee532cff02bc20b22a40013",
+                    "7fd23c49c6b6890cd5e4212cd98bb26e42523cba0171bdc9e155cbae95bd2047",
+                    "7cd57092d2bf01af0e4cf71aae1fc652067094d9afbcff2d7288bb2014e87018",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ec34a64f24e7d57d2328ed3382c3942c52e1cd80d22fe8916b53f08981275d0d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b8ba29284c3061cf4f4de24a71a202fe94a33840176eb8fccc0b13f6ce6057a7"
+            }
+        ]
+    }
+}

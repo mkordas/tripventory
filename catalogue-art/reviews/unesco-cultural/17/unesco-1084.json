@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1084",
+  "placeSha256": "c94aae7d28dc115b99bd49d6e3d228a88487274b76c8a5fd32cb68c0d0563085",
+  "briefSha256": "4b4ca4d13339d710740ce57781cb54a391d952cb24a1f0aa58b54e18bdee2196",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kew_Gardens_Palm_House%2C_London_-_July_2009.jpg",
+      "title": "Kew Gardens Palm House, London - July 2009.jpg",
+      "author": "Diliff",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kew Gardens Palm House, London - July 2009.jpg — Diliff, CC BY-SA 3.0",
+      "features": [
+        "raised curved glass roof above lower barrel wings",
+        "pale curving ribs",
+        "sweeping flower beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Exteriors_of_the_Kew_Gardens_Palm_House_P1170547.JPG",
+      "title": "Exteriors of the Kew Gardens Palm House P1170547.JPG",
+      "author": "Deror_avi",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Exteriors of the Kew Gardens Palm House P1170547.JPG — Deror_avi, CC BY-SA 3.0",
+      "features": [
+        "raised curved glass roof above lower barrel wings",
+        "pale curving ribs",
+        "sweeping flower beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

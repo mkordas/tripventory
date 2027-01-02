@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1765",
+  "placeSha256": "7fd23c49c6b6890cd5e4212cd98bb26e42523cba0171bdc9e155cbae95bd2047",
+  "briefSha256": "7cd57092d2bf01af0e4cf71aae1fc652067094d9afbcff2d7288bb2014e87018",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Jingdezhen porcelain production across the serial property — The late sixteenth to seventeenth century Jingdezhen bottle in the Met (16.61) represents the porcelain industry across the property. Its precise kiln is unconfirmed."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MET_DP222231.jpg",
+      "title": "MET DP222231.jpg",
+      "author": "The Metropolitan Museum of Art",
+      "licence": "CC0 1.0",
+      "attribution": "MET DP222231.jpg — The Metropolitan Museum of Art, CC0 1.0",
+      "features": [
+        "pear-shaped porcelain bottle with tall narrow neck",
+        "flared lip above a low ring foot",
+        "cobalt underglaze bands"
+      ],
+      "representativeComponent": "Jingdezhen porcelain production across the serial property",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MET_DP342705.jpg",
+      "title": "MET DP342705.jpg",
+      "author": "The Metropolitan Museum of Art",
+      "licence": "CC0 1.0",
+      "attribution": "MET DP342705.jpg — The Metropolitan Museum of Art, CC0 1.0",
+      "features": [
+        "cobalt underglaze bands"
+      ],
+      "representativeComponent": "Jingdezhen porcelain production across the serial property",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

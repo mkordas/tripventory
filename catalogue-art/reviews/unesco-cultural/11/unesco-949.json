@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-949",
+  "placeSha256": "b5776a416b77216b67a9b6ff2d956f869cbe73a32bccb441cd7cdafdd005e6d0",
+  "briefSha256": "9616ad4852520632015d4e457505a0ac9c05d37921a11a524ef66c4bdd82fc47",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2024_-_M%E1%BB%B9_S%C6%A1n_Group_B%2C_C_and_D_-_img_23.jpg",
+      "title": "2024 - Mỹ Sơn Group B, C and D - img 23.jpg",
+      "author": "Chainwit.",
+      "licence": "CC BY 4.0",
+      "attribution": "2024 - Mỹ Sơn Group B, C and D - img 23.jpg — Chainwit., CC BY 4.0",
+      "features": [
+        "tall saddle roof on a rectangular brick sanctuary building",
+        "two registers of vertical brick ribs",
+        "broken masonry alongside"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2024_-_M%E1%BB%B9_S%C6%A1n_Group_B%2C_C_and_D_-_img_01.jpg",
+      "title": "2024 - Mỹ Sơn Group B, C and D - img 01.jpg",
+      "author": "Chainwit.",
+      "licence": "CC BY 4.0",
+      "attribution": "2024 - Mỹ Sơn Group B, C and D - img 01.jpg — Chainwit., CC BY 4.0",
+      "features": [
+        "tall saddle roof on a rectangular brick sanctuary building",
+        "two registers of vertical brick ribs",
+        "broken masonry alongside"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

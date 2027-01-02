@@ -583,10 +583,14 @@ internal fun AirportBriefingDetailsBlock(
                 sec.forEach { r ->
                     val queue = enumLabel("queue", r.queue, setOf("standard", "ct_lanes", "ber_runway"))
                     val direction=enumLabel("quick.direction",r.direction,setOf("departures","arrivals","transit","all"))
-                    Text("${terminalLabel(r.terminal)} · $queue · $direction", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text(listOfNotNull(terminalLabel(r.terminal), queue.takeUnless { r.queue.equals("ALL", true) }, direction).joinToString(" · "), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                     val limit = r.containerLimitMl?.let(::volume) ?: strings.text("airport.unknown")
-                    val hasConditions = !r.notesEn.isNullOrBlank()
-                    Text("${strings.text(if (hasConditions) "briefing.security.conditional_limit" else "briefing.security.per_container")}: $limit", style = MaterialTheme.typography.bodySmall)
+                    val conditionalBase = !r.queue.equals("ALL", true) && !r.notesEn.isNullOrBlank() && r.additionalContainerLimitMl == null
+                    Text("${strings.text(if (conditionalBase) "briefing.security.conditional_limit" else "briefing.security.per_container")}: $limit", style = MaterialTheme.typography.bodySmall)
+                    r.additionalContainerLimitMl?.let { extra ->
+                        val count = r.additionalContainerCount
+                        if (count != null) Text("${strings.text("briefing.security.conditional_limit")}: $count × ${volume(extra)}", style = MaterialTheme.typography.bodySmall)
+                    }
                     r.notesEn?.takeIf { it.isNotBlank() }?.let { Text("${strings.text("briefing.source_note_en")}: $it", style = MaterialTheme.typography.bodySmall) }
                     r.totalLimitMl?.let { Text("${strings.text("briefing.security.total_limit")}: ${volume(it)}", style = MaterialTheme.typography.bodySmall) }
                     r.bagCapacityMl?.let { Text("${strings.text("briefing.security.bag_capacity")}: ${volume(it)}", style = MaterialTheme.typography.bodySmall) }

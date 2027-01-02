@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1152",
+    "svgSha256": "c675da1640ed238658f03e0f90c9ba5cd01595d9ba843b363933163606777198",
+    "placeSha256": "2b55569679bbaf32a15afbec0c5e59a5597511851c751d0944527ebff379f3cb",
+    "briefSha256": "3651a5c1ed79aa119a3f5d2dda8d55febfe837d920e9990444b3b3e6e1aa9bda",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7be55db597c2cbfdf811c422b8126ce6ecff6ed5b6addbd3e998f0517f0431db",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8132530120481928,
+        "nearestArtKey": "sight-eisriesenwelt",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "single pale fall over a long fractured cliff",
+            "boulders below the drop",
+            "whitewater threading left"
+        ],
+        "notes": "One bright fall drops from the fractured cliff on the right. Whitewater threads left between large angular boulders.",
+        "inputBinding": [
+            "c675da1640ed238658f03e0f90c9ba5cd01595d9ba843b363933163606777198",
+            "2b55569679bbaf32a15afbec0c5e59a5597511851c751d0944527ebff379f3cb",
+            "3651a5c1ed79aa119a3f5d2dda8d55febfe837d920e9990444b3b3e6e1aa9bda",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7be55db597c2cbfdf811c422b8126ce6ecff6ed5b6addbd3e998f0517f0431db",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "St Kilda",
+                    "Kujataa Greenland: Norse and Inuit Farming at the Edge of the Ice Cap",
+                    "Heart of Neolithic Orkney",
+                    "Þingvellir National Park",
+                    "The Forth Bridge"
+                ],
+                "selectedCandidate": "Þingvellir National Park",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Þingvellir National Park",
+                "inputBinding": [
+                    "c675da1640ed238658f03e0f90c9ba5cd01595d9ba843b363933163606777198",
+                    "2b55569679bbaf32a15afbec0c5e59a5597511851c751d0944527ebff379f3cb",
+                    "3651a5c1ed79aa119a3f5d2dda8d55febfe837d920e9990444b3b3e6e1aa9bda",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7be55db597c2cbfdf811c422b8126ce6ecff6ed5b6addbd3e998f0517f0431db",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "deb39cdad2a1b7c794f9b0a7926e32c69afd2b7da1ec85fc2c0bd55f1056184d"
+            }
+        ]
+    }
+}

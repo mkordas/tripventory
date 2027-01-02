@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1496",
+  "placeSha256": "05ec61807bbed1e558056e709b8e8b58fb56f51b780b6586ac021c4a41276ff9",
+  "briefSha256": "80dbc1b3d81b395043919de1c902816bdae604e5ba4d87d075b880ed4b45e1b4",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1496-005",
+    "rationale": "Fallingwater (1496-005) — The stone core anchors long concrete terraces over falling water."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fallingwater3.jpg",
+      "title": "Fallingwater3.jpg",
+      "author": "lachrimae72",
+      "licence": "CC0",
+      "attribution": "Fallingwater3.jpg — lachrimae72, CC0",
+      "features": [
+        "stacked cantilevers of Fallingwater beside a tall stone chimney",
+        "cascade over a rock shelf",
+        "wooded slope"
+      ],
+      "representativeComponent": "Fallingwater (1496-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1496-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Falling_water_-_panoramio_%281%29.jpg",
+      "title": "Falling water - panoramio (1).jpg",
+      "author": "R london",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Falling water - panoramio (1).jpg — R london, CC BY-SA 3.0",
+      "features": [
+        "stacked cantilevers of Fallingwater beside a tall stone chimney",
+        "wooded slope"
+      ],
+      "representativeComponent": "Fallingwater (1496-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1496-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fallingwater_20200718_2.jpg",
+      "title": "Fallingwater 20200718 2.jpg",
+      "author": "fuzheado",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Fallingwater 20200718 2.jpg — fuzheado, CC BY-SA 2.0",
+      "features": [
+        "stacked cantilevers of Fallingwater beside a tall stone chimney"
+      ],
+      "representativeComponent": "Fallingwater (1496-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1496-005"
+    }
+  ]
+}

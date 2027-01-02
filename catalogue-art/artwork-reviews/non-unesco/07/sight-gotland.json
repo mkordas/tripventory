@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gotland",
+    "svgSha256": "116f79bda27a8c173ce8b12cb041ca7400359d3e2340e0860050913ca7b11885",
+    "placeSha256": "9d54f15154569e19203ec71917c8dd57410a1b2e324e548c96ca22e31d3f7958",
+    "briefSha256": "afcea7aac9c779b2f2a22b0416bf188acaf2fc45b3f82c0de5cc4e006d67c881",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8dada6004f23f3d3bb484b9a9fcfdea444b585a7b4833714f734f46f29b34b66",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8236842105263158,
+        "nearestArtKey": "sight-greenland",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "medieval limestone ring wall",
+            "square defensive towers",
+            "red pitched roofs"
+        ],
+        "notes": "A broken pale stone curtain curves across the green verge. Square open towers flank a taller tower with a steep red roof, and a second red gable peeks above the wall.",
+        "inputBinding": [
+            "116f79bda27a8c173ce8b12cb041ca7400359d3e2340e0860050913ca7b11885",
+            "9d54f15154569e19203ec71917c8dd57410a1b2e324e548c96ca22e31d3f7958",
+            "afcea7aac9c779b2f2a22b0416bf188acaf2fc45b3f82c0de5cc4e006d67c881",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8dada6004f23f3d3bb484b9a9fcfdea444b585a7b4833714f734f46f29b34b66",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Lofoten",
+                    "Gotland",
+                    "Rügen",
+                    "Faroe Islands",
+                    "Isle of Skye"
+                ],
+                "selectedCandidate": "Gotland",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Gotland",
+                "inputBinding": [
+                    "116f79bda27a8c173ce8b12cb041ca7400359d3e2340e0860050913ca7b11885",
+                    "9d54f15154569e19203ec71917c8dd57410a1b2e324e548c96ca22e31d3f7958",
+                    "afcea7aac9c779b2f2a22b0416bf188acaf2fc45b3f82c0de5cc4e006d67c881",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8dada6004f23f3d3bb484b9a9fcfdea444b585a7b4833714f734f46f29b34b66",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ff7a26483070a1b79010bb49fdd0161746ede1c1f7df1b119772702fc69540ab"
+            }
+        ]
+    }
+}

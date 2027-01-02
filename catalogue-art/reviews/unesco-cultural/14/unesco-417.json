@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-417",
+  "placeSha256": "f50f221817e9c9cf4a4ecc03f18156d5790361c4f8b1dc3ed692dba03beba334",
+  "briefSha256": "664ea3cbd9cd66d374e4fe3742307e725aeb308f49c3f0ee109d66197c2324c6",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "417-003",
+    "rationale": "Dalt Vila y murallas (417rev-003, pinned 417-003) — The fortified upper town stands above a bright waterfront."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:ForbysIbizaTown_03.jpg",
+      "title": "ForbysIbizaTown 03.jpg",
+      "author": "Forbfruit at German Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "ForbysIbizaTown 03.jpg — Forbfruit at German Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "angular bastion walls above tightly packed white houses",
+        "square cathedral tower on the crest",
+        "harbour water below"
+      ],
+      "representativeComponent": "Dalt Vila y murallas (417rev-003, pinned 417-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "417-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Port_d%27Eivissa%2C_Balears_%281258175274%29_edited.jpg",
+      "title": "Port d'Eivissa, Balears (1258175274) edited.jpg",
+      "author": "Jc REY from Aix-en-Provence, France",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Port d'Eivissa, Balears (1258175274) edited.jpg — Jc REY from Aix-en-Provence, France, CC BY-SA 2.0",
+      "features": [
+        "angular bastion walls above tightly packed white houses",
+        "square cathedral tower on the crest",
+        "harbour water below"
+      ],
+      "representativeComponent": "Dalt Vila y murallas (417rev-003, pinned 417-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "417-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dalt_Vila_004.JPG",
+      "title": "Dalt Vila 004.JPG",
+      "author": "Xaviduran",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dalt Vila 004.JPG — Xaviduran, CC BY-SA 3.0",
+      "features": [
+        "angular bastion walls above tightly packed white houses",
+        "square cathedral tower on the crest"
+      ],
+      "representativeComponent": "Dalt Vila y murallas (417rev-003, pinned 417-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "417-003"
+    }
+  ]
+}

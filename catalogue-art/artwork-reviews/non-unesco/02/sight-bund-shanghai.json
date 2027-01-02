@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-bund-shanghai",
+    "svgSha256": "30a470c5060a7024a38818ddaf6d3c4628833efb0f1e6a2c65c59b8970444499",
+    "placeSha256": "60c4aef6643dcbd70f60f282c7f7f73ab9c6b34fbaa5347dbf6e80af75a709c4",
+    "briefSha256": "bee5df92797822c55da65e3f6dba3eef98d6c4b9ea6bb920f326c6c1c5e61e41",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b015a8057f1d5063a5047b51d6a4321ba60128ad25ab4826109d83f969aefc04",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8253164556962025,
+        "nearestArtKey": "sight-detian-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "square Customs House clock tower",
+            "domed former HSBC building",
+            "long classical colonnade"
+        ],
+        "notes": "The large dome on the left sits lower than the square clock tower on the right, matching both Bund views. The clock face stays visible at icon size and the classical colonnade runs across the base of the dome.",
+        "inputBinding": [
+            "30a470c5060a7024a38818ddaf6d3c4628833efb0f1e6a2c65c59b8970444499",
+            "60c4aef6643dcbd70f60f282c7f7f73ab9c6b34fbaa5347dbf6e80af75a709c4",
+            "bee5df92797822c55da65e3f6dba3eef98d6c4b9ea6bb920f326c6c1c5e61e41",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b015a8057f1d5063a5047b51d6a4321ba60128ad25ab4826109d83f969aefc04",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Huangshan",
+                    "West Lake Cultural Landscape of Hangzhou",
+                    "Classical Gardens of Suzhou",
+                    "Archaeological Ruins of Liangzhu City",
+                    "The Bund, Shanghai"
+                ],
+                "selectedCandidate": "The Bund, Shanghai",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "The Bund, Shanghai",
+                "inputBinding": [
+                    "30a470c5060a7024a38818ddaf6d3c4628833efb0f1e6a2c65c59b8970444499",
+                    "60c4aef6643dcbd70f60f282c7f7f73ab9c6b34fbaa5347dbf6e80af75a709c4",
+                    "bee5df92797822c55da65e3f6dba3eef98d6c4b9ea6bb920f326c6c1c5e61e41",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b015a8057f1d5063a5047b51d6a4321ba60128ad25ab4826109d83f969aefc04",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4323809d01346dc1b623276de75652233a518d18215960e8cea9637bbc12db1f"
+            }
+        ]
+    }
+}

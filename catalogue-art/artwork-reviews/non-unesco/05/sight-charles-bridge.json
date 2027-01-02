@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-charles-bridge",
+    "svgSha256": "1decbd3aa52020e864efd7448b13e7de80987411b1312fa7fdc66e4157a6d376",
+    "placeSha256": "f932a13e0b0833a2aa80da517f9d47e8e17edf8d446c9620dc9581fee7899d16",
+    "briefSha256": "8b7e2d16cf417a3458f1deaaedde561e4f2b918307f7f2e27a79eb05be32dff5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c3f36df1821c51cc8f6d9dc0181291a1e52525204896a3fe8a1e94c086ac60fd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/alps5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7679012345679013,
+        "nearestArtKey": "sight-detian-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "Gothic Old Town Bridge Tower with a tall roof and corner turrets",
+            "stone bridge arches",
+            "statues along the parapet"
+        ],
+        "notes": "Three diminishing arches and a line of dark statues lead to a single square tower with a tall central roof and pointed corner turrets.",
+        "inputBinding": [
+            "1decbd3aa52020e864efd7448b13e7de80987411b1312fa7fdc66e4157a6d376",
+            "f932a13e0b0833a2aa80da517f9d47e8e17edf8d446c9620dc9581fee7899d16",
+            "8b7e2d16cf417a3458f1deaaedde561e4f2b918307f7f2e27a79eb05be32dff5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c3f36df1821c51cc8f6d9dc0181291a1e52525204896a3fe8a1e94c086ac60fd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Žatec and the Landscape of Saaz Hops",
+                    "Charles Bridge",
+                    "Landscape for Breeding and Training of Ceremonial Carriage Horses at Kladruby nad Labem",
+                    "Kutná Hora: Historical Town Centre with the Church of St Barbara and the Cathedral of Our Lady at Sedlec",
+                    "Prague Castle"
+                ],
+                "selectedCandidate": "Charles Bridge",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Charles Bridge",
+                "inputBinding": [
+                    "1decbd3aa52020e864efd7448b13e7de80987411b1312fa7fdc66e4157a6d376",
+                    "f932a13e0b0833a2aa80da517f9d47e8e17edf8d446c9620dc9581fee7899d16",
+                    "8b7e2d16cf417a3458f1deaaedde561e4f2b918307f7f2e27a79eb05be32dff5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c3f36df1821c51cc8f6d9dc0181291a1e52525204896a3fe8a1e94c086ac60fd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fd2f84f24e8f2566a6c784785281cea6e4b24043752500e2e994254649b990f1"
+            }
+        ]
+    }
+}

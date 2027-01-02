@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1545",
+    "svgSha256": "b9c1c0a52cb9f77d451e63b1dc14d45422e528e072ee6291aacb91bf985c9226",
+    "placeSha256": "30adf1513e21c7ff34a778a538d84ed5c9f7d9088ec4db500e12452d585ca022",
+    "briefSha256": "4b91e57d2d86846563918155c3bdf322c8268030f850044df33105b43b10d132",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1f49b20449ac0ff6e60253f130fffc9f8a782e29c695044264b99bda15fd5ee1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8461538461538461,
+        "nearestArtKey": "sight-lake-titicaca",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "low red sand dunes",
+            "scattered desert shrubs",
+            "open sandy track"
+        ],
+        "notes": "A winding sandy track passes between widely spaced shrubs below a low red dune crest.",
+        "inputBinding": [
+            "b9c1c0a52cb9f77d451e63b1dc14d45422e528e072ee6291aacb91bf985c9226",
+            "30adf1513e21c7ff34a778a538d84ed5c9f7d9088ec4db500e12452d585ca022",
+            "4b91e57d2d86846563918155c3bdf322c8268030f850044df33105b43b10d132",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1f49b20449ac0ff6e60253f130fffc9f8a782e29c695044264b99bda15fd5ee1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "domed reed mat dwellings",
+                    "engraved ostrich eggshell fragment",
+                    "surviving brick stair tower of the Awaiting Trial Block",
+                    "low red sand dunes",
+                    "irregular cave arch"
+                ],
+                "selectedCandidate": "low red sand dunes",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "low red sand dunes",
+                "inputBinding": [
+                    "b9c1c0a52cb9f77d451e63b1dc14d45422e528e072ee6291aacb91bf985c9226",
+                    "30adf1513e21c7ff34a778a538d84ed5c9f7d9088ec4db500e12452d585ca022",
+                    "4b91e57d2d86846563918155c3bdf322c8268030f850044df33105b43b10d132",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1f49b20449ac0ff6e60253f130fffc9f8a782e29c695044264b99bda15fd5ee1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "720b9a61d4d2ab2d72b6fa7a42bebad792afe197e6b21eb93da850ca35300e9b"
+            }
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1170",
+  "placeSha256": "fa60793d21814f08097ddcaa627204b15d6b73604c86ea745e4819b7eb95d1d9",
+  "briefSha256": "1c973cbfa45050e20f3536b8b0a62f3c7fe5564d197ef08be72ab8067a86aa42",
+  "author": "Codex /root/west36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%A6%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C_%D0%98%D0%BB%D1%8C%D0%B8_%D0%9F%D1%80%D0%BE%D1%80%D0%BE%D0%BA%D0%B0_%D0%B2_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D0%BB%D0%B5_1.jpg",
+      "title": "Церковь Ильи Пророка в Ярославле 1.jpg",
+      "author": "Вахрушев Виталий",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Церковь Ильи Пророка в Ярославле 1.jpg — Вахрушев Виталий, CC BY-SA 4.0",
+      "features": [
+        "green onion dome cluster above the white church",
+        "open bell tent opposite a slender solid chapel tent"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D0%B6%D0%B8%D0%B3%D0%B0%D1%8F_%D1%81%D0%B2%D0%B5%D1%82.jpg",
+      "title": "Зажигая свет.jpg",
+      "author": "ВладимирФото",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Зажигая свет.jpg — ВладимирФото, CC BY-SA 4.0",
+      "features": [
+        "green onion dome cluster above the white church",
+        "open bell tent opposite a slender solid chapel tent"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

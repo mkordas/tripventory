@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1447",
+  "placeSha256": "eaffe5eab65c1ef0a50f5132f36e3c7c1042cc47a482b79c141cbd44f3858c45",
+  "briefSha256": "23634fc74e95ebf7746ca1661c63e9d59528e3eeda14d693607c25dc46bb9c22",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Corvey_Westwerk_2.jpg",
+      "title": "Corvey Westwerk 2.jpg",
+      "author": "Aeggy",
+      "licence": "CC BY 3.0",
+      "attribution": "Corvey Westwerk 2.jpg — Aeggy, CC BY 3.0",
+      "features": [
+        "Corvey westwork with two pointed tower roofs flanking a high wall",
+        "three arched entrances",
+        "open arcades below the roofline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:St._Stephanus_und_Vitus_Corvey_Westwerk_04.jpg",
+      "title": "St. Stephanus und Vitus Corvey Westwerk 04.jpg",
+      "author": "Helmlechner",
+      "licence": "CC0",
+      "attribution": "St. Stephanus und Vitus Corvey Westwerk 04.jpg — Helmlechner, CC0",
+      "features": [
+        "Corvey westwork with two pointed tower roofs flanking a high wall",
+        "three arched entrances",
+        "open arcades below the roofline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

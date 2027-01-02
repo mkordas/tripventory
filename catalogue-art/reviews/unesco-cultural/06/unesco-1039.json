@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1039",
+  "placeSha256": "e40679b4402c26aeac399fa2c8452c27a2fa2456674458843179cf6ac64f9b4a",
+  "briefSha256": "d9f6eb96ee5cfcece86fa2e9cbff3a76bd551f23e1aa55b64f8f73819717dff7",
+  "author": "Codex /root/east14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:61292-Yungang-Grottoes_%2828498548881%29.jpg",
+      "title": "61292-Yungang-Grottoes (28498548881).jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "61292-Yungang-Grottoes (28498548881).jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "monumental seated Buddha against an open cliff recess",
+        "smaller standing sculpture to the right",
+        "robe folds passing over one shoulder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Buddhas_in_collapsed_cave_Yungang.jpg",
+      "title": "Buddhas in collapsed cave Yungang.jpg",
+      "author": "Felix Andrews (Floybix)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Buddhas in collapsed cave Yungang.jpg — Felix Andrews (Floybix), CC BY-SA 3.0",
+      "features": [
+        "monumental seated Buddha against an open cliff recess",
+        "smaller standing sculpture to the right",
+        "robe folds passing over one shoulder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

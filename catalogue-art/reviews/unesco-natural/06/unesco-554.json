@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-554",
+  "placeSha256": "cbd104fead12366f6a9fc9c8be1b252fed846bf81cf3d32acc55cef022661dd8",
+  "briefSha256": "9c7121b486a02dbb89a913e60b5877a4c4658711c2018689a8da393b3ef51416",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "554-002",
+    "rationale": "Laguna San Ignacio — The nursery lagoon shelters the calf beside a spyhopping adult gray whale."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Big_Spy_Hop%2C_Laguna_San_Ignacio.jpg",
+      "title": "Big Spy Hop, Laguna San Ignacio.jpg",
+      "author": "Joe McKenna from San Diego, California",
+      "licence": "CC BY 2.0",
+      "attribution": "Big Spy Hop, Laguna San Ignacio.jpg — Joe McKenna from San Diego, California, CC BY 2.0",
+      "features": [
+        "gray whale rising snout first",
+        "low dry shore beyond the water"
+      ],
+      "representativeComponent": "Laguna San Ignacio",
+      "componentScope": "COMPONENT",
+      "componentRef": "554-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ballena_gris_adulta_con_su_ballenato.jpg",
+      "title": "Ballena gris adulta con su ballenato.jpg",
+      "author": "José Eugenio Gómez Rodríguez",
+      "licence": "CC BY 3.0",
+      "attribution": "Ballena gris adulta con su ballenato.jpg — José Eugenio Gómez Rodríguez, CC BY 3.0",
+      "features": [
+        "gray whale rising snout first",
+        "calf at the surface alongside"
+      ],
+      "representativeComponent": "Laguna San Ignacio",
+      "componentScope": "COMPONENT",
+      "componentRef": "554-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gray_whale_calf_by_Marc_Webber_USFWS.jpg",
+      "title": "Gray whale calf by Marc Webber USFWS.jpg",
+      "author": "Marc Webber/USFWS",
+      "licence": "Public Domain",
+      "attribution": "Gray whale calf by Marc Webber USFWS.jpg — Marc Webber/USFWS, Public domain",
+      "features": [
+        "calf at the surface alongside"
+      ],
+      "representativeComponent": "Laguna San Ignacio",
+      "componentScope": "COMPONENT",
+      "componentRef": "554-002"
+    }
+  ]
+}

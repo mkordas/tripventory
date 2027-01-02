@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-death-valley",
+  "placeSha256": "8b23586bcb9098d4f29574e6cd2730f44e4051da73d5e0f04cf482424c328477",
+  "briefSha256": "47ec00ddab7066f1492a84a0cb735b3cc0cd0f95a0966ac508165e4bee2702b9",
+  "author": "Codex /root/west7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Badwater_basin_panorama_%2846413171301%29.jpg",
+      "title": "Badwater basin panorama (46413171301).jpg",
+      "author": "Mike Durkin from Forest Hills, NY",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Badwater basin panorama (46413171301).jpg — Mike Durkin from Forest Hills, NY, CC BY-SA 2.0",
+      "features": [
+        "polygonal white salt crust",
+        "wide low basin"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Badwater_Desolation.jpg",
+      "title": "Badwater Desolation.jpg",
+      "author": "Photographersnature",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Badwater Desolation.jpg — Photographersnature, CC BY-SA 3.0",
+      "features": [
+        "wide low basin",
+        "bare mountain wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Badwater_Basin_from_Dante%27s_View_Overlook.JPG",
+      "title": "Badwater Basin from Dante's View Overlook.JPG",
+      "author": "HappyJake",
+      "licence": "CC BY 3.0",
+      "attribution": "Badwater Basin from Dante's View Overlook.JPG — HappyJake, CC BY 3.0",
+      "features": [
+        "wide low basin",
+        "bare mountain wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

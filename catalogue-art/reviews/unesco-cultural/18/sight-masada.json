@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-masada",
+  "placeSha256": "8d0bfd4dfbd570211b98fbc0cc204b12041e58f65ebd51f9c2560d9fc7bf6e12",
+  "briefSha256": "2760e9c77ee30910a9785797f697c93276174264d0a64ed07f02dd879b3500f6",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Israel-2013-Aerial_21-Masada.jpg",
+      "title": "Israel-2013-Aerial 21-Masada.jpg",
+      "author": "Godot13",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Israel-2013-Aerial 21-Masada.jpg — Godot13, CC BY-SA 4.0",
+      "features": [
+        "flat fortress summit above sheer broken cliffs",
+        "three descending palace terraces on the spur",
+        "round foundation above a rectangular lower terrace"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Israel-2013-Aerial_13-Masada.jpg",
+      "title": "Israel-2013-Aerial 13-Masada.jpg",
+      "author": "Godot13",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Israel-2013-Aerial 13-Masada.jpg — Godot13, CC BY-SA 4.0",
+      "features": [
+        "flat fortress summit above sheer broken cliffs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

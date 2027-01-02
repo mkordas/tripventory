@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1666",
+  "placeSha256": "8c93a60e247e54560f0702368d5e46e4ab0b22dd5410285832feb236e44e0a97",
+  "briefSha256": "3d4e85703d3e986472981a3f083f18ce0e385a5b48d7051ff0642f74ed41f7b5",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1666-004",
+    "rationale": "Jisan-dong Tumuli (1666-004) — The mounds of Jisan-dong follow the high ground above wooded slopes."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2014-04-06_Goryeong_Jisan-dong_Tombs.jpg",
+      "title": "2014-04-06 Goryeong Jisan-dong Tombs.jpg",
+      "author": "하늘도깨비",
+      "licence": "CC BY 4.0",
+      "attribution": "2014-04-06 Goryeong Jisan-dong Tombs.jpg — 하늘도깨비, CC BY 4.0",
+      "features": [
+        "chain of rounded burial mounds along a rising ridge",
+        "wooded lower slopes"
+      ],
+      "representativeComponent": "Jisan-dong Tumuli (1666-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1666-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%EC%A7%80%EC%82%B0%EB%8F%99_%EA%B3%A0%EB%B6%84%EA%B5%B0_%28_6_%29.jpg",
+      "title": "지산동 고분군 ( 6 ).jpg",
+      "author": "최옥석",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "지산동 고분군 ( 6 ).jpg — 최옥석, CC BY-SA 4.0",
+      "features": [
+        "chain of rounded burial mounds along a rising ridge",
+        "wooded lower slopes"
+      ],
+      "representativeComponent": "Jisan-dong Tumuli (1666-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1666-004"
+    }
+  ]
+}

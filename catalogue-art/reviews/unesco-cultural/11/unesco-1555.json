@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1555",
+  "placeSha256": "aa51b35e51aafdf999a539d4e85845a3fa5acfb21632e8b8118c95d6bcb4f4fb",
+  "briefSha256": "97ab6a4fa6b913ba5c839e61639fabb623a11d1325bed33b2ee98932f8e56e61",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1555-001",
+    "rationale": "Frederiksoord-Wilhelminaoord (1555-001) — Repeated tree spacing and the small roadside dwelling show the planned settlement on a human scale."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Overzicht_laan_-_Frederiksoord_-_20074736_-_RCE.jpg",
+      "title": "Overzicht laan - Frederiksoord - 20074736 - RCE.jpg",
+      "author": "A. J. van der Wal / Rijksdienst voor het Cultureel Erfgoed",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Overzicht laan - Frederiksoord - 20074736 - RCE.jpg — A. J. van der Wal / Rijksdienst voor het Cultureel Erfgoed, CC BY-SA 4.0",
+      "features": [
+        "straight lane narrowing between successive tree trunks",
+        "small gabled colony cottage beside the lane",
+        "grass verge"
+      ],
+      "representativeComponent": "Frederiksoord-Wilhelminaoord (1555-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1555-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fredriksoord-_Koloniewoning.JPG",
+      "title": "Fredriksoord- Koloniewoning.JPG",
+      "author": "Baykedevries",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Fredriksoord- Koloniewoning.JPG — Baykedevries, CC BY-SA 4.0",
+      "features": [
+        "small gabled colony cottage beside the lane",
+        "grass verge"
+      ],
+      "representativeComponent": "Frederiksoord-Wilhelminaoord (1555-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1555-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kon._Wiljelminalaan_._Frederiksoord.JPG",
+      "title": "Kon. Wiljelminalaan . Frederiksoord.JPG",
+      "author": "Baykedevries",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kon. Wiljelminalaan . Frederiksoord.JPG — Baykedevries, CC BY-SA 4.0",
+      "features": [
+        "straight lane narrowing between successive tree trunks",
+        "grass verge"
+      ],
+      "representativeComponent": "Frederiksoord-Wilhelminaoord (1555-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1555-001"
+    }
+  ]
+}

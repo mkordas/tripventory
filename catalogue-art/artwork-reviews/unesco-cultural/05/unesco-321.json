@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-321",
+    "svgSha256": "63b3f3812a09dd7db47cbb89f72e4f1f20e93794be2e6387bb18d0d5fff0f74a",
+    "placeSha256": "cad054258c58a0b84cede99866f33b1b7a9ee755e0af38cf7f653345c0f96a67",
+    "briefSha256": "3c91d2bfbed4f7a59b204ef7122ce48bc35dd33c5ed2b9ab3a9296c9767e6df1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1f92bcab8623db379d3b9ed7f4b77be5ae7f2e07f2b8cc5064f67ad3b95b4974",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8071428571428572,
+        "nearestArtKey": "sight-hollywood-sign",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "long curved brick cornice between cylindrical domed towers",
+            "row of low roof domes",
+            "eleven pointed openings with an enlarged centre"
+        ],
+        "notes": "Five pointed openings on either side of the larger central arch make eleven. Low domes follow the bowed brick cornice between shaded round towers with caps.",
+        "inputBinding": [
+            "63b3f3812a09dd7db47cbb89f72e4f1f20e93794be2e6387bb18d0d5fff0f74a",
+            "cad054258c58a0b84cede99866f33b1b7a9ee755e0af38cf7f653345c0f96a67",
+            "3c91d2bfbed4f7a59b204ef7122ce48bc35dd33c5ed2b9ab3a9296c9767e6df1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1f92bcab8623db379d3b9ed7f4b77be5ae7f2e07f2b8cc5064f67ad3b95b4974",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "long curved brick cornice between cylindrical domed towers",
+                    "cruciform brick terraces projecting in three visible directions",
+                    "long red brick monastery courtyard cells",
+                    "low historic campus building with broad veranda",
+                    "massive carved stone chariot wheel"
+                ],
+                "selectedCandidate": "long curved brick cornice between cylindrical domed towers",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "long curved brick cornice between cylindrical domed towers",
+                "inputBinding": [
+                    "63b3f3812a09dd7db47cbb89f72e4f1f20e93794be2e6387bb18d0d5fff0f74a",
+                    "cad054258c58a0b84cede99866f33b1b7a9ee755e0af38cf7f653345c0f96a67",
+                    "3c91d2bfbed4f7a59b204ef7122ce48bc35dd33c5ed2b9ab3a9296c9767e6df1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1f92bcab8623db379d3b9ed7f4b77be5ae7f2e07f2b8cc5064f67ad3b95b4974",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3734746e1287eb623b40194d0f8353158be212a7a7ef17efb9fb7953c7f77290"
+            }
+        ]
+    }
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-968",
+  "placeSha256": "cc21e729b7f48462a8b3b0cef8aa35a97d1c6d8f426aa2f9d5d9c1b1afd68a67",
+  "briefSha256": "6085d7a10fd4b261cca84873a8815b51af0816e896f2352db92f151f62300d55",
+  "author": "Codex /root/south36",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alvar-biotop2.jpg",
+      "title": "Alvar-biotop2.jpg",
+      "author": "Sten Porse",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Alvar-biotop2.jpg — Sten Porse, CC BY-SA 3.0",
+      "features": [
+        "fissured limestone slabs among low plants"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stora_Allvaret%2C%C3%96land_01.JPG",
+      "title": "Stora Allvaret,Öland 01.JPG",
+      "author": "Bernt Fransson,Lindås",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stora Allvaret,Öland 01.JPG — Bernt Fransson,Lindås, CC BY-SA 4.0",
+      "features": [
+        "long dry stone field wall",
+        "open flat grassland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stora_Alvaret%2C_%C3%96land_01.jpg",
+      "title": "Stora Alvaret, Öland 01.jpg",
+      "author": "Bernt Fransson",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stora Alvaret, Öland 01.jpg — Bernt Fransson, CC BY-SA 4.0",
+      "features": [
+        "long dry stone field wall",
+        "open flat grassland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

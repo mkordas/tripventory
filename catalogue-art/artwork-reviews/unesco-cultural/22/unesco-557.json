@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-557",
+    "svgSha256": "b757ad19d159471ecd2379df94216fa880aec56487b785882c52e652881672b3",
+    "placeSha256": "a24f38d6018d84d8c87046913f0d6a86d0c2fb1152ad1ba0f654a3c5e36f5c49",
+    "briefSha256": "1b4cfe7d6730b28d57d29a9b1e073cf48fabf32aa174360c22d4e884d1121bf3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "26e6897b3c1ba309c3f8488c5a3b2e42ef971d683ed3417cb1583b18f14c1101",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8356940509915014,
+        "nearestArtKey": "unesco-1758",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long double-line ship with upswept ends",
+            "row of short upright crew marks",
+            "weathered low granite surface"
+        ],
+        "notes": "The double hull curves up at the ends and carries a row of short upright crew strokes across a low streaked granite surface, matching the first photo.",
+        "inputBinding": [
+            "b757ad19d159471ecd2379df94216fa880aec56487b785882c52e652881672b3",
+            "a24f38d6018d84d8c87046913f0d6a86d0c2fb1152ad1ba0f654a3c5e36f5c49",
+            "1b4cfe7d6730b28d57d29a9b1e073cf48fabf32aa174360c22d4e884d1121bf3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "26e6897b3c1ba309c3f8488c5a3b2e42ef971d683ed3417cb1583b18f14c1101",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mining Area of the Great Copper Mountain in Falun",
+                    "Grimeton Radio Station, Varberg",
+                    "Birka and Hovgården",
+                    "Engelsberg Ironworks",
+                    "Rock Carvings in Tanum"
+                ],
+                "selectedCandidate": "Rock Carvings in Tanum",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Rock Carvings in Tanum",
+                "inputBinding": [
+                    "b757ad19d159471ecd2379df94216fa880aec56487b785882c52e652881672b3",
+                    "a24f38d6018d84d8c87046913f0d6a86d0c2fb1152ad1ba0f654a3c5e36f5c49",
+                    "1b4cfe7d6730b28d57d29a9b1e073cf48fabf32aa174360c22d4e884d1121bf3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "26e6897b3c1ba309c3f8488c5a3b2e42ef971d683ed3417cb1583b18f14c1101",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f33639d0c84cac3d1d620f46bce18d598db6feff046b44131cc1a18ec4470524"
+            }
+        ]
+    }
+}

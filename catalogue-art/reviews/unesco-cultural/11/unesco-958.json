@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-958",
+  "placeSha256": "de327bd0c53c9888823ef832d55de59eb15f4d53af784258edd1a2d44c99c839",
+  "briefSha256": "b71dcca2e3ace1c41a9998bd110b1ada7b213b46266fedf246c7cb1edbc127ea",
+  "author": "Codex /root/east19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maiden_tower_IMG_8521.jpg",
+      "title": "Maiden tower IMG 8521.jpg",
+      "author": "AlixSaz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Maiden tower IMG 8521.jpg — AlixSaz, CC BY-SA 4.0",
+      "features": [
+        "round stone tower with tall projecting buttress",
+        "horizontal ribbing across the upper wall",
+        "narrow openings in the cylinder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Baku_Maiden_Tower_2010.jpg",
+      "title": "Baku Maiden Tower 2010.jpg",
+      "author": "Gulustan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Baku Maiden Tower 2010.jpg — Gulustan, CC BY-SA 3.0",
+      "features": [
+        "round stone tower with tall projecting buttress",
+        "narrow openings in the cylinder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maiden_Tower_%28Baku%29.jpg",
+      "title": "Maiden Tower (Baku).jpg",
+      "author": "Fariz Abasov",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Maiden Tower (Baku).jpg — Fariz Abasov, CC BY-SA 3.0",
+      "features": [
+        "round stone tower with tall projecting buttress",
+        "horizontal ribbing across the upper wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

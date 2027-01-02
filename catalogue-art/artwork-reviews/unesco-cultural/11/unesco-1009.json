@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1009",
+    "svgSha256": "d98c1d3659ed10afe1129108e3e27c47091792c1a98fe7fccf14cef16ef9f7c8",
+    "placeSha256": "f79a6553c04caec183553facef3c31593101ceebedf664db23eae0c8a86f43ed",
+    "briefSha256": "56487f5f79520135122c0d69225dd7c94233e0c58e6e386caf4bdfc30a660ca5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e3feb9dea50e345f9571e5bda5bc25ecee2ce458610c173bccbcdfda83950018",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8145539906103286,
+        "nearestArtKey": "sight-arabian-rub-al-khali",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "five clustered towers with pointed roofs",
+            "rounded transept end",
+            "long nave roof"
+        ],
+        "notes": "Five separate pointed tower roofs cluster behind the rounded transept end. The lower elongated nave roof extends to the left.",
+        "inputBinding": [
+            "d98c1d3659ed10afe1129108e3e27c47091792c1a98fe7fccf14cef16ef9f7c8",
+            "f79a6553c04caec183553facef3c31593101ceebedf664db23eae0c8a86f43ed",
+            "56487f5f79520135122c0d69225dd7c94233e0c58e6e386caf4bdfc30a660ca5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e3feb9dea50e345f9571e5bda5bc25ecee2ce458610c173bccbcdfda83950018",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Notre-Dame Cathedral in Tournai",
+                    "Funerary and memory sites of the First World War (Western Front)",
+                    "The Four Lifts on the Canal du Centre and their Environs, La Louvière and Le Roeulx (Hainaut)",
+                    "Neolithic Flint Mines at Spiennes (Mons)",
+                    "Belfries of Belgium and France"
+                ],
+                "selectedCandidate": "Notre-Dame Cathedral in Tournai",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Notre-Dame Cathedral in Tournai",
+                "inputBinding": [
+                    "d98c1d3659ed10afe1129108e3e27c47091792c1a98fe7fccf14cef16ef9f7c8",
+                    "f79a6553c04caec183553facef3c31593101ceebedf664db23eae0c8a86f43ed",
+                    "56487f5f79520135122c0d69225dd7c94233e0c58e6e386caf4bdfc30a660ca5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e3feb9dea50e345f9571e5bda5bc25ecee2ce458610c173bccbcdfda83950018",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "38b571f5fb44d083da69a636e4b2fdaf2121f2b7121bfeeba1d437331f7b5fcd"
+            }
+        ]
+    }
+}

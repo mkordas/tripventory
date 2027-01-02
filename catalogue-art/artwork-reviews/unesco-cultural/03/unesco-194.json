@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-194",
+    "svgSha256": "09be390a5307f826bace2da9393f6793a37c955adc22e93bae0bebd7f31ab7da",
+    "placeSha256": "94d08d1518893a4893475dace717f3a7dcd39799643bf5b8ce59afde0f263fc8",
+    "briefSha256": "9ad18eb27143fe37620063f76163ee1164adc65408cb595d8b8bc5079823a070",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "207349e3ce53c82b7a3279ad25d1edc25870c82a4174b9d6009de0966020d69b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7767441860465116,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "one tall central arch and two lower passages",
+            "paired projecting columns framing recessed upper panels",
+            "slab pavement"
+        ],
+        "notes": "The high road arch separates two lower passages. Pale paired shafts frame dark upper recesses, and paving slabs widen toward the viewer.",
+        "inputBinding": [
+            "09be390a5307f826bace2da9393f6793a37c955adc22e93bae0bebd7f31ab7da",
+            "94d08d1518893a4893475dace717f3a7dcd39799643bf5b8ce59afde0f263fc8",
+            "9ad18eb27143fe37620063f76163ee1164adc65408cb595d8b8bc5079823a070",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "207349e3ce53c82b7a3279ad25d1edc25870c82a4174b9d6009de0966020d69b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "one tall central arch and two lower passages",
+                    "two tiered minarets",
+                    "isolated square minaret",
+                    "single Roman arch",
+                    "truncated stepped cone of weathered masonry"
+                ],
+                "selectedCandidate": "one tall central arch and two lower passages",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "one tall central arch and two lower passages",
+                "inputBinding": [
+                    "09be390a5307f826bace2da9393f6793a37c955adc22e93bae0bebd7f31ab7da",
+                    "94d08d1518893a4893475dace717f3a7dcd39799643bf5b8ce59afde0f263fc8",
+                    "9ad18eb27143fe37620063f76163ee1164adc65408cb595d8b8bc5079823a070",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "207349e3ce53c82b7a3279ad25d1edc25870c82a4174b9d6009de0966020d69b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0bdb5a25f526a289f0234d4cc9ee7241394675799fee54ecd12b3c55085b995e"
+            }
+        ]
+    }
+}

@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-triglav",
+    "svgSha256": "0f0c2993c290dd90b8f9035fdebe126a8742b397bd655a368cc1e851d153e5ae",
+    "placeSha256": "30607c52345fcd2487b2c98899fbe4311a2fd4479c451987e1ae718d9d00173d",
+    "briefSha256": "21bb67cd8996dcba9f1c949767b115c58643203a370e011ffb9b5985e8e512bc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2a81666383e4b6f567669a7944f1f03a909bc89d9f645140faf078b28708d2d5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks6",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.822289156626506,
+        "nearestArtKey": "sight-mauritius",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision06",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "cylindrical summit shelter",
+            "conical roof with pennant",
+            "rocky summit above distant ridges"
+        ],
+        "notes": "The cylindrical metal shelter has a conical roof topped by a forked pennant. Angular summit rocks stand above distant ridges on both sides.",
+        "inputBinding": [
+            "0f0c2993c290dd90b8f9035fdebe126a8742b397bd655a368cc1e851d153e5ae",
+            "30607c52345fcd2487b2c98899fbe4311a2fd4479c451987e1ae718d9d00173d",
+            "21bb67cd8996dcba9f1c949767b115c58643203a370e011ffb9b5985e8e512bc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2a81666383e4b6f567669a7944f1f03a909bc89d9f645140faf078b28708d2d5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind06c",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ceaeb4103994",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Plitvice Lakes National Park",
+                    "Swiss National Park",
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+                    "Triglav National Park",
+                    "The Dolomites"
+                ],
+                "selectedCandidate": "Triglav National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06a",
+                "testId": "g4-fdd4094c9e85",
+                "expectedAnswer": "Triglav National Park",
+                "inputBinding": [
+                    "39be2ffefe489fe7a5e85e72f79aac8216040ee56f5b9e5d26e86f0cddc656f1",
+                    "30607c52345fcd2487b2c98899fbe4311a2fd4479c451987e1ae718d9d00173d",
+                    "21bb67cd8996dcba9f1c949767b115c58643203a370e011ffb9b5985e8e512bc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2a81666383e4b6f567669a7944f1f03a909bc89d9f645140faf078b28708d2d5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2db1c061cb56ba25fc2620b4e97c4e00cfd47e56a2d932c9cb6c4cadbe03398b"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Plitvice Lakes National Park",
+                    "The Dolomites",
+                    "Swiss National Park",
+                    "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+                    "Triglav National Park"
+                ],
+                "selectedCandidate": "Triglav National Park",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind06c",
+                "testId": "g4-ceaeb4103994",
+                "expectedAnswer": "Triglav National Park",
+                "inputBinding": [
+                    "0f0c2993c290dd90b8f9035fdebe126a8742b397bd655a368cc1e851d153e5ae",
+                    "30607c52345fcd2487b2c98899fbe4311a2fd4479c451987e1ae718d9d00173d",
+                    "21bb67cd8996dcba9f1c949767b115c58643203a370e011ffb9b5985e8e512bc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2a81666383e4b6f567669a7944f1f03a909bc89d9f645140faf078b28708d2d5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5499d8f9646abe5e4b5b3de4d0fda46dac6ca60f4082ea795eb8587eafcd0f6d"
+            }
+        ]
+    }
+}

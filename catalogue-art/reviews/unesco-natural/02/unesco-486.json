@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-486",
+  "placeSha256": "ce810908f4dabf284bc7e481c9d2a254aac7229a450ff1cacf7e8dd031168f62",
+  "briefSha256": "cd3afe85ad24d0c8c596cb8b8202617e0d83d4cf977154280828b52afea1a3e2",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "486-003",
+    "rationale": "Component around Curtain Fig — A wall of fig roots hangs through the Wet Tropics rainforest."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:CurtainFig.jpg",
+      "title": "CurtainFig.jpg",
+      "author": "Mike Lehmann",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "CurtainFig.jpg — Mike Lehmann, CC BY-SA 3.0",
+      "features": [
+        "curtain of long aerial roots",
+        "diagonal support beneath the crown"
+      ],
+      "representativeComponent": "Component around Curtain Fig",
+      "componentScope": "COMPONENT",
+      "componentRef": "486-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Curtain_Fig_Tree.jpg",
+      "title": "Curtain Fig Tree.jpg",
+      "author": "Dagmar Hollmann",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Curtain Fig Tree.jpg — Dagmar Hollmann, CC BY-SA 4.0",
+      "features": [
+        "curtain of long aerial roots",
+        "splayed interlaced root bases"
+      ],
+      "representativeComponent": "Component around Curtain Fig",
+      "componentScope": "COMPONENT",
+      "componentRef": "486-003"
+    }
+  ]
+}

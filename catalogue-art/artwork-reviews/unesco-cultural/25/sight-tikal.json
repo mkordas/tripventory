@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-tikal",
+    "svgSha256": "110e91d1869bc862ae4e8ae5d294ceac3b8d5f7d1761228aa99b4b888cd684ab",
+    "placeSha256": "f313cce083ff3706084edf0ae364a5ac3f2c4bc1a3921f167b10fee55cd7ec99",
+    "briefSha256": "9ff33db51a28b8ae5dc599c6ebfd8ed3e0073594e8b2418ef00e826b7e4f0186",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c1a355f66925da5d8f979b2fe52a6ed8b2048dfbc55a7ebf7318f713173e9fdd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east39",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8176943699731903,
+        "nearestArtKey": "sight-cartagena-old-town",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch39",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "nine steeply stacked terraces of Temple I",
+            "tall roof comb over a dark doorway",
+            "long central stair against forest"
+        ],
+        "notes": "Nine stepped levels including the narrow uppermost course flank a long axial stair. The dark doorway and tall roof comb stand above the trees.",
+        "inputBinding": [
+            "110e91d1869bc862ae4e8ae5d294ceac3b8d5f7d1761228aa99b4b888cd684ab",
+            "f313cce083ff3706084edf0ae364a5ac3f2c4bc1a3921f167b10fee55cd7ec99",
+            "9ff33db51a28b8ae5dc599c6ebfd8ed3e0073594e8b2418ef00e826b7e4f0186",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c1a355f66925da5d8f979b2fe52a6ed8b2048dfbc55a7ebf7318f713173e9fdd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind39b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-a32d28ad2426",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "National Archaeological Park Tak’alik Ab’aj",
+                    "Ancient Maya City and Protected Tropical Forests of Calakmul, Campeche",
+                    "Archaeological Park and Ruins of Quirigua",
+                    "Tikal",
+                    "Antigua Guatemala"
+                ],
+                "selectedCandidate": "Tikal",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind39b",
+                "testId": "g4-a32d28ad2426",
+                "expectedAnswer": "Tikal",
+                "inputBinding": [
+                    "110e91d1869bc862ae4e8ae5d294ceac3b8d5f7d1761228aa99b4b888cd684ab",
+                    "f313cce083ff3706084edf0ae364a5ac3f2c4bc1a3921f167b10fee55cd7ec99",
+                    "9ff33db51a28b8ae5dc599c6ebfd8ed3e0073594e8b2418ef00e826b7e4f0186",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c1a355f66925da5d8f979b2fe52a6ed8b2048dfbc55a7ebf7318f713173e9fdd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8718bfd083e085bf22582f68cc0c796969eadca4ea808df32f26bb6cf1b9b10e"
+            }
+        ]
+    }
+}

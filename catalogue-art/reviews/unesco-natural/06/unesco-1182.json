@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1182",
+  "placeSha256": "b2dabb2b292e462b84e73da0cb112deb12a7d78ded153837fbc2f63acc7a3706",
+  "briefSha256": "b6bafbda688dc3ecd594e7b8dbba973c39805a68a1dfcbc998d13dfc4d92212d",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1182-001",
+    "rationale": "Islands of the Gulf of California, Espíritu Santo — A sea lion hauls out along the dry rocky edge of the Gulf islands represented by Espíritu Santo."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:California_Sea_Lion%2C_Monterey%2C_California%2C_United_States_imported_from_iNaturalist_photo_203598492.jpg",
+      "title": "California Sea Lion, Monterey, California, United States imported from iNaturalist photo 203598492.jpg",
+      "author": "(c) Jonathan Eisen, some rights reserved (CC BY)",
+      "licence": "CC BY 4.0",
+      "attribution": "California Sea Lion, Monterey, California, United States imported from iNaturalist photo 203598492.jpg — (c) Jonathan Eisen, some rights reserved (CC BY), CC BY 4.0",
+      "features": [
+        "California sea lion with raised muzzle",
+        "large front flipper on rock"
+      ],
+      "representativeComponent": "Islands of the Gulf of California, Espíritu Santo",
+      "componentScope": "COMPONENT",
+      "componentRef": "1182-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:California_sea_lion_in_La_Jolla_%2870568%29.jpg",
+      "title": "California sea lion in La Jolla (70568).jpg",
+      "author": "Rhododendrites",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "California sea lion in La Jolla (70568).jpg — Rhododendrites, CC BY-SA 4.0",
+      "features": [
+        "California sea lion with raised muzzle",
+        "large front flipper on rock"
+      ],
+      "representativeComponent": "Islands of the Gulf of California, Espíritu Santo",
+      "componentScope": "COMPONENT",
+      "componentRef": "1182-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:La_playa_de_Isla_Esp%C3%ADritu_Santo_-_panoramio.jpg",
+      "title": "La playa de Isla Espíritu Santo - panoramio.jpg",
+      "author": "Sam Beebe/Ecotrust",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "La playa de Isla Espíritu Santo - panoramio.jpg — Sam Beebe/Ecotrust, CC BY-SA 3.0",
+      "features": [
+        "large front flipper on rock",
+        "arid headland over sheltered water"
+      ],
+      "representativeComponent": "Islands of the Gulf of California, Espíritu Santo",
+      "componentScope": "COMPONENT",
+      "componentRef": "1182-001"
+    }
+  ]
+}

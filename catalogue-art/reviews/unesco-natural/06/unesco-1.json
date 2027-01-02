@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1",
+  "placeSha256": "8048dec662b4ac414dd97e398c996ad345dc23f0e9e1ea20ea38e154e4c55bc0",
+  "briefSha256": "87111bd474079e5a25c9c00f09dafa99d81407f693f37f7a94b46bb4a86741fe",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Amblyrhynchus_cristatus_%283838137696%29.jpg",
+      "title": "Amblyrhynchus cristatus (3838137696).jpg",
+      "author": "RAF-YYC from Calgary, Canada",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Amblyrhynchus cristatus (3838137696).jpg — RAF-YYC from Calgary, Canada, CC BY-SA 2.0",
+      "features": [
+        "blunt raised muzzle and serrated dorsal crest",
+        "splayed forefoot on rough lava",
+        "sea beyond the rock"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Marine_Iguana_%28A._c._cristatis%29%2C_male%2C_Fernandina_Island.jpg",
+      "title": "Marine Iguana (A. c. cristatis), male, Fernandina Island.jpg",
+      "author": "D. Gordon E. Robertson",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Marine Iguana (A. c. cristatis), male, Fernandina Island.jpg — D. Gordon E. Robertson, CC BY-SA 3.0",
+      "features": [
+        "blunt raised muzzle and serrated dorsal crest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

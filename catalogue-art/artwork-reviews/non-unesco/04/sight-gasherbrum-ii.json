@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-gasherbrum-ii",
+    "svgSha256": "bdf9cfce977a2aff376a4fcb4a130e02705febfeb31b904a823337310ddbf299",
+    "placeSha256": "f52b6892c3d4e24ebe510964763bc1e10c52a1707eb18fceb8377329a14dc228",
+    "briefSha256": "a0ec4928b557c6c56777541ce4fed803d86fff865f1ae94c5aba581ac35eb93f",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c721b370638686abf4ca587b5b4ae411257743814ad26e3b2a7b5ef3568bc939",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peaks4",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8422619047619048,
+        "nearestArtKey": "sight-grossglockner",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3revision04",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "single snow pyramid above a long rising ridge",
+            "high broken ice wall below",
+            "small expedition tents on the ice"
+        ],
+        "notes": "A long left ridge rises to one snow pyramid above a fractured ice wall. Two small amber tents mark the foreground camp in both views. The tents are enlarged for legibility compared with the camp photograph.",
+        "inputBinding": [
+            "bdf9cfce977a2aff376a4fcb4a130e02705febfeb31b904a823337310ddbf299",
+            "f52b6892c3d4e24ebe510964763bc1e10c52a1707eb18fceb8377329a14dc228",
+            "a0ec4928b557c6c56777541ce4fed803d86fff865f1ae94c5aba581ac35eb93f",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c721b370638686abf4ca587b5b4ae411257743814ad26e3b2a7b5ef3568bc939",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind04ra",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-7cfa75d2b079",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gasherbrum II",
+                    "K2",
+                    "Nanga Parbat",
+                    "Broad Peak",
+                    "Gasherbrum I"
+                ],
+                "selectedCandidate": "Gasherbrum II",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04a",
+                "testId": "g4-eab098ba675f",
+                "expectedAnswer": "Gasherbrum II",
+                "inputBinding": [
+                    "61da725577744cd46a73344d609661ed68b82c30be51375b6863ea0def594086",
+                    "f52b6892c3d4e24ebe510964763bc1e10c52a1707eb18fceb8377329a14dc228",
+                    "a0ec4928b557c6c56777541ce4fed803d86fff865f1ae94c5aba581ac35eb93f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c721b370638686abf4ca587b5b4ae411257743814ad26e3b2a7b5ef3568bc939",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6aeea71b3058009990e6e1c6939f1c1c4f2bff80fff0e13adffc2f9141688abd"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Broad Peak",
+                    "K2",
+                    "Nanga Parbat",
+                    "Gasherbrum I",
+                    "Gasherbrum II"
+                ],
+                "selectedCandidate": "Gasherbrum II",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind04ra",
+                "testId": "g4-7cfa75d2b079",
+                "expectedAnswer": "Gasherbrum II",
+                "inputBinding": [
+                    "bdf9cfce977a2aff376a4fcb4a130e02705febfeb31b904a823337310ddbf299",
+                    "f52b6892c3d4e24ebe510964763bc1e10c52a1707eb18fceb8377329a14dc228",
+                    "a0ec4928b557c6c56777541ce4fed803d86fff865f1ae94c5aba581ac35eb93f",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c721b370638686abf4ca587b5b4ae411257743814ad26e3b2a7b5ef3568bc939",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b931e4ce547dde5cd1ef9e50308c77b963771f83a2ceb61622fbcb58b1bdd6d7"
+            }
+        ]
+    }
+}

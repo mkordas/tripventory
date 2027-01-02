@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1478",
+    "svgSha256": "b6837194fdd350ebfde3ae3914b3ecd517aafe1f5bf75f7405172cdcddc89b0e",
+    "placeSha256": "1f115dfb9c9df7f5cc1f7be16ce407bf7bd9dcb65325c24c1fa71cb6ed2b848a",
+    "briefSha256": "dc25ed9f48e5d7bc55f8b2718ad56376559527a13a85895571f975e7b1ac331d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ccb33603dc6fa84802925ffaf55beaf8fe4502e77c99e14230db0a4d5ed0cc9d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7231503579952268,
+        "nearestArtKey": "unesco-42",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "open mine headframe with inclined braces",
+            "separate tall chimney",
+            "low gabled mine buildings"
+        ],
+        "notes": "An open cross-braced headframe with inclined legs stands apart from the solid chimney at left. Low gabled roofs overlap their bases.",
+        "inputBinding": [
+            "b6837194fdd350ebfde3ae3914b3ecd517aafe1f5bf75f7405172cdcddc89b0e",
+            "1f115dfb9c9df7f5cc1f7be16ce407bf7bd9dcb65325c24c1fa71cb6ed2b848a",
+            "dc25ed9f48e5d7bc55f8b2718ad56376559527a13a85895571f975e7b1ac331d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ccb33603dc6fa84802925ffaf55beaf8fe4502e77c99e14230db0a4d5ed0cc9d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "open mine headframe with inclined braces",
+                    "four-towered stone cathedral with opposing choirs",
+                    "Gothic Old Town Bridge Tower with a tall roof and corner turrets",
+                    "historic hop-drying industrial building with tall chimney",
+                    "St. Vitus Cathedral spires above long palace ridge"
+                ],
+                "selectedCandidate": "open mine headframe with inclined braces",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "open mine headframe with inclined braces",
+                "inputBinding": [
+                    "b6837194fdd350ebfde3ae3914b3ecd517aafe1f5bf75f7405172cdcddc89b0e",
+                    "1f115dfb9c9df7f5cc1f7be16ce407bf7bd9dcb65325c24c1fa71cb6ed2b848a",
+                    "dc25ed9f48e5d7bc55f8b2718ad56376559527a13a85895571f975e7b1ac331d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ccb33603dc6fa84802925ffaf55beaf8fe4502e77c99e14230db0a4d5ed0cc9d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ee81a9ae8934577dd77baada8ff38d85802158cc0959e2bd89ac5bd1667500a1"
+            }
+        ]
+    }
+}

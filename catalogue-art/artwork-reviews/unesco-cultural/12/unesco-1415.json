@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1415",
+    "svgSha256": "f39f9832c25453d92929eb4ae1130575ae03245d4f5b65288e7265d98af0030f",
+    "placeSha256": "07d7f11760afe37e1781f8a5f38d011d9fc55cbc3db8179257d4e47838f2ecff",
+    "briefSha256": "1aa7c92d0f851df63eba1e73f22107f8d83702a665358f3139fb227cab95b065",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9e748f5274aab8e0cba024224adac99a965cf3e1bc62976d9fe562486162e752",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8438287153652393,
+        "nearestArtKey": "sight-hobbiton",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "conifers rooted above a fractured rock wall",
+            "irregular wooded lake edge",
+            "trees reflected in still water"
+        ],
+        "notes": "Uneven conifers crest a fractured rock shelf. The irregular wooded shoreline is repeated in interrupted downward points in the still water.",
+        "inputBinding": [
+            "f39f9832c25453d92929eb4ae1130575ae03245d4f5b65288e7265d98af0030f",
+            "07d7f11760afe37e1781f8a5f38d011d9fc55cbc3db8179257d4e47838f2ecff",
+            "1aa7c92d0f851df63eba1e73f22107f8d83702a665358f3139fb227cab95b065",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9e748f5274aab8e0cba024224adac99a965cf3e1bc62976d9fe562486162e752",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Pimachiowin Aki",
+                    "CN Tower",
+                    "Writing-on-Stone / Áísínai’pi",
+                    "Head-Smashed-In Buffalo Jump",
+                    "Rideau Canal"
+                ],
+                "selectedCandidate": "Pimachiowin Aki",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "Pimachiowin Aki",
+                "inputBinding": [
+                    "f39f9832c25453d92929eb4ae1130575ae03245d4f5b65288e7265d98af0030f",
+                    "07d7f11760afe37e1781f8a5f38d011d9fc55cbc3db8179257d4e47838f2ecff",
+                    "1aa7c92d0f851df63eba1e73f22107f8d83702a665358f3139fb227cab95b065",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9e748f5274aab8e0cba024224adac99a965cf3e1bc62976d9fe562486162e752",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6688823b24c4977faa2af212ac3cf58d4468619553e0be24b0a8bfe39cefa350"
+            }
+        ]
+    }
+}

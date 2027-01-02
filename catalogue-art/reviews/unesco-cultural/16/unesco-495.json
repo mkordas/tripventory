@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-495",
+  "placeSha256": "ea834d236ede4b4f29bb9f15d74154db19fefb51a8ccc9dbb7b4f0e4783ca91b",
+  "briefSha256": "03a42641355fe33661ec9e611347bc99a3f2c09394a581ad9d4c9a77d197d81b",
+  "author": "Codex /root/south24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Strasbourg_Cathedral_Exterior_-_Diliff.jpg",
+      "title": "Strasbourg Cathedral Exterior - Diliff.jpg",
+      "author": "Diliff",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Strasbourg Cathedral Exterior - Diliff.jpg — Diliff, CC BY-SA 3.0",
+      "features": [
+        "single openwork spire above the left end of a broad flat platform",
+        "large circular rose over a pointed centre portal",
+        "two smaller side portals"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Strasbourg_Cathedral_%28cropped%29.jpg",
+      "title": "Strasbourg Cathedral (cropped).jpg",
+      "author": "Jonathan Martz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Strasbourg Cathedral (cropped).jpg — Jonathan Martz, CC BY-SA 3.0",
+      "features": [
+        "single openwork spire above the left end of a broad flat platform"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:StrasbourgCath_Fl%C3%A8che_01.jpg",
+      "title": "StrasbourgCath Flèche 01.jpg",
+      "author": "© Ralph Hammann - Wikimedia Commons",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "StrasbourgCath Flèche 01.jpg — © Ralph Hammann - Wikimedia Commons, CC BY-SA 4.0",
+      "features": [
+        "single openwork spire above the left end of a broad flat platform"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

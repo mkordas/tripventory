@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-skye",
+    "svgSha256": "1969a22eccec99a0b7da5c131d6d199322d50993bb5eecd898fea15e2ba0ddc2",
+    "placeSha256": "2a1d103302dfc6859a06af893849034346f75aea14b12b2e0025b9141d8adad9",
+    "briefSha256": "d82debaca87e769e5fa77f6b1c129af274ddad44437d8275d419e6d463ad6d59",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6e151860383e8d1e0a077132f6cff8f20d454da6c7ce24cded1109782a3b654d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/north5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7655367231638418,
+        "nearestArtKey": "sight-santorini-oia",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "tall isolated rock pinnacle",
+            "steep green slope",
+            "distant water and ridge"
+        ],
+        "notes": "One isolated dark pinnacle towers above smaller crags on a steep green slope. Bands of distant water and a low ridge remain visible at left.",
+        "inputBinding": [
+            "1969a22eccec99a0b7da5c131d6d199322d50993bb5eecd898fea15e2ba0ddc2",
+            "2a1d103302dfc6859a06af893849034346f75aea14b12b2e0025b9141d8adad9",
+            "d82debaca87e769e5fa77f6b1c129af274ddad44437d8275d419e6d463ad6d59",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6e151860383e8d1e0a077132f6cff8f20d454da6c7ce24cded1109782a3b654d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep grass-covered sea cliffs",
+                    "steaming geothermal ground",
+                    "tall isolated rock pinnacle",
+                    "medieval limestone ring wall",
+                    "high white chalk cliff"
+                ],
+                "selectedCandidate": "tall isolated rock pinnacle",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "tall isolated rock pinnacle",
+                "inputBinding": [
+                    "1969a22eccec99a0b7da5c131d6d199322d50993bb5eecd898fea15e2ba0ddc2",
+                    "2a1d103302dfc6859a06af893849034346f75aea14b12b2e0025b9141d8adad9",
+                    "d82debaca87e769e5fa77f6b1c129af274ddad44437d8275d419e6d463ad6d59",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6e151860383e8d1e0a077132f6cff8f20d454da6c7ce24cded1109782a3b654d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "200a9bf25d5c67460ce86d5170f4bf6098f2e829c4e414f8671aaafe7bfda2e4"
+            }
+        ]
+    }
+}

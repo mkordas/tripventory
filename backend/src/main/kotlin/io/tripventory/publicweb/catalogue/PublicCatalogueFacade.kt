@@ -1,5 +1,7 @@
 package io.tripventory.publicweb.catalogue
 
+import io.tripventory.briefing.AirportBriefingCatalogueSource
+import io.tripventory.geography.domain.ourAirportsEntityId
 import io.tripventory.shared.domain.FlightDistanceCalculator
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.resources.Utf8Properties
@@ -529,7 +531,7 @@ class PublicCatalogueFacade(
         }
 
         // Canonical verified airport names, ICAO codes, countries, and coordinates from public-domain OurAirports pin.
-        data class CanonicalMeta(val name: String, val icao: String?, val countryKey: String?, val lat: Double?, val lon: Double?)
+        data class CanonicalMeta(val name: String, val icao: String?, val countryKey: String?, val lat: Double?, val lon: Double?, val sourceIdent: String? = null)
         val metaByIata = HashMap<String, CanonicalMeta>()
         val coordsByIata = HashMap<String, Pair<Double, Double>>()
         readResource("/catalogue/local-demo/demo-airport-coordinates.tsv").lineSequence()
@@ -559,7 +561,8 @@ class PublicCatalogueFacade(
                     }
                 }
             }
-        // Layer verified OurAirports directory (168/168 scored airports, pinned commit b025de8).
+        // Layer verified OurAirports directory (all scored airports plus explicitly pinned briefing airports).
+        val directoryByIata = HashMap<String, CanonicalMeta>()
         readTsvRows("/public-web/airport-directory.tsv").forEach { row ->
             val iata = row["iata"].orEmpty().trim().uppercase()
             val icao = row["icao"].orEmpty().trim().uppercase().takeIf { it.isNotBlank() }
@@ -569,7 +572,10 @@ class PublicCatalogueFacade(
             val lon = row["longitude"]?.toDoubleOrNull()
             val countryKey = countries.firstOrNull { it.isoAlpha2 == iso2 }?.mapKey
             if (iata.length in 3..4 && name.isNotBlank()) {
-                metaByIata[iata] = CanonicalMeta(name, icao, countryKey, lat, lon)
+                val sourceIdent = row["source_ident"].orEmpty().trim().uppercase().takeIf { it.isNotBlank() }
+                val meta = CanonicalMeta(name, icao, countryKey, lat, lon, sourceIdent)
+                directoryByIata[iata] = meta
+                metaByIata[iata] = meta
                 if (lat != null && lon != null) coordsByIata[iata] = lat to lon
             }
         }
@@ -613,6 +619,7 @@ class PublicCatalogueFacade(
                 slug = code.lowercase(),
                 name = verifiedName ?: "Airport $code",
                 nameIsVerified = verifiedName != null,
+                briefingSourceIdent = meta?.sourceIdent?.takeIf { active == null },
                 countryKey = meta?.countryKey,
                 latitude = coords?.first,
                 longitude = coords?.second,
@@ -623,6 +630,30 @@ class PublicCatalogueFacade(
                 facts = factsByIata[code].orEmpty().take(8),
                 sourceUrl = row["source"]?.takeIf { it.isNotBlank() },
                 lastReviewed = verifiedDateByIata[code],
+            )
+        }
+
+        // A verified physical airport with an actual packaged briefing must not disappear
+        // solely because the owner has not rated it yet. Require independently pinned
+        // directory metadata (never local-demo coordinates) and matching canonical identity.
+        val briefingSource = AirportBriefingCatalogueSource()
+        directoryByIata.forEach { (code, meta) ->
+            val slug = code.lowercase()
+            if (slug in bySlug) return@forEach
+            val icao = meta.icao?.takeIf { it.matches(Regex("[A-Z0-9]{4}")) } ?: return@forEach
+            val ident = (meta.sourceIdent ?: icao).takeIf { it.matches(Regex("[A-Z0-9]{4}")) } ?: return@forEach
+            val lineage = lineageByIata[code].orEmpty()
+            if (lineage.isNotEmpty() && lineage.filter { it.lifecycle == "ACTIVE" }.singleOrNull()?.ident != ident) return@forEach
+            val briefing = briefingSource.briefingFor(code, ourAirportsEntityId(ident)) ?: return@forEach
+            if (briefing.iata != code || briefing.claims.isEmpty()) return@forEach
+            bySlug[slug] = PublicAirport(
+                iata = code, icao = icao, slug = slug, name = meta.name,
+                briefingSourceIdent = meta.sourceIdent,
+                nameIsVerified = true, countryKey = meta.countryKey,
+                latitude = meta.lat, longitude = meta.lon,
+                specialApproach = approachByIcao[icao], historicalLineage = lineage,
+                score = null, facts = factsByIata[code].orEmpty().take(8),
+                sourceUrl = null, lastReviewed = verifiedDateByIata[code],
             )
         }
 

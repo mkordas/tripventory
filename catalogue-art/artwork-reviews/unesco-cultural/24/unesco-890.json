@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-890",
+    "svgSha256": "18db0d3a78d1c48481bcc0c83c7e8eeffae11d25e42cf05cad09a863b2e5810c",
+    "placeSha256": "8034beb787c0ab5d99809c405d2990cb1a23bdc61a4a7d2d00853ac277d862be",
+    "briefSha256": "7bca80261812d17770477bd1de993b37f96a8b35bfcfec93873f9071e64fc520",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "91eb2242978138924b7d2f9687e5ef1bfb186e2734e904d530b87e63f97719b8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8250539956803455,
+        "nearestArtKey": "unesco-1194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "enclosed blue bridge with a shallow arched underside",
+            "white houses with dark trim",
+            "steep stone lane"
+        ],
+        "notes": "The enclosed blue span carries paired windows and small fanlights over a shallow arch. White houses with dark window trim line the steep stone lane.",
+        "inputBinding": [
+            "18db0d3a78d1c48481bcc0c83c7e8eeffae11d25e42cf05cad09a863b2e5810c",
+            "8034beb787c0ab5d99809c405d2990cb1a23bdc61a4a7d2d00853ac277d862be",
+            "7bca80261812d17770477bd1de993b37f96a8b35bfcfec93873f9071e64fc520",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "91eb2242978138924b7d2f9687e5ef1bfb186e2734e904d530b87e63f97719b8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Pampulha Modern Ensemble",
+                    "Historic Town of Ouro Preto",
+                    "Sanctuary of Bom Jesus do Congonhas",
+                    "Historic Centre of the Town of Diamantina",
+                    "Valongo Wharf Archaeological Site"
+                ],
+                "selectedCandidate": "Historic Centre of the Town of Diamantina",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Historic Centre of the Town of Diamantina",
+                "inputBinding": [
+                    "18db0d3a78d1c48481bcc0c83c7e8eeffae11d25e42cf05cad09a863b2e5810c",
+                    "8034beb787c0ab5d99809c405d2990cb1a23bdc61a4a7d2d00853ac277d862be",
+                    "7bca80261812d17770477bd1de993b37f96a8b35bfcfec93873f9071e64fc520",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "91eb2242978138924b7d2f9687e5ef1bfb186e2734e904d530b87e63f97719b8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0e00d17fb7beacf2872a6f680fe57167a2d23e173db936d3e77277b87c372343"
+            }
+        ]
+    }
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1396",
+  "placeSha256": "f3f5bbb59db37450a55ac6df7f448e41757dfea7ab44d186a6aba045b29360fc",
+  "briefSha256": "500263ab65ca71d46cad4a17185679c36269f5f897d86ac781ed2928bfb114b9",
+  "author": "Codex /root/south17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Forested valley approach to Lenggong as a symbolic setting for the archaeological clusters — The forest folds around the approach to Lenggong. This landscape study represents the shared setting of the archaeological sites."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lenggong_5.jpg",
+      "title": "Lenggong 5.jpg",
+      "author": "Wiki Farazi",
+      "licence": "CC0",
+      "attribution": "Lenggong 5.jpg — Wiki Farazi, CC0",
+      "features": [
+        "forested saddle between unequal rounded hills",
+        "single tall palm over a dense tree crown",
+        "curving approach road"
+      ],
+      "representativeComponent": "Forested valley approach to Lenggong as a symbolic setting for the archaeological clusters",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lenggong_4.jpg",
+      "title": "Lenggong 4.jpg",
+      "author": "Wiki Farazi",
+      "licence": "CC0",
+      "attribution": "Lenggong 4.jpg — Wiki Farazi, CC0",
+      "features": [
+        "forested saddle between unequal rounded hills",
+        "curving approach road"
+      ],
+      "representativeComponent": "Forested valley approach to Lenggong as a symbolic setting for the archaeological clusters",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lenggong_6.jpg",
+      "title": "Lenggong 6.jpg",
+      "author": "Wiki Farazi",
+      "licence": "CC0",
+      "attribution": "Lenggong 6.jpg — Wiki Farazi, CC0",
+      "features": [
+        "forested saddle between unequal rounded hills",
+        "curving approach road"
+      ],
+      "representativeComponent": "Forested valley approach to Lenggong as a symbolic setting for the archaeological clusters",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

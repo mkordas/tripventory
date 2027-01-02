@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1704",
+  "placeSha256": "b4ca2bc81820501452d927d10a5452a950c49eddc1ad92254d5e5d38aac6d016",
+  "briefSha256": "5d521fb63a130a09ea5cbdd318b278d879aeb651e230cf3530902ea257b3e452",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Property-wide landscape motif of the Wixárika journey toward Wirikuta — The journey is suggested by the worn earth and a remote mountain skyline."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:La_peregrinaci%C3%B3n_a_Wirikuta_de_los_wixaritari.jpg",
+      "title": "La peregrinación a Wirikuta de los wixaritari.jpg",
+      "author": "Kauyumarie",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "La peregrinación a Wirikuta de los wixaritari.jpg — Kauyumarie, CC BY-SA 4.0",
+      "features": [
+        "worn footpath crossing dry open ground",
+        "low scrub beside the trail"
+      ],
+      "representativeComponent": "Property-wide landscape motif of the Wixárika journey toward Wirikuta",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Milpa_%28Wirikuta%2C_San_Luis_Potos%C3%AD%29.jpg",
+      "title": "Milpa (Wirikuta, San Luis Potosí).jpg",
+      "author": "Feria de Productores",
+      "licence": "CC BY 2.0",
+      "attribution": "Milpa (Wirikuta, San Luis Potosí).jpg — Feria de Productores, CC BY 2.0",
+      "features": [
+        "long broken mountain horizon"
+      ],
+      "representativeComponent": "Property-wide landscape motif of the Wixárika journey toward Wirikuta",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

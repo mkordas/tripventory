@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-338",
+  "placeSha256": "aa25d096b4361651dae6a2c714643015e1a4031eb4e739345ded7bd666ce5d2a",
+  "briefSha256": "94cf30d17590d7756e91b3a45566519115c84fbc1e469735ec511f2990f6b447",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gee%27s_golden_langur_-_Kakoijana_Reserve_Forest_2024-03-29_02.jpg",
+      "title": "Gee's golden langur - Kakoijana Reserve Forest 2024-03-29 02.jpg",
+      "author": "Krunal Desai - Wildlife Photography",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Gee's golden langur - Kakoijana Reserve Forest 2024-03-29 02.jpg — Krunal Desai - Wildlife Photography, CC BY-SA 4.0",
+      "features": [
+        "black face inside a broad golden ruff",
+        "raised crest and cheek tufts"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trachypithecus_geei_%28Assam%2C_2006%29.jpg",
+      "title": "Trachypithecus geei (Assam, 2006).jpg",
+      "author": "Yathin S Krishnappa",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Trachypithecus geei (Assam, 2006).jpg — Yathin S Krishnappa, CC BY-SA 3.0",
+      "features": [
+        "black face inside a broad golden ruff",
+        "raised crest and cheek tufts"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-676",
+  "placeSha256": "0fcf7a205fdeaefcdf2f720ebebc0e8d81984e7f66ed4dfd5bc257570484444e",
+  "briefSha256": "e7fe86789ebd9a2f02f7b8797614fff8f78c8fecaa311bd641eb218da5d728b5",
+  "author": "Codex /root/west40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2008_08_16_Zacatecas_%283%29.JPG",
+      "title": "2008 08 16 Zacatecas (3).JPG",
+      "author": "Elias Zamora",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2008 08 16 Zacatecas (3).JPG — Elias Zamora, CC BY-SA 4.0",
+      "features": [
+        "faceted pink stone belfries over plain tower bases",
+        "deeply carved central portal with spiral shafts",
+        "large round opening above a single entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Portal_of_the_Cathedral_of_Zacatecas_in_1906.jpg",
+      "title": "Portal of the Cathedral of Zacatecas in 1906.jpg",
+      "author": "Photograh: The Globe Stereograph Co.",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Portal of the Cathedral of Zacatecas in 1906.jpg — Photograh: The Globe Stereograph Co., CC BY-SA 4.0",
+      "features": [
+        "deeply carved central portal with spiral shafts",
+        "large round opening above a single entrance"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zacatecas_Plaza_Mayor_Catedral.jpg",
+      "title": "Zacatecas Plaza Mayor Catedral.jpg",
+      "author": "Gabriel Pérez Salazar",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Zacatecas Plaza Mayor Catedral.jpg — Gabriel Pérez Salazar, CC BY-SA 4.0",
+      "features": [
+        "faceted pink stone belfries over plain tower bases"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

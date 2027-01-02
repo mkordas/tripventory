@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1257",
+    "svgSha256": "c56a7fffb9dd0c39523a56f388573ae921e8555d15083225856b76c1f8dbe748",
+    "placeSha256": "5e1fad7945a21de5407f3319a120dfaf1c662469e04e25f93a9622aeb0ea6231",
+    "briefSha256": "e4ff0cfbafc5a69c73118029feb01d9c3ba9b887509ff5fa6b3f37982000ed70",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "22eb8568c30c9ac4ef455620c8c4121ea62426d1aebe55acc1e553c4f5875d5d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7467018469656992,
+        "nearestArtKey": "unesco-669",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "golden bamboo lemur on a slanting stem",
+            "dark muzzle framed by golden cheeks",
+            "gripping hands"
+        ],
+        "notes": "Two dark hands grip a sloping segmented stem. The lemur turns its dark muzzle and golden cheek ring towards the viewer.",
+        "inputBinding": [
+            "c56a7fffb9dd0c39523a56f388573ae921e8555d15083225856b76c1f8dbe748",
+            "5e1fad7945a21de5407f3319a120dfaf1c662469e04e25f93a9622aeb0ea6231",
+            "e4ff0cfbafc5a69c73118029feb01d9c3ba9b887509ff5fa6b3f37982000ed70",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "22eb8568c30c9ac4ef455620c8c4121ea62426d1aebe55acc1e553c4f5875d5d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Aldabra giant tortoise with high domed shell",
+                    "elephants gathered at the edge of the Rufiji",
+                    "blue zebra mbuna with dark vertical bars",
+                    "clusters of sharp limestone needles",
+                    "golden bamboo lemur on a slanting stem"
+                ],
+                "selectedCandidate": "golden bamboo lemur on a slanting stem",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "golden bamboo lemur on a slanting stem",
+                "inputBinding": [
+                    "c56a7fffb9dd0c39523a56f388573ae921e8555d15083225856b76c1f8dbe748",
+                    "5e1fad7945a21de5407f3319a120dfaf1c662469e04e25f93a9622aeb0ea6231",
+                    "e4ff0cfbafc5a69c73118029feb01d9c3ba9b887509ff5fa6b3f37982000ed70",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "22eb8568c30c9ac4ef455620c8c4121ea62426d1aebe55acc1e553c4f5875d5d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "13e42675ed92a5ce6cbe1a18190537444639e82a141eabbda5dfc81d6a5c4379"
+            }
+        ]
+    }
+}

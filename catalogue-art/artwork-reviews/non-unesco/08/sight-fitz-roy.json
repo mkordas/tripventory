@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-fitz-roy",
+    "svgSha256": "da6059d8a68633d4c8fa83de77e57a77aca62f263b6ddae123fb0876e7363826",
+    "placeSha256": "c40cdbc775e34607fcc243180ef5f7ae427004a673551c968a0c8e4503b68eee",
+    "briefSha256": "edced743b494d97f94d354ca920ae9168c10dee6a9e4a50fd5f94cfde2984411",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5ec8d3a5f3bd29066d7cd5ba18a42596d43344d224be29de47b7aff383924fde",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/andes8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8274932614555256,
+        "nearestArtKey": "sight-huayna-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "sharp granite Fitz Roy spire",
+            "clustered needle peaks",
+            "glacial valley"
+        ],
+        "notes": "A tall, sharp granite blade just right of centre rises above a cluster of thinner needles. The glacial valley opens past a band of snow to a pale blue lake.",
+        "inputBinding": [
+            "da6059d8a68633d4c8fa83de77e57a77aca62f263b6ddae123fb0876e7363826",
+            "c40cdbc775e34607fcc243180ef5f7ae427004a673551c968a0c8e4503b68eee",
+            "edced743b494d97f94d354ca920ae9168c10dee6a9e4a50fd5f94cfde2984411",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5ec8d3a5f3bd29066d7cd5ba18a42596d43344d224be29de47b7aff383924fde",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Roraima",
+                    "Aconcagua",
+                    "Sugarloaf Mountain",
+                    "Huayna Picchu",
+                    "Fitz Roy"
+                ],
+                "selectedCandidate": "Fitz Roy",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Fitz Roy",
+                "inputBinding": [
+                    "da6059d8a68633d4c8fa83de77e57a77aca62f263b6ddae123fb0876e7363826",
+                    "c40cdbc775e34607fcc243180ef5f7ae427004a673551c968a0c8e4503b68eee",
+                    "edced743b494d97f94d354ca920ae9168c10dee6a9e4a50fd5f94cfde2984411",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5ec8d3a5f3bd29066d7cd5ba18a42596d43344d224be29de47b7aff383924fde",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d4f3f6b3df2c6961eafc56ed83c4debcac5255e5846e8fda5fe1d3e9fbe8b048"
+            }
+        ]
+    }
+}

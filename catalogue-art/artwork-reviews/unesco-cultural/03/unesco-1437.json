@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1437",
+    "svgSha256": "4af05065b90d4dde7efe04a278259db9bc33c35d6e8423d7ccf31a57afb79e95",
+    "placeSha256": "bd4c39e5f840788fc13362860dc816e63913ba8c184ed1851c736ed2131e2272",
+    "briefSha256": "c7e8c19c8a8b3ac1fb0f8faa0aa1ae2074e2c061352620096da4075b6ad75d81",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "fdc9f9aad8d6658646751764c5f8f339308dc16d72b0e6ddbedd81ec2d3eb2be",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8446601941747572,
+        "nearestArtKey": "sight-eisriesenwelt",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "continuous line of brick houses on a high tell",
+            "small windows in the outer faces",
+            "steep sloping apron"
+        ],
+        "notes": "A near-continuous band of windowed brick fronts follows the crest. The steep earthen apron beneath is nearly as high as the buildings.",
+        "inputBinding": [
+            "4af05065b90d4dde7efe04a278259db9bc33c35d6e8423d7ccf31a57afb79e95",
+            "bd4c39e5f840788fc13362860dc816e63913ba8c184ed1851c736ed2131e2272",
+            "c7e8c19c8a8b3ac1fb0f8faa0aa1ae2074e2c061352620096da4075b6ad75d81",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "fdc9f9aad8d6658646751764c5f8f339308dc16d72b0e6ddbedd81ec2d3eb2be",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "continuous line of brick houses on a high tell",
+                    "blue glazed brick gate with round arch",
+                    "tapered minaret encircled by a continuous rising ramp",
+                    "pediment pierced by a central arch",
+                    "rounded eroded ziggurat mound"
+                ],
+                "selectedCandidate": "continuous line of brick houses on a high tell",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "continuous line of brick houses on a high tell",
+                "inputBinding": [
+                    "4af05065b90d4dde7efe04a278259db9bc33c35d6e8423d7ccf31a57afb79e95",
+                    "bd4c39e5f840788fc13362860dc816e63913ba8c184ed1851c736ed2131e2272",
+                    "c7e8c19c8a8b3ac1fb0f8faa0aa1ae2074e2c061352620096da4075b6ad75d81",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "fdc9f9aad8d6658646751764c5f8f339308dc16d72b0e6ddbedd81ec2d3eb2be",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1572da0557b1b4d12365d4a90506d761a02c1c0018f4dcc1a6f675222cdf0aea"
+            }
+        ]
+    }
+}

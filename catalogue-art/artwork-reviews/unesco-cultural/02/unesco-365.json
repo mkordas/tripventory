@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-365",
+    "svgSha256": "0e54442e48d3fde8359334badd3a340e7c8913443a2de546afb0f9f28638e555",
+    "placeSha256": "aa513770aeafa15d519e048345eb9b5cc4d67c34b50b0bab64083f8d8d03c69c",
+    "briefSha256": "22457ee7dcf3ecd93bd65f3358f7ea18fd9e74f4c052e9d172e330ebeea71e21",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7a29fe6c5ea9e088daccbaa97224fea737a73753dc6a5b4433ffc3cdac248030",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8132992327365729,
+        "nearestArtKey": "unesco-1310",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "terraced retaining walls",
+            "battered masonry face",
+            "stone steps"
+        ],
+        "notes": "A flight of stone steps climbs beside staggered terraces. The banded masonry face slopes back toward the grassy upper edge.",
+        "inputBinding": [
+            "0e54442e48d3fde8359334badd3a340e7c8913443a2de546afb0f9f28638e555",
+            "aa513770aeafa15d519e048345eb9b5cc4d67c34b50b0bab64083f8d8d03c69c",
+            "22457ee7dcf3ecd93bd65f3358f7ea18fd9e74f4c052e9d172e330ebeea71e21",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7a29fe6c5ea9e088daccbaa97224fea737a73753dc6a5b4433ffc3cdac248030",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mapungubwe Cultural Landscape",
+                    "Matobo Hills",
+                    "Great Zimbabwe National Monument",
+                    "Khami Ruins National Monument",
+                    "Fossil Hominid Sites of South Africa"
+                ],
+                "selectedCandidate": "Khami Ruins National Monument",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Khami Ruins National Monument",
+                "inputBinding": [
+                    "0e54442e48d3fde8359334badd3a340e7c8913443a2de546afb0f9f28638e555",
+                    "aa513770aeafa15d519e048345eb9b5cc4d67c34b50b0bab64083f8d8d03c69c",
+                    "22457ee7dcf3ecd93bd65f3358f7ea18fd9e74f4c052e9d172e330ebeea71e21",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7a29fe6c5ea9e088daccbaa97224fea737a73753dc6a5b4433ffc3cdac248030",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c31f202be8db287802b7ee2ca0aab58655b87cbc368c476098cce24023a34e84"
+            }
+        ]
+    }
+}

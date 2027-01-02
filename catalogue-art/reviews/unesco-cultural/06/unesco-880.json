@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-880",
+  "placeSha256": "3647d074ce96d2b09d77719e2d23c6a42c7050f2fe7a6e7b42c4ddd8ecb3fb82",
+  "briefSha256": "f32e2da850b8f18ffc22f898d7ee0108b72036df7800cd0653ebb1c311e15a03",
+  "author": "Codex /root/west14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Longevity_Hill_of_the_Summer_Palace.jpg",
+      "title": "Longevity Hill of the Summer Palace.jpg",
+      "author": "xiquinhosilva",
+      "licence": "CC BY 2.0",
+      "attribution": "Longevity Hill of the Summer Palace.jpg — xiquinhosilva, CC BY 2.0",
+      "features": [
+        "tiered Tower of Buddhist Incense",
+        "pale high terrace among trees",
+        "lake below the wooded hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Foxiangge_lake_view.jpg",
+      "title": "Foxiangge lake view.jpg",
+      "author": "Gisling",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Foxiangge lake view.jpg — Gisling, CC BY-SA 3.0",
+      "features": [
+        "tiered Tower of Buddhist Incense",
+        "pale high terrace among trees",
+        "lake below the wooded hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20090530_Beijing_Summer_Palace_8470.jpg",
+      "title": "20090530 Beijing Summer Palace 8470.jpg",
+      "author": "Jakub Hałun",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "20090530 Beijing Summer Palace 8470.jpg — Jakub Hałun, CC BY-SA 4.0",
+      "features": [
+        "tiered Tower of Buddhist Incense",
+        "pale high terrace among trees",
+        "lake below the wooded hill"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

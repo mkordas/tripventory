@@ -1,42 +1,42 @@
 # Living Atlas place-art registry shard unesco-cultural/22 (TV-812; ticket TV-875).
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
-unesco-981	981	unesco-cultural/22	false	BRIEFED		
-unesco-634	634	unesco-cultural/22	false	BRIEFED		
-unesco-1523	1523	unesco-cultural/22	false	BRIEFED		
-unesco-1070	1070	unesco-cultural/22	false	BRIEFED		
-unesco-632	632	unesco-cultural/22	false	BRIEFED		
-unesco-1688	1688	unesco-cultural/22	false	BRIEFED		
-unesco-982	982	unesco-cultural/22	false	BRIEFED		
-unesco-1097	1097	unesco-cultural/22	false	BRIEFED		
-unesco-980	980	unesco-cultural/22	false	BRIEFED		
-unesco-604	604	unesco-cultural/22	false	BRIEFED		
-unesco-1170	1170	unesco-cultural/22	false	BRIEFED		
-unesco-544	544	unesco-cultural/22	false	BRIEFED		
-unesco-1654	1654	unesco-cultural/22	false	BRIEFED		
-sight-kremlin-red-square	kremlin-red-square	unesco-cultural/22	true	BRIEFED		
-unesco-1743	1743	unesco-cultural/22	false	BRIEFED		
-unesco-633	633	unesco-cultural/22	false	BRIEFED		
-sight-hermitage-winter-palace	hermitage-winter-palace	unesco-cultural/22	true	BRIEFED		
-unesco-1245	1245	unesco-cultural/22	false	BRIEFED		
-unesco-1253	1253	unesco-cultural/22	false	BRIEFED		
-unesco-96	96	unesco-cultural/22	false	BRIEFED		
-unesco-389	389	unesco-cultural/22	false	BRIEFED		
-unesco-973	973	unesco-cultural/22	false	BRIEFED		
-unesco-618	618	unesco-cultural/22	false	BRIEFED		
-unesco-620	620	unesco-cultural/22	false	BRIEFED		
-unesco-622	622	unesco-cultural/22	false	BRIEFED		
-unesco-1273	1273	unesco-cultural/22	false	BRIEFED		
-unesco-1643	1643	unesco-cultural/22	false	BRIEFED		
-unesco-968	968	unesco-cultural/22	false	BRIEFED		
-unesco-555	555	unesco-cultural/22	false	BRIEFED		
-unesco-762	762	unesco-cultural/22	false	BRIEFED		
-unesco-1282	1282	unesco-cultural/22	false	BRIEFED		
-unesco-556	556	unesco-cultural/22	false	BRIEFED		
-unesco-1134	1134	unesco-cultural/22	false	BRIEFED		
-unesco-731	731	unesco-cultural/22	false	BRIEFED		
-unesco-774	774	unesco-cultural/22	false	BRIEFED		
-unesco-1027	1027	unesco-cultural/22	false	BRIEFED		
-unesco-871	871	unesco-cultural/22	false	BRIEFED		
-unesco-557	557	unesco-cultural/22	false	BRIEFED		
-unesco-559	559	unesco-cultural/22	false	BRIEFED		
+unesco-981	981	unesco-cultural/22	false	REVIEWED	4301ad0b0ab4839496a06f459bf245682f703ae6044e48b061186823b0fac8b1	
+unesco-634	634	unesco-cultural/22	false	REVIEWED	8539fa02870d1e5be8341e06a26bd01aa23c27fbf4a090ed38b96e46fde18390	
+unesco-1523	1523	unesco-cultural/22	false	REVIEWED	9201eb613bc956583072ebb509fc7a462446594a245bc1115b8fd062517b8417	
+unesco-1070	1070	unesco-cultural/22	false	REVIEWED	189b5cba36d2b7066c219453081b1176820cf7cbf23fc974b287f41ad7547601	
+unesco-632	632	unesco-cultural/22	false	REVIEWED	dfae32ba171e7f0dba738050b00a29ca3c0cf56d9090726d8339c8c383a4ca89	
+unesco-1688	1688	unesco-cultural/22	false	REVIEWED	985ed467b4a3ea04861549c767a76aceba01550b87d7480a1308adc428de6ae5	
+unesco-982	982	unesco-cultural/22	false	REVIEWED	0cb4fe526eed46ab426f691e8a4ee380c3b941c6c483090248e58dbdb9ae6145	
+unesco-1097	1097	unesco-cultural/22	false	REVIEWED	e3ec8d877e28088ccc9c2ab3e9fc11dcae1136a1f6bbae39477fb1a8ba679d23	
+unesco-980	980	unesco-cultural/22	false	REVIEWED	143119120a7d6e54a803e6e5684fbdbd3fe4762b4ac015f845bab9f035ec5554	
+unesco-604	604	unesco-cultural/22	false	REVIEWED	ec51858696092056d1b973a841244d29dc220f0115cfda5565d1f6266b1018d8	
+unesco-1170	1170	unesco-cultural/22	false	REVIEWED	3738c78ca9318a2fc9ac7ec5451da93dff0bd58226f2d9beaebc4046abfd358e	
+unesco-544	544	unesco-cultural/22	false	REVIEWED	05ee77e51585f254b693891df03c984b86b4cd9c1b63bfc3672696e3dcf8cb74	
+unesco-1654	1654	unesco-cultural/22	false	REVIEWED	16c761d598026333d5bbc1fe27682db85802750edb9b71b195d86bbce8e4f457	
+sight-kremlin-red-square	kremlin-red-square	unesco-cultural/22	true	REVIEWED	555f2ad23bfbf5883efc41a8a7df5c2d7f19cac9fcb00bbbbae543d1c6e27b31	
+unesco-1743	1743	unesco-cultural/22	false	REVIEWED	c709dda5139d351f16ba41b0dfdfaf0f180212f589de52f3e6ef2db45f81bffe	
+unesco-633	633	unesco-cultural/22	false	REVIEWED	f3dffecca7e32df9aff5d003b27139ba158e5c480f547de2a6b86d4ac9a483bb	
+sight-hermitage-winter-palace	hermitage-winter-palace	unesco-cultural/22	true	REVIEWED	b4115453a659dd58873eeefe41ff2ac47b41ba83080f5f542850ad6f863d1b93	
+unesco-1245	1245	unesco-cultural/22	false	REVIEWED	dc8664686301ea631dfcf1ca064451dbb8b5d0213b5017262c40dc28b8dfa89b	
+unesco-1253	1253	unesco-cultural/22	false	REVIEWED	fc9dac1811d3dec6351f0e0472ca7155f108ee55928fa2c6001e9c7616d5b83b	
+unesco-96	96	unesco-cultural/22	false	REVIEWED	d6bc3344ace67c9b0e8be1d4c979625e40b2ec695685852a8fa1c338ff87276b	
+unesco-389	389	unesco-cultural/22	false	REVIEWED	eb46c561f08383e7a15d6022d26f07e8ca4f36bb51b1529eb8751f9e5e12611e	
+unesco-973	973	unesco-cultural/22	false	REVIEWED	f646d64dd961c84201b191dfefc9d34249c08663a20c12f83d768599b238aedd	
+unesco-618	618	unesco-cultural/22	false	REVIEWED	0ca803496563d48c6ad8bcda8b49bf8b27e3abed89e712ea0a765b1446ce4bbc	
+unesco-620	620	unesco-cultural/22	false	REVIEWED	2bef1acee83f368f90775c51991097f87dc19b179607a8b16ec7c3e4e73f79ed	
+unesco-622	622	unesco-cultural/22	false	REVIEWED	a3e8ae70ef7a18fd417b8d6b1a082376b180972ca32aef955d633ae605e045b6	
+unesco-1273	1273	unesco-cultural/22	false	REVIEWED	1813242356ef40aafd7c0b2f7bf123c88330e7898e4fa9a6e1a8fbd2b5f39ffa	
+unesco-1643	1643	unesco-cultural/22	false	REVIEWED	357c365675f747c3c5ad857d6d9a0203f0dbd43353aa671b9424bd74c636726e	
+unesco-968	968	unesco-cultural/22	false	REVIEWED	d4d864d19449fbaf5fa6af1f4bc94ed3686f6149f82d17063b7f1aaa50873a6e	
+unesco-555	555	unesco-cultural/22	false	REVIEWED	6fc5f95b6f56c4288c81c40277a97c20770af4092958aed42f5e8003a1cf1aa0	
+unesco-762	762	unesco-cultural/22	false	REVIEWED	20447b963abf780583608ae3f0570ea37822c1955a6871e1f37eba9ad301d7bd	
+unesco-1282	1282	unesco-cultural/22	false	REVIEWED	e258bbd2e095eb7aaec295425c86afa5c9e2a80c42aa580492b4eb6f50841899	
+unesco-556	556	unesco-cultural/22	false	REVIEWED	2552f226c31c12a1ee6517f13bb2d8a1df502ea3cef66607a57e9a7db53085e7	
+unesco-1134	1134	unesco-cultural/22	false	REVIEWED	317f0ee0043d98dd7a0e9c7db1adecf21469113d0a72b239cf1f1e93f2e5e58f	
+unesco-731	731	unesco-cultural/22	false	REVIEWED	42bde991a9310d2804e3cd8bfd9a076c26fe2319c0f05e0d9afe27dc94d4f0d2	
+unesco-774	774	unesco-cultural/22	false	REVIEWED	46db55c9e51d8e2bd8650816a2cca0b271be11252478197dd8e7ef7bc5ededf9	
+unesco-1027	1027	unesco-cultural/22	false	REVIEWED	0637a3a1c7166649a1754cffb77447663ad40d7654995e7fc521cb53254fd7a2	
+unesco-871	871	unesco-cultural/22	false	REVIEWED	ba8be0ac562334ac7893affcfe43faa716ca508d7da1cbd563b6dee4d43e8f7f	
+unesco-557	557	unesco-cultural/22	false	REVIEWED	b757ad19d159471ecd2379df94216fa880aec56487b785882c52e652881672b3	
+unesco-559	559	unesco-cultural/22	false	REVIEWED	6ecd720a09f53f8620f652f70858c61f74df9234d72d65e3c1c3c27b80ae6d32	

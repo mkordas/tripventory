@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1161",
+  "placeSha256": "0a37df217e21520699e3207355a244e2603d9c95a5ca1b7fcdc5c8d3cfd3f7b7",
+  "briefSha256": "d9f8dfd6c77ac0670582b79f23c10862f05ce35cf0a373de11d19e9472f56fc0",
+  "author": "Codex /root/south32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pitons-aerial.jpg",
+      "title": "Pitons-aerial.jpg",
+      "author": "Caribbeandy",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pitons-aerial.jpg — Caribbeandy, CC BY-SA 4.0",
+      "features": [
+        "steep narrow Petit Piton",
+        "broader Gros Piton",
+        "wooded saddle and curving shore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:GrosPiton.JPG",
+      "title": "GrosPiton.JPG",
+      "author": "Jayen466",
+      "licence": "Public Domain",
+      "attribution": "GrosPiton.JPG — Jayen466, Public domain",
+      "features": [
+        "broader Gros Piton",
+        "wooded saddle and curving shore"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

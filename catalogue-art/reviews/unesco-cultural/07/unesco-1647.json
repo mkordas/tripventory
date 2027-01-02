@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1647",
+  "placeSha256": "1292792e575ca3511b9fef5b049ee6c4a4919e436b370c4f543bc3e50d1c02fa",
+  "briefSha256": "011a0742ec84291a2d3c2ff8d20b433ef66238b9eb19646fb85542ba57200e4b",
+  "author": "Codex /root/south15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1647-001",
+    "rationale": "Uraman Takht in the Central-Eastern Valley (1647-001) — The roofs form terraces one above another on a steep mountainside."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Uraman_Takht.jpg",
+      "title": "Uraman Takht.jpg",
+      "author": "جواد یوسفی",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Uraman Takht.jpg — جواد یوسفی, CC BY-SA 4.0",
+      "features": [
+        "tiers of flat-roofed stone houses climbing to the right",
+        "broad horizontal roof ledges",
+        "trees between rocky slopes"
+      ],
+      "representativeComponent": "Uraman Takht in the Central-Eastern Valley (1647-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1647-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hawraman_in_Iran_by_Mardetanha_%281%29_05.jpg",
+      "title": "Hawraman in Iran by Mardetanha (1) 05.jpg",
+      "author": "Mardetanha",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Hawraman in Iran by Mardetanha (1) 05.jpg — Mardetanha, CC BY-SA 4.0",
+      "features": [
+        "tiers of flat-roofed stone houses climbing to the right",
+        "broad horizontal roof ledges",
+        "trees between rocky slopes"
+      ],
+      "representativeComponent": "Uraman Takht in the Central-Eastern Valley (1647-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1647-001"
+    }
+  ]
+}

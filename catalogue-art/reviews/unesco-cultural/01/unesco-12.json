@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-12",
+  "placeSha256": "705cc58683a83476e2b6c186fb5c7959e4881f076e30246eab8b68fd59e133b4",
+  "briefSha256": "acf3670be4318240e8dee0537e372ea014d4dfeedb5487374628250d65c2b535",
+  "author": "Codex /root/coast9",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tiya_vue_d%27ensemble.JPG",
+      "title": "Tiya vue d'ensemble.JPG",
+      "author": "Julien Demade",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Tiya vue d'ensemble.JPG — Julien Demade, CC BY-SA 3.0",
+      "features": [
+        "row of irregular upright stelae",
+        "grassy slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20-022_20_-_Tiya_Stele_Field.jpg",
+      "title": "20-022 20 - Tiya Stele Field.jpg",
+      "author": "Philip Kromer from Austin, TX",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "20-022 20 - Tiya Stele Field.jpg — Philip Kromer from Austin, TX, CC BY-SA 2.0",
+      "features": [
+        "incised sword"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:19-028_26_-_Tiya_Stele_Field.jpg",
+      "title": "19-028 26 - Tiya Stele Field.jpg",
+      "author": "Philip Kromer from Austin, TX",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "19-028 26 - Tiya Stele Field.jpg — Philip Kromer from Austin, TX, CC BY-SA 2.0",
+      "features": [
+        "row of irregular upright stelae",
+        "grassy slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-129",
+  "placeSha256": "e4322e31353ad6f2b81c691d8095d9dc02dc458fcd19ab2bea884554dddb729a",
+  "briefSha256": "f89753d4cf96414d36856db898af21fa7a4936a93198264ea604effba21c44a4",
+  "author": "Codex /root/east39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stela_M_and_the_Hieroglyphic_Stairway_on_the_archeological_site_of_Cop%C3%A1n%2C_a_mayan_city.jpg",
+      "title": "Stela M and the Hieroglyphic Stairway on the archeological site of Copán, a mayan city.jpg",
+      "author": "Peter Andersen (talk)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Stela M and the Hieroglyphic Stairway on the archeological site of Copán, a mayan city.jpg — Peter Andersen (talk), CC BY-SA 3.0",
+      "features": [
+        "sculpted Stela M standing before the broad staircase",
+        "rows of carved stair blocks",
+        "projecting stone figures along the stair axis"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Copan_%28116%29_sm_%284289307955%29.jpg",
+      "title": "Copan (116) sm (4289307955).jpg",
+      "author": "xorge",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Copan (116) sm (4289307955).jpg — xorge, CC BY-SA 2.0",
+      "features": [
+        "sculpted Stela M standing before the broad staircase",
+        "rows of carved stair blocks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Copan_%283831026333%29.jpg",
+      "title": "Copan (3831026333).jpg",
+      "author": "Martijn.Munneke from Netherlands",
+      "licence": "CC BY 2.0",
+      "attribution": "Copan (3831026333).jpg — Martijn.Munneke from Netherlands, CC BY 2.0",
+      "features": [
+        "rows of carved stair blocks",
+        "projecting stone figures along the stair axis"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

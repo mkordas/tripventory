@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1638",
+    "svgSha256": "8f30d97384a8603b63dbb47f5dbe688d52b2e891268db3cb689b7fdcf0ac4189",
+    "placeSha256": "5b39fc5378d25d787d969e03e6059032a7b944a0c38ac8243c779d52a1252c9d",
+    "briefSha256": "e21d104e174005bcd746818ba1a71c6e7376d1e05697f2acd51914ce610a961c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7364fd3d0740899a02b6cfc1832f14eb660d750ec2ef39ce4fe9755a33a997a9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8155080213903744,
+        "nearestArtKey": "unesco-1633",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "high curling dune crest",
+            "small enclosed lake below",
+            "overlapping ridges of sand"
+        ],
+        "notes": "A high wind-curled crest slopes left to a small enclosed lake, with overlapping sand ridges in front.",
+        "inputBinding": [
+            "8f30d97384a8603b63dbb47f5dbe688d52b2e891268db3cb689b7fdcf0ac4189",
+            "5b39fc5378d25d787d969e03e6059032a7b944a0c38ac8243c779d52a1252c9d",
+            "e21d104e174005bcd746818ba1a71c6e7376d1e05697f2acd51914ce610a961c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7364fd3d0740899a02b6cfc1832f14eb660d750ec2ef39ce4fe9755a33a997a9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Jiuzhaigou Valley Scenic and Historic Interest Area",
+                    "Huanglong Scenic and Historic Interest Area",
+                    "Sichuan Giant Panda Sanctuaries - Wolong, Mt Siguniang and Jiajin Mountains",
+                    "Badain Jaran Desert - Towers of Sand and Lakes",
+                    "Qinghai Hoh Xil"
+                ],
+                "selectedCandidate": "Badain Jaran Desert - Towers of Sand and Lakes",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Badain Jaran Desert - Towers of Sand and Lakes",
+                "inputBinding": [
+                    "8f30d97384a8603b63dbb47f5dbe688d52b2e891268db3cb689b7fdcf0ac4189",
+                    "5b39fc5378d25d787d969e03e6059032a7b944a0c38ac8243c779d52a1252c9d",
+                    "e21d104e174005bcd746818ba1a71c6e7376d1e05697f2acd51914ce610a961c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7364fd3d0740899a02b6cfc1832f14eb660d750ec2ef39ce4fe9755a33a997a9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "55c46a484df9eea89bd2a8e60d014052f34de5bf864027d62e41f27199d61392"
+            }
+        ]
+    }
+}

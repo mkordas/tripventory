@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-183",
+    "svgSha256": "be2e19641183f2838d74deb22254599b9ceb9a33666bee883f3678a802666753",
+    "placeSha256": "d51ae713329e242393d9e2103aabb3d5d47b56693011e6d05dc20c879328d66e",
+    "briefSha256": "31fd05f5207d9b850d0dd5eab8155a9415ee4b6cdccd1d592444dbeec2cad7e0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c1cd386fe9a7553de360954f9a26e0ddac1cb899fb897ec85ca2e51ab03ab4b6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6838565022421524,
+        "nearestArtKey": "sight-niagara-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two adjoining arched faces",
+            "projecting corner columns",
+            "split pediments"
+        ],
+        "notes": "Two adjacent archways turn around a projecting columned corner. Broken triangular pediments rise over the two faces.",
+        "inputBinding": [
+            "be2e19641183f2838d74deb22254599b9ceb9a33666bee883f3678a802666753",
+            "d51ae713329e242393d9e2103aabb3d5d47b56693011e6d05dc20c879328d66e",
+            "31fd05f5207d9b850d0dd5eab8155a9415ee4b6cdccd1d592444dbeec2cad7e0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c1cd386fe9a7553de360954f9a26e0ddac1cb899fb897ec85ca2e51ab03ab4b6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Site of Sabratha",
+                    "Archaeological Site of Cyrene",
+                    "Archaeological Site of Leptis Magna",
+                    "Rock-Art Sites of Tadrart Acacus",
+                    "Old Town of Ghadamès"
+                ],
+                "selectedCandidate": "Archaeological Site of Leptis Magna",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Archaeological Site of Leptis Magna",
+                "inputBinding": [
+                    "be2e19641183f2838d74deb22254599b9ceb9a33666bee883f3678a802666753",
+                    "d51ae713329e242393d9e2103aabb3d5d47b56693011e6d05dc20c879328d66e",
+                    "31fd05f5207d9b850d0dd5eab8155a9415ee4b6cdccd1d592444dbeec2cad7e0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c1cd386fe9a7553de360954f9a26e0ddac1cb899fb897ec85ca2e51ab03ab4b6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b0f6a3f96171406be9557ae36b6397f50d61e1211a422e813b78e347e67ffd97"
+            }
+        ]
+    }
+}

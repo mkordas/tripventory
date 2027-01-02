@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1725",
+  "placeSha256": "472207ecba8ecaefc1a31c8df8209713a8f15e39fa6d89fbb2b6dcbf33aea3c8",
+  "briefSha256": "91d62c45af336efdec18cf506401e32a9357b8a075bc684d3e1fe29bd292ada1",
+  "author": "Codex /root/east24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1725-001",
+    "rationale": "Plateau de Carnac - Bassin du Gouyanzeur (Aire 1) (1725-001) — Successively smaller stones lead the eye along the Ménec alignments on the Carnac plateau."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Carnac_megalith_alignment_1.jpg",
+      "title": "Carnac megalith alignment 1.jpg",
+      "author": "Snjeschok",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Carnac megalith alignment 1.jpg — Snjeschok, CC BY-SA 3.0",
+      "features": [
+        "uneven heights and blunt weathered crowns"
+      ],
+      "representativeComponent": "Plateau de Carnac - Bassin du Gouyanzeur (Aire 1) (1725-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1725-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Menec.JPG",
+      "title": "Menec.JPG",
+      "author": "Marek.69 talk",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Menec.JPG — Marek.69 talk, CC BY-SA 3.0",
+      "features": [
+        "parallel files of standing stones receding over grass"
+      ],
+      "representativeComponent": "Plateau de Carnac - Bassin du Gouyanzeur (Aire 1) (1725-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1725-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:M%C3%A9galithes_vus_depuis_la_Maison_des_M%C3%A9galithes_%C3%A0_Carnac_le_1er_septembre_2019_-_2.jpg",
+      "title": "Mégalithes vus depuis la Maison des Mégalithes à Carnac le 1er septembre 2019 - 2.jpg",
+      "author": "Lionel Allorge",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mégalithes vus depuis la Maison des Mégalithes à Carnac le 1er septembre 2019 - 2.jpg — Lionel Allorge, CC BY-SA 3.0",
+      "features": [
+        "parallel files of standing stones receding over grass",
+        "uneven heights and blunt weathered crowns"
+      ],
+      "representativeComponent": "Plateau de Carnac - Bassin du Gouyanzeur (Aire 1) (1725-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1725-001"
+    }
+  ]
+}

@@ -77,6 +77,10 @@ data class LiquidsResolution(
     val removeElectronics: Boolean?,
     val ruleId: String? = null,
     val candidateRuleIds: List<String> = emptyList(),
+    val bagCapacityMl: Int? = null,
+    val additionalContainerLimitMl: Int? = null,
+    val additionalContainerCount: Int? = null,
+    val hasConditions: Boolean = false,
 )
 
 data class LoungeMatch(
@@ -145,6 +149,7 @@ object LiquidsSecurityResolver {
         fun restrictions(rule: SecurityRuleDto) = listOf(
             rule.containerLimitMl, rule.totalLimitMl, rule.bagCapacityMl,
             rule.requiresTransparentBag, rule.removeLiquids, rule.removeElectronics,
+            rule.additionalContainerLimitMl, rule.additionalContainerCount, rule.notesEn,
         )
         val queueMatches = if (!queue.isNullOrBlank()) {
             val exactQ = termMatches.filter { it.queue.equals(queue, ignoreCase = true) }
@@ -175,6 +180,11 @@ object LiquidsSecurityResolver {
             removeLiquids = mostSpecific.removeLiquids,
             removeElectronics = mostSpecific.removeElectronics,
             ruleId = mostSpecific.id,
+            bagCapacityMl = mostSpecific.bagCapacityMl,
+            additionalContainerLimitMl = mostSpecific.additionalContainerLimitMl,
+            additionalContainerCount = mostSpecific.additionalContainerCount,
+            hasConditions = !mostSpecific.notesEn.isNullOrBlank() ||
+                mostSpecific.additionalContainerLimitMl != null || mostSpecific.additionalContainerCount != null,
         )
     }
 }
@@ -518,6 +528,8 @@ object AirportBriefingResolver {
                 BriefingDecision("dec-${flight.segmentId}-gate", 92, "GO_TO_GATE", mapOf("gate" to flight.gate, "terminal" to term), DecisionCertainty.CONFIRMED, phase, "gate", effectiveUtc)
             phase == BriefingPhase.UNDER_4H || phase == BriefingPhase.H24_TO_4H ->
                 BriefingDecision("dec-${flight.segmentId}-terminal", 85, "HEAD_TO_TERMINAL", mapOf("terminal" to term, "iata" to flight.originIata), DecisionCertainty.CONFIRMED, phase, "terminal", effectiveUtc)
+            liq?.status == "RESOLVED" && liq.hasConditions ->
+                BriefingDecision("dec-${flight.segmentId}-liquids-guide", 70, "OPEN_GUIDE", mapOf("terminal" to term, "iata" to flight.originIata), DecisionCertainty.CONDITIONAL, phase, "security", effectiveUtc)
             liq?.status == "RESOLVED" && liq.containerLimitMl != null ->
                 BriefingDecision("dec-${flight.segmentId}-liquids", 70, "LIQUIDS_LIMIT", mapOf("limitMl" to liq.containerLimitMl.toString(), "terminal" to term), DecisionCertainty.CONFIRMED, phase, "security", effectiveUtc)
             else ->

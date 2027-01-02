@@ -1,10 +1,12 @@
 # Tripventory production runbook
 
-This runbook covers the owner-controlled Google Cloud deployment described by
-`deploy/gcp`. TV-1071 supplies operational source files only: it does not
-provision a project, apply monitoring policies, or assert that production is
-live. TV-275 remains the deployment/cutover gate, and TV-1070 records whether
-the owner accepts the recovery targets.
+This runbook covers the owner-controlled Google Cloud infrastructure described by
+`deploy/gcp`. The existing live service behind tripventory.app is production
+under OP-07; its normal qualified green-main delivery is documented in
+[RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md). TV-1071 supplies operational source
+files only and does not prove that the proposed monitoring, backups or recovery
+targets are configured. TV-275 remains the gate for separate infrastructure,
+store and recovery qualification; TV-1070 records recovery-target acceptance.
 
 ## Operating targets
 

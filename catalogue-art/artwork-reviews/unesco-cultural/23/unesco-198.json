@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-198",
+    "svgSha256": "873d4defdacbec186f78680af712243d51b851d243a1dd09e2f237e36f071e0f",
+    "placeSha256": "6f38299c163f94e34b98b0f7f41fcae5d795e7342bc98f5e59a206f44d31098b",
+    "briefSha256": "3ec9223f8877d3dc64aafc5da5b2cacaf3660c6cab5596c1cf9ab3ae2a9be90a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f351fa3cb26d1cd19ccf282c8d8dad70f18b3ae32f6cd12ac419708840bbc409",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8300653594771242,
+        "nearestArtKey": "unesco-1073",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "flat summit set back above a broad lower terrace",
+            "offset stair flights",
+            "open grassy plain"
+        ],
+        "notes": "A flat upper mound sits back to the right of a long lower bench. Two offset dark flights rise above a thin open field rendered in harvest tones.",
+        "inputBinding": [
+            "873d4defdacbec186f78680af712243d51b851d243a1dd09e2f237e36f071e0f",
+            "6f38299c163f94e34b98b0f7f41fcae5d795e7342bc98f5e59a206f44d31098b",
+            "3ec9223f8877d3dc64aafc5da5b2cacaf3660c6cab5596c1cf9ab3ae2a9be90a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f351fa3cb26d1cd19ccf282c8d8dad70f18b3ae32f6cd12ac419708840bbc409",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The 20th-Century Architecture of Frank Lloyd Wright",
+                    "Cahokia Mounds State Historic Site",
+                    "Hopewell Ceremonial Earthworks",
+                    "Monticello and the University of Virginia in Charlottesville",
+                    "Monumental Earthworks of Poverty Point"
+                ],
+                "selectedCandidate": "Cahokia Mounds State Historic Site",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Cahokia Mounds State Historic Site",
+                "inputBinding": [
+                    "873d4defdacbec186f78680af712243d51b851d243a1dd09e2f237e36f071e0f",
+                    "6f38299c163f94e34b98b0f7f41fcae5d795e7342bc98f5e59a206f44d31098b",
+                    "3ec9223f8877d3dc64aafc5da5b2cacaf3660c6cab5596c1cf9ab3ae2a9be90a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f351fa3cb26d1cd19ccf282c8d8dad70f18b3ae32f6cd12ac419708840bbc409",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c8d333a2ee0d900b906f50d10487bf4194276866a15ed4f52cd0b4c1de2e4ac2"
+            }
+        ]
+    }
+}

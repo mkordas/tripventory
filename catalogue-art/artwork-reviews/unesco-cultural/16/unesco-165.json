@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-165",
+    "svgSha256": "26581ee45e3eca16de4ecda881a6e6545c36cc922f8341321ec261854e3b3048",
+    "placeSha256": "630de202b759da01ca8da5d38e980e57cff1770fb290e4be0d32cb09dc6e0efb",
+    "briefSha256": "50b502dd351afc6361852f756934483dad257de23a51661382802e0ef9d7ca3a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f9fa8cbfca540ea6b94596bbc8ae1793b76393aa2f5a38feac654fd3c7f73a9c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8409090909090909,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long low range with a tiny open bell gable",
+            "stepped church roofs above paired small gables",
+            "paths across a lawn backed by woodland"
+        ],
+        "notes": "An open bell gable crowns the low tile range. Two small gables sit below stepped church roofs, with crossing lawn paths and a wooded backdrop.",
+        "inputBinding": [
+            "26581ee45e3eca16de4ecda881a6e6545c36cc922f8341321ec261854e3b3048",
+            "630de202b759da01ca8da5d38e980e57cff1770fb290e4be0d32cb09dc6e0efb",
+            "50b502dd351afc6361852f756934483dad257de23a51661382802e0ef9d7ca3a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f9fa8cbfca540ea6b94596bbc8ae1793b76393aa2f5a38feac654fd3c7f73a9c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cistercian Abbey of Fontenay",
+                    "The Climats, terroirs of Burgundy",
+                    "Provins, Town of Medieval Fairs",
+                    "From the Great Saltworks of Salins-les-Bains to the Royal Saltworks of Arc-et-Senans, the Production of Open-pan Salt",
+                    "Vézelay, Church and Hill"
+                ],
+                "selectedCandidate": "Cistercian Abbey of Fontenay",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Cistercian Abbey of Fontenay",
+                "inputBinding": [
+                    "26581ee45e3eca16de4ecda881a6e6545c36cc922f8341321ec261854e3b3048",
+                    "630de202b759da01ca8da5d38e980e57cff1770fb290e4be0d32cb09dc6e0efb",
+                    "50b502dd351afc6361852f756934483dad257de23a51661382802e0ef9d7ca3a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f9fa8cbfca540ea6b94596bbc8ae1793b76393aa2f5a38feac654fd3c7f73a9c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8395b00a1c443fa33d35ff3834c0b6dc430ffeeec28ac77b0df6b9a83b735345"
+            }
+        ]
+    }
+}

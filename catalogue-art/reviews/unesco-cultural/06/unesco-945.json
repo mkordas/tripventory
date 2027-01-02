@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-945",
+  "placeSha256": "91546afea890a3172fb80b825b2f8207cd29945cd24aadcaaf907376ee48689f",
+  "briefSha256": "b34e7786565bbc5195ffa39e83d41a55e594cf5b1ad11a9b0424411882ca77a4",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chhatrapati_shivaji_terminus%2C_esterno_01.jpg",
+      "title": "Chhatrapati shivaji terminus, esterno 01.jpg",
+      "author": "Sailko",
+      "licence": "CC BY 3.0",
+      "attribution": "Chhatrapati shivaji terminus, esterno 01.jpg — Sailko, CC BY 3.0",
+      "features": [
+        "ribbed dome above a clock gable",
+        "pointed corner turrets on projecting wings",
+        "recessed arcaded galleries"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chatrapati_Shivaji_Terminus_%28Victoria_Terminus_Station%29.jpg",
+      "title": "Chatrapati Shivaji Terminus (Victoria Terminus Station).jpg",
+      "author": "Shaileshsonare",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Chatrapati Shivaji Terminus (Victoria Terminus Station).jpg — Shaileshsonare, CC BY-SA 4.0",
+      "features": [
+        "ribbed dome above a clock gable",
+        "pointed corner turrets on projecting wings",
+        "recessed arcaded galleries"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

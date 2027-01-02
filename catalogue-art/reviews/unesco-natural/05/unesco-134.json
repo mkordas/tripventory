@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-134",
+  "placeSha256": "0deaaf38ca2a01502ba1745356fd1026efd7adda2837156cfe37d7183f3ce8ae",
+  "briefSha256": "3689ef4c2ff4527cfcab0e19d67f81ed2cb7afb8d67648ce26ed528a86dca57c",
+  "author": "Codex /root/south31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Redwood_National_Park%2C_fog_in_the_forest.jpg",
+      "title": "Redwood National Park, fog in the forest.jpg",
+      "author": "Michael Schweppe",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Redwood National Park, fog in the forest.jpg — Michael Schweppe, CC BY-SA 2.0",
+      "features": [
+        "towering straight coast redwood trunks",
+        "deep longitudinal bark furrows",
+        "low green understory beneath bright forest gaps"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Coastal_redwood.jpg",
+      "title": "Coastal redwood.jpg",
+      "author": "NPS Photo",
+      "licence": "Public Domain",
+      "attribution": "Coastal redwood.jpg — NPS Photo, Public Domain",
+      "features": [
+        "towering straight coast redwood trunks",
+        "deep longitudinal bark furrows"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

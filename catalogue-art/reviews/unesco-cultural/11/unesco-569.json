@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-569",
+  "placeSha256": "3afc805f736c8e534aca1e75b51521aa1c8c646aeb98c80c24c98725c1d7b33d",
+  "briefSha256": "ad0e3a13c7465e8406a684c19403ce5ac3c8b67750fb3b7a7092e11f975a01f7",
+  "author": "Codex /root/west19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "569-002",
+    "rationale": "The Historic Center of Berat (569bis-002, pinned 569-002) — Rows of windows face the river from successive tiers of hillside houses."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Berat_%28by_Pudelek%29.jpg",
+      "title": "Berat (by Pudelek).jpg",
+      "author": "Pudelek",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Berat (by Pudelek).jpg — Pudelek, CC BY-SA 4.0",
+      "features": [
+        "white houses climbing in compressed rows below a rocky bluff",
+        "lines of tall dark windows",
+        "low pitched tiled roofs"
+      ],
+      "representativeComponent": "The Historic Center of Berat (569bis-002, pinned 569-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "569-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Berat_41.jpg",
+      "title": "Berat 41.jpg",
+      "author": "Arianit",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Berat 41.jpg — Arianit, CC BY-SA 4.0",
+      "features": [
+        "white houses climbing in compressed rows below a rocky bluff",
+        "low pitched tiled roofs"
+      ],
+      "representativeComponent": "The Historic Center of Berat (569bis-002, pinned 569-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "569-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Old_town_of_berat_1.jpg",
+      "title": "Old town of berat 1.jpg",
+      "author": "Pero Kvrzica",
+      "licence": "CC BY 2.0",
+      "attribution": "Old town of berat 1.jpg — Pero Kvrzica, CC BY 2.0",
+      "features": [
+        "lines of tall dark windows",
+        "low pitched tiled roofs"
+      ],
+      "representativeComponent": "The Historic Center of Berat (569bis-002, pinned 569-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "569-002"
+    }
+  ]
+}

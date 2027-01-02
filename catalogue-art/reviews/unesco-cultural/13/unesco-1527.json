@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1527",
+  "placeSha256": "3196ed9ceb3d6e015f9f3529ae60c9fa2f9511e97180aba186b71c6683d84f9b",
+  "briefSha256": "199939d6cbe675799b09825e5b5438b2597b2cb3f760250935df3068cb553a58",
+  "author": "Codex /root/east21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1527-002",
+    "rationale": "Lone Valley, Hohlenstein-Stadel (1527-002) — The carved ivory figure evokes the Ice Age art found inside this cave in the Lone Valley."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Loewenmensch2.jpg",
+      "title": "Loewenmensch2.jpg",
+      "author": "Thilo Parg",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Loewenmensch2.jpg — Thilo Parg, CC BY-SA 4.0",
+      "features": [
+        "upright ivory figurine with raised feline muzzle",
+        "incised upper arm"
+      ],
+      "representativeComponent": "Lone Valley, Hohlenstein-Stadel (1527-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1527-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:H%C3%B6hle_Hohlenstein_Hohlensteinstadel.jpg",
+      "title": "Höhle Hohlenstein Hohlensteinstadel.jpg",
+      "author": "Thilo Parg",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Höhle Hohlenstein Hohlensteinstadel.jpg — Thilo Parg, CC BY-SA 3.0",
+      "features": [
+        "irregular Hohlenstein-Stadel cave opening"
+      ],
+      "representativeComponent": "Lone Valley, Hohlenstein-Stadel (1527-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1527-002"
+    }
+  ]
+}

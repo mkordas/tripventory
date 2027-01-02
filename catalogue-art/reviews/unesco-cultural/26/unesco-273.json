@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-273",
+  "placeSha256": "e0d6470be01610a31f7f83426403c9425e8fd75fe5490fb0477fce97363607c7",
+  "briefSha256": "7bbb37f69667f18977d209a63ed15cdcc962e1ed0d45f77ce60a1c03773ced7c",
+  "author": "Codex /root/east40",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "273-001",
+    "rationale": "Main Square and Historic Centre (273-001) — A single many-cornered block locks the wall together."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Twelve_angle_stone%2C_2021.jpg",
+      "title": "Twelve angle stone, 2021.jpg",
+      "author": "WMrapids",
+      "licence": "CC0",
+      "attribution": "Twelve angle stone, 2021.jpg — WMrapids, CC0",
+      "features": [
+        "large twelve-angled stone with stepped upper edge",
+        "interlocking Inca masonry with tight joints"
+      ],
+      "representativeComponent": "Main Square and Historic Centre (273-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "273-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hatunrumiyoc_%287640968366%29.jpg",
+      "title": "Hatunrumiyoc (7640968366).jpg",
+      "author": "David Stanley from Nanaimo, Canada",
+      "licence": "CC BY 2.0",
+      "attribution": "Hatunrumiyoc (7640968366).jpg — David Stanley from Nanaimo, Canada, CC BY 2.0",
+      "features": [
+        "interlocking Inca masonry with tight joints"
+      ],
+      "representativeComponent": "Main Square and Historic Centre (273-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "273-001"
+    }
+  ]
+}

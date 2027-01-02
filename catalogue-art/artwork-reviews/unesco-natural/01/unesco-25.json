@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-25",
+    "svgSha256": "8221542d0e632fbd17b0b87459b88b8729bd19eb8018410b3695fca8210e1c22",
+    "placeSha256": "a1d9de2ce6e97e6b7fdecca5231d18893b5c65c65d5233fdae4e04784a420861",
+    "briefSha256": "54bcf273d10fa37ed798f2ffcbc9bc541089542ecbfd622f3dd457a9a8fc4eed",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "52cb188d5fab6052536a3775f9fe13f50ac310ba7fb47460d96cc42e42606c34",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south27",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6728232189973615,
+        "nearestArtKey": "sight-fitz-roy",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch27",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "great white pelicans with long pouched bills",
+            "folded wings above a low island",
+            "ripples at the island edge"
+        ],
+        "notes": "Two white pelicans with long pouched bills and folded wings stand on a low island with ripples at its foot.",
+        "inputBinding": [
+            "8221542d0e632fbd17b0b87459b88b8729bd19eb8018410b3695fca8210e1c22",
+            "a1d9de2ce6e97e6b7fdecca5231d18893b5c65c65d5233fdae4e04784a420861",
+            "54bcf273d10fa37ed798f2ffcbc9bc541089542ecbfd622f3dd457a9a8fc4eed",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "52cb188d5fab6052536a3775f9fe13f50ac310ba7fb47460d96cc42e42606c34",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind27a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-99e4ec343951",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gola-Tiwai Complex",
+                    "Niokolo-Koba National Park",
+                    "Mount Nimba Strict Nature Reserve",
+                    "Coastal and Marine Ecosystems of the Bijagós Archipelago – Omatí Minhô",
+                    "Djoudj National Bird Sanctuary"
+                ],
+                "selectedCandidate": "Djoudj National Bird Sanctuary",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind27a",
+                "testId": "g4-99e4ec343951",
+                "expectedAnswer": "Djoudj National Bird Sanctuary",
+                "inputBinding": [
+                    "8221542d0e632fbd17b0b87459b88b8729bd19eb8018410b3695fca8210e1c22",
+                    "a1d9de2ce6e97e6b7fdecca5231d18893b5c65c65d5233fdae4e04784a420861",
+                    "54bcf273d10fa37ed798f2ffcbc9bc541089542ecbfd622f3dd457a9a8fc4eed",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "52cb188d5fab6052536a3775f9fe13f50ac310ba7fb47460d96cc42e42606c34",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a9f5de54094c2e2fe45c4bf4b289b4deb9068dff94e5de184f9400c0b83f9264"
+            }
+        ]
+    }
+}

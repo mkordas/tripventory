@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-arches",
+  "placeSha256": "49c5732d2b7c000f9f5c8d4d428b7cb0b05dfc903f9a157731dc19eef1d507b7",
+  "briefSha256": "c46e1eab3114628e1c8098a9756964bec1c74035a0ea5ac8ee6b6e9a462413a8",
+  "author": "Codex /root/west7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Delicate_arch_sunset.jpg",
+      "title": "Delicate arch sunset.jpg",
+      "author": "Palacemusic",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Delicate arch sunset.jpg — Palacemusic, CC BY-SA 3.0",
+      "features": [
+        "freestanding red sandstone arch",
+        "curved slickrock bowl",
+        "distant desert skyline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cloudy_Sunset_at_Delicate_Arch_%288520706358%29.jpg",
+      "title": "Cloudy Sunset at Delicate Arch (8520706358).jpg",
+      "author": "Arches National Park",
+      "licence": "CC BY 2.0",
+      "attribution": "Cloudy Sunset at Delicate Arch (8520706358).jpg — Arches National Park, CC BY 2.0",
+      "features": [
+        "freestanding red sandstone arch",
+        "curved slickrock bowl",
+        "distant desert skyline"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

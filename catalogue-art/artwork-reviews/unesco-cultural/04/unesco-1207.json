@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1207",
+    "svgSha256": "5da8f99eee64e943372013e112c5a4170b58e672e322574903f1006f8cb710bf",
+    "placeSha256": "17fe61ba0804eee7f5f2d373435ee94ef9caf28713d63c1708d22709e01e34cb",
+    "briefSha256": "ac1cdcce18da4eda4f5349a6f9f8936e4de1a49990f845be015bec277251358c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c1044f1e940ec6aeb56591d01517447197c772122dd83ef45918b6d68786a171",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8325242718446602,
+        "nearestArtKey": "sight-dubrovnik-old-town",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three parallel open watercourses",
+            "rounded stone dividers",
+            "pierced retaining wall"
+        ],
+        "notes": "Two pale curved dividers separate three open strips of water. A row of dark openings follows the retaining wall on the left.",
+        "inputBinding": [
+            "5da8f99eee64e943372013e112c5a4170b58e672e322574903f1006f8cb710bf",
+            "17fe61ba0804eee7f5f2d373435ee94ef9caf28713d63c1708d22709e01e34cb",
+            "ac1cdcce18da4eda4f5349a6f9f8936e4de1a49990f845be015bec277251358c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c1044f1e940ec6aeb56591d01517447197c772122dd83ef45918b6d68786a171",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three parallel open watercourses",
+                    "blunt tapering dry-stone tombs",
+                    "tall tapering round tower beside high earthen curtain",
+                    "frankincense tree branching from a tight base",
+                    "square mausoleum with broken upper wall"
+                ],
+                "selectedCandidate": "three parallel open watercourses",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "three parallel open watercourses",
+                "inputBinding": [
+                    "5da8f99eee64e943372013e112c5a4170b58e672e322574903f1006f8cb710bf",
+                    "17fe61ba0804eee7f5f2d373435ee94ef9caf28713d63c1708d22709e01e34cb",
+                    "ac1cdcce18da4eda4f5349a6f9f8936e4de1a49990f845be015bec277251358c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c1044f1e940ec6aeb56591d01517447197c772122dd83ef45918b6d68786a171",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "61746820f3cbbc339191c174c8e2dbf5e18264b584012cb57b1558d6e8eaa94e"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-578",
+    "svgSha256": "eeae6918d4551b6aa026a49168cf614ad1b206f7acf16b1354aa39aad7971039",
+    "placeSha256": "e836968a51ee95b69101eb1d8d1bd31dbf9e64681343dcdf1320c59f4aa97e16",
+    "briefSha256": "b1a9258b50d8972af27416f5c2efa2c7631f0b1f443d8cc11f1bc1a2809b5018",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "72b98bbc2dbb366567a0a1bbe23523919f36ce918eaa22a6531cc7a8591025dd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7816901408450704,
+        "nearestArtKey": "unesco-1662",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "knobbly columnar stromatolites",
+            "scattered clusters receding across the flat",
+            "shallow water between heads"
+        ],
+        "notes": "Fused knobbly columns rise from shallow blue water, with smaller isolated heads receding behind the front clusters.",
+        "inputBinding": [
+            "eeae6918d4551b6aa026a49168cf614ad1b206f7acf16b1354aa39aad7971039",
+            "e836968a51ee95b69101eb1d8d1bd31dbf9e64681343dcdf1320c59f4aa97e16",
+            "b1a9258b50d8972af27416f5c2efa2c7631f0b1f443d8cc11f1bc1a2809b5018",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "72b98bbc2dbb366567a0a1bbe23523919f36ce918eaa22a6531cc7a8591025dd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ningaloo Coast",
+                    "Shark Bay, Western Australia",
+                    "Kakadu National Park",
+                    "Purnululu National Park",
+                    "Australian Fossil Mammal Sites (Riversleigh / Naracoorte)"
+                ],
+                "selectedCandidate": "Shark Bay, Western Australia",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Shark Bay, Western Australia",
+                "inputBinding": [
+                    "eeae6918d4551b6aa026a49168cf614ad1b206f7acf16b1354aa39aad7971039",
+                    "e836968a51ee95b69101eb1d8d1bd31dbf9e64681343dcdf1320c59f4aa97e16",
+                    "b1a9258b50d8972af27416f5c2efa2c7631f0b1f443d8cc11f1bc1a2809b5018",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "72b98bbc2dbb366567a0a1bbe23523919f36ce918eaa22a6531cc7a8591025dd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2b850a9fd796e00fe1d6c4b6c4d6c9b3eb86f234442ab18cd71dc05e37555506"
+            }
+        ]
+    }
+}

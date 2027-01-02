@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-870",
+    "svgSha256": "c5de7d5dd74caf710055bd8f326e6ba53d68c8e4a762a1078b0abc3b445bf2a0",
+    "placeSha256": "2d0e82568da078e05848bcae65b6b68bcc92b6424d6397733cf0bb4f59c57d70",
+    "briefSha256": "f06daebde2287ba72d22cd5b36ea475305bdcda058f970e4adb0e8b5403f3942",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e91463c17c38df75a97e3accdd2032181ab1ab98b90cbf7cfceac1a6ee08e11a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8148148148148148,
+        "nearestArtKey": "unesco-1348",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "two immense swept roofs over a broad timber hall",
+            "curved central gable",
+            "paired golden ridge ornaments"
+        ],
+        "notes": "Two wide swept roofs extend over the timber bays. The lower roof arches over the central entrance and two gold ornaments face inward along the upper ridge.",
+        "inputBinding": [
+            "c5de7d5dd74caf710055bd8f326e6ba53d68c8e4a762a1078b0abc3b445bf2a0",
+            "2d0e82568da078e05848bcae65b6b68bcc92b6424d6397733cf0bb4f59c57d70",
+            "f06daebde2287ba72d22cd5b36ea475305bdcda058f970e4adb0e8b5403f3942",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e91463c17c38df75a97e3accdd2032181ab1ab98b90cbf7cfceac1a6ee08e11a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "repeating vermilion torii gates",
+                    "short round red posts in receding rows",
+                    "five flared pagoda roofs tapering to a slim finial",
+                    "keyhole mound with broad squared toe and round rear",
+                    "two immense swept roofs over a broad timber hall"
+                ],
+                "selectedCandidate": "two immense swept roofs over a broad timber hall",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "two immense swept roofs over a broad timber hall",
+                "inputBinding": [
+                    "c5de7d5dd74caf710055bd8f326e6ba53d68c8e4a762a1078b0abc3b445bf2a0",
+                    "2d0e82568da078e05848bcae65b6b68bcc92b6424d6397733cf0bb4f59c57d70",
+                    "f06daebde2287ba72d22cd5b36ea475305bdcda058f970e4adb0e8b5403f3942",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e91463c17c38df75a97e3accdd2032181ab1ab98b90cbf7cfceac1a6ee08e11a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d50ce978da843f8ecf15d4dd53b44483462c851be1584489056d27ffaee7002b"
+            }
+        ]
+    }
+}

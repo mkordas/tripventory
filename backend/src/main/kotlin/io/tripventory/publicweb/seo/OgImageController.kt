@@ -1,6 +1,7 @@
 package io.tripventory.publicweb.seo
 
 import io.tripventory.publicweb.catalogue.PublicCatalogueFacade
+import io.tripventory.publicweb.catalogue.PublicAirport
 import io.tripventory.publicweb.catalogue.PublicLocale
 import org.springframework.http.CacheControl
 import org.springframework.http.MediaType
@@ -16,6 +17,13 @@ import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
+
+/** Unrated airport previews must never promise a score breakdown they cannot show. */
+internal fun airportOgSubtitle(airport: PublicAirport): String = when {
+    airport.score != null -> "Approach context, score breakdown and airline reference."
+    airport.lifecycle == "CLOSED" -> "Historical airport context and status."
+    else -> "Airport information and available travel guidance."
+}
 
 /**
  * Generates branded 1200x630 Open Graph PNG previews using JDK Graphics2D.
@@ -69,7 +77,7 @@ class OgImageController(
                 renderCard(
                     eyebrow = "AVIATION ATLAS · ${a.iata}",
                     title = a.name.take(44),
-                    subtitle = "Approach context, score breakdown and airline reference.",
+                    subtitle = airportOgSubtitle(a),
                     accentMetric = a.score?.let { "Score: ${"%.1f".format(it.totalOutOf100)} / 100" } ?: a.iata,
                 )
             }

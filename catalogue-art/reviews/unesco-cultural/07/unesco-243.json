@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-243",
+  "placeSha256": "169c0a452375fbc5c1622e3967da62237b78851f994183cc2d5a876445a41f61",
+  "briefSha256": "93e5f45dbd00524525285a1136cd1ccdb4e9ba0cb97e75dff838069b76f0c893",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aurangabad%2Cellora_kailash_temple.jpg",
+      "title": "Aurangabad,ellora kailash temple.jpg",
+      "author": "Sanket901",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aurangabad,ellora kailash temple.jpg — Sanket901, CC BY-SA 4.0",
+      "features": [
+        "tiered monolith within a deep rock cutting",
+        "flat hall roof with circular relief",
+        "sheer cliff wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kailasa_Temple_at_Ellora_Caves.jpg",
+      "title": "Kailasa Temple at Ellora Caves.jpg",
+      "author": "Rohit14400",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kailasa Temple at Ellora Caves.jpg — Rohit14400, CC BY-SA 4.0",
+      "features": [
+        "tiered monolith within a deep rock cutting"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

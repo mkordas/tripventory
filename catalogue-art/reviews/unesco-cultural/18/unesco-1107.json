@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1107",
+  "placeSha256": "626ca41f7245427d256757075ca17713dbfc8fe7a32f48f02034fd5338bbfb5d",
+  "briefSha256": "b79d83ce848355d55c5328ca7dba807a5b81720829106952a25d875dd90a6fce",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1107-001",
+    "rationale": "The route, including Avdat (1107-001) — The freestanding gateway frames the empty Negev beyond the paving."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Avdat_view_to_the_Negev.JPG",
+      "title": "Avdat view to the Negev.JPG",
+      "author": "Urij at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Avdat view to the Negev.JPG — Urij at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "isolated stone doorway between uneven columns",
+        "low rubble walls beside the opening",
+        "bare hills through the doorway"
+      ],
+      "representativeComponent": "The route, including Avdat (1107-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1107-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Avdat_260914_05.jpg",
+      "title": "Avdat 260914 05.jpg",
+      "author": "Oren Rozen",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Avdat 260914 05.jpg — Oren Rozen, CC BY-SA 3.0",
+      "features": [
+        "isolated stone doorway between uneven columns",
+        "low rubble walls beside the opening"
+      ],
+      "representativeComponent": "The route, including Avdat (1107-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1107-001"
+    }
+  ]
+}

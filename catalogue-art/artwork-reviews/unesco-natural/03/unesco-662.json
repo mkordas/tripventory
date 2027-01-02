@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-662",
+    "svgSha256": "fe3e2cc74a6c8cfc6832317ec712e60f0e6ad925e10dd51bd52e4e05e82d9e27",
+    "placeSha256": "babbeb5e3c81d6a879851c731a8bd8d8848feb8009dbb5fafb77b3ae0074aa80",
+    "briefSha256": "8836e71fccd5400a23aa7446d169e24b25b1f232921c01a42a839bf75f49645a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "44ca3945ae9588894192c512b1dd011a61370a1b3cfca1ea138b99627d1dfa22",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5786924939467313,
+        "nearestArtKey": "unesco-575",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "massive twisted Jōmon Sugi trunk",
+            "flared roots and deep bark hollows",
+            "uneven forks bearing sparse high foliage"
+        ],
+        "notes": "Twisting bark encloses dark hollows above flared roots. Uneven forks spread into separate small leafy crowns.",
+        "inputBinding": [
+            "fe3e2cc74a6c8cfc6832317ec712e60f0e6ad925e10dd51bd52e4e05e82d9e27",
+            "babbeb5e3c81d6a879851c731a8bd8d8848feb8009dbb5fafb77b3ae0074aa80",
+            "8836e71fccd5400a23aa7446d169e24b25b1f232921c01a42a839bf75f49645a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "44ca3945ae9588894192c512b1dd011a61370a1b3cfca1ea138b99627d1dfa22",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "massive twisted Jōmon Sugi trunk",
+                    "compact Amami rabbit with short rounded ears",
+                    "Steller’s sea eagle with massive hooked bill",
+                    "Siebold beech twig bearing bristly fruit husks",
+                    "Bonin flying fox with broad arched wings"
+                ],
+                "selectedCandidate": "massive twisted Jōmon Sugi trunk",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "massive twisted Jōmon Sugi trunk",
+                "inputBinding": [
+                    "fe3e2cc74a6c8cfc6832317ec712e60f0e6ad925e10dd51bd52e4e05e82d9e27",
+                    "babbeb5e3c81d6a879851c731a8bd8d8848feb8009dbb5fafb77b3ae0074aa80",
+                    "8836e71fccd5400a23aa7446d169e24b25b1f232921c01a42a839bf75f49645a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "44ca3945ae9588894192c512b1dd011a61370a1b3cfca1ea138b99627d1dfa22",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6f90a512f05077399fe32d60497fffc1db14ff714fd4afdf468a72a94701cc86"
+            }
+        ]
+    }
+}

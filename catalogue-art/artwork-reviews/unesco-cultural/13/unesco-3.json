@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-3",
+    "svgSha256": "2db3e52333390820dc053630b610c2b72903105a8e1970bba79d9ce53a88073d",
+    "placeSha256": "143f1d5acacec0691dbb3e4fa316628a9f47e43ac1720f56a1e55761774a7f6b",
+    "briefSha256": "b3bc348415e701375f86412f3a3d65d469d0296a6c2470e778f1689a370e41d1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a33c8211931894ef4b2344e4c6f1d8f7646b62befbd4f2bb3a3de39aacd98200",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west21",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.811088295687885,
+        "nearestArtKey": "unesco-1513",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch21",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "faceted cupola with a small lantern above gabled drum",
+            "steep slender spire to the right",
+            "high Gothic choir to the left"
+        ],
+        "notes": "A small open lantern tops the faceted cupola above triangular drum gables. A strip of sky separates the steep right spire from the dome. The tall lancets of the Gothic choir stand to the left behind the lower chapels, matching the daylight view.",
+        "inputBinding": [
+            "2db3e52333390820dc053630b610c2b72903105a8e1970bba79d9ce53a88073d",
+            "143f1d5acacec0691dbb3e4fa316628a9f47e43ac1720f56a1e55761774a7f6b",
+            "b3bc348415e701375f86412f3a3d65d469d0296a6c2470e778f1689a370e41d1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a33c8211931894ef4b2344e4c6f1d8f7646b62befbd4f2bb3a3de39aacd98200",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind21b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-f40082ab9cac",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tall red twin-legged Zollverein shaft headframe",
+                    "pair of deep rounded lime kiln pits at Iversheim",
+                    "faceted cupola with a small lantern above gabled drum",
+                    "yellow Augustusburg palace with dark mansard roof",
+                    "twin openwork Gothic spires"
+                ],
+                "selectedCandidate": "twin openwork Gothic spires",
+                "correct": false,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21a",
+                "testId": "g4-ad2dd4f0098b",
+                "expectedAnswer": "faceted cupola with a small lantern above gabled drum",
+                "inputBinding": [
+                    "5fe569ee3e6913c32914d9c5b6378b904e948ff447f46379fae4a5578b5d08ec",
+                    "143f1d5acacec0691dbb3e4fa316628a9f47e43ac1720f56a1e55761774a7f6b",
+                    "b3bc348415e701375f86412f3a3d65d469d0296a6c2470e778f1689a370e41d1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a33c8211931894ef4b2344e4c6f1d8f7646b62befbd4f2bb3a3de39aacd98200",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8bcd3fff2b6a69531edcbe05f3948daa8ecf651453e03a1200e59f6a52434dc3"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "yellow Augustusburg palace with dark mansard roof",
+                    "twin openwork Gothic spires",
+                    "faceted cupola with a small lantern above gabled drum",
+                    "tall red twin-legged Zollverein shaft headframe",
+                    "pair of deep rounded lime kiln pits at Iversheim"
+                ],
+                "selectedCandidate": "faceted cupola with a small lantern above gabled drum",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind21b",
+                "testId": "g4-f40082ab9cac",
+                "expectedAnswer": "faceted cupola with a small lantern above gabled drum",
+                "inputBinding": [
+                    "2db3e52333390820dc053630b610c2b72903105a8e1970bba79d9ce53a88073d",
+                    "143f1d5acacec0691dbb3e4fa316628a9f47e43ac1720f56a1e55761774a7f6b",
+                    "b3bc348415e701375f86412f3a3d65d469d0296a6c2470e778f1689a370e41d1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a33c8211931894ef4b2344e4c6f1d8f7646b62befbd4f2bb3a3de39aacd98200",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e03deba510898714be117078b90a82f3990d316da1cffd6d267623b4cd78b026"
+            }
+        ]
+    }
+}

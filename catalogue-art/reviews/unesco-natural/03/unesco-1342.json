@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1342",
+  "placeSha256": "5e193541cece26a15a10ed24087ea0cb2be856391356e35b9bb7dcbda2be8d1a",
+  "briefSha256": "803646a82e57d12c999002297d682f4501e022793d7c21a8acf4243ec78914a6",
+  "author": "Codex /root/west29",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1342-013",
+    "rationale": "Eravikulam National Park (and proposed extension) (1342rev-013) — A Nilgiri tahr negotiates a steep patch of montane grassland."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nilgiri_Tahr_at_Eravikulam_National_Park.jpg",
+      "title": "Nilgiri Tahr at Eravikulam National Park.jpg",
+      "author": "Aveek Bandyopadhyay",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nilgiri Tahr at Eravikulam National Park.jpg — Aveek Bandyopadhyay, CC BY-SA 4.0",
+      "features": [
+        "Nilgiri tahr with short swept horns"
+      ],
+      "representativeComponent": "Eravikulam National Park (and proposed extension) (1342rev-013)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1342-013"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:A_courting_male_in_Eravikulam_NP_AJTJohnsingh_DSCN2997.jpg",
+      "title": "A courting male in Eravikulam NP AJTJohnsingh DSCN2997.jpg",
+      "author": "A. J. T. Johnsingh, WWF-India and NCF",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "A courting male in Eravikulam NP AJTJohnsingh DSCN2997.jpg — A. J. T. Johnsingh, WWF-India and NCF, CC BY-SA 4.0",
+      "features": [
+        "Nilgiri tahr with short swept horns",
+        "steep grassy hillside with dark outcrops"
+      ],
+      "representativeComponent": "Eravikulam National Park (and proposed extension) (1342rev-013)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1342-013"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Eravikulam_1.jpg",
+      "title": "Eravikulam 1.jpg",
+      "author": "Arun Suresh",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Eravikulam 1.jpg — Arun Suresh, CC BY-SA 3.0",
+      "features": [
+        "steep grassy hillside with dark outcrops"
+      ],
+      "representativeComponent": "Eravikulam National Park (and proposed extension) (1342rev-013)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1342-013"
+    }
+  ]
+}

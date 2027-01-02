@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-78",
+    "svgSha256": "813d30378281c6c71bb1471211e5e0f07247b0a4669718c394065d2331dfe2a1",
+    "placeSha256": "a739d450c658b9f13a2621ce81ecd709f1966d3250eb61a103b7f9bc3725c6f9",
+    "briefSha256": "7523a0fa3d3e4b0a3c99656017b2fc555ff0f0342201aa6828de144f74d45df5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "80407f52eae6419dff43971b89971351383709a9f32f0b60c96d8e9f9890db90",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8419618528610354,
+        "nearestArtKey": "unesco-232",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "white clock stage and open lantern under a slender spire",
+            "red brick Georgian hall with paired chimneys",
+            "low connecting arcades"
+        ],
+        "notes": "The white clock and open lantern rise to a slim spire above the brick hall. Two chimneys and low open arches flank the central doorway.",
+        "inputBinding": [
+            "813d30378281c6c71bb1471211e5e0f07247b0a4669718c394065d2331dfe2a1",
+            "a739d450c658b9f13a2621ce81ecd709f1966d3250eb61a103b7f9bc3725c6f9",
+            "7523a0fa3d3e4b0a3c99656017b2fc555ff0f0342201aa6828de144f74d45df5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "80407f52eae6419dff43971b89971351383709a9f32f0b60c96d8e9f9890db90",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Independence Hall",
+                    "Statue of Liberty",
+                    "Times Square",
+                    "Lincoln Memorial",
+                    "The White House"
+                ],
+                "selectedCandidate": "Independence Hall",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Independence Hall",
+                "inputBinding": [
+                    "813d30378281c6c71bb1471211e5e0f07247b0a4669718c394065d2331dfe2a1",
+                    "a739d450c658b9f13a2621ce81ecd709f1966d3250eb61a103b7f9bc3725c6f9",
+                    "7523a0fa3d3e4b0a3c99656017b2fc555ff0f0342201aa6828de144f74d45df5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "80407f52eae6419dff43971b89971351383709a9f32f0b60c96d8e9f9890db90",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2a7b19c360c790423d734dd74b6fe2e51eb7432f534eedb326a432dd1406abc2"
+            }
+        ]
+    }
+}

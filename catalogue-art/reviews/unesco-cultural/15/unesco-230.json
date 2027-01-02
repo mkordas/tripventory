@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-230",
+  "placeSha256": "c43b0f0e8dc91d60b14540e2f15d317b4babb91d124aaf0de2da912eb9290bd3",
+  "briefSha256": "50d2738bd7bcc509a4ca3da5ae95ae5ddba1f9f537b90d6cde23ce0cfb44ba26",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Saint-Savin_nef.jpg",
+      "title": "Saint-Savin nef.jpg",
+      "author": "Françoise Thurion (Accrochoc)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Saint-Savin nef.jpg — Françoise Thurion (Accrochoc), CC BY-SA 3.0",
+      "features": [
+        "painted barrel vault divided by a pale longitudinal band",
+        "receding round columns with broad capitals",
+        "small bright windows in the darker east end"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fresque_de_la_nef_de_l%27Eglise_de_Saint-Savin_%28Compartiment_A1_%C3%A0_D2%29_DSC_1685.jpg",
+      "title": "Fresque de la nef de l'Eglise de Saint-Savin (Compartiment A1 à D2) DSC 1685.jpg",
+      "author": "GuyFrancis",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fresque de la nef de l'Eglise de Saint-Savin (Compartiment A1 à D2) DSC 1685.jpg — GuyFrancis, CC BY-SA 3.0",
+      "features": [
+        "painted barrel vault divided by a pale longitudinal band"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fresque_de_la_nef_de_l%27Eglise_de_Saint-Savin_%28Compartiment_A3_%C3%A0_D5%29_DSC_1688.jpg",
+      "title": "Fresque de la nef de l'Eglise de Saint-Savin (Compartiment A3 à D5) DSC 1688.jpg",
+      "author": "GuyFrancis",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Fresque de la nef de l'Eglise de Saint-Savin (Compartiment A3 à D5) DSC 1688.jpg — GuyFrancis, CC BY-SA 3.0",
+      "features": [
+        "painted barrel vault divided by a pale longitudinal band"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

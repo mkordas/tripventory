@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-fiordland",
+  "placeSha256": "8ae095b1ae53ca8f9a6172a7c0ba4499ede4e154afe9de49a57c6dd4f4d67ac5",
+  "briefSha256": "d4e451dc79dc87b49d7bc2b9274dace8ce8022485e3ae1c36620dc03833f51d7",
+  "author": "Codex /root/pacific3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Fergusson_Island_in_Doubtful_Sound.jpg",
+      "title": "Fergusson Island in Doubtful Sound.jpg",
+      "author": "Pseudopanax at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Fergusson Island in Doubtful Sound.jpg — Pseudopanax at English Wikipedia, Public domain",
+      "features": [
+        "low wooded Fergusson Island",
+        "steep continuous forest slopes",
+        "small white masted boat on the sound"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Deep_Cove_in_Doubtful_Sound_in_front_of_Wilmot_Pass.jpg",
+      "title": "Deep Cove in Doubtful Sound in front of Wilmot Pass.jpg",
+      "author": "Pseudopanax at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Deep Cove in Doubtful Sound in front of Wilmot Pass.jpg — Pseudopanax at English Wikipedia, Public domain",
+      "features": [
+        "steep continuous forest slopes"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-81",
+  "placeSha256": "f6fee23f7a71369ee60b0f22173569f3c05bd2546580b885d66465eb21cbf5a2",
+  "briefSha256": "1488418f6b0b877adb9e28b54cdedbc3f0d9c8c8516460fc9e0eb268638d8370",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Notre_Dame_de_Chartres.jpg",
+      "title": "Notre Dame de Chartres.jpg",
+      "author": "Olvr",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Notre Dame de Chartres.jpg — Olvr, CC BY-SA 3.0",
+      "features": [
+        "unequal spires above a long green roof",
+        "large transept rose",
+        "buttresses wrapping the choir"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Chartres-00001.jpg",
+      "title": "Chartres-00001.jpg",
+      "author": "Kreatinst",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Chartres-00001.jpg — Kreatinst, CC BY-SA 4.0",
+      "features": [
+        "unequal spires above a long green roof",
+        "large transept rose",
+        "buttresses wrapping the choir"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

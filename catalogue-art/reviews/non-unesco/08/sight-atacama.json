@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-atacama",
+  "placeSha256": "83afddc2d5425411e9c5a1d561c6b57f6f82240e6fb1a943abae603d19e95bfe",
+  "briefSha256": "a5c7209feb52c5ac94a85ff08d8cb2add16e929e6ee5ce41f338907d7ba28246",
+  "author": "Codex /root/andes8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Salar_de_Atacama_.jpg",
+      "title": "Salar de Atacama .jpg",
+      "author": "Leon Petrosyan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Salar de Atacama .jpg — Leon Petrosyan, CC BY-SA 3.0",
+      "features": [
+        "white salt crust",
+        "distant high Andean peaks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Valle_della_Luna_01.jpg",
+      "title": "Valle della Luna 01.jpg",
+      "author": "Davide guallini",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Valle della Luna 01.jpg — Davide guallini, CC BY-SA 3.0",
+      "features": [
+        "dry rust-coloured hills",
+        "distant high Andean peaks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Atacama_desert_-_Luna_valey.jpg",
+      "title": "Atacama desert - Luna valey.jpg",
+      "author": "Leon petrosyan",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Atacama desert - Luna valey.jpg — Leon petrosyan, CC BY-SA 4.0",
+      "features": [
+        "dry rust-coloured hills",
+        "distant high Andean peaks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Salar_d%27Atacama_h%C3%A9.jpg",
+      "title": "Salar d'Atacama hé.jpg",
+      "author": "Romanceor",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Salar d'Atacama hé.jpg — Romanceor, CC BY-SA 3.0",
+      "features": [
+        "white salt crust",
+        "distant high Andean peaks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

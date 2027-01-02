@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-20",
+    "svgSha256": "f5c0496c96cd691e23dfd42066650a2d61be3884edfae509e47a06108610399a",
+    "placeSha256": "2915a44f93398fd792e957e5306aca018936ca86a1397b94c7a29ded92185e37",
+    "briefSha256": "6f630617128ae1a90e9f59d7e2fcb07a06fccba1318f6bc83f6646348a3efe4c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4dc6f600c5ebe22cf71fba98dc1126b36b414d6cf573dfa71139fda9e6367d8e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7579462102689487,
+        "nearestArtKey": "sight-reed-flute-cave",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "faceted Treasury raised on slender columns",
+            "shallow ribbed dome",
+            "two levels of arches behind"
+        ],
+        "notes": "A shallow ribbed dome caps the many-sided chamber on thin columns. The open space below reveals the lower of two arcade levels.",
+        "inputBinding": [
+            "f5c0496c96cd691e23dfd42066650a2d61be3884edfae509e47a06108610399a",
+            "2915a44f93398fd792e957e5306aca018936ca86a1397b94c7a29ded92185e37",
+            "6f630617128ae1a90e9f59d7e2fcb07a06fccba1318f6bc83f6646348a3efe4c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4dc6f600c5ebe22cf71fba98dc1126b36b414d6cf573dfa71139fda9e6367d8e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ancient City of Damascus",
+                    "Ancient Villages of Northern Syria",
+                    "Crac des Chevaliers and Qal’at Salah El-Din",
+                    "Ancient City of Bosra",
+                    "Site of Palmyra"
+                ],
+                "selectedCandidate": "Ancient City of Damascus",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "Ancient City of Damascus",
+                "inputBinding": [
+                    "f5c0496c96cd691e23dfd42066650a2d61be3884edfae509e47a06108610399a",
+                    "2915a44f93398fd792e957e5306aca018936ca86a1397b94c7a29ded92185e37",
+                    "6f630617128ae1a90e9f59d7e2fcb07a06fccba1318f6bc83f6646348a3efe4c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4dc6f600c5ebe22cf71fba98dc1126b36b414d6cf573dfa71139fda9e6367d8e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fb8b4f75a39ca9cacc1f25cd352f10922beb33241e01d330affd97d4498b5cd9"
+            }
+        ]
+    }
+}

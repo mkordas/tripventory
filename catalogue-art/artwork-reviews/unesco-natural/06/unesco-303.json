@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-303",
+    "svgSha256": "7aec21cdc2b80bbe406636b607f8b22416b45b0591991493a51c0506cb005552",
+    "placeSha256": "a1e977d6352edd6b276163ca7625db382d036f724fe255a9c2ebf1ac473c5790",
+    "briefSha256": "cbcd902fbcef736473c0ff3b1168b1e5d0025bc2de23515f9361b67c3736145e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ef8688886973183ebf429e02b03f6c92e77d5be966970dfda2d0a5e50192d146",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7246376811594202,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8314606741573034,
+        "nearestArtKey": "sight-masada",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "horseshoe lip of Devil’s Throat",
+            "angular overlook railing at the brink",
+            "torrents converging in rising spray"
+        ],
+        "notes": "The lip curls around a deep dark cleft. A two-bar rail cuts across the left brink and white spray rises where the falls meet.",
+        "inputBinding": [
+            "7aec21cdc2b80bbe406636b607f8b22416b45b0591991493a51c0506cb005552",
+            "a1e977d6352edd6b276163ca7625db382d036f724fe255a9c2ebf1ac473c5790",
+            "cbcd902fbcef736473c0ff3b1168b1e5d0025bc2de23515f9361b67c3736145e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ef8688886973183ebf429e02b03f6c92e77d5be966970dfda2d0a5e50192d146",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "jagged Perito Moreno ice wall",
+                    "breaching southern right whale with pale head callosities",
+                    "massive alerce trunk with long bark furrows",
+                    "broad sloping capstone of El Hongo",
+                    "horseshoe lip of Devil’s Throat"
+                ],
+                "selectedCandidate": "horseshoe lip of Devil’s Throat",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "horseshoe lip of Devil’s Throat",
+                "inputBinding": [
+                    "7aec21cdc2b80bbe406636b607f8b22416b45b0591991493a51c0506cb005552",
+                    "a1e977d6352edd6b276163ca7625db382d036f724fe255a9c2ebf1ac473c5790",
+                    "cbcd902fbcef736473c0ff3b1168b1e5d0025bc2de23515f9361b67c3736145e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ef8688886973183ebf429e02b03f6c92e77d5be966970dfda2d0a5e50192d146",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "752de0c44d3e583c91563a1baea93070912074da801d047a0fda770328b498cd"
+            }
+        ]
+    }
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1675",
+  "placeSha256": "dccb0bc2d1d7639201bf9e55784513216c6f4e191589ca5401fa25412e5565cb",
+  "briefSha256": "796a07a3d4a11054532404f4a2679e6747d6f9eeefd5da3a3594d6a3113588d2",
+  "author": "Codex /root/south18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1675-016",
+    "rationale": "Rabati Malik Caravanserai (1675-016) — Rabati Malik marks the corridor with a monumental entrance rising far above its surviving walls."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rabat-i_Malik_caravanserai_2_%28cropped_and_retouched%29.jpg",
+      "title": "Rabat-i Malik caravanserai 2 (cropped and retouched).jpg",
+      "author": "Faqscl",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Rabat-i Malik caravanserai 2 (cropped and retouched).jpg — Faqscl, CC BY-SA 4.0",
+      "features": [
+        "tall isolated rectangular portal with deep pointed recess",
+        "small through door below a second arch"
+      ],
+      "representativeComponent": "Rabati Malik Caravanserai (1675-016)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1675-016"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rabati_Malik_caravanserai_01.jpg",
+      "title": "Rabati Malik caravanserai 01.jpg",
+      "author": "Bgag",
+      "licence": "CC0",
+      "attribution": "Rabati Malik caravanserai 01.jpg — Bgag, CC0",
+      "features": [
+        "tall isolated rectangular portal with deep pointed recess",
+        "patterned border and low lateral wall"
+      ],
+      "representativeComponent": "Rabati Malik Caravanserai (1675-016)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1675-016"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rabati_Malik_caravanserai_04.jpg",
+      "title": "Rabati Malik caravanserai 04.jpg",
+      "author": "Bgag",
+      "licence": "CC0",
+      "attribution": "Rabati Malik caravanserai 04.jpg — Bgag, CC0",
+      "features": [
+        "small through door below a second arch",
+        "patterned border and low lateral wall"
+      ],
+      "representativeComponent": "Rabati Malik Caravanserai (1675-016)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1675-016"
+    }
+  ]
+}

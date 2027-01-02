@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-625",
+  "placeSha256": "7f90eb5a1b5dc9f42583539a6855899a9765d465cea2698cea43b7cec06fa8c1",
+  "briefSha256": "1c970405894f98ec2daeff3cbb554cb889a07077ff077dfee2ea4f7101b8a569",
+  "author": "Codex /root/west20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mir_castle_in_spring.JPG",
+      "title": "Mir castle in spring.JPG",
+      "author": "Rave",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Mir castle in spring.JPG — Rave, CC BY-SA 3.0",
+      "features": [
+        "tall polygonal brick towers under steep pointed roofs",
+        "pale recessed panels in the upper stages",
+        "lower brick curtain wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mir_Castle%2C_aerial_view%2C_2021-05-01.jpg",
+      "title": "Mir Castle, aerial view, 2021-05-01.jpg",
+      "author": "Eugene Zmeuk",
+      "licence": "CC0",
+      "attribution": "Mir Castle, aerial view, 2021-05-01.jpg — Eugene Zmeuk, CC0",
+      "features": [
+        "tall polygonal brick towers under steep pointed roofs",
+        "lower brick curtain wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%81_%D0%9C%D0%B8%D1%80%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B7%D0%B0%D0%BC%D0%BA%D0%B0.JPG",
+      "title": "Комплекс Мирского замка.JPG",
+      "author": "Вадзім Новикаў",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Комплекс Мирского замка.JPG — Вадзім Новикаў, CC BY-SA 3.0",
+      "features": [
+        "tall polygonal brick towers under steep pointed roofs",
+        "pale recessed panels in the upper stages"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

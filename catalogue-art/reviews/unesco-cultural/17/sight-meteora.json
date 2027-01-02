@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-meteora",
+  "placeSha256": "a9e6be91e0e7140fa775ce1f0a8e7dd7825366c3bef99e11f69cd85a948bb4d9",
+  "briefSha256": "07258c6b21d587e38b477ffb8f99ec53304a53a2cb310c57785888e4354a9ebf",
+  "author": "Codex /root/south25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Meteora_-_Rousanou_Monastery_1.jpg",
+      "title": "Meteora - Rousanou Monastery 1.jpg",
+      "author": "Ava babili",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Meteora - Rousanou Monastery 1.jpg — Ava babili, CC BY-SA 4.0",
+      "features": [
+        "tiled monastic roofs perched on a narrow rock summit",
+        "deep clefts between rounded pillars",
+        "projecting tower beneath a timber gallery"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Meteora%27s_monastery_2.jpg",
+      "title": "Meteora's monastery 2.jpg",
+      "author": "Stathis floros",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Meteora's monastery 2.jpg — Stathis floros, CC BY-SA 4.0",
+      "features": [
+        "deep clefts between rounded pillars"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

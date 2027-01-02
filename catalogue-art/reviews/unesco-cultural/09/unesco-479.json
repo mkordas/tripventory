@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-479",
+  "placeSha256": "ffc78ba67f04dd8ed4d48ba18560901cd2b4bf37752d823afb9c3728c2d094e9",
+  "briefSha256": "6ea57a4f6af321b52e54c8ccfecfe4e18e57aab02bfc6cecee3eb3f0d547f41c",
+  "author": "Codex /root/east17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_Wat_Xieng_Thong_-_Luang_Prabang_-_Laos.jpg",
+      "title": "Temple Wat Xieng Thong - Luang Prabang - Laos.jpg",
+      "author": "Basile Morin",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Temple Wat Xieng Thong - Luang Prabang - Laos.jpg — Basile Morin, CC BY-SA 4.0",
+      "features": [
+        "steep overlapping roof sweeps descending nearly to earth",
+        "gilded gable over an open porch",
+        "upturned roof finials"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20191212_Wat_Xieng_Thong_temple-1.jpg",
+      "title": "20191212 Wat Xieng Thong temple-1.jpg",
+      "author": "Balon Greyjoy",
+      "licence": "CC0",
+      "attribution": "20191212 Wat Xieng Thong temple-1.jpg — Balon Greyjoy, CC0",
+      "features": [
+        "steep overlapping roof sweeps descending nearly to earth",
+        "gilded gable over an open porch",
+        "upturned roof finials"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

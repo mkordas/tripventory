@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1635",
+    "svgSha256": "2625a6b00e25dd2fcb0c55c8c3fd532836c79f8fdcfb9520199f32c5af420a38",
+    "placeSha256": "31549c9583d4fac12ac3ede1d9fef1beaab8196ddf3e7e68ff80215a3f57af59",
+    "briefSha256": "34eaff9f7dc7f74100ac2b5a24b06db9a0b8d32b2f320989866b431e717ca21c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d6e74b0f24496290b2ada0485eb595f069807327f77b7986e5f523133fdebaa9",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8465116279069768,
+        "nearestArtKey": "unesco-1188",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "pink dome on the rounded hotel corner",
+            "curving pale facade with tall windows",
+            "street palms"
+        ],
+        "notes": "A salmon-pink dome caps the rounded corner. Tall windows follow the pale facade around the curve and a street palm stands to the left.",
+        "inputBinding": [
+            "2625a6b00e25dd2fcb0c55c8c3fd532836c79f8fdcfb9520199f32c5af420a38",
+            "31549c9583d4fac12ac3ede1d9fef1beaab8196ddf3e7e68ff80215a3f57af59",
+            "34eaff9f7dc7f74100ac2b5a24b06db9a0b8d32b2f320989866b431e717ca21c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d6e74b0f24496290b2ada0485eb595f069807327f77b7986e5f523133fdebaa9",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Pont du Gard (Roman Aqueduct)",
+                    "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge",
+                    "Roman Theatre and its Surroundings and the \"Triumphal Arch\" of Orange",
+                    "Nice, Winter Resort Town of the Riviera",
+                    "Arles, Roman and Romanesque Monuments"
+                ],
+                "selectedCandidate": "Nice, Winter Resort Town of the Riviera",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "Nice, Winter Resort Town of the Riviera",
+                "inputBinding": [
+                    "2625a6b00e25dd2fcb0c55c8c3fd532836c79f8fdcfb9520199f32c5af420a38",
+                    "31549c9583d4fac12ac3ede1d9fef1beaab8196ddf3e7e68ff80215a3f57af59",
+                    "34eaff9f7dc7f74100ac2b5a24b06db9a0b8d32b2f320989866b431e717ca21c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d6e74b0f24496290b2ada0485eb595f069807327f77b7986e5f523133fdebaa9",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7c975f46c0336b1175dc099f87fe84db788bb5c9f57edb4fec4f8b61f2b5ccf6"
+            }
+        ]
+    }
+}

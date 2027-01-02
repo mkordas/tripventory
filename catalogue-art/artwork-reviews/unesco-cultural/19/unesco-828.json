@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-828",
+    "svgSha256": "6bf60b3c2d2c32c44b27fb1a27adcf7a20dab05c944d0809f77f5f78e6bd6567",
+    "placeSha256": "2823085aa2e18d4ceb9c5a944edb8fb7d62c0ebc0b521f76d8a3c3a7a2df1b96",
+    "briefSha256": "791e1689931af8b2bf8805a7879bdf84ae75ea91fe651c072e01bd6fbad9817e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ef765bb71d1c5de0d5306f013f61be0c55ed71dad955cf0365c0f93c45c2be8b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east33",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8322147651006712,
+        "nearestArtKey": "unesco-625",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch33",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired thin cylindrical turrets with pointed caps",
+            "stacked arched loggias between the turrets",
+            "lower tiled roofs"
+        ],
+        "notes": "Two thin round turrets with pointed roofs flank recessed tiers of open arches. Lower tiled roof planes overlap their bases.",
+        "inputBinding": [
+            "6bf60b3c2d2c32c44b27fb1a27adcf7a20dab05c944d0809f77f5f78e6bd6567",
+            "2823085aa2e18d4ceb9c5a944edb8fb7d62c0ebc0b521f76d8a3c3a7a2df1b96",
+            "791e1689931af8b2bf8805a7879bdf84ae75ea91fe651c072e01bd6fbad9817e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ef765bb71d1c5de0d5306f013f61be0c55ed71dad955cf0365c0f93c45c2be8b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind33a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5153970a3130",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Longobards in Italy. Places of the Power (568-774 A.D.)",
+                    "Historic Centre of Urbino",
+                    "The system of Italian-style condominio theatres of the 18th and 19th centuries in Central Italy",
+                    "Early Christian Monuments of Ravenna",
+                    "Assisi, the Basilica of San Francesco and Other Franciscan Sites"
+                ],
+                "selectedCandidate": "Historic Centre of Urbino",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind33a",
+                "testId": "g4-5153970a3130",
+                "expectedAnswer": "Historic Centre of Urbino",
+                "inputBinding": [
+                    "6bf60b3c2d2c32c44b27fb1a27adcf7a20dab05c944d0809f77f5f78e6bd6567",
+                    "2823085aa2e18d4ceb9c5a944edb8fb7d62c0ebc0b521f76d8a3c3a7a2df1b96",
+                    "791e1689931af8b2bf8805a7879bdf84ae75ea91fe651c072e01bd6fbad9817e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ef765bb71d1c5de0d5306f013f61be0c55ed71dad955cf0365c0f93c45c2be8b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "26c496d4f8056f4bdca615e2c4ccb9eb833e5de533f90805a4b0139d74de1a3e"
+            }
+        ]
+    }
+}

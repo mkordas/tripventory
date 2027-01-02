@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-998",
+  "placeSha256": "55ee8eda66dc63793ea4342563533a18392ce240226f92e3a10355c9cb5973db",
+  "briefSha256": "a209b4b708f62d2cba7a41d6bca2fd6cc616cd0826cd5d6c43ac1760d93cd2aa",
+  "author": "Codex /root/west32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "998-001",
+    "rationale": "Jaú National Park — The raised edges of the giant lilies catch light in a forest flooded by tributaries of the Rio Negro."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vit%C3%B3rias-R%C3%A9gia.jpg",
+      "title": "Vitórias-Régia.jpg",
+      "author": "Artur Warchavchik",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vitórias-Régia.jpg — Artur Warchavchik, CC BY-SA 3.0",
+      "features": [
+        "broad giant water lily pads with raised rims"
+      ],
+      "representativeComponent": "Jaú National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "998-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Floresta_Alagada_II.jpg",
+      "title": "Floresta Alagada II.jpg",
+      "author": "Artur Warchavchik",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Floresta Alagada II.jpg — Artur Warchavchik, CC BY-SA 3.0",
+      "features": [
+        "partly submerged branching trunks",
+        "forest channel with reflections"
+      ],
+      "representativeComponent": "Jaú National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "998-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Floresta_Alagada_-_Parque_Nacional_do_Ja%C3%BA.jpg",
+      "title": "Floresta Alagada - Parque Nacional do Jaú.jpg",
+      "author": "Artur Warchavchik",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Floresta Alagada - Parque Nacional do Jaú.jpg — Artur Warchavchik, CC BY-SA 3.0",
+      "features": [
+        "partly submerged branching trunks",
+        "forest channel with reflections"
+      ],
+      "representativeComponent": "Jaú National Park",
+      "componentScope": "COMPONENT",
+      "componentRef": "998-001"
+    }
+  ]
+}

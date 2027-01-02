@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-kinkaku-ji",
+    "svgSha256": "04d9af5aa361caa01f002dac826019e7c346c5c57ea0d0aeee5492356333e7a8",
+    "placeSha256": "b00392547e40947e8cd0b0e7bc04292abe4ffd01456c2fc3c9edc89851bb9779",
+    "briefSha256": "0c194d821e65989eaf87029d1f5a11b85b14f69ccc896317759bcb6135f8ac3a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1f6f94d0c9773b50525c6b91c617bf711ce4dd1ba16f16ad01bef183574f3fc8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8235294117647058,
+        "nearestArtKey": "unesco-1322",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three-storey pavilion with two sweeping roofs",
+            "pale base beneath two gold storeys",
+            "broken pond reflection"
+        ],
+        "notes": "Both upper storeys show gold above the pale base. A compact swept roof crowns the pavilion above wider eaves, with a broken gold reflection below.",
+        "inputBinding": [
+            "04d9af5aa361caa01f002dac826019e7c346c5c57ea0d0aeee5492356333e7a8",
+            "b00392547e40947e8cd0b0e7bc04292abe4ffd01456c2fc3c9edc89851bb9779",
+            "0c194d821e65989eaf87029d1f5a11b85b14f69ccc896317759bcb6135f8ac3a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1f6f94d0c9773b50525c6b91c617bf711ce4dd1ba16f16ad01bef183574f3fc8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three-storey pavilion with two sweeping roofs",
+                    "keyhole mound with broad squared toe and round rear",
+                    "repeating vermilion torii gates",
+                    "five flared pagoda roofs tapering to a slim finial",
+                    "two immense swept roofs over a broad timber hall"
+                ],
+                "selectedCandidate": "three-storey pavilion with two sweeping roofs",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "three-storey pavilion with two sweeping roofs",
+                "inputBinding": [
+                    "04d9af5aa361caa01f002dac826019e7c346c5c57ea0d0aeee5492356333e7a8",
+                    "b00392547e40947e8cd0b0e7bc04292abe4ffd01456c2fc3c9edc89851bb9779",
+                    "0c194d821e65989eaf87029d1f5a11b85b14f69ccc896317759bcb6135f8ac3a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1f6f94d0c9773b50525c6b91c617bf711ce4dd1ba16f16ad01bef183574f3fc8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fbd930c01f7749f4a3771ef7b0d6c84f901a02ba416b1d65898b4f59b5e58f88"
+            }
+        ]
+    }
+}

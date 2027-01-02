@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-938",
+    "svgSha256": "87733d6d3423199439398e0e069619f075dc00f44dd4e98653ef014a5bc3563c",
+    "placeSha256": "78ae7c3fd46afbd0d95f54fc42fc4f9fbb388499130a5a5c74c5aa0a5ae55a10",
+    "briefSha256": "6565d07c6ee8c66e4f3985b5fc7ddb5bf396f584f8f35169d8304d66778b2b45",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "78d04f807de092d0fa8bd1130bc6d15783fb4fd0861ea590e94117a1d92efa29",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.809375,
+        "nearestArtKey": "unesco-1713",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "hilltop thatched compound",
+            "curved dry-stone enclosure",
+            "rocky path"
+        ],
+        "notes": "Several thatched cones sit within a curved, coursed stone enclosure above a rocky uphill approach.",
+        "inputBinding": [
+            "87733d6d3423199439398e0e069619f075dc00f44dd4e98653ef014a5bc3563c",
+            "78ae7c3fd46afbd0d95f54fc42fc4f9fbb388499130a5a5c74c5aa0a5ae55a10",
+            "6565d07c6ee8c66e4f3985b5fc7ddb5bf396f584f8f35169d8304d66778b2b45",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "78d04f807de092d0fa8bd1130bc6d15783fb4fd0861ea590e94117a1d92efa29",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Agadez",
+                    "Osun-Osogbo Sacred Grove",
+                    "Diy-Gid-Biy Cultural Landscape of the Mandara Mountains",
+                    "Sukur Cultural Landscape",
+                    "Ennedi Massif: Natural and Cultural Landscape"
+                ],
+                "selectedCandidate": "Sukur Cultural Landscape",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Sukur Cultural Landscape",
+                "inputBinding": [
+                    "87733d6d3423199439398e0e069619f075dc00f44dd4e98653ef014a5bc3563c",
+                    "78ae7c3fd46afbd0d95f54fc42fc4f9fbb388499130a5a5c74c5aa0a5ae55a10",
+                    "6565d07c6ee8c66e4f3985b5fc7ddb5bf396f584f8f35169d8304d66778b2b45",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "78d04f807de092d0fa8bd1130bc6d15783fb4fd0861ea590e94117a1d92efa29",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "acdfbe09e7e9aca9456158e73d5ae4ef820fcefd4b0d362d333952162d7723d2"
+            }
+        ]
+    }
+}

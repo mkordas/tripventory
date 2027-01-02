@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1708",
+  "placeSha256": "e796a2afe3aaaaa88f739a1d65287993b7f0be252426fb17090a123cb6a0e15b",
+  "briefSha256": "8934de359e70790b597aa6b8b5b7b3e98ad8134a7b1777c640a360a8874a57d4",
+  "author": "Codex /root/west34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1708-001",
+    "rationale": "The Via Appia in Rome, from the 1st to the 13th mile — The ancient road cuts straight through the Roman countryside."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Appian_Way.jpg",
+      "title": "Appian Way.jpg",
+      "author": "Livioandronico2013",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Appian Way.jpg — Livioandronico2013, CC BY-SA 4.0",
+      "features": [
+        "umbrella pines",
+        "grassy verges"
+      ],
+      "representativeComponent": "The Via Appia in Rome, from the 1st to the 13th mile",
+      "componentScope": "COMPONENT",
+      "componentRef": "1708-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:RemainsViaAppia.jpg",
+      "title": "RemainsViaAppia.jpg",
+      "author": "Paul Vlaar (Neep), cropped by Ali’i",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "RemainsViaAppia.jpg — Paul Vlaar (Neep), cropped by Ali’i, CC BY-SA 3.0",
+      "features": [
+        "irregular interlocking road paving in steep perspective"
+      ],
+      "representativeComponent": "The Via Appia in Rome, from the 1st to the 13th mile",
+      "componentScope": "COMPONENT",
+      "componentRef": "1708-001"
+    }
+  ]
+}

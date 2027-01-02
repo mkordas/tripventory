@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1061",
+  "placeSha256": "15d6f5cb270f1b89dd839570fb2edc6490f1507c964f6fb25f3ea30f75afc5f5",
+  "briefSha256": "a64134c2537fbef4bc88e2ef37b1bbdcdd54e2cee1b0b54a8719639b6511aef6",
+  "author": "Codex /root/south39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Calakmul95.jpg",
+      "title": "Calakmul95.jpg",
+      "author": "ant_mela",
+      "licence": "CC BY 2.0",
+      "attribution": "Calakmul95.jpg — ant_mela, CC BY 2.0",
+      "features": [
+        "broad stone steps rising to a broken line of summit blocks",
+        "offset stepped terraces",
+        "forest enveloping the flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pir%C3%A1mides_de_Calakmul.JPG",
+      "title": "Pirámides de Calakmul.JPG",
+      "author": "PashiX",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Pirámides de Calakmul.JPG — PashiX, CC BY-SA 4.0",
+      "features": [
+        "forest enveloping the flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

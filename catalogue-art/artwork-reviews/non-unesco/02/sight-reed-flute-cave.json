@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-reed-flute-cave",
+    "svgSha256": "7e4a56d022a943a8338d5633487d6223c0d90d0acff50baea7127e2c39078068",
+    "placeSha256": "80bacdd3de309304d06787c0521482febc7948b875f0b8bb9a7c8970600ca9f0",
+    "briefSha256": "f61267385338630c2cc0efc8f1ffd6259ba49265a4436aeafe5aa704dfbdf8ec",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "bd222b85fa6b56e1a32d3ff0525dab7208d9a8a74410d463d3c4284d5fe44469",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7668269230769231,
+        "nearestArtKey": "sight-valley-of-the-kings",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "blue-lit formations mirrored in a still pool",
+            "fluted limestone curtains",
+            "tall irregular columns"
+        ],
+        "notes": "The folded limestone ceiling falls into uneven tall columns like the Guilin chamber views. Blue light picks out facets within the mostly violet cave, and the still pool repeats the colour and position of both columns.",
+        "inputBinding": [
+            "7e4a56d022a943a8338d5633487d6223c0d90d0acff50baea7127e2c39078068",
+            "80bacdd3de309304d06787c0521482febc7948b875f0b8bb9a7c8970600ca9f0",
+            "f61267385338630c2cc0efc8f1ffd6259ba49265a4436aeafe5aa704dfbdf8ec",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "bd222b85fa6b56e1a32d3ff0525dab7208d9a8a74410d463d3c4284d5fe44469",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Dachstein Giant Ice Cave",
+                    "Reed Flute Cave",
+                    "Eisriesenwelt",
+                    "Waitomo Glowworm Caves",
+                    "Sơn Đoòng Cave"
+                ],
+                "selectedCandidate": "Reed Flute Cave",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Reed Flute Cave",
+                "inputBinding": [
+                    "7e4a56d022a943a8338d5633487d6223c0d90d0acff50baea7127e2c39078068",
+                    "80bacdd3de309304d06787c0521482febc7948b875f0b8bb9a7c8970600ca9f0",
+                    "f61267385338630c2cc0efc8f1ffd6259ba49265a4436aeafe5aa704dfbdf8ec",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "bd222b85fa6b56e1a32d3ff0525dab7208d9a8a74410d463d3c4284d5fe44469",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "32e93e682e02378f29d2258309b316a875f3480a1cbfdfb2f78d96e0eec223bd"
+            }
+        ]
+    }
+}

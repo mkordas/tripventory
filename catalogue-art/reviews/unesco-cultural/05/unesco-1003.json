@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1003",
+  "placeSha256": "27775d5f16b47bb041f6e82c3ec3ccb4b01c39425fb2c0d2c1d018cad3103aae",
+  "briefSha256": "1fd877f4cca5ad68202ede9534e7bed5005aee1c3facefc97d0c62f548eadbbd",
+  "author": "Codex /root/south13",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vairocana%2C_Fengxian_Temple%2C_Longmen_Grottoes_%2810240207654%29.jpg",
+      "title": "Vairocana, Fengxian Temple, Longmen Grottoes (10240207654).jpg",
+      "author": "Gary Todd from Xinzheng, China",
+      "licence": "CC0 1.0",
+      "attribution": "Vairocana, Fengxian Temple, Longmen Grottoes (10240207654).jpg — Gary Todd from Xinzheng, China, CC0 1.0",
+      "features": [
+        "seated Vairocana in a carved cliff recess",
+        "curved folds descending over the chest",
+        "smaller standing attendant beside the shoulder"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Longmen.Vairocana.jpg",
+      "title": "Longmen.Vairocana.jpg",
+      "author": "Mario Biondi, italian writer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Longmen.Vairocana.jpg — Mario Biondi, italian writer, CC BY-SA 3.0",
+      "features": [
+        "seated Vairocana in a carved cliff recess",
+        "curved folds descending over the chest"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1459",
+  "placeSha256": "34378983971b4f490e81f4e6ff35b468b2225d53d5c49e313c98597490356f05",
+  "briefSha256": "e69dc9e4000493c9a0cd085d054f8aee0ef40f4730bca59abd31addd641dac93",
+  "author": "Codex /root/west38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1459-117",
+    "rationale": "Segment Quebrada Verde - Pachacamac (1459-117) — The coastal route through Pachacamac shows how Inka roads passed through built enclosures."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_Inka_coastal_road_at_Pachacamac_DSC_0318.jpg",
+      "title": "The Inka coastal road at Pachacamac DSC 0318.jpg",
+      "author": "Aga Khan (IT)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "The Inka coastal road at Pachacamac DSC 0318.jpg — Aga Khan (IT), CC BY-SA 4.0",
+      "features": [
+        "straight coastal Inka road narrowing to a distant opening",
+        "high eroded earthen wall edges",
+        "fitted stone courses at the foot"
+      ],
+      "representativeComponent": "Segment Quebrada Verde - Pachacamac (1459-117)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1459-117"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Calle_Norte_Sur.jpg",
+      "title": "Calle Norte Sur.jpg",
+      "author": "Ingo Mehling",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Calle Norte Sur.jpg — Ingo Mehling, CC BY-SA 3.0",
+      "features": [
+        "straight coastal Inka road narrowing to a distant opening",
+        "high eroded earthen wall edges",
+        "fitted stone courses at the foot"
+      ],
+      "representativeComponent": "Segment Quebrada Verde - Pachacamac (1459-117)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1459-117"
+    }
+  ]
+}

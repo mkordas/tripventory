@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1283",
+    "svgSha256": "f3ec36d8e653a675ee3c3b17e1a1f2e58acd258cdf0f107da9a4565fe263a7fd",
+    "placeSha256": "619453cb37dfcda2550e21577f31a8b73409ad30fe1f9f9daf4948699f748e91",
+    "briefSha256": "dfaca382d4b7257e60b90755d4ce596e6f75decce30aa44fee1ee5cf99e3f394",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a8fd1d3f03fa87c747c722a44f1492341ae5238ae2048776944a0ddcf1f2af65",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west24",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8384615384615385,
+        "nearestArtKey": "unesco-848",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch24",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "angular ramparts following a long rocky crest",
+            "low pitched roofs inside the walls",
+            "wooded drop to the river bend"
+        ],
+        "notes": "The ramparts angle along a rocky shelf and return sharply on the right, enclosing low pitched roofs. A pale river curves below the green wooded slope.",
+        "inputBinding": [
+            "f3ec36d8e653a675ee3c3b17e1a1f2e58acd258cdf0f107da9a4565fe263a7fd",
+            "619453cb37dfcda2550e21577f31a8b73409ad30fe1f9f9daf4948699f748e91",
+            "dfaca382d4b7257e60b90755d4ce596e6f75decce30aa44fee1ee5cf99e3f394",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a8fd1d3f03fa87c747c722a44f1492341ae5238ae2048776944a0ddcf1f2af65",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind24a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c3debaa07000",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "five pointed portals across a broad front",
+                    "angular ramparts following a long rocky crest",
+                    "uneven west towers above three round portals",
+                    "crowded roof lanterns and chimneys over a central keep",
+                    "painted barrel vault divided by a pale longitudinal band"
+                ],
+                "selectedCandidate": "angular ramparts following a long rocky crest",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind24a",
+                "testId": "g4-c3debaa07000",
+                "expectedAnswer": "angular ramparts following a long rocky crest",
+                "inputBinding": [
+                    "f3ec36d8e653a675ee3c3b17e1a1f2e58acd258cdf0f107da9a4565fe263a7fd",
+                    "619453cb37dfcda2550e21577f31a8b73409ad30fe1f9f9daf4948699f748e91",
+                    "dfaca382d4b7257e60b90755d4ce596e6f75decce30aa44fee1ee5cf99e3f394",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a8fd1d3f03fa87c747c722a44f1492341ae5238ae2048776944a0ddcf1f2af65",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "194fc90bb564b71f0771bdca9d120e63e15dad2e6c2b8ff63216606bc7047a4c"
+            }
+        ]
+    }
+}

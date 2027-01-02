@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1402",
+  "placeSha256": "6d9e0b12cd53906b1e8060f05fd3b905aaeee6fd8938ca486e4c546771960deb",
+  "briefSha256": "1cfa2469f5d888769acc96ed6298ea45a35046abe8e55f669a3fa4e94f958d25",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Al_Zubara_Fort_3.jpg",
+      "title": "Al Zubara Fort 3.jpg",
+      "author": "Raytohgraphy",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Al Zubara Fort 3.jpg — Raytohgraphy, CC BY-SA 4.0",
+      "features": [
+        "square fort around an open courtyard",
+        "three round towers and one square tower",
+        "crenellated tower rims"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zubara_Fort.jpg",
+      "title": "Zubara Fort.jpg",
+      "author": "Rafeek Qatar",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Zubara Fort.jpg — Rafeek Qatar, CC BY-SA 2.0",
+      "features": [
+        "three round towers and one square tower",
+        "crenellated tower rims"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

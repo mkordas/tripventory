@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-758",
+    "svgSha256": "c32aafcc55d3dcddcdf7d4c75be7646c6c939854e0aa85c7f90c9f5d351138a1",
+    "placeSha256": "8c7b8ade28386b2f3ad839efcdf90c7dce32cfd26e3d82573db217b433a124e1",
+    "briefSha256": "63f4bd543e64a5d703e2251d5e50131ba80bb02b51ce17d6c70035dcfef5c6ae",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "521a101c450200cba2f1a302c5bcd373b7ac1f0e207ac105bf858e32ed9a3089",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8299120234604106,
+        "nearestArtKey": "unesco-1468",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall square tower with a small domed cap",
+            "long low abbey wings",
+            "wooded hill"
+        ],
+        "notes": "A tall square tower with a small green domed cap rises above low flanking wings and the wooded slope.",
+        "inputBinding": [
+            "c32aafcc55d3dcddcdf7d4c75be7646c6c939854e0aa85c7f90c9f5d351138a1",
+            "8c7b8ade28386b2f3ad839efcdf90c7dce32cfd26e3d82573db217b433a124e1",
+            "63f4bd543e64a5d703e2251d5e50131ba80bb02b51ce17d6c70035dcfef5c6ae",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "521a101c450200cba2f1a302c5bcd373b7ac1f0e207ac105bf858e32ed9a3089",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hungarian Parliament Building",
+                    "Buda Castle",
+                    "Old Village of Hollókő and its Surroundings",
+                    "Millenary Benedictine Abbey of Pannonhalma and its Natural Environment",
+                    "Fertö / Neusiedlersee Cultural Landscape"
+                ],
+                "selectedCandidate": "Millenary Benedictine Abbey of Pannonhalma and its Natural Environment",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Millenary Benedictine Abbey of Pannonhalma and its Natural Environment",
+                "inputBinding": [
+                    "c32aafcc55d3dcddcdf7d4c75be7646c6c939854e0aa85c7f90c9f5d351138a1",
+                    "8c7b8ade28386b2f3ad839efcdf90c7dce32cfd26e3d82573db217b433a124e1",
+                    "63f4bd543e64a5d703e2251d5e50131ba80bb02b51ce17d6c70035dcfef5c6ae",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "521a101c450200cba2f1a302c5bcd373b7ac1f0e207ac105bf858e32ed9a3089",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "01a39aeea78f751d94fe4ec991a804d306a7356bf295dd92d5fcad61c0fe8407"
+            }
+        ]
+    }
+}

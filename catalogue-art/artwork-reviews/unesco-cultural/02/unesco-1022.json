@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1022",
+    "svgSha256": "bd865145a58cc2bc751f6431b5167fb3c7a5fd85a38b4118297e601dbcc64a81",
+    "placeSha256": "630481ba3795f3c35aabe053242207269fdbc62cb288a7d867336872dab771d5",
+    "briefSha256": "fa11592dad1f4e6703916e93d26537500e86427b6ba941881ba9f3248a500c38",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a865022d830e05649c1257dc9e714c3a56e7b758519eae1a2a52548f38cc825f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8152173913043478,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8432055749128919,
+        "nearestArtKey": "sight-gerlach",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "large conical thatched tomb",
+            "low central entry under flared eaves",
+            "straight earth courtyard path"
+        ],
+        "notes": "A broad cone of thatch flares almost to the courtyard. A straight earthen approach ends at a low dark opening.",
+        "inputBinding": [
+            "bd865145a58cc2bc751f6431b5167fb3c7a5fd85a38b4118297e601dbcc64a81",
+            "630481ba3795f3c35aabe053242207269fdbc62cb288a7d867336872dab771d5",
+            "fa11592dad1f4e6703916e93d26537500e86427b6ba941881ba9f3248a500c38",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a865022d830e05649c1257dc9e714c3a56e7b758519eae1a2a52548f38cc825f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "large conical thatched tomb",
+                    "curving dry stone enclosure wall",
+                    "pale arch across memorial entrance",
+                    "layered Omo River sediments",
+                    "overhanging rock slab"
+                ],
+                "selectedCandidate": "large conical thatched tomb",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "large conical thatched tomb",
+                "inputBinding": [
+                    "bd865145a58cc2bc751f6431b5167fb3c7a5fd85a38b4118297e601dbcc64a81",
+                    "630481ba3795f3c35aabe053242207269fdbc62cb288a7d867336872dab771d5",
+                    "fa11592dad1f4e6703916e93d26537500e86427b6ba941881ba9f3248a500c38",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a865022d830e05649c1257dc9e714c3a56e7b758519eae1a2a52548f38cc825f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9f80acb0b4f8289e150d492e865307c650e4fd308f84f869d369556055e33919"
+            }
+        ]
+    }
+}

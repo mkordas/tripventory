@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-575",
+  "placeSha256": "9b3261ad5f353dd9bbdd1a2636b24b377b3340d9b9f291a4f97441e1115a2d5b",
+  "briefSha256": "ee236760c481165f7634466da993bdd986b361a273e49d336c5dc31a800f2ef3",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ban_Chiang_Museum_Excavation.JPG",
+      "title": "Ban Chiang Museum Excavation.JPG",
+      "author": "Kiwiodysee",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ban Chiang Museum Excavation.JPG — Kiwiodysee, CC BY-SA 3.0",
+      "features": [
+        "flared rim and raised foot on a bulbous vessel",
+        "red looping painted bands",
+        "broken pottery in soil"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Wat_Pho_Si_Nai_Archaeological_Site_Excavations.JPG",
+      "title": "Wat Pho Si Nai Archaeological Site Excavations.JPG",
+      "author": "Kiwiodysee",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Wat Pho Si Nai Archaeological Site Excavations.JPG — Kiwiodysee, CC BY-SA 3.0",
+      "features": [
+        "broken pottery in soil"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

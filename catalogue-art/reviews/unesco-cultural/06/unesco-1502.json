@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1502",
+  "placeSha256": "a92dca000166b4ffc4256e5acba28da4725dc5290d828dfdfe12f8d86806f9f2",
+  "briefSha256": "95caae8f5c196d1d67d3d09ad6f6b0109732376d360894569cbf5a8c1439cdea",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_No.-_3%2C_Nalanda_Archaeological_Site.jpg",
+      "title": "Temple No.- 3, Nalanda Archaeological Site.jpg",
+      "author": "Odantapuribs",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Temple No.- 3, Nalanda Archaeological Site.jpg — Odantapuribs, CC BY-SA 4.0",
+      "features": [
+        "massive truncated brick shrine with a long rising stair",
+        "small tiered tower at its foot",
+        "low brick foundations in front"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Nalanda%2C_Buddhist_university_04.jpg",
+      "title": "Nalanda, Buddhist university 04.jpg",
+      "author": "Oo91",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Nalanda, Buddhist university 04.jpg — Oo91, CC BY-SA 4.0",
+      "features": [
+        "massive truncated brick shrine with a long rising stair",
+        "small tiered tower at its foot"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

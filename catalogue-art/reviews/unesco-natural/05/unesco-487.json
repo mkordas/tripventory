@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-487",
+  "placeSha256": "bf20a40262ee4daebde6766b8ecf706ee8fcb8a5368a9c9b6cfc06db210f7f28",
+  "briefSha256": "11329cf961d9d9b6555a4326119cc0304edaea0b8b3b6cf82145bcea7b462926",
+  "author": "Codex /root/east31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Henderson-north.jpg",
+      "title": "Henderson-north.jpg",
+      "author": "Makemake at de.wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Henderson-north.jpg — Makemake at de.wikipedia, CC BY-SA 3.0",
+      "features": [
+        "low raised coral limestone scarp with cave mouths",
+        "dense scrub cap",
+        "open blue South Pacific"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Henderson01_AKK.jpg",
+      "title": "Henderson01 AKK.jpg",
+      "author": "Angela K. Kepler",
+      "licence": "Public Domain",
+      "attribution": "Henderson01 AKK.jpg — Angela K. Kepler, Public Domain",
+      "features": [
+        "dense scrub cap",
+        "open blue South Pacific"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

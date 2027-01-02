@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-everest",
+    "svgSha256": "aa5147c8dcc2bb002f7e2fb6ef478ee647f2fd86bb39f211eed7c97a6b895895",
+    "placeSha256": "544ee9151347a9ff9411da5dc81177b26ba0ccec0985d1e3df07d642a5270753",
+    "briefSha256": "9ae1ba23ef74a3f829aedd13e3918b2f509a699a29df1986cf5739ead4636530",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a8c95b05049533cffead119220b4f4a42909bb85a986722030492b9876512340",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8474114441416893,
+        "nearestArtKey": "unesco-1721",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Everest summit pyramid with a long left shoulder",
+            "exposed dark upper rock bands",
+            "snowfields below the headwall"
+        ],
+        "notes": "The summit pyramid sits to the right of a long shoulder. Dark rock bands interrupt the upper face above sloping snowfields.",
+        "inputBinding": [
+            "aa5147c8dcc2bb002f7e2fb6ef478ee647f2fd86bb39f211eed7c97a6b895895",
+            "544ee9151347a9ff9411da5dc81177b26ba0ccec0985d1e3df07d642a5270753",
+            "9ae1ba23ef74a3f829aedd13e3918b2f509a699a29df1986cf5739ead4636530",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a8c95b05049533cffead119220b4f4a42909bb85a986722030492b9876512340",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Makalu",
+                    "Cho Oyu",
+                    "Lhotse",
+                    "Shishapangma",
+                    "Mount Everest"
+                ],
+                "selectedCandidate": "Mount Everest",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "Mount Everest",
+                "inputBinding": [
+                    "aa5147c8dcc2bb002f7e2fb6ef478ee647f2fd86bb39f211eed7c97a6b895895",
+                    "544ee9151347a9ff9411da5dc81177b26ba0ccec0985d1e3df07d642a5270753",
+                    "9ae1ba23ef74a3f829aedd13e3918b2f509a699a29df1986cf5739ead4636530",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a8c95b05049533cffead119220b4f4a42909bb85a986722030492b9876512340",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "76ec40f2ad8b40107019b124b7f717f98e33328e98bb65867be418a98062d651"
+            }
+        ]
+    }
+}

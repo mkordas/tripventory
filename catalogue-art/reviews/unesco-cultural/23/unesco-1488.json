@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1488",
+  "placeSha256": "8aa7d8ad3824fdb011709fd0a185aadd3832697aea83faef27948619a4a4adbc",
+  "briefSha256": "b0564420cbdfcd033ec121d307cb956cdd0a042378497b00b696fb462cc441f5",
+  "author": "Codex /root/west37",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dag_Kapi_Diyarbakir_DSCF7976.jpg",
+      "title": "Dag Kapi Diyarbakir DSCF7976.jpg",
+      "author": "R Prazeres",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dag Kapi Diyarbakir DSCF7976.jpg — R Prazeres, CC BY-SA 4.0",
+      "features": [
+        "paired rounded basalt towers flanking a low recessed gate",
+        "square crenellations",
+        "thin vertical arrow slits"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Diyarbakir_walls.JPG",
+      "title": "Diyarbakir walls.JPG",
+      "author": "Brian Dell",
+      "licence": "Public Domain",
+      "attribution": "Diyarbakir walls.JPG — Brian Dell, Public domain",
+      "features": [
+        "square crenellations"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

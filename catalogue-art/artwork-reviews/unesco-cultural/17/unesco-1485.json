@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1485",
+    "svgSha256": "af2b1e9e2a297b3fec626ff5ecd626353bb1f66e519dbc0d43fbe0988109afd6",
+    "placeSha256": "b84c8191a8c6cd8daa3d68524908078981ccb31e753ac0cb938b309a8923252d",
+    "briefSha256": "88e83356b6328b84823304e543f589326b41fe6223738adb32c116c9ef330d18",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8da1803595fb41547ab2681259279cb87ffddba768256f52bc1e019def929f02",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5150501672240803,
+        "nearestArtKey": "unesco-1640",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three open red cantilever trusses",
+            "level rail deck",
+            "piers in the Firth of Forth"
+        ],
+        "notes": "Three open red cantilever trusses grow larger to the right along a continuous rail deck, each on piers in the water.",
+        "inputBinding": [
+            "af2b1e9e2a297b3fec626ff5ecd626353bb1f66e519dbc0d43fbe0988109afd6",
+            "b84c8191a8c6cd8daa3d68524908078981ccb31e753ac0cb938b309a8923252d",
+            "88e83356b6328b84823304e543f589326b41fe6223738adb32c116c9ef330d18",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8da1803595fb41547ab2681259279cb87ffddba768256f52bc1e019def929f02",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "New Lanark",
+                    "The Forth Bridge",
+                    "Durham Castle and Cathedral",
+                    "Old and New Towns of Edinburgh",
+                    "The English Lake District"
+                ],
+                "selectedCandidate": "The Forth Bridge",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "The Forth Bridge",
+                "inputBinding": [
+                    "af2b1e9e2a297b3fec626ff5ecd626353bb1f66e519dbc0d43fbe0988109afd6",
+                    "b84c8191a8c6cd8daa3d68524908078981ccb31e753ac0cb938b309a8923252d",
+                    "88e83356b6328b84823304e543f589326b41fe6223738adb32c116c9ef330d18",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8da1803595fb41547ab2681259279cb87ffddba768256f52bc1e019def929f02",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8c103ae3f07eeda0d214a4d4c73a76c7a1ea53623587abba41ef6356b6652e0b"
+            }
+        ]
+    }
+}

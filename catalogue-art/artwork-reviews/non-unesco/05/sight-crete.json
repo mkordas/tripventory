@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-crete",
+    "svgSha256": "d5defe1653dd0dab97b356a12595683a401169a140448fa3ee5d3fabfa068d8f",
+    "placeSha256": "940fc3a36647dbd229387ecc887ab0441f2aa898dab65ae2f067aca68b6c77c2",
+    "briefSha256": "f59fc64a9221dab13b66411031862a591c935440c1bd521e6f8f470e6139ef95",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7996e48ceca0a15b7336700d2943bb1b9f7aa416baec051301310bd305f97ed1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8035714285714286,
+        "nearestArtKey": "sight-golden-temple-amritsar",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "red tapered columns",
+            "flat projecting lintel",
+            "stone terrace"
+        ],
+        "notes": "Three red columns narrow towards their feet below a projecting flat lintel. The portico rises above a substantial stone terrace.",
+        "inputBinding": [
+            "d5defe1653dd0dab97b356a12595683a401169a140448fa3ee5d3fabfa068d8f",
+            "940fc3a36647dbd229387ecc887ab0441f2aa898dab65ae2f067aca68b6c77c2",
+            "f59fc64a9221dab13b66411031862a591c935440c1bd521e6f8f470e6139ef95",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7996e48ceca0a15b7336700d2943bb1b9f7aa416baec051301310bd305f97ed1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Malta",
+                    "Cyprus",
+                    "Crete",
+                    "Santorini",
+                    "Sicily"
+                ],
+                "selectedCandidate": "Crete",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Crete",
+                "inputBinding": [
+                    "d5defe1653dd0dab97b356a12595683a401169a140448fa3ee5d3fabfa068d8f",
+                    "940fc3a36647dbd229387ecc887ab0441f2aa898dab65ae2f067aca68b6c77c2",
+                    "f59fc64a9221dab13b66411031862a591c935440c1bd521e6f8f470e6139ef95",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7996e48ceca0a15b7336700d2943bb1b9f7aa416baec051301310bd305f97ed1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ebe2958008372d4cbc3e905d563f06f2b3da6a0520ccb61863ebaca5ba0dea3e"
+            }
+        ]
+    }
+}

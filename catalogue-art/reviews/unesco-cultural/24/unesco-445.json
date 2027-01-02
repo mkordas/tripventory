@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-445",
+  "placeSha256": "68e156fae649186d5a57b7c8a653ce77896fc4221bcec0377fda358325d05531",
+  "briefSha256": "c75f0076cfa1e498f0633b069386b53a3f1859610173a568eef5be9b6e8a6337",
+  "author": "Codex /root/east38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Congresso_Nacional_visto_da_Alameda_%28cropped%29.jpg",
+      "title": "Congresso Nacional visto da Alameda (cropped).jpg",
+      "author": "Filipo Tardim",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Congresso Nacional visto da Alameda (cropped).jpg — Filipo Tardim, CC BY-SA 4.0",
+      "features": [
+        "unequal opposing bowls beside twin slab towers",
+        "broad horizontal podium",
+        "diagonal approach ramp"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Congresso_Nacional_durante_o_nascer_do_sol.jpg",
+      "title": "Congresso Nacional durante o nascer do sol.jpg",
+      "author": "Joe Espindola",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Congresso Nacional durante o nascer do sol.jpg — Joe Espindola, CC BY-SA 4.0",
+      "features": [
+        "unequal opposing bowls beside twin slab towers",
+        "broad horizontal podium",
+        "diagonal approach ramp"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

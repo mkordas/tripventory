@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# No deployment/signing commands are permitted here until TV-275 is approved.
+# Dry-run and legacy staging/store configuration; production delivery is separate.
 set -euo pipefail
 
 case "${RELEASE_TARGET:-}" in
@@ -18,7 +18,7 @@ case "${1:-}" in
       printf -- '- Commit: %s\n' "${GITHUB_SHA:-local}"
       printf -- '- Graph checked: JVM verification, backend JAR, production Web/Wasm webpack, Android release bundle.\n'
       printf -- '- iOS archive, signing, packaging, publication and deployment: placeholders, not executed or graph-validated.\n'
-      printf -- '- Deploy: none. TV-275 remains blocked.\n'
+      printf -- '- Deploy: none. Real production delivery uses the existing protected web and phone workflows; new staging/store provisioning remains gated by TV-275.\n'
     } | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
     ;;
   preflight)

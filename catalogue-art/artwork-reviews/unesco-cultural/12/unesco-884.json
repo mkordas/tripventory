@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-884",
+    "svgSha256": "3bb7d347b59edc4b9dfb86a65e26cfcb927ecbfdce3370024b147df1ee9f12a6",
+    "placeSha256": "9ce6abd3fd8c154705a80d11f65cc9a75d16b04d480685f26c5feca7860cd22c",
+    "briefSha256": "a87ed2f214eb258a1cb39127e3b51c34af046f7db7a4441e24b392fba1b435d6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "c9278256e13e0e75f8cd39f56a80b09dfcd9260afde3e59beb686fa813633eaf",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south20",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7902813299232737,
+        "nearestArtKey": "unesco-1537",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch20",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two separated square towers",
+            "crenellated wall enclosing a grassy court",
+            "exposed rock below the rampart"
+        ],
+        "notes": "Two separate square towers stand above the green court. The foreground wall has distinct battlements and turns above exposed angular rock.",
+        "inputBinding": [
+            "3bb7d347b59edc4b9dfb86a65e26cfcb927ecbfdce3370024b147df1ee9f12a6",
+            "9ce6abd3fd8c154705a80d11f65cc9a75d16b04d480685f26c5feca7860cd22c",
+            "a87ed2f214eb258a1cb39127e3b51c34af046f7db7a4441e24b392fba1b435d6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "c9278256e13e0e75f8cd39f56a80b09dfcd9260afde3e59beb686fa813633eaf",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind20a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-ad1cdd56adb6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "twin Baroque towers with bulbous caps",
+                    "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+                    "pale square campanile with a broad arched belfry opening",
+                    "two separated square towers",
+                    "train rounding a high curved deck"
+                ],
+                "selectedCandidate": "two separated square towers",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind20a",
+                "testId": "g4-ad1cdd56adb6",
+                "expectedAnswer": "two separated square towers",
+                "inputBinding": [
+                    "3bb7d347b59edc4b9dfb86a65e26cfcb927ecbfdce3370024b147df1ee9f12a6",
+                    "9ce6abd3fd8c154705a80d11f65cc9a75d16b04d480685f26c5feca7860cd22c",
+                    "a87ed2f214eb258a1cb39127e3b51c34af046f7db7a4441e24b392fba1b435d6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "c9278256e13e0e75f8cd39f56a80b09dfcd9260afde3e59beb686fa813633eaf",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "1423f1fe1214f5c538f1aaaac9791909cd2bc35029a1bfd8642d70f3a5707896"
+            }
+        ]
+    }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-742",
+  "placeSha256": "f6301c63bc365c6df02153dc31cc778495ed0367f685ead9ba87282e570b478e",
+  "briefSha256": "93084703d1e297c277e79e1a66a3b6c7fd78ef9e7868252a3b10ebe455edb7bc",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mompox_-_Chiesa_di_Santa_Barbara.jpg",
+      "title": "Mompox - Chiesa di Santa Barbara.jpg",
+      "author": "O--o",
+      "licence": "CC BY 3.0",
+      "attribution": "Mompox - Chiesa di Santa Barbara.jpg — O--o, CC BY 3.0",
+      "features": [
+        "Santa Bárbara tower with projecting covered balcony",
+        "round openings below the domed belfry",
+        "lower gable with an arched portal"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Edward_Walhouse_Mark_-_Iglesia_de_Santa_B%C3%A1rbara_Momp%C3%B3s%2C_acuarela.jpg",
+      "title": "Edward Walhouse Mark - Iglesia de Santa Bárbara Mompós, acuarela.jpg",
+      "author": "Edward Walhouse Mark ( 6 Oct 1816 - 26 Feb 1895 in Norwood, Surrey, U.K. )",
+      "licence": "Public Domain",
+      "attribution": "Edward Walhouse Mark - Iglesia de Santa Bárbara Mompós, acuarela.jpg — Edward Walhouse Mark ( 6 Oct 1816 - 26 Feb 1895 in Norwood, Surrey, U.K. ), Public Domain",
+      "features": [
+        "Santa Bárbara tower with projecting covered balcony",
+        "lower gable with an arched portal"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

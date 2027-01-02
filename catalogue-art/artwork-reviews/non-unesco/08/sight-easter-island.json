@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-easter-island",
+    "svgSha256": "e86439418e6cc8cf4ac07537bf2fa696f9e7654b4f442afa284ac0d59398ad6b",
+    "placeSha256": "190a3af3b48bc2eebb2414fb9f9ca30d1de5b5acf8f892cb243002d3901cc990",
+    "briefSha256": "fbbf96bad62cfe0e076cd8caaeb66a3376e239e79b436b9a885601649273abea",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2a25a044347a9093503b32ab99d54c6c5ebc1b416c7e6d3e7dcc74d5a4a0ae0e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/pac8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8010899182561307,
+        "nearestArtKey": "sight-sardinia",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "foreground moai in profile",
+            "grassy volcanic coastline",
+            "Pacific horizon"
+        ],
+        "notes": "A lone moai stands in left-facing profile with a pronounced brow, nose and chin. Beyond the grassy rock shelf a headland recedes to the right against the level Pacific horizon.",
+        "inputBinding": [
+            "e86439418e6cc8cf4ac07537bf2fa696f9e7654b4f442afa284ac0d59398ad6b",
+            "190a3af3b48bc2eebb2414fb9f9ca30d1de5b5acf8f892cb243002d3901cc990",
+            "fbbf96bad62cfe0e076cd8caaeb66a3376e239e79b436b9a885601649273abea",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2a25a044347a9093503b32ab99d54c6c5ebc1b416c7e6d3e7dcc74d5a4a0ae0e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Galápagos Islands",
+                    "Jamaica",
+                    "Cuba",
+                    "Easter Island",
+                    "Tierra del Fuego"
+                ],
+                "selectedCandidate": "Easter Island",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Easter Island",
+                "inputBinding": [
+                    "e86439418e6cc8cf4ac07537bf2fa696f9e7654b4f442afa284ac0d59398ad6b",
+                    "190a3af3b48bc2eebb2414fb9f9ca30d1de5b5acf8f892cb243002d3901cc990",
+                    "fbbf96bad62cfe0e076cd8caaeb66a3376e239e79b436b9a885601649273abea",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2a25a044347a9093503b32ab99d54c6c5ebc1b416c7e6d3e7dcc74d5a4a0ae0e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c2a380d1029898ecf9948cc34c8030bf852cc6de46bbb51c19fa3d4f72373ed8"
+            }
+        ]
+    }
+}

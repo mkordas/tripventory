@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1623",
+  "placeSha256": "954063f97be255234bfd2b1e5afdec925fb2f6a94ef4908c0bc999bd11fc920f",
+  "briefSha256": "a010d51022f9d0c147d7dd5614e6dbe65617d5253fca69c4dc4b5d4cee392968",
+  "author": "Codex /root/south33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1623-001",
+    "rationale": "Scrovegni Chapel, Scrovegni Chapel and Church of the Eremitani (1623-001) — A painted vault draws the eye up from the chapel walls to the west window."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Padova_Cappella_degli_Scrovegni_Innen_Langhaus_West_5.jpg",
+      "title": "Padova Cappella degli Scrovegni Innen Langhaus West 5.jpg",
+      "author": "Zairon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Padova Cappella degli Scrovegni Innen Langhaus West 5.jpg — Zairon, CC BY-SA 4.0",
+      "features": [
+        "blue barrel vault with gold roundels",
+        "three tall lights above a circular fresco motif",
+        "panelled fresco bands on converging walls"
+      ],
+      "representativeComponent": "Scrovegni Chapel, Scrovegni Chapel and Church of the Eremitani (1623-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1623-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Padova_Cappella_degli_Scrovegni_Innen_Langhaus_West_1.jpg",
+      "title": "Padova Cappella degli Scrovegni Innen Langhaus West 1.jpg",
+      "author": "Zairon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Padova Cappella degli Scrovegni Innen Langhaus West 1.jpg — Zairon, CC BY-SA 4.0",
+      "features": [
+        "blue barrel vault with gold roundels",
+        "three tall lights above a circular fresco motif",
+        "panelled fresco bands on converging walls"
+      ],
+      "representativeComponent": "Scrovegni Chapel, Scrovegni Chapel and Church of the Eremitani (1623-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1623-001"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-gocta",
+  "placeSha256": "5a5893fcb51d97367a37b8eedc6d6bc6f7ed43ddc09610169ab56490b5be7e30",
+  "briefSha256": "b25c487c9bf6e4b4ceb7995401b3043bebaab75dc996088f276aa5760b47acc0",
+  "author": "Codex /root/peru8",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gocta.jpg",
+      "title": "Gocta.jpg",
+      "author": "Elemaki",
+      "licence": "CC BY 3.0",
+      "attribution": "Gocta.jpg — Elemaki, CC BY 3.0",
+      "features": [
+        "two very tall waterfall drops",
+        "vertical green cliff",
+        "misty forest below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Catarata_de_Gocta%2C_2023_%2806%29.jpg",
+      "title": "Catarata de Gocta, 2023 (06).jpg",
+      "author": "Draceane",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Catarata de Gocta, 2023 (06).jpg — Draceane, CC BY-SA 4.0",
+      "features": [
+        "two very tall waterfall drops",
+        "vertical green cliff",
+        "misty forest below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Catarata_de_Gocta%2C_2023_%2803%29.jpg",
+      "title": "Catarata de Gocta, 2023 (03).jpg",
+      "author": "Draceane",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Catarata de Gocta, 2023 (03).jpg — Draceane, CC BY-SA 4.0",
+      "features": [
+        "two very tall waterfall drops",
+        "vertical green cliff"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

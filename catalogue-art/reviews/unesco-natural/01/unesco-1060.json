@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1060",
+  "placeSha256": "99858e910c4f0a218838ce5792b8db36b0163cab993cb32c5058e7affc72e98e",
+  "briefSha256": "4d02d9e32897d922293c4193cf489c6fcb314eb84d8ba10c1e4e334b66781837",
+  "author": "Codex /root/east27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1060-002",
+    "rationale": "Lake Nakuru (1060rev-002) — The birds gather in dense bands along this Rift Valley lake."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Large_number_of_flamingos_at_Lake_Nakuru.jpg",
+      "title": "Large number of flamingos at Lake Nakuru.jpg",
+      "author": "Syllabub",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Large number of flamingos at Lake Nakuru.jpg — Syllabub, CC BY-SA 3.0",
+      "features": [
+        "wading lesser flamingos",
+        "curled necks and dark bent bills",
+        "flock band across the shallows"
+      ],
+      "representativeComponent": "Lake Nakuru (1060rev-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1060-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Flamingos_at_lake_Nakuru.jpg",
+      "title": "Flamingos at lake Nakuru.jpg",
+      "author": "Brocken Inaglory",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Flamingos at lake Nakuru.jpg — Brocken Inaglory, CC BY-SA 4.0",
+      "features": [
+        "wading lesser flamingos",
+        "flock band across the shallows"
+      ],
+      "representativeComponent": "Lake Nakuru (1060rev-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1060-002"
+    }
+  ]
+}

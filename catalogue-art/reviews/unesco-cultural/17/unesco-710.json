@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-710",
+  "placeSha256": "9386aaf33044f275034ca21a1477bbdf58c89c78e6fa9470b38bec13ddcb0d63",
+  "briefSha256": "b66e49e7e68df93391fc9acef8c8e4afd03f83cdcc67bee45023d85dc67a0758",
+  "author": "Codex /root/east25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gelati_Monastery_1.jpg",
+      "title": "Gelati Monastery 1.jpg",
+      "author": "Ihor Burliai",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Gelati Monastery 1.jpg — Ihor Burliai, CC BY-SA 3.0",
+      "features": [
+        "conical roof above a tall arcaded drum",
+        "separate open bell tower with a pointed cap",
+        "wooded slope"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gelati_Monastery%2C_Georgia%2C_Sept._2007-2.jpg",
+      "title": "Gelati Monastery, Georgia, Sept. 2007-2.jpg",
+      "author": "ilan molcho from israel",
+      "licence": "CC BY 2.0",
+      "attribution": "Gelati Monastery, Georgia, Sept. 2007-2.jpg — ilan molcho from israel, CC BY 2.0",
+      "features": [
+        "conical roof above a tall arcaded drum",
+        "separate open bell tower with a pointed cap"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

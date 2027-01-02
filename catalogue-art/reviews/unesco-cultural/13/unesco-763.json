@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-763",
+  "placeSha256": "b26ffef6ad806c82de2114f406e9a6cc649e3a36f0cbfc3e935780fa74338d20",
+  "briefSha256": "48aa3894c517c38651a88d8ad0cbfb352277dcfcd46a8acbe8286287ac8d3bd4",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lednice_%28Eisgrub%29_-_z%C3%A1mek.JPG",
+      "title": "Lednice (Eisgrub) - zámek.JPG",
+      "author": "Pudelek (Marcin Szala)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Lednice (Eisgrub) - zámek.JPG — Pudelek (Marcin Szala), CC BY-SA 3.0",
+      "features": [
+        "projecting polygonal bay with pinnacles and tall pointed glazing",
+        "square crenellated tower to its right",
+        "formal garden beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Lednice_-_Schloss%2C_Gesamtansicht.JPG",
+      "title": "Lednice - Schloss, Gesamtansicht.JPG",
+      "author": "C.Stadler/Bwag",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Lednice - Schloss, Gesamtansicht.JPG — C.Stadler/Bwag, CC BY-SA 4.0",
+      "features": [
+        "projecting polygonal bay with pinnacles and tall pointed glazing",
+        "square crenellated tower to its right",
+        "formal garden beds"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

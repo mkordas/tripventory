@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1730",
+  "placeSha256": "409de8042f42d5cb69d1826e018b61b442e53a156b069a1264e43ac54914b9ec",
+  "briefSha256": "ce3c8673e90000b50f50e786d961b14bf3576d81eb5a74d4c67f47530b8ccdfa",
+  "author": "Codex /root/east33",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1730-001",
+    "rationale": "Necropolis of Anghelu Ruju — The shallow court at Anghelu Ruju leads into the shadow of a prehistoric burial complex."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Alghero%2C_necropoli_di_Anghelu_Ruju_%28080%29.jpg",
+      "title": "Alghero, necropoli di Anghelu Ruju (080).jpg",
+      "author": "Gianni Careddu",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Alghero, necropoli di Anghelu Ruju (080).jpg — Gianni Careddu, CC BY-SA 4.0",
+      "features": [
+        "small rectangular chamber openings in rock",
+        "low uneven stone rim",
+        "rounded forecourt with a rock step"
+      ],
+      "representativeComponent": "Necropolis of Anghelu Ruju",
+      "componentScope": "COMPONENT",
+      "componentRef": "1730-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Anghelu_ruju-Tomba_XX_bis-DSC07795.jpg",
+      "title": "Anghelu ruju-Tomba XX bis-DSC07795.jpg",
+      "author": "Christian Pinatel de Salvator",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Anghelu ruju-Tomba XX bis-DSC07795.jpg — Christian Pinatel de Salvator, CC BY-SA 4.0",
+      "features": [
+        "small rectangular chamber openings in rock"
+      ],
+      "representativeComponent": "Necropolis of Anghelu Ruju",
+      "componentScope": "COMPONENT",
+      "componentRef": "1730-001"
+    }
+  ]
+}

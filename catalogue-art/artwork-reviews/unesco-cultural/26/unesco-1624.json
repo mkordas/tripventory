@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1624",
+    "svgSha256": "d4d150d274c4d2cee2c2dca429b1192d208ab2812fdf01d01b25d66d5edd90ad",
+    "placeSha256": "c3ffebc262cc3137b9c9bc49d06049a342569677e8849a23360cf466189ec589",
+    "briefSha256": "871bec5108eceb40e780265103b04cbb87cc93b736c8af8d3c37fe4de539fe38",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "9d359eaebe912d7d08b971108071d1b287b97bfeafcae04131d691415e8a25cd",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east40",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8295454545454546,
+        "nearestArtKey": "unesco-630",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch40",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "thirteen separate stone towers in a row",
+            "rocky ridge rising to a broad crest",
+            "barren desert apron"
+        ],
+        "notes": "I count thirteen separate blocks rising to and over a broad crest. Angular exposed rock falls to a bare desert foreground.",
+        "inputBinding": [
+            "d4d150d274c4d2cee2c2dca429b1192d208ab2812fdf01d01b25d66d5edd90ad",
+            "c3ffebc262cc3137b9c9bc49d06049a342569677e8849a23360cf466189ec589",
+            "871bec5108eceb40e780265103b04cbb87cc93b736c8af8d3c37fe4de539fe38",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "9d359eaebe912d7d08b971108071d1b287b97bfeafcae04131d691415e8a25cd",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind40b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-30bcb29727c6",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "sunken circular stone plaza",
+                    "long earthen wall with repeated stepped wave relief",
+                    "rounded masonry front",
+                    "broad stepped stone platform",
+                    "thirteen separate stone towers in a row"
+                ],
+                "selectedCandidate": "thirteen separate stone towers in a row",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind40b",
+                "testId": "g4-30bcb29727c6",
+                "expectedAnswer": "thirteen separate stone towers in a row",
+                "inputBinding": [
+                    "d4d150d274c4d2cee2c2dca429b1192d208ab2812fdf01d01b25d66d5edd90ad",
+                    "c3ffebc262cc3137b9c9bc49d06049a342569677e8849a23360cf466189ec589",
+                    "871bec5108eceb40e780265103b04cbb87cc93b736c8af8d3c37fe4de539fe38",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "9d359eaebe912d7d08b971108071d1b287b97bfeafcae04131d691415e8a25cd",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3d14b2116947a78a8fb9ff9539ed01d81c3f4052f7ccb2f9b6af629537c58e76"
+            }
+        ]
+    }
+}

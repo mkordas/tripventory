@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1293",
+  "placeSha256": "612ece45a7fc4ea948523f6867acb269088ff2f636215d6c17a838196f25860d",
+  "briefSha256": "dad10a5496b0b3cab4ca331383edbd4fac56fd21822b3162577a2c604ae563b7",
+  "author": "Codex /root/east12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Qasr_al_Farid.JPG",
+      "title": "Qasr al Farid.JPG",
+      "author": "Richard.hargas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Qasr al Farid.JPG — Richard.hargas, CC BY-SA 4.0",
+      "features": [
+        "isolated rounded outcrop with a tall carved facade",
+        "inward stepping crown above a broad cornice",
+        "small dark doorway at unfinished base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mada%27in_Saleh_2017.jpg",
+      "title": "Mada'in Saleh 2017.jpg",
+      "author": "Ahmad AlHasanat",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Mada'in Saleh 2017.jpg — Ahmad AlHasanat, CC BY-SA 4.0",
+      "features": [
+        "isolated rounded outcrop with a tall carved facade",
+        "inward stepping crown above a broad cornice",
+        "small dark doorway at unfinished base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

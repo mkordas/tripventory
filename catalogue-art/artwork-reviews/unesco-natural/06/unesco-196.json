@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-196",
+    "svgSha256": "295958f34eb06617a40d515da5493ca86376c3ec1c3d96c6d1ac994fc841525f",
+    "placeSha256": "19c74f1daf8a245886662a2840d212f0a2c18d685002fdc231c50667bc5c4165",
+    "briefSha256": "ec1a75e0aab4f7f04c0cb4690c3d791fa6d6000e9b32e00e05a01b9aa569478d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "cc1e33c5f11e66cb062c8d508a83dbc717a4e9901a5adeaf323eea554e60ac65",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south32",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8358585858585859,
+        "nearestArtKey": "unesco-449",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch32",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tight looping river bend",
+            "unbroken banks of rainforest",
+            "paired knolls of Cerro Chachahuate"
+        ],
+        "notes": "A tight river hairpin winds between continuous tree crowns beneath two distinct knolls, higher on the right.",
+        "inputBinding": [
+            "295958f34eb06617a40d515da5493ca86376c3ec1c3d96c6d1ac994fc841525f",
+            "19c74f1daf8a245886662a2840d212f0a2c18d685002fdc231c50667bc5c4165",
+            "ec1a75e0aab4f7f04c0cb4690c3d791fa6d6000e9b32e00e05a01b9aa569478d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "cc1e33c5f11e66cb062c8d508a83dbc717a4e9901a5adeaf323eea554e60ac65",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind32a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3afb7f976c93",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "round dark centre of the Great Blue Hole",
+                    "roseate spoonbill in flight",
+                    "tight looping river bend",
+                    "crooked emergent tree with an uneven crown",
+                    "white-faced capuchin with dark crown and limbs"
+                ],
+                "selectedCandidate": "tight looping river bend",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind32a",
+                "testId": "g4-3afb7f976c93",
+                "expectedAnswer": "tight looping river bend",
+                "inputBinding": [
+                    "295958f34eb06617a40d515da5493ca86376c3ec1c3d96c6d1ac994fc841525f",
+                    "19c74f1daf8a245886662a2840d212f0a2c18d685002fdc231c50667bc5c4165",
+                    "ec1a75e0aab4f7f04c0cb4690c3d791fa6d6000e9b32e00e05a01b9aa569478d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "cc1e33c5f11e66cb062c8d508a83dbc717a4e9901a5adeaf323eea554e60ac65",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "5effea40800cf2e1804ac22643d55c91238c87873c6dd5008170b0baaeb1e4c3"
+            }
+        ]
+    }
+}

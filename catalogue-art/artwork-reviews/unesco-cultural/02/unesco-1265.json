@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1265",
+    "svgSha256": "255580e1876d9b1fc06f3f22383209c9cf78495b4b05265cb9317679e01a7f57",
+    "placeSha256": "ce9ffd1a5f5189a0ebaf4855d8d7334c01df51c8eb7953374623eea1ddc473f0",
+    "briefSha256": "ed0c45bd56ded93048503f4bfa0900abda162533793f23f4e3377b102e623bcf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6b4051e51409b13bda6a0b8e6a6fd8d083d9729c8530bc40a15ff52c97bb1596",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8260869565217391,
+        "nearestArtKey": "sight-fiji-viti-levu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "domed reed mat dwellings",
+            "dark entrances and horizontal bindings",
+            "dry rocky hills"
+        ],
+        "notes": "Two domed reed dwellings have horizontal bindings and dark entrances. A dry angular ridge rises behind the smaller dome.",
+        "inputBinding": [
+            "255580e1876d9b1fc06f3f22383209c9cf78495b4b05265cb9317679e01a7f57",
+            "ce9ffd1a5f5189a0ebaf4855d8d7334c01df51c8eb7953374623eea1ddc473f0",
+            "ed0c45bd56ded93048503f4bfa0900abda162533793f23f4e3377b102e623bcf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6b4051e51409b13bda6a0b8e6a6fd8d083d9729c8530bc40a15ff52c97bb1596",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The Emergence of Modern Human Behaviour: The Pleistocene Occupation Sites of South Africa",
+                    "ǂKhomani Cultural Landscape",
+                    "Richtersveld Cultural and Botanical Landscape",
+                    "Robben Island",
+                    "Fossil Hominid Sites of South Africa"
+                ],
+                "selectedCandidate": "Richtersveld Cultural and Botanical Landscape",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Richtersveld Cultural and Botanical Landscape",
+                "inputBinding": [
+                    "255580e1876d9b1fc06f3f22383209c9cf78495b4b05265cb9317679e01a7f57",
+                    "ce9ffd1a5f5189a0ebaf4855d8d7334c01df51c8eb7953374623eea1ddc473f0",
+                    "ed0c45bd56ded93048503f4bfa0900abda162533793f23f4e3377b102e623bcf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6b4051e51409b13bda6a0b8e6a6fd8d083d9729c8530bc40a15ff52c97bb1596",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "570b898448467e5419e81501ebac55bc57b1c80b146cb2ed4b9f8f744e2cefe2"
+            }
+        ]
+    }
+}

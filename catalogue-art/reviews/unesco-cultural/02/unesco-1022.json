@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1022",
+  "placeSha256": "630481ba3795f3c35aabe053242207269fdbc62cb288a7d867336872dab771d5",
+  "briefSha256": "fa11592dad1f4e6703916e93d26537500e86427b6ba941881ba9f3248a500c38",
+  "author": "Codex /root/east10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kasubi_Tombs_20250815_1.jpg",
+      "title": "Kasubi Tombs 20250815 1.jpg",
+      "author": "Z thomas",
+      "licence": "CC BY 4.0",
+      "attribution": "Kasubi Tombs 20250815 1.jpg — Z thomas, CC BY 4.0",
+      "features": [
+        "large conical thatched tomb",
+        "low central entry under flared eaves",
+        "straight earth courtyard path"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kasubi_Tombs_20250815_2.jpg",
+      "title": "Kasubi Tombs 20250815 2.jpg",
+      "author": "Z thomas",
+      "licence": "CC BY 4.0",
+      "attribution": "Kasubi Tombs 20250815 2.jpg — Z thomas, CC BY 4.0",
+      "features": [
+        "large conical thatched tomb",
+        "straight earth courtyard path"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

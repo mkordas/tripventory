@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-3",
+  "placeSha256": "143f1d5acacec0691dbb3e4fa316628a9f47e43ac1720f56a1e55761774a7f6b",
+  "briefSha256": "b3bc348415e701375f86412f3a3d65d469d0296a6c2470e778f1689a370e41d1",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aachen_Germany_Imperial-Cathedral-01.jpg",
+      "title": "Aachen Germany Imperial-Cathedral-01.jpg",
+      "author": "CEphoto, Uwe Aranas",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Aachen Germany Imperial-Cathedral-01.jpg — CEphoto, Uwe Aranas, CC BY-SA 3.0",
+      "features": [
+        "faceted cupola with a small lantern above gabled drum",
+        "steep slender spire to the right",
+        "high Gothic choir to the left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aachener_Dom_bei_Nacht.jpg",
+      "title": "Aachener Dom bei Nacht.jpg",
+      "author": "Christian Wehrle",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Aachener Dom bei Nacht.jpg — Christian Wehrle, CC BY-SA 3.0",
+      "features": [
+        "faceted cupola with a small lantern above gabled drum",
+        "steep slender spire to the right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

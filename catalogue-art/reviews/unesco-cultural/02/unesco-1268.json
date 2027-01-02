@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1268",
+  "placeSha256": "f505f888bdc553009185a3f4559d951d6553818cac6eeeee86ba629553b7c9e7",
+  "briefSha256": "8e5b928455cdb96e0897f857c58c3c10582fdfe5770ef538a35dbcae26e2d91f",
+  "author": "Codex /root/west10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:1997_277-9A_Agadez_mosque_cropped.jpg",
+      "title": "1997 277-9A Agadez mosque cropped.jpg",
+      "author": "Dan Lundberg",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "1997 277-9A Agadez mosque cropped.jpg — Dan Lundberg, CC BY-SA 2.0",
+      "features": [
+        "tall tapering earthen minaret",
+        "rows of projecting wooden beams"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grand_Mosque_Agadez.jpg",
+      "title": "Grand Mosque Agadez.jpg",
+      "author": "Aminucrus",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Grand Mosque Agadez.jpg — Aminucrus, CC BY-SA 4.0",
+      "features": [
+        "tall tapering earthen minaret",
+        "low flat roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Niger%2C_Agadez_%2828%29%2C_grand_mosque%2C_old_city.jpg",
+      "title": "Niger, Agadez (28), grand mosque, old city.jpg",
+      "author": "Vincent van Zeijst",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Niger, Agadez (28), grand mosque, old city.jpg — Vincent van Zeijst, CC BY-SA 4.0",
+      "features": [
+        "tall tapering earthen minaret",
+        "rows of projecting wooden beams",
+        "low flat roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

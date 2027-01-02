@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-275",
+    "svgSha256": "d96239af7d781659d1d99c33d7b0bfafb6b2b6a1abfdb99adaf8090ef124653b",
+    "placeSha256": "0b8459150908a90a2d32bcfc8098a0d498f0c138480cd600f7c08c3720af6155",
+    "briefSha256": "5d1bb1ffd135fcbbddd3ffaf1bcc681e27b69564ec69389d24401fe070f1b0b6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0010cee954a82b525527b8e9e17e3cdac2ab7dd2c1dd94652d2804c8e1a89ebe",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7536585365853659,
+        "nearestArtKey": "sight-etosha",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired broken sandstone portal piers with projecting mouldings",
+            "low uneven flanking walls",
+            "open grass"
+        ],
+        "notes": "Broken sandstone uprights with projecting ledges frame an open gap. Both sides descend into low irregular masonry on grass.",
+        "inputBinding": [
+            "d96239af7d781659d1d99c33d7b0bfafb6b2b6a1abfdb99adaf8090ef124653b",
+            "0b8459150908a90a2d32bcfc8098a0d498f0c138480cd600f7c08c3720af6155",
+            "5d1bb1ffd135fcbbddd3ffaf1bcc681e27b69564ec69389d24401fe070f1b0b6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0010cee954a82b525527b8e9e17e3cdac2ab7dd2c1dd94652d2804c8e1a89ebe",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "pale ESMA museum wings with arched ground floor openings",
+                    "plain stone front between two open belfries with pyramidal caps",
+                    "white Santa Rita church with left belfry and circular oculus",
+                    "arched multicoloured beds of Cerro de los Siete Colores",
+                    "paired broken sandstone portal piers with projecting mouldings"
+                ],
+                "selectedCandidate": "paired broken sandstone portal piers with projecting mouldings",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "paired broken sandstone portal piers with projecting mouldings",
+                "inputBinding": [
+                    "d96239af7d781659d1d99c33d7b0bfafb6b2b6a1abfdb99adaf8090ef124653b",
+                    "0b8459150908a90a2d32bcfc8098a0d498f0c138480cd600f7c08c3720af6155",
+                    "5d1bb1ffd135fcbbddd3ffaf1bcc681e27b69564ec69389d24401fe070f1b0b6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0010cee954a82b525527b8e9e17e3cdac2ab7dd2c1dd94652d2804c8e1a89ebe",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "de5586e73ba4a78d66f381095a60c8d1de4187d03bdfc9ece77b64b8077d005a"
+            }
+        ]
+    }
+}

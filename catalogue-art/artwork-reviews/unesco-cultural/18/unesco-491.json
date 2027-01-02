@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-491",
+    "svgSha256": "c402c9216a6c7482a8435c3bc7d434f974f2e0ecac254f1c115a454ddf39c316",
+    "placeSha256": "11396bfe9688f3554e0eb9cfa64c1a8e64c521fee22d2656a5bbbf55cec5eedb",
+    "briefSha256": "db553f6b5c71cc7d5304defe611b40f89f7cd2e3e179196983bf95194da8bdb5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7e7a96478c84454898dbe0b6cf764f8681cc68cce9eca5f8af9128dde1fa9b16",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8341968911917098,
+        "nearestArtKey": "unesco-1087",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curving fan of stone seating in two banks",
+            "radial stairways",
+            "open circular orchestra"
+        ],
+        "notes": "Radial aisles divide the two sweeping banks of seats. Their open fan leaves a complete circular orchestra visible below.",
+        "inputBinding": [
+            "c402c9216a6c7482a8435c3bc7d434f974f2e0ecac254f1c115a454ddf39c316",
+            "11396bfe9688f3554e0eb9cfa64c1a8e64c521fee22d2656a5bbbf55cec5eedb",
+            "db553f6b5c71cc7d5304defe611b40f89f7cd2e3e179196983bf95194da8bdb5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7e7a96478c84454898dbe0b6cf764f8681cc68cce9eca5f8af9128dde1fa9b16",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "lobed apses beside a tall open vault",
+                    "Parthenon Doric colonnade and pediment atop rocky citadel outcrop",
+                    "receding fluted Doric columns with broad caps",
+                    "curving fan of stone seating in two banks",
+                    "triangular relief above a massive curved lintel"
+                ],
+                "selectedCandidate": "curving fan of stone seating in two banks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "curving fan of stone seating in two banks",
+                "inputBinding": [
+                    "c402c9216a6c7482a8435c3bc7d434f974f2e0ecac254f1c115a454ddf39c316",
+                    "11396bfe9688f3554e0eb9cfa64c1a8e64c521fee22d2656a5bbbf55cec5eedb",
+                    "db553f6b5c71cc7d5304defe611b40f89f7cd2e3e179196983bf95194da8bdb5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7e7a96478c84454898dbe0b6cf764f8681cc68cce9eca5f8af9128dde1fa9b16",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "26ff78657d0baaf85493e1733e58823ee9dec667c7b345c01316bd5cb429b0ce"
+            }
+        ]
+    }
+}

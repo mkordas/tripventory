@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-364",
+  "placeSha256": "5eb627ac920ca2e8ba3ad999ed98f9a53b17f7be776667b360b94a19047d9e9e",
+  "briefSha256": "223de01b5512389250fdc503edcb3f5b9e12dc68ce8400d06b6aded7538d3a93",
+  "author": "Codex /root/south10",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Conical_Tower_-_Great_Enclosure_III_%2833736918448%29.jpg",
+      "title": "Conical Tower - Great Enclosure III (33736918448).jpg",
+      "author": "Andrew Moore from Johannesburg, South Africa",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Conical Tower - Great Enclosure III (33736918448).jpg — Andrew Moore from Johannesburg, South Africa, CC BY-SA 2.0",
+      "features": [
+        "curving dry stone walls",
+        "tapering conical tower"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Conical_tower.jpg",
+      "title": "Conical tower.jpg",
+      "author": "Marius Loots",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Conical tower.jpg — Marius Loots, CC BY-SA 3.0",
+      "features": [
+        "curving dry stone walls",
+        "tapering conical tower",
+        "open inner court"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Great-zim-aerial-looking-West.JPG",
+      "title": "Great-zim-aerial-looking-West.JPG",
+      "author": "Janice Bell",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Great-zim-aerial-looking-West.JPG — Janice Bell, CC BY-SA 4.0",
+      "features": [
+        "curving dry stone walls",
+        "open inner court"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

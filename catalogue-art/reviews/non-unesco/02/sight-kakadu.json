@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-kakadu",
+  "placeSha256": "79c33bbc5fc9025b932bfba08b3eaa9ad637a9a8d7652fbab89a4d2616ed5f9c",
+  "briefSha256": "c594807d804edf08bd94fab477b7bf4c23dee1e966b2a9bbea9b1bed224e33ff",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/refs02",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Maguk sandstone and the low grasses of Mamukala represent two landscapes within Kakadu."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maguk_Gorge.jpg",
+      "title": "Maguk Gorge.jpg",
+      "author": "Tdc",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Maguk Gorge.jpg — Tdc, CC BY-SA 3.0",
+      "features": [
+        "sandstone gorge and narrow waterfall",
+        "quiet pool"
+      ],
+      "representativeComponent": "Kakadu escarpment and wetland landscapes",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mamukala.jpg",
+      "title": "Mamukala.jpg",
+      "author": "Original uploader was Martybugs (Martin Pot) at en.wikipedia",
+      "licence": "CC BY 3.0",
+      "attribution": "Mamukala.jpg — Original uploader was Martybugs (Martin Pot) at en.wikipedia, CC BY 3.0",
+      "features": [
+        "quiet pool",
+        "marsh grasses"
+      ],
+      "representativeComponent": "Kakadu escarpment and wetland landscapes",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1222",
+    "svgSha256": "c7330aba0e107501c22d0460109ce2f8b1a0de0307dc6c6e5eb8079464663f7a",
+    "placeSha256": "10232ae40a0781ba334a797dea246478dc1a89bbd6434a7feb14a1fee4a9224f",
+    "briefSha256": "ee14a014f85b7fb79c0d0a0bcc7168620c9b80929f69bfd242a195748c417435",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f1effcbbc0fa45f78daf1384b08197c1db6d5c5701a9aca570d0fb6f57ca35b1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south15",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8230088495575221,
+        "nearestArtKey": "sight-iguazu-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch15",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "larger carved ruler facing a file of smaller figures",
+            "rectangular inscription fields below the figures",
+            "overhanging limestone"
+        ],
+        "notes": "A tall carved figure at left faces a line of smaller figures beneath overhanging limestone. Rectangular inscription panels occupy a separate strip below.",
+        "inputBinding": [
+            "c7330aba0e107501c22d0460109ce2f8b1a0de0307dc6c6e5eb8079464663f7a",
+            "10232ae40a0781ba334a797dea246478dc1a89bbd6434a7feb14a1fee4a9224f",
+            "ee14a014f85b7fb79c0d0a0bcc7168620c9b80929f69bfd242a195748c417435",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f1effcbbc0fa45f78daf1384b08197c1db6d5c5701a9aca570d0fb6f57ca35b1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind15a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-e0b380e3f65d",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Takht-e Soleyman",
+                    "Hegmataneh",
+                    "Bisotun",
+                    "Prehistoric Sites of the Khorramabad Valley",
+                    "Cultural Landscape of Hawraman/Uramanat"
+                ],
+                "selectedCandidate": "Bisotun",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind15a",
+                "testId": "g4-e0b380e3f65d",
+                "expectedAnswer": "Bisotun",
+                "inputBinding": [
+                    "c7330aba0e107501c22d0460109ce2f8b1a0de0307dc6c6e5eb8079464663f7a",
+                    "10232ae40a0781ba334a797dea246478dc1a89bbd6434a7feb14a1fee4a9224f",
+                    "ee14a014f85b7fb79c0d0a0bcc7168620c9b80929f69bfd242a195748c417435",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f1effcbbc0fa45f78daf1384b08197c1db6d5c5701a9aca570d0fb6f57ca35b1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "0de5b906826758c79858ec2b85afe61ecde8d8ad22a2e53c5e3ef2283d131597"
+            }
+        ]
+    }
+}

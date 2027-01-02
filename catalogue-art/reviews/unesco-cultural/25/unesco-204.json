@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-204",
+  "placeSha256": "c7c6846ba3fdfcf396f8d3f504683d55a45ecc7e78f4ad1cf4acf1696e2e131c",
+  "briefSha256": "054c6038685ea567e1ac4f62d3c1e3e430028beddd6450df503be294c49440c8",
+  "author": "Codex /root/west39",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "204-001",
+    "rationale": "Old Havana (204-001) — A windowed passage physically links two sides of an Old Havana street."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Arco_de_Bel%C3%A9n._Habana_Vieja%2C_La_Habana%2C_Cuba._Agosto_de_2016_01.jpg",
+      "title": "Arco de Belén. Habana Vieja, La Habana, Cuba. Agosto de 2016 01.jpg",
+      "author": "Yoeztudioz",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Arco de Belén. Habana Vieja, La Habana, Cuba. Agosto de 2016 01.jpg — Yoeztudioz, CC BY-SA 4.0",
+      "features": [
+        "Arco de Belén spanning a narrow street",
+        "tall central window above the arch",
+        "projecting balcony on the right"
+      ],
+      "representativeComponent": "Old Havana (204-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "204-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Havana%2C_Cuba_%2837585010486%29.jpg",
+      "title": "Havana, Cuba (37585010486).jpg",
+      "author": "Pedro Szekely from Los Angeles, USA",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Havana, Cuba (37585010486).jpg — Pedro Szekely from Los Angeles, USA, CC BY-SA 2.0",
+      "features": [
+        "projecting balcony on the right"
+      ],
+      "representativeComponent": "Old Havana (204-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "204-001"
+    }
+  ]
+}

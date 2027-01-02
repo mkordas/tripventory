@@ -2,6 +2,7 @@ package io.tripventory.compose.map
 
 import io.tripventory.shared.api.EntityGeometryDto
 import io.tripventory.shared.api.GeoPointDto
+import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -117,6 +118,17 @@ class EntityShapeTest {
         val label = nearbyLandmarks(entries, anchor, "self").single()
         assertEquals("across", label.name)
         assertEquals(0.3, label.lon - anchor.longitude, 0.00001)
+    }
+
+    @Test
+    fun `local labels use the name in the traveller's language`() {
+        val anchor = EntityShape.of(EntityGeometryDto(points = listOf(GeoPointDto(0.0, 0.0)))).points.single()
+        val entry = PlaceSnapshotEntryDto(
+            "near", "ATTRACTION", "Wawel Castle", latitude = 0.0, longitude = 0.1,
+            explore = ExploreMetadata(prominence = 1, localizedNames = mapOf("pl" to "Zamek na Wawelu")),
+        )
+        assertEquals("Zamek na Wawelu", nearbyLandmarks(listOf(entry), anchor, "self", "pl").single().name)
+        assertEquals("Wawel Castle", nearbyLandmarks(listOf(entry), anchor, "self", "de").single().name)
     }
 
     @Test

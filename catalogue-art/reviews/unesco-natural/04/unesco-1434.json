@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1434",
+  "placeSha256": "f9917dba4467624a423a452609d2afe682357177778bb3cd0d9e8b04027248bc",
+  "briefSha256": "1e0636999a1e3f4c0f5da5efaa11124ea4cf312f010940c31b29a73032f6185c",
+  "author": "Codex /root/south30",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Le_pariou_%2812123382855%29.jpg",
+      "title": "Le pariou (12123382855).jpg",
+      "author": "Stephane Marechal from Marseille, France",
+      "licence": "CC BY 2.0",
+      "attribution": "Le pariou (12123382855).jpg — Stephane Marechal from Marseille, France, CC BY 2.0",
+      "features": [
+        "green volcanic cone with a deep round summit crater",
+        "uneven wooded rim",
+        "receding chain of rounded hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Cratere_puy_de_pariou.jpg",
+      "title": "Cratere puy de pariou.jpg",
+      "author": "Clément Beckert",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cratere puy de pariou.jpg — Clément Beckert, CC BY-SA 3.0",
+      "features": [
+        "green volcanic cone with a deep round summit crater",
+        "uneven wooded rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Crat%C3%A8re_du_Pariou.jpg",
+      "title": "Cratère du Pariou.jpg",
+      "author": "Gegeours",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Cratère du Pariou.jpg — Gegeours, CC BY-SA 3.0",
+      "features": [
+        "uneven wooded rim",
+        "receding chain of rounded hills"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

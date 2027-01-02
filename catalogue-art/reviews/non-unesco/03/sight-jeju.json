@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-jeju",
+  "placeSha256": "e84d6a92fdefefcd5df1bc8c341ad589f1ca3ddc192a38f160ec4758107d5665",
+  "briefSha256": "9b771a7be9f347527ef9fc9a60459dd1491a4d32d8a42825457fe3a71977ab75",
+  "author": "Codex /root/asia3",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg",
+      "title": "Seongsan Ilchulbong from the air.jpg",
+      "author": "English: Korea.net / Korean Culture and Information Service한국어: 코리아넷 / 해외문화홍보원",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Seongsan Ilchulbong from the air.jpg — English: Korea.net / Korean Culture and Information Service한국어: 코리아넷 / 해외문화홍보원, CC BY-SA 2.0",
+      "features": [
+        "green crater bowl with a jagged rim",
+        "steep tuff cliffs edged with surf",
+        "low neck of land connecting to Jeju"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:20130211_JEJU-%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89_%EB%93%B1%EC%82%B0%EA%B8%B8.jpg",
+      "title": "20130211 JEJU-성산일출봉 등산길.jpg",
+      "author": "YOSEPH SETIAWAN (陳요셉)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "20130211 JEJU-성산일출봉 등산길.jpg — YOSEPH SETIAWAN (陳요셉), CC BY-SA 3.0",
+      "features": [
+        "steep tuff cliffs edged with surf"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jeju_Island_20141127_35_%2815892743461%29.jpg",
+      "title": "Jeju Island 20141127 35 (15892743461).jpg",
+      "author": "Republic of Korea from Seoul, Republic of Korea",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Jeju Island 20141127 35 (15892743461).jpg — Republic of Korea from Seoul, Republic of Korea, CC BY-SA 2.0",
+      "features": [
+        "green crater bowl with a jagged rim"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-664",
+  "placeSha256": "5d2cdc7f724e18b83e8779c474dc2c30a9ee9b05707891be1c2d84dedfa5e698",
+  "briefSha256": "2fc9a2c4e718275a178fb82dcd4ff23037c3d706139781c647ecbe2df9ad4d8a",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "664-005",
+    "rationale": "Roman Theatre in the Roman Theatre, Amphitheatre and Amphitheatre House group (664-005) — The sweeping seats face a stage front whose upper storey survives in separate groups."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ancient_Roman_theatre_in_M%C3%A9rida_2023.jpg",
+      "title": "Ancient Roman theatre in Mérida 2023.jpg",
+      "author": "Fernando",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Ancient Roman theatre in Mérida 2023.jpg — Fernando, CC BY-SA 4.0",
+      "features": [
+        "two levels of freestanding columns against the stage wall",
+        "gaps across the upper colonnade",
+        "curved tiers of seating"
+      ],
+      "representativeComponent": "Roman Theatre in the Roman Theatre, Amphitheatre and Amphitheatre House group (664-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "664-005"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Merida_Roman_Theatre1_modified.jpg",
+      "title": "Merida Roman Theatre1 modified.jpg",
+      "author": "Håkan Svensson (Xauxa)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Merida Roman Theatre1 modified.jpg — Håkan Svensson (Xauxa), CC BY-SA 3.0",
+      "features": [
+        "two levels of freestanding columns against the stage wall",
+        "gaps across the upper colonnade",
+        "curved tiers of seating"
+      ],
+      "representativeComponent": "Roman Theatre in the Roman Theatre, Amphitheatre and Amphitheatre House group (664-005)",
+      "componentScope": "COMPONENT",
+      "componentRef": "664-005"
+    }
+  ]
+}

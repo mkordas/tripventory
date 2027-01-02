@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-huayna-picchu",
+    "svgSha256": "7c3b5b0065f5a40479ed4f9afb404d3538d40ef86b9592fddb7bc0a0e8c5b18d",
+    "placeSha256": "fbfa7c1c2064b44fef99a806f97f462f7178c27fe260d5927a5c830668ded748",
+    "briefSha256": "eecaffcf6db757795274c7d181a4be91ed00a5eab73a8daab3ab636b51c87b44",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "56b02a7df6ca4c2a5ea70275f150a81a71ba9f0e43392e27704a91e680d9701d",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/peru8",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8405063291139241,
+        "nearestArtKey": "sight-k2",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch08",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "steep pointed Huayna Picchu",
+            "small stone terraces on slopes",
+            "Urubamba gorge below"
+        ],
+        "notes": "The pointed green crag towers above a smaller peak to the left. Short stone terraces cross the steep face above larger stepped fields, and the Urubamba gorge narrows to a deep V on the right.",
+        "inputBinding": [
+            "7c3b5b0065f5a40479ed4f9afb404d3538d40ef86b9592fddb7bc0a0e8c5b18d",
+            "fbfa7c1c2064b44fef99a806f97f462f7178c27fe260d5927a5c830668ded748",
+            "eecaffcf6db757795274c7d181a4be91ed00a5eab73a8daab3ab636b51c87b44",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "56b02a7df6ca4c2a5ea70275f150a81a71ba9f0e43392e27704a91e680d9701d",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind08a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f1a3292f729a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Roraima",
+                    "Sugarloaf Mountain",
+                    "Aconcagua",
+                    "Huayna Picchu",
+                    "Fitz Roy"
+                ],
+                "selectedCandidate": "Huayna Picchu",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind08a",
+                "testId": "g4-f1a3292f729a",
+                "expectedAnswer": "Huayna Picchu",
+                "inputBinding": [
+                    "7c3b5b0065f5a40479ed4f9afb404d3538d40ef86b9592fddb7bc0a0e8c5b18d",
+                    "fbfa7c1c2064b44fef99a806f97f462f7178c27fe260d5927a5c830668ded748",
+                    "eecaffcf6db757795274c7d181a4be91ed00a5eab73a8daab3ab636b51c87b44",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "56b02a7df6ca4c2a5ea70275f150a81a71ba9f0e43392e27704a91e680d9701d",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "036fdaa94a713c0108a3cafb5a61ddf8575ff15e762107e3ef5283ef3428b053"
+            }
+        ]
+    }
+}

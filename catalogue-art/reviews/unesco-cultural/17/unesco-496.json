@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-496",
+  "placeSha256": "42e8ccb46fc352c2ea1a16cb183e9bda064a4092fa017414393eed7332f6301f",
+  "briefSha256": "371138c545ff96b70fd6ca398c7a7f8973fcbd98f3e517fa0a57945dde5a5c84",
+  "author": "Codex /root/west25",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "496-001",
+    "rationale": "Canterbury Cathedral (496-001) — The deep perspective separates the closely spaced western pinnacles from Bell Harry."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Canterbury_Cathedral_evening_%284902497028%29.jpg",
+      "title": "Canterbury Cathedral evening (4902497028).jpg",
+      "author": "Tony Hisgett from Birmingham, UK",
+      "licence": "CC BY 2.0",
+      "attribution": "Canterbury Cathedral evening (4902497028).jpg — Tony Hisgett from Birmingham, UK, CC BY 2.0",
+      "features": [
+        "paired pinnacled west towers",
+        "long sloping nave roof",
+        "square Bell Harry tower above the crossing"
+      ],
+      "representativeComponent": "Canterbury Cathedral (496-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "496-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Canterbury_Cathedral_%288636098050%29.jpg",
+      "title": "Canterbury Cathedral (8636098050).jpg",
+      "author": "John Fielding",
+      "licence": "CC BY 2.0",
+      "attribution": "Canterbury Cathedral (8636098050).jpg — John Fielding, CC BY 2.0",
+      "features": [
+        "paired pinnacled west towers",
+        "long sloping nave roof",
+        "square Bell Harry tower above the crossing"
+      ],
+      "representativeComponent": "Canterbury Cathedral (496-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "496-001"
+    }
+  ]
+}

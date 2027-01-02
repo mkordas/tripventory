@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1705",
+    "svgSha256": "27e13016bc8d8499dc581f2f02446f5b5fa162ae42bea227bb823efcebad8518",
+    "placeSha256": "6bff490bd5d62533479b7e9f8d32ee378ba1af0312e0b306037bba742a70f26d",
+    "briefSha256": "3c44ea75984d47f11d26000aaf5399d2c640a46c88339e3092d05c1d0c0e9508",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "be107d547ec9bde8a92eefe6936d35ee989939e1176fb637ed26e16f2a82b2cb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8379746835443038,
+        "nearestArtKey": "unesco-1348",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "compact island castle ringed by trees and lake",
+            "cluster of thin spired turrets",
+            "golden dome above the inner range"
+        ],
+        "notes": "Distinct trees overlap the castle on the curved green island bank. Lake water surrounds the foreground and slender turrets flank the golden inner dome.",
+        "inputBinding": [
+            "27e13016bc8d8499dc581f2f02446f5b5fa162ae42bea227bb823efcebad8518",
+            "6bff490bd5d62533479b7e9f8d32ee378ba1af0312e0b306037bba742a70f26d",
+            "3c44ea75984d47f11d26000aaf5399d2c640a46c88339e3092d05c1d0c0e9508",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "be107d547ec9bde8a92eefe6936d35ee989939e1176fb637ed26e16f2a82b2cb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Schwerin Residence Ensemble",
+                    "Historic Centres of Stralsund and Wismar",
+                    "Speicherstadt and Kontorhaus District with Chilehaus",
+                    "Archaeological Border complex of Hedeby and the Danevirke",
+                    "Hanseatic City of Lübeck"
+                ],
+                "selectedCandidate": "Schwerin Residence Ensemble",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "Schwerin Residence Ensemble",
+                "inputBinding": [
+                    "27e13016bc8d8499dc581f2f02446f5b5fa162ae42bea227bb823efcebad8518",
+                    "6bff490bd5d62533479b7e9f8d32ee378ba1af0312e0b306037bba742a70f26d",
+                    "3c44ea75984d47f11d26000aaf5399d2c640a46c88339e3092d05c1d0c0e9508",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "be107d547ec9bde8a92eefe6936d35ee989939e1176fb637ed26e16f2a82b2cb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2b79bc48966022b0848c79ec3a3d12024faf86061748eea938a296a058a902ee"
+            }
+        ]
+    }
+}

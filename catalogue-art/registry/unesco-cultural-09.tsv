@@ -2,42 +2,42 @@
 # Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
 sight-angkor-wat	angkor-wat	unesco-cultural/09	true	REVIEWED	d46661a5ae8f4ae5caccaa657fca996b6313853b5e0f39fa29dcba3a8840a6fb	
-unesco-1748	1748	unesco-cultural/09	false	BRIEFED		
-unesco-1667	1667	unesco-cultural/09	false	BRIEFED		
-unesco-1224	1224	unesco-cultural/09	false	BRIEFED		
-unesco-1532	1532	unesco-cultural/09	false	BRIEFED		
-unesco-1477	1477	unesco-cultural/09	false	BRIEFED		
-unesco-816	816	unesco-cultural/09	false	BRIEFED		
-unesco-1666	1666	unesco-cultural/09	false	BRIEFED		
-unesco-977	977	unesco-cultural/09	false	BRIEFED		
-unesco-976	976	unesco-cultural/09	false	BRIEFED		
-unesco-737	737	unesco-cultural/09	false	BRIEFED		
-unesco-1324	1324	unesco-cultural/09	false	BRIEFED		
-unesco-817	817	unesco-cultural/09	false	BRIEFED		
-unesco-738	738	unesco-cultural/09	false	BRIEFED		
-unesco-1439	1439	unesco-cultural/09	false	BRIEFED		
-unesco-1740	1740	unesco-cultural/09	false	BRIEFED		
-unesco-1319	1319	unesco-cultural/09	false	BRIEFED		
-unesco-1562	1562	unesco-cultural/09	false	BRIEFED		
-unesco-736	736	unesco-cultural/09	false	BRIEFED		
-unesco-1498	1498	unesco-cultural/09	false	BRIEFED		
-unesco-1587	1587	unesco-cultural/09	false	BRIEFED		
-unesco-479	479	unesco-cultural/09	false	BRIEFED		
-unesco-481	481	unesco-cultural/09	false	BRIEFED		
-unesco-201	201	unesco-cultural/09	false	BRIEFED		
-unesco-451	451	unesco-cultural/09	false	BRIEFED		
-unesco-561	561	unesco-cultural/09	false	BRIEFED		
-unesco-200	200	unesco-cultural/09	false	BRIEFED		
-unesco-450	450	unesco-cultural/09	false	BRIEFED		
-sight-sigiriya	sigiriya	unesco-cultural/09	false	BRIEFED		
-unesco-1110	1110	unesco-cultural/09	false	BRIEFED		
-unesco-1339	1339	unesco-cultural/09	false	BRIEFED		
-sight-bagan-temples	bagan-temples	unesco-cultural/09	true	BRIEFED		
-unesco-1444	1444	unesco-cultural/09	false	BRIEFED		
-unesco-1621	1621	unesco-cultural/09	false	BRIEFED		
-unesco-1440	1440	unesco-cultural/09	false	BRIEFED		
-unesco-1081	1081	unesco-cultural/09	false	BRIEFED		
-unesco-1382	1382	unesco-cultural/09	false	BRIEFED		
-unesco-1759	1759	unesco-cultural/09	false	BRIEFED		
-unesco-1396	1396	unesco-cultural/09	false	BRIEFED		
-unesco-1734	1734	unesco-cultural/09	false	BRIEFED		
+unesco-1748	1748	unesco-cultural/09	false	REVIEWED	81bf7e27fd2ea671b15a47640108f44d8d78ebe55990a5c4b6a2bbd9e4a2d91b	
+unesco-1667	1667	unesco-cultural/09	false	REVIEWED	d47370d0430dd41b4406bd8f801751b75617666b648cfb36d5a6b2e0cc825d53	
+unesco-1224	1224	unesco-cultural/09	false	REVIEWED	e1a21ae7c982fab8a7c50c959540c568ed0d139d34a343bfc4de039aa1151cc2	
+unesco-1532	1532	unesco-cultural/09	false	REVIEWED	e0b8d7ed24c7acedc81226505abac9fee8754c377a012a54b23c0b8a3ad6b0b5	
+unesco-1477	1477	unesco-cultural/09	false	REVIEWED	175bb8a66c52e78e30ee38e4d41e563fbdaa752abb2e6b4dfe4070f295be9637	
+unesco-816	816	unesco-cultural/09	false	REVIEWED	19876b35d77bbd9f8d412b2f8209201510fe7dc8900a5f1cf4a3892eecc2b248	
+unesco-1666	1666	unesco-cultural/09	false	REVIEWED	03db9d0f08b2a1a8f4578640fd23e0c33023728d974e3eb14b1cd331d80b2f6e	
+unesco-977	977	unesco-cultural/09	false	REVIEWED	f41c0e3a93b459aaf5011d67be9fa76eadefb6f0e96739cb633b904fb9f832f9	
+unesco-976	976	unesco-cultural/09	false	REVIEWED	8e11b0c7c8b9a8f25a011ae5cb915f74cd28a6c6c6d9055aab9181d4aafefe9e	
+unesco-737	737	unesco-cultural/09	false	REVIEWED	707dde4126015b641c0361070436a764b13a78ae4bd010483d887949a4703630	
+unesco-1324	1324	unesco-cultural/09	false	REVIEWED	2a640b8e152f8478690b8c7b1276eea23ef83359190dd61c3d55330b67c986cb	
+unesco-817	817	unesco-cultural/09	false	REVIEWED	138761147565b7f4273cdd9f78d2be9eac3ea3c78d78bb0c863c84966526bd53	
+unesco-738	738	unesco-cultural/09	false	REVIEWED	0107e56addc02fe68c8c251ee3d503cba22ff9dec5b01a1c1f36c08fca11c9e2	
+unesco-1439	1439	unesco-cultural/09	false	REVIEWED	14ece52981d5c85e27d931cf9ea0b218779bb58f2767a2f9be0d250652f304f3	
+unesco-1740	1740	unesco-cultural/09	false	REVIEWED	fa8cc9e0ae7b493bc1483123524383bbd9a0aeb35a6ae9ecdcd54a2cfbf6fa6d	
+unesco-1319	1319	unesco-cultural/09	false	REVIEWED	eaea10f27aaf31db83cf3abc92e23baed56fe9c9a02ce2d176e56c5e8c4991d6	
+unesco-1562	1562	unesco-cultural/09	false	REVIEWED	a7a14df8cf00600bae129636a1e3de8bbd2070daebf47786b3e90fe11394a431	
+unesco-736	736	unesco-cultural/09	false	REVIEWED	0de5ed12e794a017fded27ca3585c51ad7768a6eaa069d01b0f4be4ed207289a	
+unesco-1498	1498	unesco-cultural/09	false	REVIEWED	7cdef888e35958529ea3a42c5c630751febe3d4837c82b1d64857f757fee2bb5	
+unesco-1587	1587	unesco-cultural/09	false	REVIEWED	f60a41af3c9fd85ab63d2cf95b92381e8d287a85bdeb855f0a4a540a5d3d7ffc	
+unesco-479	479	unesco-cultural/09	false	REVIEWED	6cde9e97692e500cb7f4a375d9b27a5e3806420d8c85f4b34a7a52dfd09fa8ce	
+unesco-481	481	unesco-cultural/09	false	REVIEWED	2b158225d41a80ba083614a05aa7eff0ad693905ad4d991ca0a33e701791c535	
+unesco-201	201	unesco-cultural/09	false	REVIEWED	d1d96eadab93d20ab294e9403147a3d5c558d18dbcff93254f8ee6a6e68ee8ea	
+unesco-451	451	unesco-cultural/09	false	REVIEWED	c2a3c5221078e67c97cb3711baf9c1e9ff0b5b76db190764b76c8898e651e481	
+unesco-561	561	unesco-cultural/09	false	REVIEWED	9a2ae4694dfe7ec4d9b4ba1d6d27555adedcff3429bce973760defd0dbe714f3	
+unesco-200	200	unesco-cultural/09	false	REVIEWED	854a49b1854f598cee3d309ae887f84d067a8523fa5a791d48001af9f8a13afb	
+unesco-450	450	unesco-cultural/09	false	REVIEWED	15462c477486848d517962fbfc2224efd2f5a322d8996dee79149c176ccb1ca5	
+sight-sigiriya	sigiriya	unesco-cultural/09	false	REVIEWED	cf49cec50be6b9f255c6027de70bc6de2c48070fc99620aeb8abe317d3ec564b	
+unesco-1110	1110	unesco-cultural/09	false	REVIEWED	9f43db357d885586f8f5b0e923187bfe50d956aa9817b3432d3cb768529a104d	
+unesco-1339	1339	unesco-cultural/09	false	REVIEWED	ced27a37953965f49fa02f9c7b741fb5b3cd87984a9d585f400c57aea2ba0919	
+sight-bagan-temples	bagan-temples	unesco-cultural/09	true	REVIEWED	102371a37dc110640db29c7bc91c077fe5fc494d8275b7c43f2c55159386f4c8	
+unesco-1444	1444	unesco-cultural/09	false	REVIEWED	73835a2a8606aceb8a7cd9d29eed2b16c37bf9c4681949879467a33c5418fd44	
+unesco-1621	1621	unesco-cultural/09	false	REVIEWED	171b75c01c74d1f2bfd3bf0af84a89241cf1a49a10e7ffab5cfcc8b2da38a79a	
+unesco-1440	1440	unesco-cultural/09	false	REVIEWED	bc1ba0bc0f7a16fde6478df0a2a3abd75865c7d9eaa83891b3876fe1d0cb8654	
+unesco-1081	1081	unesco-cultural/09	false	REVIEWED	75cf8f6546ccce7bdf676abdb2f33ec5c1be416d1427cad6f0109e180729e58a	
+unesco-1382	1382	unesco-cultural/09	false	REVIEWED	e6ebd1ff4ab9ac3b5e29f10b97cda8364f1d876a3d8435c5c659fa65ba002e04	
+unesco-1759	1759	unesco-cultural/09	false	REVIEWED	e0ca2c2e74bf2d6bd7ca1b56b5fce198a423c7ed7a2a07618e224d20bb05d657	
+unesco-1396	1396	unesco-cultural/09	false	REVIEWED	9e00a42494a23c0c25a58ee255ed5ec1fe8bb4a205b181318f0178b5f5e4464c	
+unesco-1734	1734	unesco-cultural/09	false	REVIEWED	a1a6a71620602d062f10d1081e2872371e3aa36db5f5d3169bed850465e00c8e	

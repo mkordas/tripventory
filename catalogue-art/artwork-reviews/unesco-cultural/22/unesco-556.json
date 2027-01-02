@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-556",
+    "svgSha256": "2552f226c31c12a1ee6517f13bb2d8a1df502ea3cef66607a57e9a7db53085e7",
+    "placeSha256": "0140953caf09871e47a61364b39817bb67fbe8ac4a50e007e7328e0c83f94b41",
+    "briefSha256": "90e35a6a4ff5f6868d9c26cbbe8b93a3c238ce467f300a31754e8f91cd9ab4b6",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "79c20792f85795f37e51fa9e654f175fe7fd214c2eaf0023f450ce8f536b69d6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7777777777777778,
+        "nearestArtKey": "unesco-1282",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "red timber furnace head above a pale masonry base",
+            "raised charcoal track on braced trestles",
+            "pale round stack on the adjoining roast furnace"
+        ],
+        "notes": "A raised track on triangulated trestles leads to a red timber furnace head on pale masonry. A separate pale banded cylindrical stack rises behind it.",
+        "inputBinding": [
+            "2552f226c31c12a1ee6517f13bb2d8a1df502ea3cef66607a57e9a7db53085e7",
+            "0140953caf09871e47a61364b39817bb67fbe8ac4a50e007e7328e0c83f94b41",
+            "90e35a6a4ff5f6868d9c26cbbe8b93a3c238ce467f300a31754e8f91cd9ab4b6",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "79c20792f85795f37e51fa9e654f175fe7fd214c2eaf0023f450ce8f536b69d6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Royal Domain of Drottningholm",
+                    "Engelsberg Ironworks",
+                    "Mining Area of the Great Copper Mountain in Falun",
+                    "Birka and Hovgården",
+                    "Skogskyrkogården"
+                ],
+                "selectedCandidate": "Engelsberg Ironworks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Engelsberg Ironworks",
+                "inputBinding": [
+                    "2552f226c31c12a1ee6517f13bb2d8a1df502ea3cef66607a57e9a7db53085e7",
+                    "0140953caf09871e47a61364b39817bb67fbe8ac4a50e007e7328e0c83f94b41",
+                    "90e35a6a4ff5f6868d9c26cbbe8b93a3c238ce467f300a31754e8f91cd9ab4b6",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "79c20792f85795f37e51fa9e654f175fe7fd214c2eaf0023f450ce8f536b69d6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8972dccd7e45de94ffa58e9f816b766d8c408ac8efddb12146ecfa5ce652d0f3"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1326",
+    "svgSha256": "57e1f594430116b09e59c5bda8ee2d39d031fa4463f985b79f8596d647f9aeb9",
+    "placeSha256": "719976ba261c80e99cf7813c2ccbdc0f7c39cb0b5bb23d8bcce60702e800defe",
+    "briefSha256": "7fef6ba6cf1aca5a4a5ed6bf5d6abb076ccd12086c709ee8673d959ee9306acc",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "1850350ac516866f00186332ce8eca0e644e69801a5b01e29e2694644a509dc1",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7142857142857143,
+        "nearestArtKey": "unesco-1433",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "long-winged Laysan albatross with dark eye patch",
+            "broken reef rim enclosing a lagoon",
+            "larger Sand Island and smaller Eastern Island"
+        ],
+        "notes": "A dark eye patch and extended dark-edged wings distinguish the albatross. The broken reef encloses a lagoon with larger Sand Island left of smaller Eastern Island.",
+        "inputBinding": [
+            "57e1f594430116b09e59c5bda8ee2d39d031fa4463f985b79f8596d647f9aeb9",
+            "719976ba261c80e99cf7813c2ccbdc0f7c39cb0b5bb23d8bcce60702e800defe",
+            "7fef6ba6cf1aca5a4a5ed6bf5d6abb076ccd12086c709ee8673d959ee9306acc",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "1850350ac516866f00186332ce8eca0e644e69801a5b01e29e2694644a509dc1",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Alcatraz Island",
+                    "Space Needle",
+                    "Papahānaumokuākea",
+                    "Golden Gate Bridge",
+                    "Hollywood Sign"
+                ],
+                "selectedCandidate": "Papahānaumokuākea",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "Papahānaumokuākea",
+                "inputBinding": [
+                    "57e1f594430116b09e59c5bda8ee2d39d031fa4463f985b79f8596d647f9aeb9",
+                    "719976ba261c80e99cf7813c2ccbdc0f7c39cb0b5bb23d8bcce60702e800defe",
+                    "7fef6ba6cf1aca5a4a5ed6bf5d6abb076ccd12086c709ee8673d959ee9306acc",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "1850350ac516866f00186332ce8eca0e644e69801a5b01e29e2694644a509dc1",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "29248c251fa317804c6d7531ef4ed342daf0f05776c3f792151784940eae5e68"
+            }
+        ]
+    }
+}

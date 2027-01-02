@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-168",
+  "placeSha256": "ba7bb5a6972d4c744c1c5d19b1876010649639df6c053cdf5c10cb9a897de701",
+  "briefSha256": "a845bd5069c7eaaee5b2bf8c82c61d43474a9f168c9a803e618642b76e433d38",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Speyer_dom_11.jpg",
+      "title": "Speyer dom 11.jpg",
+      "author": "Sail over",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Speyer dom 11.jpg — Sail over, CC BY-SA 3.0",
+      "features": [
+        "four square towers with pointed roofs",
+        "long nave lined by round arched windows",
+        "curved apse below the eastern pair"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Speyer_-_Altstadt_-_Dom_-_Ansicht_der_Ostfassade_schr%C3%A4g.jpg",
+      "title": "Speyer - Altstadt - Dom - Ansicht der Ostfassade schräg.jpg",
+      "author": "Roman Eisele",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Speyer - Altstadt - Dom - Ansicht der Ostfassade schräg.jpg — Roman Eisele, CC BY-SA 4.0",
+      "features": [
+        "four square towers with pointed roofs",
+        "curved apse below the eastern pair"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

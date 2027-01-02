@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-death-valley",
+    "svgSha256": "98f01cf8253a54a3ac447837d6992808d79cb86d55411534085247dcabcb6265",
+    "placeSha256": "8b23586bcb9098d4f29574e6cd2730f44e4051da73d5e0f04cf482424c328477",
+    "briefSha256": "47ec00ddab7066f1492a84a0cb735b3cc0cd0f95a0966ac508165e4bee2702b9",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7a2f26842f6606545320b58aff31dc521a34b17bd0d57a331068488caf151666",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west7",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7472826086956521,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7979094076655052,
+        "nearestArtKey": "sight-annapurna",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch07",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "polygonal white salt crust",
+            "wide low basin",
+            "bare mountain wall"
+        ],
+        "notes": "Pale polygon seams widen toward the viewer across the low salt pan. A continuous bare ochre range closes the far side of the basin.",
+        "inputBinding": [
+            "98f01cf8253a54a3ac447837d6992808d79cb86d55411534085247dcabcb6265",
+            "8b23586bcb9098d4f29574e6cd2730f44e4051da73d5e0f04cf482424c328477",
+            "47ec00ddab7066f1492a84a0cb735b3cc0cd0f95a0966ac508165e4bee2702b9",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7a2f26842f6606545320b58aff31dc521a34b17bd0d57a331068488caf151666",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind07a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-21d8026ea20a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Atacama Desert",
+                    "Death Valley",
+                    "Gobi Desert",
+                    "Mojave Desert",
+                    "Sonoran Desert"
+                ],
+                "selectedCandidate": "Death Valley",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind07a",
+                "testId": "g4-21d8026ea20a",
+                "expectedAnswer": "Death Valley",
+                "inputBinding": [
+                    "98f01cf8253a54a3ac447837d6992808d79cb86d55411534085247dcabcb6265",
+                    "8b23586bcb9098d4f29574e6cd2730f44e4051da73d5e0f04cf482424c328477",
+                    "47ec00ddab7066f1492a84a0cb735b3cc0cd0f95a0966ac508165e4bee2702b9",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7a2f26842f6606545320b58aff31dc521a34b17bd0d57a331068488caf151666",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cd57c17edf9e6a8b8e84bdf41b0c9597b55f239fbb64f7e305c32c1fe8af96ee"
+            }
+        ]
+    }
+}

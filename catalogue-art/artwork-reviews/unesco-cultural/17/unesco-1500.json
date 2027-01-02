@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1500",
+    "svgSha256": "cc6d52a64f1b06b38e9a1ed774d934988f24d4f9b2ad00268243c158258704ad",
+    "placeSha256": "f2162f53f53a69624177166952addd99b3e6017eaa9ccdef115e68c4808395e7",
+    "briefSha256": "bf34c20cf553dd38652b8a324f573e5a30977f47a3dd2f6e3a083a4dc9e56b1a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "46edb4e251170a9f1368eb20b0bce00547910c78a690f6fda49cb63202d8389a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8200455580865603,
+        "nearestArtKey": "unesco-728",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "asymmetric dark cave mouth in a steep cliff",
+            "boulders at the entrance",
+            "sea at the cliff foot"
+        ],
+        "notes": "An uneven dark cave opening cuts into the steep cliff beneath hanging rock ribs, with angular boulders heaped at the water’s edge.",
+        "inputBinding": [
+            "cc6d52a64f1b06b38e9a1ed774d934988f24d4f9b2ad00268243c158258704ad",
+            "f2162f53f53a69624177166952addd99b3e6017eaa9ccdef115e68c4808395e7",
+            "bf34c20cf553dd38652b8a324f573e5a30977f47a3dd2f6e3a083a4dc9e56b1a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "46edb4e251170a9f1368eb20b0bce00547910c78a690f6fda49cb63202d8389a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Alhambra",
+                    "Cathedral, Alcázar and Archivo de Indias in Seville",
+                    "Caliphate City of Medina Azahara",
+                    "Antequera Dolmens Site",
+                    "Gorham's Cave Complex"
+                ],
+                "selectedCandidate": "Gorham's Cave Complex",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Gorham's Cave Complex",
+                "inputBinding": [
+                    "cc6d52a64f1b06b38e9a1ed774d934988f24d4f9b2ad00268243c158258704ad",
+                    "f2162f53f53a69624177166952addd99b3e6017eaa9ccdef115e68c4808395e7",
+                    "bf34c20cf553dd38652b8a324f573e5a30977f47a3dd2f6e3a083a4dc9e56b1a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "46edb4e251170a9f1368eb20b0bce00547910c78a690f6fda49cb63202d8389a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6e2960856ade8d34eaad36734d8bd50fc5bd33300c79a25ab5c1b29b18d42fb7"
+            }
+        ]
+    }
+}

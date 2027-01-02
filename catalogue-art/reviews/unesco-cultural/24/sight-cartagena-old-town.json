@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-cartagena-old-town",
+  "placeSha256": "b74922a49136a3bff65fc9d0d16f52edf176e9e5e86278c620c3ba539fbd5fc0",
+  "briefSha256": "c237386bb8bbab61917ffc5f34851f1dbcab5c6fd6e1e1ab883cc41d98f7f557",
+  "author": "Codex /root/south38",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Clock_Tower_CTG_11_2019_1352.jpg",
+      "title": "Clock Tower CTG 11 2019 1352.jpg",
+      "author": "Mariordo (Mario Roberto Durán Ortiz)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Clock Tower CTG 11 2019 1352.jpg — Mariordo (Mario Roberto Durán Ortiz), CC BY-SA 4.0",
+      "features": [
+        "tapering yellow clock tower with a pointed cap",
+        "three arched portals through the thick stone wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_historico_de_Cartagena.jpg",
+      "title": "Centro historico de Cartagena.jpg",
+      "author": "Felipe Ortega Grijalba",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Centro historico de Cartagena.jpg — Felipe Ortega Grijalba, CC BY-SA 4.0",
+      "features": [
+        "terracotta roofscape behind the rampart"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

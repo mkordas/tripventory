@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1517",
+    "svgSha256": "a7dd1cff0ca4174d6c8c686269d47aced4ece974a3da4d83da03310fa4573b52",
+    "placeSha256": "425015d6607ad6f7e76c271e1657779d4175ef5e12673cecc4b6341eb4e2654c",
+    "briefSha256": "d9af36b7d4c18fcaf8e5172281ea542be36b059fc0afe1fd31c2838f554562e2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "22c258f36962899cc7dbe02933dd9eb8d197487988fa0f44e58ac9b7673d1ffa",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7692307692307693,
+        "nearestArtKey": "unesco-347",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "two jagged high piers linked by a lower brick arch",
+            "two slender columns with broad capitals in front",
+            "striped masonry beside the arch"
+        ],
+        "notes": "Two broken high piers flank a lower arch in striped masonry. Two slender shafts and broad capitals stand forward at right.",
+        "inputBinding": [
+            "a7dd1cff0ca4174d6c8c686269d47aced4ece974a3da4d83da03310fa4573b52",
+            "425015d6607ad6f7e76c271e1657779d4175ef5e12673cecc4b6341eb4e2654c",
+            "d9af36b7d4c18fcaf8e5172281ea542be36b059fc0afe1fd31c2838f554562e2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "22c258f36962899cc7dbe02933dd9eb8d197487988fa0f44e58ac9b7673d1ffa",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "The wider area of Mount Olympus",
+                    "Archaeological Site of Aigai (modern name Vergina)",
+                    "Paleochristian and Byzantine Monuments of Thessalonika",
+                    "Mount Athos",
+                    "Archaeological Site of Philippi"
+                ],
+                "selectedCandidate": "Archaeological Site of Philippi",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "Archaeological Site of Philippi",
+                "inputBinding": [
+                    "a7dd1cff0ca4174d6c8c686269d47aced4ece974a3da4d83da03310fa4573b52",
+                    "425015d6607ad6f7e76c271e1657779d4175ef5e12673cecc4b6341eb4e2654c",
+                    "d9af36b7d4c18fcaf8e5172281ea542be36b059fc0afe1fd31c2838f554562e2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "22c258f36962899cc7dbe02933dd9eb8d197487988fa0f44e58ac9b7673d1ffa",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ff32ceb57974b9845453581f16c30b2bd9c6df45317a7d401e7370bf3d7f5685"
+            }
+        ]
+    }
+}

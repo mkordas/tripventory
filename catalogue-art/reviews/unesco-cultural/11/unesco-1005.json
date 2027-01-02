@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1005",
+  "placeSha256": "8410ccf66c2b97b07301b92b267fc08f323e21823b6322e3cea5a57cd5ed72ce",
+  "briefSha256": "27553147bd72f978c92fd8e1f5e8d5b3871b48a8abbaeeb6f84c2b49183d97ba",
+  "author": "Codex /root/south19",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1005-001",
+    "rationale": "Hôtel Tassel (1005-001) — Horta carries a continuous organic curve from the stair edge into the open ironwork."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tassel_House_stairway.JPG",
+      "title": "Tassel House stairway.JPG",
+      "author": "Henry Townsend",
+      "licence": "Public Domain",
+      "attribution": "Tassel House stairway.JPG — Henry Townsend, Public Domain",
+      "features": [
+        "curved stair with broad rounded first treads",
+        "sweeping iron balustrade with curling stems",
+        "slender branching support column"
+      ],
+      "representativeComponent": "Hôtel Tassel (1005-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1005-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Tassel_House_ground_floor.JPG",
+      "title": "Tassel House ground floor.JPG",
+      "author": "Henry Townsend",
+      "licence": "Public Domain",
+      "attribution": "Tassel House ground floor.JPG — Henry Townsend, Public Domain",
+      "features": [
+        "curved stair with broad rounded first treads",
+        "sweeping iron balustrade with curling stems"
+      ],
+      "representativeComponent": "Hôtel Tassel (1005-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1005-001"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-doges-palace",
+  "placeSha256": "a9e6f90d8baeefe4e958237276d07b0ec1e2e32b33ae18cb0a4b2791e07a0050",
+  "briefSha256": "594255889718ee804bfa272fc35a65c5f7a6b6a635c9615ae8d90011ab2659ad",
+  "author": "Codex /root/italy6",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%28Venice%29_Doge%27s_Palace_facing_the_sea.jpg",
+      "title": "(Venice) Doge's Palace facing the sea.jpg",
+      "author": "Didier Descouens",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "(Venice) Doge's Palace facing the sea.jpg — Didier Descouens, CC BY-SA 4.0",
+      "features": [
+        "diamond-patterned upper wall",
+        "pointed loggia",
+        "lower arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Ducale_2008.jpg",
+      "title": "Palazzo Ducale 2008.jpg",
+      "author": "Airin",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Palazzo Ducale 2008.jpg — Airin, CC BY-SA 3.0",
+      "features": [
+        "diamond-patterned upper wall",
+        "pointed loggia",
+        "lower arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Venezia_-_Panorama_011%2C_Palazzo_ducale.jpg",
+      "title": "Venezia - Panorama 011, Palazzo ducale.jpg",
+      "author": "Luca Aless",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Venezia - Panorama 011, Palazzo ducale.jpg — Luca Aless, CC BY-SA 4.0",
+      "features": [
+        "pointed loggia",
+        "lower arcade"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

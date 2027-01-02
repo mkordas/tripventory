@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-766",
+    "svgSha256": "d178dacc44fd0799cade91682ae45a88ab560f86bc1ace85d3b3db7b8c23020d",
+    "placeSha256": "1c19df65a45163f85c1228bf5f1d09f9c6b9fb057397b27bf97fd2014ae7b68d",
+    "briefSha256": "36c83c56d8700d2093bd82360cf4cf7ae4e27cf5c68039f28ed96cb580b5f37e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "41f086bea4d7805c24165b4738959b3aa4d61b34fa0e7e75559f26307c2499d5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7119565217391305,
+        "nearestArtKey": "unesco-160",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Amur tiger with striped flanks and pale cheeks",
+            "ringed tail",
+            "mixed woodland with tall conifer"
+        ],
+        "notes": "Pale cheeks, bold tapering flank stripes and a curled banded tail identify the tiger. A tall conifer and rounded broadleaf crown rise behind it.",
+        "inputBinding": [
+            "d178dacc44fd0799cade91682ae45a88ab560f86bc1ace85d3b3db7b8c23020d",
+            "1c19df65a45163f85c1228bf5f1d09f9c6b9fb057397b27bf97fd2014ae7b68d",
+            "36c83c56d8700d2093bd82360cf4cf7ae4e27cf5c68039f28ed96cb580b5f37e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "41f086bea4d7805c24165b4738959b3aa4d61b34fa0e7e75559f26307c2499d5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "narrow limestone towers receding along the bank",
+                    "paired Torey lake basins across open steppe",
+                    "blue lake ice with intersecting fissures",
+                    "steep snow-covered cone of Kronotsky",
+                    "Amur tiger with striped flanks and pale cheeks"
+                ],
+                "selectedCandidate": "Amur tiger with striped flanks and pale cheeks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Amur tiger with striped flanks and pale cheeks",
+                "inputBinding": [
+                    "d178dacc44fd0799cade91682ae45a88ab560f86bc1ace85d3b3db7b8c23020d",
+                    "1c19df65a45163f85c1228bf5f1d09f9c6b9fb057397b27bf97fd2014ae7b68d",
+                    "36c83c56d8700d2093bd82360cf4cf7ae4e27cf5c68039f28ed96cb580b5f37e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "41f086bea4d7805c24165b4738959b3aa4d61b34fa0e7e75559f26307c2499d5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "e788613e12602c405092cad9da9ac7c31dc3844f6094cdfae01af00e320c4e49"
+            }
+        ]
+    }
+}

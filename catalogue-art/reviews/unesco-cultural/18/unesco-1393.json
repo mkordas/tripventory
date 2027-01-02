@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1393",
+  "placeSha256": "82609321a233cc4be72347212f321513b46be72d8e1cc9aff1b8d24a6c14fa22",
+  "briefSha256": "0347747453ce634efe158dbe7b9f1a0dfec9cec6282acbd5b9d16e632b0dbee5",
+  "author": "Codex /root/south26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Skhul_Cave_2018_%284%29.jpg",
+      "title": "Skhul Cave 2018 (4).jpg",
+      "author": "Hanay",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Skhul Cave 2018 (4).jpg — Hanay, CC BY-SA 4.0",
+      "features": [
+        "tall tapered opening in a scalloped cliff",
+        "smaller rounded hollows to the right",
+        "rocky apron with low vegetation"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Skhul_Cave_%281%29.jpg",
+      "title": "Skhul Cave (1).jpg",
+      "author": "Avi1111 dr. avishai teicher",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Skhul Cave (1).jpg — Avi1111 dr. avishai teicher, CC BY-SA 4.0",
+      "features": [
+        "tall tapered opening in a scalloped cliff",
+        "smaller rounded hollows to the right"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Skhul_Cave.JPG",
+      "title": "Skhul Cave.JPG",
+      "author": "R Yeshurun",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Skhul Cave.JPG — R Yeshurun, CC BY-SA 3.0",
+      "features": [
+        "tall tapered opening in a scalloped cliff",
+        "smaller rounded hollows to the right",
+        "rocky apron with low vegetation"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

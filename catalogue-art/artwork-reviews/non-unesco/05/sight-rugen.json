@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-rugen",
+    "svgSha256": "7f0537b822341a229d18ba59c3d9f867a6f001480bed76bcbc998c1ac52bc33f",
+    "placeSha256": "e39f10c5dead9ade56acf5d9a3a8be225860d8ae9d310faff58f64b0635511c5",
+    "briefSha256": "4c1f8d4163f13b6708fb94c6058bb399c570594dbc57c5cc1946f593613b0a16",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6643df5df36a528cc686fa6f03bcbd805aab2166c5194998816ef17e073c5917",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/med5",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8457831325301205,
+        "nearestArtKey": "sight-faroe-islands",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch05",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "high white chalk cliff",
+            "beech forest atop cliff",
+            "blue Baltic Sea"
+        ],
+        "notes": "A continuous green beech canopy caps tall white chalk faces. Dark clefts separate the projecting ribs along a curving blue Baltic shoreline.",
+        "inputBinding": [
+            "7f0537b822341a229d18ba59c3d9f867a6f001480bed76bcbc998c1ac52bc33f",
+            "e39f10c5dead9ade56acf5d9a3a8be225860d8ae9d310faff58f64b0635511c5",
+            "4c1f8d4163f13b6708fb94c6058bb399c570594dbc57c5cc1946f593613b0a16",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6643df5df36a528cc686fa6f03bcbd805aab2166c5194998816ef17e073c5917",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind05a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-f347fff76c14",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Isle of Skye",
+                    "Corsica",
+                    "Faroe Islands",
+                    "Gotland",
+                    "Rügen"
+                ],
+                "selectedCandidate": "Rügen",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind05a",
+                "testId": "g4-f347fff76c14",
+                "expectedAnswer": "Rügen",
+                "inputBinding": [
+                    "7f0537b822341a229d18ba59c3d9f867a6f001480bed76bcbc998c1ac52bc33f",
+                    "e39f10c5dead9ade56acf5d9a3a8be225860d8ae9d310faff58f64b0635511c5",
+                    "4c1f8d4163f13b6708fb94c6058bb399c570594dbc57c5cc1946f593613b0a16",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6643df5df36a528cc686fa6f03bcbd805aab2166c5194998816ef17e073c5917",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "623f6b7595419c2145cfeca7607a0698d47373a052a6a722c1482a9a616a568b"
+            }
+        ]
+    }
+}

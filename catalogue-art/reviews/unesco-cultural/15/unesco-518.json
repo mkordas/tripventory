@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-518",
+  "placeSha256": "520c146a41e151172b474cc708f06f9f4dc18dbe9fb0a12c5f66b01af75be3e0",
+  "briefSha256": "fd1829b25abd6e4c4eaf6cfcddf9793731723d2693b9a8422c8a96eb6707e1fb",
+  "author": "Codex /root/west23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Poblet-Reial_Monestir_de_Poblet_05.jpg",
+      "title": "Poblet-Reial Monestir de Poblet 05.jpg",
+      "author": "Mattana",
+      "licence": "CC BY 2.0",
+      "attribution": "Poblet-Reial Monestir de Poblet 05.jpg — Mattana, CC BY 2.0",
+      "features": [
+        "pair of broad projecting towers with overhanging crowns",
+        "arched gate between the towers",
+        "ornate church doorway in a long stone wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Spain_PobletMonastry_Entrance.jpg",
+      "title": "Spain PobletMonastry Entrance.jpg",
+      "author": "Pap3rinik",
+      "licence": "Public Domain",
+      "attribution": "Spain PobletMonastry Entrance.jpg — Pap3rinik, Public domain",
+      "features": [
+        "arched gate between the towers"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Spain_PobletMonastry_FrontView.jpg",
+      "title": "Spain PobletMonastry FrontView.jpg",
+      "author": "Pap3rinik",
+      "licence": "Public Domain",
+      "attribution": "Spain PobletMonastry FrontView.jpg — Pap3rinik, Public domain",
+      "features": [
+        "ornate church doorway in a long stone wall"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

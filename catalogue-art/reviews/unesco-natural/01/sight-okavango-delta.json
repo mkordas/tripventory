@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-okavango-delta",
+  "placeSha256": "c2ab496de206bd0e8b5c65f83f8906dde88d97ee0a8c173621863617a3a555af",
+  "briefSha256": "6f31c887941b2dccb57176dc72d9109090c0d50c6f3a9aca7003778b44c89e76",
+  "author": "Codex /root/west27",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Okavango_Delta%2C_Botswana1.jpg",
+      "title": "Okavango Delta, Botswana1.jpg",
+      "author": "Joachim Huber",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Okavango Delta, Botswana1.jpg — Joachim Huber, CC BY-SA 2.0",
+      "features": [
+        "forking channels around low floodplain islands",
+        "pools opening along narrow channels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shinde_Lagoon%2C_Okavango_Delta%2C_Botswana.jpg",
+      "title": "Shinde Lagoon, Okavango Delta, Botswana.jpg",
+      "author": "Cosal",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Shinde Lagoon, Okavango Delta, Botswana.jpg — Cosal, CC BY-SA 4.0",
+      "features": [
+        "forking channels around low floodplain islands",
+        "pools opening along narrow channels"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

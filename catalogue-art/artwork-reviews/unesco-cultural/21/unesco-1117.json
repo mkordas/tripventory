@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1117",
+    "svgSha256": "4c5d0d0763d4bd5a8ddab15e82d22eab95ef932e18ed2fad7ee8c91df278dde0",
+    "placeSha256": "d4e050ea464dc1502bef72aa17940f56c2d8d72f86bba9f0daf1c60693523eec",
+    "briefSha256": "fdf4108f2209ae0f17aeb006327090eca89ba0a45d7a3712b53ff1483e3225e3",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e98397ca6c3f0eef3ef10b212a25c28a80287343018830d5590c4dd1d2515844",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.830952380952381,
+        "nearestArtKey": "unesco-38",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "basalt walls dividing narrow vineyard cells",
+            "low green vine patches",
+            "Atlantic strip beyond the shore"
+        ],
+        "notes": "Long dark walls and shorter crosswalls form narrow plots with green vine patches. The blue sea forms a strip beyond the plots.",
+        "inputBinding": [
+            "4c5d0d0763d4bd5a8ddab15e82d22eab95ef932e18ed2fad7ee8c91df278dde0",
+            "d4e050ea464dc1502bef72aa17940f56c2d8d72f86bba9f0daf1c60693523eec",
+            "fdf4108f2209ae0f17aeb006327090eca89ba0a45d7a3712b53ff1483e3225e3",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e98397ca6c3f0eef3ef10b212a25c28a80287343018830d5590c4dd1d2515844",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "square Belém keep above a low broad bastion",
+                    "broad twin-humped Monte Brasil rising from the sea",
+                    "basalt walls dividing narrow vineyard cells",
+                    "paired carillon towers flanking a pediment",
+                    "yellow cylindrical tower with dark dome"
+                ],
+                "selectedCandidate": "basalt walls dividing narrow vineyard cells",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "basalt walls dividing narrow vineyard cells",
+                "inputBinding": [
+                    "4c5d0d0763d4bd5a8ddab15e82d22eab95ef932e18ed2fad7ee8c91df278dde0",
+                    "d4e050ea464dc1502bef72aa17940f56c2d8d72f86bba9f0daf1c60693523eec",
+                    "fdf4108f2209ae0f17aeb006327090eca89ba0a45d7a3712b53ff1483e3225e3",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e98397ca6c3f0eef3ef10b212a25c28a80287343018830d5590c4dd1d2515844",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f6d8e0ad559866c3834d684999ce9d745ba3a6c3d4b499993ce067c1f05c8109"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1487",
+    "svgSha256": "0dc5bb839cb311567b253bf2d272e538e88ded20b070c5e3cd98a1f6b64d1fef",
+    "placeSha256": "557166433cc5e8da3f90cbdaabdf128cba81e9da9bc0bdee2462af22872d07ff",
+    "briefSha256": "af58f71882e4aa355e7c48aa77b80b98f7a29d122f36e361e0f4b5ef36fb9b10",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e68f00d32cef2653da32384e29ed2be31b0260e3ae9108259781314eaae88f19",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8010752688172043,
+        "nearestArtKey": "unesco-1208",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "cluster of red half domes beneath a taller domed bell tower",
+            "deep pointed arches in the square tower",
+            "plain stone church beside tall garden trees"
+        ],
+        "notes": "Red half domes cluster on plain masonry below a taller domed square belfry. Pointed openings and a tall garden tree stand side by side.",
+        "inputBinding": [
+            "0dc5bb839cb311567b253bf2d272e538e88ded20b070c5e3cd98a1f6b64d1fef",
+            "557166433cc5e8da3f90cbdaabdf128cba81e9da9bc0bdee2462af22872d07ff",
+            "af58f71882e4aa355e7c48aa77b80b98f7a29d122f36e361e0f4b5ef36fb9b10",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e68f00d32cef2653da32384e29ed2be31b0260e3ae9108259781314eaae88f19",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Roman villa mosaic floor with documented geometric or animal motifs",
+                    "ornate honey-coloured Baroque cathedral facade and broad staircase",
+                    "cluster of red half domes beneath a taller domed bell tower",
+                    "six Doric columns beneath a shallow pediment",
+                    "Syracuse Greek theatre carved into a limestone slope"
+                ],
+                "selectedCandidate": "cluster of red half domes beneath a taller domed bell tower",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "cluster of red half domes beneath a taller domed bell tower",
+                "inputBinding": [
+                    "0dc5bb839cb311567b253bf2d272e538e88ded20b070c5e3cd98a1f6b64d1fef",
+                    "557166433cc5e8da3f90cbdaabdf128cba81e9da9bc0bdee2462af22872d07ff",
+                    "af58f71882e4aa355e7c48aa77b80b98f7a29d122f36e361e0f4b5ef36fb9b10",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e68f00d32cef2653da32384e29ed2be31b0260e3ae9108259781314eaae88f19",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6f140b457a73a67a4438080d1754322a05190a84e7558064ef05791fb2bc5194"
+            }
+        ]
+    }
+}

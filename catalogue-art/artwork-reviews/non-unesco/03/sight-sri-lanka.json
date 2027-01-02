@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-sri-lanka",
+    "svgSha256": "3ea7c3e6c6f6e6c10ce964c8ecb53e8fb52582568dadfc78e95d771617e2b12c",
+    "placeSha256": "449cfb3a9a1893e36a057e3271d2f77740859b00e38e8d0a73b9a363b0eae25a",
+    "briefSha256": "f2c72733cb986663d21c30d6ba43c56f237f204bdd9b2a5b0635262a868e9112",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "86dcd32d6bb2d2d282061f5d41664dac1628ad6d672b91446eec3bcbe890a405",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8183962264150944,
+        "nearestArtKey": "sight-great-wall",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch03",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curved rows of clipped tea bushes",
+            "earthen path through the tea",
+            "scattered tall shade trees against hazy hills"
+        ],
+        "notes": "The pale winding track cuts between curved rows of clipped tea. The two tall shade trees now stand against overlapping hazy hills in both sizes, as in the Haputale and Nuwara Eliya views.",
+        "inputBinding": [
+            "3ea7c3e6c6f6e6c10ce964c8ecb53e8fb52582568dadfc78e95d771617e2b12c",
+            "449cfb3a9a1893e36a057e3271d2f77740859b00e38e8d0a73b9a363b0eae25a",
+            "f2c72733cb986663d21c30d6ba43c56f237f204bdd9b2a5b0635262a868e9112",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "86dcd32d6bb2d2d282061f5d41664dac1628ad6d672b91446eec3bcbe890a405",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind03b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-3b6d19759e84",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Borneo",
+                    "Sri Lanka",
+                    "Maldives",
+                    "Phuket",
+                    "Phi Phi Islands"
+                ],
+                "selectedCandidate": "Sri Lanka",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03a",
+                "testId": "g4-4ee2121d5ca9",
+                "expectedAnswer": "Sri Lanka",
+                "inputBinding": [
+                    "8de50ef6731c09e0a1cf04837dac8cbf83291be424716189b977f172e5a4fe3d",
+                    "449cfb3a9a1893e36a057e3271d2f77740859b00e38e8d0a73b9a363b0eae25a",
+                    "f2c72733cb986663d21c30d6ba43c56f237f204bdd9b2a5b0635262a868e9112",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "86dcd32d6bb2d2d282061f5d41664dac1628ad6d672b91446eec3bcbe890a405",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "37d2027ad23abed783505aeb828e1a39e12896e92aa4dad2685c57f6c30fd63f"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Phuket",
+                    "Maldives",
+                    "Sri Lanka",
+                    "Phi Phi Islands",
+                    "Borneo"
+                ],
+                "selectedCandidate": "Sri Lanka",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind03b",
+                "testId": "g4-3b6d19759e84",
+                "expectedAnswer": "Sri Lanka",
+                "inputBinding": [
+                    "3ea7c3e6c6f6e6c10ce964c8ecb53e8fb52582568dadfc78e95d771617e2b12c",
+                    "449cfb3a9a1893e36a057e3271d2f77740859b00e38e8d0a73b9a363b0eae25a",
+                    "f2c72733cb986663d21c30d6ba43c56f237f204bdd9b2a5b0635262a868e9112",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "86dcd32d6bb2d2d282061f5d41664dac1628ad6d672b91446eec3bcbe890a405",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "13df82d63df705dcf6272df462bb253690e5dd6fa2d2fe3e562fda23b9ca6eda"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-731",
+    "svgSha256": "42bde991a9310d2804e3cd8bfd9a076c26fe2319c0f05e0d9afe27dc94d4f0d2",
+    "placeSha256": "626d7795e11888771a1005fb429af6db3442ee6328a8bf881028116a67d66dad",
+    "briefSha256": "b66e71a9f8ae8a9ccc027a7f9f79bd61c4d185764787d3b552c2ca3fa0b56215",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7cef00caecf0305a12532dd31f4b78d7b31c501efc0198d55628560086da1e41",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8285714285714286,
+        "nearestArtKey": "unesco-1259",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "square stone gate tower with a notched parapet",
+            "pointed passage beneath a tall arched recess",
+            "flanking lengths of medieval wall"
+        ],
+        "notes": "The square gate tower has a notched parapet and a pointed passage below a smaller opening within a tall round-headed recess. Walls extend on both sides.",
+        "inputBinding": [
+            "42bde991a9310d2804e3cd8bfd9a076c26fe2319c0f05e0d9afe27dc94d4f0d2",
+            "626d7795e11888771a1005fb429af6db3442ee6328a8bf881028116a67d66dad",
+            "b66e71a9f8ae8a9ccc027a7f9f79bd61c4d185764787d3b552c2ca3fa0b56215",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7cef00caecf0305a12532dd31f4b78d7b31c501efc0198d55628560086da1e41",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Birka and Hovgården",
+                    "Agricultural Landscape of Southern Öland",
+                    "Hanseatic Town of Visby",
+                    "Skogskyrkogården",
+                    "Royal Domain of Drottningholm"
+                ],
+                "selectedCandidate": "Hanseatic Town of Visby",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "Hanseatic Town of Visby",
+                "inputBinding": [
+                    "42bde991a9310d2804e3cd8bfd9a076c26fe2319c0f05e0d9afe27dc94d4f0d2",
+                    "626d7795e11888771a1005fb429af6db3442ee6328a8bf881028116a67d66dad",
+                    "b66e71a9f8ae8a9ccc027a7f9f79bd61c4d185764787d3b552c2ca3fa0b56215",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7cef00caecf0305a12532dd31f4b78d7b31c501efc0198d55628560086da1e41",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f6b54902d960a04666f090dec29d5454ef62f782046ac0959e8e57e15a7b230a"
+            }
+        ]
+    }
+}

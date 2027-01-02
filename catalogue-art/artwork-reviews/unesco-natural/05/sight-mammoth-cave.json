@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mammoth-cave",
+    "svgSha256": "106062bc7f9a54f423075de1691bbb1c6bd22ef84d60d5413bfd833175fbf1e1",
+    "placeSha256": "7ad58c4f5dfe78fe6cfc12203d3a11c2b8080a53bc2bea5d3432dec19c6bbbc8",
+    "briefSha256": "321668020df5d42974e3e70ed08b64db4a21b4fa1dd535f6ff9fbfd261397222",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "16f13f960648e81482535f74345bd2a0d06d1ec8f63615b01da826e36d1af9d7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south31",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7941176470588235,
+        "nearestArtKey": "unesco-1422",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch31",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "low horizontal limestone corridor",
+            "layered ceiling curving into the wall",
+            "dark receding tunnel"
+        ],
+        "notes": "Strong curved beds continue from the broad low ceiling into the side wall and frame a recessed dark passage above a wide floor.",
+        "inputBinding": [
+            "106062bc7f9a54f423075de1691bbb1c6bd22ef84d60d5413bfd833175fbf1e1",
+            "7ad58c4f5dfe78fe6cfc12203d3a11c2b8080a53bc2bea5d3432dec19c6bbbc8",
+            "321668020df5d42974e3e70ed08b64db4a21b4fa1dd535f6ff9fbfd261397222",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "16f13f960648e81482535f74345bd2a0d06d1ec8f63615b01da826e36d1af9d7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind31a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-480ea9ea31db",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Carlsbad Caverns",
+                    "Dachstein Giant Ice Cave",
+                    "Mammoth Cave",
+                    "Eisriesenwelt",
+                    "Fingal's Cave"
+                ],
+                "selectedCandidate": "Mammoth Cave",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind31a",
+                "testId": "g4-480ea9ea31db",
+                "expectedAnswer": "Mammoth Cave",
+                "inputBinding": [
+                    "106062bc7f9a54f423075de1691bbb1c6bd22ef84d60d5413bfd833175fbf1e1",
+                    "7ad58c4f5dfe78fe6cfc12203d3a11c2b8080a53bc2bea5d3432dec19c6bbbc8",
+                    "321668020df5d42974e3e70ed08b64db4a21b4fa1dd535f6ff9fbfd261397222",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "16f13f960648e81482535f74345bd2a0d06d1ec8f63615b01da826e36d1af9d7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "44a9b9637963cd33f1068c1377f4ade6998917b86779d89f3a4c4c3987d5e7fe"
+            }
+        ]
+    }
+}

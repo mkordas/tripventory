@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1705",
+  "placeSha256": "6bff490bd5d62533479b7e9f8d32ee378ba1af0312e0b306037bba742a70f26d",
+  "briefSha256": "3c44ea75984d47f11d26000aaf5399d2c640a46c88339e3092d05c1d0c0e9508",
+  "author": "Codex /root/west22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Schwerin_Castle_%28view_from_the_east%29.jpg",
+      "title": "Aerial image of Schwerin Castle (view from the east).jpg",
+      "author": "Carsten Steger",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Aerial image of Schwerin Castle (view from the east).jpg — Carsten Steger, CC BY-SA 4.0",
+      "features": [
+        "compact island castle ringed by trees and lake",
+        "cluster of thin spired turrets",
+        "golden dome above the inner range"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Schwerin_Schweriner_Schloss_Kasteel_van_Schwerin_Palace_Castle_Mecklenburg-Vorpommern_Duitsland_Germany.jpg",
+      "title": "Schwerin Schweriner Schloss Kasteel van Schwerin Palace Castle Mecklenburg-Vorpommern Duitsland Germany.jpg",
+      "author": "Roger Veringmeier",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Schwerin Schweriner Schloss Kasteel van Schwerin Palace Castle Mecklenburg-Vorpommern Duitsland Germany.jpg — Roger Veringmeier, CC BY-SA 4.0",
+      "features": [
+        "cluster of thin spired turrets",
+        "golden dome above the inner range"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

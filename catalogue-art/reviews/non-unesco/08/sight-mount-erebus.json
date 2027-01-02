@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-mount-erebus",
+  "placeSha256": "3f2604f591ffe9fa7936439f4cc350b457b31430882cd19537b5823f07a0ef74",
+  "briefSha256": "896080bea3d1d44ba5169e0b225d6931aac23b3b87a8c20df373ade3f0afc4e7",
+  "author": "Codex /root",
+  "reviewer": "Codex /root/peru8",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mt_erebus.jpg",
+      "title": "Mt erebus.jpg",
+      "author": "Richard Waitt, U.S. Geological Survey",
+      "licence": "Public Domain",
+      "attribution": "Mt erebus.jpg — Richard Waitt, U.S. Geological Survey, Public domain",
+      "features": [
+        "isolated snow-covered volcanic cone",
+        "Antarctic ice foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mount_Erebus_craters%2C_Ross_Island%2C_Antarctica_%28aerial_view%2C_18_December_2000%29.jpg",
+      "title": "Mount Erebus craters, Ross Island, Antarctica (aerial view, 18 December 2000).jpg",
+      "author": "NSF/Josh Landis, employee 1999-2001",
+      "licence": "Public Domain",
+      "attribution": "Mount Erebus craters, Ross Island, Antarctica (aerial view, 18 December 2000).jpg — NSF/Josh Landis, employee 1999-2001, Public domain",
+      "features": [
+        "dark summit crater"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Operation-Deep-Freeze-Mt-Erebus-6851.jpg",
+      "title": "Operation-Deep-Freeze-Mt-Erebus-6851.jpg",
+      "author": "William D. Tribble, LTJG",
+      "licence": "Public Domain",
+      "attribution": "Operation-Deep-Freeze-Mt-Erebus-6851.jpg — William D. Tribble, LTJG, Public domain",
+      "features": [
+        "isolated snow-covered volcanic cone",
+        "Antarctic ice foreground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

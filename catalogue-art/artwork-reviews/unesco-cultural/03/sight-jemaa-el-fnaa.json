@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-jemaa-el-fnaa",
+    "svgSha256": "4482432920aa762776805e3f08bac6c5e0d0f11daaf3ae904ed5a39b796661e9",
+    "placeSha256": "ff8a4645a999e8751e4fdca8f9974535176bd6712c5e3efc97a451befc6b8c97",
+    "briefSha256": "ee0c36e307485a6bb401f674b52272eabe59bdda4f5574b0d404c706440c93a4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0a8cf457d9b6e2d580a0ab4e177734d4ca9faef1fca9c7feaa4fb20fe7de8480",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8424908424908425,
+        "nearestArtKey": "unesco-1192",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "cluster of low market awnings",
+            "rows of stall lights",
+            "distant square minaret"
+        ],
+        "notes": "Overlapping low awnings form a cluster edged with rows of yellow lights. A single square minaret rises beyond the stalls.",
+        "inputBinding": [
+            "4482432920aa762776805e3f08bac6c5e0d0f11daaf3ae904ed5a39b796661e9",
+            "ff8a4645a999e8751e4fdca8f9974535176bd6712c5e3efc97a451befc6b8c97",
+            "ee0c36e307485a6bb401f674b52272eabe59bdda4f5574b0d404c706440c93a4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0a8cf457d9b6e2d580a0ab4e177734d4ca9faef1fca9c7feaa4fb20fe7de8480",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "receding stone parapet",
+                    "tapering earthen corner towers",
+                    "cluster of low market awnings",
+                    "star-shaped Portuguese coastal fort walls",
+                    "single tall square minaret"
+                ],
+                "selectedCandidate": "cluster of low market awnings",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "cluster of low market awnings",
+                "inputBinding": [
+                    "4482432920aa762776805e3f08bac6c5e0d0f11daaf3ae904ed5a39b796661e9",
+                    "ff8a4645a999e8751e4fdca8f9974535176bd6712c5e3efc97a451befc6b8c97",
+                    "ee0c36e307485a6bb401f674b52272eabe59bdda4f5574b0d404c706440c93a4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0a8cf457d9b6e2d580a0ab4e177734d4ca9faef1fca9c7feaa4fb20fe7de8480",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8ac0812a3cb7703465cbd09826acad513478363ff0cc1c5d97973ca3fc0d2a94"
+            }
+        ]
+    }
+}

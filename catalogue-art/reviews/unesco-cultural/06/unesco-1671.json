@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1671",
+  "placeSha256": "2cfc10301e31a8f947b331fdb991b4bfd027cbf5ced4700965b1971a221595c9",
+  "briefSha256": "29c2a7c0dc881852151c8a59607c0f0fee17fda59db92b6a06e7b53c80ab1011",
+  "author": "Codex /root/south14",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jogja_-_Tugu_Monument_%282025%29_-_img_06.jpg",
+      "title": "Jogja - Tugu Monument (2025) - img 06.jpg",
+      "author": "Chainwit.",
+      "licence": "CC BY 4.0",
+      "attribution": "Jogja - Tugu Monument (2025) - img 06.jpg — Chainwit., CC BY 4.0",
+      "features": [
+        "white tapered shaft with a pointed gold finial",
+        "projecting collar above a panelled square base",
+        "low tiled roofs around the junction"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Jogja_-_Tugu_Monument_%282025%29_-_img_04.jpg",
+      "title": "Jogja - Tugu Monument (2025) - img 04.jpg",
+      "author": "Chainwit.",
+      "licence": "CC BY 4.0",
+      "attribution": "Jogja - Tugu Monument (2025) - img 04.jpg — Chainwit., CC BY 4.0",
+      "features": [
+        "white tapered shaft with a pointed gold finial",
+        "projecting collar above a panelled square base",
+        "low tiled roofs around the junction"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Monumen_Tugu_Yogyakarta.jpg",
+      "title": "Monumen Tugu Yogyakarta.jpg",
+      "author": "Latihdaring",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Monumen Tugu Yogyakarta.jpg — Latihdaring, CC BY-SA 4.0",
+      "features": [
+        "white tapered shaft with a pointed gold finial",
+        "projecting collar above a panelled square base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

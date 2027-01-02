@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-268",
+  "placeSha256": "6a35ce89d51abd78a04f4463935e60d1b23e440225b52d54b5d5160662a916ba",
+  "briefSha256": "0e0253e8e9ae152d2878ce97dd92e00fd16e2a76cd9a7ae2f4f15193314473df",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stiftskirche_St._Gallen_%28April_2017%29.jpg",
+      "title": "Stiftskirche St. Gallen (April 2017).jpg",
+      "author": "JoachimKohler-HB",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Stiftskirche St. Gallen (April 2017).jpg — JoachimKohler-HB, CC BY-SA 4.0",
+      "features": [
+        "twin Baroque towers with bulbous caps",
+        "curving central gable",
+        "paired clock faces below tall belfry openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:StiftskircheSt.Gallen.jpg",
+      "title": "StiftskircheSt.Gallen.jpg",
+      "author": "Petar Marjanovic",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "StiftskircheSt.Gallen.jpg — Petar Marjanovic, CC BY-SA 3.0",
+      "features": [
+        "twin Baroque towers with bulbous caps",
+        "curving central gable",
+        "paired clock faces below tall belfry openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Abbey_Church_St._Gallen.jpg",
+      "title": "Abbey Church St. Gallen.jpg",
+      "author": "Sana Tajangi",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Abbey Church St. Gallen.jpg — Sana Tajangi, CC BY-SA 4.0",
+      "features": [
+        "curving central gable",
+        "paired clock faces below tall belfry openings"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

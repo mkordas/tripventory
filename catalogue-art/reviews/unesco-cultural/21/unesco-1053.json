@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1053",
+  "placeSha256": "45c28a3b164531b153e8672442c7e10a398274b953099b8224cb33db70eac1fd",
+  "briefSha256": "f620cc78e30c86d7fc2131368938f09f1ca5d214cb761fd9d7c73a805ee0de15",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1053-003",
+    "rationale": "Church of the Archangel Michael, Dębno (1053-003) — Timber walls glow under the deep shingle eaves of Dębno church."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Debno_podhalanskie1.jpg",
+      "title": "Debno podhalanskie1.jpg",
+      "author": "User:Ed88",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Debno podhalanskie1.jpg — User:Ed88, CC BY-SA 3.0",
+      "features": [
+        "tapering shingled tower with overhanging belfry",
+        "long steep roof with small ridge turret",
+        "low porch with peaked door canopy"
+      ],
+      "representativeComponent": "Church of the Archangel Michael, Dębno (1053-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1053-003"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2020_Powiat_nowotarski%2C_D%C4%99bno%2C_Ko%C5%9Bci%C3%B3%C5%82_%C5%9Bw._Micha%C5%82a_Archanio%C5%82a_06.jpg",
+      "title": "2020 Powiat nowotarski, Dębno, Kościół św. Michała Archanioła 06.jpg",
+      "author": "Marcin Konsek",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "2020 Powiat nowotarski, Dębno, Kościół św. Michała Archanioła 06.jpg — Marcin Konsek, CC BY-SA 4.0",
+      "features": [
+        "tapering shingled tower with overhanging belfry",
+        "long steep roof with small ridge turret",
+        "low porch with peaked door canopy"
+      ],
+      "representativeComponent": "Church of the Archangel Michael, Dębno (1053-003)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1053-003"
+    }
+  ]
+}

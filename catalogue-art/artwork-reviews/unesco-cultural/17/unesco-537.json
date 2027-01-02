@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-537",
+    "svgSha256": "db9e8dbe1f332b01f6b05340e342bed50d9851c9bfb1bfddb3b0c38675147dba",
+    "placeSha256": "b56a299ee5e8836caffb7bfffc08fae66ae2b5d1427b0a77dc1afe57b9b9d68c",
+    "briefSha256": "d75f90d2d5bfa17f3a6e51765bdfe3573e034f812597f84624c717664b7843d8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "08e2069c6380e850be2225fc3b18d756d9707332c36f8ec7e38ed8b07908a392",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south25",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8488664987405542,
+        "nearestArtKey": "unesco-1087",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch25",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broad low dome beside a taller narrow windowed drum",
+            "projecting gabled apses",
+            "bands of brick alternating with light stone"
+        ],
+        "notes": "A broad shallow dome stands left of a taller narrow windowed drum. Brick bands cross the pale projecting gabled apses.",
+        "inputBinding": [
+            "db9e8dbe1f332b01f6b05340e342bed50d9851c9bfb1bfddb3b0c38675147dba",
+            "b56a299ee5e8836caffb7bfffc08fae66ae2b5d1427b0a77dc1afe57b9b9d68c",
+            "d75f90d2d5bfa17f3a6e51765bdfe3573e034f812597f84624c717664b7843d8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "08e2069c6380e850be2225fc3b18d756d9707332c36f8ec7e38ed8b07908a392",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind25a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-5497f27b8846",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "large semicircular Greek theatre seating with radial stairways",
+                    "triangular relief above a massive curved lintel",
+                    "file of pale lions leaning forward on straight forelegs",
+                    "broad low dome beside a taller narrow windowed drum",
+                    "Parthenon Doric colonnade and pediment atop rocky citadel outcrop"
+                ],
+                "selectedCandidate": "broad low dome beside a taller narrow windowed drum",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind25a",
+                "testId": "g4-5497f27b8846",
+                "expectedAnswer": "broad low dome beside a taller narrow windowed drum",
+                "inputBinding": [
+                    "db9e8dbe1f332b01f6b05340e342bed50d9851c9bfb1bfddb3b0c38675147dba",
+                    "b56a299ee5e8836caffb7bfffc08fae66ae2b5d1427b0a77dc1afe57b9b9d68c",
+                    "d75f90d2d5bfa17f3a6e51765bdfe3573e034f812597f84624c717664b7843d8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "08e2069c6380e850be2225fc3b18d756d9707332c36f8ec7e38ed8b07908a392",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4e0038c8d58936b6266ed02217b9e0b74453a15cce51a688275e8a163547780f"
+            }
+        ]
+    }
+}

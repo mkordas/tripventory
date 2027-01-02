@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-great-wall",
+    "svgSha256": "acbb7da67946a6695b9e604745bf8276298cfbfa8867bee030418060acbc940c",
+    "placeSha256": "9241e9ffeb88a84856d96e3959d4884da8c9865caf4dc7a03b5ea35561b9adca",
+    "briefSha256": "3bd217471ea77bf4ce3422a140e00570325611d888ba593d4d686c7a587bcabf",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4647fa8dd2f6cd5b6de69a5c8af8988ae6997098dc44a33a365e77a75eb3e292",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.813953488372093,
+        "nearestArtKey": "sight-detian-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch02",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "crenellated wall winding across a ridge",
+            "square watchtowers with arched openings",
+            "overlapping green ridges"
+        ],
+        "notes": "The stepped path winds over overlapping green slopes in the Jinshanling pattern. The near parapet shows the square crenellations most clearly, with a dark arch through the first of the two square towers as in Great Wall 8185.",
+        "inputBinding": [
+            "acbb7da67946a6695b9e604745bf8276298cfbfa8867bee030418060acbc940c",
+            "9241e9ffeb88a84856d96e3959d4884da8c9865caf4dc7a03b5ea35561b9adca",
+            "3bd217471ea77bf4ce3422a140e00570325611d888ba593d4d686c7a587bcabf",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4647fa8dd2f6cd5b6de69a5c8af8988ae6997098dc44a33a365e77a75eb3e292",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind02a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-32f9d7f05f91",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Beijing Central Axis: A Building Ensemble Exhibiting the Ideal Order of the Chinese Capital",
+                    "Great Wall of China",
+                    "Summer Palace, an Imperial Garden in Beijing",
+                    "Temple of Heaven: an Imperial Sacrificial Altar in Beijing",
+                    "Forbidden City"
+                ],
+                "selectedCandidate": "Great Wall of China",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind02a",
+                "testId": "g4-32f9d7f05f91",
+                "expectedAnswer": "Great Wall of China",
+                "inputBinding": [
+                    "acbb7da67946a6695b9e604745bf8276298cfbfa8867bee030418060acbc940c",
+                    "9241e9ffeb88a84856d96e3959d4884da8c9865caf4dc7a03b5ea35561b9adca",
+                    "3bd217471ea77bf4ce3422a140e00570325611d888ba593d4d686c7a587bcabf",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4647fa8dd2f6cd5b6de69a5c8af8988ae6997098dc44a33a365e77a75eb3e292",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2db35b561c4fcac771fee34ae841eb3de4aab2dbcb06bd6eeb01170ca3388c66"
+            }
+        ]
+    }
+}

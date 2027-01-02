@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-793",
+  "placeSha256": "a005fc348b0d8a4306e535ec457addc95cdc5a6efcee0ac7f8d00e42f5f7cc07",
+  "briefSha256": "22082ebccf5cf4e6e640538ce2f702184887cb50220f771bb70a2cd368d31de4",
+  "author": "Codex /root/south11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bab_Mansour_Gate.jpg",
+      "title": "Bab Mansour Gate.jpg",
+      "author": "Chris Martin from Decatur, Georgia, USA",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Bab Mansour Gate.jpg — Chris Martin from Decatur, Georgia, USA, CC BY-SA 2.0",
+      "features": [
+        "central horseshoe gateway",
+        "green geometric panels",
+        "projecting flanking bays on columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Bab_Mansour_in_Meknes1732_%28cropped%29.jpg",
+      "title": "Bab Mansour in Meknes1732 (cropped).jpg",
+      "author": "Moleskine",
+      "licence": "CC BY 4.0",
+      "attribution": "Bab Mansour in Meknes1732 (cropped).jpg — Moleskine, CC BY 4.0",
+      "features": [
+        "central horseshoe gateway",
+        "projecting flanking bays on columns"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
