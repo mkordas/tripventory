@@ -21,7 +21,7 @@ import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
 
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class])
+@SpringBootTest(classes = [TripventoryApplication::class], properties = ["tripventory.catalogue.identity-cutover-approved=true"])
 @ActiveProfiles("local")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class UnescoCatalogImporterIntegrationTest {
@@ -217,10 +217,13 @@ class UnescoCatalogImporterIntegrationTest {
     fun `a UNESCO lake of a lake set is one place and keeps its history`() {
         for ((slug, ref) in listOf("lake-baikal" to "754", "west-lake" to "1334")) {
             val property = UnescoCatalogLoader.entityId(ref)
+            val oldId = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$slug")
             val user = UUID.randomUUID()
             jdbc.update("INSERT INTO app_user(id) VALUES (?)", user)
             jdbc.update("INSERT INTO place_want_revision(user_id, geo_entity_id, revision) VALUES (?, ?, 1)", user, property)
-            // As an older version left it: no lake set, a point and names of the property only.
+            // As an older version left it: no cutover, no old id, no lake set, a point and names of the property only.
+            jdbc.update("DELETE FROM catalogue_identity_cutover")
+            jdbc.update("DELETE FROM geo_entity WHERE id = ?", oldId)
             jdbc.update("DELETE FROM sight_catalog_entry WHERE slug = ?", slug)
             jdbc.update("DELETE FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT' AND external_id = ?", slug)
             jdbc.update("DELETE FROM geo_entity_geometry WHERE geo_entity_id = ? AND geometry_role = 'PRIMARY'", property)
@@ -231,7 +234,7 @@ class UnescoCatalogImporterIntegrationTest {
             setSync.sync()
             assertEquals(property, curatedId(slug))
             assertEquals(1, count("SELECT COUNT(*)::int FROM geo_entity WHERE id = '$property' AND lifecycle_status = 'ACTIVE'"))
-            assertEquals(0, count("SELECT COUNT(*)::int FROM geo_entity WHERE id = '${CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$slug")}'"))
+            assertEquals(1, count("SELECT COUNT(*)::int FROM geo_entity WHERE id = '$oldId' AND lifecycle_status = 'MERGED' AND canonical_entity_id = '$property'"))
             assertEquals(1, count("SELECT COUNT(*)::int FROM geo_entity_geometry WHERE geo_entity_id = '$property' AND geometry_role = 'PRIMARY'"))
             assertEquals(1, count("SELECT COUNT(*)::int FROM geo_entity_relationship WHERE child_geo_entity_id = '$property' AND relationship_type = 'LOCATED_IN'"))
             assertEquals(1, count("SELECT COUNT(*)::int FROM geo_entity_name WHERE geo_entity_id = '$property' AND language_tag = 'en' AND is_preferred_name"))
