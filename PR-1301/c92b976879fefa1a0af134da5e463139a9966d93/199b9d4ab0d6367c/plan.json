@@ -1,0 +1,24 @@
+{
+  "pr": 1301,
+  "head": "c92b976879fefa1a0af134da5e463139a9966d93",
+  "revision": "c92b976879fefa1a0af134da5e463139a9966d93",
+  "spec": "offline-regions-saving-wide, offline-regions-map-offline-wide, offline-regions-saved-phone, offline-regions-interrupted-phone, offline-regions-relay-paused-phone, offline-regions-trips-phone",
+  "views": [
+    "offline-regions-saving-wide",
+    "offline-regions-map-offline-wide",
+    "offline-regions-saved-phone",
+    "offline-regions-interrupted-phone",
+    "offline-regions-relay-paused-phone",
+    "offline-regions-trips-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "offline-regions-saving-wide": "desktop",
+    "offline-regions-map-offline-wide": "desktop",
+    "offline-regions-saved-phone": "mobile",
+    "offline-regions-interrupted-phone": "mobile",
+    "offline-regions-relay-paused-phone": "mobile",
+    "offline-regions-trips-phone": "mobile"
+  },
+  "key": "199b9d4ab0d6367c"
+}
