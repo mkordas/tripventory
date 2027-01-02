@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1298": {
+      "owner": "dot-1298-geonames-fixture-1436",
+      "expectedHead": "771f5889587889051568b48dfb7bbd4be79a877e",
+      "baseHead": "0e9043bb7c3655b412f185e34a0496704cced3d5",
+      "leaseUntil": "2027-01-02T13:51:07.491Z"
+    }
+  }
 }
