@@ -106,17 +106,52 @@ class FlightReverseRouteWebE2ETest : WebE2ESupport() {
     private fun searchReverseRoute(phone: Boolean, capture: () -> Unit) {
         page.navigate("$webBaseUrl/#/flights")
         page.openFlightEditor()
+        fun assertFlights() = assertTrue(page.url().endsWith("#/flights"),
+            "Unexpected departure from Flights while setting up reverse search: ${page.url()}")
+        assertFlights()
         for ((label, code, name) in listOf(
                 Triple("Origin airport", "KRK", "KRK · Kraków John Paul II International Airport"),
                 Triple("Destination airport", "FRA", "FRA · Frankfurt Airport"))) {
             page.fillCompose(label, code, inMainList = phone)
+            assertFlights()
             val item = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
                 Page.GetByRoleOptions().setName(name))
             if (phone) item.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
             else page.selectAirportSuggestion(name)
             item.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            assertFlights()
+            assertThat(page.getByLabel(label)).hasText(name)
         }
-        page.selectDate("departure-date-field", "2027-06-15", openFromMainList = phone)
+        if (phone) {
+            // The picker is inline in the same scrolling Flights list. A browser
+            // coordinate can be over persistent bottom navigation even when the
+            // semantic node is visible; use the bounded real mobile tap helper.
+            fun tapDate(tag: String) {
+                val control = page.locator("#departure-date-field" + tag)
+                control.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+                assertFlights()
+            }
+            assertThat(page.getByLabel("Origin airport")).hasText("KRK · Kraków John Paul II International Airport")
+            assertThat(page.getByLabel("Destination airport")).hasText("FRA · Frankfurt Airport")
+            tapDate("")
+            tapDate("-step-year")
+            page.locator("#departure-date-field-year-2027").waitFor()
+            tapDate("-year-2027")
+            tapDate("-month-6")
+            val initial = page.waitForResponse({ response ->
+                if (response.request().method() != "POST" || !response.url().endsWith("/api/v1/flights/search")) false
+                else JsonParser.parseString(response.request().postData()).asJsonObject.let {
+                    it.get("originIata").asString == "KRK" && it.get("destinationIata").asString == "FRA" &&
+                        it.get("departureDate").asString == "2027-06-15"
+                }
+            }) { tapDate("-day-15") }
+            assertTrue(initial.ok(), "The initial directional search must reach the real demo-fixture endpoint")
+            // StepDateField collapses on selecting a complete day. Do not tap a
+            // transient Done semantic node after the picker is already closing.
+            page.locator("#departure-date-field-day-15").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            assertThat(page.locator("#departure-date-field")).containsText("2027")
+        } else page.selectDate("departure-date-field", "2027-06-15")
+        assertFlights()
         val old = page.getByText("TV1001", Page.GetByTextOptions().setExact(true))
         old.waitFor()
         val reverse = page.locator("#flight-reverse-route")
