@@ -121,6 +121,8 @@ data class DealFilter(
             if (availability == null && !wholeTrip) return leave == Leave.ANY
             val fit = availability?.evaluate(d)
             if (availability != null && fit == null || fit?.blocked == true) return false
+            val maxLeave = availability?.profile?.schedule?.maxLeaveDays
+            if (maxLeave != null && (fit?.workMinutes?.size ?: return false) > maxLeave) return false
             if (fit != null) fits[d.id] = fit
             if (wholeTrip) {
                 if (!d.roundTrip || fit == null) return false
@@ -133,6 +135,7 @@ data class DealFilter(
                 Leave.ANY -> true
                 Leave.NONE -> fit?.workMinutes?.isEmpty() == true
                 Leave.ONE -> (fit?.workMinutes?.size ?: 2) <= 1
+                Leave.FREE_WEEKEND -> fit?.freeWeekend == true
                 Leave.LONG_WEEKEND -> fit?.longWeekend == true
             }
         }

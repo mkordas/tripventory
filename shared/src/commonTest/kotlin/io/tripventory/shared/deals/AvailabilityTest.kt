@@ -145,4 +145,67 @@ class AvailabilityTest {
         assertTrue(filter.select(listOf(wire),now,availability=i).isEmpty())
         assertEquals(1,filter.copy(endDate="2027-03-29").select(listOf(wire),now,availability=i).size)
     }
+
+    @Test fun freeWindowsOnlyIncludeMatchingReturnFaresInsideCoverage() {
+        val fares = listOf("03","11","18","25").map { day ->
+            trip("01-${day}T08:00","01-${day}T22:00").copy(id=day)
+        }
+        val blocks = listOf("08","15","22").map { Busy(at("01-${it}T08:00"),at("01-${it}T18:00")) }
+        val profile = Availability(schedule=Schedule(zone.id))
+        val i = AvailabilityIndex(profile,LocalDate(2027,1,1),LocalDate(2027,1,31),blocks)
+        val windows = i.windows(fares.reversed()+trip("01-05T10:00",null)+trip("01-07T10:00","01-09T14:00"),now)
+        assertEquals(listOf("03","11","18"),windows.map { it.best.deal.id })
+        val later = i.windows(fares,at("01-02T17:00")).first()
+        assertEquals(windows.first().gap,later.gap)
+        assertEquals(at("01-02T17:00"),later.availableFrom)
+        assertEquals(blocks[0].start,windows.first().gap.end)
+        assertEquals(600L,windows.first().best.stayMinutes)
+        assertEquals(setOf("03"),windows.first().ids)
+        assertEquals(blocks[0].start,i.evaluate(fares.first())!!.nextBlock)
+        val calendar = CalendarStatus(true,true,true,now.toString(),1,
+            CalendarWindow(at("01-10T00:00").toString(),at("01-15T00:00").toString(),emptyList()))
+        assertEquals(setOf("11"),availabilityFor(fares,profile,calendar=calendar,now=now)!!.windows(fares,now).single().ids)
+        val stale = availabilityFor(fares,profile,calendar=calendar.copy(fresh=false),now=now)!!
+        assertTrue(stale.windows(fares,now).isEmpty())
+        assertFalse(stale.evaluate(fares.first())!!.confirmed)
+        val cheap = DealFilter(wdc=true,budget=22000)
+        assertTrue(i.windows(cheap.copy(wdc=false).select(fares,now,availability=i),now).isEmpty())
+        assertEquals(3,i.windows(cheap.select(fares,now,availability=i),now).size)
+    }
+
+    @Test fun remoteWorkDoesNotCancelAirportTimeOrPersonalBlocks() {
+        val fare = trip("01-11T12:00","01-13T15:00")
+        val schedule = Schedule(zone.id,remoteWork=true,maxLeaveDays=2)
+        val profile = Availability(schedule=schedule)
+        val fit = index(profile).evaluate(fare)!!
+        assertEquals(480,fit.remoteMinutes)
+        assertEquals(listOf(420,410),fit.workMinutes!!.values.toList())
+        assertEquals(1,DealFilter().select(listOf(fare),now,availability=index(profile)).size)
+        assertTrue(DealFilter().select(listOf(fare),now,availability=index(profile.copy(
+            schedule=schedule.copy(remoteWork=false)))).isEmpty())
+        assertTrue(index(profile.copy(rules=listOf(rule.copy(anchor="2027-01-12")))).evaluate(fare)!!.blocked)
+        assertFalse(schedule.copy(maxLeaveDays=-1).valid())
+    }
+
+    @Test fun personalWeekendAndBridgeRespectRealShiftHours() {
+        val fare = trip("01-08T11:00","01-11T14:00")
+        val schedule = Schedule(zone.id,off=setOf("2027-01-08","2027-01-11"))
+        val filter = DealFilter(leave=Leave.FREE_WEEKEND)
+        assertEquals(1,filter.select(listOf(fare),now,availability=index(Availability(schedule=schedule))).size)
+        assertNull(fare.breakType())
+        val saturday = index(Availability(schedule=schedule.copy(weekdays=(2..6).toSet())))
+        assertEquals(mapOf(LocalDate(2027,1,9) to 480),saturday.evaluate(fare)!!.workMinutes)
+        assertTrue(filter.select(listOf(fare),now,availability=saturday).isEmpty())
+        assertEquals(1,filter.copy(leave=Leave.ONE).select(listOf(fare),now,availability=saturday).size)
+    }
+
+    @Test fun regionalKeysIncludeLocalizedNamesButNeverPathTraversal() {
+        for (key in listOf("AU/NSW Western","BR/São Paulo Capital","CH/Stadt Zurich","FR/Zone A",
+            "FR/Zone B","FR/Zone C","NZ/South Canterbury","ES/CN/La_Palma")) {
+            assertTrue(Schedule(zone.id,market=key).valid())
+        }
+        for (key in listOf("PL/..","PL//", "PL/ ", "PL/A/B/C","../../")) {
+            assertFalse(Schedule(zone.id,market=key).valid())
+        }
+    }
 }

@@ -7,7 +7,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 @Serializable enum class Repeat { ONCE, DAILY, WEEKLY, FORTNIGHT, MONTHLY }
-@Serializable enum class Leave { ANY, NONE, ONE, LONG_WEEKEND }
+@Serializable enum class Leave { ANY, NONE, ONE, LONG_WEEKEND, FREE_WEEKEND }
 @Serializable data class Transfer(val ride: Int, val checkIn: Int, val exit: Int, val back: Int) {
     fun valid() = listOf(ride, checkIn, exit, back).all { it in 0..720 }
 }
@@ -71,13 +71,18 @@ private fun LocalDate.at(minute: Int, zone: DealZone, late: Boolean = false): In
     val start: Int = 540, val end: Int = 1020,
     val off: Set<String> = emptySet(), val working: Set<String> = emptySet(),
     val market: String? = null,
+    val maxLeaveDays: Int? = null, val remoteWork: Boolean = false, val destinationBuffer: Int = 180,
 ) {
     fun valid() = runCatching {
         DealZone(zoneId)
-        weekdays.all { it in 1..7 } && start in 0..1439 && end in 0..1439 && start != end &&
+        destinationBuffer in 0..720 && (maxLeaveDays == null || maxLeaveDays in 0..366) && weekdays.all { it in 1..7 } && start in 0..1439 && end in 0..1439 && start != end &&
             off.size + working.size <= 730 && off.intersect(working).isEmpty() &&
             (off + working).all { LocalDate.parse(it).year in 1900..9999 } &&
-            (market == null || market.matches(Regex("[A-Z]{2}(/[A-Za-z0-9_-]{1,32}){0,2}")))
+            (market == null || market.split('/').let { parts ->
+                parts.size <= 3 && parts.first().matches(Regex("[A-Z]{2}")) &&
+                    parts.drop(1).all { key -> key.length in 1..32 && key.isNotBlank() &&
+                        key.all { it.isLetterOrDigit() || it in "_- " } }
+            })
     }.getOrDefault(false)
 }
 
@@ -113,7 +118,9 @@ data class Holidays(val projected: Set<String> = emptySet(), val official: Set<S
 }
 
 data class Fit(val trip: Busy, val blocked: Boolean, val flexible: Boolean,
-               val workMinutes: Map<LocalDate,Int>?, val possibleFree: Boolean, val longWeekend: Boolean, val zoneId: String)
+               val workMinutes: Map<LocalDate,Int>?, val possibleFree: Boolean, val longWeekend: Boolean, val zoneId: String,
+               val freeWeekend: Boolean = false, val remoteMinutes: Int = 0,
+               val nextBlock: Instant? = null, val confirmed: Boolean = true)
 
 private class BusyIndex(rows: List<Busy>) {
     private val spans = buildList<Busy> {
@@ -124,6 +131,20 @@ private class BusyIndex(rows: List<Busy>) {
             else add(next)
         }
     }
+    fun gaps(start: Instant, end: Instant): List<Busy> = buildList {
+        var cursor = start
+        for (span in spans) {
+            if (span.start >= end) break
+            if (span.end <= cursor) continue
+            if (cursor < span.start) add(Busy(cursor,span.start))
+            cursor = span.end
+        }
+        if (cursor < end) add(Busy(cursor,end))
+    }
+
+    fun nextAfter(end: Instant): Instant? =
+        spans.getOrNull(spans.binarySearch { if (it.start < end) -1 else 1 }.inv())?.start
+
     fun overlaps(trip: Busy): Boolean {
         val i = spans.binarySearch { if (it.end <= trip.start) -1 else 1 }.inv()
         return i < spans.size && spans[i].overlaps(trip)
@@ -148,6 +169,35 @@ class AvailabilityIndex(
         soft = BusyIndex(intervals.filter { it.flexible })
     }
 
+    private val knownStart = maxOf(lower,coverage?.let { Instant.parse(it.from) } ?: lower)
+    private val knownEnd = minOf(upper,coverage?.let { Instant.parse(it.to) } ?: upper)
+
+    /** Only consume already filtered fares. No calendar probe or inventory lookup. */
+    fun windows(matches: List<Deal>, now: Instant): List<OfferWindow> {
+        if (!complete || now >= knownEnd) return emptyList()
+        val gaps = hard.gaps(knownStart,knownEnd)
+        val buckets = mutableMapOf<Int,MutableList<WindowFare>>()
+        for (deal in matches) {
+            if (!deal.roundTrip || !deal.eligible(now)) continue
+            val fit = evaluate(deal) ?: continue
+            if (fit.blocked || !fit.confirmed || fit.trip.start < now) continue
+            val i = gaps.binarySearch { if (it.end <= fit.trip.start) -1 else 1 }.inv()
+            val gap = gaps.getOrNull(i) ?: continue
+            if (fit.trip.start < gap.start || fit.trip.end > gap.end) continue
+            val stay = deal.inbound.first().start - deal.outbound.last().end
+            if (stay < 6.hours) continue
+            buckets.getOrPut(i) { mutableListOf() }.add(WindowFare(deal,fit,stay.inWholeMinutes))
+        }
+        return buckets.keys.sorted().take(3).map { i ->
+            val fares = buckets.getValue(i)
+            val best = fares.minWith(compareBy<WindowFare> { it.fit.flexible }
+                .thenBy { it.fit.workMinutes?.size ?: Int.MAX_VALUE }
+                .thenBy { it.fit.workMinutes?.values?.sum() ?: Int.MAX_VALUE }
+                .thenByDescending { it.stayMinutes }.thenBy { it.fit.trip.start })
+            OfferWindow(gaps[i],best,fares.map { it.deal.id }.toSet(),maxOf(now,gaps[i].start))
+        }
+    }
+
     fun evaluate(deal: Deal): Fit? {
         val base = profile.transfers[deal.origin] ?: return null
         val depart = deal.outbound.first().start - (base.ride + base.checkIn).minutes
@@ -162,9 +212,10 @@ class AvailabilityIndex(
         val flexible = soft.overlaps(trip)
         val schedule = profile.schedule
         val homeZone = schedule?.zoneId ?: deal.originZoneId ?: deal.outbound.first().fromZone
-        val covered = coverage==null || depart>=Instant.parse(coverage.from) && end<=Instant.parse(coverage.to)
+        val covered = depart >= knownStart && end <= knownEnd
+        val next = if (complete && covered && !blocked) hard.nextAfter(end)?.takeIf { it < knownEnd } else null
         if (!complete || !covered || back == null || schedule == null || blocked)
-            return Fit(trip,blocked,flexible,null,false,false,homeZone)
+            return Fit(trip,blocked,flexible,null,false,false,homeZone,nextBlock=next,confirmed=complete && covered)
         val zone = DealZone(schedule.zoneId)
         val first = zone.local(depart).date
         val last = zone.local(Instant.fromEpochSeconds(end.epochSeconds, end.nanosecondsOfSecond.toLong()-1)).date
@@ -172,6 +223,10 @@ class AvailabilityIndex(
         val overnight = schedule.end < schedule.start
         var day = if (overnight) first.minus(1,DateTimeUnit.DAY) else first
         var weekend = false
+        var remote = 0
+        // Remote work requires an entire shift on site, clear of both airport transfers.
+        val onSite = deal.outbound.last().end + schedule.destinationBuffer.minutes
+        val leaveSite = deal.inbound.first().start - schedule.destinationBuffer.minutes
         while (day <= last) {
             val key = day.toString()
             if (day >= first && day.dayOfWeek.isoDayNumber >= 6) weekend = true
@@ -180,15 +235,23 @@ class AvailabilityIndex(
                 val begin = maxOf(depart,day.at(schedule.start,zone))
                 val next = if (overnight) day.plus(1,DateTimeUnit.DAY) else day
                 val finish = minOf(end,next.at(schedule.end,zone,true))
-                if (finish > begin) work[day] = ((finish - begin).inWholeMilliseconds + 59999).div(60000).toInt().coerceAtLeast(1)
+                if (finish > begin) {
+                    val minutes = ((finish - begin).inWholeMilliseconds + 59999).div(60000).toInt().coerceAtLeast(1)
+                    if (schedule.remoteWork && begin >= onSite && finish <= leaveSite) remote += minutes
+                    else work[day] = minutes
+                }
             }
             day = day.plus(1,DateTimeUnit.DAY)
         }
         return Fit(trip,false,flexible,work,work.isNotEmpty() && work.keys.all {
             it.toString() !in schedule.working && it.toString() in holidays.projected
-        }, weekend && first.daysUntil(last) in 2..4 && work.isEmpty(),homeZone)
+        }, weekend && first.daysUntil(last) in 2..4 && work.isEmpty() && remote == 0,homeZone,
+            weekend && first.daysUntil(last) in 1..4 && work.isEmpty() && remote == 0,remote,next)
     }
 }
+
+data class WindowFare(val deal: Deal, val fit: Fit, val stayMinutes: Long)
+data class OfferWindow(val gap: Busy, val best: WindowFare, val ids: Set<String>, val availableFrom: Instant)
 
 fun availabilityFor(rows: List<Deal>, profile: Availability, holidays: Holidays = Holidays(),
                     calendar: CalendarStatus = CalendarStatus(), now: Instant = kotlin.time.Clock.System.now()): AvailabilityIndex? {

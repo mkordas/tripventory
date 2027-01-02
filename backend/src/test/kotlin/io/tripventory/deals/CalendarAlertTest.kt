@@ -31,6 +31,25 @@ class CalendarAlertTest {
             rules=listOf(TimeRule("2027-02-02","Europe/Warsaw",repeat=Repeat.ONCE))))))
     }
 
+    @Test fun allSelectableMarketsArePersistable() {
+        val keys = javaClass.getResource("/workdays/markets.tsv")!!.readText().lines().filter(String::isNotBlank)
+        assertTrue(keys.size >= 700)
+        for (key in keys) {
+            assertTrue(Schedule("Europe/Warsaw",market=key).valid(),key)
+            assertNotNull(javaClass.getResource("/workdays/${key.take(2)}.tsv"),key)
+        }
+    }
+
+    @Test fun workLimitIsSharedWithDeliveryAndRemoteWorkRequiresAFullShiftOnSite() {
+        fun prefs(schedule: Schedule) = member.copy(availability=Availability(schedule=schedule))
+        val strict = Schedule("Europe/Warsaw",maxLeaveDays=2)
+        assertFalse(allows(prefs(strict)))
+        assertTrue(allows(prefs(strict.copy(remoteWork=true))))
+        assertFalse(allows(prefs(strict.copy(remoteWork=true,maxLeaveDays=1))))
+        assertFalse(allows(prefs(strict.copy(remoteWork=true)).copy(
+            filter=member.filter!!.copy(leave=Leave.FREE_WEEKEND))))
+    }
+
     @Test fun regionalCalendarResources() {
         fun read(key: String) = javaClass.getResource("/workdays/$key.tsv")!!.readText()
         val official=read("official")
