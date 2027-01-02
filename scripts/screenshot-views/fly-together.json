@@ -1,0 +1,51 @@
+{
+  "checkpoints": [
+    [
+      "fly-share-sheet-wide",
+      "desktop"
+    ],
+    [
+      "fly-share-sheet-phone",
+      "mobile"
+    ],
+    [
+      "fly-qr-host-phone",
+      "mobile"
+    ],
+    [
+      "fly-guest-web-phone",
+      "mobile"
+    ],
+    [
+      "fly-join-code-phone",
+      "mobile"
+    ],
+    [
+      "fly-friend-code-phone",
+      "mobile"
+    ],
+    [
+      "fly-following-web-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 135,
+      "order": 0,
+      "patterns": [
+        "*flytogether*",
+        "*flightshare*",
+        "*flightnearby*",
+        "*flightqr*",
+        "*flightactionspanel*",
+        "*flightsinboxandfollowing*",
+        "*qrcodecanvas*",
+        "*uitextflytogether*",
+        "*flightguesttokenstore*",
+        "*shareactionresult*"
+      ]
+    }
+  ]
+}

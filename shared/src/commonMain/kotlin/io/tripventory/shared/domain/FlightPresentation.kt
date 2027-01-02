@@ -79,13 +79,12 @@ data class FlightShareFacts(
 )
 
 object FlightShareText {
-    /** Plain text for any messenger. Never contains the user's identity, only the flight facts they typed. */
+    /** Plain text for any messenger. Never contains the user's identity or booking code, only safe flight facts. */
     fun build(facts: FlightShareFacts): String = buildString {
         append("✈ " + listOf(facts.flightNumber, "${facts.originIata} → ${facts.destinationIata}").filter { it.isNotBlank() }.joinToString("  ") + "\n")
         append("${facts.originName ?: facts.originIata} → ${facts.destinationName ?: facts.destinationIata}\n")
         append("Departs ${facts.departureLocal.replace('T', ' ')} (local)\n")
         append("Arrives ${facts.arrivalLocal.replace('T', ' ')} (local)")
-        facts.bookingCode?.let { append("\nBooking ${it}") }
     }
 }
 
@@ -146,6 +145,67 @@ object FlightCalendarFile {
             "END:VEVENT",
             "END:VCALENDAR",
         ).joinToString("\r\n", postfix = "\r\n") { fold(it) }
+    }
+
+    /** Multi-segment RFC 5545 calendar export with unique UID per leg. Honors date-only precision. */
+    fun buildMulti(items: List<Pair<FlightShareFacts, Boolean>>, generatedAt: Instant): String? {
+        if (items.isEmpty()) return null
+        val stamp = icsInstant(generatedAt.toString()) ?: return null
+        val events = mutableListOf<List<String>>()
+        for ((facts, dateOnly) in items) {
+            val event = if (dateOnly) {
+                val departure = parseDate(facts.departureLocal) ?: continue
+                val end = departure.plus(1, DateTimeUnit.DAY)
+                if (end.year !in 0..9999) continue
+                val arrival = parseDate(facts.arrivalLocal)
+                val route = "${facts.originIata} → ${facts.destinationIata}"
+                val title = listOf(facts.flightNumber, route).filter { it.isNotBlank() }.joinToString(" ")
+                listOf(
+                    "BEGIN:VEVENT",
+                    "UID:flight-${facts.flightId}@tripventory",
+                    "DTSTAMP:$stamp",
+                    "DTSTART;VALUE=DATE:${departure.toString().replace("-", "")}",
+                    "DTEND;VALUE=DATE:${end.toString().replace("-", "")}",
+                    "TRANSP:TRANSPARENT",
+                    "CLASS:PRIVATE",
+                    "SUMMARY:" + escape(title),
+                    "DESCRIPTION:" + escape(buildString {
+                        append("Historical flight; times not recorded.")
+                        arrival?.let { append("\nRecorded local arrival date: $it.") }
+                    }),
+                    "END:VEVENT",
+                )
+            } else {
+                val start = icsInstant(facts.departureInstantUtc) ?: continue
+                val end = icsInstant(facts.arrivalInstantUtc) ?: continue
+                listOf(
+                    "BEGIN:VEVENT",
+                    "UID:flight-${facts.flightId}@tripventory",
+                    "DTSTAMP:$stamp",
+                    "DTSTART:$start",
+                    "DTEND:$end",
+                    "SUMMARY:" + escape("${facts.flightNumber} ${facts.originIata} → ${facts.destinationIata}".trim()),
+                    "LOCATION:" + escape("${facts.originName ?: facts.originIata} (${facts.originIata})"),
+                    "DESCRIPTION:" + escape(buildString {
+                        append("${facts.originName ?: facts.originIata} to ${facts.destinationName ?: facts.destinationIata}")
+                        append("\nDeparts ${facts.departureLocal.replace('T', ' ')} local, arrives ${facts.arrivalLocal.replace('T', ' ')} local")
+                        facts.bookingCode?.let { append("\nBooking $it") }
+                    }),
+                    "END:VEVENT",
+                )
+            }
+            events += event
+        }
+        if (events.isEmpty()) return null
+        val lines = buildList {
+            add("BEGIN:VCALENDAR")
+            add("VERSION:2.0")
+            add("PRODID:-//Tripventory//Flight//EN")
+            add("CALSCALE:GREGORIAN")
+            events.forEach { addAll(it) }
+            add("END:VCALENDAR")
+        }
+        return lines.joinToString("\r\n", postfix = "\r\n") { fold(it) }
     }
 
     private val datePattern = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
