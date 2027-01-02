@@ -153,6 +153,19 @@ class AtlasSheetTest {
         }
     }
 
+    /** One wheel step after the other: the last finished map stays, not an older one that has already given up its pieces. */
+    @Test
+    fun aZoomRightAfterAnotherKeepsTheFinishedMap() = map(6.0, 1440, 1000, ImageBudget(48L * 1024 * 1024), { folder.resolve(it).readBytes() }, 1f) {
+        assertTrue(run { sheet().rests(camera) })
+        for (round in 1..8) for ((factor, bare) in listOf(2.0 to 0.1, 0.5 to 0.8)) {
+            camera.zoomBy(factor)
+            var worst = 0.0
+            // The next step comes as soon as the last piece is there, before the old map is put away.
+            assertTrue(run { sheet().rests(camera) || false.also { worst = maxOf(worst, uncovered()) } })
+            assertTrue(worst < bare, "round $round by $factor: $worst of the view was bare")
+        }
+    }
+
     @Test
     fun aSmallMovePaintsNothingAgain() = map(6.4, 800, 1000, ImageBudget(64L * 1024 * 1024), { folder.resolve(it).readBytes() }) {
         assertTrue(run { sheet().rests(camera) })

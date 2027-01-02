@@ -84,8 +84,10 @@ internal class AtlasSheet(private val store: AtlasStore) {
             val now = level
             if (now != null && now.side == side && now.samples == samples && now.zoom == zoom) return@collectLatest
             if (now != null && now.side == side && abs(now.zoom - zoom) < 0.5) delay(RESTS_MS)
-            if (now != null && (before == null || spots(now, camera).all { it in now.pieces })) {
-                before?.let(::releaseLevel)
+            // Only one old map stays: the one that covers more of what is seen now. The newer one wins when both cover the same.
+            val old = before
+            if (now != null && (old == null || seen(now, frame) >= seen(old, frame) * 0.999)) {
+                old?.let(::releaseLevel)
                 before = now
             } else now?.let(::releaseLevel)
             level = Level(zoom, camera.worldSizePx, side, samples)
@@ -271,6 +273,18 @@ internal class AtlasSheet(private val store: AtlasStore) {
         for (spot in order) {
             if (heldBytes + bytes <= store.sheetLimit) return
             releasePiece(old, spot)
+        }
+    }
+
+    /** How much of the view the pieces of [level] cover, as an area in widths of the world. */
+    private fun seen(level: Level, frame: AtlasFrame): Double {
+        val unit = level.side / level.world
+        val left = frame.left / frame.world
+        val top = frame.top / frame.world
+        return level.pieces.entries.sumOf { (spot, piece) ->
+            val width = minOf(left + frame.width / frame.world, (spot.column + 1) * unit) - maxOf(left, spot.column * unit)
+            val height = minOf(top + frame.height / frame.world, (spot.row + 1) * unit) - maxOf(top, spot.row * unit)
+            if (width <= 0 || height <= 0 || piece.overlay != targetOverlay) 0.0 else width * height
         }
     }
 
