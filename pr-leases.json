@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1299": {
-      "owner": "dot-c1739-film-privacy-reconcile",
-      "expectedHead": "4d4d008a0398a29558a2edfcd2c9832f1ce2dbfd",
-      "baseHead": "abd46d743ec58bb2019127ba9fb911107f4f2cd6",
-      "leaseUntil": "2027-01-02T16:44:42.942Z"
-    }
-  }
+  "leases": {}
 }
