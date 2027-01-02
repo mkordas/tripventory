@@ -3,6 +3,7 @@
 
 check <image>         ask the real database server, through a revision without traffic, whether the cutover can work
 activate <image>      check, close the service, stop it, copy the database, activate once, restart without approval, open
+ordinary              before an ordinary deployment: stop if an earlier step did not end
 recover               after a failed, cancelled or lost activation: open again with the version the database proves
 restore-backup        after a finished cutover: ask first whether the copy can come back, then put the copy and the previous version back; later writes are set aside
 drop-backup           remove the private copy of the database, which stays on the database server until then
@@ -200,7 +201,7 @@ def attempt(run, sleep, *flags, times=3):
 
 
 def complete(run, sleep, previous):
-    attempt(run, sleep, f"--remove-env-vars={PREVIOUS}", f"--update-env-vars={BEFORE}={previous}", f"--update-labels={LABEL}={EDITION}", READY)
+    attempt(run, sleep, f"--remove-env-vars={PREVIOUS},{BACKUP}", f"--update-env-vars={BEFORE}={previous}", f"--update-labels={LABEL}={EDITION}", READY)
     reopen(run, sleep)
 
 
@@ -248,12 +249,13 @@ def go_back(run, sleep, previous):
 
 
 def proved_complete(run, sleep, image):
-    """Two starts that exclude each other: one needs the completed cutover, the other needs that nothing was committed."""
+    """Two starts that exclude each other: one needs the completed cutover, the other needs that nothing was committed.
+    Both decide before Flyway, so a wrong guess never migrates a database that the previous version still has to open."""
     for _ in range(3):
-        if starts(run, f"--image={image}", "--scaling=auto", ORDINARY, STEADY):
-            return True
         if starts(run, f"--image={image}", "--scaling=auto", f"--remove-env-vars={APPROVED}", f"--update-env-vars={BACKUP}=prove-pending", PLAIN):
             return False
+        if starts(run, f"--image={image}", "--scaling=auto", f"--remove-env-vars={APPROVED}", f"--update-env-vars={BACKUP}=prove-complete", STEADY):
+            return True
         sleep(30)
     raise ValueError("The state of the database is not proved. The service stays closed. Start this workflow with identity_cutover=recover")
 
@@ -278,6 +280,10 @@ def restore_backup(run=gcloud, sleep=time.sleep, read=fetch):
     before, image = setting(service, BEFORE), container(service)["image"]
     if not activated(service) or not before or setting(service, PREVIOUS) or not is_open(service) or not newest_has_traffic(service):
         raise ValueError("There is no finished cutover with a copy to go back to")
+    try:
+        run("artifacts", "docker", "images", "describe", before, "--format=value(image_summary.digest)", output=True)
+    except subprocess.CalledProcessError:
+        raise ValueError("The image of the previous version is not there. The service was open all the time") from None
     missing = ask("check-restore", image, run, sleep, read)["missing"]
     if missing:
         raise ValueError("The copy cannot come back: " + ", ".join(missing) + ". The service was open all the time")
@@ -302,13 +308,20 @@ def drop_backup(run=gcloud, sleep=time.sleep):
         attempt(run, sleep, f"--remove-env-vars={BACKUP}")
 
 
+def ordinary(run=gcloud):
+    """An ordinary deployment would keep the settings of an interrupted run."""
+    service = describe(run)
+    if setting(service, BACKUP) or setting(service, PREVIOUS):
+        raise ValueError("An earlier cutover step did not end. Start this workflow with identity_cutover=recover")
+
+
 def main(args):
     if len(args) == 2 and args[0] in ("check", "activate"):
         {"check": check, "activate": activate}[args[0]](args[1])
-    elif len(args) == 1 and args[0] in ("recover", "restore-backup", "drop-backup"):
-        {"recover": recover, "restore-backup": restore_backup, "drop-backup": drop_backup}[args[0]]()
+    elif len(args) == 1 and args[0] in ("ordinary", "recover", "restore-backup", "drop-backup"):
+        {"ordinary": ordinary, "recover": recover, "restore-backup": restore_backup, "drop-backup": drop_backup}[args[0]]()
     else:
-        raise ValueError("use check <image>, activate <image>, recover, restore-backup or drop-backup")
+        raise ValueError("use check <image>, activate <image>, ordinary, recover, restore-backup or drop-backup")
 
 
 if __name__ == "__main__":

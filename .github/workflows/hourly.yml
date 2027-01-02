@@ -144,6 +144,7 @@ jobs:
             python3 deploy/test/identity_cutover.py "$CUTOVER" "$image"
             if [[ "$CUTOVER" == check ]]; then exit 0; fi
           else
+            python3 deploy/test/identity_cutover.py ordinary
             gcloud run services update tripventory-test --project="$PROJECT" --region="$REGION" --image="$image" \
               --remove-env-vars=TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_APPROVED \
               --startup-probe='httpGet.path=/actuator/health/readiness,httpGet.port=8080,periodSeconds=10,timeoutSeconds=5,failureThreshold=24' --quiet

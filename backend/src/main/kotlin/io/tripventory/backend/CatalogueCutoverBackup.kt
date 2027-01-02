@@ -41,6 +41,8 @@ internal class CatalogueCutoverBackup : ApplicationContextInitializer<Configurab
                 backup.requirePending()
                 answerHealthOnly(port(env))
             }
+            // Before Flyway, so a database without the cutover stays as it is for the previous version.
+            "prove-complete" -> backup.requireComplete()
             else -> error("Unknown catalogue cutover backup mode")
         }
     }
@@ -190,6 +192,8 @@ internal class DatabaseCopy(url: String, private val user: String, private val p
         check(!connect(source.database).use(::activated)) { "The edition is active" }
         log.info("$LOG the edition is not active")
     }
+
+    fun requireComplete() = check(connect(source.database).use(::activated)) { "The edition is not active" }
 
     /**
      * The way back after a finished cutover: the copy becomes the database again. Both names change in one transaction, and a

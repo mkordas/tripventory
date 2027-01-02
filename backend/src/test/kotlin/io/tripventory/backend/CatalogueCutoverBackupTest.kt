@@ -36,12 +36,14 @@ class CatalogueCutoverBackupTest {
         assertEquals(3, open(copied).use { it.number("SELECT count(*) FROM trip_note") })
         assertThrows(IllegalStateException::class.java) { copy.drop() }
         copy.requirePending()
+        assertThrows(IllegalStateException::class.java) { copy.requireComplete() }
 
         // After the cutover a restarted instance must not replace the copy from before it.
         open().use { it.run("CREATE TABLE catalogue_identity_cutover(edition text); INSERT INTO catalogue_identity_cutover VALUES ('x'); DELETE FROM trip_note") }
         copy.create()
         assertEquals(3, open(copied).use { it.number("SELECT count(*) FROM trip_note") })
         assertThrows(IllegalStateException::class.java) { copy.requirePending() }
+        copy.requireComplete()
         copy.drop()
         assertEquals(0, open().use { it.number("SELECT count(*) FROM pg_database WHERE datname = '${copy.name}'") })
         open().use { it.run("DROP TABLE trip_note, catalogue_identity_cutover") }

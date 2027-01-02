@@ -24,6 +24,7 @@ class Cloud:
     `late` after they took effect. gcloud also reports an error for every change while the newest revision is a broken one."""
     def __init__(self, live=None, fail=(), commits=True, late=False, copy=True):
         self.late, self.ready, self.copy = late, True, copy
+        self.later_migration, self.migrated, self.images = False, False, {"old", "new"}
         self.live, self.fail, self.commits = live or service(), set(fail), commits
         self.changes, self.committed, self.serving, self.newest = [], False, "old", "old"
 
@@ -39,6 +40,10 @@ class Cloud:
     def __call__(self, *args, output=False):
         if args[:3] == ("run", "services", "describe"):
             return json.dumps(self.live)
+        if args[0] == "artifacts":
+            if args[4] not in self.images:
+                raise subprocess.CalledProcessError(1, "gcloud")
+            return "digest"
         if args[0] == "logging":
             return "x IllegalStateException: Catalogue cutover blocked: reference in visit_episode\nIllegalStateException: secret\n"
         flags = [a for a in args if a.startswith("--") and not a.startswith(("--region", "--quiet", "--startup"))]
@@ -88,7 +93,7 @@ class Cloud:
     def start(self, env):
         if self.image() == "old":
             # The live version cannot start on a database after the cutover.
-            works = not self.committed
+            works = not self.committed and not self.migrated
         elif env.get(c.BACKUP) == "prove-pending":
             works = not self.committed
         elif env.get(c.BACKUP) in ("check", "check-restore"):
@@ -96,7 +101,11 @@ class Cloud:
         elif env.get(c.BACKUP) == "restore":
             works = self.copy
             self.committed = self.committed and not self.copy
+        elif env.get(c.BACKUP) == "prove-complete" and not self.committed:
+            works = False
         else:
+            # Flyway runs before the guard. A later version may bring a migration that the previous one refuses.
+            self.migrated = self.migrated or (self.later_migration and not self.committed)
             self.committed = self.committed or (env.get(c.APPROVED) == "true" and self.commits)
             works = self.committed
         if works:
@@ -144,7 +153,7 @@ class CutoverTest(unittest.TestCase):
             ["--to-latest"], [f"--remove-tags={c.TAG}"],
             ["--ingress=internal"], ["--scaling=0"],
             ["--image=new", "--scaling=auto", f"--update-env-vars={c.APPROVED}=true,{c.BACKUP}=create,{c.PREVIOUS}=old"],
-            [c.ORDINARY], [f"--remove-env-vars={c.PREVIOUS}", f"--update-env-vars={c.BEFORE}=old", f"--update-labels={c.LABEL}={c.EDITION}"],
+            [c.ORDINARY], [f"--remove-env-vars={c.PREVIOUS},{c.BACKUP}", f"--update-env-vars={c.BEFORE}=old", f"--update-labels={c.LABEL}={c.EDITION}"],
             ["--scaling=auto"], ["--ingress=all"]], cloud.changes)
         self.assertEqual([330], waits)
         self.assertTrue(cloud.open() and cloud.serving == "new")
@@ -225,7 +234,7 @@ class CutoverTest(unittest.TestCase):
                 for second in range(first, 18):
                     with self.subTest(copy=copy, late=late, fail=(first, second)):
                         cloud = self.finished(copy=copy)
-                        cloud.fail, cloud.late = {first, second}, late
+                        cloud.fail, cloud.late, cloud.later_migration = {first, second}, late, True
                         try:
                             c.restore_backup(cloud, lambda _: None, lambda _: {"missing": []})
                         except (ValueError, subprocess.CalledProcessError):
@@ -264,8 +273,21 @@ class CutoverTest(unittest.TestCase):
             c.restore_backup(cloud, lambda _: None, lambda _: {"missing": ["the copy"]})
         self.assertFalse(any("--ingress=internal" in change for change in cloud.changes))
         self.assertTrue(cloud.open() and cloud.serving == "new" and c.newest_has_traffic(cloud.live))
+        cloud = self.finished()
+        cloud.images = {"new"}
+        for live in (cloud, Cloud()):
+            live.changes.clear()
+            with self.assertRaises(ValueError):
+                c.restore_backup(live, lambda _: None, lambda _: {"missing": []})
+            self.assertEqual([], live.changes)
+
+    def test_an_ordinary_deployment_waits_until_an_interrupted_step_is_cleaned_up(self):
+        cloud = self.finished()
+        c.ordinary(cloud)
+        c.ordinary(Cloud())
+        cloud.apply([f"--update-env-vars={c.BACKUP}=check-restore,{c.PREVIOUS}=new"])
         with self.assertRaises(ValueError):
-            c.restore_backup(Cloud(), lambda _: None)
+            c.ordinary(cloud)
 
     def test_nothing_changes_when_closing_would_not_stop_every_writer_or_an_earlier_run_is_open(self):
         busy = service(annotations={"run.googleapis.com/minScale": "1"})
