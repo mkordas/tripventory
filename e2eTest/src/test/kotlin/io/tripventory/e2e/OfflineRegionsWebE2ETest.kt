@@ -197,6 +197,41 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `a busy map relay preserves downloaded tiles and offers explicit resume`() = withFailureArtifact {
+        // Loopback-only generated tiles: this exercises the real browser manager, store and row,
+        // not an HTTP relay. The verified reader's 503/Retry-After contract has separate JVM tests.
+        openMap(remaining = 6, then = "relay-paused")
+        openList()
+        act("save")
+        assertThat(failure).containsText("Map downloads are temporarily busy. Saved tiles are kept. Resume in a little while.", READY)
+        assertThat(status).containsText("Paused")
+        assertThat(page.locator("#offline-region-resume-$HERE")).isVisible()
+        val partial = (onTileStore("return keys;") as List<*>).toSet()
+        assertTrue(partial.isNotEmpty(), "A relay pause must retain the already saved tiles")
+        failure.scrollComposeIntoView()
+        captureEvidence("offline-regions-relay-paused-phone")
+
+        closeList()
+        map.scrollComposeIntoView()
+        assertTrue(savedMapFraction() < 0.05, "A partly saved country must not be drawn")
+        // Restore service without automatically resuming the existing download.
+        supply(remaining = 1_000)
+        openList()
+        assertThat(status).containsText("Paused")
+        assertEquals(partial, (onTileStore("return keys;") as List<*>).toSet())
+        act("resume")
+        assertThat(status).containsText("available until", READY)
+        assertThat(failure).hasCount(0)
+        val complete = (onTileStore("return keys;") as List<*>).toSet()
+        assertTrue(complete.containsAll(partial) && complete.size > partial.size, "Resume must preserve and complete the region")
+        closeList()
+        awaitSavedMap()
+        assertEquals(emptySet<String>(), externalHosts)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `cancelling removes the country and without a permitted source there is nothing to save`() = withFailureArtifact {
         openMap(remaining = 6, then = "hold")
         openList()
