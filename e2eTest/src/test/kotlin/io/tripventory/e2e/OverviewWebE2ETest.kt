@@ -1132,8 +1132,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 "The full card must clear the navigation")
             if (width == 390) captureEvidence("rarest-airport-country-phone", stable = true)
             else captureEvidence("rarest-airport-country-wide", stable = true)
-            row.clickComposeInMainList(browserBottomInset = bottomInset,
-                minimumStableMillis = 350L)
+            // Revalidate the actual painted geometry before the one physical
+            // click. A fully framed card does not need a forced list move that
+            // can fail at the end of the scroll range.
+            row.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = bottomInset,
+                minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+            val hit = row.requireStablePaintedBounds(browserBottomInset = bottomInset, verticalInset = 12.0,
+                minimumTargetHeight = 87.0)
+            assertTrue(row.isEnabled())
+            page.mouse().click(hit.x + hit.width / 2.0, hit.y + hit.height / 2.0)
             page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
             page.locator("#entity-back").waitFor()
         }
@@ -1301,15 +1308,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         val flights = page.locator("#overview-stats-flights")
         assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
-        // A transient offline-copy notice can move the period strip after semantic
-        // geometry has settled. Admit a single pointer click on the painted chip.
         val more = page.locator("#overview-period-more")
-        more.scrollComposeInMainList(minimumStableMillis = 350L)
         assertThat(more).containsText("More")
         check(more.isEnabled()) { "Overview period chip is disabled" }
-        val box = more.requireStablePaintedBounds(
-            verticalInset = 0.0, minimumTargetHeight = 47.5, allowStableNotice = true,
-        )
+        // A late layout shift can leave the semantic mirror below the real period chip.
+        // At the top of the list an upward rebind cannot move any painted pixels;
+        // scroll down into the list first, then let the existing shelf gate reframe
+        // the exact More chip. Never click the stale rectangle or retry the selection.
+        val box = more.requirePaintedShelfAction(labelColor = 0xC2C9DA, outlined = true,
+            fillColor = 0x202A3C, scrollTowardShelf = 1.0)
         page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
         page.locator("#overview-period-sheet").waitFor()
         val selected = page.waitForResponse({ response ->
@@ -1513,13 +1520,32 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val browser = checkNotNull(page.viewportSize())
         val bottomInset = if (browser.width < 600) 88.0 else 0.0
         tile.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
-        val frame = checkNotNull(tile.boundingBox(Locator.BoundingBoxOptions().setTimeout(1000.0)))
-        val list = checkNotNull(page.locator("#main-scroll-list").boundingBox(Locator.BoundingBoxOptions().setTimeout(1000.0)))
-        assertTrue(frame.width > 0 && frame.height > 0 &&
-            frame.x >= maxOf(0.0, list.x) && frame.y >= maxOf(0.0, list.y) &&
-            frame.x + frame.width <= minOf(browser.width.toDouble(), list.x + list.width) &&
-            frame.y + frame.height <= minOf(browser.height - bottomInset, list.y + list.height),
-            "The live flight count must be fully inside the main viewport")
+        // The slow hosted browser resolved this visible tile but timed out in
+        // a second independent one-second boundingBox RPC. Recheck the complete
+        // real target and clipping pane in one layout read, not stale coordinates.
+        page.waitForCondition {
+            try {
+                tile.evaluate(
+                    """
+                    (element, bottomInset) => {
+                        if (!element.isConnected || element.ownerDocument.defaultView !== window.top) return false;
+                        const panes = element.getRootNode().querySelectorAll('#main-scroll-list');
+                        if (panes.length !== 1) return false;
+                        const visible = n => n.isConnected && n.getClientRects().length > 0 &&
+                            getComputedStyle(n).visibility === 'visible' &&
+                            !n.closest('[inert], [aria-hidden=true]');
+                        if (!visible(element) || !visible(panes[0])) return false;
+                        const a = element.getBoundingClientRect(), b = panes[0].getBoundingClientRect();
+                        return [a.x,a.y,a.width,a.height,b.x,b.y,b.width,b.height,innerWidth,innerHeight].every(Number.isFinite) &&
+                            a.width > 0 && a.height > 0 && b.width > 0 && b.height > 0 &&
+                            a.x >= Math.max(0,b.x) && a.y >= Math.max(0,b.y) &&
+                            a.right <= Math.min(innerWidth,b.right) && a.bottom <= Math.min(innerHeight-bottomInset,b.bottom);
+                    }
+                    """.trimIndent(),
+                    bottomInset, Locator.EvaluateOptions().setTimeout(3000.0),
+                ) == true
+            } catch (_: com.microsoft.playwright.TimeoutError) { false }
+        }
         assertThat(tile).isVisible()
         assertThat(tile).hasAttribute("aria-label", "Flights flown, All time: 1")
         assertThat(page.locator("#first-atlas-import, #first-atlas-skip")).hasCount(0)
@@ -1651,7 +1677,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         fun awaitCommittedCopy(after: Int, expectedFlights: Int): String {
             try {
-                page.waitForCondition { committedManifests() > after }
+                page.waitForFunction("after => window.overviewQuotaAudit.committedManifests > after", after,
+                    Page.WaitForFunctionOptions().setTimeout(30000.0)).dispose()
             } catch (failure: com.microsoft.playwright.TimeoutError) {
                 // Diagnose which real publication boundary was reached, without
                 // logging any payload, generation identifiers, or account data.
@@ -1905,7 +1932,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#home-sights-browse-all")).hasAccessibleName(
             Pattern.compile("^Top Sights Collection\\s+1 / [0-9,]+ visited$")
         )
-        page.locator("#atlas-layers").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#atlas-layers").clickPaintedAtlasLayers()
         val landmarks = page.locator("#atlas-layer-SIGHTS")
         assertThat(landmarks).containsText("Collected landmarks")
         assertThat(landmarks).hasAttribute("aria-selected", "true")
@@ -1914,7 +1941,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(routes).hasAttribute("aria-selected", "false")
         routes.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasAttribute("aria-selected", "true")
-        page.locator("#atlas-layers").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#atlas-layers").clickPaintedAtlasLayers()
         landmarks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")

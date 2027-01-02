@@ -485,12 +485,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
             request.method() == "GET" && java.net.URI.create(request.url()).path == membersPath &&
                 parameters(request.url()) == (mapOf("filter" to "ALL", "limit" to "30") +
                     if (cursor == null) emptyMap() else mapOf("cursor" to cursor))
+
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
-        // The collection chooser follows an asynchronously painted shelf. A stale
-        // canvas coordinate can close the chooser by selecting a different set.
-        parks.scrollComposeInMainList(minimumStableMillis = 350L)
+        parks.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
         val initial = page.waitForResponse({ matches(it.request(), null) }) {
-            parks.clickPaintedControl("main-scroll-list", reframeOnShift = true)
+            parks.clickPaintedControl("main-scroll-list", reframeMainList = true, nationalParksLayoutWitness = true)
         }
         assertTrue(initial.ok(), "The first page of National Parks must load")
         assertEquals(200, initial.status())
@@ -498,16 +497,20 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertEquals(30, initialPage.getAsJsonArray("items").size())
         val firstCursor = initialPage.get("nextCursor").asString
         assertTrue(firstCursor.isNotBlank())
-        assertThat(page.locator("#collection-picker")).containsText("National Parks")
-        parks.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        val selected = page.locator("#collection-picker")
-        assertThat(selected).containsText("National Parks & Nature Reserves")
+        parks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
+        assertThat(page.locator("#collection-picker")).containsText("National Parks & Nature Reserves")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
         assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest"))).hasCount(1)
         val firstPark = memberIdentity(rows.first())
-        val nextMembers = page.locator("#collection-more-members")
-        val previousMembers = page.locator("#collection-previous-members")
+        val firstParkId = requireNotNull(rows.first().getAttribute("id"))
+            .removePrefix("collection-member-row-").removeSuffix("-published")
+        assertEquals(initialPage.getAsJsonArray("items")[0].asJsonObject.get("geoEntityId").asString, firstParkId)
+        page.waitForCondition { page.evaluate("() => !window.__tripventoryNationalParksChoiceLayout") == true }
+        val next = page.locator("#collection-more-members")
+        val previous = page.locator("#collection-previous-members")
+        assertThat(previous).isDisabled()
         fun clickPager(control: Locator, right: Boolean) {
             val list = page.locator("#main-scroll-list")
             fun matchesFrame(frame: ByteArray, target: com.microsoft.playwright.options.BoundingBox): Boolean {
@@ -557,9 +560,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 val x = before.x + before.width / 2.0
                 val y = before.y + before.height / 2.0
                 page.mouse().move(x, y)
-                // Once the pointer is seated, no helper may move it to the gutter.
-                val after = try { painted(reframe = false) }
-                    catch (_: com.microsoft.playwright.TimeoutError) { return@repeat }
+                // After pointer seating a reframe could move the pointer to the
+                // gutter even if the final geometry happens to be unchanged.
+                val after = try { painted(reframe = false) } catch (_: com.microsoft.playwright.TimeoutError) {
+                    return@repeat
+                }
                 val current = requireNotNull(control.boundingBox())
                 if (kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
                     kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0 &&
@@ -580,7 +585,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             error("Collection pager kept moving after pointer seating; refusing to click another control")
         }
 
-        var rejectedPath: String? = null
+        var rejectedUrl: String? = null
         val observed = mutableListOf<Pair<String?, Int>>()
         val responses = mutableListOf<com.microsoft.playwright.Response>()
         page.onResponse { response ->
@@ -595,9 +600,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 }
             }
         }
-        page.route(Pattern.compile(".*/api/v1/collections/[^/]+/members[?].*")) { route ->
-            if (rejectedPath == null && matches(route.request(), firstCursor)) {
-                rejectedPath = route.request().url()
+        // Canonical UUID only; the Java regex crosses the Playwright JS driver.
+        page.route(Pattern.compile(".*/api/v1/collections/$collectionId/members[?].*")) { route ->
+            if (rejectedUrl == null && matches(route.request(), firstCursor)) {
+                rejectedUrl = route.request().url()
+                expectedBadRequestResourceUrls += requireNotNull(rejectedUrl)
                 route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(400).setContentType("application/problem+json")
                     .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
@@ -606,20 +613,17 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
-        clickPager(nextMembers, right = true)
-        // Observe the actual successful restart response for the rejected collection,
-        // not just the request being issued while the old rows are still painted.
+        clickPager(next, right = true)
         page.waitForCondition { observed.size >= 2 }
         assertEquals(listOf(firstCursor to 400, null to 200), observed)
-        assertTrue(rejectedPath != null, "A real cursor request must have been rejected")
-        assertThat(selected).containsText("National Parks & Nature Reserves")
+        assertTrue(rejectedUrl != null, "A real cursor request must have been rejected")
+        assertThat(page.locator("#collection-picker")).containsText("National Parks & Nature Reserves")
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
-        assertThat(previousMembers).isDisabled()
-        assertThat(nextMembers).isEnabled()
-        // The rejected request is deliberate; do not hide any other browser errors.
-        consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
-        clickPager(nextMembers, right = true)
+        assertThat(previous).isDisabled()
+        assertThat(next).isEnabled()
+        assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
+        clickPager(next, right = true)
         page.waitForCondition { responses.size >= 3 }
         val second = responses[2]
         assertTrue(matches(second.request(), firstCursor))
@@ -627,8 +631,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertEquals(2, JsonParser.parseString(second.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(rows).hasCount(2)
         assertThat(rows.first()).not().hasAttribute("id", firstPark)
-        assertThat(nextMembers).isDisabled()
-        clickPager(previousMembers, right = false)
+        assertThat(next).isDisabled()
+        assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
+        clickPager(previous, right = false)
         page.waitForCondition { responses.size >= 4 }
         val returned = responses[3]
         assertTrue(matches(returned.request(), null))
@@ -636,9 +641,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertEquals(30, JsonParser.parseString(returned.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
-        assertThat(previousMembers).isDisabled()
-        assertEquals(listOf(firstCursor to 400, null to 200, firstCursor to 200, null to 200), observed)
+        assertThat(previous).isDisabled()
         assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
+        assertEquals(listOf(firstCursor to 400, null to 200, firstCursor to 200, null to 200), observed)
+        assertTrue(pageErrors.isEmpty(), "Cursor recovery must not produce an uncaught page error")
     }
 
     @Test
@@ -668,10 +674,17 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // Expansion is local UI state and the remount must not race a conditional toggle.
         page.reload()
         assertThat(progress).containsText("1 / 250", progressTimeout)
+        // Reload reapplies the same Collections hash. The persisted progress
+        // may mount before the route's delayed anchor scroll has settled.
         waitForCollectionsAnchor(page)
+        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(toggle).hasAttribute("aria-label", "Show items")
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
+        // The persisted list offset may arrive after the initial scroll and semantics.
+        // Keep framing and paint confirmation within the same bounded admission.
         toggle.clickWorldSetToggle()
+        assertThat(toggle).hasAttribute("aria-label", "Hide items")
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,
             com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
@@ -795,9 +808,42 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // actual painted region. Scroll the real list, require the primary label
         // ink in the option, then make one physical click and prove the exact write.
         fun painted() = option.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0)
+        val search = page.locator("#collection-place-search")
+        // The last failed trace repeatedly accepted a clipped rectangle at y=696,
+        // while the actual collection had moved to the bottom of the full viewport.
+        // Verify the exact option inside its painted collection card, including the
+        // wide search field immediately preceding the results. A generic blue label
+        // on a different shelf is not sufficient evidence for a collection write.
+        fun matchesCollectionFrame(image: java.awt.image.BufferedImage, target: PaintBounds,
+                                   anchor: com.microsoft.playwright.options.BoundingBox): Boolean {
+            fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+                kotlin.math.abs((rgb shr shift and 255) - (expected shr shift and 255)) <= 8
+            }
+            fun crop(x: Double, y: Double, width: Double, height: Double): java.awt.image.BufferedImage? {
+                val left = x.toInt(); val top = y.toInt(); val w = width.toInt(); val h = height.toInt()
+                return if (left >= 0 && top >= 0 && w > 0 && h > 0 &&
+                    left + w <= image.width && top + h <= image.height - 8) image.getSubimage(left, top, w, h)
+                else null
+            }
+            val field = crop(anchor.x, anchor.y, anchor.width, anchor.height) ?: return false
+            val button = crop(target.x, target.y, target.width, target.height) ?: return false
+            if (field.width < button.width * 2 || target.y < anchor.y + anchor.height - 1.0 ||
+                kotlin.math.abs(target.x - anchor.x) > 2.0) return false
+            // The broad search pill uses surfaceContainerHigh; neither the
+            // page background nor the surrounding collection card has that fill.
+            val fieldSamples = (field.height / 4 until field.height * 3 / 4 step 3).flatMap { y ->
+                (field.width / 4 until field.width * 3 / 4 step 4).map { x -> field.getRGB(x, y) }
+            }
+            if (fieldSamples.isEmpty() || fieldSamples.count { near(it, 0x202A3C) } * 100 < fieldSamples.size * 90) return false
+            val inkRows = (button.height / 4 until button.height * 3 / 4).map { y ->
+                (button.width / 10 until button.width * 9 / 10).count { x -> near(button.getRGB(x, y), 0x879CF3) }
+            }
+            return inkRows.count { it >= 2 } >= 7 && inkRows.sum() >= maxOf(24, button.width * button.height / 125) &&
+                inkRows.none { it > button.width / 2 }
+        }
         // The implicit move in mouse.click may flush Canvas/semantics reflow.
         // Seat the pointer before the mutation and verify geometry again.
-        fun seatPointer(): PaintBounds {
+        fun clickVerifiedOption() {
             repeat(3) {
                 val candidate = painted()
                 val x = candidate.x + candidate.width / 2.0
@@ -812,19 +858,53 @@ class UnescoWebE2ETest : WebE2ESupport() {
                     kotlin.math.abs(current.width - hovered.width) < 1.0 &&
                     kotlin.math.abs(current.height - hovered.height) < 1.0) {
                     check(option.isEnabled() && option.innerText().contains(name))
-                    return hovered
+                    val anchor = requireNotNull(search.boundingBox())
+                    val latest = requireNotNull(option.boundingBox())
+                    if (kotlin.math.abs(latest.x - hovered.x) >= 1.0 || kotlin.math.abs(latest.y - hovered.y) >= 1.0 ||
+                        kotlin.math.abs(latest.width - hovered.width) >= 1.0 || kotlin.math.abs(latest.height - hovered.height) >= 1.0) return@repeat
+                    // Obtain the full CSS viewport as the final real paint witness.
+                    // There is no browser RPC or artifact I/O between that witness
+                    // and the sole pointer down/up sequence.
+                    val frame = page.screenshot(Page.ScreenshotOptions()
+                        .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0))
+                    val image = javax.imageio.ImageIO.read(frame.inputStream())
+                    if (!matchesCollectionFrame(image, hovered, anchor)) {
+                        val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+                        page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+                        page.mouse().wheel(0.0, minOf(180.0, pane.height / 5.0))
+                        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                        return@repeat
+                    }
+                    try {
+                        page.mouse().down()
+                        page.mouse().up()
+                    } finally {
+                        bestEffortCapture {
+                            java.nio.file.Files.write(artifactsDirectory().resolve(currentTestName)
+                                .resolve("collection-add-before-$id.png"), frame)
+                        }
+                    }
+                    return
                 }
             }
             error("Collection add moved after pointer seating; refusing to click a different painted control")
         }
-        seatPointer()
-        val response = page.waitForResponse(
-            { it.request().method() == "PUT" && it.url().endsWith("/api/v1/collections/$collectionId/members/$id") },
-            {
-                page.mouse().down()
-                page.mouse().up()
-            },
-        )
+        // Subscribe before the potentially long paint/re-seat process, but start
+        // the response timeout only once the single verified real click is sent.
+        val responses = mutableListOf<com.microsoft.playwright.Response>()
+        val listener = java.util.function.Consumer<com.microsoft.playwright.Response> { response ->
+            if (response.request().method() == "PUT" && response.url().endsWith("/api/v1/collections/$collectionId/members/$id")) {
+                responses.add(response)
+            }
+        }
+        page.onResponse(listener)
+        val response = try {
+            clickVerifiedOption()
+            page.waitForCondition { responses.isNotEmpty() }
+            checkNotNull(responses.firstOrNull())
+        } finally {
+            page.offResponse(listener)
+        }
         assertEquals(204, response.status(), "Adding the exact catalogue member must succeed")
         option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val member = page.locator("[id=collection-member-row-$id], [id=collection-member-row-$id-published]")
@@ -907,7 +987,30 @@ class UnescoWebE2ETest : WebE2ESupport() {
         newCollection.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Spring city landmarks")
-        val collectionId = createCollectionByClick()
+        fun isInitialMemberPage(response: com.microsoft.playwright.Response): Boolean =
+            response.request().method() == "GET" &&
+                java.net.URI.create(response.url()).rawQuery?.split('&')?.sorted() == listOf("filter=ALL", "limit=30")
+        // Register before Create: the genuine first member read can complete immediately after POST.
+        val initialReads = mutableListOf<com.microsoft.playwright.Response>()
+        val initialListener = java.util.function.Consumer<com.microsoft.playwright.Response> { response ->
+            if (isInitialMemberPage(response) &&
+                java.net.URI.create(response.url()).path.matches(Regex("/api/v1/collections/[0-9a-f-]+/members"))) {
+                initialReads += response
+            }
+        }
+        page.onResponse(initialListener)
+        val created = page.waitForResponse({ response ->
+            response.request().method() == "POST" && java.net.URI.create(response.url()).path == "/api/v1/collections"
+        }) { page.locator("#collection-create").clickCompose() }
+        assertEquals(201, created.status())
+        val collectionId = java.util.UUID.fromString(JsonParser.parseString(created.text()).asJsonObject.get("id").asString).toString()
+        val membersPath = "/api/v1/collections/$collectionId/members"
+        page.waitForCondition { initialReads.any { java.net.URI.create(it.url()).path == membersPath } }
+        page.offResponse(initialListener)
+        val emptyPage = initialReads.first { java.net.URI.create(it.url()).path == membersPath }
+        assertEquals(200, emptyPage.status())
+        assertEquals(0, JsonParser.parseString(emptyPage.text()).asJsonObject.getAsJsonArray("items").size())
+        assertThat(page.locator("#collection-picker")).containsText("Spring city landmarks")
         val search = page.locator("#collection-place-search")
         assertThat(search).isEnabled()
         val rows = page.locator("[id^=collection-member-row-]")
@@ -916,8 +1019,32 @@ class UnescoWebE2ETest : WebE2ESupport() {
             "Eiffel Tower" to "e2a21283-f9b7-26e7-864c-b426d39a2a7e",
         )
         places.forEachIndexed { index, (name, id) ->
-            addCollectionMember(collectionId, name, id)
+            page.fillCompose("Add a place", name)
+            val option = page.locator("#collection-add-$id")
+            assertThat(option).containsText(name)
+            option.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
+            // Stable mirror coordinates can point at an entirely different painted row.
+            // Reframe the fixed public option using the actual Compose layout witness.
+            val memberPage = page.waitForResponse({ response ->
+                isInitialMemberPage(response) && java.net.URI.create(response.url()).path == membersPath
+            }) {
+                val write = page.waitForResponse({ response ->
+                    response.request().method() == "PUT" && java.net.URI.create(response.url()).path == "$membersPath/$id"
+                }) {
+                    option.clickPaintedControl("main-scroll-list", reframeMainList = true, seasonalOptionLayoutWitness = true)
+                }
+                assertEquals(204, write.status())
+            }
+            assertEquals(200, memberPage.status())
+            val items = JsonParser.parseString(memberPage.text()).asJsonObject.getAsJsonArray("items")
+            assertEquals(index + 1, items.size())
+            assertEquals(places.take(index + 1).map { it.second }.toSet(),
+                items.map { it.asJsonObject.get("geoEntityId").asString }.toSet())
+            option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
             assertThat(rows).hasCount(index + 1)
+            assertThat(page.locator("#collection-member-row-$id, #collection-member-row-$id-published")).hasCount(1)
+            assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
+            page.waitForCondition { page.evaluate("(id) => !window.__tripventorySeasonalCollectionOptionLayout?.[id]", id) == true }
         }
         val strip = page.locator("#collection-timing-strip")
         val overlap = page.locator("#collection-timing-overlap")
@@ -1012,10 +1139,43 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(mixed).hasCount(0)
         val card = page.locator("#world-set-unesco-heritage")
         fun expandCategory() {
-            // Geometry-only settling can still hit stale Compose accessibility
-            // coordinates while the collection canvas is remeasuring. Use the
-            // same actual painted-control witness as the bounded-member test.
-            toggle.clickWorldSetToggle()
+            toggle.scrollComposeInMainList(minimumStableMillis = 350L)
+            assertThat(toggle).hasAttribute("aria-label", "Show items")
+            // A generic painted rectangle is not a disclosure witness. Require
+            // the actual downward chevron, then let pointer entry settle before
+            // one physical press. The failing trace used an instantaneous click
+            // at the correct final (painted) coordinates without pointer seating.
+            val target = toggle.seatPaintedControl { image ->
+                val w = image.width
+                val h = image.height
+                val ink = buildList {
+                    for (y in h * 3 / 10 until h * 7 / 10) for (x in w * 3 / 10 until w * 7 / 10) {
+                        val rgb = image.getRGB(x, y)
+                        if (minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145) {
+                            add(x to y)
+                        }
+                    }
+                }
+                if (ink.size < maxOf(10, w * h / 150)) false else {
+                    val top = ink.minOf { it.second }
+                    val bottom = ink.maxOf { it.second }
+                    val middle = (top + bottom) / 2
+                    fun span(points: List<Pair<Int, Int>>) =
+                        if (points.isEmpty()) 0 else points.maxOf { it.first } - points.minOf { it.first } + 1
+                    val across = span(ink)
+                    across in maxOf(5, w / 8)..w / 2 &&
+                        bottom - top + 1 in maxOf(3, h / 12)..h / 3 &&
+                        span(ink.filter { it.second <= middle }) >=
+                        span(ink.filter { it.second > middle }) + maxOf(2, w / 20)
+                }
+            }
+            assertThat(toggle).hasAttribute("aria-label", "Show items")
+            // 100ms is the physical press duration, not an application-state wait.
+            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
+                com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+            // One explicit click must actually change the disclosure state;
+            // never retry the click or infer expansion from a later filter.
+            assertThat(toggle).hasAttribute("aria-label", "Hide items")
             mixed.waitFor()
         }
         if (evidenceRequested("unesco-summary-wide")) {

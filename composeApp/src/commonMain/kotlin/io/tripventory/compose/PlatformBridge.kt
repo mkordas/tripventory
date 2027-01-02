@@ -4,7 +4,6 @@ package io.tripventory.compose
 expect fun platformRouteHash(): String
 
 internal expect fun platformNeedsOverviewSemanticsRebind(): Boolean
-
 /** Check the browser scroll mirror: null when it has not yet settled. Only a verified
  * current return may request repair of a stale native origin; never move the Compose list. */
 internal expect fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double, repair: Boolean = false): Boolean?

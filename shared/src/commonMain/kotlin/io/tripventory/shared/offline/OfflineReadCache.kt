@@ -278,11 +278,12 @@ class OfflineReadCache(
     suspend fun grantWrappedAchievements(attempt: Long, fresh: AchievementsDto): Boolean =
         grantRecordSource(KEY_WRAPPED_ACHIEVEMENTS, attempt, AchievementsDto.serializer(), fresh)
 
-    suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto): Boolean =
-        grantRecordSource(KEY_RAREST_FINDS, attempt, RarestFindsCacheDto.serializer(), fresh)
+    suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto): Boolean = grantRarestFinds(attempt, fresh) { true }
 
-    private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T,
-        stillCurrent: () -> Boolean = { true }): Boolean {
+    suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto, stillCurrent: () -> Boolean): Boolean =
+        grantRecordSource(KEY_RAREST_FINDS, attempt, RarestFindsCacheDto.serializer(), fresh, stillCurrent)
+
+    private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T, stillCurrent: () -> Boolean = { true }): Boolean {
         val epoch = cacheEpoch
         currentCoroutineContext().ensureActive()
         if (!stillCurrent() || cacheEpoch != epoch || !currentPrivateRead(key, attempt)) return false
@@ -419,19 +420,14 @@ class OfflineReadCache(
                         (scope == KEY_VISIT_TIMELINE && visitTimelineRecovery == null) ||
                         (scope in RECORD_RECOVERY_SCOPES && recordRecovery == null) ||
                         (scope in FLIGHT_RECOVERY_SCOPES && flightRecovery == null))) return@withLock false
-                // Retire derived Worldmark facts before reauthorization.
-                if (allowed && privateReadDenied(scope) && scope in WORLDMARK_EVIDENCE_SCOPES) {
-                    val retired = try {
-                        withTimeoutOrNull(2_000L) {
-                            retireWorldmarkAggregate()
-                        } == true
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (_: Throwable) { false }
-                    currentCoroutineContext().ensureActive()
-                    if (!retired || cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return@withLock false
-                }
-                // Keep the denial until the typed replacement is durable.
+                if (allowed && privateReadDenied(scope) && !retireDerivedBeforeGrant(
+                        scope in WORLDMARK_EVIDENCE_SCOPES, scope in MAPPA_EVIDENCE_SCOPES,
+                        scope in MAPPA_OWN_SCOPES, ::retireDerivedAggregate, { clearLegacyDenial(scope) },
+                        { cacheEpoch == epoch && currentPrivateRead(scope, attempt) },
+                    )) return@withLock false
+                // The public guarded save stays closed while denied. Only a typed, current
+                // authoritative response may write its replacement here under the same lock.
+                // Keep the marker in force until the replacement itself is confirmed durable.
                 if (allowed && scope == KEY_COUNTRIES_PROGRESS && privateReadDenied(scope)) {
                     val fresh = countryProgress ?: return@withLock false
                     val serializer = CountryProgressDto.serializer()
@@ -472,15 +468,16 @@ class OfflineReadCache(
                     val encoded = recordRecovery ?: return@withLock false
                     val confirmed = try {
                         withTimeoutOrNull(2_000L) {
-                            persistFlightRecovery(FlightRecovery(scope, encoded)) &&
-                                currentPrivateRead(scope, attempt) && cacheEpoch == epoch &&
-                                (scope == KEY_EXPLORE_STATE || clearLegacyDenial(scope))
+                            recoveryCurrent() && currentPrivateRead(scope, attempt) && cacheEpoch == epoch &&
+                                persistFlightRecovery(FlightRecovery(scope, encoded)) &&
+                                grantCurrent() && currentPrivateRead(scope, attempt) && cacheEpoch == epoch &&
+                                (scope == KEY_EXPLORE_STATE || clearLegacyDenial(scope)) && recoveryCurrent()
                         } == true
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Throwable) { false }
                     currentCoroutineContext().ensureActive()
-                    if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return@withLock false
+                    if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || !recoveryCurrent()) return@withLock false
                 }
                 // A denied pair needs proof of both fresh sources.
                 if (allowed && scope in FLIGHT_RECOVERY_SCOPES &&
@@ -712,7 +709,7 @@ class OfflineReadCache(
     private fun legacyStorageKey(key: String): String = "tripventory.cache.$namespace.$key"
 
     private fun legacySensitiveDenials(): Set<String> = readLegacySensitiveDenials(
-        storage, namespace, FLIGHT_RECOVERY_SCOPES + KEY_COUNTRIES_PROGRESS + KEY_VISIT_TIMELINE + RECORD_RECOVERY_SCOPES + OVERVIEW_READ_SCOPE,
+        storage, namespace, FLIGHT_RECOVERY_SCOPES + KEY_COUNTRIES_PROGRESS + KEY_VISIT_TIMELINE + RECORD_RECOVERY_SCOPES + OVERVIEW_READ_SCOPE + MAPPA_EVIDENCE_SCOPES,
         FLIGHT_JOURNEY_SCOPE_PREFIX, KEY_FLIGHT_JOURNEY_MARKER_UNCERTAIN, json, denialSerializer,
     )
 
@@ -725,19 +722,9 @@ class OfflineReadCache(
         storage, namespace, scope, json, denialSerializer,
     )
 
-    /** An absent aggregate need not produce a new write. Retain the old physical bytes while
-     * denied (load/save are guarded), then retire any surviving readable representation before granting. */
-    private suspend fun retireWorldmarkAggregate(): Boolean {
-        if (storage is PlatformUnavailableStorage) return false
-        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
-        val fallback = (storage as? MigratingStorage)?.countryFallbackMarkerStorage()
-        val key = KEY_WRAPPED_ACHIEVEMENTS
-        val manifest = "tripventory.store.cache.$namespace.$key.manifest"
-        fun hasCopy(target: OfflineCacheStorage) = target.getStringOrNull(manifest) != null ||
-            target.getStringOrNull(legacyStorageKey(key)) != null
-        if (!hasCopy(primary) && (fallback == null || !hasCopy(fallback))) return true
-        return persistFlightRecovery(FlightRecovery(key, "null"))
-    }
+    private suspend fun retireDerivedAggregate(key: String): Boolean =
+        storage !is PlatformUnavailableStorage && (!hasPhysicalCopy(storage, namespace, key) ||
+            persistFlightRecovery(FlightRecovery(key, "null")))
 
     /** Verify the real current store, never a read assembled from primary and Settings chunks.
      * Retire any previously readable old payload by a confirmed tombstone, not a best-effort delete.
@@ -786,12 +773,13 @@ class OfflineReadCache(
 
     private fun recordPayloadDenied(key: String): Boolean =
         (key in RECORD_RECOVERY_SCOPES && privateReadDenied(key)) ||
-            (key == KEY_WRAPPED_ACHIEVEMENTS && WORLDMARK_EVIDENCE_SCOPES.any(::privateReadDenied))
+            (key == KEY_WRAPPED_ACHIEVEMENTS && WORLDMARK_EVIDENCE_SCOPES.any(::privateReadDenied)) ||
+            (key == KEY_MAPPA_LIFETIME && MAPPA_EVIDENCE_SCOPES.any(::privateReadDenied))
 
     // An inaccessible primary can hide a newer refusal.
     private fun unavailablePrivatePayload(key: String): Boolean =
         !privateFlightHistoryStorageAvailable && (key == KEY_COUNTRIES_PROGRESS || key in FLIGHT_SOURCE_KEYS ||
-            key == KEY_FLIGHT_BRIEFINGS || key == KEY_VISIT_TIMELINE || key == KEY_VISITS || key in RECORD_RECOVERY_SCOPES || overviewPeriodStorageKey(key))
+            key == KEY_FLIGHT_BRIEFINGS || key == KEY_VISIT_TIMELINE || key == KEY_VISITS || key in RECORD_RECOVERY_SCOPES || key == KEY_MAPPA_LIFETIME || overviewPeriodStorageKey(key))
 
     private fun overviewPayloadDenied(key: String) = overviewPeriodStorageKey(key) &&
         (privateReadDenied(OVERVIEW_READ_SCOPE) || privateReadDenied(key))
@@ -1074,6 +1062,10 @@ class OfflineReadCache(
         const val KEY_RAREST_FINDS = "overview.rarest-finds"
 
         const val KEY_OBSERVED_ELEVATIONS = "records.observed-elevations"
+        const val KEY_MAPPA_LIFETIME = "mappa.lifetime-v1"
+        private val MAPPA_OWN_SCOPES = setOf("overview-stats", "overview_stats_v3_all")
+        private val MAPPA_EVIDENCE_SCOPES = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_FLIGHT_BRIEFING_HISTORY_SCOPE, KEY_VISITS, KEY_VISIT_TIMELINE,
+            KEY_COUNTRIES_PROGRESS, KEY_ROAD_TRIPS) + MAPPA_OWN_SCOPES
 
         private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS, KEY_EXPLORE_STATE, KEY_RAREST_FINDS)
         private val WORLDMARK_EVIDENCE_SCOPES = FLIGHT_RECOVERY_SCOPES + setOf(KEY_VISITS, KEY_VISIT_TIMELINE,

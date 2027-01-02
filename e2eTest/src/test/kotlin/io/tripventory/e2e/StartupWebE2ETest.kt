@@ -151,10 +151,18 @@ class StartupWebE2ETest : WebE2ESupport() {
         val deadline = System.nanoTime() + java.time.Duration.ofSeconds(15).toNanos()
         var step = 0
         var lastBounds = "unavailable"
+        val wheel = ObservedCssWheel()
+        fun wheelFrame(state: com.google.gson.JsonObject): WheelCssFrame {
+            fun rect(value: com.google.gson.JsonElement): WheelCssRect? = value.takeIf { it.isJsonArray }
+                ?.asJsonArray?.map { it.asDouble }?.let { WheelCssRect(it[0], it[1], it[2], it[3]) }
+            val viewport = state.getAsJsonArray("viewport")
+            return WheelCssFrame(requireNotNull(rect(state.get("pane"))), viewport[0].asDouble, viewport[1].asDouble,
+                state.get("dpr").asDouble, listOf(rect(state.get("tile"))) + state.getAsJsonArray("anchors").map(::rect))
+        }
         // Sample and settle inside one browser evaluation: a locator RPC for each
         // frame can itself take seconds on a busy GPU runner. This does not change
         // the physical wheel, the required real frames, or the shared 15s budget.
-        fun settle(beforeWheel: com.google.gson.JsonObject? = null): com.google.gson.JsonObject {
+        fun settle(beforeWheel: com.google.gson.JsonObject? = null, wheelDelta: Double = 0.0): com.google.gson.JsonObject {
             val remainingMs = (deadline - System.nanoTime()).coerceAtLeast(0L) / 1_000_000.0
             check(remainingMs > 0.0) { "Overview geometry did not settle: $lastBounds" }
             // Playwright's Java object-map bridge does not preserve a null map
@@ -162,6 +170,7 @@ class StartupWebE2ETest : WebE2ESupport() {
             val requestJson = com.google.gson.JsonObject().apply {
                 add("before", beforeWheel ?: com.google.gson.JsonNull.INSTANCE)
                 addProperty("budgetMs", remainingMs)
+                addProperty("wheelDelta", wheelDelta)
             }.toString()
             val result = JsonParser.parseString(page.evaluate(
                 """requestJson => new Promise(resolve => {
@@ -169,9 +178,11 @@ class StartupWebE2ETest : WebE2ESupport() {
                     const request = JSON.parse(requestJson);
                     if (!request || typeof request !== 'object' || Array.isArray(request) ||
                         !Object.prototype.hasOwnProperty.call(request, 'before') ||
-                        !Number.isFinite(request.budgetMs) || request.budgetMs <= 0)
+                        !Number.isFinite(request.budgetMs) || request.budgetMs <= 0 ||
+                        !Number.isFinite(request.wheelDelta))
                         throw new Error('Invalid Overview geometry envelope');
-                    const before = request.before, budgetMs = request.budgetMs;
+                    const before = request.before, budgetMs = request.budgetMs, wheelDelta = request.wheelDelta;
+                    if ((before === null) !== (wheelDelta === 0)) throw new Error('Invalid Overview wheel envelope');
                     const rectangle = value => Array.isArray(value) && value.length === 4 && value.every(Number.isFinite);
                     const optionalRectangle = value => value === null || rectangle(value);
                     if (before !== null && (!before || typeof before !== 'object' ||
@@ -219,6 +230,16 @@ class StartupWebE2ETest : WebE2ESupport() {
                         [...flat(b.tile), ...flat(b.anchors)]);
                     const sameGeometry = (a, b) => sameScroll(a, b) &&
                         equal([...a.pane, ...a.viewport, a.dpr], [...b.pane, ...b.viewport, b.dpr]);
+                    const actualScroll = (a, b) => {
+                        if (!equal([...a.pane, ...a.viewport, a.dpr], [...b.pane, ...b.viewport, b.dpr])) return false;
+                        const as = [a.tile, ...a.anchors], bs = [b.tile, ...b.anchors];
+                        return as.some((rect, i) => {
+                            const next = bs[i];
+                            if (!rect || !next || !equal([rect[0], rect[2], rect[3]], [next[0], next[2], next[3]])) return false;
+                            const displacement = (rect[1]-a.pane[1]) - (next[1]-b.pane[1]);
+                            return Math.abs(displacement) >= 1 && displacement * wheelDelta > 0;
+                        });
+                    };
                     let timer;
                     const finish = settled => {
                         if (finished) return;
@@ -235,7 +256,9 @@ class StartupWebE2ETest : WebE2ESupport() {
                             stableReference = null;
                             stableFrames = 0;
                         } else {
-                            if (before !== null && !sameScroll(before, next)) moved = true;
+                            // A growing dashboard, absent anchor or unrelated reflow
+                            // is not evidence that the physical wheel moved the list.
+                            if (before !== null && actualScroll(before, next)) moved = true;
                             if (stableReference === null || !sameGeometry(stableReference, next)) {
                                 stableReference = next;
                                 stableSince = now;
@@ -243,7 +266,7 @@ class StartupWebE2ETest : WebE2ESupport() {
                             } else stableFrames++;
                             current = next;
                             if (stableFrames >= 3 && now - stableSince >= 350 &&
-                                (moved || now - began >= 700)) { finish(true); return; }
+                                (moved || now - began >= 900)) { finish(true); return; }
                         }
                         frame = requestAnimationFrame(observe);
                     };
@@ -278,15 +301,19 @@ class StartupWebE2ETest : WebE2ESupport() {
                 return
             }
             val limit = (bottom - top) * 0.45
-            val delta = if (box == null) limit else
-                (box[1] + box[3] / 2.0 - (top + bottom) / 2.0).coerceIn(-limit, limit)
+            val desiredCss = if (box == null) limit else box[1] + box[3] / 2.0 - (top + bottom) / 2.0
+            val delta = wheel.command(desiredCss, limit)
+            check(kotlin.math.abs(delta) >= 1.0) { "Overview tile cannot be framed by vertical scrolling: $state" }
             val gutter = if (step++ % 2 == 0) pane[0] + 12.0 else pane[0] + pane[2] - 12.0
+            if (System.nanoTime() >= deadline) break
             page.mouse().move(gutter, (top + bottom) / 2.0)
-            // Wheel input uses CSS pixels even on the initial 3x canvas. A DPR
-            // multiplier made the tile oscillate between y=801 and y=-164.
-            // Recompute the next bounded step from actual settled bounds.
+            if (System.nanoTime() >= deadline) break
+            // One real bounded wheel. Recalibrate only from corresponding settled
+            // browser CSS displacement, not a guessed backing-canvas DPR conversion.
             page.mouse().wheel(0.0, delta)
-            state = settle(state)
+            val before = state
+            state = settle(before, delta)
+            wheel.observe(wheelFrame(before), wheelFrame(state), delta)
         }
         error("The actual flight-count tile never became fully visible: $lastBounds")
     }
