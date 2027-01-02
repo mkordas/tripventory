@@ -112,6 +112,11 @@ internal class MarginaliaShelfState(
     internal var expanded by mutableStateOf(false)
     internal var sharing by mutableStateOf<MarginNoteUi?>(null)
     internal val visible: Boolean get() = enabled && (loading || failed || availability != null)
+    internal val shelfItemCount: Int get() {
+        if (!visible) return 0
+        val visibleCount = if (expanded) notes.size else minOf(notes.size, COLLAPSED_NOTES)
+        return 1 + (visibleCount + 1) / 2 + (if (notes.size > COLLAPSED_NOTES) 1 else 0)
+    }
 
     internal fun sourceCurrent(): Boolean =
         !retired && enabled && liveSource() && !OfflineMode.disconnected.value &&

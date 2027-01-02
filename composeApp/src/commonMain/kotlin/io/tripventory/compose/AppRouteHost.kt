@@ -1,9 +1,11 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.flight.share.flightSharingItem
+import io.tripventory.compose.flight.share.pendingInvitesItem
+import io.tripventory.compose.flight.share.rememberInviteCount
 import io.tripventory.compose.records.MarginaliaShareDialog
 import io.tripventory.compose.records.rememberMarginaliaRouteShelf
 import io.tripventory.compose.records.marginaliaShelf
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.explore.lens.rememberTripSourcesValue
@@ -12,17 +14,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,11 +33,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -91,6 +88,7 @@ internal fun AppRouteHost(
     accountNamespace: String,
     motionExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
     activeAircraftTypeApi: AircraftTypeApi,
+    flightShareApi: io.tripventory.compose.flight.share.FlightShareApi? = null,
     activeAirportDirectoryApi: AirportDirectoryApi,
     activeFlightApi: FlightApi,
     activeLanguageTag: String,
@@ -478,19 +476,21 @@ internal fun AppRouteHost(
                 onOpenEvidenceTarget = openEvidenceTarget,
                 refreshOfflineQueue = { controller.refreshPendingMutations() },
             )
-            val showFirstAtlasFirst = isOverviewPage &&
-                route != AppRoute.Trash && route !is AppRoute.TravelStory &&
+            val overviewVisible = isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory
+            val showFirstAtlasFirst = overviewVisible &&
                 io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
             val overviewAirportRankingVisible = !isFirstRunOverview && !showFirstAtlasFirst
+            val inviteCount = rememberInviteCount(flightShareApi, accountNamespace, isOverviewPage)
             val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
                 (if (dashboardOverviewPanelVisible(dashboardState, disconnected)) 1 else 0) +
-                (if (!isFirstRunOverview) 2 else 0) + // title and airport insights
+                (if (!isFirstRunOverview) 2 + marginalia.shelfItemCount else 0) + // title, notes and airport insights
+                (if (inviteCount > 0) 1 else 0) +
                 (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0) +
                 (if (overviewAirportRankingVisible) 1 else 0)
-            val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+            val overviewLedgerDemanded = if (overviewVisible) {
                 rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
             } else false
-            val overviewAnchor = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+            val overviewAnchor = if (overviewVisible) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             } else null
             // Browser Overview/detail scrollers need separate composition identities:
@@ -584,7 +584,7 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-      if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+      if (overviewVisible) {
           val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
             if (dashboardOverviewPanelVisible(dashboardState, disconnected)) item {
               DashboardOverviewPanel(
@@ -650,6 +650,7 @@ internal fun AppRouteHost(
               )
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
+          pendingInvitesItem(inviteCount, strings) { navigateTo(AppDestination.FLIGHTS) }
           if (!isFirstRunOverview) marginaliaShelf(marginalia, strings, navigate)
           if (!isFirstRunOverview) item("overview-airport-insights") {
               AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, insightsKey, insightsData)
@@ -723,6 +724,7 @@ internal fun AppRouteHost(
                             },
                             onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) },
                             filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
+                            flightShareApi = flightShareApi,
                         )
                     }
                 }
@@ -776,6 +778,9 @@ internal fun AppRouteHost(
                             },
                             onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } },
                         )
+                    }
+                    if (!showFlightTools && !showFlightEditor) {
+                        flightSharingItem(flightShareApi, strings) { controller.launchLoads(reloadsAfterFlightChange()) }
                     }
                     if (showFlightEditor) {
                         item("flight-capture-form") {

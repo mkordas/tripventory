@@ -76,6 +76,23 @@ class MarginaliaCardTest {
         assertNull(shareBlock(weekday, hideDates = true, numbersOnly = false))
     }
 
+    @Test fun overviewAnchorCountsExactlyTheEmittedMarginaliaItems() {
+        val cache = OfflineReadCache(MapSettings(), "marginalia-anchor-count")
+        val state = MarginaliaShelfState(cache, cache.privateReadRevocations.value, { true }, true) {}
+        val note = marginNotes(listOf(laps), mapOf("marginalia.EARTH_LAPS" to "{km}: {laps} laps."), strings).single()
+        assertEquals(0, state.shelfItemCount)
+        state.loading = true
+        assertEquals(1, state.shelfItemCount)
+        state.notes = List(4) { note }
+        assertEquals(3, state.shelfItemCount) // heading and two pairs
+        state.notes = List(7) { note }
+        assertEquals(4, state.shelfItemCount) // heading, two pairs, expand action
+        state.expanded = true
+        assertEquals(6, state.shelfItemCount) // heading, four pairs, collapse action
+        state.loading = false
+        assertEquals(0, state.shelfItemCount)
+    }
+
     @Test fun staleNotesCannotBeSharedAfterSourceOrOwnDenialAndRegrant() = runTest {
         val cache = OfflineReadCache(MapSettings(), "marginalia-state")
         var live = true

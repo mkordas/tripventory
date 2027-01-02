@@ -1983,15 +1983,18 @@ abstract class WebE2ESupport {
         locator("""[id="explore-place-open-$placeId"]""")
 
     /** Prefer a live catalogue attraction over a ranked editorial-only row with the same label. */
-    protected fun Page.catalogueExploreResult(matchingText: String): Locator {
+    protected fun Page.catalogueExploreResult(matchingText: String): Pair<Locator, String> {
         val rows = locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText(matchingText))
-        rows.first().waitFor()
-        val pattern = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-        return rows.all().first { row ->
-            val placeId = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-")
-            pattern.matches(placeId)
+        var id: String? = null
+        waitForCondition {
+            id = (rows.evaluateAll("rows => rows.map(row => row.id)") as List<*>)
+                .firstNotNullOfOrNull { catalogueExploreResultId(it as? String) }
+            id != null
         }
+        val placeId = checkNotNull(id)
+        // Pin the canonical row, not its changing position or artwork readiness.
+        return locator(catalogueExploreResultSelector(placeId)) to placeId
     }
 
     companion object {

@@ -86,46 +86,107 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
 
             empty.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
             assertThat(loading).hasCount(0)
-            empty.scrollComposeInMainList(minimumStableMillis = 350L)
-            captureEvidence("airport-sets-empty-wide")
+            revealAirportSetCopy(empty)
+            captureEvidence("airport-sets-empty-wide", stable = true)
 
             page.setViewportSize(390, 844)
             // Reserve room for both the fixed Add to history action and the bottom navigation.
             val phoneObstructionInset = 180.0
-            empty.scrollComposeInMainList(browserBottomInset = phoneObstructionInset, minimumStableMillis = 350L)
+            revealAirportSetCopy(empty, phoneObstructionInset)
             assertThat(empty).isVisible()
             val phoneCopy = checkNotNull(empty.boundingBox())
             val phoneViewport = checkNotNull(page.viewportSize())
             assertTrue(phoneCopy.y >= 0.0 && phoneCopy.y + phoneCopy.height <= phoneViewport.height - phoneObstructionInset,
                 "The settled copy must be fully above the phone action bar")
-            captureEvidence("airport-sets-empty-phone")
+            captureEvidence("airport-sets-empty-phone", stable = true)
         } finally {
             pending?.resume()
             page.unroute(snapshotPath)
         }
     }
 
-    private fun revealAirportSetCopy(copy: Locator) {
-        val list = page.locator("#main-scroll-list")
-        list.waitFor()
-        repeat(24) {
-            if (copy.count() > 0) {
-                copy.scrollComposeInMainList(minimumStableMillis = 350L)
-                return
-            }
-            val bounds = checkNotNull(list.boundingBox())
-            page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
-            page.mouse().wheel(0.0, bounds.height * 0.35)
-            try {
-                copy.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(750.0))
-            } catch (_: TimeoutError) {
-                // The next bounded real gesture composes more of the list.
-                return@repeat
-            }
-            copy.scrollComposeInMainList(minimumStableMillis = 350L)
-            return
+    /** Reveal the actual lazy overview band without waiting on a detached semantics child. */
+    private fun revealAirportSetCopy(copy: Locator, bottomInset: Double = 0.0) {
+        data class Box(val x: Double, val y: Double, val width: Double, val height: Double) {
+            val right get() = x + width
+            val bottom get() = y + height
+            fun same(other: Box) = listOf(x-other.x, y-other.y, width-other.width, height-other.height)
+                .all { kotlin.math.abs(it) < 1.0 }
         }
-        error("Airport set copy did not mount in the Overview list")
+        val paneId = "main-scroll-list"
+        val bandId = "overview-band-world-sets"
+        // Both anchors follow the airport band in the real Overview list.
+        val laterIds = listOf("overview-monthly-chart", "overview-progress-visits")
+        val anchorIds = listOf(paneId, bandId) + laterIds
+        val nodes = page.locator(anchorIds.joinToString(",") { "#$it" }).or(copy)
+        var previous: Map<String, Box>? = null
+        var stableSince = 0L
+        var lastWheel = 0L
+        var steps = 0
+        var diagnostic = "unavailable"
+        fun frame(): Map<String, Box> {
+            val raw = nodes.evaluateAll("""(nodes, anchors) => {
+                const result = {};
+                for (const n of nodes) {
+                    if (!n.isConnected || !n.getClientRects().length) continue;
+                    let hidden = false;
+                    for (let p=n; p; p=p.parentElement ?? p.getRootNode()?.host ?? null) {
+                        const css=getComputedStyle(p);
+                        if (p.matches('[inert],[hidden],[aria-hidden=true]') || css.display==='none' || css.visibility!=='visible') { hidden=true; break; }
+                    }
+                    if (hidden) continue;
+                    const key=anchors.includes(n.id) ? n.id : 'copy';
+                    if (Object.hasOwn(result,key)) return {};
+                    const r=n.getBoundingClientRect();
+                    if (r.width>0 && r.height>0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)) result[key]=[r.x,r.y,r.width,r.height];
+                }
+                return result;
+            }""", anchorIds) as Map<*, *>
+            return raw.mapNotNull { (key, value) ->
+                val b = (value as? List<*>)?.mapNotNull { (it as? Number)?.toDouble() } ?: return@mapNotNull null
+                if (key !is String || b.size != 4) null else key to Box(b[0], b[1], b[2], b[3])
+            }.toMap()
+        }
+        page.waitForCondition({
+            val geometry = frame()
+            val pane = geometry[paneId] ?: run { previous = null; return@waitForCondition false }
+            val now = System.nanoTime()
+            val old = previous
+            if (old == null || old.keys != geometry.keys || geometry.any { (id, box) -> !box.same(old.getValue(id)) }) {
+                previous = geometry
+                stableSince = now
+                return@waitForCondition false
+            }
+            val top = pane.y + 8.0
+            val bottom = minOf(pane.bottom - 8.0, requireNotNull(page.viewportSize()).height - bottomInset)
+            val target = geometry["copy"]
+            val band = geometry[bandId]
+            val middle = (top + bottom) / 2.0
+            fun intersects(b: Box) = b.y < bottom && b.bottom > top
+            fun inside(b: Box) = b.x >= pane.x && b.right <= pane.right && b.y >= top && b.bottom <= bottom
+            val laterVisible = laterIds.any { id -> geometry[id]?.let(::intersects) == true }
+            diagnostic = "target=$target band=$band laterVisible=$laterVisible pane=$pane usable=$top..$bottom"
+            if (now - stableSince < 350_000_000L) return@waitForCondition false
+            if (target != null && inside(target)) return@waitForCondition true
+            // A fully framed band may have replaced its loading text but not yet
+            // exported the new semantics child. Wait rather than scrolling past it.
+            if (band != null && inside(band) && target == null) return@waitForCondition false
+            if (now - lastWheel < 650_000_000L) return@waitForCondition false
+            check(steps++ < 35) { "Airport set copy did not settle: $diagnostic" }
+            val step = pane.height * 0.30
+            val delta = when {
+                laterVisible && (band == null || band.bottom <= top || target == null || target.y >= bottom) -> -step
+                target != null -> (target.y + target.height / 2 - middle).coerceIn(-step, step)
+                band != null -> (band.y + band.height / 2 - middle).coerceIn(-step, step)
+                else -> step
+            }
+            page.mouse().move(pane.x + 8.0, middle)
+            page.mouse().wheel(0.0, delta)
+            lastWheel = now
+            previous = null
+            false
+        }, Page.WaitForConditionOptions().setTimeout(15_000.0))
+        assertThat(copy).isVisible()
     }
 
     @Test
