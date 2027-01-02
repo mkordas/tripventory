@@ -1,0 +1,24 @@
+{
+  "pr": 1280,
+  "head": "37be55f463135fd6050dc87f6545f9a253eeddb7",
+  "revision": "37be55f463135fd6050dc87f6545f9a253eeddb7",
+  "spec": "flight-list-phone, flight-list-wide, flight-period-history-wide, flight-period-history-phone, flight-period-filtered-wide, flight-period-filtered-phone",
+  "views": [
+    "flight-list-phone",
+    "flight-list-wide",
+    "flight-period-history-wide",
+    "flight-period-history-phone",
+    "flight-period-filtered-wide",
+    "flight-period-filtered-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-period-history-wide": "desktop",
+    "flight-period-history-phone": "mobile",
+    "flight-period-filtered-wide": "desktop",
+    "flight-period-filtered-phone": "mobile",
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile"
+  },
+  "key": "bef444047cf42f2c"
+}
