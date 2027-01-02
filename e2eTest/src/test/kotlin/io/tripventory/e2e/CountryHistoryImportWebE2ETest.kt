@@ -88,26 +88,38 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-import-tab-countries")).hasCount(0)
         page.navigate("$webBaseUrl/#/explore/countries")
         val tab = page.locator("#country-memories-open")
-        // Sample the target and list in one browser observation. On a slow software
-        // canvas the serial element lookups can consume the whole geometry budget
-        // even though the outlined action is already visibly inside the viewport.
-        fun openMemories() {
+        // Use the existing outline witness and the painted center label; settle
+        // pointer entry before one physical press, outside the HTTP wait budget.
+        fun seatCountryMemories(): PaintBounds {
+            tab.waitFor()
             assertThat(tab).isEnabled()
-            val box = tab.requireStablePaintedBounds(
-                // The recovery visit may expose a stable, non-overlapping storage notice.
-                allowStableNotice = true,
-                reframeOnShift = true,
-                paintReady = ::hasOverviewDisclosureOutline,
-            )
-            // Exactly one physical click after the real outlined control is painted
-            // and stable; retain the strict list inset and HTTP response assertions.
-            page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+            assertThat(tab).containsText("Country memories")
+            // A stable unrelated storage notice is allowed, but never one overlapping the target.
+            return tab.seatPaintedControl(allowStableNotice = true) { image ->
+                val w = image.width
+                val h = image.height
+                val rows = (h / 4 until h * 3 / 4).map { y ->
+                    (w / 4 until w * 3 / 4).count { x ->
+                        val rgb = image.getRGB(x, y)
+                        minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145
+                    }
+                }
+                hasOverviewDisclosureOutline(image) &&
+                    rows.count { it >= maxOf(5, w / 50) } >= maxOf(4, h / 12) &&
+                    rows.sum() >= maxOf(80, w * h / 100)
+            }
+        }
+        fun pressCountryMemories(target: PaintBounds) {
+            // Real 100ms press, not a fixed wait or a second attempt.
+            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
+                com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
         }
         tab.waitFor()
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
+        val initialTarget = seatCountryMemories()
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { openMemories() }
+            { pressCountryMemories(initialTarget) }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
@@ -143,9 +155,10 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
         page.waitForCondition { page.url().endsWith("#/explore/countries") }
         admitRetry = false
+        val returnTarget = seatCountryMemories()
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { openMemories() }
+            { pressCountryMemories(returnTarget) }
         )
         assertEquals(409, offlineRead.status())
         assertThat(page.locator("#country-memories-back")).isVisible()
