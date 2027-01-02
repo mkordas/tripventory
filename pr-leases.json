@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1302": {
+      "owner": "dot-d1613-map-goldens",
+      "expectedHead": "6cbf04b1e9a8990ada4c141c6b9ecd4a98ec05ef",
+      "baseHead": "0e9043bb7c3655b412f185e34a0496704cced3d5",
+      "leaseUntil": "2027-01-02T15:17:50.022Z"
+    }
+  }
 }
