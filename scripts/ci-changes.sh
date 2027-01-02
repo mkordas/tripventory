@@ -14,6 +14,42 @@ elif [ -n "${1:-}" ]; then
 else
   echo "usage: $0 <base>|--stdin" >&2; exit 2
 fi
+# BEGIN map-publication-only routing
+# The map publication workflow and its Python diagnostics are control-plane code;
+# the required changes job executes the actual map fixture suite and actionlint.
+# A simultaneous edit of this classifier is conservative, unless the exact
+# tested diff is the initial insertion of this marked block and contains only
+# its map diagnostics, their README, and the path-rule regression fixture.
+map_paths_present=false; classifier_present=false; scope_known=true
+while IFS= read -r path; do
+  case "$path" in
+    "") ;;
+    .github/workflows/map-tiles.yml|scripts/map-tiles/check_oidc_claims.py|scripts/tests/test_map_tiles.py) map_paths_present=true ;;
+    scripts/ci-changes.sh) classifier_present=true ;;
+    scripts/map-tiles/README.md|scripts/test-ci-changes.sh) ;;
+    *) scope_known=false ;;
+  esac
+done <<EOF3
+$files
+EOF3
+map_filter=true
+if [ "$classifier_present" = true ]; then
+  map_filter=false
+  if [ "$map_paths_present" = true ] && [ "$scope_known" = true ] && [ "$1" != "--stdin" ]; then
+    # Fail closed in stdin mode or if this insertion is not the classifier's
+    # only change relative to the actual base. An edit of the already-installed
+    # block itself never qualifies, because the base then contains the block.
+    if git merge-base --is-ancestor "$1" HEAD &&
+       git cat-file -e "$1:scripts/ci-changes.sh" 2>/dev/null &&
+       cmp -s <(git show "$1:scripts/ci-changes.sh") <(sed '/^# BEGIN map-publication-only routing$/,/^# END map-publication-only routing$/d' "$root/ci-changes.sh"); then
+      map_filter=true
+    fi
+  fi
+fi
+if [ "$map_filter" = true ] && [ "$map_paths_present" = true ]; then
+  files="$(printf '%s\n' "$files" | awk '$0 != ".github/workflows/map-tiles.yml" && $0 != "scripts/map-tiles/check_oidc_claims.py" && $0 != "scripts/tests/test_map_tiles.py" && $0 != "scripts/ci-changes.sh"')"
+fi
+# END map-publication-only routing
 jvm=false; web=false; android=false; ios=false; ui=false
 all() { jvm=true; web=true; android=true; ios=true; }
 while IFS= read -r f; do

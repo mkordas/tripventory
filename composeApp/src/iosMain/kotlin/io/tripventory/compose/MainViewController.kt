@@ -44,3 +44,12 @@ fun OsmBasemapSmokeViewController(): UIViewController = ComposeUIViewController 
 fun MobileMotionPlaybackSmokeViewController(): UIViewController = ComposeUIViewController {
     MobileVectorPlaybackSmokeHost()
 }
+
+/** Actual product panels with synthetic data; Swift exposes them only on Debug simulator. */
+fun NativeTravelFilmExportSmokeViewController(): UIViewController = ComposeUIViewController {
+    io.tripventory.compose.motion.export.NativeMotionProductSmokeHost(wrapped = false)
+}
+
+fun NativeWrappedExportSmokeViewController(): UIViewController = ComposeUIViewController {
+    io.tripventory.compose.motion.export.NativeMotionProductSmokeHost(wrapped = true)
+}
