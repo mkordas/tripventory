@@ -450,15 +450,28 @@ class UnescoWebE2ETest : WebE2ESupport() {
             fun painted() = control.requireStablePaintedBounds(verticalInset = 0.0, minimumColors = 3, reframeOnShift = true) {
                 hasPaintedCollectionChevron(it, right)
             }
-            val before = painted()
-            val x = before.x + before.width / 2.0
-            val y = before.y + before.height / 2.0
-            page.mouse().move(x, y)
-            val after = painted()
-            check(kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
-                kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0) { "Collection pager moved after pointer seating" }
-            check(control.isEnabled()) { "Collection pager must be enabled" }
-            page.mouse().click(x, y, com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+            // The real shelf can insert late rows even after the initial painted
+            // witness. A moved pointer is not a click: re-seat it on the newly
+            // painted arrow, up to three times, before the one actual click.
+            repeat(3) {
+                val before = painted()
+                val x = before.x + before.width / 2.0
+                val y = before.y + before.height / 2.0
+                page.mouse().move(x, y)
+                val after = painted()
+                val current = requireNotNull(control.boundingBox())
+                if (kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
+                    kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0 &&
+                    kotlin.math.abs(current.x - after.x) < 1.0 &&
+                    kotlin.math.abs(current.y - after.y) < 1.0 &&
+                    kotlin.math.abs(current.width - after.width) < 1.0 &&
+                    kotlin.math.abs(current.height - after.height) < 1.0) {
+                    check(control.isEnabled()) { "Collection pager must be enabled" }
+                    page.mouse().click(x, y, com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+                    return
+                }
+            }
+            error("Collection pager kept moving after pointer seating; refusing to click another control")
         }
         var rejectedPath: String? = null
         var rejectedUrl: String? = null
