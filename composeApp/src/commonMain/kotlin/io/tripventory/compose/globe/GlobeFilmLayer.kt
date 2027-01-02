@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.aircraft.AircraftActor
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -98,7 +99,9 @@ internal data class GlobeTraveller(val position: GlobeVector, val direction: Glo
                                    /** Angle of a turning rotor in radians. */ val rotor: Float = 0f,
                                    /** Length of the route in radians. A crossing between two near coasts gets a smaller vehicle, so its line stays in sight. */
                                    val route: Double = 1.0,
-                                   /** Recorded aircraft type, which only chooses a picture. */ val type: String? = null)
+                                   /** Key of a prepared aircraft. */ val aircraft: String? = null,
+                                   /** Lean to the left in degrees. */ val bank: Float = 0f,
+                                   /** Recorded aircraft type for the existing picture fallback. */ val type: String? = null)
 
 /** A ring that opens around a place; [age] runs from 0 to 1. */
 @Immutable
@@ -238,17 +241,22 @@ internal class GlobeFilmPainter {
     }
 
     /** Separate from the globe, so the vehicle stays sharp over a picture blurred by the camera. */
-    fun DrawScope.drawTraveller(view: GlobeView, traveller: GlobeTraveller, palette: GlobePalette, craft: GlobeCraft? = null) {
+    fun DrawScope.drawTraveller(view: GlobeView, traveller: GlobeTraveller, palette: GlobePalette, craft: GlobeCraft? = null,
+                                size: Float? = null, actor: AircraftActor? = null) {
         val position = traveller.position
         if (traveller.alpha <= 0f || !view.isVisible(position)) return
         val at = view.project(position) ?: return
         val shapeOf = GlobeVehicleShape.of(traveller.kind)
-        val sprite = craft?.of(traveller.kind, traveller.type)?.takeUnless { shapeOf.upright }
-        val full = (sprite?.dp ?: traveller.kind.sizeDp).dp.toPx()
-        val sizePx = (traveller.route * view.focalPx / view.depth(position) * 0.6).toFloat().coerceIn(full * traveller.kind.smallest, full)
+        val sprite = if (actor == null) craft?.of(traveller.kind, traveller.type)?.takeUnless { shapeOf.upright } else null
+        // The prepared aircraft carries colours and a name; otherwise keep the server picture or silhouette.
+        val full = size ?: (if (actor != null) MODEL_DP else sprite?.dp ?: traveller.kind.sizeDp).dp.toPx()
+        val sizePx = size ?: (traveller.route * view.focalPx / view.depth(position) * 0.6).toFloat().coerceIn(full * traveller.kind.smallest, full)
         drawCircle(Brush.radialGradient(listOf(palette.glow.copy(alpha = 0.24f * traveller.alpha), Color.Transparent), at, sizePx), sizePx, at, blendMode = BlendMode.Plus)
+        if (actor != null) {
+            with(actor) { draw(view, position, traveller.direction, sizePx, traveller.bank, traveller.rotor, traveller.alpha) }
+            return
+        }
         val ground = position.normalized()
-        // Seen from a low camera a flat picture would shrink to a line, so it leans towards the camera just far enough.
         val up = if (sprite == null) ground else ground.leaningTo((view.eye - position).normalized())
         val forward = (traveller.direction - up * (traveller.direction dot up)).normalized()
         val right = forward cross up
@@ -336,6 +344,9 @@ internal class GlobeFilmPainter {
         const val TRAIL = 4
         const val MAX_LIGHTS = 28
         const val MANY = 60
+
+        /** Length of a narrow-body in dp; other aircraft are a little smaller or larger. */
+        const val MODEL_DP = 58f
 
         /** Radius of the main rotor and its place on the body. */
         const val ROTOR = 0.52

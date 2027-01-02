@@ -131,7 +131,13 @@ class OidcDiagnosisTest(unittest.TestCase):
         self.assertIn("persist-credentials: false", diagnosis)
         for forbidden in ("google-github-actions", "upload-artifact", "pack.py", "publish.py", "gcloud"):
             self.assertNotIn(forbidden, diagnosis)
-        self.assertEqual(3, remainder.count("!inputs.diagnose_only"))
+        jobs = dict(re.findall(r"^  ([a-z-]+):\n(.*?)(?=^  [a-z-]+:\n|\Z)", remainder, re.M | re.S))
+        # Every work lane rejects diagnosis. The first split job has no name header.
+        preflight = remainder.split("  draw:\n", 1)[0]
+        self.assertIn("!inputs.diagnose_only", preflight)
+        self.assertTrue(jobs)
+        for name, block in jobs.items():
+            self.assertIn("!inputs.diagnose_only", block, name)
         self.assertIn("needs.publication-preflight.result == 'success'", remainder)
         self.assertIn("needs.draw.result == 'success'", remainder)
 

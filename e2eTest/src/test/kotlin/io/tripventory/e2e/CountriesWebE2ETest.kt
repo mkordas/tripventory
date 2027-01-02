@@ -457,6 +457,22 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         assertTrue(saveVisit("Add another visit").contains("\"precision\":\"UNKNOWN\""))
     }
 
+    private fun hasPaintedPolandAirportTile(image: java.awt.image.BufferedImage): Boolean {
+        val w = image.width; val h = image.height
+        if (w < 100 || h < 90) return false
+        val xs = w / 4 until w * 3 / 4
+        fun white(rgb: Int) = minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) > 185
+        fun red(rgb: Int): Boolean {
+            val r = (rgb shr 16) and 255; val g = (rgb shr 8) and 255; val b = rgb and 255
+            return r > 130 && r > g + 50 && r > b + 35
+        }
+        // Poland's actual two horizontal flag stripes and its label below the flag.
+        val whiteRows = (h / 12 until h / 4).count { y -> xs.count { x -> white(image.getRGB(x, y)) } >= w / 4 }
+        val redRows = (h / 4 until h * 2 / 5).count { y -> xs.count { x -> red(image.getRGB(x, y)) } >= w / 4 }
+        val labelRows = (h * 9 / 20 until h * 13 / 20).count { y -> xs.count { x -> white(image.getRGB(x, y)) } >= 7 }
+        return whiteRows >= 8 && redRows >= 8 && labelRows >= 5
+    }
+
     @Test
     @Tag("smoke")
     fun `airport only contact shelf explains uncounted countries and toggles a session-only map layer`() = withFailureArtifact {
@@ -470,10 +486,22 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         assertTrue(rows.count() >= 1, "expected at least one airport-only country")
         // The semantic row can settle before the canvas finishes the direct-route scroll.
         // Align and sample the real painted control, then send exactly one pointer click.
-        rows.first().scrollComposeIntoView(minimumStableMillis = 350L)
-        rows.first().clickPaintedControl("main-scroll-list")
+        val rowId = requireNotNull(rows.first().getAttribute("id"))
+        check(rowId.matches(Regex("airport-contact-[A-Za-z0-9:_-]+")))
+        // Resolve the genuine canonical shelf tile globally so the pane union is
+        // not restricted to its nested semantic selector chain.
+        val poland = page.locator("[id='$rowId']")
+        assertThat(poland).hasCount(1)
+        assertThat(poland).hasAttribute("aria-label", Pattern.compile(".*Poland.*"))
+        poland.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
+        val pressPoland = poland.prepareSeatedPaintedPress(verticalInset = 0.0, fullCssFrames = true,
+            paintReady = ::hasPaintedPolandAirportTile)
+        pressPoland()
         page.locator("#airport-contact-explain").waitFor()
-        page.locator("#airport-contacts-layer").clickComposeInMainList()
+        val layer = page.locator("#airport-contacts-layer")
+        assertThat(layer).hasAttribute("aria-checked", "false")
+        layer.clickComposeInMainList()
+        assertThat(layer).hasAttribute("aria-checked", "true")
         captureEvidence("airport-contacts-wide-dark")
 
         // The same session-only layer on the world map: Poland is marked, nothing else changes.
