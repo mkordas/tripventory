@@ -423,6 +423,75 @@ class FounderScreensJvmTest {
         }
     }
 
+    @Test
+    fun `copy conflict withdrawn guide never leaks old choices and reconnect does not revive them`() {
+        val prior = OfflineMode.disconnected.value
+        try {
+            OfflineMode.disconnected.value = false
+            screen(AppRoute.Founder("journey", "lake-garda"), height = 1500).use { page ->
+                page.click("founder-copy")
+                page.click("founder-copy-start")
+                page.click("founder-copy-start-today")
+                api.published = false
+                api.failNext = ApiCallException(409, "The journey has changed.", conflict = io.tripventory.shared.api.FOUNDER_GUIDE_CHANGED)
+                page.click("founder-copy-confirm")
+                assertNull(page.tag("founder-copy-form"))
+                assertNull(page.tag("founder-copy-done"))
+                assertFalse(page.shows("Riva del Garda"))
+                assertEquals(1, api.copies.size)
+                OfflineMode.disconnected.value = true
+                page.settle()
+                api.published = true
+                api.version = "v2"
+                OfflineMode.disconnected.value = false
+                page.settle()
+                assertNotNull(page.tag("founder-copy"))
+                assertNull(page.tag("founder-copy-form"))
+                assertNull(page.tag("founder-copy-changed"))
+                assertEquals(1, api.copies.size)
+            }
+        } finally {
+            OfflineMode.disconnected.value = prior
+        }
+    }
+
+    @Test
+    fun `copy conflict followed by rejected reload discards reselect state before retry`() {
+        val prior = OfflineMode.disconnected.value
+        val initialStops = api.stops
+        try {
+            OfflineMode.disconnected.value = false
+            for (status in listOf(403, 503)) {
+                api.stops = initialStops
+                api.version = "v1"
+                val previousCopies = api.copies.size
+                screen(AppRoute.Founder("journey", "lake-garda"), height = 1500).use { page ->
+                    page.click("founder-copy")
+                    page.click("founder-copy-start")
+                    page.click("founder-copy-start-today")
+                    api.version = "v2"
+                    api.stops = initialStops.drop(1).mapIndexed { index, stop -> stop.copy(position = index + 1) }
+                    api.failNext = ApiCallException(409, "The journey has changed.", conflict = io.tripventory.shared.api.FOUNDER_GUIDE_CHANGED)
+                    api.guideFailure = ApiCallException(status, "Guide unavailable.")
+                    page.click("founder-copy-confirm")
+                    assertNull(page.tag("founder-guide"))
+                    assertFalse(page.shows("Riva del Garda"))
+                    assertEquals(previousCopies + 1, api.copies.size)
+                    api.guideFailure = null
+                    page.click("screen-state-retry-action")
+                    assertNotNull(page.tag("founder-copy"))
+                    assertNull(page.tag("founder-copy-form"))
+                    assertNull(page.tag("founder-copy-changed"))
+                    assertFalse(page.shows("Riva del Garda"))
+                    assertEquals(previousCopies + 1, api.copies.size)
+                }
+            }
+        } finally {
+            api.guideFailure = null
+            OfflineMode.disconnected.value = prior
+        }
+    }
+
     /** What the founder reads before he decides: his own drafts in their real length, in both languages and at large text. */
     @Test
     fun `captures with the shipped drafts`() {

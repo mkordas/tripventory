@@ -29,6 +29,8 @@ import io.tripventory.compose.common.userFacingError
 import io.tripventory.shared.api.FounderMarkedPlacesDto
 import io.tripventory.shared.api.FounderViewerPreferenceDto
 import io.tripventory.shared.domain.AppRoute
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 internal enum class FounderSection(val segment: String, val apiPath: String = "") {
     JOURNEY("journey", "journeys"), COLLECTION("collection", "collections"), STORY("story", "stories"), COMPARE("compare"), STUDIO("studio");
@@ -82,7 +84,7 @@ internal sealed interface FounderLoad<out T> {
 
 /** Loads one page and shows its loading, missing and failed states. [content] can replace the value after an edit. */
 @Composable
-internal fun <T : Any> FounderLoader(key: Any?, load: suspend () -> T, onlineOnly: Boolean = false, before: @Composable () -> Unit = {}, content: @Composable (value: T, replace: (T) -> Unit, reload: () -> Unit) -> Unit) {
+internal fun <T : Any> FounderLoader(key: Any?, load: suspend () -> T, onlineOnly: Boolean = false, before: @Composable () -> Unit = {}, onLoadRejected: () -> Unit = {}, content: @Composable (value: T, replace: (T) -> Unit, reload: () -> Unit) -> Unit) {
     val strings = LocalUiStrings.current
     if (onlineOnly) {
         val disconnected by OfflineMode.disconnected.collectAsState()
@@ -94,10 +96,15 @@ internal fun <T : Any> FounderLoader(key: Any?, load: suspend () -> T, onlineOnl
     }
     var attempt by remember(key) { mutableIntStateOf(0) }
     var state by remember(key) { mutableStateOf<FounderLoad<T>>(FounderLoad.Loading) }
+    val reject by rememberUpdatedState(onLoadRejected)
     LaunchedEffect(key, attempt) {
-        cancellableRunCatching { load() }.fold(
+        val result = cancellableRunCatching { load() }
+        currentCoroutineContext().ensureActive()
+        if (onlineOnly && OfflineMode.disconnected.value) return@LaunchedEffect
+        result.fold(
             { state = FounderLoad.Ready(it) },
             { error ->
+                reject()
                 state = if ((error as? ApiCallException)?.statusCode == 404) FounderLoad.Missing
                 else FounderLoad.Failed(userFacingError(error, strings.text(UiTextFounder.LOAD_FAILED)))
             },

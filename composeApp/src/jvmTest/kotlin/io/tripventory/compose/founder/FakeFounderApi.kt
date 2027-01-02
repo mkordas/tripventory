@@ -30,6 +30,7 @@ internal object ShippedDrafts {
 internal class FakeFounderApi(var founderAccount: Boolean = false, var published: Boolean = true, var real: String? = null) : FounderApi {
     val calls = mutableListOf<String>()
     var failNext: ApiCallException? = null
+    var guideFailure: ApiCallException? = null
     private val garda = "00000000-0000-4000-8000-00000000000"
 
     private fun <T> call(name: String, value: () -> T): T {
@@ -105,6 +106,7 @@ internal class FakeFounderApi(var founderAccount: Boolean = false, var published
     private val gardaMembers get() = longStops.distinctBy { it.geoEntityId }.map { it.copy(day = null) }
     var version = "v1"
     override suspend fun guide(section: FounderSection, slug: String) = call("guide") {
+        guideFailure?.let { throw it }
         if (!published) throw ApiCallException(404, "This guide is not available.")
         real?.let { locale ->
             val texts = if (section == FounderSection.JOURNEY) emptyList() else ShippedDrafts.texts(slug, locale)

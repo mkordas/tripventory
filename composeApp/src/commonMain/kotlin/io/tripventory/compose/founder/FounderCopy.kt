@@ -49,6 +49,8 @@ import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.FOUNDER_COPIES_CACHE_KEY
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -58,6 +60,9 @@ import kotlin.uuid.Uuid
 /** A copy that was sent, with the stops the traveller saw. It stays until the server's answer arrives. */
 @Serializable
 internal data class FounderPendingCopy(val request: CopyFounderJourneyRequestDto, val stops: List<FounderStopDto>)
+
+/** In-memory reselection only; the rejected request was definitely not committed. */
+internal data class FounderCopyReselection(val seen: List<FounderStopDto>, val startsOn: String)
 
 /** Unconfirmed copies of the signed-in account. They survive a restart and are erased with the account's local data. */
 internal class FounderCopyStore(private val cache: OfflineReadCache?) {
@@ -110,26 +115,32 @@ private const val LONG_JOURNEY = 6
  */
 @OptIn(ExperimentalUuidApi::class)
 @Composable
-internal fun JourneyStops(founder: FounderScope, guide: FounderGuideDto, reload: () -> Unit) {
+internal fun JourneyStops(
+    founder: FounderScope, guide: FounderGuideDto, reselection: FounderCopyReselection?,
+    consumeReselection: () -> Unit, onConflict: (FounderCopyReselection) -> Unit,
+) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val cache = LocalAccountReadCache.current?.second
     val store = remember(cache) { FounderCopyStore(cache) }
     val interrupted = remember(guide.slug, store) { store.read(guide.slug) }
+    val resume = reselection?.takeIf { interrupted == null }
     var pending by remember(guide.slug, store) { mutableStateOf(interrupted) }
     // The version the choice below belongs to.
     var basis by remember(guide.slug, store) { mutableStateOf(interrupted?.request?.version ?: guide.version) }
     var seen by remember(guide.slug, store) { mutableStateOf(interrupted?.stops ?: guide.stops) }
-    var changes by remember(guide.slug) { mutableStateOf<List<Pair<FounderStopChange, FounderStopDto>>?>(null) }
-    var open by remember(guide.slug, store) { mutableStateOf(interrupted != null) }
-    var chosen by remember(guide.slug, store) { mutableStateOf((interrupted?.request?.positions ?: guide.stops.map { it.position }).toSet()) }
-    var startsOn by remember(guide.slug, store) { mutableStateOf(interrupted?.request?.startsOn.orEmpty()) }
+    var changes by remember(guide.slug) { mutableStateOf(resume?.let { stopChanges(it.seen, guide.stops) }) }
+    var open by remember(guide.slug, store) { mutableStateOf(interrupted != null || resume != null) }
+    var chosen by remember(guide.slug, store) { mutableStateOf((interrupted?.request?.positions ?: if (resume != null) emptyList() else guide.stops.map { it.position }).toSet()) }
+    var startsOn by remember(guide.slug, store) { mutableStateOf(interrupted?.request?.startsOn ?: resume?.startsOn.orEmpty()) }
     var busy by remember { mutableStateOf(false) }
     var done by remember(guide.slug) { mutableStateOf(false) }
     var error by remember { mutableStateOf<UserFacingError?>(null) }
     val top = remember { BringIntoViewRequester() }
     fun forget() { pending = null; store.write(guide.slug, null) }
+    // Consume only after this newly authorized guide has initialized the form.
+    LaunchedEffect(reselection) { if (reselection != null) consumeReselection() }
     // An unconfirmed copy is repeated first: the server may already have it, whatever the page shows now.
     LaunchedEffect(guide.version, pending) {
         if (pending == null && basis != guide.version) {
@@ -145,12 +156,17 @@ internal fun JourneyStops(founder: FounderScope, guide: FounderGuideDto, reload:
         busy = true
         error = null
         scope.launch {
-            cancellableRunCatching { founder.api.copyJourney(guide.slug, request) }
-                .onSuccess { forget(); done = true }
+            val result = cancellableRunCatching { founder.api.copyJourney(guide.slug, request) }
+            currentCoroutineContext().ensureActive()
+            result.onSuccess { forget(); done = true }
                 .onFailure { failure ->
                     val refused = failure as? ApiCallException
                     when {
-                        refused?.conflict == FOUNDER_GUIDE_CHANGED -> { forget(); reload() }
+                        refused?.conflict == FOUNDER_GUIDE_CHANGED -> {
+                            val rejected = FounderCopyReselection(seen, request.startsOn)
+                            forget()
+                            onConflict(rejected)
+                        }
                         // A refusal is an answer: nothing was saved, and the traveller can correct the choice.
                         refused != null && refused.statusCode in 400..499 && refused.statusCode !in setOf(401, 408, 429) -> {
                             forget(); error = userFacingError(failure, strings.text(UiTextFounder.ACTION_FAILED))

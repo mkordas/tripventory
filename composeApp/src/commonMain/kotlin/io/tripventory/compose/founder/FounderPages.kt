@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.CountryFlag
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.LocalAccountReadCache
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.UiStrings
@@ -291,7 +294,12 @@ private fun listTitle(section: FounderSection) = when (section) {
 @Composable
 internal fun FounderGuideScreen(founder: FounderScope, section: FounderSection, slug: String) {
     val strings = LocalUiStrings.current
-    FounderLoader(founder, { founder.api.guide(section, slug) }, onlineOnly = true) { guide, _, reload ->
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val account = LocalAccountReadCache.current?.first
+    var reselection by remember(founder, account, strings.language.code, section, slug, disconnected) { mutableStateOf<FounderCopyReselection?>(null) }
+    FounderLoader(Triple(founder, section, slug), { founder.api.guide(section, slug) },
+        onlineOnly = true, onLoadRejected = { reselection = null },
+    ) { guide, _, reload ->
         Column(Modifier.testTag("founder-guide"), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FounderKicker(strings.text(listTitle(section)))
@@ -315,7 +323,10 @@ internal fun FounderGuideScreen(founder: FounderScope, section: FounderSection, 
                 }
                 FounderSection.JOURNEY -> {
                     if (points.size > 1) FounderNote(strings.text(UiTextFounder.ROUTE_NOTE))
-                    JourneyStops(founder, guide, reload)
+                    JourneyStops(founder, guide, reselection,
+                        consumeReselection = { reselection = null },
+                        onConflict = { rejected -> reselection = rejected; reload() },
+                    )
                 }
                 else -> Unit
             }
