@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1195": {
+      "owner": "dot-f0554-aviation-vault",
+      "expectedHead": "f68e4fb72fe9fde858ef4ab66427ae6579511245",
+      "baseHead": "c625a64528cc44327d70b7169ee06bf91284c439",
+      "leaseUntil": "2027-01-02T05:02:33.566Z"
+    }
+  }
 }
