@@ -20,6 +20,37 @@ class FlightPulseFeedTest {
         fun state(event: PulseSignal, prior: io.tripventory.shared.api.FlightDetailTimesDto? = null) =
             event.merge(prior,start,end,"MXP","ALC",ZoneOffset.UTC,ZoneOffset.UTC,now)
         val first = state(signal)
+        val noTurn = state(signal.copy(turn = null))
+        val numberRead = io.tripventory.shared.api.FlightDetailTimesDto(
+            registration = "SYN-TH", providerDepartureUtc = start.toString())
+        val history = numberRead.keepFeedHistory(noTurn, now.plusSeconds(301), 1)
+        assertEquals(previous.number, history.radar?.legs?.single()?.number)
+        assertEquals(false, history.radar?.inbound)
+        assertNull(history.forecast)
+        assertTrue(history.rotations.isEmpty())
+        assertNull(numberRead.keepFeedHistory(history, now.plusSeconds(3600), 1).radar)
+        assertNull(numberRead.copy(registration = "SYNTH2").keepFeedHistory(history, now.plusSeconds(302), 1).radar)
+        assertNull(noTurn.forecast)
+        val patch = PulseSignal("TEST", now.toEpochMilli(), terminal = "2")
+        assertEquals(listOf(previous), state(patch, noTurn).rotations)
+        for (seconds in listOf(299L, 300L)) {
+            val at = now.plusSeconds(seconds)
+            val gate = patch.copy(observed = at.toEpochMilli(), gate = "B09").merge(first, start, end,
+                "MXP", "ALC", ZoneOffset.UTC, ZoneOffset.UTC, at, retentionHours = 1)
+            assertEquals(first.assignedAt, gate.assignedAt)
+            assertEquals(seconds == 299L, gate.forecast != null)
+            assertEquals(seconds == 299L, gate.rotations.isNotEmpty())
+            assertEquals(first.radar?.observed, gate.radar?.observed)
+        }
+        val later = now.plusSeconds(3600)
+        val gateOnly = patch.copy(observed = later.toEpochMilli()).merge(first, start, end, "MXP", "ALC",
+            ZoneOffset.UTC, ZoneOffset.UTC, later, retentionHours = 1)
+        assertNull(gateOnly.registration)
+        assertNull(gateOnly.radar)
+        assertNull(gateOnly.forecast)
+        assertTrue(state(patch.copy(clear = setOf("TAIL")), noTurn).rotations.isEmpty())
+        assertNull(state(patch.copy(registration = "SYNTH2"), first).radar)
+        assertNull(state(patch.copy(status = "DEPARTED"), first).forecast)
         assertEquals(minutes(13), first.forecast?.departure)
         assertEquals(minutes(128), first.forecast?.arrival)
         assertEquals(19L, first.forecast?.buffer)

@@ -202,30 +202,25 @@ internal fun FlightDetailPage(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
             val contentWidth = maxWidth
-            val heroWide = contentWidth >= 900.dp * scale && (routeMap.routes.isNotEmpty() || reserveMap)
+            val (radarOpen, toggleRadar) = rememberRadarExpansion(flight, briefingBlockedByPendingCorrection)
+            val heroWide = !radarOpen && contentWidth >= 900.dp * scale && (routeMap.routes.isNotEmpty() || reserveMap)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
                 if (flight.firstTimeCountries.isNotEmpty()) {
-                    Text(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("flight-detail-first-recorded-legend"))
+                    FlightVisitLabel(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.testTag("flight-detail-first-recorded-legend"))
                 }
                 if (!briefingBlockedByPendingCorrection) {
                     FlightProviderTimes(flight, api, strings, canReadBriefing)
-                    PulseRotation(flight, airports, strings)
-                    FlightPulseSummary(flight, pulseHistory, strings)
-                    PulseOnward(flight, strings, pulseOpen)
-                    FlightPulseDeadline(flight, strings)
                 }
-                if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 androidx.compose.runtime.key(flight.id, api, travelApi) {
                     io.tripventory.compose.live.FlightLiveStateCard(
                         flight, api, strings, onFlightLiveUpdated, travelApi = travelApi,
                         departureAirportZone = airports[origin]?.timeZoneId,
                     )
                 }
-                flightShareApi?.let { shareApi ->
-                    io.tripventory.compose.flight.share.PersonalArrivalCard(flight.id, shareApi, strings)
-                }
+                FlightDetailPanels(flight, airports, strings, pulseHistory, pulseOpen, flightShareApi,
+                    briefingBlockedByPendingCorrection, radarOpen, toggleRadar)
                 val wide = contentWidth >= 900.dp * scale
                 // Measure the columns directly: weighted FlowRow children can request intrinsics
                 // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
@@ -241,10 +236,10 @@ internal fun FlightDetailPage(
                     // Independent vertical columns: short supporting panels do not wait for
                     // the height of the comparison/editor before their next panel can begin.
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        if (!heroWide && routeMap.routes.isNotEmpty()) {
+                        if (!radarOpen && !heroWide && routeMap.routes.isNotEmpty()) {
                             FlightZoomedRouteMap(routeMap, "$origin → $shownDestination",
                                 countries = routeMap.airports.keys.mapNotNull { code -> airports[code]?.countryName?.let { code to it } }.toMap())
-                        } else if (!heroWide && reserveMap) {
+                        } else if (!radarOpen && !heroWide && reserveMap) {
                             // Reserve the same real map extent while the known endpoints await
                             // the airspace asset; loading must not move the editor under a tap.
                             Box(Modifier.fillMaxWidth().height((primaryWidth * 0.62f).coerceIn(220.dp, 380.dp))
@@ -928,5 +923,26 @@ private fun FlightDetailValue(label: String, value: String, modifier: Modifier =
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+
+/** Private saved-flight panels. Pending edits block briefing data, not the owner's sharing controls. */
+@Composable
+internal fun FlightDetailPanels(
+    flight: SavedFlightOption, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings,
+    pulseHistory: List<SavedFlightOption>?, pulseOpen: ((String) -> Unit)?,
+    flightShareApi: io.tripventory.compose.flight.share.FlightShareApi?,
+    briefingBlockedByPendingCorrection: Boolean, radarOpen: Boolean, toggleRadar: (Boolean) -> Unit,
+) {
+    if (!briefingBlockedByPendingCorrection) {
+        FlightPulseSummary(flight, pulseHistory, strings)
+        PulseOnward(flight, strings, pulseOpen)
+        FlightPulseDeadline(flight, strings)
+        PulseRotation(flight, airports, strings, radarOpen, toggleRadar, pulseOpen)
+    }
+    if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
+    flightShareApi?.let { shareApi ->
+        io.tripventory.compose.flight.share.PersonalArrivalCard(flight.id, shareApi, strings)
     }
 }

@@ -17,6 +17,10 @@ internal enum class GlobeRouteKind {
     REMAINING,
     /** The itinerary that was abandoned by a diversion. */
     ORIGINAL_PLAN,
+    /** Other airport pairs in a rotation, without measured ground tracks. */
+    CONTEXT_ESTIMATE,
+    /** Subsequent estimated legs of the assigned aircraft. */
+    ONWARD,
     /** Joins two recorded stretches without claiming where the aircraft flew. */
     MISSING_TELEMETRY,
 }
@@ -50,6 +54,8 @@ internal data class GlobeScene(
     val territoryNames: Map<String, String> = emptyMap(),
     /** Raised arcs, nodes and the moving silhouette of a film; null everywhere else. */
     val film: GlobeFilmLayer? = null,
+    /** In a rotation the timeline also identifies every stop. Prefer omission to overlapping labels. */
+    val declutterStops: Boolean = false,
 )
 
 @Immutable

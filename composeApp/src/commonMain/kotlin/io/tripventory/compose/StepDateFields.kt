@@ -95,8 +95,8 @@ private fun StepDateHeader(
     ) {
         Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(label, style = if (summary == null) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall, color = if (open) scheme.primary else scheme.onSurfaceVariant)
-                if (summary != null) Text(summary, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(label, Modifier.fillMaxWidth(), style = if (summary == null) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall, color = if (open) scheme.primary else scheme.onSurfaceVariant)
+                if (summary != null) Text(summary, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             }
             Icon(calendar, contentDescription = null, tint = if (open) scheme.primary else scheme.onSurfaceVariant)
         }

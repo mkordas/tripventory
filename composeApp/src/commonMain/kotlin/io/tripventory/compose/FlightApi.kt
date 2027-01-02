@@ -21,6 +21,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.fromHttpToGmtDate
 import io.ktor.http.HttpStatusCode
 import io.ktor.client.request.header
 import io.ktor.http.contentType
@@ -589,9 +590,13 @@ class KtorFlightApi(
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
         withAccessTokenRetry(accessTokens, block)
     } catch (error: ClientRequestException) {
-        throw apiCallException(error.response.status.value, error.response.bodyAsText())
+        throw apiCallException(error.response.status.value, error.response.bodyAsText()).also {
+            it.retryAfterMillis = error.response.headers[HttpHeaders.RetryAfter]?.let(::retryDelayMillis)
+        }
     } catch (error: ServerResponseException) {
-        throw apiCallException(error.response.status.value, error.response.bodyAsText())
+        throw apiCallException(error.response.status.value, error.response.bodyAsText()).also {
+            it.retryAfterMillis = error.response.headers[HttpHeaders.RetryAfter]?.let(::retryDelayMillis)
+        }
     }
 
 
@@ -616,7 +621,9 @@ class KtorFlightApi(
  * A non-2xx API response. [message] is the user-facing text from the problem envelope (localized `detail`, then the
  * server's `reason`), or blank when the body had none; [requestId] is the support code shown next to it (TV-281).
  */
-class ApiCallException(val statusCode: Int, override val message: String, val requestId: String? = null) : RuntimeException(message)
+class ApiCallException(val statusCode: Int, override val message: String, val requestId: String? = null) : RuntimeException(message) {
+    internal var retryAfterMillis: Long? = null
+}
 
 /**
  * Whether a failed mutation should be queued for offline replay: transport failures (anything that is not an
@@ -631,3 +638,9 @@ expect fun platformApiBaseUrl(): String
 
 @kotlinx.serialization.Serializable
 private data class FlightPlanRequest(val flightIds: List<String>, val expectedVersions: Map<String, Long>)
+
+private fun retryDelayMillis(raw: String): Long? {
+    raw.trim().toLongOrNull()?.let { return it.takeIf { seconds -> seconds in 0..Long.MAX_VALUE / 1000 }?.times(1000) }
+    return runCatching { raw.fromHttpToGmtDate().timestamp - kotlin.time.Clock.System.now().toEpochMilliseconds() }
+        .getOrNull()?.coerceAtLeast(0)
+}

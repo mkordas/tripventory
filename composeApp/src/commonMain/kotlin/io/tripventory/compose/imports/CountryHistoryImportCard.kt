@@ -382,8 +382,11 @@ internal fun CountryHistoryImportCard(
 
     LaunchedEffect(accessDenied) { if (!accessCurrent()) clearDeniedHistory() }
     LaunchedEffect(api, flightApi) { load() }
-    LaunchedEffect(queue) {
-        if (queued && !busy() && outbox.pending().memoryPayloads().isEmpty()) {
+    // Sync can drain the outbox during load(). Recheck when the screen becomes idle
+    // even if there is no further queue emission after the last acknowledgement.
+    val canReconcile = queued && !busy() && !accessDenied && historyAccess.accountCurrent
+    LaunchedEffect(queue, canReconcile) {
+        if (canReconcile && outbox.pending().memoryPayloads().isEmpty() && accessCurrent() && !busy()) {
             loading = true
             scope.launch {
                 load()

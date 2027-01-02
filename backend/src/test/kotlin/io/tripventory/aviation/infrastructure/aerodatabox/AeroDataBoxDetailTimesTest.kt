@@ -29,7 +29,7 @@ class AeroDataBoxDetailTimesTest {
             "predictedTime":{"utc":"2024-01-03T03:15Z"}}
     }"""
 
-    private fun lookup(rows: String, plan: Boolean = false): FlightDetailTimesDto? {
+    private fun lookup(rows: String, plan: Boolean = false, target: DetailLeg = leg): FlightDetailTimesDto? {
         val builder = RestClient.builder().baseUrl("https://example.test")
         val server = MockRestServiceServer.bindTo(builder).build()
         server.expect(requestTo("https://example.test/flights/number/ZZ123/2024-01-03?dateLocalRole=Departure&withAircraftImage=true&withLocation=false" + if (plan) "&withFlightPlan=true" else ""))
@@ -38,7 +38,50 @@ class AeroDataBoxDetailTimesTest {
             assertEquals(leg.airportIds, it)
             ZoneId.of("Europe/Madrid") to ZoneId.of("Europe/Helsinki")
         }
-        return provider.lookup(leg).also { server.verify() }
+        return provider.lookup(target).also { server.verify() }
+    }
+
+    @Test fun repeatedLocalHourSpringGapAndDateLineMatchAbsoluteTimes() {
+        fun checkLeg(out: String, end: String, from: String, to: String, zone: String, destination: String,
+                     localOut: String, localIn: String, other: String? = null) {
+            val target = leg.copy(origin = from, destination = to, date = LocalDate.parse(localOut.take(10)),
+                expectedDeparture = Instant.parse(out), expectedArrival = Instant.parse(end))
+            fun item(at: String) = """{"number":"ZZ123","departure":{"airport":{"iata":"$from"},"scheduledTime":{"utc":"$at"}},
+                "arrival":{"airport":{"iata":"$to"},"scheduledTime":{"utc":"$end"}}}"""
+            val builder = RestClient.builder().baseUrl("https://example.test")
+            val mock = MockRestServiceServer.bindTo(builder).build()
+            val items = listOfNotNull(other, out).joinToString(",") { item(it) }
+            mock.expect(requestTo("https://example.test/flights/number/ZZ123/${target.date}?dateLocalRole=Departure&withAircraftImage=true&withLocation=false"))
+                .andRespond(withSuccess("[$items]", MediaType.APPLICATION_JSON))
+            val provider = AeroDataBoxDetailTimes(fakeAeroDataBoxClient(builder.build())) {
+                ZoneId.of(zone) to ZoneId.of(destination)
+            }
+            val result = assertNotNull(provider.lookup(target))
+            assertEquals("MATCH", result.radarMatch)
+            assertEquals(localOut, result.scheduledDeparture)
+            assertEquals(localIn, result.scheduledArrival)
+            mock.verify()
+        }
+        checkLeg("2026-10-25T01:15:00Z", "2026-10-25T03:30:00Z", "BCN", "HEL", "Europe/Madrid",
+            "Europe/Helsinki", "2026-10-25T02:15", "2026-10-25T05:30", "2026-10-25T00:15:00Z")
+        checkLeg("2026-03-29T00:30:00Z", "2026-03-29T02:30:00Z", "BCN", "HEL", "Europe/Madrid",
+            "Europe/Helsinki", "2026-03-29T01:30", "2026-03-29T05:30")
+        checkLeg("2026-01-03T08:00:00Z", "2026-01-03T16:30:00Z", "AKL", "HNL", "Pacific/Auckland",
+            "Pacific/Honolulu", "2026-01-03T21:00", "2026-01-03T06:30")
+        checkLeg("2026-01-03T23:00:00Z", "2026-01-04T08:00:00Z", "HNL", "AKL", "Pacific/Honolulu",
+            "Pacific/Auckland", "2026-01-03T13:00", "2026-01-04T21:00")
+    }
+
+    @Test fun fiveMinuteShiftIsNotProofOfOperator() {
+        val target = leg.copy(expectedDeparture = Instant.parse("2024-01-02T23:10:00Z"),
+            expectedArrival = Instant.parse("2024-01-03T03:05:00Z"))
+        fun source(role: String) = row.replaceFirst("{", """{"codeshareStatus":"$role","airline":{"iata":"ZZ"},""")
+        assertEquals("MATCH", lookup(source("Unknown"), target = target)?.radarMatch)
+        assertNull(lookup(source("Unknown"), target = target)?.confirmedOperator)
+        assertEquals("ZZ", lookup(source("IsOperator"), target = target)?.confirmedOperator)
+        assertEquals("MARKETING", lookup(source("IsCodeshared"), target = target)?.radarMatch)
+        assertNull(lookup("$row,$row", target = target))
+        assertEquals("SCHEDULE", lookup(row, target = target.copy(expectedDeparture = target.expectedDeparture!!.plusSeconds(600)))?.radarMatch)
     }
 
     @Test

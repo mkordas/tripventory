@@ -1730,9 +1730,16 @@ abstract class WebE2ESupport {
         """.trimIndent(),
     ) as String
 
-    /** Permanent, reusable review checkpoint. No request means no review images. */
+    // Selected synthetic checkpoints can travel in the existing E2E report on stacked
+    // branches where the default-branch screenshot publisher does not run.
+    protected open val reportViews: Set<String> = emptySet()
+    private fun captureInReport(view: String) = System.getenv("GITHUB_ACTIONS") == "true" &&
+        System.getenv("TRIPVENTORY_SCREENSHOT_VIEWS").isNullOrBlank() &&
+        System.getenv("TRIPVENTORY_E2E_BROWSER") == "chromium" && view in reportViews
+
+    /** Permanent, reusable review checkpoint. */
     protected fun evidenceRequested(view: String): Boolean =
-        System.getenv("TRIPVENTORY_SCREENSHOT_VIEWS").orEmpty().split(",").contains(view)
+        captureInReport(view) || System.getenv("TRIPVENTORY_SCREENSHOT_VIEWS").orEmpty().split(",").contains(view)
 
     private fun remainingPaintRpcMillis(deadline: Long, capMillis: Double): Double? {
         val remaining = (deadline - System.nanoTime()) / 1_000_000.0
@@ -1812,7 +1819,9 @@ abstract class WebE2ESupport {
     private fun Page.paintFrame(deadline: Long, clip: PaintBounds? = null): ByteArray? {
         // GPU screenshot encoding can take longer than a geometry RPC, but must
         // never outlive the one end-to-end admission deadline.
-        val timeout = remainingPaintRpcMillis(deadline, 2500.0) ?: return null
+        // Software rasterization of the atlas can exceed 2.5 s per frame.
+        // Leave the overall 30 s limit and three identical frames unchanged.
+        val timeout = remainingPaintRpcMillis(deadline, 7500.0) ?: return null
         val options = Page.ScreenshotOptions().setTimeout(timeout)
         clip?.let { options.setClip(it.x, it.y, it.width, it.height) }
         return try { screenshot(options) }
@@ -2119,7 +2128,8 @@ abstract class WebE2ESupport {
     protected fun captureEvidence(view: String, stable: Boolean = false) {
         if (!evidenceRequested(view)) return
         require(view.matches(Regex("[a-z0-9][a-z0-9-]*")))
-        val directory = Paths.get(requireNotNull(System.getenv("TRIPVENTORY_SCREENSHOT_DIR")))
+        val directory = if (captureInReport(view)) artifactsDirectory().resolve(currentTestName).resolve("checkpoints")
+            else Paths.get(requireNotNull(System.getenv("TRIPVENTORY_SCREENSHOT_DIR")))
         Files.createDirectories(directory)
         val target = directory.resolve("$view.png")
         check(!Files.exists(target)) { "Duplicate screenshot checkpoint: $view" }
@@ -2151,6 +2161,12 @@ abstract class WebE2ESupport {
             Files.write(target, checkNotNull(previous))
         } else {
             page.screenshot(Page.ScreenshotOptions().setPath(target))
+        }
+        if (captureInReport(view)) {
+            val size = requireNotNull(page.viewportSize())
+            val sha = requireNotNull(System.getenv("GITHUB_SHA"))
+            Files.writeString(directory.resolve("manifest.tsv"), "$sha\t$view.png\t${size.width}x${size.height}\tchromium\ten\tdark\t1x\n",
+                java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
         }
     }
 

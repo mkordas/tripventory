@@ -46,16 +46,23 @@ internal fun FlightProviderTimes(
     if (flight.isCoarseHistorical || flight.flightNumber.isBlank() ||
         flight.status !in setOf("PLANNED", "COMPLETED")) return
     val session = LocalPulseSession.current
-    androidx.compose.runtime.key(api, flight.id, flight.rowVersion, session) {
+    val accessEpoch = session?.accessEpoch
+    androidx.compose.runtime.key(api, flight.id, flight.rowVersion, session, accessEpoch) {
         val scope = rememberCoroutineScope()
-        var times by remember { mutableStateOf<FlightDetailTimesDto?>(null) }
-        var loading by remember { mutableStateOf(false) }
-        var unavailable by remember { mutableStateOf(false) }
+        val consent = session?.states?.get(flight.id)?.revision
+        var times by remember(consent) { mutableStateOf<FlightDetailTimesDto?>(null) }
         val reading = session?.get(flight)
+        val waiting = session?.pending(flight.id) == true
+        var loading by remember { mutableStateOf(false) }
+        var unavailable by remember(consent, reading?.received) { mutableStateOf(false) }
         val changes = reading?.changes.orEmpty()
         val now = pulseClock()
         val watched = session?.states?.get(flight.id)
-        val data = times?.takeIf { reading == null || reading.accepts(it) } ?: watched?.reading?.takeIf {
+        val clock = LocalPulseNow.current
+        val data = times?.takeIf {
+            if (watched?.preferences?.enabled == true) reading?.accepts(it) == true && reading.detail?.radar == it.radar
+            else reading == null || reading.accepts(it)
+        } ?: watched?.reading?.takeIf {
             !unavailable && reading?.fresh(now) == true && reading.accepts(it)
         }
         val received = (data?.observedAtUtc ?: data?.receivedAtUtc)?.let(::parseInstantMillis)
@@ -70,7 +77,9 @@ internal fun FlightProviderTimes(
                     style = MaterialTheme.typography.titleLarge)
             }
             val caption = when {
-                unavailable || data != null && flight.status == "PLANNED" && age == null -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
+                LocalOffline.current -> strings.text("flight.radar_offline")
+                waiting -> strings.text("flight.radar_pending")
+                flight.status == "PLANNED" && session?.failed(flight.id) == true || unavailable || data != null && flight.status == "PLANNED" && age == null -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
                 reading != null && reading.fresh(now) && data == null ->
                     strings.text(UiTextAviation.PULSE_AGE, (now - reading.received) / 60_000)
                 age != null -> strings.text(UiTextAviation.PULSE_AGE, age)
@@ -82,14 +91,19 @@ internal fun FlightProviderTimes(
             } else {
                 Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(enabled = !loading, modifier = Modifier.testTag("pulse-refresh"), onClick = {
+            TextButton(enabled = !loading && !waiting && !LocalOffline.current, modifier = Modifier.testTag("pulse-refresh"), onClick = {
                 if (loading || !canRead()) return@TextButton
+                if (flight.status == "PLANNED" && session?.batchFailed == true) {
+                    session.retryBatch()
+                    return@TextButton
+                }
                 loading = true
                 scope.launch {
                     try {
                         val result = api.refreshDetailTimes(flight.id)
                         ensureActive()
-                        if (!canRead()) return@launch
+                        if (!canRead() || session?.accessEpoch != accessEpoch) return@launch
+                        if (session?.states?.get(flight.id)?.revision != consent) return@launch
                         val version = result?.segmentVersion
                         if (version != null && version != flight.rowVersion) {
                             if (version > flight.rowVersion) {
@@ -99,31 +113,38 @@ internal fun FlightProviderTimes(
                             }
                             return@launch
                         }
+                        if (result?.radarPending == true && session != null) {
+                            session.manualPending(flight, result)
+                            times = null
+                            unavailable = false
+                            return@launch
+                        }
                         val next = result?.takeIf { it.scheduledDeparture != null }
                         val stamp = next?.receivedAtUtc?.let(::parseInstantMillis)
-                        val at = kotlin.time.Clock.System.now().toEpochMilliseconds()
+                        val at = clock()
                         val latest = listOfNotNull(received, reading?.received).maxOrNull()
                         if (stamp != null && latest != null && stamp < latest) return@launch
                         if (next != null && stamp != null && reading?.accepts(next) == false) return@launch
                         if (stamp != null && stamp == received && data != next) return@launch
                         unavailable = next == null || flight.status == "PLANNED" &&
                             (stamp == null || stamp > at || at - stamp >= 300_000)
-                        if (!unavailable) {
+                        if (unavailable) session?.fail(flight.id) else {
                             session?.record(flight, next)
                             times = next
-                        } else session?.record(flight, null)
+                        }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
                         ensureActive()
-                        if (!canRead()) return@launch
-                        session?.record(flight, null)
+                        if (!canRead() || session?.accessEpoch != accessEpoch) return@launch
+                        if (session?.states?.get(flight.id)?.revision != consent) return@launch
+                        session?.fail(flight.id)
                         unavailable = true
                     } finally {
                         loading = false
                     }
                 }
-            }) { Text(strings.text(UiTextAviation.PULSE_REFRESH)) }
+            }) { Text(strings.text(if (flight.status == "PLANNED" && session?.batchFailed == true) UiText.STATE_RETRY else UiTextAviation.PULSE_REFRESH)) }
             if (changes.isNotEmpty()) {
                 var expanded by remember { mutableStateOf(false) }
                 TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("pulse-history")) {
@@ -133,7 +154,9 @@ internal fun FlightProviderTimes(
             }
         }
         if (data != null && !unavailable && (flight.status != "PLANNED" || age != null && age < 5)) {
-            FlightProviderTimePanel(data, strings) {
+            val display = if (flight.disputes(data)) data.copy(registration = null, aircraftModel = null,
+                photo = null, modeS = null) else data
+            FlightProviderTimePanel(display, strings) {
                 if (!canRead()) null else api.flightMedians(flight.id)?.takeIf { canRead() && it.delaysAvailable }?.delays
             }
         }
@@ -156,10 +179,10 @@ internal fun PulseGateNotice(change: String, caption: String, strings: UiStrings
             verticalAlignment = Alignment.Top) {
             Icon(Icons.Filled.Warning, contentDescription = null, tint = warning.warning, modifier = Modifier.size(24.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(strings.text(UiTextAviation.PULSE_GATE, change), modifier = Modifier
+                Text(strings.text(UiTextAviation.PULSE_GATE, change), modifier = Modifier.fillMaxWidth()
                     .testTag("pulse-gate").semantics { liveRegion = LiveRegionMode.Polite },
                     style = MaterialTheme.typography.titleLarge)
-                Text(caption, style = MaterialTheme.typography.bodySmall)
+                Text(caption, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

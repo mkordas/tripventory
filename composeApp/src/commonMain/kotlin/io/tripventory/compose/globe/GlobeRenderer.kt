@@ -351,7 +351,11 @@ internal class GlobeRenderer(
                 drawPath(scratch, color, style = Stroke((width * weight).dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = dash))
             fun dash(on: Float, off: Float) = PathEffect.dashPathEffect(floatArrayOf(on.dp.toPx(), off.dp.toPx()))
             when (route.kind) {
-                GlobeRouteKind.ORIGINAL_PLAN -> line(palette.muted.copy(alpha = 0.55f), 1.5f, dash(3f, 6f))
+                GlobeRouteKind.ONWARD -> {
+                    line(palette.night.copy(alpha = 0.5f), 4f)
+                    line(palette.glow, 2f, dash(5f, 5f))
+                }
+                GlobeRouteKind.CONTEXT_ESTIMATE, GlobeRouteKind.ORIGINAL_PLAN -> line(palette.muted.copy(alpha = 0.55f), 1.5f, dash(3f, 6f))
                 GlobeRouteKind.MISSING_TELEMETRY -> line(palette.muted.copy(alpha = 0.70f), 1.8f, dash(0.1f, 6f))
                 GlobeRouteKind.REMAINING -> {
                     line(palette.night.copy(alpha = 0.35f), 4f)
@@ -469,8 +473,12 @@ internal class GlobeRenderer(
 
     private fun DrawScope.drawLabels(view: GlobeView, scene: GlobeScene, aircraftPx: Float, palette: GlobePalette, text: TextMeasurer, free: Rect?, pictured: Boolean, flags: FontFamily?) {
         val taken = mutableListOf<Rect>()
-        scene.aircraft?.takeIf { view.isVisible(it.position) }?.let { a ->
-            view.project(a.position)?.let { taken += Rect(it, aircraftPx * 0.55f) }
+        val plane = scene.aircraft?.takeIf { view.isVisible(it.position) }?.let { a ->
+            view.project(a.position)?.let { Rect(it, aircraftPx * 0.55f) }
+        }
+        if (plane != null) taken += plane
+        if (scene.declutterStops) scene.markers.forEach { marker ->
+            view.project(marker.position)?.let { taken += Rect(it, 6.dp.toPx()) }
         }
         val style = TextStyle(color = palette.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.4.sp)
         val pads = Offset(8.dp.toPx(), 3.dp.toPx())
@@ -489,14 +497,21 @@ internal class GlobeRenderer(
             val options = listOf(
                 Offset(at.x - box.width / 2, at.y + gap), Offset(at.x - box.width / 2, at.y - gap - box.height),
                 Offset(at.x + gap, at.y - box.height / 2), Offset(at.x - gap - box.width, at.y - box.height / 2),
-            ).map { Rect(it, box) }
+            ).map { offset ->
+                // Near the edge, slide the top and bottom candidates inward before testing collisions.
+                val left = free?.left ?: 0f
+                val right = free?.right ?: size.width
+                val x = if (plane == null) offset.x else offset.x.coerceIn(left, maxOf(left, right - box.width))
+                Rect(Offset(x, offset.y), box)
+            }.filterNot { plane != null && plane.overlaps(it) }
+            if (options.isEmpty()) continue
             val best = options.minBy { rect ->
                 val area = free ?: Rect(0f, 0f, size.width, size.height)
                 val outside = rect.left < area.left || rect.top < area.top || rect.right > area.right || rect.bottom > area.bottom
                 (if (outside) 1000 else 0) + taken.count { it.overlaps(rect) } * 100 + routeDots.count { rect.inflate(gap / 3).contains(it) }
             }
             if (free != null && (best.left < free.left || best.top < free.top || best.right > free.right || best.bottom > free.bottom)) continue
-            if (taken.any { it.overlaps(best) } && marker.kind == GlobeMarkerKind.ABANDONED) continue
+            if (taken.any { it.overlaps(best) } && (scene.declutterStops || marker.kind == GlobeMarkerKind.ABANDONED)) continue
             drawRoundRect(palette.space.copy(alpha = 0.82f), best.topLeft, best.size, CornerRadius(8.dp.toPx()))
             if (flag != null && flags != null) drawGlobeFlag(flag, Rect(Offset(best.left + pads.x, best.center.y - flagSize.height / 2), flagSize), text, flags)
             drawText(measured, topLeft = best.topLeft + pads + Offset(flagSize.width + space, 0f))
@@ -534,6 +549,7 @@ internal class GlobeRenderer(
         val SHALLOWS = listOf(9f to 0.16f, 4.5f to 0.30f)
         val GLOW = listOf(15f to 0.05f, 11.5f to 0.07f, 8.5f to 0.10f, 6f to 0.15f, 4f to 0.25f)
         val ROUTE_ORDER = listOf(
+            GlobeRouteKind.CONTEXT_ESTIMATE, GlobeRouteKind.ONWARD,
             GlobeRouteKind.ORIGINAL_PLAN, GlobeRouteKind.MISSING_TELEMETRY, GlobeRouteKind.REMAINING,
             GlobeRouteKind.ESTIMATED, GlobeRouteKind.RECORDED, GlobeRouteKind.LIVE,
         )

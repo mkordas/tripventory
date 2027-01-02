@@ -92,6 +92,7 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
         // Navigate browser directly to mobile-first standalone guest HTML page.
         page.navigate("$backendBaseUrl/f/$token")
         page.locator("[data-testid='guest-flight-card']").waitFor()
+        assertEquals(0, page.locator("#fly-personal-arrival-card, #pulse-rotation").count())
         val html = page.content()
         assertFalse(html.contains("ABC123"), "Guest HTML must never contain private booking code")
         assertTrue(html.contains("KRK") && html.contains("CDG"))

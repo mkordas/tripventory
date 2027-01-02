@@ -30,10 +30,19 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights/$flightId")
         val openBtn = page.locator("#flight-detail-open-journey")
         openBtn.waitFor()
+        // The first semantics rectangle can precede the final aircraft and map layout.
+        // Confirm that the primary button has actually painted at the click position.
+        val entry = openBtn.requireStablePaintedBounds(minimumTargetHeight = 47.5, reframeOnShift = true) { image ->
+            val y = image.height / 2
+            listOf(image.width / 4, image.width * 3 / 4).all { x ->
+                val color = java.awt.Color(image.getRGB(x, y))
+                color.red in 130..140 && color.green in 151..161 && color.blue in 238..248
+            }
+        }
         val loadedJourney = page.waitForResponse({
             it.status() == 200 && it.request().method() == "GET" &&
                 it.url().endsWith("/api/v1/flights/$flightId/journey")
-        }) { openBtn.clickCompose() }
+        }) { page.mouse().click(entry.x + entry.width / 2, entry.y + entry.height / 2) }
         val journeyJson = JsonParser.parseString(loadedJourney.text()).asJsonObject
         assertTrue((journeyJson.getAsJsonArray("flownTrack")?.size() ?: 0) < 2,
             "The synthetic historical flight must not have a recorded track.")

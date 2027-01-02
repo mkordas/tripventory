@@ -187,6 +187,9 @@ private struct TripventoryComposeRoot: UIViewControllerRepresentable {
         if ProcessInfo.processInfo.arguments.contains("--ui-test-mobile-motion") {
             return MainViewControllerKt.MobileMotionPlaybackSmokeViewController()
         }
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-flight-radar") {
+            return MainViewControllerKt.FlightRadarSmokeViewController()
+        }
         if ProcessInfo.processInfo.arguments.contains("--ui-test-tile-grid") {
             return MainViewControllerKt.OsmBasemapSmokeViewController()
         }

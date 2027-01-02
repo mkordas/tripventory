@@ -106,9 +106,9 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
     }
     var kind by remember(flight.id) { mutableStateOf(PulseDeadline.GATE) }
     val input = inputs[kind] ?: DeadlineInput()
-    val now = pulseClock()
+    val now = impactClock(session)
     val departure = flight.plannedConnectionLeg()?.departureUtcMillis
-    val revised = session?.get(flight)?.takeIf { it.fresh(now) }?.revisedArrival
+    val revised = if (LocalOffline.current) null else session?.get(flight)?.arrivalForImpact(now)
         ?.takeIf { departure != null && it > departure }
     val zone = flight.deadlineZone(kind)
     val paths = inputs.mapNotNull { (type, fields) ->
@@ -167,11 +167,11 @@ internal fun PulseDeadlineFields(
                     allowFuture = true)
             }, second = if (input.date.isEmpty()) null else { modifier ->
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(strings.text(UiTextAviation.AIRPORT_PASSPORT_CLOCK),
+                    Text(strings.text(UiTextAviation.AIRPORT_PASSPORT_CLOCK), Modifier.fillMaxWidth(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                     CompactTimeField(input.time, "$label · $zone", "pulse-time",
                         input.time.isNotEmpty() && pulseDeadlineInstant(input.date, input.time, zone) == null,
-                        minimumHeight = 48.dp) {
+                        minimumHeight = 48.dp, fillWidth = true) {
                         onChange(input.copy(time = it))
                     }
                 }
@@ -213,7 +213,7 @@ private fun PulseEffortField(
     val label = strings.text(if (minimum) UiTextAviation.PULSE_MIN else UiTextAviation.PULSE_MAX)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         // A wrapping external label retains the complete translated meaning at 200%.
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+        Text(label, Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
         OutlinedTextField(
             value = if (minimum) input.minimum else input.maximum,
             onValueChange = { value ->
@@ -273,8 +273,8 @@ internal fun PulseOnward(flight: SavedFlightOption, strings: UiStrings, open: ((
     if (session.states[to]?.suspended == true) return
     val next = session.history.firstOrNull { it.id == to && it.status == "PLANNED" } ?: return
     if (flight.status != "PLANNED" || flight.actualArrivalLocal != null) return
-    val now = pulseClock()
-    val estimate = session[flight]?.takeIf { it.fresh(now) }?.revisedArrival
+    val now = impactClock(session)
+    val estimate = if (LocalOffline.current) null else session[flight]?.arrivalForImpact(now)
     val arrival = estimate ?: flight.scheduledArrivalInstant?.let(::parseInstantMillis) ?: return
     val margin = connectionDeadlineMargin(arrival, session.states[to]?.preferences?.deadlines.orEmpty(),
         next.departureZone, plan.baggage)

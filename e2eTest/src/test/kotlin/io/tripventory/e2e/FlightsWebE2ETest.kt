@@ -22,6 +22,67 @@ import java.util.regex.Pattern
 // Keep the other long class (Overview) at the front and Flights at the back.
 @Order(Int.MAX_VALUE)
 class FlightsWebE2ETest : WebE2ESupport() {
+    override val reportViews = setOf("flight-radar-wide", "flight-radar-phone", "flight-radar-compact",
+        "flight-radar-utc-wide", "flight-radar-utc-phone", "flight-radar-utc-compact",
+        "flight-radar-full", "flight-radar-offline", "flight-radar-retry", "flight-pulse-gate-wide", "flight-pulse-gate-phone",
+        "flight-pulse-next-wide", "flight-pulse-next-phone", "flight-pulse-outcome-wide", "flight-pulse-outcome-phone")
+
+    @Test
+    @Tag("smoke")
+    @Tag("no-service-worker")
+    fun `pulse terminal error retries only the batch without manual refresh`() = withFailureArtifact {
+        seedManualFlight("ZZ126", "KRK", "FRA", "2028-05-01T10:00", "2028-05-01T11:40", status = "PLANNED")
+        var reads = 0
+        var refreshes = 0
+        var restored = false
+        page.onRequest { if (it.url().endsWith("/detail-times")) refreshes++ }
+        page.route("**/api/v1/flights/pulse") { route ->
+            reads++
+            expectedNotFoundResourceUrls += route.request().url()
+            route.fulfill(Route.FulfillOptions().setStatus(if (restored) 200 else 404)
+                .setContentType("application/json").setBody(if (restored) """{"flights":[]}""" else "{}"))
+        }
+        openSeededFlight("SCHEDULED", "ZZ126")
+        val retry = page.locator("#pulse-refresh")
+        assertThat(retry).hasText("Try again")
+        assertThat(page.locator("#pulse-rotation")).containsText("Couldn’t update aircraft data")
+        retry.scrollComposeIntoView()
+        captureEvidence("flight-radar-retry")
+        val before = reads
+        restored = true
+        retry.clickComposeInMainList()
+        assertThat(retry).hasText("Check AeroDataBox")
+        assertThat(page.locator("#pulse-rotation")).containsText("Monitoring is off")
+        assertEquals(before + 1, reads)
+        assertEquals(0, refreshes)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("no-service-worker")
+    fun `pulse failure leaves completed flight refresh available`() = withFailureArtifact {
+        seedManualFlight("ZZ126", "KRK", "FRA", "2028-05-01T10:00", "2028-05-01T11:40", status = "PLANNED")
+        val past = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val pastId = JsonParser.parseString(past).asJsonObject.get("id").asString
+        mockProviderBriefing(pastId)
+        var reads = 0
+        page.route("**/api/v1/flights/pulse") { route ->
+            reads++
+            expectedNotFoundResourceUrls += route.request().url()
+            route.fulfill(Route.FulfillOptions().setStatus(404).setBody("{}"))
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.waitForReadyFlightHistory()
+        page.locator("#flight-period-history").clickComposeInMainList()
+        page.locator("#flight-item-$pastId").clickComposeInMainList()
+        assertThat(page.locator("#flight-detail-number")).containsText("LH1363")
+        page.waitForCondition { reads > 0 }
+        val refresh = page.locator("#pulse-refresh")
+        assertThat(refresh).hasText("Check AeroDataBox")
+        refresh.clickComposeInMainList()
+        assertThat(page.locator("#flight-provider-times")).containsText("Airport local times")
+    }
+
     @Test
     @Tag("smoke")
     fun `dated historical first recorded landing shows its country star without invented times`() = withFailureArtifact {
@@ -194,8 +255,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(next).not().containsText("ZZ126")
         assertThat(next).containsText("Scheduled")
         assertThat(next).containsText("Check flight details")
+        // Record the baseline only after the transient loading notice has settled.
+        next.requireStablePaintedBounds(verticalInset = 0.0, reframeOnShift = true)
         captureResponsiveEvidence("flight-pulse-next-wide", "flight-pulse-next-phone", next, phoneBottomInset = 100.0)
-        next.clickComposeInMainList(minimumStableMillis = 350L)
+        next.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$id") }
         assertThat(page.locator("#flight-detail-number")).containsText("ZZ125")
         assertEquals(0, detailRequests, "Overview and opening the flight must not spend provider quota")
@@ -235,6 +298,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("no-service-worker")
     fun `pulse reads only on request and ignores a late gate revision`() = withFailureArtifact {
         val flight = seedManualFlight("ZZ123", "KRK", "FRA", "2028-05-01T08:00", "2028-05-01T09:40", status = "PLANNED")
         val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
@@ -248,6 +312,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val stamp = baseline.plusSeconds(seconds)
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
                 """{"scheduledDeparture":"2028-05-01T08:00","scheduledArrival":"2028-05-01T09:40",
+                   "registration":"SYN-TH","aircraftModel":"A320neo","assignedAt":${stamp.toEpochMilli()},
+                   "radar":{"source":"AERODATABOX","observed":${stamp.toEpochMilli()},"inbound":true,
+                     "decisionVersion":1,"active":0,"predecessor":0,
+                     "legs":[{"number":"ZZ111","from":"FRA","to":"KRK","status":"DEPARTED",
+                       "departure":${stamp.minusSeconds(2400).toEpochMilli()},
+                       "position":{"latitude":50.1,"longitude":14.3,"reportedAt":${stamp.toEpochMilli()}}}]},
                    "receivedAtUtc":"$stamp","departure":{"iata":"KRK","gate":"$gate"}}"""
             ))
         }
@@ -281,6 +351,87 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         captureResponsiveEvidence("flight-pulse-gate-wide", "flight-pulse-gate-phone", alert,
             phoneBottomInset = 100.0, phoneFrame = notice)
+        val rotation = page.locator("#pulse-rotation")
+        rotation.clickComposeInMainList()
+        val globe = page.locator("#radar-globe")
+        globe.waitFor()
+        assertThat(page.locator("#radar-occurrence")).hasText("ZZ111")
+        val localFix = baseline.plusSeconds(10).atZone(java.time.ZoneId.of("Europe/Warsaw"))
+            .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        assertThat(page.locator("#radar-position")).containsText(localFix)
+        assertThat(page.locator("#radar-position")).not().containsText("ZZ111")
+        val times = page.locator("#radar-times")
+        val utc = page.locator("#radar-utc")
+        val local = page.locator("#radar-local")
+        assertThat(local).containsText("Europe/Warsaw")
+        fun compact(view: String, expectedTime: String) {
+            if (!evidenceRequested(view)) return
+            val viewport = requireNotNull(page.viewportSize())
+            val main = page.locator("#main-scroll-list")
+            page.setViewportSize(360, 800)
+            page.waitForCondition { (main.boundingBox()?.width ?: Double.MAX_VALUE) <= 361.0 }
+            assertThat(times).containsText(expectedTime)
+            times.scrollComposeIntoView(bottomInset = 56.0)
+            when (view) {
+                "flight-radar-compact" -> captureEvidence("flight-radar-compact")
+                "flight-radar-utc-compact" -> captureEvidence("flight-radar-utc-compact")
+                else -> error("Unknown compact radar view $view")
+            }
+            page.setViewportSize(1024, 900)
+            page.waitForCondition { (main.boundingBox()?.width ?: 0.0) > 400.0 }
+            globe.scrollComposeIntoView()
+            assertThat(page.locator("#radar-occurrence")).hasText("ZZ111")
+            page.setViewportSize(viewport.width, viewport.height)
+            globe.waitFor()
+        }
+        captureResponsiveEvidence("flight-radar-wide", "flight-radar-phone", times, phoneBottomInset = 56.0)
+        compact("flight-radar-compact", localFix)
+        utc.clickComposeInMainList()
+        val utcFix = baseline.plusSeconds(10).atZone(java.time.ZoneOffset.UTC)
+            .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+        assertThat(times).containsText(utcFix)
+        captureResponsiveEvidence("flight-radar-utc-wide", "flight-radar-utc-phone", times, phoneBottomInset = 56.0)
+        compact("flight-radar-utc-compact", utcFix)
+        page.locator("#radar-expand").clickComposeInMainList()
+        val full = page.locator("#flight-route-globe")
+        full.waitFor()
+        captureEvidence("flight-radar-full")
+        page.locator("#flight-globe-style").clickCompose()
+        page.locator("#journey-style-day").clickCompose()
+        page.locator("#journey-style-day").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#flight-globe-zoom-in").clickCompose()
+        page.locator("#flight-globe-zoom-fit").clickCompose()
+        page.keyboard().press("Escape")
+        assertThat(full).hasCount(0)
+        globe.waitFor()
+        page.locator("#radar-expand").clickComposeInMainList()
+        full.waitFor()
+        page.locator("#flight-globe-close").clickCompose()
+        assertThat(full).hasCount(0)
+        globe.waitFor()
+        assertThat(times).containsText(utcFix)
+        assertThat(page.locator("#radar-position")).containsText(utcFix.takeLast(5) + " UTC")
+        local.clickComposeInMainList()
+        assertThat(times).containsText(localFix)
+        page.context().setOffline(true)
+        try {
+            assertThat(rotation).containsText("Saved route")
+            assertThat(page.locator("#radar-locate")).hasCount(0)
+            assertThat(refresh).isDisabled()
+            rotation.scrollComposeIntoView()
+            captureEvidence("flight-radar-offline")
+        } finally {
+            page.context().setOffline(false)
+        }
+        assertThat(page.locator("#radar-occurrence")).hasText("ZZ111")
+        assertThat(page.locator("#radar-position")).containsText(localFix)
+        assertThat(alert).containsText("A08 → A24")
+        page.locator("#radar-flat").clickComposeInMainList()
+        page.locator("#flight-map-3d").clickComposeInMainList()
+        globe.waitFor()
+        rotation.clickComposeInMainList()
+        assertThat(globe).hasCount(0)
+        assertEquals(3, requests)
         val settings = page.waitForResponse({ it.url().endsWith("/api/v1/flights/pulse/$id") && it.request().method() == "GET" }) {
             page.locator("#pulse-alerts").clickComposeInMainList()
         }
@@ -292,6 +443,50 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.getByText("Background monitoring unavailable")).isVisible()
         assertEquals(3, requests)
         captureResponsiveEvidence("flight-pulse-alerts-wide", "flight-pulse-alerts-phone", watch, phoneBottomInset = 100.0)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("no-service-worker")
+    fun `pulse pending reaches the saved detail through batch alone`() = withFailureArtifact {
+        val flight = seedManualFlight("ZZ125", "KRK", "FRA", "2028-05-01T10:00", "2028-05-01T11:40", status = "PLANNED")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        val response = httpClient.send(backendRequest("/api/v1/flights/pulse/$id").GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, response.statusCode())
+        val version = JsonParser.parseString(response.body()).asJsonObject.get("segmentVersion").asLong
+        var refreshes = 0
+        var pendingSeen = false
+        var publication = 0L
+        var served = 0L
+        page.route("**/api/v1/flights/$id/detail-times") { route ->
+            refreshes++
+            route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody("""{"radarPending":true}"""))
+        }
+        page.route("**/api/v1/flights/pulse") { route ->
+            val reading = when {
+                refreshes == 0 -> "null"
+                !pendingSeen -> """{"radarPending":true}"""
+                else -> """{"registration":"SYN-NEW","segmentVersion":$version,"receivedAtUtc":"${java.time.Instant.now()}",
+                    "departure":{"iata":"KRK","gate":"C17"},"scheduledDeparture":"2028-05-01T10:00"}"""
+            }
+            if (pendingSeen) served = System.nanoTime()
+            route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody(
+                """{"flights":[{"flightId":"$id","segmentVersion":$version,"revision":1,"monitoringAvailable":true,
+                    "preferences":{"enabled":true},"reading":$reading}]}"""))
+            if (refreshes > 0 && !pendingSeen) {
+                publication = System.nanoTime()
+                pendingSeen = true
+            }
+        }
+        openSeededFlight("SCHEDULED", "ZZ125")
+        page.locator("#pulse-refresh").clickComposeInMainList()
+        val rotation = page.locator("#pulse-rotation")
+        assertThat(rotation).containsText("SYN-NEW")
+        val visible = System.nanoTime()
+        assertTrue(served >= publication && publication > 0)
+        println("Radar synthetic publication-to-batch-ms=${(served-publication)/1000000} batch-to-Compose-ms=${(visible-served)/1000000}")
+        assertThat(page.locator("#flight-provider-stations")).containsText("C17")
+        assertEquals(1, refreshes)
     }
 
     @Test

@@ -43,16 +43,23 @@ internal class AeroDataBoxDetailTimes(
         val operation = if (plan) AeroDataBoxClient.Operation.DETAIL_PLAN else AeroDataBoxClient.Operation.DETAIL
         val items = client.numberItems(leg.number, leg.date, operation) ?: return null
         // Imports may have saved the delayed time as the schedule. Never guess between repeat legs.
-        val item = items.singleOrNull { row ->
+        val candidates = items.filter { row ->
             row.text("number")?.filterNot(Char::isWhitespace).equals(leg.number, ignoreCase = true) &&
                 row.path("departure").path("airport").text("iata").equals(leg.origin, ignoreCase = true) &&
                 row.path("arrival").path("airport").text("iata").equals(leg.destination, ignoreCase = true) &&
                 row.path("departure").time("scheduledTime")?.atZone(origin)?.toLocalDate() == leg.date
+        }
+        // Both absolute times and local service day must agree. Never choose between two plausible rows.
+        val item = candidates.singleOrNull() ?: candidates.singleOrNull { row ->
+            nearSchedule(row.path("departure").time("scheduledTime"), leg.expectedDeparture) &&
+                nearSchedule(row.path("arrival").time("scheduledTime"), leg.expectedArrival)
         } ?: return null
         val status = when (item.text("status")?.uppercase()) {
             "CANCELED", "CANCELLED" -> "CANCELLED"
+            "CANCELEDUNCERTAIN" -> "UNKNOWN_CANCELLATION"
             "DIVERTED" -> "DIVERTED"
-            "DEPARTED" -> "DEPARTED"
+            "RETURNED" -> "RETURNED"
+            "ENROUTE", "APPROACHING", "DEPARTED" -> "DEPARTED"
             "ARRIVED", "LANDED" -> "ARRIVED"
             "BOARDING" -> "BOARDING"
             else -> null
@@ -62,7 +69,7 @@ internal class AeroDataBoxDetailTimes(
         val start = dep.time("scheduledTime") ?: return null
         val end = arr.time("scheduledTime")
         if (end != null && end <= start) return null
-        val now = Instant.now()
+        val now = client.observationTime()
         if (status in setOf("CANCELLED","DIVERTED")) return FlightDetailTimesDto(
             scheduledDeparture = start.local(origin), scheduledArrival = end?.local(destination),
             receivedAtUtc = now.toString(), operationalStatus = status)
@@ -73,6 +80,15 @@ internal class AeroDataBoxDetailTimes(
         val filed = item.path("flightPlan").takeIf { plan && it.label("status") !in setOf("Cancelled", "Dropped") }
         return FlightDetailTimesDto(
             operationalStatus = status,
+            providerDepartureUtc = start.toString(),
+            radarMatch = when {
+                !nearSchedule(start, leg.expectedDeparture) || !nearSchedule(end, leg.expectedArrival) -> "SCHEDULE"
+                item.text("codeshareStatus").equals("IsCodeshared", true) -> "MARKETING"
+                else -> "MATCH"
+            },
+            confirmedOperator = item.path("airline").label("iata", 2)?.uppercase()?.takeIf {
+                item.text("codeshareStatus").equals("IsOperator", true) && it.matches(Regex("[A-Z0-9]{2}"))
+            },
             departure = dep.station(leg.origin, true),
             arrival = arr.station(leg.destination, false),
             aircraftModel = aircraft.label("model"),
@@ -122,3 +138,7 @@ internal class AeroDataBoxDetailTimes(
         return runCatching { OffsetDateTime.parse(raw.trim().replace(' ', 'T')).toInstant() }.getOrNull()
     }
 }
+
+
+internal fun nearSchedule(actual: Instant?, expected: Instant?): Boolean =
+    actual != null && expected != null && java.time.Duration.between(actual, expected).abs() <= java.time.Duration.ofMinutes(10)

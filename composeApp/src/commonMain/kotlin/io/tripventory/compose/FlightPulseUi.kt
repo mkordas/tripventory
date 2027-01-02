@@ -23,16 +23,21 @@ import io.tripventory.shared.flight.pulseOutcome
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
 
+internal val LocalPulseNow = androidx.compose.runtime.staticCompositionLocalOf<() -> Long> {
+    { Clock.System.now().toEpochMilliseconds() }
+}
+
 @Composable
 internal fun pulseClock(): Long {
-    var now by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
-    LaunchedEffect(Unit) {
+    val clock = LocalPulseNow.current
+    var now by remember { mutableLongStateOf(clock()) }
+    LaunchedEffect(clock) {
         while (true) {
             delay(60_000L - now.mod(60_000L))
-            now = Clock.System.now().toEpochMilliseconds()
+            now = clock()
         }
     }
-    return maxOf(now, Clock.System.now().toEpochMilliseconds())
+    return maxOf(now, clock())
 }
 
 @Composable
@@ -40,7 +45,8 @@ internal fun NextPulseFlight(history: List<SavedFlightOption>, strings: UiString
     val now = pulseClock()
     val flight = remember(history, now) { nextPulseFlight(history, now) } ?: return
     val local = flight.scheduledDepartureLocal ?: return
-    val gate = LocalPulseSession.current?.get(flight)?.takeIf { it.fresh(now) }?.gate
+    val latest = LocalPulseSession.current?.get(flight)?.takeIf { it.fresh(now) }
+    val gate = latest?.gate
     Card(onClick = { open(flight.id) }, modifier = Modifier.padding(bottom = 12.dp).widthIn(max = 640.dp).fillMaxWidth().testTag("pulse-next")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(listOf(flight.flightNumber, flight.routeLabel).filter(String::isNotBlank).joinToString(" · "),
@@ -49,6 +55,7 @@ internal fun NextPulseFlight(history: List<SavedFlightOption>, strings: UiString
                 timeOf(local), flight.departureZone).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
             if (gate != null) Text(strings.text(UiTextAviation.AIRPORT_GATE) + " " + gate + " · AeroDataBox",
                 style = MaterialTheme.typography.titleMedium)
+            if (gate == null && latest?.detail?.assignmentChanged == true) Text(strings.text("flight.radar_swap"))
             Text(strings.text(UiTextAviation.PULSE_OPEN), color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelLarge)
         }
@@ -59,7 +66,7 @@ internal fun NextPulseFlight(history: List<SavedFlightOption>, strings: UiString
 internal fun FlightPulseSummary(flight: SavedFlightOption, history: List<SavedFlightOption>?, strings: UiStrings) {
     val outcome = remember(flight) { flight.pulseOutcome() }
     val reading = LocalPulseSession.current?.get(flight)
-    val tail = if (reading != null && reading.fresh(pulseClock())) reading.registration?.trim()?.uppercase() else null
+    val tail = if (reading != null && reading.fresh(pulseClock()) && !flight.disputes(reading.detail)) reading.registration?.trim()?.uppercase() else null
     // The existing potential card owns aircraft types and country previews.
     val preview = remember(history, tail) {
         history?.let { io.tripventory.shared.flight.newFleetTail(it, tail) }

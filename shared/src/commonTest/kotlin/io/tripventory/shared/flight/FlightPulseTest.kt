@@ -12,6 +12,25 @@ class FlightPulseTest {
         departureZone = "Europe/Rome", arrivalZone = "Europe/Madrid", aircraftTypeCode = "A21N",
         scheduledDepartureInstant = "2027-01-02T18:10:00Z", scheduledArrivalInstant = "2027-01-02T20:10:00Z")
 
+    @Test fun marginsUseExpectedStandAndOppositeBounds() {
+        val turn = PulseDuration(25..45, 35)
+        fun margin(minute: Int) = standMargin(at(19, 30), PulseWindow.exact(at(18, minute)), turn)
+        assertEquals(54L, margin(36).available)
+        assertEquals(19L, margin(36).typical)
+        assertEquals(-10L, margin(65).typical)
+        assertEquals(-10L..10L, margin(55).range)
+        assertEquals(0L, margin(55).typical)
+        assertEquals(-1L, standMargin(at(19, 30), PulseWindow.exact(at(18, 55) + 1000), turn).typical)
+        assertEquals(19L, standMargin(at(24, 30), PulseWindow.exact(at(23, 36)), turn).typical)
+        val window = PulseWindow(at(18, 40), at(18, 43), at(18, 46))
+        val scenario = standMargin(at(19, 10), window, PulseDuration(35..50, 40))
+        assertEquals(-13L, scenario.typical)
+        assertEquals(-26L..(-5L), scenario.range)
+        assertNull(standMargin(at(19, 10), window, null).typical)
+        assertEquals("9HWAS", registrationKey("9h- was"))
+        assertNull(registrationKey("9H/WAS"))
+    }
+
     @Test fun rotationAndSwap() {
         val inbound = InboundRotation("SYNTH", "MXP", PulseWindow.exact(at(18,43)), PulseDuration(35..50,40), at(19,5))
         fun predict(leg: InboundRotation, tail: String = "SYNTH", estimate: PulseWindow? = null) =

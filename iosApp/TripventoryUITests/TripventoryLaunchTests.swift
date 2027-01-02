@@ -4,6 +4,64 @@ import Dispatch
 
 /// Native launch checks and opt-in synthetic MP4 verification.
 final class TripventoryLaunchTests: XCTestCase {
+    func testRadarShowsMeasuredPositionAndReturnsToHistory() {
+        let app = XCUIApplication()
+        let elements = app.descendants(matching: .any)
+        func capture(_ state: String) {
+            let image = XCTAttachment(screenshot: app.screenshot())
+            image.name = "Radar " + state
+            image.lifetime = .keepAlways
+            add(image)
+        }
+        func scrollCard() {
+            // The outer gutter scrolls the card without rotating the inline globe.
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.78))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.35))
+            start.press(forDuration: 0.08, thenDragTo: end)
+        }
+        app.launchArguments = ["--ui-test-flight-radar"]
+        app.launch()
+        let card = elements["pulse-rotation"].firstMatch
+        guard card.waitForExistence(timeout: 30) else { return XCTFail("Missing radar card") }
+        let standardHeight = card.frame.height
+        capture("closed")
+        card.tap()
+        let expand = elements["radar-expand"].firstMatch
+        guard expand.waitForExistence(timeout: 15) else { return XCTFail("Missing globe action") }
+        XCTAssertTrue(elements["radar-locate"].firstMatch.exists)
+        if !expand.isHittable { scrollCard() }
+        expand.tap()
+        let close = elements["flight-globe-close"].firstMatch
+        guard close.waitForExistence(timeout: 15) else { return XCTFail("Missing globe close") }
+        capture("globe")
+        close.tap()
+        // The accessibility tree can update before the first expanded frame is painted.
+        // Capture the inline card after the return transition, while it is still at the top.
+        let returned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !close.exists && expand.exists && expand.isHittable
+        }, object: nil)
+        guard XCTWaiter.wait(for: [returned], timeout: 15) == .completed else {
+            return XCTFail("Missing inline globe after return")
+        }
+        capture("open")
+        scrollCard()
+        let history = elements["radar-history"].firstMatch
+        guard history.waitForExistence(timeout: 15) else { return XCTFail("Missing aircraft history") }
+        if !history.isHittable { scrollCard() }
+        XCTAssertTrue(history.isHittable)
+        history.tap()
+        let row = elements["radar-history-row-0"].firstMatch
+        guard row.waitForExistence(timeout: 15) else { return XCTFail("Missing expanded history row") }
+        scrollCard()
+        capture("history")
+        app.terminate()
+        app.launchArguments += ["-RadarTestLargeText", "YES"]
+        app.launch()
+        guard card.waitForExistence(timeout: 30) else { return XCTFail("Missing large radar card") }
+        XCTAssertGreaterThan(card.frame.height, standardHeight)
+        capture("large")
+    }
+
     func testMoviePreviewLaunchesOnlyWithDebugArgument() {
         let app = XCUIApplication()
         app.launchArguments = ["-mp4-preview"]

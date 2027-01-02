@@ -11,7 +11,7 @@ import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-data class DetailLeg(val number: String, val date: LocalDate, val origin: String, val destination: String, val airportIds: Pair<UUID, UUID>, val delays: Boolean = false)
+data class DetailLeg(val number: String, val date: LocalDate, val origin: String, val destination: String, val airportIds: Pair<UUID, UUID>, val delays: Boolean = false, val expectedArrival: Instant? = null, val expectedDeparture: Instant? = null)
 
 /** When leg.delays is true, lookup returns only public flight-number cohorts, independent of the saved date or route. */
 fun interface FlightDetailTimesProvider {
@@ -27,18 +27,18 @@ class FlightDetailTimes(
 
     fun refresh(userId: UUID, flightId: UUID, delays: Boolean = false): FlightDetailTimesDto {
         // Check ownership on every open, even on a cache hit. No transaction spans the HTTP call.
-        fun resolve(number: String, date: LocalDate, origin: String, destination: String): FlightDetailTimesDto {
+        fun resolve(number: String, date: LocalDate, origin: String, destination: String, arrival: Instant? = null, departure: Instant? = null): FlightDetailTimesDto {
             val provider = providers.singleOrNull() ?: return FlightDetailTimesDto()
             val normalized = number.filterNot(Char::isWhitespace)
             if (!designator.matches(normalized)) return FlightDetailTimesDto()
             val airports = flights.scheduledAirportIds(userId, flightId) ?: return FlightDetailTimesDto()
-            return cache.get(DetailLeg(normalized.uppercase(), date, origin, destination, airports, delays), provider)
+            return cache.get(DetailLeg(normalized.uppercase(), date, origin, destination, airports, delays, arrival, departure), provider)
         }
 
         val timed = flights.findByIdForUser(userId, flightId)
         if (timed != null) {
             if (timed.status !in eligible) return FlightDetailTimesDto()
-            val response = with(timed.candidate) { resolve(flightNumber, localDepartureDate(), originIata, destinationIata) }
+            val response = with(timed.candidate) { resolve(flightNumber, localDepartureDate(), originIata, destinationIata, scheduledArrival.instant, scheduledDeparture.instant) }
             val current = flights.findByIdForUser(userId, flightId) ?: throw NotFoundException("Flight was not found")
             if (current.rowVersion != timed.rowVersion || current.status != timed.status || current.candidate != timed.candidate) {
                 return FlightDetailTimesDto()
@@ -63,7 +63,8 @@ class FlightDetailTimes(
         if (!designator.matches(number)) return null
         val airports = flights.scheduledAirportIds(flight.userId, flight.id) ?: return null
         val times = cache.peek(DetailLeg(number.uppercase(), candidate.localDepartureDate(),
-            candidate.originIata, candidate.destinationIata, airports)) ?: return null
+            candidate.originIata, candidate.destinationIata, airports,
+            expectedArrival = candidate.scheduledArrival.instant, expectedDeparture = candidate.scheduledDeparture.instant)) ?: return null
         if (times.operationalStatus != "ARRIVED") return null
         val scheduled = times.scheduledDepartureUtc?.let { runCatching { Instant.parse(it) }.getOrNull() }
         if (scheduled != candidate.scheduledDeparture.instant) return null

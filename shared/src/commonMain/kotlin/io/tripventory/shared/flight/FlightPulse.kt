@@ -100,6 +100,26 @@ fun newFleetTail(history: List<SavedFlightOption>, assigned: String?): String? {
     val tail = assigned?.trim()?.uppercase()?.takeIf(String::isNotEmpty) ?: return null
     val flown = history.filter { it.status == "COMPLETED" }.distinctBy { it.id }
         .map { FlownAircraft(it.aircraftTypeCode, it.actualAircraftRegistration) }
-    if (flown.any { it.typeCode.isNullOrBlank() && it.registration?.trim()?.uppercase() == tail }) return null
+    if (flown.any { registrationKey(it.registration) == null || registrationKey(it.registration) == registrationKey(tail) }) return null
     return tail.takeUnless { PersonalFleet.build(flown, emptyMap()).any { entry -> entry.tails.any { it.first == tail } } }
 }
+
+data class StandMargin(val available: Long, val typical: Long?, val range: LongRange?)
+
+fun standMargin(schedule: Long, stand: PulseWindow, turn: PulseDuration?): StandMargin {
+    val available = (schedule - stand.typical).floorDiv(MINUTE)
+    val ready = turn?.let { stand.after(it.range, it.median) }
+    return StandMargin(available, turn?.let { available - it.median }, ready?.let {
+        (schedule - it.latest).floorDiv(MINUTE)..(schedule - it.earliest).floorDiv(MINUTE)
+    })
+}
+
+fun registrationKey(value: String?): String? = value?.takeIf { it.matches(Regex("[a-zA-Z0-9 -]{3,20}")) }
+    ?.uppercase()?.replace("-", "")?.replace(" ", "")?.takeIf { it.length in 3..10 }
+
+/** Only legacy payloads predate the server's explicit rotation decision. */
+fun io.tripventory.shared.api.AircraftRadarDto.inboundLeg() = when (decisionVersion) {
+    0 -> legs.lastOrNull()
+    1 -> predecessor?.let(legs::getOrNull)
+    else -> null
+}?.takeIf { inbound && it.status != "CANCELLED" }

@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.radarGlobeFocus
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextAviation
 import io.tripventory.compose.UiTextWorld
@@ -34,13 +35,13 @@ internal fun FlightMapZoom(
     val strings = LocalUiStrings.current
     Surface(modifier, shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .94f)) {
         Row {
-            IconButton({ onZoom(1 / 1.4) }, Modifier.size(44.dp).testTag("$tag-out"), enabled = canZoomOut) {
+            IconButton({ onZoom(1 / 1.4) }, Modifier.size(48.dp).testTag("$tag-out"), enabled = canZoomOut) {
                 Icon(TripventoryIcons.Remove, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT))
             }
-            IconButton(reset, Modifier.size(44.dp).testTag("$tag-fit")) {
+            IconButton(reset, Modifier.size(48.dp).testTag("$tag-fit")) {
                 Icon(TripventoryIcons.CenterFocusStrong, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), Modifier.size(19.dp))
             }
-            IconButton({ onZoom(1.4) }, Modifier.size(44.dp).testTag("$tag-in"), enabled = canZoomIn) {
+            IconButton({ onZoom(1.4) }, Modifier.size(48.dp).testTag("$tag-in"), enabled = canZoomIn) {
                 Icon(Icons.Filled.Add, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN))
             }
         }
@@ -49,27 +50,32 @@ internal fun FlightMapZoom(
 
 /** Keep the flat map estimate, joining its paired date-line points on the globe. */
 internal fun flightRouteGlobeScene(map: FlightRouteMap, flagOf: (String) -> GlobeFlag? = { null }): GlobeScene {
-    val route = map.routes.single()
-    val from = map.airports.getValue(route.originIata)
-    val to = map.airports.getValue(route.destinationIata)
-    val points = route.segments.flatMapIndexed { index, segment ->
-        if (index == 0) segment else segment.drop(1)
-    }.ifEmpty { FlightRouteGeometry.greatCircle(from, to) }
-    return GlobeScene(
-        routes = listOf(GlobeRoute(points.map(GlobeVector::of), GlobeRouteKind.ESTIMATED)),
-        markers = listOf(
-            GlobeMarker(GlobeVector.of(from), GlobeMarkerKind.ORIGIN, route.originIata, flagOf(route.originIata)),
-            GlobeMarker(GlobeVector.of(to), GlobeMarkerKind.DESTINATION, route.destinationIata, flagOf(route.destinationIata)),
-        ),
-    )
+    val markers = linkedMapOf<String, GlobeMarker>()
+    val lines = map.routes.mapNotNull { route ->
+        val from = map.airports[route.originIata] ?: return@mapNotNull null
+        val to = map.airports[route.destinationIata] ?: return@mapNotNull null
+        val points = route.segments.flatMapIndexed { index, segment ->
+            if (index == 0) segment else segment.drop(1)
+        }.ifEmpty { FlightRouteGeometry.greatCircle(from, to) }
+        markers.getOrPut(route.originIata) {
+            GlobeMarker(GlobeVector.of(from), GlobeMarkerKind.ORIGIN, route.originIata, flagOf(route.originIata))
+        }
+        markers[route.destinationIata] = GlobeMarker(GlobeVector.of(to), GlobeMarkerKind.DESTINATION,
+            route.destinationIata, flagOf(route.destinationIata))
+        GlobeRoute(points.map(GlobeVector::of), GlobeRouteKind.ESTIMATED)
+    }
+    return GlobeScene(lines, markers.values.toList())
 }
 
 @Composable
-internal fun FlightRouteGlobe(map: FlightRouteMap, description: String, countries: Map<String, String> = emptyMap(), close: () -> Unit) {
+internal fun FlightRouteGlobe(map: FlightRouteMap, description: String, countries: Map<String, String> = emptyMap(), radarScene: GlobeScene? = null, close: () -> Unit) {
     val strings = LocalUiStrings.current
     val look = LocalGlobeLook.current ?: remember { GlobeLook() }
     val flags = rememberGlobeFlags(countries.values.toSet())
-    val scene = remember(map, flags, look.flags) { flightRouteGlobeScene(map) { code -> if (look.flags) countries[code]?.let(flags::get) else null } }
+    val scene = radarScene ?: remember(map, flags, look.flags) { flightRouteGlobeScene(map) { code -> if (look.flags) countries[code]?.let(flags::get) else null } }
+    val focus = remember(scene) {
+        if (radarScene == null) scene.routes.flatMap { it.points } else radarGlobeFocus(scene)
+    }
     val camera = remember(map) { GlobeCameraState() }
     var mode by remember(map) { mutableStateOf(GlobeCameraMode.FIT) }
     var imageryAvailable by remember { mutableStateOf(true) }
@@ -79,7 +85,8 @@ internal fun FlightRouteGlobe(map: FlightRouteMap, description: String, countrie
         Surface(Modifier.fillMaxSize().testTag("flight-route-globe"), color = style.palette.space) {
             Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                 GlobeCanvas(
-                    scene, camera, mode, scene.routes.single().points, description,
+                    scene, camera, mode, focus, description,
+                    easeAircraft = radarScene == null,
                     modifier = Modifier.fillMaxSize().testTag("flight-globe-canvas"),
                     insets = PaddingValues(start = 16.dp, end = 16.dp, top = 72.dp, bottom = 84.dp),
                     style = style,

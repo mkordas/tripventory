@@ -70,7 +70,7 @@ internal fun formatClock(hour: Int, minute: Int): String = "${hour.toString().pa
 @Composable
 internal fun CompactTimeField(
     value: String, description: String, tag: String, isError: Boolean, emptyLabel: String = "--:--",
-    minimumHeight: Dp = 40.dp, onChange: (String) -> Unit,
+    minimumHeight: Dp = 40.dp, fillWidth: Boolean = false, onChange: (String) -> Unit,
 ) {
     val strings = LocalUiStrings.current
     var open by remember { mutableStateOf(false) }
@@ -85,6 +85,8 @@ internal fun CompactTimeField(
         Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             Text(
                 if (chosen) formatClock(clockParts(value)!!.first, clockParts(value)!!.second) else emptyLabel,
+                modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1

@@ -394,8 +394,8 @@ internal fun LazyListScope.flightHistoryItems(
     }
     if (projection.monthGroups.any { (_, entries) -> entries.any { it.firstTimeCountries.isNotEmpty() } }) {
         item("flight-history-first-recorded-legend") {
-            Text(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("flight-history-first-recorded-legend"))
+            FlightVisitLabel(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.testTag("flight-history-first-recorded-legend"))
         }
     }
     projection.monthGroups.forEach { (month, entries) ->

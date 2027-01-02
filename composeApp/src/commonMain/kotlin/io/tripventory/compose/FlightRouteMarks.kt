@@ -222,3 +222,82 @@ private fun RouteArtwork(flightId: String, km: Double?, marks: List<String>, str
         }
     }
 }
+
+@Composable
+internal fun RadarArtwork(code: String?, model: String?) {
+    val type = model?.uppercase()?.replace("AIRBUS ", "") ?: code
+    if (type?.startsWith("A320") == true || type?.startsWith("A321") == true || type in setOf("A20N", "A21N", "32N", "32Q", "320", "321")) {
+        RadarAirbus(type?.startsWith("A321") == true || type in setOf("A21N", "32Q", "321"))
+        return
+    }
+    val mark = aircraftMark(code)
+    val colors = MaterialTheme.colorScheme
+    val paths by produceState<MarkPaths?>(null, mark) {
+        value = mark?.let { FlightMarkArtwork.load()[it] }?.takeIf { it.silhouette }
+    }
+    Box(Modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) {
+        val art = paths
+        if (art == null) Icon(TripventoryIcons.Flight, null, Modifier.size(44.dp), tint = colors.primary)
+        else Canvas(Modifier.size(100.dp)) {
+            scale(size.width / 64f, pivot = Offset.Zero) {
+                drawPath(art.base, colors.onSurface)
+                drawPath(art.detail, colors.primary)
+            }
+        }
+    }
+}
+
+/** Side elevation for the A320 family. The longer fuselage has two extra door pairs. */
+@Composable
+private fun RadarAirbus(stretched: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val paths = remember {
+        listOf(
+            "M28 52 L9 10 L20 10 Q25 10 29 15 L58 50 Z",
+            "M5 51 Q10 47 63 47 L249 47 Q265 47 274 56 Q289 60 290 68 Q288 77 258 78 L83 78 Q53 76 5 54 Z",
+            "M250 50 L261 51 L271 57 L253 57 Z",
+            "M40 57 L8 42 L1 42 L16 58 Z",
+            "M143 67 L79 82 L67 82 L60 75 L66 87 L133 83 L182 70 Z",
+            "M155 78 L166 70 L180 71 L174 79 Z",
+            "M146 80 Q160 75 182 77 Q189 80 185 96 Q165 98 146 92 Z"
+        ).map { PathParser().parsePathString(it).toPath() }
+    }
+    Canvas(Modifier.fillMaxWidth().height(116.dp)) {
+        val width = min(size.width * .94f, (if (stretched) 382 else 324).dp.toPx())
+        val height = min(size.height, width / if (stretched) 3.35f else 2.85f)
+        translate((size.width - width) / 2, (size.height - height) / 2) {
+            scale(width / 292f, height / 105f, pivot = Offset.Zero) {
+                val ink = colors.surfaceContainerLowest
+                val silver = Brush.verticalGradient(listOf(colors.secondary, Color.White, colors.onSurface,
+                    colors.secondary, colors.outline), startY = 47f, endY = 78f)
+                val blue = Brush.linearGradient(listOf(TripventorySemanticColors.polar, colors.primary, colors.primaryContainer),
+                    start = Offset(14f, 10f), end = Offset(44f, 53f))
+                drawPath(paths[0], blue)
+                drawLine(colors.onPrimaryContainer, Offset(22f, 36f), Offset(36f, 25f), 2.4f)
+                drawLine(colors.onPrimaryContainer.copy(.65f), Offset(26f, 40f), Offset(39f, 30f), 1.3f)
+                drawPath(paths[1], silver)
+                drawPath(paths[2], ink)
+                drawLine(colors.onSurface, Offset(261f, 50f), Offset(264f, 58f), 1.2f)
+                drawLine(colors.onSurface, Offset(255f, 50f), Offset(257f, 58f), 1.1f)
+                drawPath(paths[3], colors.outline)
+                drawLine(colors.secondary, Offset(10f, 43f), Offset(39f, 56f), 1.4f)
+                val doors = if (stretched) listOf(53, 105, 174, 241) else listOf(53, 241)
+                for (x in doors) drawRoundRect(colors.outline, Offset(x.toFloat(), 51f),
+                    androidx.compose.ui.geometry.Size(5f, 18f), androidx.compose.ui.geometry.CornerRadius(2f), style = Stroke(.8f))
+                for (x in 63..235 step if (stretched) 5 else 6) {
+                    if (doors.none { x in it - 3..it + 8 }) drawRoundRect(ink, Offset(x - 1.3f, 56f),
+                        androidx.compose.ui.geometry.Size(2.6f, 3.8f), androidx.compose.ui.geometry.CornerRadius(1.2f))
+                }
+                drawPath(paths[4], Brush.verticalGradient(listOf(colors.outline, colors.secondary, colors.onSurface),
+                    startY = 67f, endY = 87f))
+                drawLine(colors.primary, Offset(61f, 76f), Offset(66f, 86f), 2f)
+                drawPath(paths[5], colors.outline)
+                drawPath(paths[6], Brush.verticalGradient(listOf(colors.secondary, colors.primary, colors.primaryContainer),
+                    startY = 77f, endY = 96f))
+                drawOval(colors.secondary, Offset(178f, 77f), androidx.compose.ui.geometry.Size(9f, 19f))
+                drawOval(ink, Offset(180f, 79f), androidx.compose.ui.geometry.Size(6f, 15f))
+                drawOval(colors.outline, Offset(181f, 85f), androidx.compose.ui.geometry.Size(2f, 3f))
+            }
+        }
+    }
+}

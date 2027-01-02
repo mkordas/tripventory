@@ -36,7 +36,7 @@ class AeroDataBoxClient(
     private val circuitFailureThreshold = properties.circuitFailureThreshold
     private val circuitOpenDuration = properties.circuitOpenDuration
 
-    enum class Operation { SEARCH, NUMBER, SELECTION, BOARD, BATCH, LIVE_TRACKING, DETAIL, DETAIL_PLAN, DETAIL_DELAYS }
+    enum class Operation { SEARCH, NUMBER, SELECTION, BOARD, BATCH, LIVE_TRACKING, DETAIL, DETAIL_PLAN, DETAIL_DELAYS, RADAR }
     private data class Attempt(val generation: Long, val probe: Boolean)
     private data class Admission(val attempt: Attempt? = null, val reason: String? = null, val wait: Duration = Duration.ZERO)
     private val maxInFlight = properties.maxInFlight
@@ -77,11 +77,14 @@ class AeroDataBoxClient(
     }
 
     // Wait only for local pacing, never retry a paid attempt or wait for upstream recovery.
+    internal fun observationTime(): Instant = clock.instant()
+
     fun get(
         operation: Operation = Operation.SEARCH,
         validate: (JsonNode?) -> Boolean = { true },
         waitForPacing: Boolean = operation == Operation.BATCH || operation == Operation.SELECTION,
         journeyLegKey: String? = null,
+        onLocalDenial: () -> Unit = {},
         uri: (UriBuilder) -> URI
     ): JsonNode? {
         if (journeyOnly && operation != Operation.LIVE_TRACKING) unavailable("journey_only")
@@ -100,7 +103,10 @@ class AeroDataBoxClient(
             }
             admission = reserveAttempt(operation, journeyLegKey)
         }
-        val attempt = admission.attempt ?: unavailable(checkNotNull(admission.reason))
+        val attempt = admission.attempt ?: run {
+            if (admission.reason != "backoff") onLocalDenial()
+            unavailable(checkNotNull(admission.reason))
+        }
         return try {
             metrics.counter("tripventory.flight.provider.attempts", "provider", "AERODATABOX").increment()
             metrics.counter("tripventory.flight.provider.operations", "provider", "AERODATABOX", "operation", operation.name).increment()
@@ -157,7 +163,7 @@ class AeroDataBoxClient(
             else -> 1
         }
         if (attempts.size + units > quotaRequests) return Admission(reason = "quota")
-        if ((operation == Operation.BOARD || operation == Operation.LIVE_TRACKING || operation == Operation.DETAIL || operation == Operation.DETAIL_PLAN || operation == Operation.DETAIL_DELAYS) &&
+        if ((operation == Operation.RADAR || operation == Operation.BOARD || operation == Operation.LIVE_TRACKING || operation == Operation.DETAIL || operation == Operation.DETAIL_PLAN || operation == Operation.DETAIL_DELAYS) &&
             attempts.size + units > quotaRequests - boardReserve
         ) {
             return Admission(reason = when (operation) {
@@ -178,6 +184,7 @@ class AeroDataBoxClient(
             }
             if (!reserved) return Admission(reason = "journey_budget")
         }
+        if (operation == Operation.RADAR && sharedBudget == null) return Admission(reason = "shared_budget")
         if (!journeyOnly && sharedBudget?.invoke(operation.name, units) == false) return Admission(reason = "shared_budget")
         val admittedAt = clock.instant()
         repeat(units) { attempts.addLast(admittedAt) }

@@ -31,7 +31,7 @@ internal fun rememberFlightRoutePalette(): FlightRoutePalette {
  * Call it inside the map's own transform; pass `1f / zoom` as [scale] so lines and dots keep their size when zoomed.
  * Lines and dots only show where flights went and never mark anything as visited.
  */
-internal fun DrawScope.drawFlightRoutes(map: FlightRouteMap, palette: FlightRoutePalette, scale: Float = 1f) {
+internal fun DrawScope.drawFlightRoutes(map: FlightRouteMap, palette: FlightRoutePalette, scale: Float = 1f, focus: Pair<String, String>? = null) {
     val width = size.width
     val height = size.height
     val line = 1.6.dp.toPx() * scale
@@ -49,7 +49,8 @@ internal fun DrawScope.drawFlightRoutes(map: FlightRouteMap, palette: FlightRout
                 val o = point.offset(width, height)
                 if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y)
             }
-            drawPath(path, color, style = Stroke(width = line, cap = StrokeCap.Round, pathEffect = effect))
+            val active = focus == (route.originIata to route.destinationIata) || focus == (route.destinationIata to route.originIata)
+            drawPath(path, if (focus == null || active) color else color.copy(alpha = .4f), style = Stroke(width = if (active) line * 2 else line, cap = StrokeCap.Round, pathEffect = effect))
         }
     }
     map.airports.values.forEach { drawCircle(palette.airportDot, radius = 2.2.dp.toPx() * scale, center = it.offset(width, height)) }

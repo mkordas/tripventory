@@ -1,5 +1,14 @@
 {
   "checkpoints": [
+    ["flight-radar-utc-wide", "desktop"],
+    ["flight-radar-utc-phone", "mobile"],
+    ["flight-radar-utc-compact", "mobile-compact"],
+    ["flight-radar-full", "desktop"],
+    ["flight-radar-offline", "desktop"],
+    ["flight-radar-retry", "desktop"],
+    ["flight-radar-wide", "desktop"],
+    ["flight-radar-phone", "mobile"],
+    ["flight-radar-compact", "mobile-compact"],
     ["flight-pulse-next-wide", "desktop"],
     ["flight-pulse-next-phone", "mobile"],
     ["flight-pulse-outcome-wide", "desktop"],
@@ -32,6 +41,14 @@
     ]
   ],
   "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPulseRotation.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightRadarGlobe.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightRouteGlobe.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightRouteLayer.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightZoomedRouteMap.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/globe/GlobeRenderer.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/globe/GlobeScene.kt",
+
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPulseDeadline.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPulseAlerts.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPulseSession.kt",
