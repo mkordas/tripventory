@@ -216,7 +216,7 @@ object TravelAnalytics {
         }
         val relevant = facts.evidence.filter { it.kind == evidenceKind }
         val elsewhere = if (kind == AnalyticsItemKind.COUNTRY && period is AnalyticsPeriod.Year) {
-            relevant.filter { it.span != null && it.exactDays }.sortedBy { it.span!!.start }
+            VisitElsewhereIndex(relevant)
         } else null
         return relevant
             .groupBy { it.entityId }
@@ -745,25 +745,15 @@ object TravelAnalytics {
      * its own only when no other record lies in the same or a neighbouring month. A record known only to a year says nothing
      * about order, so the country then has no list.
      */
-    internal fun visits(entityId: String, inside: List<AnalyticsEvidence>, elsewhere: List<AnalyticsEvidence>): List<WrappedSpan> {
+    private fun visits(entityId: String, inside: List<AnalyticsEvidence>, elsewhere: VisitElsewhereIndex): List<WrappedSpan> {
         fun month(day: LocalDate) = day.year * 12 + day.month.ordinal
         val coarse = inside.filter { !it.exactDays }.map { it.span ?: return emptyList() }
         if (coarse.any { month(it.start) != month(it.end) }) return emptyList()
-        val starts = elsewhere.map { it.span!!.start }
-        fun wasElsewhere(from: LocalDate, to: LocalDate): Boolean {
-            // Only whole days in between: on a shared day nobody knows which country came first.
-            var i = starts.binarySearch { if (it <= from) -1 else 1 }.let { -it - 1 }
-            while (i < elsewhere.size && starts[i] < to) {
-                if (elsewhere[i].entityId != entityId && elsewhere[i].span!!.end < to) return true
-                i++
-            }
-            return false
-        }
         val visits = ArrayList<WrappedSpan>()
         for (span in inside.filter { it.exactDays }.mapNotNull { it.span }.sortedBy { it.start }) {
             val last = visits.lastOrNull()
             val gap = if (last == null) 0 else span.start.toEpochDays() - last.end.toEpochDays()
-            if (last == null || gap > LONG_GAP_DAYS || (gap > 1 && wasElsewhere(last.end, span.start))) visits += span
+            if (last == null || gap > LONG_GAP_DAYS || (gap > 1 && elsewhere.between(entityId, last.end, span.start))) visits += span
             else if (span.end > last.end) visits[visits.lastIndex] = WrappedSpan(last.start, span.end)
         }
         val exact = visits.toList()
