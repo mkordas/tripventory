@@ -30,14 +30,14 @@ class JdbcReplacedPlaceMerge(
     /** Must run inside the same transaction as all public catalogue imports and [complete]. */
     fun prepare(): Activation? {
         check(TransactionSynchronizationManager.isActualTransactionActive()) { "Catalogue cutover requires an active transaction" }
-        // Bound admission as well as the actual one-time scan; retry startup rather than hold a connection indefinitely.
-        jdbc.execute("SET LOCAL lock_timeout = '5s'")
-        jdbc.execute("SET LOCAL statement_timeout = '60s'")
         jdbc.execute("SELECT pg_advisory_xact_lock(1289001)")
         if (count("SELECT count(*) FROM catalogue_identity_cutover WHERE edition = ?", EDITION) == 1L) {
             verifyActivated()
             return null
         }
+        // Only the one cutover is bounded, never an ordinary start that waits for another instance.
+        jdbc.execute("SET LOCAL lock_timeout = '5s'")
+        jdbc.execute("SET LOCAL statement_timeout = '60s'")
         val old = pairs.map { it.old }.toTypedArray()
         val kept = pairs.map { it.kept }.toTypedArray()
         fun existing(): Boolean = count("SELECT count(*) FROM geo_entity WHERE id = ANY(?::uuid[]) OR id = ANY(?::uuid[])", old, kept) > 0L ||
@@ -283,9 +283,9 @@ class JdbcReplacedPlaceMerge(
     }
     private fun uuids(sql: String, vararg args: Any?): List<UUID> = jdbc.query(sql, { rs, _ -> rs.getObject(1, UUID::class.java) }, *args)
 
-    private companion object {
-        const val EDITION = "unesco-primary-v1"
-        const val RETIRED_SET = "WORLD_WATERFALLS_CAVES_DESERTS"
+    internal companion object {
+        private const val EDITION = "unesco-primary-v1"
+        private const val RETIRED_SET = "WORLD_WATERFALLS_CAVES_DESERTS"
         val OPAQUE_NON_PLACE_COLUMNS = setOf(
             "private_demo_session" to "digest", "private_demo_session" to "generation",
             "mailbox_receipt" to "message_digest", "mailbox_receipt" to "booking_digest", "mailbox_receipt" to "segment_digest",

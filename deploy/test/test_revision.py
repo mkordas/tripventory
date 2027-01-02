@@ -163,15 +163,15 @@ class CatalogueCutoverGateTest(unittest.TestCase):
 
     def test_dedicated_validation_requires_exact_workflow_and_compatible_green_main(self):
         env={"GITHUB_REPOSITORY":REPO,"GITHUB_REF":"refs/heads/main","GITHUB_EVENT_NAME":"workflow_dispatch",
-             "GITHUB_WORKFLOW_REF":CUTOVER_WORKFLOW,"CATALOGUE_CUTOVER_ACTIVATE":"true","URL":ORIGIN}
+             "GITHUB_WORKFLOW_REF":CUTOVER_WORKFLOW,"CUTOVER":"activate","URL":ORIGIN}
         require_cutover_invocation(env)
-        for key,value in (("GITHUB_WORKFLOW_REF","other-workflow"),("CATALOGUE_CUTOVER_ACTIVATE","false"),
+        for key,value in (("GITHUB_WORKFLOW_REF","other-workflow"),("CUTOVER","none"),
                           ("GITHUB_REF","refs/heads/topic"),("GITHUB_EVENT_NAME","push")):
             with self.subTest(key=key),self.assertRaises(ValueError):
                 require_cutover_invocation(dict(env,**{key:value}))
         validate_cutover(GREEN,2,OLD,self.fixture({GREEN,NEW},tip=GREEN))
-        with self.assertRaisesRegex(ValueError,"exact current main"):
-            validate_cutover(GREEN,2,OLD,self.fixture({GREEN,NEW},tip=NEW))
+        # main moves on during the long CI; a compatible green ancestor is as good.
+        validate_cutover(GREEN,2,OLD,self.fixture({GREEN,NEW},tip=NEW))
         with self.assertRaisesRegex(ValueError,"compatibility marker"):
             validate_cutover(GREEN,2,OLD,self.fixture({NEW},tip=GREEN))
 

@@ -70,16 +70,27 @@ The full OP-08 catalogue edition is delivered in one change, with a guarded one-
 
 ### Existing-database activation
 
-On 2027-01-02 the owner approved a one-shot production cold cutover using the existing deployment service, with a verified final backup and no destructive history operation. Use the dedicated protected [catalogue identity workflow](../../../.github/workflows/catalogue-identity-cutover.yml), not an ordinary hourly deployment. The [cutover runbook](../../../deploy/test/catalogue-cutover-runbook.md) describes the exact admission, actual provider and recovery evidence, and fail-closed phase receipts.
+On 2027-01-02 the owner chose to run the cutover as a step of the deployment workflow. The database is Neon in Frankfurt (#1153), so there is no provider backup that this workflow could order. Start `hourly.yml` on `main` with `identity_cutover=check`, then with `activate`.
 
-1. Default check is read-only. Verify the exact green main artifact, existing service and credential, no tagged or competing writers, actual database/provider identity and recovery evidence. Never infer these from the Terraform example or absence of users.
-2. On explicitly confirmed activation, recheck admission, pin the exact registry image digest, disable the existing service and prove complete writer drain before the final on-demand backup. Require a successful, uniquely identified backup receipt from the actual existing provider.
-3. Stage and start only the exact candidate with temporary approval and catalogue-gated readiness. The migration refuses historical references as described above, and the durable marker commits in the same verified catalogue transaction.
-4. Verify the exact deployed SHA and catalogue/readiness receipt on both public origins; create a forward steady-state revision from the same image digest without the temporary approval. Restore only the prior scaling profile, not an old binary.
+`check` leaves the service open. A revision without traffic asks the real server and is removed again. It fails if the server is not Neon, if the service may not create, rename and remove a database, if there is no room for a second copy, or if a retired id has a reference. It prints only these answers, sizes and table names.
 
-If any phase fails or becomes uncertain, stop and reconcile the actual cloud/database state. Once the candidate starts, a failed verification attempts to disable only that exact candidate, and records if the stop cannot be confirmed. Never automatically reopen the old version, delete a backup, rename databases or restore over current data. A provider backup is not a proof of executed recovery; the workflow requires independently verified existing restore readiness. No new IAM, credential issuance, infrastructure or provider cost is authorized by this workflow.
+`activate` does this in order:
 
-The guard refuses a visit, wish, achievement, collection entry, or unreviewed reference to one of the retired identifiers, including closed history. A local developer may deliberately test with synthetic data and explicit approval. The source-level local synthetic PostGIS rehearsal is useful but not a witness of the live provider, credentials, writer isolation, backup or restore ability. Ordinary deployments remain blocked until the exact live catalogue receipt is verified.
+1. Repeats `check`. Then it makes sure that one revision has all traffic and that no instance is kept running. Otherwise nothing changes.
+2. Closes the service to the public, scales it to zero and waits until a running request can no longer write.
+3. Starts the new version with approval. Before Flyway runs, `CatalogueCutoverBackup` copies the whole database inside the same server (`<database>_before_unesco_primary`) and compares the number and the content of the rows of every table. PostgreSQL refuses the copy while anyone else is connected.
+4. Runs the guarded cutover in one transaction.
+5. Starts the same version without approval and waits for `/actuator/health/catalogueIdentitySteady`. That answer is UP only if the receipt is committed in the database and the approval is gone. Then the service is marked with the label `identity-cutover` and opened.
+
+If a step fails, or the run is cancelled or lost, the job `identity` opens the service again. It first stops an approved instance that may still run. Then it asks the database: the new version answers only if the cutover was committed, and with `prove-pending` only if it was not. It chooses an image only on one of these proofs. Without a proof the service stays closed and nothing is guessed. `identity_cutover=recover` starts the same job by hand. The service itself keeps the state, in an environment variable with the previous image. Do not retry by weakening the guard or deleting old records.
+
+The guard refuses any visit, wish, achievement or collection entry on one of the old ids, also a closed one. It also refuses private binary content that it cannot read: a connected mailbox and a story draft, which expires after seven days. The workflow prints the table name if it may read the log. A local database of a developer needs `TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_APPROVED=true` once, or a fresh volume.
+
+Rehearsed on 2027-01-02 on PostGIS with a database that `main` created, plus 30,000 synthetic places: the check while the previous version served, copy and cutover on a quarter of one processor (114 seconds of the 240 that the startup probe allows), the receipt without approval, the refused `prove-pending`, the copy put back, and the previous version on it. The rehearsal ran on plain PostgreSQL. The real Neon server is proved only by `check` in the workflow.
+
+Until the public receipt is there, `revision.py` holds every ordinary Web deployment. The migration has the highest number, so that an older version still starts after it. A lower number would make Flyway refuse the older version.
+
+The copy holds private data and is for this cutover only. Remove it within seven days with `identity_cutover=drop-backup`. To go back while it exists, the owner can start `identity_cutover=restore-backup`. It closes and stops the service, puts the copy in place of the database in one transaction, and starts the previous version. Writes made since the cutover are then no longer in the app. They stay in `<database>_after_unesco_primary` until somebody removes it. Do not put a binary from before the cutover on the new database: it recreates retired rows or does not start.
 
 The exact fresh/legacy PostGIS integration tests, concurrent/rollback behavior, native/web CI and current visual evidence are release prerequisites; no production migration is claimed until these and operational verification actually pass.
 
