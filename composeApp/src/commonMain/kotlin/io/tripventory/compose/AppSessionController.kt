@@ -123,6 +123,9 @@ internal class AppSessionController(
     val mappaHistoryRevision: StateFlow<Long> = _mappaHistoryRevision.asStateFlow()
     val briefingAccessAllowed = _briefingAccessAllowed.asStateFlow()
     val briefingMutations = _briefingMutations.asStateFlow()
+    fun canReadFlightRevision(id: String, version: Long): Boolean =
+        canReadFlightBriefing(id) && _state.value.savedFlights.any { it.id == id && it.rowVersion == version }
+
     fun canReadFlightBriefing(flightId: String): Boolean =
         !controllerClosed && _briefingAccessAllowed.value && !briefingPrivateHistoryDenied(readCache) && flightId !in _briefingMutations.value &&
             !hasPendingBriefingCorrection(_pendingMutations.value, flightId)

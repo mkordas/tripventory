@@ -49,19 +49,30 @@ internal class AeroDataBoxDetailTimes(
                 row.path("arrival").path("airport").text("iata").equals(leg.destination, ignoreCase = true) &&
                 row.path("departure").time("scheduledTime")?.atZone(origin)?.toLocalDate() == leg.date
         } ?: return null
-        if (item.text("status")?.uppercase() in setOf("CANCELLED", "CANCELED", "DIVERTED")) return null
+        val status = when (item.text("status")?.uppercase()) {
+            "CANCELED", "CANCELLED" -> "CANCELLED"
+            "DIVERTED" -> "DIVERTED"
+            "DEPARTED" -> "DEPARTED"
+            "ARRIVED", "LANDED" -> "ARRIVED"
+            "BOARDING" -> "BOARDING"
+            else -> null
+        }
         val dep = item.path("departure")
         val arr = item.path("arrival")
         val start = dep.time("scheduledTime") ?: return null
         val end = arr.time("scheduledTime")
         if (end != null && end <= start) return null
         val now = Instant.now()
+        if (status in setOf("CANCELLED","DIVERTED")) return FlightDetailTimesDto(
+            scheduledDeparture = start.local(origin), scheduledArrival = end?.local(destination),
+            receivedAtUtc = now.toString(), operationalStatus = status)
         val takeoff = dep.time("runwayTime")?.takeIf { it <= now }
         val landing = arr.time("runwayTime")?.takeIf { it <= now }
         if (takeoff != null && landing != null && landing <= takeoff) return null
         val aircraft = item.path("aircraft")
         val filed = item.path("flightPlan").takeIf { plan && it.label("status") !in setOf("Cancelled", "Dropped") }
         return FlightDetailTimesDto(
+            operationalStatus = status,
             departure = dep.station(leg.origin, true),
             arrival = arr.station(leg.destination, false),
             aircraftModel = aircraft.label("model"),
@@ -71,12 +82,35 @@ internal class AeroDataBoxDetailTimes(
             filedRoute = filed?.label("route", 2048),
             delaysAvailable = delays,
             scheduledDeparture = start.local(origin),
+            receivedAtUtc = now.toString(),
+            revisedDepartureUtc = (dep.time("revisedTime") ?: dep.time("predictedTime"))?.toString(),
+            revisedArrivalUtc = (arr.time("revisedTime") ?: arr.time("predictedTime"))?.toString(),
             scheduledArrival = end?.local(destination),
             revisedDeparture = (dep.time("revisedTime") ?: dep.time("predictedTime"))?.local(origin),
             revisedArrival = (arr.time("revisedTime") ?: arr.time("predictedTime"))?.local(destination),
             runwayDeparture = takeoff?.local(origin),
             runwayArrival = landing?.local(destination),
+            scheduledDepartureUtc = start.toString(),
+            confirmedRunwayArrivalUtc = confirmedRunwayArrival(item, arr, landing, start, now)?.toString(),
         )
+    }
+
+    // A runwayTime can itself be an estimate according to the provider contract.
+    // Require a terminal movement with live (not approximate) provenance and a
+    // post-arrival provider update. Never substitute revisedTime or predictedTime.
+    private fun confirmedRunwayArrival(
+        item: JsonNode, arrival: JsonNode, landing: Instant?, start: Instant, now: Instant,
+    ): Instant? {
+        if (item.text("status")?.uppercase() !in setOf("ARRIVED", "LANDED")) return null
+        // Jackson 3 JsonNode.map is scalar mapping, not iterable mapping.
+        // Reject malformed elements instead of coercing arrays/objects.
+        val qualities = arrival.path("quality").takeIf { it.isArray && it.all { node -> node.isString } }
+            ?.values()?.map { it.asString().uppercase() }.orEmpty()
+        if ("LIVE" !in qualities || "APPROXIMATE" in qualities) return null
+        val updated = item.text("lastUpdatedUtc")?.let {
+            runCatching { OffsetDateTime.parse(it.trim().replace(' ', 'T')).toInstant() }.getOrNull()
+        } ?: return null
+        return landing?.takeIf { it > start && it <= updated && updated <= now }
     }
 
     private fun Instant.local(zone: ZoneId) = atZone(zone).toLocalDateTime().toString()

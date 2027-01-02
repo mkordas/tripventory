@@ -147,6 +147,12 @@ internal fun FlightListItem(
             .padding(horizontal = if (featured) 18.dp else 14.dp, vertical = if (featured) 16.dp else 12.dp),
             verticalArrangement = Arrangement.spacedBy(if (featured) 6.dp else 3.dp)) {
             FlightMeta(if (featured) strings.text("flight.list.next") else date, number, featured)
+            val reading = LocalPulseSession.current?.get(flight)
+            val gate = if (reading != null && reading.fresh(pulseClock())) reading.gate else null
+            if (gate != null) {
+                Text(strings.text(UiTextAviation.AIRPORT_GATE) + " " + gate, style = MaterialTheme.typography.labelLarge,
+                    color = colors.primary, modifier = Modifier.testTag("pulse-list-gate"))
+            }
             if (shouldShowFlightStatusPill(flight, Clock.System.now())) FlightStatusPill(flight.status, strings)
             FlightFirstTimeMarks(flight, strings)
             if (flight.dateOnly) {

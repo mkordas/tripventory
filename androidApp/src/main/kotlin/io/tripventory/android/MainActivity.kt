@@ -21,6 +21,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AndroidTravelMode.install(this) // also opens the offline store
         AndroidVoiceInput.install(this)
+        installPulseReminders(this)
+        installFlightAlerts(this)
         AndroidStoryAudioHost.install(this)
         AndroidMotionHost.install(this)
         AndroidFlightShareHost.install(this)

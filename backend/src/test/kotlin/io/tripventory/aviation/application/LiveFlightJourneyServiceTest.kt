@@ -84,6 +84,8 @@ class LiveFlightJourneyServiceTest {
         override fun findAllForUser(userId: UUID): List<FlightActivity> = byId.values.filter { it.userId == userId }
         override fun findByIdForUser(userId: UUID, flightId: UUID): FlightActivity? = byId[userId to flightId]
         override fun journeyAirportIds(userId: UUID, flightId: UUID): Triple<UUID, UUID, UUID?>? = physicalIds
+        override fun scheduledAirportIds(userId: UUID, flightId: UUID): Pair<UUID, UUID>? =
+            physicalIds?.takeIf { byId.containsKey(userId to flightId) }?.let { it.first to it.second }
         override fun findDateOnlyForUser(userId: UUID): List<io.tripventory.aviation.domain.DateOnlyFlight> =
             dateOnlyItems.filter { it.userId == userId }
     }
@@ -489,6 +491,58 @@ class LiveFlightJourneyServiceTest {
         assertEquals(planned.candidate.scheduledDeparture.instant, matched.key.scheduledDepartureAt)
         assertEquals(dep, matched.actualDepartureAt)
         assertEquals(arr, matched.actualArrivalAt)
+    }
+
+    @Test
+    fun `completed journey reuses confirmed cached detail without a paid refresh`() {
+        val user = UUID.randomUUID()
+        val item = flight(user, FlightStatus.COMPLETED)
+        val actual = item.candidate.scheduledArrival.instant.minusSeconds(480)
+        val repo = FakeFlightRepo(listOf(item), physicalIds = Triple(bcn.geoEntityId, hel.geoEntityId, null))
+        val detailCalls = AtomicInteger()
+        val trackCalls = AtomicInteger()
+        val detail = FlightDetailTimes(repo, listOf(FlightDetailTimesProvider {
+            detailCalls.incrementAndGet()
+            io.tripventory.shared.api.FlightDetailTimesDto(
+                scheduledDeparture = item.candidate.scheduledDeparture.localDateTime.toString(),
+                scheduledDepartureUtc = item.candidate.scheduledDeparture.instant.toString(),
+                confirmedRunwayArrivalUtc = actual.toString(), operationalStatus = "ARRIVED",
+            )
+        }))
+        val provider = object : LiveFlightTrackingProvider {
+            override val enabled = true
+            override val providerCode = "AERODATABOX"
+            override fun fetch(context: LiveFlightLookupContext): LiveFlightObservation? {
+                trackCalls.incrementAndGet()
+                return null
+            }
+        }
+        val service = LiveFlightJourneyService(repo, catalog, FakeTrackStore(), provider,
+            SimpleMeterRegistry(), Clock.fixed(actual.plusSeconds(3600), ZoneOffset.UTC), detailTimes = detail)
+        assertNull(service.getJourney(user, item.id).actualArrivalUtc)
+        assertEquals(0, detailCalls.get())
+        detail.refresh(user, item.id)
+        assertEquals(actual.toString(), service.getJourney(user, item.id).actualArrivalUtc)
+        assertEquals(1, detailCalls.get())
+        assertEquals(0, trackCalls.get())
+        // No provider retention has been authorized for durable personal history.
+        // A fresh cache must not pretend to have a confirmation or make a paid call.
+        val coldDetail = FlightDetailTimes(repo, listOf(FlightDetailTimesProvider {
+            error("A completed journey must not refresh detail automatically")
+        }))
+        val coldService = LiveFlightJourneyService(repo, catalog, FakeTrackStore(), provider,
+            SimpleMeterRegistry(), Clock.fixed(actual.plusSeconds(3600), ZoneOffset.UTC), detailTimes = coldDetail)
+        assertNull(coldService.getJourney(user, item.id).actualArrivalUtc)
+        val changed = item.copy(candidate = item.candidate.copy(
+            scheduledDeparture = FlightTime.resolve(item.candidate.scheduledDeparture.localDateTime.plusMinutes(5), ZoneOffset.UTC)))
+        repo.save(changed)
+        assertNull(service.getJourney(user, item.id).actualArrivalUtc)
+        assertEquals(1, detailCalls.get())
+        val manual = actual.plusSeconds(60)
+        repo.save(item.copy(actualArrival = FlightTime.resolve(LocalDateTime.ofInstant(manual, ZoneOffset.UTC), ZoneOffset.UTC)))
+        assertEquals(manual.toString(), service.getJourney(user, item.id).actualArrivalUtc)
+        assertEquals(manual.toString(), coldService.getJourney(user, item.id).actualArrivalUtc)
+        assertEquals(0, trackCalls.get())
     }
 
     @Test

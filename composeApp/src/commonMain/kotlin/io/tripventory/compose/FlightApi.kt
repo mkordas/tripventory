@@ -1,5 +1,10 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.api.PulseStateDto
+import io.tripventory.shared.api.PulseSaveDto
+import io.tripventory.shared.api.PulseDeviceDto
+import io.tripventory.shared.api.PulseBatchDto
+
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -54,6 +59,11 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.io.IOException
 
 interface FlightApi {
+    suspend fun pulseBatch(): PulseBatchDto? = null
+    suspend fun pulseDetail(id: String, before: Long? = null): PulseStateDto? = null
+    suspend fun savePulse(id: String, request: PulseSaveDto): PulseStateDto? = null
+    suspend fun registerPulse(device: PulseDeviceDto): Boolean = false
+    suspend fun removePulse(id: String): Boolean = false
     suspend fun searchAirports(query: String): List<AirportDto>
     /** Downloads the offline airport snapshot; sends [knownVersion] as If-None-Match and maps 304 to NotModified. */
     suspend fun airportSnapshot(knownVersion: String?): AirportSnapshotFetch =
@@ -328,6 +338,35 @@ class KtorFlightApi(
         call { token -> http.get("$baseUrl/api/v1/flights/$flightId/country-stay") { authed(token) }.body<FlightLandingDto>() }
     } catch (error: ApiCallException) {
         if (error.statusCode == 404) null else throw error
+    }
+
+    override suspend fun pulseBatch(): PulseBatchDto = call { token ->
+        http.get("$baseUrl/api/v1/flights/pulse") { authed(token) }.body<PulseBatchDto>()
+    }
+
+    override suspend fun pulseDetail(id: String, before: Long?): PulseStateDto = call { token ->
+        val cursor = before?.let { "?before=$it" }.orEmpty()
+        http.get("$baseUrl/api/v1/flights/pulse/$id$cursor") { authed(token) }.body<PulseStateDto>()
+    }
+
+    override suspend fun savePulse(id: String, request: PulseSaveDto): PulseStateDto = call { token ->
+        http.post("$baseUrl/api/v1/flights/pulse/$id") {
+            authed(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body<PulseStateDto>()
+    }
+
+    override suspend fun registerPulse(device: PulseDeviceDto): Boolean = call { token ->
+        http.post("$baseUrl/api/v1/flights/pulse/devices") {
+            authed(token)
+            contentType(ContentType.Application.Json)
+            setBody(device)
+        }.status.value in 200..299
+    }
+
+    override suspend fun removePulse(id: String): Boolean = call { token ->
+        http.delete("$baseUrl/api/v1/flights/pulse/devices/$id") { authed(token) }.status.value in 200..299
     }
 
     override suspend fun flightMedians(flightId: String): io.tripventory.shared.api.FlightDetailTimesDto = call { token ->

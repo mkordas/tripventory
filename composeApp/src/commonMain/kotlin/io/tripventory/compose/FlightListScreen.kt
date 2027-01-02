@@ -282,7 +282,7 @@ internal fun rememberFlightHistory(
 ): FlightHistory? {
     if (route != AppRoute.Flights) return null
     // Connections need the complete itinerary even if a filter hides the adjacent leg.
-    val connections = remember(flights, airports) { flightConnections(flights, airports) }
+    val connections = pulseConnections(flights, airports)
     val projection = rememberFlightHistoryProjection(flights, filter, airports)
     return remember(projection, connections) { FlightHistory(projection, connections) }
 }
@@ -382,7 +382,7 @@ internal fun LazyListScope.flightHistoryItems(
     fun LazyListScope.flightCards(entries: List<SavedFlightOption>) {
         items(entries, key = { it.id }) { flight ->
             FlightListItem(flight, airports, strings, featured = !filter.hasActiveFilters && flight.id == projection.upcoming.firstOrNull()?.id) { onOpen(flight.id) }
-            history.connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings) }
+            history.connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings, onOpen) }
         }
     }
     if (projection.upcoming.isNotEmpty() && projection.monthGroups.isNotEmpty()) {

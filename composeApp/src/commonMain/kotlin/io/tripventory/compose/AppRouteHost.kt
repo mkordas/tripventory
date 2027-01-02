@@ -51,7 +51,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.PlaceDto
-import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportCounters
@@ -253,8 +252,11 @@ internal fun AppRouteHost(
         },
     )
 
+    PulseNavigation(briefingAccessAllowed, state.savedFlights, navigate)
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
+        LocalPulseSession provides rememberPulseSession(accountNamespace, briefingAccessAllowed, state.savedFlights,
+            briefingMutations.isNotEmpty() || pendingMutations.isNotEmpty(), activeFlightApi),
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         io.tripventory.compose.globe.LocalGlobeLook provides remember { io.tripventory.compose.globe.GlobeLook() },
@@ -270,6 +272,7 @@ internal fun AppRouteHost(
             navigate(AppRoute.WrappedStory(launch.copy(origin = launch.origin ?: AppRoutes.toHash(route))))
         },
     ) {
+    NativePlanEffect(accountNamespace, LocalPulseSession.current)
     TripventoryTheme {
         MarginaliaShareDialog(marginalia, strings)
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -607,6 +610,9 @@ internal fun AppRouteHost(
           }
           if (showFirstAtlasFirst) emitDashboardPanel()
           if (!isFirstRunOverview) item {
+              if (briefingAccessAllowed && selectedRecapYear == null && historyFlights.isNotEmpty()) {
+                  NextPulseFlight(historyFlights, strings) { navigate(AppRoute.FlightDetail(it)) }
+              }
               OverviewTravelCard(
                   historyFlights = historyFlights,
                   onMappa = { mappa.open(it, navigate) },
@@ -657,14 +663,17 @@ internal fun AppRouteHost(
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
+                        val selectedFlight = state.savedFlights.firstOrNull { it.id == detail.flightId }
                         FlightDetailPage(
+                            pulseOpen = { navigate(AppRoute.FlightDetail(it)) },
+                            pulseHistory = state.savedFlights.takeIf { flightHistoryAvailability == FlightHistoryAvailability.READY },
                             airportCatalogue = airportCatalogue, compactDetail = chrome.focusedNarrowDetail,
-                            flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
+                            flight = selectedFlight,
                             potentialHistoryAvailability = flightHistoryAvailability,
                             briefingReadCache = readCache,
                             briefingBlockedByPendingCorrection = !briefingAccessAllowed || detail.flightId in briefingMutations ||
                                 hasPendingBriefingCorrection(pendingMutations, detail.flightId),
-                            canReadBriefing = { controller.canReadFlightBriefing(detail.flightId) },
+                            canReadBriefing = { selectedFlight != null && controller.canReadFlightRevision(detail.flightId, selectedFlight.rowVersion) },
                             airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
                             onBack = { navigate(evidenceReturnMemory.consumeBackFrom(detail) ?: logbookMemory.backFrom(detail, AppRoute.Flights)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
@@ -995,27 +1004,7 @@ internal fun AppRouteHost(
             }
             }  // closes the SelectionContainer around the app content
             if (showConflictDrawer) {
-                io.tripventory.compose.offline.SyncConflictDrawer(
-                    queue = pendingMutations,
-                    onDismiss = { showConflictDrawer = false },
-                    onSaveTimes = { mutation, payload ->
-                        scope.launch {
-                            bestEffort { offlineOutbox.resolveConflict(mutation.clientMutationId, payload, mutation.baseVersion) }
-                            controller.refreshPendingMutations()
-                            controller.performOfflineSync()
-                        }
-                    },
-                    onChoice = { mutation, choice ->
-                        scope.launch {
-                            bestEffort {
-                                // Time edits stay in drawer.
-                                if (choice != io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
-                            }
-                            controller.refreshPendingMutations()
-                            controller.performOfflineSync()
-                        }
-                    }
-                )
+                AppConflictDrawer(pendingMutations, offlineOutbox, controller, scope) { showConflictDrawer = false }
             }
             if (showQuickCapture) {
                 QuickCaptureSheet(

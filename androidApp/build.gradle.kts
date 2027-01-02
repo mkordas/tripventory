@@ -41,7 +41,11 @@ if (phoneBuild != null) {
     require(!hasReleaseSigningInput) // The phone workflow signs separately.
 }
 
+val pulseMessaging = providers.gradleProperty("tripventory.pulseMessaging").orNull == "true" && !mp4Preview
+
 android {
+    if (pulseMessaging) sourceSets.getByName("release").manifest.srcFile("src/pulse/AndroidManifest.xml")
+    sourceSets.getByName("main").kotlin.srcDir(if (pulseMessaging) "src/pulse/kotlin" else "src/noPulse/kotlin")
     namespace = "io.tripventory.android"
     if (mp4Preview) {
         require(phoneBuild == null && !hasReleaseSigningInput)
@@ -115,6 +119,7 @@ android {
 }
 
 dependencies {
+    if (pulseMessaging) implementation("com.google.firebase:firebase-messaging:24.1.2")
     implementation(project(":composeApp"))
     implementation(libs.androidx.activity.compose)
 

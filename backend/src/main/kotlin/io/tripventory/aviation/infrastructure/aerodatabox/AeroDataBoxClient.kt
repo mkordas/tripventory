@@ -140,6 +140,8 @@ class AeroDataBoxClient(
         }
     }
 
+    internal var sharedBudget: ((String, Int) -> Boolean)? = null
+
     @Synchronized
     private fun reserveAttempt(operation: Operation, journeyLegKey: String?): Admission {
         val now = clock.instant()
@@ -176,6 +178,7 @@ class AeroDataBoxClient(
             }
             if (!reserved) return Admission(reason = "journey_budget")
         }
+        if (!journeyOnly && sharedBudget?.invoke(operation.name, units) == false) return Admission(reason = "shared_budget")
         val admittedAt = clock.instant()
         repeat(units) { attempts.addLast(admittedAt) }
         nextRequestAt = admittedAt.plus(minRequestInterval)

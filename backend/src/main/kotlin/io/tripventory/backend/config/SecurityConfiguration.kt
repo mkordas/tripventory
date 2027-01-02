@@ -57,6 +57,8 @@ class SecurityConfiguration {
             .addFilterBefore(connectFilter, BearerTokenAuthenticationFilter::class.java)
             .addFilterBefore(sessionFilter, BearerTokenAuthenticationFilter::class.java)
             .authorizeHttpRequests {
+                // Provider messages carry an independent MAC over the complete body and a bounded timestamp.
+                it.requestMatchers(HttpMethod.POST, "/internal/flight-pulse/signal").permitAll()
                 it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 it.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 it.requestMatchers(

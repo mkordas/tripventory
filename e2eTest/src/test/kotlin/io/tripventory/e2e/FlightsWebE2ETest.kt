@@ -103,6 +103,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
         mockProviderBriefing(id)
         openSeededFlight()
+        assertThat(page.locator("#flight-provider-times")).hasCount(0)
+        page.locator("#pulse-refresh").clickComposeInMainList()
         val panel = page.locator("#flight-provider-times")
         assertThat(panel).containsText("Airport local times")
         assertThat(panel).containsText("2020-05-01 08:15 → 2020-05-01 09:55")
@@ -151,6 +153,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             mockProviderBriefing(id)
             page.setViewportSize(390, 844)
             openSeededFlight()
+            page.locator("#pulse-refresh").clickComposeInMainList()
             for ((tag, value) in listOf(
                 "flight-provider-copy-departure-iata" to "KRK",
                 "flight-provider-copy-arrival-iata" to "FRA",
@@ -169,6 +172,172 @@ class FlightsWebE2ETest : WebE2ESupport() {
             mode.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
             captureEvidence("flight-provider-copy-touch-phone", stable = true)
         }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `overview pulse selects an upcoming scheduled flight within seventy two hours`() = withFailureArtifact {
+        val tomorrow = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Warsaw")).plusDays(1)
+        val seeded = seedManualFlight("ZZ125", "KRK", "FRA", "${tomorrow}T08:00", "${tomorrow}T09:40", status = "PLANNED")
+        val id = JsonParser.parseString(seeded).asJsonObject.get("id").asString
+        seedManualFlight("ZZ126", "KRK", "FRA", "${tomorrow.plusDays(4)}T08:00", "${tomorrow.plusDays(4)}T09:40", status = "PLANNED")
+        var detailRequests = 0
+        page.onRequest { if (it.url().contains("/detail-times")) detailRequests++ }
+        val history = page.waitForResponse({ response ->
+            response.request().method() == "GET" && java.net.URI(response.url()).path == "/api/v1/flights"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(history.ok())
+        assertTrue(history.text().contains(id))
+        val next = page.locator("#pulse-next")
+        next.waitFor()
+        assertThat(next).containsText("ZZ125")
+        assertThat(next).not().containsText("ZZ126")
+        assertThat(next).containsText("Scheduled")
+        assertThat(next).containsText("Check flight details")
+        captureResponsiveEvidence("flight-pulse-next-wide", "flight-pulse-next-phone", next, phoneBottomInset = 100.0)
+        next.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$id") }
+        assertThat(page.locator("#flight-detail-number")).containsText("ZZ125")
+        assertEquals(0, detailRequests, "Overview and opening the flight must not spend provider quota")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `completed pulse compares persisted actual and scheduled instants`() = withFailureArtifact {
+        val seeded = seedManualFlight("ZZ127", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
+        val id = JsonParser.parseString(seeded).asJsonObject.get("id").asString
+        val path = "/api/v1/flights/$id"
+        val original = httpClient.send(backendRequest(path).GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, original.statusCode())
+        val version = JsonParser.parseString(original.body()).asJsonObject.get("rowVersion").asLong
+        val body = """{"expectedVersion":$version,"status":"COMPLETED",
+            "actualDeparture":{"localDateTime":"2020-05-01T08:14:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+            "actualArrival":{"localDateTime":"2020-05-01T09:44:00","timeZoneId":"Europe/Berlin","utcOffset":"+02:00"}}"""
+        val saved = httpClient.send(backendRequest(path).header("Content-Type", "application/json")
+            .method("PATCH", HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, saved.statusCode(), saved.body())
+        val stored = httpClient.send(backendRequest(path).GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, stored.statusCode())
+        val actual = JsonParser.parseString(stored.body()).asJsonObject
+        assertEquals("COMPLETED", actual.get("status").asString)
+        assertEquals("MANUAL_USER", actual.getAsJsonObject("provenance").get("actualDeparture").asString)
+        assertEquals("MANUAL_USER", actual.getAsJsonObject("provenance").get("actualArrival").asString)
+        var detailRequests = 0
+        page.onRequest { if (it.url().endsWith("$path/detail-times")) detailRequests++ }
+        openSeededFlight("ARRIVED", "ZZ127")
+        val outcome = page.locator("#pulse-outcome")
+        revealBelow(outcome)
+        assertThat(outcome).containsText("Departure +14 min · Arrival +4 min")
+        assertThat(outcome).containsText("Made up 10 min")
+        captureResponsiveEvidence("flight-pulse-outcome-wide", "flight-pulse-outcome-phone", outcome, phoneBottomInset = 100.0)
+        assertEquals(0, detailRequests, "Actual saved history must not require a provider lookup")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `pulse reads only on request and ignores a late gate revision`() = withFailureArtifact {
+        val flight = seedManualFlight("ZZ123", "KRK", "FRA", "2028-05-01T08:00", "2028-05-01T09:40", status = "PLANNED")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        val path = "/api/v1/flights/$id/detail-times"
+        val baseline = java.time.Instant.now().minusSeconds(40)
+        val replies = listOf(0L to "A08", 10L to "A24", 0L to "A08")
+        var requests = 0
+        page.route("**$path") { route ->
+            assertEquals("POST", route.request().method())
+            val (seconds, gate) = replies[requests++]
+            val stamp = baseline.plusSeconds(seconds)
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
+                """{"scheduledDeparture":"2028-05-01T08:00","scheduledArrival":"2028-05-01T09:40",
+                   "receivedAtUtc":"$stamp","departure":{"iata":"KRK","gate":"$gate"}}"""
+            ))
+        }
+        openSeededFlight("SCHEDULED", "ZZ123")
+        val refresh = page.locator("#pulse-refresh")
+        refresh.waitFor()
+        assertEquals(0, requests)
+        fun update() {
+            val response = page.waitForResponse({ it.url().endsWith(path) && it.request().method() == "POST" }) {
+                refresh.clickComposeInMainList()
+            }
+            assertEquals(200, response.status())
+        }
+        update()
+        assertThat(page.locator("#flight-provider-stations")).containsText("A08")
+        assertThat(page.locator("#pulse-gate")).hasCount(0)
+        update()
+        val alert = page.locator("#pulse-gate")
+        assertThat(alert).containsText("A08 → A24")
+        update()
+        assertThat(page.locator("#flight-provider-stations")).containsText("A24")
+        assertThat(alert).containsText("A08 → A24")
+        assertEquals(3, requests)
+        val notice = page.locator("#pulse-gate-notice")
+        val places = page.locator("#next-trip-flight")
+        // A current gate change must precede optional destination discovery.
+        page.waitForCondition {
+            val warning = notice.boundingBox() ?: return@waitForCondition false
+            val link = places.boundingBox() ?: return@waitForCondition false
+            warning.y + warning.height <= link.y
+        }
+        captureResponsiveEvidence("flight-pulse-gate-wide", "flight-pulse-gate-phone", alert,
+            phoneBottomInset = 100.0, phoneFrame = notice)
+        val settings = page.waitForResponse({ it.url().endsWith("/api/v1/flights/pulse/$id") && it.request().method() == "GET" }) {
+            page.locator("#pulse-alerts").clickComposeInMainList()
+        }
+        assertEquals(200, settings.status())
+        val watch = page.locator("#pulse-watch")
+        assertThat(page.getByText("Flight alerts", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(page.locator("#pulse-save")).hasCount(0)
+        assertThat(watch).containsText("Monitor in the background")
+        assertThat(page.getByText("Background monitoring unavailable")).isVisible()
+        assertEquals(3, requests)
+        captureResponsiveEvidence("flight-pulse-alerts-wide", "flight-pulse-alerts-phone", watch, phoneBottomInset = 100.0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `saved car pickup shows destination margin without a provider lookup`() = withFailureArtifact {
+        val flight = seedManualFlight("ZZ124", "KRK", "FRA", "2028-05-01T20:55", "2028-05-01T22:35", status = "PLANNED")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        val path = "/api/v1/flights/pulse/$id"
+        val read = httpClient.send(backendRequest(path).GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, read.statusCode())
+        val version = JsonParser.parseString(read.body()).asJsonObject.get("segmentVersion").asLong
+        val body = """{"segmentVersion":$version,"revision":0,"preferences":{"deadlines":[
+            {"kind":"CAR","date":"2028-05-01","time":"23:00","zone":"Europe/Berlin","minimum":20,"maximum":35}]}}"""
+        val saved = httpClient.send(backendRequest(path).header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, saved.statusCode())
+        var requests = 0
+        page.onRequest { if (it.url().endsWith("/api/v1/flights/$id/detail-times")) requests++ }
+        openSeededFlight("SCHEDULED", "ZZ124")
+        page.locator("#pulse-impact").clickComposeInMainList()
+        page.locator("#pulse-kind-CAR").clickComposeInMainList()
+        val margin = page.locator("#pulse-margin")
+        revealBelow(margin)
+        assertThat(margin).containsText("Car pickup · Margin -10 to 5 min")
+        captureResponsiveEvidence("flight-pulse-car-wide", "flight-pulse-car-phone", margin, phoneBottomInset = 100.0)
+        // The responsive layout must still edit and persist the real saved deadline.
+        page.fillCompose("Maximum time needed (min)", "30", testTagOverride = "pulse-effort-false", inMainList = true)
+        assertThat(margin).containsText("Car pickup · Margin -5 to 5 min")
+        val save = page.locator("#pulse-save")
+        assertThat(save).isEnabled()
+        val response = page.waitForResponse({ it.url().endsWith(path) && it.request().method() == "POST" }) {
+            save.clickComposeInMainList()
+        }
+        assertEquals(200, response.status())
+        val stored = httpClient.send(backendRequest(path).GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, stored.statusCode())
+        val deadline = JsonParser.parseString(stored.body()).asJsonObject.getAsJsonObject("preferences")
+            .getAsJsonArray("deadlines").single().asJsonObject
+        assertEquals("CAR", deadline.get("kind").asString)
+        assertEquals("2028-05-01", deadline.get("date").asString)
+        assertEquals("23:00", deadline.get("time").asString)
+        assertEquals("Europe/Berlin", deadline.get("zone").asString)
+        assertEquals(20, deadline.get("minimum").asInt)
+        assertEquals(30, deadline.get("maximum").asInt)
+        assertThat(margin).containsText("Car pickup · Margin -5 to 5 min")
+        assertEquals(0, requests)
     }
 
     private fun mockProviderBriefing(id: String) {
@@ -1449,6 +1618,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         undo.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(accept).containsText("I accept the risk")
         assertThat(note).containsText("70 min at FRA before LH1028")
+        page.locator("#pulse-onward-$id").clickComposeInMainList()
+        assertThat(page.locator("#flight-detail-number")).containsText("LH1028")
     }
 
     @Test

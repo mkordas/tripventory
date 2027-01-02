@@ -46,9 +46,32 @@ class AeroDataBoxDetailTimesTest {
         val result = assertNotNull(lookup(row))
         assertEquals("2024-01-03T00:05", result.scheduledDeparture)
         assertEquals("2024-01-03T00:30", result.revisedDeparture)
+        assertNotNull(result.receivedAtUtc)
+        assertEquals("2024-01-02T23:30:00Z", result.revisedDepartureUtc)
+        assertEquals("2024-01-03T03:15:00Z", result.revisedArrivalUtc)
         assertEquals("2024-01-03T00:42", result.runwayDeparture)
         assertEquals("2024-01-03T05:15", result.revisedArrival)
         assertNull(result.runwayArrival)
+    }
+
+    @Test
+    fun confirmsOnlyTerminalLiveRunwayArrivalWithPostArrivalUpdate() {
+        val completed = row.replace(""""number":""", """"status":"Arrived","lastUpdatedUtc":"2024-01-03T03:20Z","number":""")
+            .replace(""""predictedTime":""", """"quality":["Live"],"runwayTime":{"utc":"2024-01-03T03:10Z"},"predictedTime":""")
+        val times = assertNotNull(lookup(completed))
+        assertEquals("2024-01-03T03:10:00Z", times.confirmedRunwayArrivalUtc)
+        assertEquals("2024-01-02T23:05:00Z", times.scheduledDepartureUtc)
+        assertEquals("2024-01-03T03:15:00Z", times.revisedArrivalUtc)
+        for (unconfirmed in listOf(
+            completed.replace("Arrived", "Departed"),
+            completed.replace("""["Live"]""", """["Live","Approximate"]"""),
+            completed.replace("""["Live"]""", """["Basic"]"""),
+            completed.replace("""["Live"]""", """["Live",{}]"""),
+            completed.replace("""["Live"]""", """[["Live"]]"""),
+            completed.replace("""["Live"]""", """"Live""""),
+            completed.replace("03:20Z", "03:09Z"),
+            completed.replace(""""runwayTime":{"utc":"2024-01-03T03:10Z"},""", ""),
+        )) assertNull(assertNotNull(lookup(unconfirmed)).confirmedRunwayArrivalUtc)
     }
 
     @Test
@@ -73,7 +96,12 @@ class AeroDataBoxDetailTimesTest {
         clock = clock.plusSeconds(30)
         repeat(2) { assertNotNull(cache.get(leg, provider).scheduledDeparture) }
         assertEquals(2, calls)
+        assertNotNull(cache.peek(leg))
+        assertNull(cache.peek(leg.copy(destination = "AMS")))
+        assertEquals(2, calls)
         clock = clock.plusSeconds(300)
+        assertNull(cache.peek(leg))
+        assertEquals(2, calls)
         cache.get(leg, provider)
         assertEquals(3, calls)
     }

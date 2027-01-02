@@ -63,7 +63,8 @@ class LiveFlightJourneyService(
     private val provider: LiveFlightTrackingProvider,
     private val metrics: MeterRegistry,
     private val clock: Clock,
-    private val archive: PersonalFlightArchivePort? = null
+    private val archive: PersonalFlightArchivePort? = null,
+    private val detailTimes: FlightDetailTimes? = null,
 ) {
     companion object {
         val PRE_DEPARTURE_POLL_WINDOW: Duration = Duration.ofHours(3)
@@ -345,8 +346,12 @@ class LiveFlightJourneyService(
         val revisedDep = sharedTrack?.revisedDepartureAt
         val revisedArr = sharedTrack?.revisedArrivalAt
         val actualDep = (flight.actualDeparture?.instant ?: sharedTrack?.runwayDepartureAt)?.takeUnless { it.isAfter(now) }
-        val actualArr = (flight.actualArrival?.instant ?: sharedTrack?.runwayArrivalAt)
-            ?.takeUnless { it.isAfter(now) || (actualDep != null && it.isBefore(actualDep)) }
+        fun validArrival(at: Instant?) = at?.takeUnless {
+            it.isAfter(now) || !it.isAfter(actualDep ?: candidate.scheduledDeparture.instant)
+        }
+        val actualArr = validArrival(flight.actualArrival?.instant)
+            ?: validArrival(sharedTrack?.runwayArrivalAt)
+            ?: if (!isCancelled && !isDiverted) validArrival(detailTimes?.cachedConfirmedArrival(flight)) else null
         // Diversion changes the destination, not whether the aircraft has arrived.
         val isCompleted = flight.status == FlightStatus.COMPLETED || actualArr != null ||
             sharedTrack?.operationalStatus in setOf("ARRIVED", "LANDED")

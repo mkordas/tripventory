@@ -143,6 +143,7 @@ fun main() {
         finishStartup()
         return
     }
+    installWebPulse()
     OfflineMode.browserOnline(window.navigator.onLine)
     window.addEventListener("offline", { OfflineMode.browserOnline(false) })
     window.addEventListener("online", { OfflineMode.browserOnline(true) })

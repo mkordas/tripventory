@@ -109,6 +109,7 @@ internal fun LiveFlightJourneyScreen(
     briefingBlockedByPendingCorrection: Boolean,
     briefingPendingCorrection: Boolean,
     canReadBriefing: () -> Boolean,
+    savedFlight: io.tripventory.shared.domain.SavedFlightOption? = null,
 ) {
     val historyScopes = privateFlightProjectionKeys + io.tripventory.shared.offline.OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
     val readScopes = journeyPrivateScopes(flightId)
@@ -293,7 +294,9 @@ internal fun LiveFlightJourneyScreen(
         }
     }
 
-    val visibleJourney = journey?.takeIf { !routeFrame.denied && currentJourneyAllowed() }
+    val visibleJourney = journey?.takeIf { !routeFrame.denied && currentJourneyAllowed() }?.let {
+        if (fromPreparedPack) it.withSavedActualTimes(savedFlight) else it
+    }
     val currentJourney = remember(visibleJourney, ageSinceFetchSeconds) { visibleJourney?.advanceEstimate(ageSinceFetchSeconds) }
     if (loading && currentJourney == null) {
         Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp)) {
@@ -771,12 +774,13 @@ internal fun LiveFlightJourneyScreen(
 }
 
 internal fun FlightJourneyDto.advanceEstimate(elapsedSeconds: Long): FlightJourneyDto {
-    if (elapsedSeconds <= 0 || isSynthetic || positionSource != PositionSource.ESTIMATED.name) return this
+    if (elapsedSeconds < 0 || (elapsedSeconds == 0L && actualArrivalUtc == null) ||
+        isSynthetic || positionSource != PositionSource.ESTIMATED.name) return this
     val start = origin?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) } ?: return this
     val end = effectiveDestination(this)?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) } ?: return this
     fun millis(value: String?) = value?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
     val dep = millis(actualDepartureUtc ?: revisedDepartureUtc ?: scheduledDepartureUtc) ?: return this
-    val arr = millis(revisedArrivalUtc ?: scheduledArrivalUtc) ?: return this
+    val arr = millis(actualArrivalUtc ?: revisedArrivalUtc ?: scheduledArrivalUtc) ?: return this
     val now = (millis(evaluatedAtUtc) ?: return this) + elapsedSeconds * 1000L
     if (arr <= dep || now < dep) return this
     val estimate = FlightJourneyEngine.estimateFromSchedule(start, end, dep, arr, now)
@@ -790,7 +794,9 @@ internal fun FlightJourneyDto.advanceEstimate(elapsedSeconds: Long): FlightJourn
         headingDegrees = estimate.headingDegrees
     )
     return copy(
-        phase = if (now >= arr) "UNKNOWN" else estimate.phase.name,
+        phase = if (now >= arr) {
+            if (actualArrivalUtc != null) "LANDED" else "UNKNOWN"
+        } else estimate.phase.name,
         currentPosition = updatedPos,
         progress = progress.copy(
             progressFraction = estimate.progressFraction,

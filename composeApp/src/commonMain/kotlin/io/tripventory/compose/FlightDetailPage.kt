@@ -134,6 +134,8 @@ internal fun FlightDetailPage(
     briefingBlockedByPendingCorrection: Boolean = false,
     canReadBriefing: () -> Boolean = { true },
     onFlightLiveUpdated: () -> Unit = {},
+    pulseHistory: List<SavedFlightOption>? = null,
+    pulseOpen: ((String) -> Unit)? = null,
     flightShareApi: io.tripventory.compose.flight.share.FlightShareApi? = null,
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
@@ -207,10 +209,14 @@ internal fun FlightDetailPage(
                     Text(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("flight-detail-first-recorded-legend"))
                 }
-                if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 if (!briefingBlockedByPendingCorrection) {
                     FlightProviderTimes(flight, api, strings, canReadBriefing)
+                    PulseRotation(flight, airports, strings)
+                    FlightPulseSummary(flight, pulseHistory, strings)
+                    PulseOnward(flight, strings, pulseOpen)
+                    FlightPulseDeadline(flight, strings)
                 }
+                if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 androidx.compose.runtime.key(flight.id, api, travelApi) {
                     io.tripventory.compose.live.FlightLiveStateCard(
                         flight, api, strings, onFlightLiveUpdated, travelApi = travelApi,

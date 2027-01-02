@@ -1,0 +1,142 @@
+package io.tripventory.compose
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import io.tripventory.shared.api.PulseStateDto
+import kotlinx.coroutines.CancellationException
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import io.tripventory.shared.api.FlightDetailTimesDto
+import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.domain.parseInstantMillis
+
+/** Private, memory-only projection. Drop the whole projection when the account or saved history changes. */
+internal class FlightPulseSession(val history: List<SavedFlightOption>, val api: FlightApi? = null) {
+    var saved by mutableStateOf(0)
+    var hydrated by mutableStateOf(false)
+    val states = mutableStateMapOf<String, PulseStateDto>()
+
+    fun applyState(flight: SavedFlightOption, state: PulseStateDto) {
+        if (state.flightId != flight.id || versions[flight.id] != state.segmentVersion ||
+            (states[flight.id]?.revision ?: 0) > state.revision) return
+        val prior = states[flight.id]
+        states[flight.id] = state
+        if (prior?.preferences?.enabled == true && !state.preferences.enabled) byFlight.remove(flight.id)
+        state.reading?.let { record(flight, it) }
+    }
+
+    private val versions = history.associate { it.id to it.rowVersion }
+    private val byFlight = mutableStateMapOf<String, PulseReading>()
+
+    fun arrivals(history: List<SavedFlightOption>, now: Long): Map<String, Long> {
+        if (byFlight.isEmpty()) return emptyMap()
+        return history.mapNotNull { flight ->
+            get(flight)?.takeIf { it.fresh(now) && flight.actualArrivalLocal == null }
+                ?.revisedArrival?.let { flight.id to it }
+        }.toMap()
+    }
+
+    operator fun get(flight: SavedFlightOption): PulseReading? =
+        byFlight[flight.id]?.takeIf { it.rowVersion == flight.rowVersion && flight.status == "PLANNED" }
+
+    fun record(flight: SavedFlightOption, data: FlightDetailTimesDto?) {
+        if (flight.status != "PLANNED" || versions[flight.id] != flight.rowVersion) return
+        val version = data?.segmentVersion
+        if (version != null && version != flight.rowVersion) {
+            // A newer server version invalidates this screen even before history reloads.
+            if (version > flight.rowVersion) byFlight.remove(flight.id)
+            return
+        }
+        val received = (data?.observedAtUtc ?: data?.receivedAtUtc)?.let(::parseInstantMillis)
+        if (data == null || received == null) {
+            byFlight.remove(flight.id)
+            return
+        }
+        val prior = get(flight)
+        if (prior != null && received <= prior.received) return
+        if (data.departure?.let { it.iata != flight.originIata } == true ||
+            data.arrival?.let { it.iata != flight.destinationIata } == true) return
+        val before = prior?.gate
+        val after = data.departure?.gate
+        val changes = prior?.changes.orEmpty()
+        val changed = before != null && after != null && before != after
+        val history = if (changed) {
+            val label = data.receivedAtUtc.orEmpty().take(16).replace('T', ' ')
+            (listOf(GateChange(received, label, "$before → $after")) + changes).take(12)
+        } else changes
+        byFlight[flight.id] = PulseReading(flight.rowVersion, received, after, data.registration,
+            data.revisedArrivalUtc?.let(::parseInstantMillis), history,
+            if (changed) received else prior?.changedAt?.takeIf { after != null && before == after })
+    }
+}
+
+internal data class GateChange(val at: Long, val utc: String, val description: String)
+
+internal data class PulseReading(
+    val rowVersion: Long, val received: Long, val gate: String?, val registration: String?, val revisedArrival: Long?,
+    val changes: List<GateChange>, val changedAt: Long?,
+) {
+    fun accepts(data: FlightDetailTimesDto): Boolean {
+        val stamp = (data.observedAtUtc ?: data.receivedAtUtc)?.let(::parseInstantMillis) ?: return false
+        return stamp > received || stamp == received && gate == data.departure?.gate && registration == data.registration &&
+            revisedArrival == data.revisedArrivalUtc?.let(::parseInstantMillis)
+    }
+
+    fun fresh(now: Long) = now - received in 0L until 300_000L
+    fun alert(now: Long) = changes.firstOrNull()?.takeIf {
+        it.at == changedAt && fresh(now) && now - it.at in 0L until 300_000L
+    }
+}
+
+internal val LocalPulseSession = compositionLocalOf<FlightPulseSession?> { null }
+
+@Composable
+internal fun rememberPulseSession(account: String, allowed: Boolean, history: List<SavedFlightOption>, pending: Boolean,
+    api: FlightApi? = null,
+): FlightPulseSession? {
+    val session = remember(account, allowed, history, pending, api) {
+        if (allowed && !pending) FlightPulseSession(history, api) else null
+    }
+    LaunchedEffect(session, session?.saved) {
+        if (session != null && history.none { it.status == "PLANNED" }) session.hydrated = true
+        if (session != null && history.any { it.status == "PLANNED" }) {
+            val flights = history.associateBy { it.id }
+            while (true) {
+                val revisions = session.states.mapValues { it.value.revision }
+                val batch = try {
+                    api?.pulseBatch() ?: return@LaunchedEffect
+                } catch (e: CancellationException) { throw e } catch (_: Exception) { break }
+                val rows = batch.flights.associateBy { it.flightId }
+                for ((id,revision) in revisions) {
+                    if (rows[id] == null && session.states[id]?.revision == revision &&
+                        session.states[id]?.preferences?.enabled == true) {
+                        session.states.remove(id)
+                        flights[id]?.let { session.record(it, null) }
+                    }
+                }
+                batch.flights.forEach { state ->
+                    flights[state.flightId]?.let { session.applyState(it, state) }
+                }
+                session.hydrated = true
+                if (rows.values.none { it.preferences.enabled && it.monitoringAvailable }) break
+                kotlinx.coroutines.delay(60_000L)
+            }
+        }
+    }
+    return session
+}
+
+@Composable
+internal fun pulseConnections(
+    flights: List<SavedFlightOption>,
+    airports: Map<String, io.tripventory.shared.api.AirportSnapshotEntryDto>,
+): Map<String, FlightConnection> {
+    val session = LocalPulseSession.current
+    val now = pulseClock()
+    val arrivals = session?.arrivals(flights, now).orEmpty()
+    return remember(flights, airports, arrivals) { flightConnections(flights, airports, arrivals) }
+}

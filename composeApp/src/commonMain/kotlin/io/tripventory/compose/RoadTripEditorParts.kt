@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.domain.FlightDistanceCalculator
@@ -67,7 +68,10 @@ internal fun formatClock(hour: Int, minute: Int): String = "${hour.toString().pa
 /** A small optional time pill ("--:--" until chosen) that opens the Material time picker; the stored value stays "HH:MM". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun CompactTimeField(value: String, description: String, tag: String, isError: Boolean, emptyLabel: String = "--:--", onChange: (String) -> Unit) {
+internal fun CompactTimeField(
+    value: String, description: String, tag: String, isError: Boolean, emptyLabel: String = "--:--",
+    minimumHeight: Dp = 40.dp, onChange: (String) -> Unit,
+) {
     val strings = LocalUiStrings.current
     var open by remember { mutableStateOf(false) }
     val chosen = clockParts(value) != null
@@ -76,7 +80,7 @@ internal fun CompactTimeField(value: String, description: String, tag: String, i
         shape = RoundedCornerShape(50),
         color = if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
         border = if (isError) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error) else null,
-        modifier = Modifier.heightIn(min = 40.dp).semantics { contentDescription = description }.testTag(tag)
+        modifier = Modifier.heightIn(min = minimumHeight).semantics { contentDescription = description }.testTag(tag)
     ) {
         Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             Text(

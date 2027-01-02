@@ -13,8 +13,10 @@ import java.util.UUID
 class FlightDetailTimesController(
     private val times: FlightDetailTimes,
     private val currentUser: CurrentUserProvider,
+    private val pulse: io.tripventory.aviation.pulse.PulseWorker,
 ) {
     @PostMapping("/api/v1/flights/{flightId}/detail-times")
     fun refresh(@PathVariable flightId: UUID, @RequestParam(defaultValue = "false") delays: Boolean = false): FlightDetailTimesDto =
-        times.refresh(currentUser.requireUserId(), flightId, delays)
+        if (delays) times.refresh(currentUser.requireUserId(), flightId, true)
+        else pulse.manual(currentUser.requireUserId(), flightId)
 }

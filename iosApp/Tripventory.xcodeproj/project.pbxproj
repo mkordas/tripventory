@@ -16,6 +16,9 @@
 		A10000000000000000000001 /* TripventoryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* TripventoryApp.swift */; };
 		A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000012 /* TripventoryLaunchTests.swift */; };
 		A10000000000000000000152 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000151 /* GoogleSignIn */; };
+        B30000000000000000000001 = {isa = PBXBuildFile; fileRef = B30000000000000000000010; };
+        B30000000000000000000002 = {isa = PBXBuildFile; fileRef = B30000000000000000000010; };
+        B30000000000000000000003 = {isa = PBXBuildFile; fileRef = B30000000000000000000011; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -48,6 +51,8 @@
 		A10000000000000000000154 /* GoogleAuth.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "GoogleAuth.example.xcconfig"; sourceTree = "<group>"; };
 		A10000000000000000000014 /* Tripventory.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tripventory.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000015 /* TripventoryUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TripventoryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+        B30000000000000000000010 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseActivity.swift; sourceTree = "<group>"; };
+        B30000000000000000000011 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PulseWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,7 +91,7 @@
 				B20000000000000000000012 /* MotionPublicationFence.swift */,
 				B20000000000000000000010 /* MotionMovie.swift */,
 				B20000000000000000000011 /* MoviePreview.swift */,
-				A10000000000000000000011 /* TripventoryApp.swift */,
+				A10000000000000000000011 /* TripventoryApp.swift */, B30000000000000000000010,
 				A10000000000000000000013 /* Info.plist */,
 				A10000000000000000000016 /* Info-Debug.plist */,
 				A10000000000000000000153 /* GoogleAuth.xcconfig */,
@@ -109,11 +114,15 @@
 			name = Products;
 			sourceTree = "<group>";
 			children = (
-				A10000000000000000000014 /* Tripventory.app */,
+				A10000000000000000000014 /* Tripventory.app */, B30000000000000000000011,
 				A10000000000000000000015 /* TripventoryUITests.xctest */,
 			);
 		};
 /* End PBXGroup section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+        B30000000000000000000024 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (B30000000000000000000003,); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXNativeTarget section */
 		A10000000000000000000050 /* Tripventory */ = {
@@ -123,10 +132,10 @@
 				A10000000000000000000063 /* Compile Kotlin Framework */,
 				A10000000000000000000064 /* Sources */,
 				A10000000000000000000061 /* Frameworks */,
-				A10000000000000000000065 /* Resources */,
+				A10000000000000000000065 /* Resources */, B30000000000000000000024,
 			);
 			buildRules = ();
-			dependencies = ();
+			dependencies = (B30000000000000000000023,);
 			name = Tripventory;
 			productName = Tripventory;
 			productReference = A10000000000000000000014 /* Tripventory.app */;
@@ -150,6 +159,7 @@
 			productReference = A10000000000000000000015 /* TripventoryUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+        B30000000000000000000020 = {isa = PBXNativeTarget; buildConfigurationList = B30000000000000000000021; buildPhases = (B30000000000000000000022,); buildRules = (); dependencies = (); name = PulseWidget; productName = PulseWidget; productReference = B30000000000000000000011; productType = "com.apple.product-type.app-extension"; };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -174,6 +184,7 @@
 			projectRoot = "";
 			packageReferences = (A10000000000000000000150 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,);
 			targets = (
+                B30000000000000000000020,
 				A10000000000000000000050 /* Tripventory */,
 				A10000000000000000000051 /* TripventoryUITests */,
 			);
@@ -203,12 +214,14 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A10000000000000000000064 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B20000000000000000000002 /* MotionPublicationFence.swift in App Sources */, B20000000000000000000001 /* MoviePreview.swift in Sources */, B20000000000000000000000 /* MotionMovie.swift in Sources */, A10000000000000000000001 /* TripventoryApp.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000064 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B20000000000000000000002 /* MotionPublicationFence.swift in App Sources */, B20000000000000000000001 /* MoviePreview.swift in Sources */, B20000000000000000000000 /* MotionMovie.swift in Sources */, A10000000000000000000001 /* TripventoryApp.swift in Sources */, B30000000000000000000001,); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000066 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B20000000000000000000003 /* MotionPublicationFence.swift in UI Test Sources */, A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+        B30000000000000000000022 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B30000000000000000000002,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
 		A10000000000000000000032 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A10000000000000000000050 /* Tripventory */; targetProxy = A10000000000000000000031 /* PBXContainerItemProxy */; };
+        B30000000000000000000023 = {isa = PBXTargetDependency; target = B30000000000000000000020; };
 /* End PBXTargetDependency section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -320,12 +333,41 @@
 			};
 			name = Release;
 		};
+        B30000000000000000000030 = {isa = XCBuildConfiguration; buildSettings = {
+            APPLICATION_EXTENSION_API_ONLY = YES;
+            CODE_SIGN_STYLE = Automatic;
+            CURRENT_PROJECT_VERSION = 11;
+            INFOPLIST_FILE = PulseWidget.plist;
+            IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+            MARKETING_VERSION = 0.10.2;
+            PRODUCT_BUNDLE_IDENTIFIER = io.tripventory.app.PulseWidget;
+            PRODUCT_NAME = "$(TARGET_NAME)";
+            SKIP_INSTALL = YES;
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) PULSE_WIDGET";
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = "1,2";
+        }; name = Debug; };
+        B30000000000000000000031 = {isa = XCBuildConfiguration; buildSettings = {
+            APPLICATION_EXTENSION_API_ONLY = YES;
+            CODE_SIGN_STYLE = Automatic;
+            CURRENT_PROJECT_VERSION = 11;
+            INFOPLIST_FILE = PulseWidget.plist;
+            IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+            MARKETING_VERSION = 0.10.2;
+            PRODUCT_BUNDLE_IDENTIFIER = io.tripventory.app.PulseWidget;
+            PRODUCT_NAME = "$(TARGET_NAME)";
+            SKIP_INSTALL = YES;
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) PULSE_WIDGET";
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = "1,2";
+        }; name = Release; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
 		A10000000000000000000080 /* App build configurations */ = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000103 /* App Debug */, A10000000000000000000104 /* App Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A10000000000000000000081 /* UI Tests build configurations */ = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000105 /* UI Tests Debug */, A10000000000000000000106 /* UI Tests Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A10000000000000000000082 /* Project build configurations */ = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000101 /* Project Debug */, A10000000000000000000102 /* Project Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        B30000000000000000000021 = {isa = XCConfigurationList; buildConfigurations = (B30000000000000000000030, B30000000000000000000031,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 	};
 	rootObject = A10000000000000000000040 /* Project object */;

@@ -24,6 +24,9 @@
         android:label="Tripventory"
         android:supportsRtl="true"
         android:theme="@style/TripventoryTheme">
+        <receiver android:name=".PulseReminder" android:exported="false" />
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
         <service
             android:name="io.tripventory.android.RoadTripLocationService"
             android:exported="false"

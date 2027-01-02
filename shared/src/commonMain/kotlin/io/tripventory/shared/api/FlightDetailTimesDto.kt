@@ -20,6 +20,19 @@ data class FlightDetailTimesDto(
     val filedRoute: String? = null,
     val delaysAvailable: Boolean = false,
     val delays: List<FlightMedianDto> = emptyList(),
+    /** Receipt at the adapter, unchanged on cache hits. Not an airline issue time. */
+    val receivedAtUtc: String? = null,
+    val revisedDepartureUtc: String? = null,
+    val revisedArrivalUtc: String? = null,
+    /** Set only after validating the private segment again, outside the shared provider cache. */
+    val segmentVersion: Long? = null,
+    val rotations: List<PulseRotationDto> = emptyList(),
+    val forecast: PulseForecastDto? = null,
+    val operationalStatus: String? = null,
+    val observedAtUtc: String? = null,
+    /** Exact schedule identity and confirmed runway arrival, never an ETA. */
+    val scheduledDepartureUtc: String? = null,
+    val confirmedRunwayArrivalUtc: String? = null,
 )
 
 @Serializable

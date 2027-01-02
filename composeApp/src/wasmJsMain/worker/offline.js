@@ -44,3 +44,56 @@ self.addEventListener('fetch', event => {
     event.respondWith(caches.open(bucket).then(async cache =>
         (await cache.match(url, {ignoreVary: true})) || fetch(request)));
 });
+
+// Private payloads never enter the offline HTTP cache or the URL.
+// Connect consent shares the app pathname after clearing its fragment.
+// Only the full application installs a listener and confirms readiness.
+const pulseClients = new Set();
+const pulseLinks = new Map();
+self.addEventListener('push', event => {
+    let data;
+    try { data = event.data.json(); } catch { return; }
+    if (!/^[0-9a-f-]{36}$/.test(data.flight) || !(Number(data.expires) > Date.now())) return;
+    event.waitUntil(self.registration.showNotification('Tripventory', {
+        tag: 'pulse-' + data.flight, body: data.body, data: {flight:data.flight, expires:data.expires}
+    }));
+});
+self.addEventListener('notificationclick', event => {
+    const {flight,expires} = event.notification.data || {};
+    if (!flight || !event.notification.tag.startsWith('pulse-')) return;
+    event.notification.close();
+    if (!(Number(expires) > Date.now())) return;
+    event.waitUntil((async () => {
+        const tabs = await self.clients.matchAll({type:'window'});
+        const existing = tabs.find(tab => pulseClients.has(tab.id) && new URL(tab.url).pathname === root.pathname);
+        const tab = existing || await self.clients.openWindow(root.href);
+        if (!tab) return;
+        if (!pulseClients.has(tab.id)) {
+            // Keep the worker alive during cold startup. A concurrent click supersedes
+            // an older pending navigation for the same window.
+            pulseLinks.get(tab.id)?.(false);
+            const ready = await new Promise(resolve => {
+                const timeout = setTimeout(() => finish(false), 30000);
+                function finish(ok) {
+                    clearTimeout(timeout);
+                    pulseLinks.delete(tab.id);
+                    resolve(ok);
+                }
+                pulseLinks.set(tab.id, finish);
+            });
+            if (!ready) return;
+        }
+        if (Number(expires) > Date.now()) {
+            tab.postMessage({pulse:flight});
+            if (existing) await tab.focus();
+        }
+    })());
+});
+self.addEventListener('message', event => {
+    const client = event.source;
+    if (event.data?.pulseReady !== true || client?.type !== 'window' ||
+        new URL(client.url).pathname !== root.pathname) return;
+    if (pulseClients.size >= 128) pulseClients.delete(pulseClients.values().next().value);
+    pulseClients.add(client.id);
+    pulseLinks.get(client.id)?.(true);
+});
