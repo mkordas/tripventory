@@ -255,8 +255,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(next).not().containsText("ZZ126")
         assertThat(next).containsText("Scheduled")
         assertThat(next).containsText("Check flight details")
+        // Record the baseline only after the transient loading notice has settled.
+        next.requireStablePaintedBounds(verticalInset = 0.0, reframeOnShift = true)
         captureResponsiveEvidence("flight-pulse-next-wide", "flight-pulse-next-phone", next, phoneBottomInset = 100.0)
-        next.clickComposeInMainList(minimumStableMillis = 350L)
+        next.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$id") }
         assertThat(page.locator("#flight-detail-number")).containsText("ZZ125")
         assertEquals(0, detailRequests, "Overview and opening the flight must not spend provider quota")
