@@ -305,7 +305,8 @@ internal fun PulseRotation(
                             at?.let {
                                 val local = pulseTime(it, where)
                                 val sameDay = start != null && local.take(10) == pulseTime(start, zone).take(10)
-                                kind + " " + if (sameDay) local.substringAfter(' ') else local
+                                val prefix = if (leg.stand != null && leg.status != "ARRIVED") " ~" else " "
+                                kind + prefix + if (sameDay) local.substringAfter(' ') else local
                             },
                             where.takeIf { at != null && it != zone && !pulseTime(at, it).endsWith(" UTC") },
                             delta?.takeIf { it != 0L }?.let { (if (it > 0) "+" else "") + it + " min" })
@@ -348,7 +349,8 @@ internal fun PulseRotation(
                         shape = MaterialTheme.shapes.small) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(label("history") + "\u00a0(" + history.size + ")")
+                                // Let the whole count wrap without binding its opening bracket to a long word.
+                                Text(label("history") + " (" + history.size + ")")
                                 if (!show) Text(history.first().routeLabel + "  ·  " + history.first().scheduledDepartureLocal.orEmpty().take(10),
                                     color = colors.onSurfaceVariant, style = type.bodySmall)
                             }
@@ -382,8 +384,15 @@ internal fun PulseRotation(
                     pastFlights()
                 }
             }
-            Text(listOfNotNull(radar?.source, observed?.let { pulseTime(it, zone) }?.let { if (it.endsWith(" UTC")) it else "$it $zone" }, observed?.takeIf { now - it >= 60000 }?.let { strings.text("flight.radar_age", (now - it) / 60000L) }).joinToString("  ·  "),
-                Modifier.padding(top = 8.dp), style = type.bodySmall, color = colors.onSurfaceVariant)
+            FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                val stamp = observed?.let { pulseTime(it, zone) }
+                val age = observed?.takeIf { now - it >= 60000 }?.let { strings.text("flight.radar_age", (now - it) / 60000L) }
+                val parts = listOfNotNull(radar?.source, stamp, zone.takeIf { stamp != null && !stamp.endsWith(" UTC") }, age)
+                parts.forEachIndexed { index, part ->
+                    val separator = if (index > 0 && part != zone) "·  " else ""
+                    Text(separator + part, style = type.bodySmall, color = colors.onSurfaceVariant)
+                }
+            }
         }
     }
 }
