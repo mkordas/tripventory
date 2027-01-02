@@ -124,7 +124,7 @@ jobs:
         run: |
           set -euo pipefail
           validate=validate
-          if [[ "$CUTOVER" == check || "$CUTOVER" == activate ]]; then validate=validate-cutover; fi
+          if [[ "$CUTOVER" == check || "$CUTOVER" == activate ]]; then validate="validate-cutover"; fi
           [[ "$PROJECT" == tripventory-test && "$URL" == https://tripventory-test-424715901681.europe-west3.run.app ]]
           python3 deploy/test/revision.py "$validate" "$DEPLOY_SHA" "$DEPLOY_RUN_ID"
           host="$REGION-docker.pkg.dev"
