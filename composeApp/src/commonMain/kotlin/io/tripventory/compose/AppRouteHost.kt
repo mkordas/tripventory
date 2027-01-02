@@ -177,6 +177,9 @@ internal fun AppRouteHost(
     var roadTripPrefill by roadTripPrefillState
     var roadTripToEdit by roadTripToEditState
     var route by routeState
+    var pastFlights by remember(accountNamespace, route == AppRoute.Flights || route is AppRoute.FlightDetail) {
+        mutableStateOf(false)
+    }
     val worldmark = io.tripventory.compose.wrapped.rememberWorldmarkReturn(accountNamespace, route)
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
@@ -282,7 +285,7 @@ internal fun AppRouteHost(
                         it.section == null || it.section.equals("map", ignoreCase = true)
                     } == true
                 val mainContentMaxWidth = when {
-                    isLogbook -> 760.dp
+                    isLogbook || (route == AppRoute.Flights && !showFlightTools && !showFlightEditor) -> 760.dp
                     route is AppRoute.FlightDetail -> 1280.dp
                     else -> 1040.dp
                 }
@@ -434,12 +437,7 @@ internal fun AppRouteHost(
             } else {
             val historyFlights = state.savedFlights
             val historyFilter = flightFilter
-            val connections = if (route == AppRoute.Flights) remember(historyFlights, airportsByIata) {
-                flightConnections(historyFlights, airportsByIata)
-            } else emptyMap()
-            val flightHistory = if (route == AppRoute.Flights) {
-                rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
-            } else null
+            val flightHistory = rememberFlightHistory(route, historyFlights, historyFilter, airportsByIata)
             val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
                 rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
             val previewFocus = androidx.compose.ui.platform.LocalFocusManager.current
@@ -853,7 +851,7 @@ internal fun AppRouteHost(
                     }
                     flightHistoryItems(
                         historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
-                        flightHistory, strings, connections, readCache,
+                        flightHistory, strings, readCache, pastFlights, onPeriod = { pastFlights = it },
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
                     )
                 }

@@ -114,7 +114,7 @@ private fun airportVisitKinds(flight: SavedFlightOption, nextDepartures: Map<Str
     return kinds
 }
 
-private fun SavedFlightOption.departureMillis(): Long? =
+fun SavedFlightOption.departureMillis(): Long? =
     localMillis(actualDepartureLocal, actualDepartureOffset)
         ?: scheduledDepartureInstant?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
 
