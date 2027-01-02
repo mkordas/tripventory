@@ -6,6 +6,7 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
 import io.ktor.utils.io.readRemaining
+import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.compose.telemetry.applyFunnelPrivacy
 import io.tripventory.shared.common.contentSha256Hex
@@ -15,15 +16,37 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.io.readByteArray
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlin.time.Clock
+import kotlin.time.TimeSource
 
 /** One downloadable country, as listed in the bundled index. Built by `scripts/map-tiles/pack.py`. */
 // One verified bounded range at a time; never read an entire country response.
-private const val MAX_RANGE_BYTES = 3 * 1024 * 1024
+internal const val OFFLINE_PACK_MAX_RANGE_BYTES = 3 * 1024 * 1024
 private const val MAX_HEAD_BYTES = 2 * 1024 * 1024
 private val digestPattern = Regex("[a-f0-9]{64}")
 private val countryPattern = Regex("[A-Z][A-Z_]{1,39}")
 private val datePattern = Regex("20[0-9]{6}")
 private val bucketPattern = Regex("[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]")
+internal const val OFFLINE_MAP_RELAY_HOSTING = "github-release-proxy"
+internal const val OFFLINE_MAP_RELAY_ORIGIN = "https://tripventory.app"
+private const val OFFLINE_MAP_RELAY_PATH = "/api/v1/offline-maps/countries/"
+private const val MAX_RELAY_EDITION_BYTES = 6_000_000_000L
+private const val MAX_RELAY_PACK_BYTES_EXCLUSIVE = 64L * 1024 * 1024
+private const val MAX_GCS_EDITION_BYTES = 16_000_000_000L
+
+/**
+ * Match pack.py supported_keys() without a second country dataset. Only already
+ * verified, bundled TVM2 geometry is authoritative; never load it on a GCS read.
+ */
+internal fun verifiedOfflineMapRelayKeys(): Set<String>? {
+    if (!WorldMapData.isLoaded) return null
+    val keys = WorldMapData.selectableKeys - WorldMapData.SUBUNIT_KEYS - "ATA"
+    return keys.takeIf { it.size == 254 && it.all(countryPattern::matches) }
+}
 
 internal class OfflineCountryPack(
     val key: String,
@@ -67,22 +90,49 @@ internal class OfflineCountryCatalogue(
     val packs: Map<String, OfflineCountryPack>,
     val approvedBucket: String? = null,
     private val indexSha256: String? = null,
+    val hosting: String? = null,
 ) {
     val sourceEdition: String get() = baseUrl.substringAfterLast('/')
     val edition: String get() = indexSha256?.let { "$sourceEdition:$it" } ?: sourceEdition
-    val isPinned: Boolean get() = approvedBucket?.matches(bucketPattern) == true &&
-        sourceEdition.matches(datePattern) && baseUrl == "https://storage.googleapis.com/$approvedBucket/countries/$sourceEdition" &&
-        packs.size in 1..254 && packs.values.sumOf { it.packBytes ?: 0L } <= 16_000_000_000L && packs.all { (key, pack) ->
-            key.matches(countryPattern) && pack.headSha256?.matches(digestPattern) == true &&
-                pack.packSha256?.matches(digestPattern) == true &&
-                pack.packBytes == pack.headBytes.toLong() + pack.levels.sumOf { it.bytes }
+    val usesRelay: Boolean get() = hosting == OFFLINE_MAP_RELAY_HOSTING
+    // Capture the reviewed set once on admission, without accepting any caller-supplied keys.
+    private val relayCountryKeys = if (usesRelay) verifiedOfflineMapRelayKeys() else null
+    val isPinned: Boolean get() {
+        if (!sourceEdition.matches(datePattern)) return false
+        val limit = when (hosting) {
+            // Preserve previously reviewed immutable GCS editions, with their original cap.
+            null -> {
+                if (approvedBucket?.matches(bucketPattern) != true ||
+                    baseUrl != "https://storage.googleapis.com/$approvedBucket/countries/$sourceEdition" ||
+                    packs.size !in 1..254) return false
+                MAX_GCS_EDITION_BYTES
+            }
+            OFFLINE_MAP_RELAY_HOSTING -> {
+                if (approvedBucket != null ||
+                    baseUrl != "$OFFLINE_MAP_RELAY_ORIGIN$OFFLINE_MAP_RELAY_PATH$sourceEdition" ||
+                    relayCountryKeys == null || packs.keys != relayCountryKeys) return false
+                MAX_RELAY_EDITION_BYTES
+            }
+            else -> return false
         }
+        // Match the bounded same-origin relay contract; previously reviewed GCS
+        // editions retain their original per-edition-only limit.
+        val packLimit = if (usesRelay) MAX_RELAY_PACK_BYTES_EXCLUSIVE - 1 else limit
+        // Bound every length before summing; a forged huge length must not wrap the edition total.
+        return packs.all { (key, pack) ->
+            key.matches(countryPattern) && pack.key == key &&
+                pack.headSha256?.matches(digestPattern) == true &&
+                pack.packSha256?.matches(digestPattern) == true &&
+                pack.packBytes != null && pack.packBytes in 1L..packLimit &&
+                pack.packBytes == pack.headBytes.toLong() + pack.levels.sumOf { it.bytes }
+        } && packs.values.sumOf { checkNotNull(it.packBytes) } <= limit
+    }
 
     companion object {
         @Serializable
         private data class Index(
             val baseUrl: String? = null, val approvedBucket: String? = null,
-            val countries: Map<String, Entry> = emptyMap(),
+            val countries: Map<String, Entry> = emptyMap(), val hosting: String? = null,
         )
 
         @Serializable
@@ -93,8 +143,16 @@ internal class OfflineCountryCatalogue(
 
         private val json = Json { ignoreUnknownKeys = true }
 
-        fun decode(text: String): OfflineCountryCatalogue? = runCatching {
-            val index = json.decodeFromString(Index.serializer(), text)
+        private fun document(text: String): JsonObject? =
+            runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
+
+        /** Synchronous decode fails closed if a relay's bundled world keys are not already available. */
+        fun decode(text: String): OfflineCountryCatalogue? =
+            document(text)?.let { decodeDocument(text, it) }
+
+        private fun decodeDocument(text: String, document: JsonObject): OfflineCountryCatalogue? = runCatching {
+            val index = json.decodeFromJsonElement(Index.serializer(), document)
+            if (index.hosting == OFFLINE_MAP_RELAY_HOSTING) require(document["approvedBucket"] == JsonNull)
             val baseUrl = checkNotNull(index.baseUrl)
             val edition = baseUrl.substringAfterLast('/')
             val packs = index.countries.mapValues { (key, entry) ->
@@ -106,16 +164,30 @@ internal class OfflineCountryCatalogue(
                     OfflineCountryPack.Level(zoom.toInt(), tiles.toInt(), bytes)
                 }, entry.cities, entry.cityCount, entry.headSha256, entry.packBytes, entry.packSha256)
             }
-            OfflineCountryCatalogue(baseUrl, packs, index.approvedBucket, contentSha256Hex(text.encodeToByteArray()))
+            OfflineCountryCatalogue(baseUrl, packs, index.approvedBucket, contentSha256Hex(text.encodeToByteArray()), index.hosting)
                 .takeIf { it.isPinned }
         }.getOrNull()
 
-        suspend fun bundled(): OfflineCountryCatalogue? =
-            decode(readBundledResourceBytes("files/map/offline_countries.json").decodeToString())
+        suspend fun bundled(): OfflineCountryCatalogue? {
+            val text = readBundledResourceBytes("files/map/offline_countries.json").decodeToString()
+            val document = document(text) ?: return null
+            if (document["hosting"] == JsonPrimitive(OFFLINE_MAP_RELAY_HOSTING)) {
+                // Wasm has no synchronous resource reader. Await the exact same bundled
+                // outlines used by the map before checking the full relay edition.
+                try {
+                    WorldMapData.ensureLoaded()
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (_: Exception) {
+                    return null
+                }
+            }
+            return decodeDocument(text, document)
+        }
     }
 }
 
-/** TVP1 range-pack header. Legacy synthetic fixtures omit identity and hashes; real GCS content may not. */
+/** TVP1 range-pack header. Legacy synthetic fixtures omit identity and hashes; published content may not. */
 internal class OfflinePackHead(
     val plan: TilePlan, val sizes: List<Int>, headBytes: Int,
     val hashes: List<String> = emptyList(),
@@ -130,7 +202,7 @@ internal class OfflinePackHead(
     fun batches(missing: List<Int>, target: Int): List<IntRange> {
         require(missing.all { it in sizes.indices } && missing == missing.distinct().sorted())
         val batches = mutableListOf<IntRange>()
-        val bounded = minOf(target, MAX_RANGE_BYTES)
+        val bounded = minOf(target, OFFLINE_PACK_MAX_RANGE_BYTES)
         for (index in missing) {
             val last = batches.lastOrNull()
             if (last != null && last.last + 1 == index && starts[index + 1] - starts[last.first] <= bounded) {
@@ -175,17 +247,28 @@ internal fun interface OfflinePackReader {
     suspend fun read(key: String, from: Long, length: Int): TileFetchResult
 }
 
-/** Verified, tile-aligned Range reads to the one approved public GCS bucket. */
+private fun relayElapsedMillis(): () -> Long {
+    val start = TimeSource.Monotonic.markNow()
+    return { start.elapsedNow().inWholeMilliseconds }
+}
+
+/** Verified, tile-aligned Range reads to the pinned public GCS or production relay edition. */
 internal class KtorOfflinePackReader(
     private val client: HttpClient, private val catalogue: OfflineCountryCatalogue,
+    private val elapsedMillis: () -> Long = relayElapsedMillis(),
 ) : OfflinePackReader {
     private val mutex = Mutex()
     private var activeHeader: Pair<String, Pair<ByteArray, OfflinePackHead>>? = null
     private var denied: Int? = null
+    private var relayRetryNotBefore: Long? = null
 
     override suspend fun read(key: String, from: Long, length: Int): TileFetchResult = mutex.withLock {
         denied?.let { return@withLock TileFetchResult.Denied(it) }
-        if (!catalogue.isPinned || length !in 1..MAX_RANGE_BYTES || from < 0 || !key.matches(countryPattern)) {
+        relayRetryNotBefore?.let {
+            if (elapsedMillis() < it) return@withLock TileFetchResult.RelayPaused
+            relayRetryNotBefore = null
+        }
+        if (!catalogue.isPinned || length !in 1..OFFLINE_PACK_MAX_RANGE_BYTES || from < 0 || !key.matches(countryPattern)) {
             return@withLock deny(403)
         }
         val pack = catalogue.packs[key] ?: return@withLock deny(403)
@@ -230,6 +313,19 @@ internal class KtorOfflinePackReader(
         return TileFetchResult.Denied(status)
     }
 
+    /** A local relay throttle is a pause, not a source revocation or a blind retry. */
+    private fun pauseRelay(retryAfter: String): TileFetchResult {
+        val wallNow = Clock.System.now().toEpochMilliseconds()
+        val deadline = retryDeadline(retryAfter, wallNow)
+        // Convert the absolute/provider hint to a monotonic deadline. Saturate instead of
+        // wrapping a malformed or extreme hint; zero/past hints still get a small pause.
+        val wait = if (deadline == Long.MAX_VALUE) Long.MAX_VALUE else
+            (deadline.coerceAtLeast(wallNow) - wallNow).coerceAtLeast(1_000L)
+        val elapsed = elapsedMillis().coerceAtLeast(0L)
+        relayRetryNotBefore = if (wait > Long.MAX_VALUE - elapsed) Long.MAX_VALUE else elapsed + wait
+        return TileFetchResult.RelayPaused
+    }
+
     private suspend fun fetch(key: String, from: Long, length: Int, total: Long): TileFetchResult = try {
         val last = from + length - 1
         client.prepareGet("${catalogue.baseUrl}/$key.pack") {
@@ -237,7 +333,12 @@ internal class KtorOfflinePackReader(
             header(HttpHeaders.Range, "bytes=$from-$last")
         }.execute { response ->
             val declared = response.headers[HttpHeaders.ContentLength]?.toLongOrNull()
+            val retryAfter = response.headers[HttpHeaders.RetryAfter]
             when {
+                // The relay uses 503+Retry-After for its own throttles. GitHub's
+                // upstream 429 remains a terminal provider denial, just like GCS/CARTO.
+                catalogue.usesRelay && response.status.value == 503 && retryAfter != null ->
+                    pauseRelay(retryAfter)
                 response.status.value in listOf(401, 403, 429) || response.status.value in 300..399 ->
                     deny(response.status.value)
                 // Never read a full object, even if a server ignores Range.
