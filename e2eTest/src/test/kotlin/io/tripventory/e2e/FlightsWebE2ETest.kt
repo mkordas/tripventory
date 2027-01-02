@@ -305,7 +305,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.waitForCondition { (main.boundingBox()?.width ?: Double.MAX_VALUE) <= 361.0 }
             assertThat(times).containsText(expectedTime)
             times.scrollComposeIntoView(bottomInset = 56.0)
-            captureEvidence(view)
+            when (view) {
+                "flight-radar-compact" -> captureEvidence("flight-radar-compact")
+                "flight-radar-utc-compact" -> captureEvidence("flight-radar-utc-compact")
+                else -> error("Unknown compact radar view $view")
+            }
             page.setViewportSize(1024, 900)
             page.waitForCondition { (main.boundingBox()?.width ?: 0.0) > 400.0 }
             globe.scrollComposeIntoView()
