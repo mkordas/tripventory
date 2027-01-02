@@ -407,7 +407,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-mark-visited")).hasCount(0)
         page.locator("#cp-add-visit-toggle").clickComposeInMainList()
         val receipt = page.waitForResponse({ it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/api/v1/visits") }) {
-            page.locator("#cp-visit-save").clickComposeInMainList()
+            // The opening composer scrolls itself into view after a pause, which could move the button away from the pointer.
+            page.locator("#cp-visit-save").clickComposeInMainList(minimumStableMillis = 350L)
         }
         check(receipt.ok()) { "Country visit failed: ${receipt.status()}" }
         val moment = page.locator("#ink-in-moment")

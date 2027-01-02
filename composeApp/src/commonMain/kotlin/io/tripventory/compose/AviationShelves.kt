@@ -36,6 +36,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.aircraft.AircraftAppearance
+import io.tripventory.compose.aircraft.AircraftCardLayout
+import io.tripventory.compose.aircraft.AircraftColoursLine
+import io.tripventory.compose.aircraft.AircraftFlights
+import io.tripventory.compose.aircraft.AircraftMemoryEffect
+import io.tripventory.compose.aircraft.AircraftShelf
+import io.tripventory.compose.aircraft.AircraftStudio
+import io.tripventory.compose.aircraft.PersonalAirlinesShelf
+import io.tripventory.compose.aircraft.rememberAircraftStudio
 import io.tripventory.shared.api.AircraftTypeDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightActivityDto
@@ -69,23 +78,27 @@ private suspend fun cachedFlights(readCache: OfflineReadCache): List<FlightActiv
 internal fun PersonalFleetCard(readCache: OfflineReadCache, aircraftTypeApi: AircraftTypeApi?, strings: UiStrings, refreshKey: Any? = null) {
     val disconnected by OfflineMode.disconnected.collectAsState()
     val privateFrame = privateHistoryFrame(readCache, privateFlightProjectionKeys)
-    var fleet by remember(readCache) { mutableStateOf<PrivateHistoryProjection<List<FleetEntry>>?>(null) }
-    LaunchedEffect(readCache, aircraftTypeApi, refreshKey, disconnected, privateFrame.key, privateFrame.denied) {
+    val studio = rememberAircraftStudio()
+    AircraftMemoryEffect()
+    var fleet by remember(readCache) { mutableStateOf<PrivateHistoryProjection<Pair<List<FleetEntry>, AircraftShelf>>?>(null) }
+    LaunchedEffect(readCache, aircraftTypeApi, refreshKey, disconnected, privateFrame.key, privateFrame.denied, studio) {
         if (privateFrame.denied || privateFlightProjectionKeys.any(readCache::privateReadDenied)) {
             fleet = null
             return@LaunchedEffect
         }
         val stamp = readCache.privateReadRevocations.value
-        val flown = cachedFlights(readCache).filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
-            .map { FlownAircraft(it.flight.aircraftTypeCode, it.actualAircraftRegistration) }
+        val completed = cachedFlights(readCache).filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
+        val flown = completed.map { FlownAircraft(it.flight.aircraftTypeCode, it.actualAircraftRegistration) }
         // Without the catalogue (offline, first run) the types still show, just without a tier.
         val types = if (disconnected) emptyList()
             else cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         currentCoroutineContext().ensureActive()
-        val next = PrivateHistoryProjection(readCache, stamp, PersonalFleet.build(flown, types.associate { it.icao to it.toInfo() }))
+        val entries = PersonalFleet.build(flown, types.associate { it.icao to it.toInfo() })
+        val next = PrivateHistoryProjection(readCache, stamp, entries to (studio?.let { AircraftShelf.build(it, entries, AircraftFlights.flown(it, completed)) } ?: AircraftShelf.EMPTY))
         if (next.visible(readCache, privateFlightProjectionKeys) != null) fleet = next
     }
-    val list = fleet?.visible(readCache, privateFlightProjectionKeys) ?: return
+    val (list, shelf) = fleet?.visible(readCache, privateFlightProjectionKeys) ?: return
+    if (studio != null) PersonalAirlinesShelf(studio, shelf.airlines, strings)
     Column(Modifier.fillMaxWidth().testTag("personal-fleet")) {
         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
         AviationSummary(
@@ -94,7 +107,7 @@ internal fun PersonalFleetCard(readCache: OfflineReadCache, aircraftTypeApi: Air
             description = strings.text(if (list.isEmpty()) UiTextAviation.FLEET_EMPTY else UiTextAviation.FLEET_INTRO)
         )
         if (list.isNotEmpty()) Column(Modifier.padding(horizontal = 16.dp)) {
-            list.forEach { FleetCard(it, strings) }
+            list.forEach { FleetCard(it, strings, studio, shelf.looks[it.typeCode]) }
         }
     }
 }
@@ -141,7 +154,7 @@ internal fun AviationSummary(
 private fun AircraftTypeDto.toInfo() = AircraftTypeInfo(icao, label, produced, classic)
 
 @Composable
-private fun FleetCard(entry: FleetEntry, strings: UiStrings) {
+private fun FleetCard(entry: FleetEntry, strings: UiStrings, studio: AircraftStudio?, look: AircraftAppearance?) {
     val tier = entry.rarity?.tier
     val accent = tier?.accent() ?: MaterialTheme.colorScheme.outline
     // 16 dp of space around the card holds its glow.
@@ -151,12 +164,13 @@ private fun FleetCard(entry: FleetEntry, strings: UiStrings) {
         border = BorderStroke(1.5.dp, accent.copy(alpha = 0.55f)),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp).rarityGlow(tier).testTag("fleet-card-${entry.typeCode}")
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(14.dp)) { AircraftCardLayout(studio, look, strings) { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${entry.typeCode} · ${entry.label}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 if (tier != null) RarityBadge(tier)
             }
             Text(strings.text(UiTextAviation.FLEET_FLIGHTS, entry.flights), style = MaterialTheme.typography.bodySmall)
+            AircraftColoursLine(look, strings)
             if (entry.repeatTails.isNotEmpty()) {
                 Text(
                     strings.text(UiTextAviation.FLEET_REPEAT_TAILS, entry.repeatTails.joinToString(", ") { "${it.first} ×${it.second}" }),
@@ -164,7 +178,7 @@ private fun FleetCard(entry: FleetEntry, strings: UiStrings) {
                     modifier = Modifier.testTag("fleet-tails-${entry.typeCode}")
                 )
             }
-        }
+        } } }
     }
 }
 

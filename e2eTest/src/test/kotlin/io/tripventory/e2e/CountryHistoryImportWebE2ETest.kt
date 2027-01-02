@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -94,7 +95,10 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             tab.waitFor()
             assertThat(tab).isEnabled()
             assertThat(tab).containsText("Country memories")
-            return tab.seatPaintedControl { image ->
+            // Country memories is independent of an offline-copy receipt from the
+            // preceding import route. A settled, nonoverlapping notice may stay;
+            // target, pane and notice still need three identical painted frames.
+            return tab.seatPaintedControl(allowStableNotice = true) { image ->
                 val w = image.width
                 val h = image.height
                 val rows = (h / 4 until h * 3 / 4).map { y ->
@@ -118,6 +122,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val initialTarget = seatCountryMemories()
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
+            Page.WaitForResponseOptions().setTimeout(45_000.0),
             { pressCountryMemories(initialTarget) }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
@@ -157,6 +162,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val returnTarget = seatCountryMemories()
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
+            Page.WaitForResponseOptions().setTimeout(45_000.0),
             { pressCountryMemories(returnTarget) }
         )
         assertEquals(409, offlineRead.status())

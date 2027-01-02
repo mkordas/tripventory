@@ -472,7 +472,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertTrue(firstCursor.isNotBlank())
         parks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
-        assertThat(page.locator("#collection-picker")).containsText("National Parks & Nature Reserves")
+        val selected = page.locator("#collection-picker")
+        assertThat(selected).containsText("National Parks & Nature Reserves")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
         assertThat(rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest"))).hasCount(1)
@@ -590,6 +591,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.waitForCondition { observed.size >= 2 }
         assertEquals(listOf(firstCursor to 400, null to 200), observed)
         assertTrue(rejectedUrl != null, "A real cursor request must have been rejected")
+        assertThat(selected).containsText("National Parks & Nature Reserves")
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previous).isDisabled()
@@ -610,12 +612,41 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val returned = responses[3]
         assertTrue(matches(returned.request(), null))
         assertEquals(200, returned.status())
+        assertEquals(30, JsonParser.parseString(returned.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previous).isDisabled()
         assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
         assertEquals(listOf(firstCursor to 400, null to 200, firstCursor to 200, null to 200), observed)
         assertTrue(pageErrors.isEmpty(), "Cursor recovery must not produce an uncaught page error")
+    }
+
+    private fun hasPaintedDownChevron(image: java.awt.image.BufferedImage): Boolean {
+        if (image.width < 24 || image.height < 24) return false
+        val ox = image.width / 2 - 12; val oy = image.height / 2 - 12
+        fun ink(x: Int, y: Int): Boolean {
+            val rgb = image.getRGB(ox + x, oy + y)
+            return listOf(0, 8, 16).all { shift -> ((rgb shr shift) and 255) > 115 }
+        }
+        val arms = (7..13).count { y -> (5..10).any { ink(it,y) } && (13..18).any { ink(it,y) } && (11..12).none { ink(it,y) } }
+        val tip = (12..17).count { y -> (10..13).any { ink(it,y) } && (5..8).none { ink(it,y) } && (15..18).none { ink(it,y) } }
+        return arms >= 2 && tip >= 2
+    }
+
+    private fun clickCollapsedWorldIcons(toggle: Locator) {
+        // Observe the actual collapsed chevron, not the progress strip painted at stale semantic coordinates.
+        val initial = checkNotNull(toggle.boundingBox())
+        val crop = javax.imageio.ImageIO.read(page.screenshot(com.microsoft.playwright.Page.ScreenshotOptions()
+            .setClip(initial.x, initial.y, initial.width, initial.height)).inputStream())
+        if (crop == null || !hasPaintedDownChevron(crop)) {
+            val pane = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2)
+            page.mouse().wheel(0.0, 120.0)
+        }
+        assertThat(toggle).hasAttribute("aria-label", "Show items")
+        val box = toggle.requireStablePaintedBounds(verticalInset = 0.0, minimumColors = 3,
+            reframeOnShift = true, paintReady = ::hasPaintedDownChevron)
+        page.mouse().click(box.x + box.width / 2, box.y + box.height / 2)
     }
 
     @Test
@@ -625,9 +656,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val toggle = page.locator("#world-set-toggle-unesco-sights")
         val rows = page.locator("[id^=world-set-member-unesco-sights-]")
         val pager = page.locator("#world-set-more-unesco-sights")
-        toggle.scrollComposeInMainList()
+        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
         assertThat(rows).hasCount(0)
-        toggle.clickPaintedControl("main-scroll-list")
+        assertThat(toggle).hasAttribute("aria-label", "Show items")
+        clickCollapsedWorldIcons(toggle)
+        assertThat(toggle).hasAttribute("aria-label", "Hide items")
         val taj = rows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(taj).hasCount(1, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
@@ -653,9 +686,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(toggle).hasAttribute("aria-label", "Show items")
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
-        // The persisted list offset may arrive after the initial scroll and semantics.
-        // Keep framing and paint confirmation within the same bounded admission.
-        toggle.clickPaintedControl("main-scroll-list", reframeMainList = true)
+        clickCollapsedWorldIcons(toggle)
         assertThat(toggle).hasAttribute("aria-label", "Hide items")
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,

@@ -519,11 +519,13 @@ abstract class WebE2ESupport {
         horizontalFraction: Double = 0.5,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
+        timeout: Duration = Duration.ofSeconds(15),
     ) {
-        require(minimumStableMillis >= 0L)
+        require(minimumStableMillis >= 0L && !timeout.isZero && !timeout.isNegative)
         require(horizontalFraction in 0.0..1.0) { "Invalid horizontal click fraction: $horizontalFraction" }
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0)
-        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
+        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset,
+            minimumStableMillis = minimumStableMillis, timeout = timeout)
         check(isEnabled()) { "Compose target is disabled: $this" }
         page().mouse().click(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
@@ -1847,10 +1849,11 @@ abstract class WebE2ESupport {
      * A moved frame may reseat the pointer, but the caller never retries the press.
      */
     protected fun Locator.seatPaintedControl(
+        allowStableNotice: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean,
     ): PaintBounds {
         fun painted() = requireStablePaintedBounds(
-            verticalInset = 8.0, reframeOnShift = true, paintReady = paintReady,
+            verticalInset = 8.0, reframeOnShift = true, allowStableNotice = allowStableNotice, paintReady = paintReady,
         )
         repeat(3) {
             check(isEnabled()) { "Compose target is disabled: $this" }
@@ -2074,7 +2077,10 @@ abstract class WebE2ESupport {
         // speculative click. The test-specific direction follows the actual
         // shelf's order; successful matching controls never scroll again.
         for (attempt in 0 until 12) {
-            val rect = settleInMainList(browserBottomInset = browserBottomInset, minimumStableMillis = 350L)
+            val settled = settleInMainList(browserBottomInset = browserBottomInset, minimumStableMillis = 350L)
+            val rect = com.microsoft.playwright.options.BoundingBox().apply {
+                x = settled.x; y = settled.y; width = settled.width; height = settled.height
+            }
             val paneBefore = list.boundingBox() ?: continue
             // A late layout can move a previously framed target outside the
             // browser image. Capture the full real viewport, never an unchecked

@@ -5918,6 +5918,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** No missed frames in a steady pan on the chosen phones, memory within `mapImageLimitBytes`, and registered phone captures.
 - **Verify:** Device traces and captures in the ticket status.
 
+### TV-1290 - Draw every aircraft in the livery of its airline
+**IMPLEMENTED** · High · XL · P1 · Depends: TV-1191 · Lanes: compose-ui/aircraft, compose-ui/flight-detail/aircraft, compose-ui/fleet, compose-ui/globe/aircraft, compose-ui/film/aircraft, shared-domain/travel-film
+- **Run:** ui · Needs: vision, render · Why: one offline system draws the aircraft of a flight, a fleet card, an airline card, the globe and the Travel film.
+- **Contract:** [Aircraft rendering](../architecture/AIRCRAFT_RENDERING.md).
+- **Spec:** Build airframes from parameters and liveries from a declarative language. Resolve types from ICAO, IATA, names and unknown variants. Choose a livery by airframe, airline and family, airline, mark colours, then neutral. Show the operating airline and the livery of the day of the flight. Never show a composed livery as the real one, nor name a model when the type is unknown.
+- **Accept:** Every type and airline of the app catalogue resolves; both sides read correctly; cards are drawn once and then cost nothing; the film is deterministic; seven locales; no new dependency; package growth is measured on a production build.
+- **Verify:** `./gradlew :composeApp:jvmTest --tests '*aircraft*' --tests '*Globe*' --tests '*TravelFilm*'`; `./gradlew :shared:jvmTest --tests '*TravelFilm*'`; visual review of the gallery sheets.
+
 ### TV-1155 - Copy only the dates of a saved trip
 **IMPLEMENTED** · Med · S · P2 · Lanes: compose-ui/trips/date-copy
 - **Run:** code · Why: pinned shared UI and platform clipboard; vision review of phone and desktop is a separate gate.
