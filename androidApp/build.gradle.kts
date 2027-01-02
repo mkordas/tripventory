@@ -119,6 +119,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
 
     androidTestImplementation(project(":shared"))
+    // The native GPS evidence hosts the real RoadTripPanel in a scrollable Compose fixture.
+    androidTestImplementation(libs.compose.foundation)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
