@@ -136,6 +136,9 @@ class KtorAirportDirectoryApi(
     }
 
 
+    internal fun forMarginNote(owner: io.tripventory.compose.story.StoryScope, tokens: AccessTokenProvider): KtorAirportDirectoryApi? =
+        if (owner.owns(accessTokens) && owner.current()) KtorAirportDirectoryApi(http, baseUrl, tokens, languageTag) else null
+
     companion object {
         fun create(accessTokens: AccessTokenProvider? = null, languageTag: String = platformLanguageTag()): KtorAirportDirectoryApi {
             val json = Json { ignoreUnknownKeys = true; explicitNulls = false }

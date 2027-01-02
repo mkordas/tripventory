@@ -182,7 +182,7 @@ class CountryCatalogService(
      * unresolved airports form their own group. Nothing is stored and no stop, visit or layover duration is inferred.
      */
     @Transactional(readOnly = true)
-    fun airportContacts(userId: UUID, acceptLanguage: String?, page: Int, size: Int): AirportContactPage {
+    fun airportContacts(userId: UUID, acceptLanguage: String?, page: Int, size: Int, preferredUnitId: UUID? = null): AirportContactPage {
         require(page >= 0) { "The page must not be negative" }
         require(size in 1..MAX_AIRPORT_CONTACT_PAGE_SIZE) { "The page size must be between 1 and $MAX_AIRPORT_CONTACT_PAGE_SIZE" }
         val (progress, _) = progressWithLandings(userId, acceptLanguage)
@@ -191,13 +191,15 @@ class CountryCatalogService(
         val contacts = repository.findAirportContacts(userId, loadCountingOptions(userId).transitThresholdMinutes)
             .filter { it.unitIso != WESTERN_SAHARA_ISO }
         val grouped = AirportContactRules.group(contacts, collected)
+        val units = if (preferredUnitId == null) grouped.units else
+            grouped.units.sortedBy { it.unitId != preferredUnitId }
         // Offsets are computed in Long and clamped, so a huge page yields an empty list instead of overflowing.
-        val offset = minOf(page.toLong() * size, grouped.units.size.toLong()).toInt()
+        val offset = minOf(page.toLong() * size, units.size.toLong()).toInt()
         return AirportContactPage(
-            items = grouped.units.drop(offset).take(size),
+            items = units.drop(offset).take(size),
             page = page,
             size = size,
-            totalCount = grouped.units.size,
+            totalCount = units.size,
             unresolved = grouped.unresolved,
         )
     }

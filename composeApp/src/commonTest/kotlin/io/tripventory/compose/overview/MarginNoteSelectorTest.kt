@@ -1,8 +1,10 @@
 package io.tripventory.compose.overview
 
 import io.tripventory.compose.OverviewSectionPrefs
+import io.tripventory.compose.OfflineMode
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -87,12 +89,19 @@ class MarginNoteSelectorTest {
             override fun putString(key: String, value: String) { m[key] = value }
             override fun remove(key: String) { m.remove(key) }
         }
-        val store = MarginNoteDayStore(storage)
-        store.save("u1", dismissed)
-        assertEquals(dismissed, store.load("u1"))
-        assertEquals(empty, store.load("u2"))
-        storage.putString(store.storageKey("u3"), "{broken")
-        assertEquals(empty, store.load("u3"))
+        val cache = OfflineReadCache(storage, "u1")
+        val store = MarginNoteDayStore(cache)
+        val selected = dismissed.copy(providerId = "on-this-day", candidateId = "synthetic-activity-id")
+        store.save(selected)
+        assertEquals(selected, store.load())
+        assertEquals(selected, MarginNoteDayStore(OfflineReadCache(storage, "u1")).load())
+        assertEquals(empty, MarginNoteDayStore(OfflineReadCache(storage, "u2")).load())
+        storage.putString("tripventory.cache.u3.${OfflineReadCache.KEY_MARGIN_NOTE_DAY}", "{broken")
+        assertEquals(empty, MarginNoteDayStore(OfflineReadCache(storage, "u3")).load())
+        cache.clearAll()
+        store.save(selected)
+        assertEquals(empty, store.load(), "Retired in-process store cannot recreate an erased candidate")
+        assertEquals(empty, MarginNoteDayStore(OfflineReadCache(storage, "u1")).load())
     }
 
     @Test
@@ -103,6 +112,60 @@ class MarginNoteSelectorTest {
         assertNull(MarginNoteSelector.resolve(true, listOf(a), day, empty, online = false).note)
         assertEquals(0, a.reads)
         assertTrue(OverviewSectionPrefs().showMarginNote)
+    }
+
+    @Test
+    fun retiredLoadRejectsLateSuccessAndStopsFurtherReads() = runTest {
+        var current = true
+        val late = Fake("late") {
+            current = false
+            MarginNote("late", "Private old login")
+        }
+        val never = Fake("never")
+        assertFailsWith<CancellationException> {
+            MarginNoteSelector.resolve(true, listOf(late, never), day, empty, current = { current })
+        }
+        assertEquals(1, late.reads)
+        assertEquals(0, never.reads)
+        current = true
+        assertEquals("never", MarginNoteSelector.resolve(true, listOf(never), day, empty, current = { current }).note?.providerId)
+    }
+
+    @Test
+    fun failedDismissalPersistenceRemainsHiddenInCurrentAccountSession() {
+        val storage = object : OfflineCacheStorage {
+            override fun getStringOrNull(key: String): String? = null
+            override fun putString(key: String, value: String) { error("Unavailable") }
+            override fun remove(key: String) = Unit
+        }
+        val store = MarginNoteDayStore(OfflineReadCache(storage, "u1"))
+        val dismissed = MarginNoteDayState(date = day.toString(), dismissed = true)
+        store.save(dismissed)
+        assertEquals(dismissed, store.load())
+        assertEquals(empty, MarginNoteDayStore(OfflineReadCache(storage, "u2")).load())
+    }
+
+    @Test
+    fun unreachableTransitionDuringReadStopsBeforeNextProducer() = runTest {
+        val oldDisconnected = OfflineMode.disconnected.value
+        val oldUnreachable = OfflineMode.unreachable.value
+        OfflineMode.disconnected.value = false
+        OfflineMode.unreachable.value = false
+        try {
+            val failed = Fake("failed") {
+                OfflineMode.unreachable.value = true
+                throw kotlinx.io.IOException("Synthetic unreachable")
+            }
+            val next = Fake("next")
+            assertFailsWith<CancellationException> {
+                MarginNoteSelector.resolve(true, listOf(failed, next), day, empty, current = ::marginNoteNetworkCurrent)
+            }
+            assertEquals(1, failed.reads)
+            assertEquals(0, next.reads)
+        } finally {
+            OfflineMode.disconnected.value = oldDisconnected
+            OfflineMode.unreachable.value = oldUnreachable
+        }
     }
 
     @Test

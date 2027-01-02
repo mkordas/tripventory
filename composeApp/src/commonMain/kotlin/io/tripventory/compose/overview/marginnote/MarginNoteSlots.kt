@@ -1,6 +1,11 @@
 package io.tripventory.compose.overview.marginnote
 
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.domain.departureMillis
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.toInstant
 import io.tripventory.shared.marginalia.MarginaliaEngine
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
@@ -39,7 +44,7 @@ internal fun marginNotePoolIds(factIds: List<String> = MARGIN_NOTE_FACT_IDS): Li
 }
 
 internal fun plannedDepartureDate(flight: SavedFlightOption): LocalDate? {
-    if (flight.isCoarseHistorical) return null
+    if (flight.isCoarseHistorical || flight.dateOnly || flight.timePrecision != "EXACT_INSTANT") return null
     val raw = flight.actualDepartureLocal ?: flight.scheduledDepartureLocal ?: return null
     return runCatching { LocalDate.parse(raw.take(10)) }.getOrNull()
 }
@@ -55,6 +60,17 @@ internal fun soonestPlannedFlight(
         .filter { it.status == "PLANNED" }
         .mapNotNull { flight -> plannedDepartureDate(flight)?.let { flight to it } }
         .filter { (_, date) -> date >= today && date <= last }
+        .mapNotNull { (flight, _) -> departureOrderMillis(flight)?.let { flight to it } }
         .minWithOrNull(compareBy({ it.second }, { it.first.id }))
         ?.first
 }
+
+/** Exact saved clocks only; compare instants across zones without using identifiers as time. */
+private fun departureOrderMillis(flight: SavedFlightOption): Long? = flight.departureMillis() ?: runCatching {
+    val actual = flight.actualDepartureLocal != null
+    val local = LocalDateTime.parse(flight.actualDepartureLocal ?: requireNotNull(flight.scheduledDepartureLocal))
+    val offset = if (actual) flight.actualDepartureOffset else flight.scheduledDepartureOffset
+    if (offset != null) local.toInstant(UtcOffset.parse(offset)).toEpochMilliseconds()
+    else local.toInstant(TimeZone.of(if (actual) flight.actualDepartureZone ?: flight.departureZone else flight.departureZone))
+        .toEpochMilliseconds()
+}.getOrNull()

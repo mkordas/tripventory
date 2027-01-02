@@ -10,6 +10,9 @@ import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.marginalia.MarginaliaFormatter
 import io.tripventory.shared.resources.Utf8Properties
 import kotlin.time.Clock
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -31,11 +34,12 @@ internal class MarginaliaSession(
 
     suspend fun templates(): Map<String, String>? {
         templates?.let { return it }
-        val loadedPack = runCatching {
+        val loadedPack = try {
             Utf8Properties.parseStrict(
                 readBundledResourceBytes("files/catalogue/marginalia-i18n/$language.properties").decodeToString(),
             )
-        }.getOrNull()
+        } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
+        currentCoroutineContext().ensureActive()
         templates = loadedPack
         return loadedPack
     }
@@ -44,12 +48,10 @@ internal class MarginaliaSession(
         if (loaded) return summary?.takeIf { !summaryFailed && it.availability == MarginaliaAvailability.AVAILABLE }
         loaded = true
         httpReads++
-        val result = runCatching { reads.marginalia() }
-        if (result.isFailure) {
-            summaryFailed = true
-            return null
-        }
-        summary = result.getOrNull()
+        summary = try { reads.marginalia() }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { summaryFailed = true; return null }
+        currentCoroutineContext().ensureActive()
         return summary?.takeIf { it.availability == MarginaliaAvailability.AVAILABLE }
     }
 }
@@ -79,11 +81,13 @@ private class OnThisDayProvider(
     private val today: () -> LocalDate,
 ) : MarginNoteProvider {
     override val id = MarginNoteSlotIds.ON_THIS_DAY
-    override suspend fun load(): MarginNote? {
+    override suspend fun load(): MarginNote? = loadFor(null)
+    override suspend fun loadFor(candidateId: String?): MarginNote? {
         val day = today()
         val page = reads.onThisDay(day.toString())
         if (page.date != day.toString()) return null
-        val entry = page.highlights.firstOrNull() ?: page.entries.firstOrNull() ?: return null
+        val entries = (page.highlights + page.entries).distinctBy { it.activityId }
+        val entry = entries.firstOrNull { it.activityId == candidateId } ?: entries.firstOrNull() ?: return null
         return onThisDayNote(entry, strings)
     }
 }
@@ -95,8 +99,12 @@ private class ScenarioProvider(
     private val today: () -> LocalDate,
 ) : MarginNoteProvider {
     override val id = MarginNoteSlotIds.SCENARIO
-    override suspend fun load(): MarginNote? {
-        val flight = soonestPlannedFlight(flights, today()) ?: return null
+    override suspend fun load(): MarginNote? = loadFor(null)
+    override suspend fun loadFor(candidateId: String?): MarginNote? {
+        val day = today()
+        val previous = flights.firstOrNull { it.id == candidateId }
+            ?.takeIf { soonestPlannedFlight(listOf(it), day) != null }
+        val flight = previous ?: soonestPlannedFlight(flights, day) ?: return null
         val potential = reads.flightPotential(flight.id) ?: return null
         return scenarioNote(flight, potential, strings)
     }
@@ -123,8 +131,12 @@ private class WithinReachProvider(
 ) : MarginNoteProvider {
     override val id = MarginNoteSlotIds.WITHIN_REACH
     override val rotates = true
-    override suspend fun load(): MarginNote? =
-        reads.lastMembers().firstOrNull()?.let { withinReachNote(it, strings) }
+    override suspend fun load(): MarginNote? = loadFor(null)
+    override suspend fun loadFor(candidateId: String?): MarginNote? {
+        val members = reads.lastMembers()
+        return (members.firstOrNull { it.geoEntityId == candidateId } ?: members.firstOrNull())
+            ?.let { withinReachNote(it, strings) }
+    }
 }
 
 private class AirportOnlyProvider(
@@ -133,8 +145,12 @@ private class AirportOnlyProvider(
 ) : MarginNoteProvider {
     override val id = MarginNoteSlotIds.AIRPORT_ONLY
     override val rotates = true
-    override suspend fun load(): MarginNote? =
-        reads.airportContacts().items.firstOrNull()?.let { airportOnlyNote(it, strings) }
+    override suspend fun load(): MarginNote? = loadFor(null)
+    override suspend fun loadFor(candidateId: String?): MarginNote? {
+        val items = reads.airportContacts(candidateId).items
+        val country = items.firstOrNull { it.unitId == candidateId } ?: items.firstOrNull()
+        return country?.let { airportOnlyNote(it, strings) }
+    }
 }
 
 private class HistoricAirportProvider(
@@ -143,6 +159,9 @@ private class HistoricAirportProvider(
 ) : MarginNoteProvider {
     override val id = MarginNoteSlotIds.HISTORIC
     override val rotates = true
-    override suspend fun load(): MarginNote? =
-        reads.lostToTime().items.firstOrNull()?.let { historicAirportNote(it, strings) }
+    override suspend fun load(): MarginNote? = loadFor(null)
+    override suspend fun loadFor(candidateId: String?): MarginNote? {
+        val notes = reads.lostToTime().items.mapNotNull { historicAirportNote(it, strings) }
+        return notes.firstOrNull { it.candidateId == candidateId } ?: notes.firstOrNull()
+    }
 }

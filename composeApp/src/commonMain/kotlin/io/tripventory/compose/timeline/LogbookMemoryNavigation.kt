@@ -15,6 +15,7 @@ internal class LogbookMemoryNavigation {
     var logbookState by mutableStateOf(LogbookState())
     var memories by mutableStateOf(OnThisDayState())
     var memoryDate: String? = null
+    var memoryStamp: io.tripventory.shared.offline.PrivateReadRevocations? = null
     var logbookScroll = LazyListState()
         private set
     var memoriesScroll = LazyListState()
@@ -45,6 +46,7 @@ internal class LogbookMemoryNavigation {
         logbookState = LogbookState()
         memories = OnThisDayState()
         memoryDate = null
+        memoryStamp = null
         logbookScroll = LazyListState()
         memoriesScroll = LazyListState()
     }

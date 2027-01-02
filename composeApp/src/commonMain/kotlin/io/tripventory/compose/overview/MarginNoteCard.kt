@@ -13,6 +13,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import io.tripventory.compose.LocalOffline
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,19 +27,15 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.russhwolf.settings.Settings
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.OfflineMode
-import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.AppRoute
-import io.tripventory.shared.offline.OfflineCacheStorage
-import io.tripventory.shared.offline.SettingsCacheStorage
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import kotlinx.serialization.json.Json
 
 internal object UiTextMarginNote {
     const val TITLE = "marginnote.title"
@@ -49,28 +48,31 @@ internal object UiTextMarginNote {
     const val SCENARIO_AIRPORTS = "marginnote.scenario_airports"
 }
 
-/** Account-partitioned store for [MarginNoteDayState]; unreadable storage falls back to an empty day. */
-internal class MarginNoteDayStore(private val storage: OfflineCacheStorage = SettingsCacheStorage()) {
-    constructor(settings: Settings) : this(SettingsCacheStorage(settings))
+/** Managed account cache; retirement/erasure invalidates the in-process fallback before any stale write. */
+internal class MarginNoteDayStore(private val cache: OfflineReadCache) {
+    private val accountEpoch = cache.privateReadRevocations.value.accountEpoch
+    private var memory: MarginNoteDayState? = null
+    private fun current() = cache.privateReadRevocations.value.accountEpoch == accountEpoch
 
-    private val json = Json { ignoreUnknownKeys = true }
-
-    internal fun storageKey(accountNamespace: String): String =
-        "tripventory.prefs.${accountNamespace.trim().ifEmpty { "local" }}.overview.margin_note"
-
-    fun load(accountNamespace: String): MarginNoteDayState {
-        val raw = runCatching { storage.getStringOrNull(storageKey(accountNamespace)) }.getOrNull()
-            ?: return MarginNoteDayState()
-        return runCatching { json.decodeFromString(MarginNoteDayState.serializer(), raw) }
-            .getOrDefault(MarginNoteDayState())
+    fun load(): MarginNoteDayState {
+        if (!current()) { memory = null; return MarginNoteDayState() }
+        return memory ?: runCatching { cache.load(OfflineReadCache.KEY_MARGIN_NOTE_DAY, MarginNoteDayState.serializer()) }.getOrNull()
+            ?: MarginNoteDayState()
     }
 
-    fun save(accountNamespace: String, state: MarginNoteDayState) {
-        bestEffort {
-            storage.putString(storageKey(accountNamespace), json.encodeToString(MarginNoteDayState.serializer(), state))
-        }
+    fun save(state: MarginNoteDayState) {
+        if (!current()) { memory = null; return }
+        memory = state
+        io.tripventory.shared.common.bestEffort { cache.save(OfflineReadCache.KEY_MARGIN_NOTE_DAY, MarginNoteDayState.serializer(), state) }
     }
 }
+
+internal val LocalMarginNoteDayStore = staticCompositionLocalOf<MarginNoteDayStore?> { null }
+
+private class MarginNoteLoad { var active = true }
+
+internal fun marginNoteNetworkCurrent(): Boolean =
+    !OfflineMode.disconnected.value && !OfflineMode.unreachable.value
 
 /**
  * The daily Margin Note (TV-396/TV-374): one sentence, its evidence and one action. Renders nothing while loading,
@@ -83,10 +85,11 @@ internal fun MarginNoteCard(
     accountNamespace: String,
     enabled: Boolean,
     onOpenRoute: (AppRoute) -> Unit,
-    providers: List<MarginNoteProvider> = MarginNoteProviders.production,
-    store: MarginNoteDayStore = remember { MarginNoteDayStore() },
+    providerFactory: (LocalDate, () -> Boolean) -> List<MarginNoteProvider>,
+    loadIdentity: Any?,
+    ownerCurrent: () -> Boolean,
+    store: MarginNoteDayStore,
     today: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) },
-    refreshKey: Any? = null,
     modifier: Modifier = Modifier
 ) {
     val disconnected by OfflineMode.disconnected.collectAsState()
@@ -97,22 +100,28 @@ internal fun MarginNoteCard(
             delay(15_000)
         }
     }
-    var note by remember(accountNamespace) { mutableStateOf<MarginNote?>(null) }
-    var shownOn by remember(accountNamespace) { mutableStateOf<LocalDate?>(null) }
-    LaunchedEffect(accountNamespace, enabled, providers, refreshKey, disconnected, date) {
-        note = null
-        shownOn = date
-        if (!enabled || disconnected) return@LaunchedEffect
+    val offline = LocalOffline.current || disconnected
+    val load = remember(accountNamespace, loadIdentity, enabled, offline, date) { MarginNoteLoad() }
+    DisposableEffect(load) { onDispose { load.active = false } }
+    fun current() = load.active && enabled && !offline && marginNoteNetworkCurrent() && today() == date && ownerCurrent()
+    var note by remember(load) { mutableStateOf<MarginNote?>(null) }
+    LaunchedEffect(load) {
+        if (!current()) return@LaunchedEffect
+        val state = store.load()
+        if (state.date == date.toString() && state.dismissed) return@LaunchedEffect
         val resolution = MarginNoteSelector.resolve(
             enabled = enabled,
-            providers = providers,
+            providers = providerFactory(date, ::current),
             date = date,
-            state = store.load(accountNamespace),
+            state = state,
             online = true,
+            current = ::current,
         )
-        if (resolution.note != null || resolution.state.dismissed) store.save(accountNamespace, resolution.state)
+        requireMarginNoteCurrent(::current)
+        if (resolution.note != null) store.save(resolution.state)
         note = resolution.note
     }
+    if (!current()) return
     val shown = note ?: return
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -145,8 +154,10 @@ internal fun MarginNoteCard(
                 shown.action?.let { action ->
                     TextButton(
                         onClick = {
-                            focus.clearFocus(force = true)
-                            onOpenRoute(action.route)
+                            if (current()) {
+                                focus.clearFocus(force = true)
+                                if (current()) onOpenRoute(action.route)
+                            }
                         },
                         modifier = Modifier.testTag("margin-note-action"),
                     ) {
@@ -155,10 +166,12 @@ internal fun MarginNoteCard(
                 }
                 TextButton(
                     onClick = {
+                        if (!current()) return@TextButton
                         focus.clearFocus(force = true)
-                        val day = (shownOn ?: today()).toString()
-                        val state = store.load(accountNamespace).let { if (it.date == day) it else MarginNoteDayState(date = day) }
-                        store.save(accountNamespace, state.copy(dismissed = true))
+                        if (!current()) return@TextButton
+                        val day = date.toString()
+                        val state = store.load().let { if (it.date == day) it else MarginNoteDayState(date = day) }
+                        store.save(state.copy(dismissed = true))
                         note = null
                     },
                     modifier = Modifier.testTag("margin-note-dismiss")

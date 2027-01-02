@@ -15,7 +15,8 @@ internal data class MarginNote(
     val providerId: String,
     val sentence: String,
     val evidence: String? = null,
-    val action: MarginNoteAction? = null
+    val action: MarginNoteAction? = null,
+    val candidateId: String = providerId
 )
 
 /**
@@ -29,6 +30,7 @@ internal interface MarginNoteProvider {
     val rotates: Boolean get() = false
 
     suspend fun load(): MarginNote?
+    suspend fun loadFor(candidateId: String?): MarginNote? = load()
 }
 
 /** Empty default; Overview injects the live TV-374 adapters. Tests keep this list empty. */
@@ -41,7 +43,8 @@ internal object MarginNoteProviders {
 internal data class MarginNoteDayState(
     val date: String = "",
     val providerId: String? = null,
-    val dismissed: Boolean = false
+    val dismissed: Boolean = false,
+    val candidateId: String? = null
 )
 
 internal object MarginNoteSelector {
@@ -63,20 +66,23 @@ internal object MarginNoteSelector {
     suspend fun select(
         providers: List<MarginNoteProvider>,
         date: LocalDate,
-        previousWinnerId: String?
+        previousWinnerId: String?,
+        previousCandidateId: String? = null,
+        current: () -> Boolean = { true },
     ): MarginNote? {
         val ordered = order(providers, date.dayOfYear)
         val sticky = ordered.firstOrNull { it.id == previousWinnerId }
         val candidates = (listOfNotNull(sticky) + ordered.filter { it !== sticky }).take(MAX_READS)
         for (candidate in candidates) {
-            currentCoroutineContext().ensureActive()
+            requireMarginNoteCurrent(current)
             val note = try {
-                candidate.load()
+                candidate.loadFor(previousCandidateId.takeIf { candidate === sticky })
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 null
             }
+            requireMarginNoteCurrent(current)
             if (note != null && note.sentence.isNotBlank()) {
                 return note.copy(
                     providerId = candidate.id,
@@ -98,12 +104,20 @@ internal object MarginNoteSelector {
         date: LocalDate,
         state: MarginNoteDayState,
         online: Boolean = true,
+        current: () -> Boolean = { true },
     ): MarginNoteResolution {
         val today = if (state.date == date.toString()) state else MarginNoteDayState(date = date.toString())
         if (!enabled || !online || providers.isEmpty() || today.dismissed) return MarginNoteResolution(null, today)
-        val note = select(providers, date, today.providerId)
-        return MarginNoteResolution(note, today.copy(providerId = note?.providerId))
+        val note = select(providers, date, today.providerId, today.candidateId, current)
+        return MarginNoteResolution(note, if (note == null) today else today.copy(
+            providerId = note.providerId, candidateId = note.candidateId,
+        ))
     }
 }
 
 internal data class MarginNoteResolution(val note: MarginNote?, val state: MarginNoteDayState)
+
+internal suspend fun requireMarginNoteCurrent(current: () -> Boolean) {
+    currentCoroutineContext().ensureActive()
+    if (!current()) throw CancellationException("Margin note load retired")
+}

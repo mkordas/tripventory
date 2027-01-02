@@ -133,6 +133,14 @@ class KtorTravelDataApi(
         return KtorTravelDataApi(http, baseUrl, accessTokens, languageTag, sharingExpectedAccount, generation)
     }
 
+    override fun forMarginNoteLogin(ownerMatches: (AccessTokenProvider?) -> Boolean, tokens: AccessTokenProvider): TravelDataApi? {
+        val provider = accessTokens as? GoogleAuthProvider ?: return null
+        val generation = boardingPassLogin ?: return null
+        // Only an already-bound, still-live login may derive the card's narrower token admission.
+        if (sharingExpectedAccount != null || provider.loginGeneration?.value !== generation || !ownerMatches(accessTokens)) return null
+        return KtorTravelDataApi(http, baseUrl, tokens, languageTag)
+    }
+
     override suspend fun countriesProgress(): CountryProgressDto = call { token ->
         http.get("$baseUrl/api/v1/countries") { auth(token) }.body()
     }
@@ -363,6 +371,15 @@ class KtorTravelDataApi(
             auth(token)
             parameter("page", page)
             parameter("size", size)
+        }.body()
+    }
+
+    override suspend fun airportContact(unitId: String): AirportContactPageDto = call { token ->
+        http.get("$baseUrl/api/v1/countries/airport-contacts") {
+            auth(token)
+            parameter("page", 0)
+            parameter("size", 1)
+            parameter("preferredUnitId", unitId)
         }.body()
     }
 

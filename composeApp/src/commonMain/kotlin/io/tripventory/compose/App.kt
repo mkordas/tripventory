@@ -660,7 +660,7 @@ fun App(
     // Airports handed over by a Discovery prompt for a trip between them (TV-289), prefilled once in the road trip editor.
     val roadTripPrefillState = remember(accountNamespace) { mutableStateOf<List<PlaceDto>?>(null) }
     var roadTripPrefill by roadTripPrefillState
-    val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
+    val logbookMemory = remember(accountNamespace, storyScope) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
     val showingOverview = route.showsOverviewAtlas()
     val isCountryMemories = route.isCountryMemoriesRoute()
@@ -889,6 +889,15 @@ fun App(
         LocalDemoPrivateActionsBlocked provides demoRestricted,
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
         io.tripventory.compose.story.LocalStoryScope provides storyScope,
+        io.tripventory.compose.timeline.LocalOnThisDayReader provides remember(readCache, storyScope, scope) {
+            io.tripventory.compose.timeline.OnThisDayReader(readCache, scope)
+        },
+        io.tripventory.compose.records.LocalMarginaliaReader provides remember(readCache, storyScope, scope) {
+            io.tripventory.compose.records.MarginaliaReader(readCache, scope)
+        },
+        io.tripventory.compose.overview.LocalMarginNoteDayStore provides remember(accountNamespace, readCache, storyScope) {
+            io.tripventory.compose.overview.MarginNoteDayStore(readCache)
+        },
     ) {
     io.tripventory.compose.explore.map.OfflineMapsForTrips(state.savedFlights.takeIf { flightHistoryAvailability.hasKnownTotal }, airportCatalogue, airportRevision)
     Column(Modifier.fillMaxSize()) {

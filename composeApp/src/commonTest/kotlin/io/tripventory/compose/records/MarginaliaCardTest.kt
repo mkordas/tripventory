@@ -232,6 +232,45 @@ class MarginaliaCardTest {
         assertFalse(OfflineReadCache(settings, "marginalia-marker-login").privateReadDenied(MARGINALIA_SCOPE))
     }
 
+    @Test fun cancelledRetiredTokenRequestDoesNotCancelFreshPresentation() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "marginalia-new-frame")
+        val reader = MarginaliaReader(cache, backgroundScope)
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val oldDisconnected = OfflineMode.disconnected.value
+        OfflineMode.disconnected.value = false
+        var live = true
+        var calls = 0
+        try {
+            val old = async {
+                runCatching {
+                    reader.read(Any(), null, cache.privateReadRevocations.value, { true }, { live }) {
+                        calls++
+                        entered.complete(Unit)
+                        release.await()
+                        throw kotlinx.coroutines.CancellationException("Old token acquisition retired")
+                    }
+                }
+            }
+            entered.await()
+            live = false
+            val fresh = async {
+                reader.read(Any(), null, cache.privateReadRevocations.value, { true }, { true }) {
+                    calls++
+                    Json.decodeFromString(MarginaliaSummaryDto.serializer(),
+                        "{"availability":"EMPTY","asOf":"2025-01-01","facts":[],"coverage":{"eligibleFlights":0,"resolvedFlights":0,"timedFlights":0,"airports":0,"airportsWithCountry":0,"airportsWithIsland":0,"airportsWithCityAndContinent":0}}")
+                }
+            }
+            testScheduler.runCurrent()
+            assertEquals(1, calls)
+            release.complete(Unit)
+            assertIs<kotlinx.coroutines.CancellationException>(old.await().exceptionOrNull())
+            assertIs<MarginaliaLoad.Ready>(fresh.await())
+            assertEquals(2, calls)
+            assertFalse(cache.privateReadDenied(MARGINALIA_SCOPE))
+        } finally { OfflineMode.disconnected.value = oldDisconnected }
+    }
+
     @Test fun evidenceOpensItsOwnRecord() {
         assertEquals(AppRoute.FlightDetail("f1"), marginRoute(MarginEvidence(EvidenceKind.FLIGHT, "f1")))
         assertEquals(AppRoute.EntityCard("a1"), marginRoute(MarginEvidence(EvidenceKind.AIRPORT, "a1")))

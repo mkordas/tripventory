@@ -165,6 +165,9 @@ class KtorLogbookApi(
     }
 
 
+    internal fun forMarginNote(owner: io.tripventory.compose.story.StoryScope, tokens: AccessTokenProvider): KtorLogbookApi? =
+        if (owner.owns(accessTokens) && owner.current()) KtorLogbookApi(http, baseUrl, tokens, languageTag) else null
+
     companion object {
         fun create(accessTokens: AccessTokenProvider? = null, languageTag: String = platformLanguageTag()): KtorLogbookApi {
             val json = Json { ignoreUnknownKeys = true; explicitNulls = false }

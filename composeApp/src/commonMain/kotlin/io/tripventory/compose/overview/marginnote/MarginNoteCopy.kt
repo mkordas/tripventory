@@ -24,6 +24,7 @@ internal object UiTextMarginNoteLive {
     const val OPEN_FLIGHT = "marginnote.open_flight"
     const val OPEN_PLACE = "marginnote.open_place"
     const val OPEN_COUNTRIES = "marginnote.open_countries"
+    const val SCENARIO_COUNTRIES = "marginnote.scenario_countries"
     const val SCENARIO_SETS = "marginnote.scenario_sets"
     const val SCENARIO_AIRPORTS = "marginnote.scenario_airports"
 }
@@ -35,6 +36,7 @@ internal fun onThisDayNote(entry: OnThisDayEntryDto, strings: UiStrings): Margin
     val evidence = listOfNotNull(years, entry.subtitle?.trim()?.takeIf { it.isNotEmpty() }).joinToString(" · ")
     return MarginNote(
         providerId = MarginNoteSlotIds.ON_THIS_DAY,
+        candidateId = entry.activityId,
         sentence = title,
         evidence = evidence,
         action = MarginNoteAction(strings.text(UiTextMarginNoteLive.OPEN_LOGBOOK), AppRoute.Logbook),
@@ -48,15 +50,15 @@ internal fun scenarioNote(
 ): MarginNote? {
     if (potential.flightId != flight.id || potential.version != flight.rowVersion) return null
     val variants = potential.variants
-    if (variants.isEmpty()) return null
+    if (variants.isEmpty() || variants.any { it.truncated }) return null
     val gained = variants.map { variant -> variant.countries.count { !it.beforeCounted && it.afterCounted } }
     val sentence = when {
         gained.all { it > 0 } && gained.distinct().size == 1 ->
-            strings.text(UiTextAviation.FLIGHTD_POTENTIAL_COUNTRY_NEW, gained.first())
+            strings.text(UiTextMarginNoteLive.SCENARIO_COUNTRIES, gained.first())
         variants.all { variant ->
-            variant.setProgress.any { it.state == "AVAILABLE" && it.afterCollected != it.beforeCollected }
+            variant.setProgress.any { it.state == "AVAILABLE" && it.afterCollected > it.beforeCollected }
         } -> strings.text(UiTextMarginNoteLive.SCENARIO_SETS)
-        variants.all { it.airports.isNotEmpty() } -> strings.text(UiTextMarginNoteLive.SCENARIO_AIRPORTS)
+        variants.all { variant -> variant.airports.any { it.afterStates.toSet() != it.beforeStates.toSet() } } -> strings.text(UiTextMarginNoteLive.SCENARIO_AIRPORTS)
         else -> return null
     }
     val assumption = variants.singleOrNull()?.assumption?.let { flightPotentialAssumptionText(it, strings) }
@@ -67,6 +69,7 @@ internal fun scenarioNote(
     ).joinToString(" · ").ifBlank { null }
     return MarginNote(
         providerId = MarginNoteSlotIds.SCENARIO,
+        candidateId = flight.id,
         sentence = sentence,
         evidence = evidence,
         action = MarginNoteAction(strings.text(UiTextMarginNoteLive.OPEN_FLIGHT), AppRoute.FlightDetail(flight.id)),
@@ -78,6 +81,7 @@ internal fun withinReachNote(member: LastMemberDto, strings: UiStrings): MarginN
     if (member.setCount <= 0) return null
     return MarginNote(
         providerId = MarginNoteSlotIds.WITHIN_REACH,
+        candidateId = member.geoEntityId,
         sentence = name,
         evidence = strings.text(UiTextWorld.EXPLORE_LAST_MEMBER_SETS, member.setCount),
         action = MarginNoteAction(strings.text(UiTextMarginNoteLive.OPEN_PLACE), AppRoute.EntityCard(member.geoEntityId)),
@@ -88,6 +92,7 @@ internal fun airportOnlyNote(country: AirportContactCountryDto, strings: UiStrin
     val name = country.name.trim().takeIf { it.isNotEmpty() } ?: return null
     return MarginNote(
         providerId = MarginNoteSlotIds.AIRPORT_ONLY,
+        candidateId = country.unitId,
         sentence = name,
         evidence = strings.text("airportcontact.explain"),
         action = MarginNoteAction(
@@ -112,6 +117,7 @@ internal fun historicAirportNote(item: LostToTimeContactDto, strings: UiStrings)
     ).joinToString(" · ").ifBlank { null }
     return MarginNote(
         providerId = MarginNoteSlotIds.HISTORIC,
+        candidateId = "${item.flightId}:${item.airportId}:${item.contact}",
         sentence = headline,
         evidence = evidence,
         action = MarginNoteAction(strings.text(UiTextMarginNoteLive.OPEN_FLIGHT), AppRoute.FlightDetail(item.flightId)),

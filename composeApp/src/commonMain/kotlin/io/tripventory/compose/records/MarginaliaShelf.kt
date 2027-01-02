@@ -27,6 +27,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -161,7 +163,13 @@ internal class MarginaliaReader(private val cache: OfflineReadCache, private val
                 if (requestKey === presentationKey) return previous.await().takeIf { current() } ?: MarginaliaLoad.Failed
                 if (!previous.isCompleted) {
                     // New history/refresh keys must await the earlier refusal, not supersede it.
-                    previous.await()
+                    try {
+                        previous.await()
+                    } catch (cancelled: CancellationException) {
+                        // Retirement of the former card cancels its request, not the fresh
+                        // presentation waiting to observe a refusal. Caller cancellation still propagates.
+                        currentCoroutineContext().ensureActive()
+                    }
                     continue
                 }
             }
@@ -197,9 +205,11 @@ internal class MarginaliaReader(private val cache: OfflineReadCache, private val
     }
 }
 
+internal val LocalMarginaliaReader = staticCompositionLocalOf<MarginaliaReader?> { null }
+
 @Composable
 private fun rememberMarginaliaReader(cache: OfflineReadCache, api: TravelDataApi?, account: String, enabled: Boolean, ownerKey: Any?): MarginaliaReader =
-    key(cache, api, account, enabled, ownerKey) {
+    LocalMarginaliaReader.current ?: key(cache, api, account, enabled, ownerKey) {
         val scope = rememberCoroutineScope()
         remember { MarginaliaReader(cache, scope) }
     }

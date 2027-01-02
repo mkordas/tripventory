@@ -20,6 +20,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import io.tripventory.compose.story.LocalStoryScope
+import io.tripventory.compose.AccessTokenProvider
+import io.tripventory.compose.OfflineMode
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -48,6 +53,8 @@ import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -62,7 +69,7 @@ fun OnThisDaySection(api: LogbookApi, readCache: OfflineReadCache? = null, onOpe
 @Composable
 internal fun OnThisDaySection(
     api: LogbookApi, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?, memory: LogbookMemoryNavigation,
-    refreshKey: Int = 0, showIndependentFailure: Boolean = true, featured: Boolean = false
+    refreshKey: Int = 0, refreshCurrent: () -> Int = { refreshKey }, showIndependentFailure: Boolean = true, featured: Boolean = false
 ) {
     var today by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()) }
     LaunchedEffect(Unit) {
@@ -72,8 +79,9 @@ internal fun OnThisDaySection(
         }
     }
     // Cancel old requests and reset state on date, API or account-cache changes.
-    key(today, api, readCache) {
-        AnniversaryContent(api, today, readCache, onOpen, memory, refreshKey, showIndependentFailure, featured)
+    val owner = LocalStoryScope.current
+    key(today, api, readCache, owner) {
+        AnniversaryContent(api, today, readCache, onOpen, memory, refreshKey, refreshCurrent, showIndependentFailure, featured)
     }
 }
 
@@ -82,57 +90,123 @@ private const val PAGE_SIZE = 8
 @Composable
 private fun AnniversaryContent(
     api: LogbookApi, today: String, readCache: OfflineReadCache?, onOpen: ((AppRoute) -> Unit)?,
-    memory: LogbookMemoryNavigation, refreshKey: Int, showIndependentFailure: Boolean, featured: Boolean
+    memory: LogbookMemoryNavigation, refreshKey: Int, refreshCurrent: () -> Int, showIndependentFailure: Boolean, featured: Boolean
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
-    var state by remember { mutableStateOf(if (memory.memoryDate == today) memory.memories else OnThisDayState()) }
-    LaunchedEffect(state) { memory.memoryDate = today; memory.memories = state }
+    val owner = LocalStoryScope.current
+    val ownerAlive = remember { kotlinx.coroutines.flow.MutableStateFlow(true) }
+    DisposableEffect(Unit) { onDispose { ownerAlive.value = false } }
+    val accountEpoch = remember { readCache?.privateReadRevocations?.value?.accountEpoch }
+    fun ownerCurrent() = owner?.current() != false && readCache?.privateReadRevocations?.value?.accountEpoch == accountEpoch
+    fun dateCurrent() = Clock.System.todayIn(TimeZone.currentSystemDefault()).toString() == today
+    val observedStamp = readCache?.privateReadRevocations?.collectAsState()?.value
+    val observedDenials = readCache?.privateReadDenials?.collectAsState()?.value.orEmpty()
+    val reader = LocalOnThisDayReader.current ?: remember(readCache, owner) { readCache?.let { OnThisDayReader(it, scope) } }
+    var attempt by remember { mutableStateOf(0) }
+    var consumedAttempt by remember { mutableStateOf(0) }
+    fun requestIdentity() = refreshCurrent() to attempt
+    var stateRequest by remember { mutableStateOf(requestIdentity()) }
+    var stateStamp by remember { mutableStateOf(memory.memoryStamp) }
+    var state by remember {
+        mutableStateOf(memory.memories.takeIf { memory.memoryDate == today && ownerCurrent() &&
+            onThisDayVisible(readCache, stateStamp) } ?: OnThisDayState())
+    }
+    fun visibleNow() = stateRequest == requestIdentity() && ownerAlive.value && ownerCurrent() && dateCurrent() && onThisDayVisible(readCache, stateStamp)
+    val authorized = observedDenials.none { it in onThisDaySourceScopes || it == OfflineReadCache.KEY_ON_THIS_DAY } &&
+        (observedStamp == null || stateStamp?.let { stamp -> (onThisDaySourceScopes + OfflineReadCache.KEY_ON_THIS_DAY).all { stamp.currentFor(observedStamp, it) } } == true) && visibleNow()
+    val shownState = if (authorized) state else OnThisDayState()
+    LaunchedEffect(state, stateStamp, authorized) {
+        memory.memoryDate = today
+        val live = authorized && visibleNow()
+        memory.memories = if (live) shownState else OnThisDayState()
+        memory.memoryStamp = if (live) stateStamp else null
+    }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var cached by remember { mutableStateOf(false) }
-    var attempt by remember { mutableStateOf(0) }
 
-    LaunchedEffect(attempt, refreshKey) {
+    fun sourceCurrent(stamp: io.tripventory.shared.offline.PrivateReadRevocations?) =
+        ownerAlive.value && ownerCurrent() && dateCurrent() && onThisDaySourceCurrent(readCache, stamp)
+
+    suspend fun readPage(cursor: String?, limit: Int, explicit: Boolean, stamp: io.tripventory.shared.offline.PrivateReadRevocations?, request: Pair<Int, Int>): OnThisDayPageDto {
+        fun current() = requestIdentity() == request && sourceCurrent(stamp)
+        // The account-scoped transport must recheck the presentation after a suspended token/retry.
+        val bound = if (owner == null) api else {
+            val tokens = object : AccessTokenProvider {
+                override suspend fun accessTokenOrNull(): String? {
+                    if (!current()) throw CancellationException("Anniversary request retired")
+                    if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
+                    return owner.tokens.accessTokenOrNull().also {
+                        if (!current()) throw CancellationException("Anniversary request retired")
+                        if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
+                    }
+                }
+                override suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? {
+                    if (!current()) throw CancellationException("Anniversary request retired")
+                    if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
+                    return owner.tokens.refreshAccessTokenAfterUnauthorized(failedToken).also {
+                        if (!current()) throw CancellationException("Anniversary request retired")
+                        if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
+                    }
+                }
+            }
+            (api as? KtorLogbookApi)?.forMarginNote(owner, tokens) ?: throw CancellationException("Anniversary login unavailable")
+        }
+        val fetch: suspend () -> OnThisDayPageDto = { bound.onThisDay(today, cursor, limit) }
+        return reader?.read(today, cursor == null, persistFirstPage = cursor == null, explicitRetry = explicit,
+            ownerCurrent = ::ownerCurrent, sourceCurrent = ::current, fetch = fetch) ?: fetch()
+    }
+
+    val sourceKey = observedStamp?.let { stamp ->
+        listOf(stamp.accountEpoch, onThisDaySourceScopes.map { stamp.scopes[it] }, observedDenials.filter { it in onThisDaySourceScopes })
+    }
+    LaunchedEffect(attempt, refreshKey, sourceKey) {
+        val stamp = readCache?.privateReadRevocations?.value
+        val request = refreshKey to attempt
+        fun current() = requestIdentity() == request && sourceCurrent(stamp)
+        if (!current()) { if (requestIdentity() == request) busy = false; return@LaunchedEffect }
+        val explicit = attempt != consumedAttempt
+        consumedAttempt = attempt
+        if (readCache?.privateReadDenied(OfflineReadCache.KEY_ON_THIS_DAY) == true && !explicit) {
+            state = OnThisDayState(); cached = false; failed = true; busy = false
+            return@LaunchedEffect
+        }
         busy = true
         failed = false
         try {
-            val page = api.onThisDay(today, limit = maxOf(PAGE_SIZE, state.entries.size.coerceAtMost(100)))
+            // Retain only the prior layout preference on a same-source refresh, not its visible evidence.
+            val previousLayout = state.takeIf { onThisDayVisible(readCache, stateStamp) }
+            val page = readPage(null, maxOf(PAGE_SIZE, (previousLayout?.entries?.size ?: 0).coerceAtMost(100)), explicit, stamp, request)
+            currentCoroutineContext().ensureActive()
+            if (!current()) return@LaunchedEffect
             if (page.date == today) {
-                state = OnThisDayState(expanded = state.expanded).withPage(page, append = false)
-                readCache?.save(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer(), page)
+                stateStamp = readCache?.privateReadRevocations?.value
+                stateRequest = request
+                state = OnThisDayState(expanded = previousLayout?.expanded == true).withPage(page, append = false)
                 cached = false
-            } else {
-                failed = true
-            }
+            } else failed = true
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
-            if (failure is ApiCallException && failure.statusCode in setOf(401, 403)) {
-                readCache?.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                state = OnThisDayState()
-                cached = false
-            }
-            val offline = isRetryableForOffline(failure) && failure !is UnsupportedOperationException
+            if (!current()) return@LaunchedEffect
+            val offline = isRetryableForOffline(failure) && failure !is UnsupportedOperationException &&
+                onThisDayVisible(readCache, stamp)
             val saved = if (offline) readCache?.load(OfflineReadCache.KEY_ON_THIS_DAY, OnThisDayPageDto.serializer())?.takeIf { it.date == today } else null
-            // A saved first page that had more results is incomplete: prefer the full list derived from the local caches.
             val local = if (saved != null && saved.nextCursor == null) saved
                 else if (offline && readCache != null) offlineAnniversaries(readCache, today) ?: saved?.copy(nextCursor = null) else null
-            if (local != null) {
-                state = OnThisDayState(expanded = state.expanded).withPage(local, append = false)
+            if (local != null && current() && onThisDayVisible(readCache, stamp)) {
+                stateStamp = stamp
+                stateRequest = request
+                state = OnThisDayState(expanded = shownState.expanded).withPage(local, append = false)
                 cached = true
-            } else {
-                state = OnThisDayState()
-                cached = false
-            }
+            } else { state = OnThisDayState(); cached = false }
             failed = true
-        } finally {
-            busy = false
-        }
+        } finally { if (requestIdentity() == request && sourceCurrent(stamp)) busy = false }
     }
-    // Cached memories stay visible, but the timeline owns the first-page retry until it has loaded.
-    if (!state.visible && (!failed || !showIndependentFailure)) return
+    val showFailure = failed || OfflineReadCache.KEY_ON_THIS_DAY in observedDenials
+    if (!shownState.visible && (!showFailure || !showIndependentFailure)) return
 
     Card(
         modifier = Modifier.fillMaxWidth().testTag("logbook-on-this-day"),
@@ -147,67 +221,74 @@ private fun AnniversaryContent(
                     Text(strings.date(today), style = MaterialTheme.typography.labelMedium)
                 }
             }
-            if (cached) Text(strings.text(UiTextWorld.LOGBOOK_TODAY_CACHED), style = MaterialTheme.typography.bodySmall)
-            if (state.expanded) {
+            if (cached && authorized) Text(strings.text(UiTextWorld.LOGBOOK_TODAY_CACHED), style = MaterialTheme.typography.bodySmall)
+            if (shownState.expanded) {
                 LazyColumn(
                     state = memory.memoriesScroll,
                     modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp).testTag("logbook-on-this-day-expanded"),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(state.shown, key = { it.activityId }) { entry ->
+                    items(shownState.shown, key = { it.activityId }) { entry ->
                         val route = memoryRoute(entry)
-                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null, featured)
+                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ if (visibleNow()) onOpen(route) }) else null, featured)
                     }
                 }
             } else {
-                state.shown.forEach { entry ->
+                shownState.shown.forEach { entry ->
                     key(entry.activityId) {
                         val route = memoryRoute(entry)
-                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ onOpen(route) }) else null, featured)
+                        OnThisDayRow(entry, if (onOpen != null && route != null) ({ if (visibleNow()) onOpen(route) }) else null, featured)
                     }
                 }
             }
-            if (state.canExpand) {
-                TextButton(onClick = { focus.clearFocus(force = true); state = state.expand() }, modifier = Modifier.testTag("logbook-on-this-day-more")) {
+            if (shownState.canExpand) {
+                TextButton(onClick = { if (visibleNow()) { focus.clearFocus(force = true); if (visibleNow()) state = shownState.expand() } }, modifier = Modifier.testTag("logbook-on-this-day-more")) {
                     Text(strings.text(UiTextWorld.LOGBOOK_TODAY_MORE))
                 }
             }
-            if (state.canLoadMore && !cached) {
+            if (shownState.canLoadMore && !cached) {
                 TextButton(
                     enabled = !busy,
                     onClick = {
-                        val cursor = state.nextCursor ?: return@TextButton
+                        if (!visibleNow()) return@TextButton
+                        val cursor = shownState.nextCursor ?: return@TextButton
+                        val stamp = readCache?.privateReadRevocations?.value
+                        val request = requestIdentity()
                         busy = true
                         failed = false
                         scope.launch {
                             try {
-                                val page = api.onThisDay(today, cursor, PAGE_SIZE)
-                                if (page.date == today && state.nextCursor == cursor) state = state.withPage(page, append = true)
-                                else failed = true
+                                val page = readPage(cursor, PAGE_SIZE, false, stamp, request)
+                                currentCoroutineContext().ensureActive()
+                                if (requestIdentity() == request && sourceCurrent(stamp) && visibleNow() && page.date == today && state.nextCursor == cursor) {
+                                    stateStamp = readCache?.privateReadRevocations?.value
+                                    state = state.withPage(page, append = true)
+                                }
+                                else if (requestIdentity() == request) failed = true
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
                             } catch (failure: Exception) {
+                                if (requestIdentity() != request || !sourceCurrent(stamp)) return@launch
                                 if (failure is ApiCallException && failure.statusCode in setOf(401, 403)) {
-                                    readCache?.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                     state = OnThisDayState()
                                     cached = false
                                 }
                                 failed = true
                             } finally {
-                                busy = false
+                                if (requestIdentity() == request && sourceCurrent(stamp)) busy = false
                             }
                         }
                     },
                     modifier = Modifier.testTag("logbook-on-this-day-load-more")
                 ) { Text(strings.text(UiTextWorld.LOGBOOK_LOAD_MORE)) }
             }
-            if (state.expanded) {
-                TextButton(onClick = { focus.clearFocus(force = true); state = state.collapse() }, modifier = Modifier.testTag("logbook-on-this-day-less")) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
+            if (shownState.expanded) {
+                TextButton(onClick = { if (visibleNow()) { focus.clearFocus(force = true); if (visibleNow()) state = shownState.collapse() } }, modifier = Modifier.testTag("logbook-on-this-day-less")) { Text(strings.text(UiTextWorld.LOGBOOK_TODAY_LESS)) }
             }
-            if (failed && showIndependentFailure) {
+            if (showFailure && showIndependentFailure) {
                 Text(strings.text(UiTextWorld.LOGBOOK_TODAY_FAILED), style = MaterialTheme.typography.bodySmall)
-                if (!state.canLoadMore || cached) {
-                    TextButton(enabled = !busy, onClick = { focus.clearFocus(force = true); attempt++ }, modifier = Modifier.testTag("logbook-on-this-day-retry")) {
+                if (!shownState.canLoadMore || cached) {
+                    TextButton(enabled = !busy, onClick = { if (ownerAlive.value && ownerCurrent() && dateCurrent()) { focus.clearFocus(force = true); if (ownerAlive.value && ownerCurrent() && dateCurrent()) attempt++ } }, modifier = Modifier.testTag("logbook-on-this-day-retry")) {
                         Text(strings.text(UiTextWorld.LOGBOOK_TODAY_RETRY))
                     }
                 }

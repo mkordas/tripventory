@@ -1,6 +1,33 @@
 package io.tripventory.compose.overview
 
 import io.tripventory.compose.UiLanguage
+import io.tripventory.compose.GoogleAccount
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.records.MARGINALIA_SCOPE
+import io.tripventory.compose.records.MarginaliaReader
+import io.tripventory.compose.records.MarginaliaLoad
+import io.ktor.http.HttpStatusCode
+import io.tripventory.compose.GoogleAuthProvider
+import io.tripventory.compose.GoogleLoginGeneration
+import io.tripventory.compose.KtorFlightApi
+import io.tripventory.compose.KtorTravelDataApi
+import io.tripventory.compose.story.StoryScope
+import io.tripventory.compose.invalidateRegionalAfterWrites
+import io.tripventory.compose.overview.marginnote.marginNoteReads
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.compose.autovisit.MapSettings
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlin.test.assertIs
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.overview.marginnote.MarginNoteReads
 import io.tripventory.compose.overview.marginnote.MarginNoteSlotIds
@@ -47,6 +74,7 @@ class MarginNoteProviderTest {
         var marginaliaReads = 0
         var lastMemberReads = 0
         var contactReads = 0
+        var requestedContact: String? = null
         var historicReads = 0
         var onThisDayPage = OnThisDayPageDto("2027-01-02")
         var potential: FlightPotentialDto? = null
@@ -71,9 +99,10 @@ class MarginNoteProviderTest {
             lastMemberReads++
             return members
         }
-        override suspend fun airportContacts(): AirportContactPageDto {
+        override suspend fun airportContacts(candidateId: String?): AirportContactPageDto {
             contactReads++
-            return contacts
+            requestedContact = candidateId
+            return if (candidateId == null) contacts else contacts.copy(items = contacts.items.sortedBy { it.unitId != candidateId }.take(1))
         }
         override suspend fun lostToTime(): LostToTimeShelfDto {
             historicReads++
@@ -126,7 +155,7 @@ class MarginNoteProviderTest {
         val providers = liveMarginNoteProviders(reads, listOf(plannedFlight()), strings, { day }, templates)
         val note = MarginNoteSelector.select(providers, day, null)
         assertEquals(MarginNoteSlotIds.SCENARIO, note?.providerId)
-        assertEquals("New countries: 1", note?.sentence)
+        assertEquals("If this flight is flown, the number of collected countries would increase by 1", note?.sentence)
         assertEquals(AppRoute.FlightDetail("plan-1"), note?.action?.route)
         assertEquals(1, reads.potentialReads)
 
@@ -214,6 +243,244 @@ class MarginNoteProviderTest {
         val rolled = MarginNoteSelector.resolve(true, providers, nextDay, sticky)
         assertEquals(nextDay.toString(), rolled.state.date)
         assertEquals("Next day", rolled.note?.sentence)
+    }
+
+    @Test
+    fun newLoadRevalidatesMarginaliaAfterUnavailableAndPinsCurrentDayCandidate() = runTest {
+        val reads = FakeReads().apply { summary = null }
+        val slot = MarginNoteSlotIds.marginalia("EARTH_LAPS")
+        fun providers() = liveMarginNoteProviders(reads, emptyList(), strings, { day }, templates)
+        assertNull(providers().first { it.id == slot }.load())
+        reads.summary = MarginaliaSummaryDto(
+            MarginaliaAvailability.AVAILABLE, "2027-01-02T00:00:00Z",
+            MarginaliaCoverageDto(1, 1, 1, 2, 2, 0, 0),
+            listOf(MarginFactDto("EARTH_LAPS", MarginGroup.DISTANCE,
+                mapOf("laps" to MarginValueDto(MarginValueKind.NUMBER, 2.0)),
+                listOf(MarginEvidence(EvidenceKind.FLIGHT, "flight-1")))),
+        )
+        assertEquals("You flew 2 times around the Earth.", providers().first { it.id == slot }.load()?.sentence)
+        assertEquals(2, reads.marginaliaReads)
+        val old = OnThisDayEntryDto("old", "FLIGHT", "2020-01-02", 7, "KRK → FRA")
+        val other = OnThisDayEntryDto("new", "FLIGHT", "2021-01-02", 6, "FRA → KRK")
+        reads.onThisDayPage = OnThisDayPageDto(day.toString(), highlights = listOf(other, old))
+        val sticky = MarginNoteDayState(day.toString(), MarginNoteSlotIds.ON_THIS_DAY, candidateId = "old")
+        assertEquals("old", MarginNoteSelector.resolve(true, providers(), day, sticky).state.candidateId)
+        reads.onThisDayPage = OnThisDayPageDto(day.toString(), highlights = listOf(other))
+        assertEquals("new", MarginNoteSelector.resolve(true, providers(), day, sticky).state.candidateId)
+    }
+
+    @Test
+    fun earlierRecordedFlightWinsRegardlessOfIdAndTruncatedPotentialStaysHidden() = runTest {
+        val first = plannedFlight().copy(id = "z", scheduledDepartureInstant = "2027-01-20T07:00:00Z")
+        val second = plannedFlight().copy(id = "a", scheduledDepartureInstant = "2027-01-20T19:00:00Z",
+            scheduledDepartureLocal = "2027-01-20T20:00:00")
+        assertEquals("z", soonestPlannedFlight(listOf(second, first), day)?.id)
+        val reads = FakeReads().apply {
+            potential = scenarioPotential().let { it.copy(variants = it.variants.map { v -> v.copy(truncated = true) }) }
+        }
+        assertNull(MarginNoteSelector.select(
+            liveMarginNoteProviders(reads, listOf(plannedFlight()), strings, { day }, templates).take(2), day, null))
+    }
+
+    @Test
+    fun heldSameSubjectLoginCannotUseOldResponseOrSendWithFreshTokenThroughWrappedFlightApi() = runTest {
+        val provider = object : GoogleAuthProvider {
+            override val loginGeneration = MutableStateFlow<GoogleLoginGeneration?>(GoogleLoginGeneration("synthetic"))
+            override fun currentAccountOrNull() = loginGeneration.value?.let { GoogleAccount(it.subject, null, null) }
+            override suspend fun restoreSession() = currentAccountOrNull()
+            override suspend fun signIn(languageTag: String): GoogleAccount {
+                loginGeneration.value = GoogleLoginGeneration("synthetic")
+                return requireNotNull(currentAccountOrNull())
+            }
+            override suspend fun signOut() { loginGeneration.value = null }
+            var token: String = "test-old"
+            var beforeToken: suspend () -> Unit = {}
+            override suspend fun accessTokenOrNull(): String? { beforeToken(); return token }
+        }
+        val requests = mutableListOf<String?>()
+        var heldResponse: CompletableDeferred<Unit>? = CompletableDeferred()
+        val entered = CompletableDeferred<Unit>()
+        val http = HttpClient(MockEngine { request ->
+            requests += request.headers[HttpHeaders.Authorization]
+            assertEquals("/api/v1/flights/plan-1/potential", request.url.encodedPath)
+            entered.complete(Unit)
+            heldResponse?.await()
+            respond("""{"flightId":"plan-1","version":0,"variants":[]}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        }) { expectSuccess = true; install(ContentNegotiation) { json() } }
+        try {
+            val rootFlight = KtorFlightApi(http, "https://api.example.test", provider)
+                .invalidateRegionalAfterWrites(OfflineReadCache(MapSettings(), "synthetic"))
+            val rootTravel = KtorTravelDataApi(http, "https://api.example.test", provider)
+            fun scope() = StoryScope(provider, provider.loginGeneration.value, "synthetic")
+            fun reads(owner: StoryScope) = marginNoteReads(null, rootFlight, requireNotNull(owner.reviewApi(rootTravel)), null, owner, owner::current)
+            val old = scope()
+            val oldReads = reads(old)
+            val response = async { runCatching { oldReads.flightPotential("plan-1") } }
+            entered.await()
+            provider.signIn(); provider.token = "test-fresh"
+            heldResponse?.complete(Unit); heldResponse = null
+            assertIs<CancellationException>(response.await().exceptionOrNull())
+            val current = scope()
+            val tokenEntered = CompletableDeferred<Unit>()
+            val releaseToken = CompletableDeferred<Unit>()
+            provider.beforeToken = { tokenEntered.complete(Unit); releaseToken.await() }
+            val delayed = async { runCatching { reads(current).flightPotential("plan-1") } }
+            tokenEntered.await()
+            provider.signIn(); provider.token = "test-latest"
+            releaseToken.complete(Unit)
+            assertIs<CancellationException>(delayed.await().exceptionOrNull())
+            provider.beforeToken = {}
+            assertEquals("plan-1", reads(scope()).flightPotential("plan-1")?.flightId)
+            assertEquals(listOf<String?>("Bearer test-old", "Bearer test-latest"), requests)
+        } finally { http.close() }
+    }
+
+    @Test
+    fun retiringCardDuringBoundTravelTokenLookupNeverDispatchesThenFreshLoadWorks() = runTest {
+        var tokenEntered = CompletableDeferred<Unit>()
+        var releaseToken = CompletableDeferred<Unit>()
+        var hold = true
+        val provider = object : GoogleAuthProvider {
+            override val loginGeneration = MutableStateFlow<GoogleLoginGeneration?>(GoogleLoginGeneration("synthetic"))
+            override fun currentAccountOrNull() = GoogleAccount("synthetic", null, null)
+            override suspend fun restoreSession() = currentAccountOrNull()
+            override suspend fun signIn(languageTag: String) = currentAccountOrNull()
+            override suspend fun signOut() { loginGeneration.value = null }
+            override suspend fun accessTokenOrNull(): String? {
+                if (hold) { tokenEntered.complete(Unit); releaseToken.await() }
+                return "test-token"
+            }
+        }
+        var requests = 0
+        val http = HttpClient(MockEngine { request ->
+            requests++
+            assertEquals("/api/v1/collections/last-members", request.url.encodedPath)
+            assertEquals("Bearer test-token", request.headers[HttpHeaders.Authorization])
+            respond("[]", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        }) { expectSuccess = true; install(ContentNegotiation) { json() } }
+        try {
+            val owner = StoryScope(provider, provider.loginGeneration.value, "synthetic")
+            val cache = OfflineReadCache(MapSettings(), "synthetic")
+            val rootTravel = KtorTravelDataApi(http, "https://api.example.test", provider)
+                .invalidateRegionalAfterWrites(cache)
+            val travel = requireNotNull(owner.reviewApi(rootTravel))
+            val oldDisconnected = OfflineMode.disconnected.value
+            val oldUnreachable = OfflineMode.unreachable.value
+            try {
+                OfflineMode.disconnected.value = false
+                OfflineMode.unreachable.value = false
+                var currentDay = day
+                for (retirement in listOf("day", "offline", "revocation")) {
+                    val capturedDay = currentDay
+                    val stamp = cache.privateReadRevocations.value
+                    tokenEntered = CompletableDeferred()
+                    releaseToken = CompletableDeferred()
+                    hold = true
+                    val retired = marginNoteReads(null, null, travel, null, owner, {
+                        currentDay == capturedDay && marginNoteNetworkCurrent() && cache.privateReadRevocations.value == stamp
+                    })
+                    val result = async { runCatching { retired.lastMembers() } }
+                    tokenEntered.await()
+                    when (retirement) {
+                        "day" -> currentDay = LocalDate(2027, 1, 3)
+                        "offline" -> OfflineMode.unreachable.value = true
+                        "revocation" -> {
+                            val key = OfflineReadCache.KEY_VISITS
+                            assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false))
+                        }
+                    }
+                    releaseToken.complete(Unit)
+                    assertIs<CancellationException>(result.await().exceptionOrNull())
+                    assertEquals(0, requests, retirement)
+                    OfflineMode.unreachable.value = false
+                }
+                hold = false
+                val fresh = marginNoteReads(null, null, travel, null, owner, { true })
+                assertEquals(emptyList(), fresh.lastMembers())
+                assertEquals(1, requests)
+            } finally {
+                OfflineMode.disconnected.value = oldDisconnected
+                OfflineMode.unreachable.value = oldUnreachable
+            }
+        } finally { http.close() }
+    }
+
+    @Test
+    fun observedMarginaliaRefusalPersistsAfterCardRetirementAndBlocksImplicitReread() = runTest {
+        val provider = object : GoogleAuthProvider {
+            override val loginGeneration = MutableStateFlow<GoogleLoginGeneration?>(GoogleLoginGeneration("synthetic"))
+            override fun currentAccountOrNull() = GoogleAccount("synthetic", null, null)
+            override suspend fun restoreSession() = currentAccountOrNull()
+            override suspend fun signIn(languageTag: String) = currentAccountOrNull()
+            override suspend fun signOut() { loginGeneration.value = null }
+            override suspend fun accessTokenOrNull(): String? = "test-token"
+        }
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var requests = 0
+        val http = HttpClient(MockEngine { request ->
+            requests++
+            assertEquals("/api/v1/achievements/marginalia", request.url.encodedPath)
+            assertEquals("Bearer test-token", request.headers[HttpHeaders.Authorization])
+            entered.complete(Unit)
+            release.await()
+            respond("""{"status":403}""", HttpStatusCode.Forbidden, headersOf(HttpHeaders.ContentType, "application/problem+json"))
+        }) { expectSuccess = true; install(ContentNegotiation) { json() } }
+        val settings = MapSettings()
+        val cache = OfflineReadCache(settings, "synthetic")
+        val owner = StoryScope(provider, provider.loginGeneration.value, "synthetic")
+        val oldDisconnected = OfflineMode.disconnected.value
+        OfflineMode.disconnected.value = false
+        try {
+            val reader = MarginaliaReader(cache, backgroundScope)
+            val root = KtorTravelDataApi(http, "https://api.example.test", provider)
+            val travel = requireNotNull(owner.reviewApi(root))
+            fun reads(current: () -> Boolean): MarginNoteReads {
+                val stamp = cache.privateReadRevocations.value
+                val presentation = Any()
+                return marginNoteReads(null, null, travel, null, owner, current) { bound ->
+                    (reader.read(presentation, null, stamp, owner::current, current) { bound.marginalia() }
+                        as? MarginaliaLoad.Ready)?.summary
+                }
+            }
+            var live = true
+            val retired = reads { live }
+            val response = async { runCatching { retired.marginalia() } }
+            entered.await()
+            live = false
+            release.complete(Unit)
+            assertIs<CancellationException>(response.await().exceptionOrNull())
+            assertTrue(cache.privateReadDenied(MARGINALIA_SCOPE))
+            assertTrue(OfflineReadCache(settings, "synthetic").privateReadDenied(MARGINALIA_SCOPE))
+            assertNull(reads { true }.marginalia())
+            assertEquals(1, requests)
+        } finally {
+            OfflineMode.disconnected.value = oldDisconnected
+            http.close()
+        }
+    }
+
+    @Test
+    fun stickyScenarioAndAirportUseExactPriorCanonicalIdentityWithOneRead() = runTest {
+        val reads = FakeReads().apply {
+            potential = scenarioPotential()
+            contacts = AirportContactPageDto(listOf(
+                AirportContactCountryDto("other", "Other", departures = 1, transitLandings = 0, stayLandings = 0,
+                    earliestOn = "2020-01-01", latestOn = "2020-01-01", airports = emptyList(), links = emptyList()),
+                AirportContactCountryDto("prior", "Prior", departures = 1, transitLandings = 0, stayLandings = 0,
+                    earliestOn = "2020-01-01", latestOn = "2020-01-01", airports = emptyList(), links = emptyList()),
+            ), 0, 2, 2, AirportContactUnresolvedDto(0, emptyList()))
+        }
+        val providers = liveMarginNoteProviders(reads, listOf(plannedFlight("2027-01-03").copy(id = "new"), plannedFlight()), strings, { day }, templates)
+        val scenario = providers.first { it.id == MarginNoteSlotIds.SCENARIO }
+        assertEquals("plan-1", scenario.loadFor("plan-1")?.candidateId)
+        assertEquals(1, reads.potentialReads)
+        val airport = providers.first { it.id == MarginNoteSlotIds.AIRPORT_ONLY }
+        assertEquals("prior", airport.loadFor("prior")?.candidateId)
+        assertEquals("prior", reads.requestedContact)
+        assertEquals(1, reads.contactReads)
+        assertEquals("other", airport.loadFor("absent")?.candidateId)
+        assertEquals(2, reads.contactReads)
     }
 
     private fun plannedFlight(date: String = "2027-01-20") = SavedFlightOption(
