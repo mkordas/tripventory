@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1281": {
-      "owner": "dot-1281-airport-fixture",
-      "expectedHead": "049597480825848819669f0cc2ef5862037cb2e0",
-      "baseHead": "c625a64528cc44327d70b7169ee06bf91284c439",
-      "leaseUntil": "2027-01-02T03:52:46.256Z"
-    }
-  }
+  "leases": {}
 }
