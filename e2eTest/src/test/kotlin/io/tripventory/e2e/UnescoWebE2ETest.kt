@@ -1040,12 +1040,40 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(mixed).hasCount(0)
         val card = page.locator("#world-set-unesco-heritage")
         fun expandCategory() {
-            // Geometry-only settling can still hit stale Compose accessibility
-            // coordinates while the collection canvas is remeasuring. Use the
-            // same actual painted-control witness as the bounded-member test.
             toggle.scrollComposeInMainList(minimumStableMillis = 350L)
             assertThat(toggle).hasAttribute("aria-label", "Show items")
-            toggle.clickPaintedControl("main-scroll-list")
+            // A generic painted rectangle is not a disclosure witness. Require
+            // the actual downward chevron, then let pointer entry settle before
+            // one physical press. The failing trace used an instantaneous click
+            // at the correct final (painted) coordinates without pointer seating.
+            val target = toggle.seatPaintedControl { image ->
+                val w = image.width
+                val h = image.height
+                val ink = buildList {
+                    for (y in h * 3 / 10 until h * 7 / 10) for (x in w * 3 / 10 until w * 7 / 10) {
+                        val rgb = image.getRGB(x, y)
+                        if (minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145) {
+                            add(x to y)
+                        }
+                    }
+                }
+                if (ink.size < maxOf(10, w * h / 150)) false else {
+                    val top = ink.minOf { it.second }
+                    val bottom = ink.maxOf { it.second }
+                    val middle = (top + bottom) / 2
+                    fun span(points: List<Pair<Int, Int>>) =
+                        if (points.isEmpty()) 0 else points.maxOf { it.first } - points.minOf { it.first } + 1
+                    val across = span(ink)
+                    across in maxOf(5, w / 8)..w / 2 &&
+                        bottom - top + 1 in maxOf(3, h / 12)..h / 3 &&
+                        span(ink.filter { it.second <= middle }) >=
+                        span(ink.filter { it.second > middle }) + maxOf(2, w / 20)
+                }
+            }
+            assertThat(toggle).hasAttribute("aria-label", "Show items")
+            // 100ms is the physical press duration, not an application-state wait.
+            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
+                com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
             // One explicit click must actually change the disclosure state;
             // never retry the click or infer expansion from a later filter.
             assertThat(toggle).hasAttribute("aria-label", "Hide items")

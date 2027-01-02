@@ -35,6 +35,10 @@ class AndroidBackAndInsetsSmokeTest {
 
     @Test
     fun systemBackRestoresFocusedImportAndExploreAndClosesFlightToolsFirst() {
+        // ActivityScenario can report RESUMED before the splash/launcher transition
+        // has handed native input to our window. Do not inject semantics or Back until
+        // the actual Activity is the foreground input owner.
+        awaitNativeInputOwner("startup", timeoutMillis = 15_000)
         rule.onNodeWithTag("navigation-overview").performClick()
         rule.onNodeWithTag("navigation-explore").performClick()
         rule.onNodeWithTag("navigation-explore").assertIsSelected()
@@ -47,8 +51,13 @@ class AndroidBackAndInsetsSmokeTest {
         repeat(2) { attempt ->
             rule.onNodeWithTag("navigation-options").assertIsDisplayed().performClick()
             rule.onNodeWithTag("settings-screen").assertIsDisplayed()
-            if (attempt == 0) pressSystemBack(requireAppWindowFocus = true)
+            if (attempt == 0) pressSystemBack()
             else rule.onNodeWithTag("settings-back").assertIsDisplayed().performClick()
+            // Key injection may return before Android dispatches Back to the Compose owner.
+            // Observe the actual transition without sending another Back or bypassing the UI.
+            rule.waitUntil(timeoutMillis = 5_000L) {
+                rule.onAllNodes(hasTestTag("settings-screen")).fetchSemanticsNodes().isEmpty()
+            }
             rule.onNodeWithTag("settings-screen").assertDoesNotExist()
             rule.onNodeWithTag("navigation-explore").assertIsSelected()
             assertTopSafeArea("explore-phone-header")
@@ -128,36 +137,38 @@ class AndroidBackAndInsetsSmokeTest {
         }
     }
 
-    private fun pressSystemBack(requireAppWindowFocus: Boolean = false) {
+    private fun awaitNativeInputOwner(stage: String, timeoutMillis: Long = 5_000) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        var lastState = "unobserved"
+        try {
+            rule.waitUntil(timeoutMillis = timeoutMillis) {
+                val activity = rule.activity
+                var ready = false
+                instrumentation.runOnMainSync {
+                    val lifecycle = activity.lifecycle.currentState
+                    val focused = activity.hasWindowFocus()
+                    val visible = activity.window.decorView.isShown
+                    val keyguard = activity.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked
+                    val interactive = activity.getSystemService(PowerManager::class.java)?.isInteractive
+                    lastState = "lifecycle=$lifecycle, focused=$focused, visible=$visible, finishing=${activity.isFinishing}, " +
+                        "destroyed=${activity.isDestroyed}, keyguardLocked=$keyguard, interactive=$interactive"
+                    ready = lifecycle.isAtLeast(Lifecycle.State.RESUMED) && focused && visible &&
+                        !activity.isFinishing && !activity.isDestroyed
+                }
+                ready
+            }
+        } catch (failure: ComposeTimeoutException) {
+            val foreground = runCatching { instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString() }.getOrNull()
+            throw AssertionError("Native input owner not ready at $stage: $lastState; accessibility foreground=$foreground", failure)
+        }
+    }
+
+    private fun pressSystemBack() {
         val activity = rule.activity
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        if (requireAppWindowFocus) {
-            // Compose semantics being displayed does not establish that the real
-            // Activity owns Android input. Wait only for native foreground/focus;
-            // a missing enabled application callback is itself a regression.
-            var lastNativeState = "not sampled"
-            try {
-                rule.waitUntil(timeoutMillis = 5_000) {
-                    var focused = false
-                    instrumentation.runOnMainSync {
-                        val lifecycle = activity.lifecycle.currentState
-                        val windowFocus = activity.hasWindowFocus()
-                        val finishing = activity.isFinishing
-                        val destroyed = activity.isDestroyed
-                        val keyguard = activity.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked
-                        val interactive = activity.getSystemService(PowerManager::class.java)?.isInteractive
-                        lastNativeState = "lifecycle=$lifecycle, windowFocus=$windowFocus, finishing=$finishing, " +
-                            "destroyed=$destroyed, keyguardLocked=$keyguard, interactive=$interactive"
-                        focused = lifecycle.isAtLeast(Lifecycle.State.RESUMED) && windowFocus && !finishing && !destroyed
-                    }
-                    focused
-                }
-            } catch (failure: ComposeTimeoutException) {
-                // No input is injected without real window ownership. Report only
-                // lifecycle and system booleans, never screen contents or account data.
-                throw AssertionError("Native System Back input precondition failed: $lastNativeState", failure)
-            }
-        }
+        // The application must own the real key every time. Never send a second
+        // Back, request window focus or invoke the Compose navigation callback.
+        awaitNativeInputOwner("system Back")
         rule.runOnIdle {
             assertTrue("System Back must have an enabled application callback before the key",
                 activity.onBackPressedDispatcher.hasEnabledCallbacks())

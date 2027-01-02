@@ -1821,6 +1821,35 @@ abstract class WebE2ESupport {
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
+    /**
+     * Admit one real, seated pointer press on an identified canvas control.
+     * Recheck its painted bounds after pointer entry, before issuing any down/up.
+     * A moved frame may reseat the pointer, but the caller never retries the press.
+     */
+    protected fun Locator.seatPaintedControl(
+        paintReady: (java.awt.image.BufferedImage) -> Boolean,
+    ): PaintBounds {
+        fun painted() = requireStablePaintedBounds(
+            verticalInset = 8.0, reframeOnShift = true, paintReady = paintReady,
+        )
+        repeat(3) {
+            check(isEnabled()) { "Compose target is disabled: $this" }
+            val before = painted()
+            val x = before.x + before.width / 2.0
+            val y = before.y + before.height / 2.0
+            page().mouse().move(x, y)
+            val after = painted()
+            if (kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
+                kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0 &&
+                kotlin.math.abs(after.width - before.width) < 1.0 &&
+                kotlin.math.abs(after.height - before.height) < 1.0) {
+                check(isEnabled()) { "Compose target became disabled: $this" }
+                return after
+            }
+        }
+        error("Compose target moved after pointer seating; refusing to press a different control: $this")
+    }
+
     /** Both failing traces click at y=380 after an 88px layout shift; the final
      * captures show the Tune icon at y=292. Admit exactly one click only after
      * the actual centered icon and its containing pane agree. */
@@ -2177,7 +2206,7 @@ abstract class WebE2ESupport {
             resolvedId != null
         }
         val id = checkNotNull(resolvedId)
-        return id to locator("""#explore-place-list [id="explore-place-open-$id"]""")
+        return id to locator(catalogueExploreResultSelector(id)).exploreOpenButton(id)
     }
 
     companion object {
