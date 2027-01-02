@@ -307,6 +307,7 @@ internal fun PlaceExperienceCard(
                     }
                 }
             }
+            guide.advisory?.let { ExperienceSafetyBanner(it) }
             val hasSeason = freshProfile && !optimizing && (guide.bestMonths.isNotEmpty() || guide.avoidMonths.isNotEmpty())
             val hasSummary = freshProfile && (guide.bestTimeOfDay != null || guide.typicalDuration != null || guide.reliability != null)
             if (hasSeason || hasSummary || resolvedPrice != null) {

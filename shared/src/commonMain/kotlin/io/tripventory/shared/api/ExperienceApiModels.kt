@@ -377,6 +377,19 @@ data class ExperienceVariantDto(
     val label: ExperienceVariantLabel? = null,
 )
 
+/** How far the UK government (FCDO) travel advice warns against being at a place; never a promise of safety. */
+@Serializable
+enum class TravelAdvisoryLevel { NO_WARNING, PARTS_OF_COUNTRY, ESSENTIAL_ONLY, DO_NOT_TRAVEL }
+
+/** A dated snapshot of official advice. [stale] means it was not re-checked recently. */
+@Serializable
+data class TravelAdvisoryDto(
+    val level: TravelAdvisoryLevel,
+    val sourceUrl: String,
+    val checkedOn: String,
+    val stale: Boolean = false,
+)
+
 /**
  * `GET /api/v1/places/{id}/experience`: structured, sourced Experience Intelligence for one canonical attraction.
  * Unknown or stale fields remain null/empty (Tier E); nothing is fabricated or defaulted.
@@ -399,6 +412,7 @@ data class ExperienceGuideDto(
     val factors: List<ExperienceFactorDto> = emptyList(),
     val variants: List<ExperienceVariantDto> = emptyList(),
     val alternatives: List<ExperienceAlternativeDto> = emptyList(),
+    val advisory: TravelAdvisoryDto? = null,
 ) {
     /** Fresh factors ordered highest impact first so critical warnings and standout strengths surface immediately. */
     fun freshFactors(): List<ExperienceFactorDto> = factors
@@ -424,7 +438,7 @@ data class ExperienceGuideDto(
     /** True when at least one non-stale profile field or factor exists for display. */
     val hasFreshContent: Boolean
         get() = hasFreshProfileFields() || freshFactors().isNotEmpty() || variants.isNotEmpty() ||
-            alternatives.any { !it.stale }
+            alternatives.any { !it.stale } || advisory != null
 }
 
 private fun factorPriority(polarity: FactorPolarity): Int = when (polarity) {

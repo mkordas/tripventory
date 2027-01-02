@@ -16,8 +16,10 @@ For ratings, maintain one stable key per subject, identity and field. A score-on
 
 ## English-only requests
 
-For registered catalogues with a reviewed translation policy, add only the approved public English descriptions to `docs/i18n/requests/<registered directory name>/<shard>/en.properties`. Omit the shard for flat packs. Use stable keys within the unit’s approved prefixes. A new unit needs a policy once, as described below. Keep protected text and editorial translations out of the queue.
+For registered catalogues with a reviewed translation policy, add only the approved public English descriptions to `docs/i18n/requests/<registered directory name>/<shard>/en.properties`. Omit the shard for flat packs. Use stable keys within the unit’s approved prefixes. A new unit needs a policy once, as described below. Keep protected text out of the queue, and editorial translations too except as described next.
 
+
+When a unit’s policy lists `pl` as editorial, put the Polish copy in `pl.properties` beside the queued `en.properties`, with the same keys. The publisher records it as editorial text and translates only the remaining locales. Until publication, the application reads attraction guide copy from `catalogue/experience-editorial/`, and other languages fall back to English.
 Airport highlights use `docs/i18n/requests/airport-knowledge-i18n/<shard>/facts.tsv` instead. Use the header `iata`, `fact`, `en`, `source`, `verified_on` separated by tabs. Use an airport already present in the shard, ARCHITECTURE or SIGNATURE_AMENITY, a concise public description, the official HTTPS source and the verification date (YYYY-MM-DD). The publisher generates the localized key and the matching five-column fact. Only the description goes to Google.
 
 Run `python3 scripts/i18n/publish_requests.py` to validate and estimate unique characters offline. Review each source and the plan before merging. Leave shipped packs unchanged. A missing policy, stale manual value or unknown destination needs editorial review. The translator never guesses approval or replaces a manual translation.

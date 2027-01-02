@@ -1,0 +1,59 @@
+package io.tripventory.experience.application
+
+import io.tripventory.shared.api.TravelAdvisoryLevel
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.time.LocalDate
+
+class ExperienceTextsTest {
+    private fun resource(path: String): String? = javaClass.getResource("/$path")?.readText()
+
+    @Test
+    fun `falls back to English until the queue has published a locale`() {
+        val files = mutableMapOf(
+            "catalogue/experience-editorial/text-01/en.properties" to "experience.tip.a=Go early\n",
+            "catalogue/experience-editorial/text-01/pl.properties" to "experience.tip.a=Idź rano\n",
+        )
+        assertEquals("Go early", ExperienceTexts.load(files::get).of("curated:a", "tip", "de-DE"))
+        files["catalogue/experience-i18n/text-01/de.properties"] = "experience.tip.a=Früh gehen\n"
+        val texts = ExperienceTexts.load(files::get)
+        assertEquals("Früh gehen", texts.of("curated:a", "tip", "de-DE"))
+        assertEquals("Idź rano", texts.of("curated:a", "tip", "pl"))
+        assertNull(texts.of("curated:a", "view", "pl"))
+    }
+
+    @Test
+    fun `rejects copy authored in only one editorial language`() {
+        val files = mapOf("catalogue/experience-editorial/text-01/en.properties" to "experience.tip.a=Go early\n")
+        assertThrows(IllegalArgumentException::class.java) { ExperienceTexts.load(files::get) }
+    }
+
+    @Test
+    fun `every shipped attraction has a description and a tip`() {
+        val texts = ExperienceTexts.load(::resource)
+        val places = requireNotNull(resource("catalogue/experience-identities.tsv")).lineSequence()
+            .drop(1).filter { it.isNotBlank() && !it.startsWith("#") }.map { it.substringBefore('\t') }.toList()
+        assertTrue(places.size > 1_500)
+        places.forEach {
+            assertNotNull(texts.of(it, "about", "pl"), "$it has no description")
+            assertNotNull(texts.of(it, "tip", "pl"), "$it has no tip")
+        }
+    }
+
+    @Test
+    fun `travel advice goes stale instead of staying current forever`() {
+        val advisories = TravelAdvisories.parse(
+            "place_key\tlevel\tsource\tchecked_on\nunesco:1\tDO_NOT_TRAVEL\thttps://example.org\t2026-01-01\n",
+        )
+        val fresh = requireNotNull(advisories.of("unesco:1", LocalDate.of(2026, 2, 15)))
+        assertEquals(TravelAdvisoryLevel.DO_NOT_TRAVEL, fresh.level)
+        assertTrue(!fresh.stale)
+        assertTrue(requireNotNull(advisories.of("unesco:1", LocalDate.of(2026, 2, 16))).stale)
+        assertNull(advisories.of("unesco:2", LocalDate.of(2026, 1, 1)))
+        assertNotNull(TravelAdvisories.parse(requireNotNull(resource("catalogue/travel-advisory.tsv"))))
+    }
+}

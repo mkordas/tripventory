@@ -6,6 +6,7 @@ import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceReliability
 import io.tripventory.shared.api.FactorPolarity
 import io.tripventory.shared.api.FactorSeverity
+import io.tripventory.shared.api.TravelAdvisoryLevel
 import io.tripventory.shared.api.VisitTimeOfDay
 
 /** Localization keys for Place Experience Intelligence (`experience.*` in every locale pack). */
@@ -19,6 +20,21 @@ object UiTextExperience {
     const val SEASON_UNRATED = "experience.season_unrated"
     const val SEASON_OK = "experience.season_ok"
     const val CURRENT_MONTH = "experience.current_month"
+    const val SAFETY_TITLE = "experience.safety_title"
+    const val SAFETY_NONE = "experience.safety_none"
+    const val SAFETY_PARTS = "experience.safety_parts"
+    const val SAFETY_ESSENTIAL = "experience.safety_essential"
+    const val SAFETY_DO_NOT = "experience.safety_do_not"
+    const val SAFETY_OUTDATED = "experience.safety_outdated"
+    const val SAFETY_CHECKED = "experience.safety_checked"
+    const val SAFETY_SOURCE = "experience.safety_source"
+
+    fun safetyKey(level: TravelAdvisoryLevel): String = when (level) {
+        TravelAdvisoryLevel.NO_WARNING -> SAFETY_NONE
+        TravelAdvisoryLevel.PARTS_OF_COUNTRY -> SAFETY_PARTS
+        TravelAdvisoryLevel.ESSENTIAL_ONLY -> SAFETY_ESSENTIAL
+        TravelAdvisoryLevel.DO_NOT_TRAVEL -> SAFETY_DO_NOT
+    }
     const val DAYPART_CHART = "experience.daypart_chart"
     const val LOCAL_NOTES = "experience.local_notes"
     const val SEVERITY_PREFIX = "experience.severity_prefix"

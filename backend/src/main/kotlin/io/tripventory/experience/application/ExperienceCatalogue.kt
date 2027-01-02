@@ -370,7 +370,8 @@ class ExperienceCatalogue private constructor(
                 val severity = FactorSeverity.entries.firstOrNull { it.name == cols[3] }
                     ?: throw IllegalArgumentException("$where: unknown severity '${cols[3]}'")
                 val detailKey = validateLocalizedKey(cols[4], enKeys, where, "detail_key")
-                val sources = parseSources(cols[5], where)
+                // Editorial estimates carry no source; a stated source is still validated.
+                val sources = if (cols[5].isEmpty()) emptyList() else parseSources(cols[5], where)
                 val verifiedOn = parseVerifiedOn(cols[6], today, where)
 
                 val factState = cols.getOrNull(7)?.takeIf { it.isNotEmpty() }?.let { raw ->

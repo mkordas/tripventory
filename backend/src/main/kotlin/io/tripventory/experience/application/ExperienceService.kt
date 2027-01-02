@@ -59,6 +59,15 @@ internal class ShippedExperienceCache(private val load: (today: LocalDate) -> Ex
 /** Loads the shipped Experience Intelligence shards and canonical identity bindings from the classpath. */
 @Component
 class ExperienceCatalogueSource {
+    private val texts by lazy { ExperienceTexts.load(::classpathText) }
+
+    private val advisories by lazy {
+        TravelAdvisories.parse(
+            classpathText("catalogue/travel-advisory.tsv")
+                ?: throw ExperienceContentException("Missing catalogue/travel-advisory.tsv"),
+        )
+    }
+
     private val bindings: Map<String, UUID> by lazy {
         val path = "catalogue/experience-identities.tsv"
         val text = classpathText(path) ?: throw ExperienceContentException("Missing $path")
@@ -188,9 +197,12 @@ class ExperienceCatalogueSource {
                 typicalDuration = profile.typicalDuration,
                 reliability = profile.reliability,
                 detourWorthiness = profile.detourWorthiness,
-                signatureExperience = cat.localizedText(profile.shard, profile.signatureExperienceKey, languageTag),
-                proTip = cat.localizedText(profile.shard, profile.proTipKey, languageTag),
-                bestViewpoint = cat.localizedText(profile.shard, profile.bestViewpointKey, languageTag),
+                signatureExperience = cat.localizedText(profile.shard, profile.signatureExperienceKey, languageTag)
+                    ?: texts.of(placeKey, "about", languageTag),
+                proTip = cat.localizedText(profile.shard, profile.proTipKey, languageTag)
+                    ?: texts.of(placeKey, "tip", languageTag),
+                bestViewpoint = cat.localizedText(profile.shard, profile.bestViewpointKey, languageTag)
+                    ?: texts.of(placeKey, "view", languageTag),
                 sourceUrls = profile.sourceUrls,
                 verifiedOn = profile.verifiedOn.toString(),
                 stale = false,
@@ -199,7 +211,7 @@ class ExperienceCatalogueSource {
                 alternatives = alternatives,
             )
         }
-        return dto.takeIf { it.hasFreshContent }
+        return dto.takeIf { it.hasFreshContent }?.copy(advisory = advisories.of(placeKey, today))
     }
 
     private fun classpathText(path: String): String? =

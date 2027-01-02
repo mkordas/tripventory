@@ -80,22 +80,40 @@ def requests(registry, queue):
             copy, facts = airport_rows(unit, request) if airport else (cat.read_locale_map(folder, "en"), None)
             if not copy:
                 raise Error("Empty translation request")
-            for key, text in copy.items():
+            # Polish authored with the request is editorial copy; it is never sent to the translator.
+            polish = {}
+            sibling = folder / "pl.properties"
+            if not airport and "pl" in policy["editorial"] and sibling in files:
+                files.remove(sibling)
+                polish = cat.read_locale_map(folder, "pl")
+                if set(polish) != set(copy):
+                    raise Error(f"English and Polish keys differ in {folder}")
+            for key, text in [*copy.items(), *polish.items()]:
                 if (not re.fullmatch(r"[a-zA-Z0-9._-]+", key)
                         or not key.startswith(tuple(policy["public_prefixes"]))
                         or not text.strip() or len(text) > cat.field_cap(key, root.cap)
                         or re.search(r"[{}<>@\x00-\x1f]|https?://", text, re.I)):
                     raise Error(f"Invalid public description in {request}")
-            yield unit, root.cap, request, copy, facts, policy
+            yield unit, root.cap, request, copy, facts, polish, policy
     if files:
         raise Error("Unregistered request path or unsupported file")
+
+
+def record_editorial(stage, table, polish):
+    english = cat.read_locale_map(stage, "en")
+    cat._write_tsv(table, ["key", "locale", "value", "method", "source_sha256"], [
+        {"key": key, "locale": "pl", "value": value, "method": "AGENT",
+         "source_sha256": cat.sha256_text(english[key])}
+        for key, value in sorted(polish.items())
+    ])
+    cat.apply_translations(stage, table)
 
 
 def process(registry, queue, db, limit=0, project="", provider=google.translate):
     with tempfile.TemporaryDirectory() as tmp:
         jobs = []
         misses = {}
-        for unit, cap, request, copy, facts, policy in requests(registry, queue):
+        for unit, cap, request, copy, facts, polish, policy in requests(registry, queue):
             stage = Path(tmp) / str(len(jobs)) / unit.name
             shutil.copytree(unit, stage)
             english = cat.read_locale_map(stage, "en")
@@ -105,6 +123,8 @@ def process(registry, queue, db, limit=0, project="", provider=google.translate)
             ), encoding="utf-8")
             if cat.read_locale_map(stage, "en") != english:
                 raise Error("English property round trip changed text")
+            if polish:
+                record_editorial(stage, Path(tmp) / f"{len(jobs)}.tsv", polish)
             pending, missing, review = google.prepare(stage, db, policy)
             print(f"{request}: pending={len(pending)} editorial={len(review)}")
             if any(key not in copy for key, _ in pending):
@@ -112,7 +132,7 @@ def process(registry, queue, db, limit=0, project="", provider=google.translate)
             if review:
                 raise Error(f"Editorial review required for {review[:5]}")
             misses.update(missing)
-            jobs.append((unit, cap, stage, request, facts, policy))
+            jobs.append((unit, cap, stage, request, facts, polish, policy))
         chars = sum(len(source) for _, source in misses.values())
         print(f"unique_misses={len(misses)} characters={chars}")
         if not limit:
@@ -120,15 +140,15 @@ def process(registry, queue, db, limit=0, project="", provider=google.translate)
         if limit < chars:
             raise Error("Release character budget exceeded")
         ready = []
-        for unit, cap, stage, request, facts, policy in jobs:
+        for unit, cap, stage, request, facts, polish, policy in jobs:
             google.run("fetch", stage, cap, db, limit, project, provider)
             if not policy["attribution_ready"]:
                 print(f"Cached only, attribution pending for {unit.name}")
                 continue
             google.run("apply", stage, cap, db)
-            ready.append((unit, stage, request, facts))
+            ready.append((unit, stage, request, facts, polish))
         # Only touch the release checkout after all eligible units passed validation.
-        for unit, stage, request, facts in ready:
+        for unit, stage, request, facts, polish in ready:
             for path in cat.state_part_paths(unit):
                 if not (stage / path.name).exists():
                     path.unlink()
@@ -136,6 +156,8 @@ def process(registry, queue, db, limit=0, project="", provider=google.translate)
                 shutil.copyfile(path, unit / path.name)
             if facts:
                 facts[0].write_text(facts[1], encoding="utf-8")
+            if polish:
+                request.with_name("pl.properties").unlink()
             request.unlink()
         return chars
 

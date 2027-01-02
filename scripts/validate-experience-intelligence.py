@@ -743,7 +743,8 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     raise ExperienceError(f"{where}: duplicate factor ({pk}, {code})")
                 seen_factors.add((storage_key, code))
                 place_shards.setdefault(pk, set()).add(shard)
-                check_sources(src, where)
+                if src:
+                    check_sources(src, where)
                 verified = check_date(ver, today, where)
                 total_factors += 1
                 factor_counts[code] = factor_counts.get(code, 0) + 1
