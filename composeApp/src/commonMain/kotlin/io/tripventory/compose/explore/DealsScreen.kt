@@ -265,7 +265,7 @@ internal fun ColumnScope.DealsScreen(
     LaunchedEffect(filter,selectedGap) { results.scrollToItem(0) }
     val panel = if (draft == null) Modifier.fillMaxWidth() else Modifier.widthIn(max = 620.dp).fillMaxWidth()
     Row(panel,verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
-        TextButton(onClick=::exit,enabled=!saving,modifier=Modifier.weight(1f,fill=false)) {
+        TextButton(onClick=::exit,enabled=!saving,contentPadding=PaddingValues(horizontal=2.dp),modifier=Modifier.weight(1.25f,fill=false)) {
             Text(strings.text(if (draft == null) "entity.back" else "common.cancel"))
         }
         Text(strings.text("deals.title"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.weight(1f,fill=false))
@@ -316,9 +316,9 @@ internal fun ColumnScope.DealsScreen(
                     editing=false
                 } else if ((!dismissed && availability==null) || calendar.connected || notice) {
                     FlowRow {
-                        TextButton({ notice=!notice },Modifier.testTag("deals-google")) { Text(strings.text("deals.time.google")) }
-                        TextButton({ editing=true },Modifier.testTag("deals-manual")) { Text(strings.text("deals.time.manual")) }
-                        if (!calendar.connected) TextButton({ dismissed=true; notice=false }) { Text(strings.text("story.review.skip")) }
+                        TextButton({ notice=!notice },Modifier.testTag("deals-google"),contentPadding=PaddingValues(horizontal=2.dp)) { Text(strings.text("deals.time.google")) }
+                        TextButton({ editing=true },Modifier.testTag("deals-manual"),contentPadding=PaddingValues(horizontal=2.dp)) { Text(strings.text("deals.time.manual")) }
+                        if (!calendar.connected) TextButton({ dismissed=true; notice=false },contentPadding=PaddingValues(horizontal=2.dp)) { Text(strings.text("story.review.skip")) }
                     }
                     if (notice && calendarEnabled) CalendarConsent(api,calendar) { calendarEpoch++; calendar=it; calendarFailed=false; now=Clock.System.now() }
                     else if (notice && calendar.connected) {
@@ -467,7 +467,7 @@ internal fun ColumnScope.DealsScreen(
                         key(row.id) {
                             Box(Modifier.weight(1f)) {
                                 DealCard(row, current.wdc, compact, history, airports, onOpenEntity,
-                                    store, onVisit, onFlights, afterChange, fx, index?.evaluate(row),
+                                    store, onVisit, onFlights, afterChange, fx, index?.evaluate(row), stale,
                                     { bookmarks=if (row.id in bookmarks) bookmarks-row.id else bookmarks+row.id }) {
                                     if (hidden.size<500) hidden = (hidden + it).distinct()
                                 }
@@ -503,7 +503,7 @@ internal fun ColumnScope.DealsScreen(
 private fun DealCard(
     row: Deal, wdc: Boolean, compact: Boolean, history: DealHistory, airports: AirportOfflineCatalogue,
     onOpenEntity: ((String) -> Unit)?, store: ExploreStateStore?, onVisit: ((String) -> Unit)?,
-    onFlights: (() -> Unit)?, afterChange: suspend () -> Unit, fx: DealFx, fit: Fit?, bookmark: () -> Unit, hide: (String) -> Unit,
+    onFlights: (() -> Unit)?, afterChange: suspend () -> Unit, fx: DealFx, fit: Fit?, stale: Boolean, bookmark: () -> Unit, hide: (String) -> Unit,
 ) {
     val strings = LocalUiStrings.current
     var expanded by remember(row.id) { mutableStateOf(false) }
@@ -531,7 +531,7 @@ private fun DealCard(
                     style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f))
                 Text(money(price) + if (price == row.club && price != row.regular) " · WDC" else "",
                     style=MaterialTheme.typography.titleMedium, color=MaterialTheme.colorScheme.primary,
-                    modifier=Modifier.weight(1f,fill=false),textAlign=androidx.compose.ui.text.style.TextAlign.End)
+                    modifier=Modifier.weight(1f),textAlign=androidx.compose.ui.text.style.TextAlign.End)
             }
             val hints = listOfNotNull(reason?.let { strings.text(it) },row.source.takeIf { it in setOf("DEMO","TEST") })
             if (hints.isNotEmpty()) Text(hints.joinToString(" · "),style=MaterialTheme.typography.labelMedium,
@@ -560,7 +560,7 @@ private fun DealCard(
                 " · " + if (row.stops==0) strings.text("deals.direct") else strings.text("deals.stops", row.stops))
             when {
                 fit?.blocked==true -> Text(strings.text("deals.time.conflicts"),color=MaterialTheme.colorScheme.error)
-                fit?.confirmed==false -> Text(strings.text("deals.time.stale"))
+                fit?.confirmed==false -> if (!stale) Text(strings.text("deals.time.stale"))
                 !row.roundTrip -> Text(strings.text("deals.time.return"))
                 fit?.flexible==true -> Text(strings.text("deals.time.flex"))
                 fit!=null && fit.remoteMinutes>0 -> Text(strings.text("deals.time.remote")+" · "+durationLabel(fit.remoteMinutes.toLong()))

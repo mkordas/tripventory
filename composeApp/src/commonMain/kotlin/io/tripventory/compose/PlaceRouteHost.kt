@@ -151,7 +151,7 @@ internal fun LazyListScope.geoNamesAttributionItem(
 /** Constrain only the Explore deals surface to its nested-list viewport. */
 internal fun LazyListScope.dealsExploreItem(content: @Composable (ExploreSection) -> Unit) {
     item {
-        CompositionLocalProvider(LocalDealsViewport provides Modifier.fillParentMaxHeight(0.86f)) {
+        CompositionLocalProvider(LocalDealsViewport provides Modifier.fillParentMaxHeight(0.945f)) {
             content(ExploreSection.MAP)
         }
     }
