@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1301": {
-      "owner": "dot-tv834-release-transport",
-      "expectedHead": "af62573a29da62a3909128bcf80a89d8aff0dee1",
-      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
-      "leaseUntil": "2027-01-02T10:22:19.180Z"
-    }
-  }
+  "leases": {}
 }
