@@ -99,7 +99,7 @@ class ExperienceCatalogueTest {
             "curated:alpha\t4-5\t7-8\tOPENING\t60-90\tCONSISTENT\tWORLD_JOURNEY\tsig.a\t\t\thttps://example.org/a\t2026-12-01\tstandard\tSTANDARD_ENTRY\n"
         val packs = ExperienceCatalogue.SHIPPED_LOCALES.associateWith { mapOf("sig.a" to "Signature") }
         val header = ExperienceCatalogue.VARIANT_FACTOR_HEADER + "\n"
-        val row = "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\t\t"
+        val row = "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\t\t\t"
         for (tail in listOf("2026-12-01\t\t\t", "\t\t\tstandard", "\tPRESENT\t\t")) {
             assertThrows(IllegalArgumentException::class.java) {
                 ExperienceCatalogue.parse(listOf(shard(profiles = profiles, factors = header + row + tail + "\n", localePacks = packs)), { true }, today)
