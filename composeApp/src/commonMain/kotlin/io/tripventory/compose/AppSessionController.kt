@@ -608,6 +608,12 @@ internal class AppSessionController(
         flightSearchJob?.cancel(); dispatch(DestinationInputChanged(value)); searchAirports(value, false)
     }
 
+    fun reverseRoute() {
+        // Pending lookups answer for the old direction.
+        originSearchJob?.cancel(); destinationSearchJob?.cancel(); flightSearchJob?.cancel()
+        dispatch(RouteReversed)
+    }
+
     fun onDepartureDateChanged(value: String) {
         flightSearchJob?.cancel(); dispatch(DepartureDateChanged(value))
         if (FlightNumberInput.isFlightNumber(_state.value.originInput)) searchByNumber()
