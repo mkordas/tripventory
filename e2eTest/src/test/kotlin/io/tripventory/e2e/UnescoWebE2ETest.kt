@@ -382,8 +382,29 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
         assertTrue(!fullyVisibleInList("#collection-select-WORLD_UNESCO"),
             "An absent lazy target must immediately report no visible geometry")
-        // The global viewport can still accept a mirrored target above the scrolled list after reload.
-        parks.clickComposeInMainList()
+        // The mirror exposed x32..358/y349..417 while the painted phone was already
+        // at Travel progress. Use the existing native-measured public tile witness,
+        // actual list containment and three stable painted frames before one press.
+        val catalogue = httpClient.send(
+            backendRequest("/api/v1/collections").GET().build(), HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, catalogue.statusCode())
+        val parkCollection = JsonParser.parseString(catalogue.body()).asJsonArray
+            .map { it.asJsonObject }
+            .single { it.get("systemCode")?.takeIf { value -> value.isJsonPrimitive }?.asString == "WORLD_NATIONAL_PARKS" }
+        val parkCollectionId = java.util.UUID.fromString(parkCollection.get("id").asString).toString()
+        val membersPath = "/api/v1/collections/$parkCollectionId/members"
+        val initialParks = page.waitForResponse({ response ->
+            val request = response.request()
+            val uri = java.net.URI.create(request.url())
+            val query = uri.rawQuery?.split('&').orEmpty()
+            request.method() == "GET" && uri.path == membersPath && query.size == 2 &&
+                query.toSet() == setOf("filter=ALL", "limit=30")
+        }) {
+            parks.clickPaintedControl("main-scroll-list", reframeMainList = true, nationalParksLayoutWitness = true)
+        }
+        assertEquals(200, initialParks.status())
+        assertEquals(30, JsonParser.parseString(initialParks.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(page.locator("#collection-picker")).containsText("National Parks")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
