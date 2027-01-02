@@ -70,116 +70,113 @@ internal fun LoungeVisitEntrySlot(
     key(unboundApi,accountNamespace,generation,flight.id,flight.rowVersion,lounge.branchId) {
         val strings = LocalUiStrings.current
         val api = remember(unboundApi,accountNamespace,generation) { unboundApi.forLoungeAccount(accountNamespace,generation) }
-            ?: return@key
-        val scope = rememberCoroutineScope()
-        var open by remember { mutableStateOf(false) }
-        var cards by remember { mutableStateOf<List<UserLoungeAccessDto>?>(null) }
-        var visits by remember { mutableStateOf<List<UserLoungeVisitDto>>(emptyList()) }
-        var selected by remember { mutableStateOf<String?>(null) }
-        var guests by remember { mutableStateOf("0") }
-        var busy by remember { mutableStateOf(false) }
-        var error by remember { mutableStateOf<String?>(null) }
-        var pending by remember { mutableStateOf<UserLoungeVisitDto?>(null) }
-        fun receipt(id: String) = visits.firstOrNull { it.id == id && it.airportId == airportId && it.branchId == lounge.branchId &&
-            it.flightSegmentKey == flight.id }
-        suspend fun refresh(): Boolean {
-            val result = cancellableRunCatching { api.loungeAccess() to api.loungeVisits(includeUndone=true) }
-            currentCoroutineContext().ensureActive()
-            if (!current() || result.isFailure) {
-                cards = null
-                visits = emptyList()
-                selected = null
-                error = "briefing.lounge.read_failed"
-                return false
+        if (api != null) {
+            val scope = rememberCoroutineScope()
+            var open by remember { mutableStateOf(false) }
+            var cards by remember { mutableStateOf<List<UserLoungeAccessDto>?>(null) }
+            var visits by remember { mutableStateOf<List<UserLoungeVisitDto>>(emptyList()) }
+            var selected by remember { mutableStateOf<String?>(null) }
+            var guests by remember { mutableStateOf("0") }
+            var busy by remember { mutableStateOf(false) }
+            var error by remember { mutableStateOf<String?>(null) }
+            var pending by remember { mutableStateOf<UserLoungeVisitDto?>(null) }
+            fun receipt(id: String) = visits.firstOrNull { it.id == id && it.airportId == airportId && it.branchId == lounge.branchId &&
+                it.flightSegmentKey == flight.id }
+            suspend fun refresh(): Boolean {
+                val result = cancellableRunCatching { api.loungeAccess() to api.loungeVisits(includeUndone=true) }
+                currentCoroutineContext().ensureActive()
+                if (!current() || result.isFailure) {
+                    cards = null
+                    visits = emptyList()
+                    selected = null
+                    error = "briefing.lounge.read_failed"
+                    return false
+                }
+                val (available,existing) = result.getOrThrow()
+                cards = available.filter { it.active && !it.archived && it.id != null }
+                visits = existing
+                if (selected !in cards.orEmpty().map { it.id }) selected = null
+                error = null
+                return true
             }
-            val (available,existing) = result.getOrThrow()
-            cards = available.filter { it.active && !it.archived && it.id != null }
-            visits = existing
-            if (selected !in cards.orEmpty().map { it.id }) selected = null
-            error = null
-            return true
-        }
-        fun load() {
-            if (!current() || busy) return
-            open = true
-            busy = true
-            scope.launch { try { refresh() } finally { busy = false } }
-        }
-        fun submit(request: UserLoungeVisitDto) {
-            if (!current() || busy || cards == null || (pending != null && pending != request)) return
-            pending = request
-            busy = true
-            scope.launch {
-                try {
-                    val result = cancellableRunCatching { api.recordLoungeVisit(request) }
-                    currentCoroutineContext().ensureActive()
-                    if (!current()) return@launch
-                    val returned = result.getOrNull()?.takeIf {
-                        it.id == request.id && it.airportId == airportId && it.branchId == lounge.branchId &&
-                            it.accessId == request.accessId && it.flightSegmentKey == flight.id
-                    }
-                    val status = (result.exceptionOrNull() as? ApiCallException)?.statusCode
-                    val refreshed = refresh()
-                    if (returned != null || (refreshed && receipt(requireNotNull(request.id))?.accessId == request.accessId)) {
-                        pending = null
-                        error = if (refreshed) null else "briefing.lounge.saved_reload"
-                    } else if (refreshed && status != null && status in listOf(400,409,404,422)) {
-                        pending = null
-                        error = "briefing.lounge.rejected"
-                    } else {
-                        error = "briefing.lounge.retry_same"
-                    }
-                } finally { busy = false }
+            fun load() {
+                if (!current() || busy) return
+                open = true
+                busy = true
+                scope.launch { try { refresh() } finally { busy = false } }
             }
-        }
-        if (!open) {
-            TextButton(onClick=::load,modifier=Modifier.heightIn(min=48.dp).testTag("lounge-visit-open-${lounge.branchId}")) {
-                Text(strings.text("briefing.lounge.record_visit"))
-            }
-            return@key
-        }
-        Column(Modifier.fillMaxWidth().testTag("lounge-visit-confirm-${lounge.branchId}"),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            Text(strings.text("briefing.lounge.record_explain"),style=MaterialTheme.typography.bodySmall)
-            error?.let { Text(strings.text(it),color=MaterialTheme.colorScheme.error) }
-            if (busy) Text(strings.text("briefing.lounge.loading"))
-            val data = cards
-            if (data == null) {
-                TextButton(onClick=::load,enabled=!busy,modifier=Modifier.heightIn(min=48.dp)) { Text(strings.text("briefing.lounge.retry")) }
-                return@Column
-            }
-            val retry = pending
-            if (retry != null) {
-                TextButton(onClick={submit(retry)},enabled=!busy,modifier=Modifier.heightIn(min=48.dp)) { Text(strings.text("briefing.lounge.retry")) }
-                return@Column
-            }
-            if (data.isEmpty()) {
-                Text(strings.text("briefing.lounge.record_empty"))
-                return@Column
-            }
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                data.forEach { card ->
-                    FilterChip(selected=card.id==selected,onClick={selected=card.id;error=null},enabled=!busy,
-                        label={Text(card.alias)},modifier=Modifier.heightIn(min=48.dp))
+            fun submit(request: UserLoungeVisitDto) {
+                if (!current() || busy || cards == null || (pending != null && pending != request)) return
+                pending = request
+                busy = true
+                scope.launch {
+                    try {
+                        val result = cancellableRunCatching { api.recordLoungeVisit(request) }
+                        currentCoroutineContext().ensureActive()
+                        if (!current()) return@launch
+                        val returned = result.getOrNull()?.takeIf {
+                            it.id == request.id && it.airportId == airportId && it.branchId == lounge.branchId &&
+                                it.accessId == request.accessId && it.flightSegmentKey == flight.id
+                        }
+                        val status = (result.exceptionOrNull() as? ApiCallException)?.statusCode
+                        val refreshed = refresh()
+                        if (returned != null || (refreshed && receipt(requireNotNull(request.id))?.accessId == request.accessId)) {
+                            pending = null
+                            error = if (refreshed) null else "briefing.lounge.saved_reload"
+                        } else if (refreshed && status != null && status in listOf(400,409,404,422)) {
+                            pending = null
+                            error = "briefing.lounge.rejected"
+                        } else {
+                            error = "briefing.lounge.retry_same"
+                        }
+                    } finally { busy = false }
                 }
             }
-            val cardId = selected
-            val stableId = cardId?.let {linkedLoungeVisitId(it,flight.id,lounge.branchId)}
-            val existing = stableId?.let(::receipt)?.takeIf { it.accessId==cardId }
-            if (existing != null) {
-                Text(strings.text(if (existing.undone) "briefing.lounge.visit_undone" else "briefing.lounge.visit_recorded"),
-                    style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.primary)
-                return@Column
-            }
-            OutlinedTextField(guests,{guests=it.take(2)},enabled=!busy,label={Text(strings.text("briefing.lounge.guests"))},
-                modifier=Modifier.fillMaxWidth(),singleLine=true)
-            val count = guests.toIntOrNull()
-            Button(onClick={
-                submit(UserLoungeVisitDto(id=requireNotNull(stableId),accessId=requireNotNull(cardId),
-                    airportIata=airportIata,branchId=lounge.branchId,flightSegmentKey=flight.id,
-                    guestsCount=requireNotNull(count),visitedAt=Clock.System.now().toString()))
-            },enabled=!busy && stableId!=null && count!=null && count in 0..99,
-                modifier=Modifier.heightIn(min=48.dp).testTag("lounge-visit-save-${lounge.branchId}")) {
-                Text(strings.text("briefing.lounge.confirm_visit"))
+            if (!open) {
+                TextButton(onClick=::load,modifier=Modifier.heightIn(min=48.dp).testTag("lounge-visit-open-${lounge.branchId}")) {
+                    Text(strings.text("briefing.lounge.record_visit"))
+                }
+            } else {
+                Column(Modifier.fillMaxWidth().testTag("lounge-visit-confirm-${lounge.branchId}"),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text(strings.text("briefing.lounge.record_explain"),style=MaterialTheme.typography.bodySmall)
+                    error?.let { Text(strings.text(it),color=MaterialTheme.colorScheme.error) }
+                    if (busy) Text(strings.text("briefing.lounge.loading"))
+                    val data = cards
+                    val retry = pending
+                    if (data == null) {
+                        TextButton(onClick=::load,enabled=!busy,modifier=Modifier.heightIn(min=48.dp)) { Text(strings.text("briefing.lounge.retry")) }
+                    } else if (retry != null) {
+                        TextButton(onClick={submit(retry)},enabled=!busy,modifier=Modifier.heightIn(min=48.dp)) { Text(strings.text("briefing.lounge.retry")) }
+                    } else if (data.isEmpty()) {
+                        Text(strings.text("briefing.lounge.record_empty"))
+                    } else {
+                        FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            data.forEach { card ->
+                                FilterChip(selected=card.id==selected,onClick={selected=card.id;error=null},enabled=!busy,
+                                    label={Text(card.alias)},modifier=Modifier.heightIn(min=48.dp))
+                            }
+                        }
+                        val cardId = selected
+                        val stableId = cardId?.let {linkedLoungeVisitId(it,flight.id,lounge.branchId)}
+                        val existing = stableId?.let(::receipt)?.takeIf { it.accessId==cardId }
+                        if (existing != null) {
+                            Text(strings.text(if (existing.undone) "briefing.lounge.visit_undone" else "briefing.lounge.visit_recorded"),
+                                style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.primary)
+                        } else {
+                            OutlinedTextField(guests,{guests=it.take(2)},enabled=!busy,label={Text(strings.text("briefing.lounge.guests"))},
+                                modifier=Modifier.fillMaxWidth(),singleLine=true)
+                            val count = guests.toIntOrNull()
+                            Button(onClick={
+                                submit(UserLoungeVisitDto(id=requireNotNull(stableId),accessId=requireNotNull(cardId),
+                                    airportIata=airportIata,branchId=lounge.branchId,flightSegmentKey=flight.id,
+                                    guestsCount=requireNotNull(count),visitedAt=Clock.System.now().toString()))
+                            },enabled=!busy && stableId!=null && count!=null && count in 0..99,
+                                modifier=Modifier.heightIn(min=48.dp).testTag("lounge-visit-save-${lounge.branchId}")) {
+                                Text(strings.text("briefing.lounge.confirm_visit"))
+                            }
+                        }
+                    }
+                }
             }
         }
     }
