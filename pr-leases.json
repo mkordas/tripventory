@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1288": {
+      "owner": "dot-0102-founder-reselection",
+      "expectedHead": "afdae6b687007c3d68065b88bf5588d142cad699",
+      "baseHead": "c625a64528cc44327d70b7169ee06bf91284c439",
+      "leaseUntil": "2027-01-02T01:30:14.704Z"
+    }
+  }
 }
