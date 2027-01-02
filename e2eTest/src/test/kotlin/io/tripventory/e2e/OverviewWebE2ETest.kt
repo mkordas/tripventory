@@ -1301,7 +1301,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         val flights = page.locator("#overview-stats-flights")
         assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
-        page.locator("#overview-period-more").clickComposeInMainList()
+        // A transient offline-copy notice can move the period strip after semantic
+        // geometry has settled. Admit a single pointer click on the painted chip.
+        val more = page.locator("#overview-period-more")
+        more.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(more).containsText("More")
+        check(more.isEnabled()) { "Overview period chip is disabled" }
+        val box = more.requireStablePaintedBounds(
+            verticalInset = 0.0, minimumTargetHeight = 47.5, allowStableNotice = true,
+        )
+        page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
         page.locator("#overview-period-sheet").waitFor()
         val selected = page.waitForResponse({ response ->
             val uri = java.net.URI(response.url())

@@ -1436,17 +1436,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
             kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= tolerance
         }
         val columns = (w / 8 until w * 7 / 8 step maxOf(1, w / 80)).toList()
-        fun edge(y: Int) = columns.count { x -> near(image.getRGB(x, y), 0x343D52, 14) } * 100 >= columns.size * 70
-        val edgeRows = 0..maxOf(2, h / 20)
-        if (!edgeRows.any(::edge) || !edgeRows.any { distance -> edge(h - 1 - distance) }) return false
-        // Each half must also be actual card surface. Work in proportions so this
-        // witness is independent of Playwright's physical screenshot scale.
-        fun cardFill(start: Int, end: Int): Boolean {
-            val rows = (start until end step maxOf(1, h / 40)).toList()
-            val matching = rows.sumOf { y -> columns.count { x -> near(image.getRGB(x, y), 0x171E2D) } }
-            return matching * 100 >= rows.size * columns.size * 70
+        // The pointer used to reveal/reframe the card may remain over it. Material's
+        // hover state layer tints both its surface and its outline. Recognise these
+        // as two complete paired paint states, not as arbitrary individual colours.
+        fun completeCard(outline: Int, surface: Int): Boolean {
+            fun edge(y: Int) = columns.count { x -> near(image.getRGB(x, y), outline, 14) } * 100 >= columns.size * 70
+            val edgeRows = 0..maxOf(2, h / 20)
+            if (!edgeRows.any(::edge) || !edgeRows.any { distance -> edge(h - 1 - distance) }) return false
+            // Each half must also be actual card surface. Work in proportions so this
+            // witness is independent of Playwright's physical screenshot scale.
+            fun cardFill(start: Int, end: Int): Boolean {
+                val rows = (start until end step maxOf(1, h / 40)).toList()
+                val matching = rows.sumOf { y -> columns.count { x -> near(image.getRGB(x, y), surface) } }
+                return matching * 100 >= rows.size * columns.size * 70
+            }
+            return cardFill(h / 8, h / 2) && cardFill(h / 2, h * 7 / 8)
         }
-        return cardFill(h / 8, h / 2) && cardFill(h / 2, h * 7 / 8)
+        return completeCard(0x343D52, 0x171E2D) || completeCard(0x424A5F, 0x272E3C)
     }
 
     @Test

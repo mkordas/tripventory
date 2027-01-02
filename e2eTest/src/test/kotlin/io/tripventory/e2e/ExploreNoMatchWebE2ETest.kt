@@ -193,8 +193,15 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
     fun `filter with no matching places offers clear filters`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
-        page.clickVisibleExploreTool("explore-filter-toggle")
-        page.locator("#explore-facet-country").clickComposeInMainList()
+        // The first result can appear before the real catalogue and toolbar canvas
+        // settle. Require the complete catalogue and painted controls, then prove
+        // the one physical filter click actually opened the panel.
+        assertThat(page.locator("#explore-counter-complete")).isVisible()
+        page.locator("#explore-filter-toggle").clickPaintedControl("main-scroll-list")
+        assertThat(page.locator("#explore-filter-bar")).isVisible()
+        val country = page.locator("#explore-facet-country")
+        country.scrollComposeInMainList(minimumStableMillis = 350L)
+        country.clickPaintedControl("main-scroll-list")
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()
         // The clear action moves Done after selection. Confirm the applied scope
