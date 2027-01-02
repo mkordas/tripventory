@@ -112,12 +112,63 @@ class FlightReverseRouteWebE2ETest : WebE2ESupport() {
         for ((label, code, name) in listOf(
                 Triple("Origin airport", "KRK", "KRK · Kraków John Paul II International Airport"),
                 Triple("Destination airport", "FRA", "FRA · Frankfurt Airport"))) {
-            page.fillCompose(label, code, inMainList = phone)
+            val field = page.locator(if (label == "Origin airport") "#origin-airport-field" else "#destination-airport-field")
+            val bottomInset = if (phone) 96.0 else 0.0
+            field.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+            if (!phone) {
+                // The destination is animated into the two-column row. The
+                // failure had real text FRA, but never mounted its suggestion.
+                // Admit the actual painted field, one press and genuine browser
+                // editable focus before sending one continuous keyboard query.
+                val focusField = field.prepareSeatedPaintedPress(paintReady = ::hasPaintedFlightLookupInput)
+                assertFlights()
+                focusField()
+                page.waitForCondition {
+                    !page.url().endsWith("#/flights") || page.evaluate(
+                        """() => {
+                            let target = document.activeElement;
+                            while (target?.shadowRoot?.activeElement) target = target.shadowRoot.activeElement;
+                            return Boolean(target?.isContentEditable ||
+                                target?.matches('input:not([readonly]):not([disabled]), textarea:not([readonly]):not([disabled])'));
+                        }""".trimIndent(),
+                    ) == true
+                }
+                assertFlights()
+            }
+            val lookup = page.waitForResponse({ response ->
+                val uri = java.net.URI.create(response.url())
+                response.request().method() == "GET" && uri.path == "/api/v1/airports" &&
+                    uri.rawQuery?.split('&')?.toSet() == setOf("query=$code", "limit=8")
+            }) {
+                if (phone) page.fillCompose(label, code, inMainList = true)
+                else {
+                    val native = field.evaluate("element => element instanceof HTMLInputElement") == true
+                    if (native) assertThat(field).hasValue("") else assertThat(field).hasText("")
+                    page.keyboard().type(code)
+                    if (native) assertThat(field).hasValue(code) else assertThat(field).hasText(code)
+                }
+            }
+            assertTrue(lookup.ok(), "Airport lookup must succeed for the requested $code")
+            val option = JsonParser.parseString(lookup.text()).asJsonArray.singleOrNull {
+                it.asJsonObject.get("iataCode")?.takeUnless { iata -> iata.isJsonNull }?.asString == code
+            }
+            assertEquals(name, "$code · ${requireNotNull(option) { "Lookup omitted exact airport $code" }.asJsonObject.get("name").asString}")
+            if (field.evaluate("element => element instanceof HTMLInputElement") == true) {
+                assertThat(field).hasValue(code)
+            } else {
+                assertThat(field).hasText(code)
+            }
             assertFlights()
+            // The real suggestion must appear after the matching response. The
+            // date field is the stable preceding sibling, as in the existing
+            // mobile airport-selection regression; no second text edit or tap.
+            page.locator("#departure-date-field").scrollComposeInMainList(
+                browserBottomInset = bottomInset, minimumStableMillis = 350L)
             val item = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
                 Page.GetByRoleOptions().setName(name))
-            if (phone) item.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
-            else page.selectAirportSuggestion(name)
+            item.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+            if (phone) item.tapComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+            else item.clickComposeInMainList(minimumStableMillis = 350L)
             item.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
             assertFlights()
             assertThat(page.getByLabel(label)).hasText(name)

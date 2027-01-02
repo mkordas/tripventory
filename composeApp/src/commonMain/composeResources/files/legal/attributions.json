@@ -170,6 +170,18 @@
       ]
     },
     {
+      "id": "liberation_serif_font",
+      "name": "Liberation Serif typeface",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://github.com/liberationfonts/liberation-fonts",
+      "attribution": "Digitized data copyright (c) 2010 Google Corporation. Copyright (c) 2012 Red Hat, Inc.",
+      "shownIn": [
+        "Airline names with serifs on drawn aircraft",
+        "docs/legal/LIBERATION_SERIF_FONT_LICENSE.txt"
+      ]
+    },
+    {
       "id": "country_native_fonts",
       "name": "Noto and Noto CJK country script subsets",
       "license": "SIL Open Font License 1.1",

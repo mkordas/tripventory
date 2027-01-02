@@ -5,6 +5,7 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextTravelFilm
 import io.tripventory.compose.countNounForm
+import io.tripventory.compose.aircraft.AircraftFlights
 import io.tripventory.compose.globe.GlobeArc
 import io.tripventory.compose.globe.GlobeFilmLayer
 import io.tripventory.compose.globe.GlobePulse
@@ -137,11 +138,47 @@ internal class TravelFilmScript(val film: TravelFilmData) {
 
     private fun traveller(beat: TravelFilmBeat, progress: Double, alpha: Float): GlobeTraveller? {
         val arc = arcs[beat.index] ?: return null
-        return GlobeTraveller(arc.at(progress), arc.direction(progress), travellerKind(beat.leg), alpha, route = arc.angle, type = beat.leg.aircraftType)
+        val aircraft = beat.leg.aircraft?.let(AircraftFlights::key)
+        return GlobeTraveller(arc.at(progress), if (aircraft != null) course(arc, progress) else arc.direction(progress),
+            travellerKind(beat.leg), alpha, route = arc.angle, aircraft = aircraft,
+            bank = if (aircraft != null) bank(arc, progress) else 0f, type = beat.leg.pictureAircraftType)
+    }
+
+    /** The nose comes round a corner of the route instead of snapping to the new course. On a great circle this is the course itself. */
+    private fun course(arc: GlobeArc, progress: Double): GlobeVector {
+        // The same way ahead and behind, so the course is exact at both ends.
+        val reach = minOf(COURSE_REACH, progress, 1 - progress)
+        if (reach <= 0) return arc.direction(progress)
+        var sum = arc.direction(progress).normalized()
+        for (i in 1..5) {
+            val share = i / 6.0
+            sum = sum + (arc.direction(progress - reach * share).normalized() + arc.direction(progress + reach * share).normalized()) * (1 - share)
+        }
+        return sum.normalized()
+    }
+
+    /**
+     * An aircraft leans into the bends of a route that leads around closed airspace. A great circle has none. Such a route has sharp corners,
+     * so nearby ones count in proportion to their distance: the wings start to tilt before a corner and come back after it.
+     */
+    private fun bank(arc: GlobeArc, progress: Double): Float {
+        val up = arc.at(progress).normalized()
+        var bend = 0.0
+        var from = arc.direction((progress - BANK_REACH).coerceIn(0.0, 1.0))
+        for (i in 1..BANK_STEPS) {
+            val share = 2.0 * i / BANK_STEPS - 1
+            val to = arc.direction((progress + share * BANK_REACH).coerceIn(0.0, 1.0))
+            bend += atan2((from cross to) dot up, from dot to) * (1 - kotlin.math.abs(share - 1.0 / BANK_STEPS))
+            from = to
+        }
+        // Level at both ends, where a turn on the spot may follow.
+        val open = (progress * (1 - progress) / 0.12).coerceIn(0.0, 1.0)
+        val lean = bend * 180 / PI * 0.8
+        return (lean / (1 + kotlin.math.abs(lean) / MOST_BANK) * open).toFloat()
     }
 
     /** Every vehicle of the film, for loading its pictures before the first frame. */
-    val vehicles: Set<Pair<GlobeTravellerKind, String?>> get() = film.legs.mapTo(LinkedHashSet()) { travellerKind(it) to it.aircraftType }
+    val vehicles: Set<Pair<GlobeTravellerKind, String?>> get() = film.legs.mapTo(LinkedHashSet()) { travellerKind(it) to it.pictureAircraftType }
 
     private fun travellerKind(leg: TravelFilmLeg): GlobeTravellerKind = when (leg.kind) {
         TravelFilmKind.FLIGHT -> when (leg.drawnCraft) {
@@ -161,7 +198,7 @@ internal class TravelFilmScript(val film: TravelFilmData) {
     }
 
     /** The rotor depends only on the moment, so the preview and the file show the same blades. */
-    private fun GlobeTraveller.turning(micros: Long) = if (kind == GlobeTravellerKind.HELICOPTER) copy(rotor = (micros / 1e6 * ROTOR_TURNS % 1.0 * 2 * PI).toFloat()) else this
+    private fun GlobeTraveller.turning(micros: Long) = if (kind == GlobeTravellerKind.HELICOPTER || aircraft != null) copy(rotor = (micros / 1e6 * ROTOR_TURNS % 1.0 * 2 * PI).toFloat()) else this
 
     private fun travellerAt(beat: TravelFilmBeat, micros: Long): GlobeTraveller? {
         if (micros < beat.endMicros) return traveller(beat, TravelFilmCamera.progress(beat, micros), 1f)
@@ -171,12 +208,14 @@ internal class TravelFilmScript(val film: TravelFilmData) {
         if (next == null) return here?.copy(alpha = (1 - since / 350_000f).coerceIn(0f, 1f))
         val gap = (next.startMicros - beat.endMicros).toFloat()
         val there = traveller(next, 0.0, 1f)
-        if (here != null && there != null && here.kind == there.kind && here.type == there.type && GlobeVector.angle(here.position, there.position) < SAME_PLACE) {
+        if (here != null && there != null && here.kind == there.kind && here.type == there.type &&
+            here.aircraft == there.aircraft && GlobeVector.angle(here.position, there.position) < SAME_PLACE) {
             // The same vehicle turns on the spot towards its next route.
             val up = here.position.normalized()
             val angle = atan2((here.direction cross there.direction) dot up, here.direction dot there.direction)
             val t = since / gap
-            return here.copy(direction = GlobeVector.rotate(here.direction, up, angle * (t * t * (3 - 2 * t))))
+            val lean = if (here.aircraft != null) sin(PI * t) * (angle * 16).coerceIn(-MOST_BANK, MOST_BANK) else 0.0
+            return here.copy(direction = GlobeVector.rotate(here.direction, up, angle * (t * t * (3 - 2 * t))), bank = lean.toFloat())
         }
         // Different places or vehicles are never joined by a movement: one leaves, the other appears.
         val fade = minOf(gap / 2, 120_000f)
@@ -273,6 +312,12 @@ internal class TravelFilmScript(val film: TravelFilmData) {
     val closeUp: GlobeVector? get() = camera.finalePose.takeIf { it.range < 1.0 }?.target
 
     private companion object {
+        /** Degrees. */
+        const val MOST_BANK = 22.0
+        /** Share of the route on either side that decides how far an aircraft leans. */
+        const val BANK_REACH = 0.25
+        const val BANK_STEPS = 24
+        const val COURSE_REACH = 0.12
         const val ROTOR_TURNS = 2.3
         const val PULSE_MICROS = 480_000f
         /** About three kilometres. */

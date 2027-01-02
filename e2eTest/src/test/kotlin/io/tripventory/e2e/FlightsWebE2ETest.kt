@@ -1523,12 +1523,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.addInitScript("localStorage.setItem('tripventory.ui.language', 'de')")
         page.navigate("$webBaseUrl/#/flights")
         page.getByText("Meine Flüge", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.waitForReadyFlightHistory(java.util.regex.Pattern.compile("^1 Flug$"))
         page.locator("#open-flight-editor").waitFor()
         page.locator("#flight-filter-search").waitFor()
-        // The filters live in the lazy main list. Settle within that viewport before
-        // clicking once; the browser-window bounds alone do not prove an unoccluded target.
-        page.locator("#flight-filter-toggle").clickComposeInMainList()
-        page.locator("#flight-filter-year").scrollComposeInMainList()
+        val toggle = page.locator("#flight-filter-toggle")
+        val year = page.locator("#flight-filter-year")
+        assertThat(toggle).hasText("Filter")
+        assertThat(year).hasCount(0)
+        // The failing trace clicked a settled semantic Filter box and opened
+        // LO3004 instead. Require the actual outlined label, then one physical
+        // seated press that cannot reframe or move the pointer before down/up.
+        val pressFilter = toggle.prepareSeatedPaintedPress(paintReady = ::hasPaintedFlightFilterToggle)
+        assertTrue(page.url().endsWith("#/flights"), "Filter admission must remain in Flights")
+        pressFilter()
+        page.waitForCondition { !page.url().endsWith("#/flights") || year.isVisible }
+        assertTrue(page.url().endsWith("#/flights"), "Opening Filter must not open the saved flight")
+        year.scrollComposeInMainList()
+        assertThat(year).isVisible()
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 320)
     }
 
@@ -1724,7 +1735,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     /** Opens a flight from the list, going back to the list first when a flight page is open. */
     private fun openFlight(number: String, polish: Boolean = false) {
-        if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickCompose()
+        // The button scrolls with the page; settle its real frame before clicking.
+        if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/flights") }
         if (polish) page.waitForReadyFlightHistory(java.util.regex.Pattern.compile("[0-9]+ (lot|loty|lotów)"))
         else page.waitForReadyFlightHistory()
