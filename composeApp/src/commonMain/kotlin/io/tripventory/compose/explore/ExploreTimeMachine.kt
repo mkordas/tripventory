@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
@@ -62,11 +61,11 @@ internal fun ExploreTimeMachineToggle(
             )
         }
     } else {
-        FilterChip(
+        ExplorePill(
             selected = active,
             onClick = onToggle,
-            label = { Text(label) },
-            modifier = modifier.heightIn(min = 48.dp).testTag("explore-time-machine-toggle"),
+            label = label,
+            modifier = modifier.testTag("explore-time-machine-toggle"),
         )
     }
 }

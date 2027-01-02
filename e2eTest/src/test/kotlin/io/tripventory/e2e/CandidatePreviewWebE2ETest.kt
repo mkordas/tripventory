@@ -73,9 +73,31 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         // The photo contract is independent of the map viewport. Use the public global list
         // instead of trying to scroll a nested desktop result pane via the outer map gutter.
-        // Geometry alone can be ahead of the actual canvas. Sample the painted toggle.
-        page.locator("#explore-toggle-map").scrollComposeInMainList(minimumStableMillis = 350L)
-        page.locator("#explore-toggle-map").clickPaintedControl("main-scroll-list")
+        val fullListToggle = page.locator("#explore-toggle-map")
+        fullListToggle.waitFor()
+        assertThat(fullListToggle).containsText("Full list")
+        // A late offline receipt shifted the real pill down 88px and the old
+        // coordinate focused the native search instead. Its stale crop had
+        // zero bright label pixels, versus 99 in the actual dark pill.
+        val openFullList = fullListToggle.prepareSeatedPaintedPress(allowStableNotice = true, fullCssFrames = true) { image ->
+            val w = image.width; val h = image.height
+            val xs = w / 5 until w * 4 / 5
+            val ys = h / 4 until h * 3 / 4
+            val rows = ys.map { y -> xs.count { x ->
+                val rgb = image.getRGB(x, y)
+                minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145
+            } }
+            val fill = ys.sumOf { y -> xs.count { x ->
+                val rgb = image.getRGB(x, y)
+                listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((0x202A3C shr shift) and 255)) <= 16
+                }
+            } }
+            val area = xs.count() * ys.count()
+            area > 0 && rows.count { it >= 3 } >= 6 && rows.sum() >= 50 &&
+                rows.none { it > w / 2 } && fill * 100 >= 55 * area
+        }
+        openFullList()
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
@@ -138,7 +160,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val scorePath = "**/api/v1/explore/editorial-sights"
         var initialScores: Route? = null
         var scoreRequests = 0
-        var geometryRequests = 0
+        val geometryRequests = mutableListOf<com.microsoft.playwright.Request>()
+        val geometryResponses = mutableMapOf<com.microsoft.playwright.Request, Int>()
         var injectedScoreUrl: String? = null
         var handledInjectedDiagnostic = false
         val expectedScoreDiagnostic = Consumer<ConsoleMessage> { message ->
@@ -158,7 +181,13 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         }
         page.onConsoleMessage(expectedScoreDiagnostic)
         page.onRequest { request ->
-            if (request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) geometryRequests++
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) geometryRequests += request
+        }
+        page.onResponse { response ->
+            val request = response.request()
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) {
+                geometryResponses[request] = response.status()
+            }
         }
         page.route(scorePath) { route ->
             if (++scoreRequests == 1) initialScores = route else route.resume()
@@ -169,11 +198,12 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             map.waitFor()
             page.locator("#explore-sight-map").waitFor()
             page.waitForCondition { initialScores != null }
-            page.locator("#explore-filter-toggle").clickComposeInMainList()
+            page.clickVisibleExploreTool("explore-filter-toggle")
             val loading = page.locator("#editorial-sights-loading")
             val retry = page.locator("#editorial-sights-retry")
             assertThat(loading).isVisible()
-            val loadedGeometry = geometryRequests
+            page.waitForCondition { geometryResponses.isNotEmpty() && geometryRequests.all { it in geometryResponses } }
+            val loadedGeometry = geometryRequests.size
             val failedRequest = checkNotNull(initialScores)
             val failedUrl = failedRequest.request().url()
             injectedScoreUrl = failedUrl
@@ -194,7 +224,17 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(retry).hasCount(0)
             assertThat(loading).hasCount(0)
             assertEquals(2, scoreRequests)
-            assertEquals(loadedGeometry, geometryRequests, "Score retry must not reload the geometry snapshot")
+            // App startup independently revalidates the public place catalogue after 10 s.
+            // A conditional 304 preserves the edition; never accept another full snapshot.
+            page.waitForCondition { geometryRequests.drop(loadedGeometry).all { it in geometryResponses } }
+            val additional = geometryRequests.drop(loadedGeometry)
+            check(additional.size <= 1) { "Unexpected repeated geometry requests while retrying scores" }
+            for (request in additional) {
+                check(!request.headerValue("if-none-match").isNullOrBlank()) {
+                    "Score retry must not request an unconditional geometry snapshot"
+                }
+                assertEquals(304, geometryResponses[request], "Score retry must not reload the geometry snapshot")
+            }
 
             val search = page.locator("#explore-omni-search")
             // This helper clicks the actual Compose field and waits for the backing input to
@@ -253,7 +293,10 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     fun `official sites can be compared and filtered by exact score in normal Explore`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.locator("[id^='explore-result-']").first().waitFor()
+        assertThat(page.locator("#explore-counter-complete")).isVisible()
+        page.locator("#explore-filter-toggle").clickPaintedControl("main-scroll-list")
+        assertThat(page.locator("#explore-filter-bar")).isVisible()
         page.locator("#editorial-sights-loading").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val tools = page.locator("#canonical-score-tools")
         tools.waitFor()
@@ -330,7 +373,9 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             // via its canvas filter control first, then require a visible,
             // actionable native input. Playwright clicks the real browser input
             // rather than clicking a hidden stale rectangle or injecting focus.
-            page.locator("#explore-filter-toggle").scrollComposeInMainList(verticalInset = 96.0, minimumStableMillis = 350L)
+            // The split panel pins its toolbar near the top. Require the whole
+            // actual control, not an impossible inset below a fixed toolbar.
+            page.locator("#explore-filter-toggle").scrollComposeInMainList(verticalInset = 0.0, minimumStableMillis = 350L)
             assertThat(search).isVisible()
             page.waitForCondition {
                 val input = search.boundingBox()
@@ -472,11 +517,12 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             if (phone) {
                 val viewportHeight = checkNotNull(page.viewportSize()).height
                 val nav = page.locator("#navigation-explore")
-                val methodHeight = checkNotNull(explanation.boundingBox()).height
                 val close = details.locator("#candidate-preview-detail-close")
-                // Frame the end of the card, not an arbitrary top band that a short list cannot reach.
+                // Frame the actual close action above navigation. The following
+                // assertions separately require the whole method and comparison.
                 close.scrollComposeIntoView(
-                    bottomInset = viewportHeight - checkNotNull(nav.boundingBox()).y + 2 * methodHeight,
+                    bottomInset = viewportHeight - checkNotNull(nav.boundingBox()).y,
+                    minimumStableMillis = 350L,
                 )
                 val method = checkNotNull(explanation.boundingBox())
                 val compare = checkNotNull(details.locator("#candidate-preview-compare-select").boundingBox())
@@ -507,16 +553,43 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
                 val nav = page.locator("#navigation-explore")
                 val navY = checkNotNull(nav.boundingBox()).y
                 val height = checkNotNull(page.viewportSize()).height
-                profile.scrollComposeIntoView(bottomInset = height - navY)
-                val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-                val bottom = minOf(viewport.y + viewport.height, checkNotNull(nav.boundingBox()).y)
-                for (visible in listOf(roundedTotal, rounding)) {
-                    val bounds = checkNotNull(visible.boundingBox())
-                    org.junit.jupiter.api.Assertions.assertTrue(
-                        bounds.height > 0 && bounds.y >= viewport.y - 1 && bounds.y + bounds.height <= bottom + 1,
-                        "Rounded score and expanded explanation must both be in the actual viewport above navigation",
-                    )
-                }
+                // Expanded profile exceeds the phone viewport. Frame the actual
+                // header, not its oversized parent, and measure both texts with
+                // the pane and navigation in the same settled browser frame.
+                roundedTotal.scrollComposeInMainList(browserBottomInset = height - navY, minimumStableMillis = 350L)
+                val controls = roundedTotal.or(rounding).or(nav).or(page.locator("#main-scroll-list"))
+                val fits = controls.evaluateAll("""nodes => new Promise(resolve => {
+                    const end = performance.now() + 15000;
+                    let previous, since;
+                    function sample(now) {
+                        if (now >= end) return resolve(false);
+                        const pane = nodes.find(n => n.id === 'main-scroll-list');
+                        const nav = nodes.find(n => n.id === 'navigation-explore');
+                        const texts = nodes.filter(n => n !== pane && n !== nav);
+                        if (nodes.length === 4 && pane && nav && texts.length === 2 &&
+                            nodes.every(n => n.isConnected && n.getClientRects().length > 0 &&
+                                getComputedStyle(n).visibility === 'visible')) {
+                            const rects = nodes.map(n => n.getBoundingClientRect());
+                            const frame = pane.getBoundingClientRect();
+                            const bottom = Math.min(frame.bottom, nav.getBoundingClientRect().top);
+                            if (texts.every(n => {
+                                const b = n.getBoundingClientRect();
+                                return b.height > 0 && b.width > 0 && b.top >= Math.max(0, frame.top) - 1 &&
+                                    b.bottom <= Math.min(innerHeight, bottom) + 1 &&
+                                    b.left >= Math.max(0, frame.left) - 1 && b.right <= Math.min(innerWidth, frame.right) + 1;
+                            })) {
+                                const box = rects.flatMap(b => [b.x,b.y,b.width,b.height]);
+                                if (!previous || box.some((v,i) => Math.abs(v - previous[i]) >= 1)) {
+                                    previous = box; since = now;
+                                } else if (now - since >= 350) return resolve(true);
+                            } else previous = null;
+                        } else previous = null;
+                        requestAnimationFrame(sample);
+                    }
+                    requestAnimationFrame(sample);
+                })""") == true
+                org.junit.jupiter.api.Assertions.assertTrue(fits,
+                    "Rounded score and expanded explanation must both be in the actual viewport above navigation")
             } else {
                 profile.getByText("Synthetic fixture.").scrollComposeIntoView(bottomInset = 24.0)
             }
@@ -547,14 +620,36 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val map = page.locator("#explore-map-screen")
         map.waitFor()
         if (map.locator("#explore-phone-toolbar").isVisible) {
+            val exploreUrl = page.url()
+            check(exploreUrl.substringAfter('#') in setOf("/explore", "/explore/map"))
             val controls = map.locator("#explore-phone-filter-sheet-controls")
             if (!controls.isVisible) {
-                val filters = map.locator("#explore-filter-toggle")
-                if (touch) filters.tapComposeInMainList() else filters.clickComposeInMainList()
+                // The semantics can settle before the phone's painted toolbar reflows.
+                // Require the actual button pixels and its enclosing toolbar to agree
+                // before sending one real touch; a missed tap previously opened Settings.
+                val filter = map.locator("#explore-phone-toolbar").locator("#explore-filter-toggle")
+                val box = filter.requireStablePaintedBounds(verticalInset = 0.0, containerId = "explore-phone-toolbar")
+                check(page.url() == exploreUrl) { "Explore route changed before the filter action" }
+                if (touch) page.touchscreen().tap(box.x + box.width / 2.0, box.y + box.height / 2.0)
+                else page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
             }
             assertThat(controls).isVisible()
+            check(page.url() == exploreUrl) { "Filter action must stay in Explore" }
+            val toolbarAction = controls.locator("#explore-candidate-preview-toggle")
+            toolbarAction.scrollComposeInMainList(minimumStableMillis = 350L)
+            val action = toolbarAction.requireStablePaintedBounds(verticalInset = 0.0)
+            check(page.url() == exploreUrl) { "Explore route changed before the preview action" }
+            if (touch) page.touchscreen().tap(action.x + action.width / 2.0, action.y + action.height / 2.0)
+            else page.mouse().click(action.x + action.width / 2.0, action.y + action.height / 2.0)
+        } else {
+            // The first loading frame can retain a previous toolbar geometry. The real
+            // catalogue counter and painted button must both settle before one physical click.
+            assertThat(page.locator("#explore-counter-complete")).isVisible()
+            val button = map.locator("#explore-candidate-preview-toggle")
+            check(button.isEnabled())
+            val action = button.requireStablePaintedBounds(verticalInset = 0.0)
+            if (touch) page.touchscreen().tap(action.x + action.width / 2.0, action.y + action.height / 2.0)
+            else page.mouse().click(action.x + action.width / 2.0, action.y + action.height / 2.0)
         }
-        val toolbarAction = map.locator("#explore-candidate-preview-toggle")
-        if (touch) toolbarAction.tapComposeInMainList() else toolbarAction.clickComposeInMainList()
     }
 }

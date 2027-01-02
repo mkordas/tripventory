@@ -19,7 +19,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/map")
         // The initial map shell can shift as the published catalogue replaces its loading state.
         page.locator("[id^='explore-result-']").first().waitFor()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.clickVisibleExploreTool("explore-filter-toggle")
         page.locator("#explore-facet-country").clickComposeInMainList()
         val picker = page.locator("#explore-facet-picker-country")
         assertThat(picker).isVisible()
@@ -79,11 +79,21 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         openMissingWorldIconsOnMap()
         // Establish a real non-top map offset before switching via the external hash.
         val toolbar = page.locator("#explore-phone-toolbar")
-        // Frame the map toolbar as test setup; the handoff does not promise a
-        // particular inherited scroll offset before the external deep link.
-        toolbar.scrollComposeInMainList(minimumStableMillis = 350L)
-        assertThat(toolbar).isVisible()
         val mapList = page.locator("#main-scroll-list")
+        toolbar.waitFor()
+        mapList.waitFor()
+        fun toolbarFramed(): Boolean {
+            val viewport = mapList.boundingBox() ?: return false
+            val bounds = toolbar.boundingBox() ?: return false
+            return bounds.height >= 47.0 && bounds.width > 0.0 &&
+                bounds.y >= viewport.y - 1.0 && bounds.y + bounds.height <= viewport.y + viewport.height
+        }
+        // This is geometry-only setup, not a pointer click. If the toolbar is
+        // already fully framed, do not demand another stable-animation interval
+        // merely to establish a later real scroll. Still frame if necessary.
+        if (!toolbarFramed()) toolbar.scrollComposeInMainList()
+        page.waitForCondition { toolbarFramed() }
+        assertThat(toolbar).isVisible()
         val mapViewport = checkNotNull(mapList.boundingBox())
         val toolbarAtTop = checkNotNull(toolbar.boundingBox())
         assertTrue(toolbarAtTop.y >= mapViewport.y - 1.0 &&
@@ -326,8 +336,16 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     private fun openEmptyCountrySearch() {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
-        page.locator("#explore-facet-country").clickComposeInMainList()
+        // This scenario exercises a country search over the complete catalogue,
+        // not an intermediate loading shell. Keep a single real click and require
+        // the expanded panel before attempting the search.
+        assertThat(page.locator("#explore-counter-complete")).isVisible()
+        page.locator("#explore-filter-toggle").clickPaintedControl("main-scroll-list")
+        assertThat(page.locator("#explore-filter-bar")).isVisible()
+        // The newly expanded filter panel can move the country chip after its semantics appear.
+        val country = page.locator("#explore-facet-country")
+        country.scrollComposeInMainList(minimumStableMillis = 350L)
+        country.clickPaintedControl("main-scroll-list")
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()
         page.fillCompose("Find an option", "no-matching-country-000", testTagOverride = "explore-facet-search")
@@ -344,6 +362,10 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         // Do not refocus via fillCompose: the clear action must return keyboard input itself.
         // Send one real input event so the Compose canvas bridge cannot reorder a synthetic zero-delay key burst.
         page.keyboard().insertText("France")
+        // Wait for the filtered lazy list to replace its previous rows before checking the country ID.
+        page.locator("[id^='explore-filter-country-']").filter(
+            com.microsoft.playwright.Locator.FilterOptions().setHasText("France")
+        ).first().waitFor()
         assertThat(page.locator("#explore-filter-country-FRA")).isVisible()
         assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
         page.locator("#explore-facet-done").clickComposeInMainList()
@@ -372,13 +394,11 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         val summary = page.locator("#explore-compact-filter-summary")
         assertThat(summary).containsText("World Icons")
         assertThat(summary).containsText("Not been")
-        // The collection handoff can retain the Compose scroll position on a phone.
-        // Frame the visible toolbar first: Playwright cannot scroll the clipped HTML
-        // overlay back into the Compose viewport on its own.
-        page.locator("#explore-search-placeholder").scrollComposeInMainList()
+        // The placeholder is decorative and can be replaced when the editor gains focus.
+        // Settle and enter the actual text field in the Compose scroll viewport.
         val search = page.locator("#explore-omni-search")
+        page.fillCompose("Search sights and UNESCO places", "Colosseum", testTagOverride = "explore-omni-search", inMainList = true)
         assertThat(search).isVisible()
-        page.fillCompose("Search sights and UNESCO places", "Colosseum", testTagOverride = "explore-omni-search")
         assertThat(search).hasValue("Colosseum")
         val searchClear = page.locator("#explore-search-clear")
         assertThat(searchClear).isVisible()
@@ -391,8 +411,8 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     }
 
     private fun openMissingWorldIconsOnMap() {
-        // The map no longer has a Collections tab. Use the real Overview disclosure.
-        // The separate One Away scenario exercises the legacy external-hash anchor.
+        // World Collections now lives in Overview, not a local Explore tab.
+        // Use the real navigation and disclosure; One Away separately exercises the legacy link.
         page.navigate("$webBaseUrl/#/explore")
         assertThat(page.locator("#explore-map-screen")).isVisible()
         assertThat(page.locator("[id^=explore-tab-]")).hasCount(0)
@@ -418,6 +438,9 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         } finally {
             page.unroute(membersPath)
         }
+        assertThat(page.locator("#explore-map-screen")).hasCount(0)
+        assertThat(page.locator("#explore-hub")).hasCount(1)
+        assertThat(page.locator("#explore-world-collections-title")).isVisible()
         assertEquals(1, memberCounts.distinct().size, "Last-member shelf changed during navigation")
         val shelf = page.locator("#explore-last-members")
         if (memberCounts.first() == 0) {
@@ -431,8 +454,8 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
         assertThat(page.locator("#explore-sets-loading")).hasCount(0)
 
-        // The disclosure does not schedule an unrelated deep-link scroll. Frame the exact
-        // World Icons button after all the independent loads and its actual shelf state settle.
+        // Normal Overview has no legacy anchor scroll. Frame the exact World Icons button
+        // after all independent loads and its actual shelf state settle.
         val mobileNav = page.locator("#main-bottom-navigation")
         val navTop = if (mobileNav.count() == 1) mobileNav.boundingBox()?.y else null
         val bottomInset = navTop?.let { requireNotNull(page.viewportSize()).height - it + 8.0 } ?: 0.0
@@ -467,7 +490,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     fun `World Icons missing handoff opens the Atlas with public filters`() = withFailureArtifact {
         openMissingWorldIconsOnMap()
         assertThat(page.locator("#explore-map-screen")).isVisible()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.locator("#explore-filter-toggle").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(page.locator("#explore-facet-status")).containsText("Not been")
         val set = page.locator("#explore-facet-set")
         assertThat(set).containsText("1")

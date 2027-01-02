@@ -4,11 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -73,7 +71,6 @@ internal fun ExploreLayers(
     cityLayerVisible: Boolean,
     onToggleCities: (Boolean) -> Unit,
     densityVisible: Boolean,
-    zoom: Int,
     onToggleDensity: (Boolean) -> Unit,
     airportCount: Int?,
     airportLayerVisible: Boolean,
@@ -84,32 +81,30 @@ internal fun ExploreLayers(
 ) {
     val strings = LocalUiStrings.current
     val label = strings.text(UiTextWorld.EXPLORE_LAYER_CITIES)
-    FilterChip(
+    ExplorePill(
         selected = cityLayerVisible,
         onClick = { onToggleCities(!cityLayerVisible) },
-        label = { Text(if (cityLayerVisible && cityCount != null) "$label · $cityCount" else label) },
-        modifier = modifier.heightIn(min = 48.dp).testTag("explore-layer-cities"),
+        label = if (cityLayerVisible && cityCount != null) "$label · $cityCount" else label,
+        modifier = modifier.testTag("explore-layer-cities"),
     )
-    FilterChip(
+    ExplorePill(
         selected = densityVisible,
         onClick = { onToggleDensity(!densityVisible) },
-        label = { Text(strings.text(UiTextWorld.EXPLORE_LAYER_DENSITY, zoom)) },
-        modifier = modifier.heightIn(min = 48.dp).testTag("explore-layer-density"),
+        label = strings.text(UiTextWorld.EXPLORE_LAYER_DENSITY_NAME),
+        modifier = modifier.testTag("explore-layer-density"),
     )
     val airportLabel = strings.text(UiTextWorld.EXPLORE_LAYER_AIRPORTS)
-    FilterChip(
+    ExplorePill(
         selected = airportLayerVisible,
         onClick = { onToggleAirports(!airportLayerVisible) },
-        label = {
-            Text(when {
-                !airportLayerVisible -> airportLabel
-                airportCount != null -> "$airportLabel · $airportCount"
-                airportLoading -> "$airportLabel · ${strings.text(io.tripventory.compose.UiText.STATE_LOADING)}"
-                airportUnavailable -> strings.text(UiTextWorld.EXPLORE_LAYER_AIRPORTS_UNAVAILABLE)
-                else -> airportLabel
-            })
+        label = when {
+            !airportLayerVisible -> airportLabel
+            airportCount != null -> "$airportLabel · $airportCount"
+            airportLoading -> "$airportLabel · ${strings.text(io.tripventory.compose.UiText.STATE_LOADING)}"
+            airportUnavailable -> strings.text(UiTextWorld.EXPLORE_LAYER_AIRPORTS_UNAVAILABLE)
+            else -> airportLabel
         },
-        modifier = modifier.heightIn(min = 48.dp).testTag("explore-layer-airports"),
+        modifier = modifier.testTag("explore-layer-airports"),
     )
 }
 

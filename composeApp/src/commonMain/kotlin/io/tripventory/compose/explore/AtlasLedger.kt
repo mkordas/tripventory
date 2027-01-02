@@ -55,7 +55,7 @@ import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.ExplorePlaceArt as PlaceArt
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.OfflineOrStaleNotice
 import io.tripventory.compose.common.RetryState
@@ -112,15 +112,16 @@ internal fun AtlasLedger(
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    val uiState by viewModel.uiState.collectAsState()
+    val rawUiState by viewModel.uiState.collectAsState()
 
     val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
         sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
     }
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
+    val uiState = remember(rawUiState, exploreSnapshot) { rawUiState.withVisibleExploreSnapshot(exploreSnapshot) }
     var storeInitialized by remember(exploreStore) { mutableStateOf(false) }
     LaunchedEffect(exploreSnapshot, storeInitialized) {
-        if (storeInitialized) {
+        if (storeInitialized || exploreSnapshot.freshness == ExploreFreshness.AUTHORIZATION_DENIED) {
             viewModel.updateExploreSnapshot(exploreSnapshot)
         }
     }
@@ -220,6 +221,10 @@ internal fun AtlasLedger(
             uiState.catalogue == null && (uiState.catalogueError != null || uiState.catalogueOffline) -> RetryState(
                 error = UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
                 onRetry = retryCatalogue,
+            )
+            uiState.stateSnapshot.freshness == ExploreFreshness.AUTHORIZATION_DENIED -> RetryState(
+                error = UserFacingError(strings.text(UiTextWorld.EXPLORE_STATE_ACCESS_UNAVAILABLE)),
+                onRetry = { scope.launch { exploreStore.refresh() } },
             )
             !uiState.stateKnown -> LoadingState(tag = "explore-ledger-loading")
             else -> BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {

@@ -1,7 +1,5 @@
 package io.tripventory.compose.explore
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,15 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,18 +20,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -91,58 +82,21 @@ internal fun ExploreFilterToggle(
     val label = strings.text(UiTextWorld.EXPLORE_FILTERS)
     val active = expanded || activeCount > 0
     if (compact) {
-        val description = if (activeCount > 0) "$label · $activeCount" else label
-        val chipShape = MaterialTheme.shapes.small
-        Surface(
-            shape = chipShape,
-            color = if (active) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
-            border = BorderStroke(
-                1.dp,
-                if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                else MaterialTheme.colorScheme.outlineVariant,
-            ),
-            modifier = modifier
-                .heightIn(min = 48.dp)
-                .widthIn(min = 48.dp)
-                .clip(chipShape)
-                .semantics {
-                    contentDescription = description
-                    selected = active
-                }
-                .clickable(role = Role.Button, onClick = onToggle)
-                .testTag("explore-filter-toggle"),
-        ) {
-            Box(
-                modifier = Modifier.padding(horizontal = if (activeCount > 0) 10.dp else 0.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        imageVector = TripventoryIcons.Tune,
-                        contentDescription = null,
-                        tint = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    if (activeCount > 0) {
-                        Text(
-                            text = activeCount.toString(),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        )
-                    }
-                }
-            }
-        }
-    } else {
-        FilterChip(
+        ExploreToolButton(
+            icon = TripventoryIcons.Tune,
+            label = if (activeCount > 0) "$label · $activeCount" else label,
             selected = active,
             onClick = onToggle,
-            label = { Text(if (activeCount > 0) "$label · $activeCount" else label) },
-            modifier = modifier.heightIn(min = 48.dp).testTag("explore-filter-toggle"),
+            count = activeCount,
+            modifier = modifier.testTag("explore-filter-toggle"),
+        )
+    } else {
+        ExplorePill(
+            selected = active,
+            onClick = onToggle,
+            label = if (activeCount > 0) "$label · $activeCount" else label,
+            icon = TripventoryIcons.Tune,
+            modifier = modifier.testTag("explore-filter-toggle"),
         )
     }
 }
@@ -151,7 +105,6 @@ internal fun ExploreFilterToggle(
  * Overlapping public facets for the Living Atlas. The union of each facet's selections is shown once;
  * UNESCO remains in its shared dedicated bar so clearing it never clears unrelated criteria.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ExploreFilterBar(
     catalogue: ExploreCatalogue?,
@@ -193,15 +146,8 @@ internal fun ExploreFilterBar(
         group = if (group == facet) null else facet
     }
 
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = modifier.fillMaxWidth().testTag("explore-filter-bar"),
-    ) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+    Box(modifier.fillMaxWidth().testTag("explore-filter-bar")) {
+        ExplorePillRow {
             if (filter != ExploreFilter()) {
                 TextButton(
                     onClick = {
@@ -222,11 +168,11 @@ internal fun ExploreFilterBar(
                 if (facet == ExploreFacet.STATUS || available || count > 0) {
                     val label = strings.text(facet.labelKey)
                     val status = if (facet == ExploreFacet.STATUS && available) strings.text(filter.status.label()) else null
-                    FilterChip(
+                    ExplorePill(
                         selected = status != null || count > 0,
                         onClick = { open(facet) },
-                        label = { Text(status ?: if (count > 0) "$label · $count" else label) },
-                        modifier = Modifier.focusRequester(facetFocus.getValue(facet)).heightIn(min = 48.dp)
+                        label = status ?: if (count > 0) "$label · $count" else label,
+                        modifier = Modifier.focusRequester(facetFocus.getValue(facet))
                             .testTag("explore-facet-${facet.tag}"),
                     )
                 }

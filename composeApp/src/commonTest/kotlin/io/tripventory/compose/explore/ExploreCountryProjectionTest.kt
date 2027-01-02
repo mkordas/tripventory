@@ -19,19 +19,19 @@ class ExploreCountryProjectionTest {
     private fun progress(key: String) = CountryProgressDto(
         visitedCount = 1,
         categoryProgress = listOf(CountryCategoryProgressDto("UN_MEMBER_STATE", "n", "d", 1, 1, true)),
-        countries = listOf(CountryItemDto(geoEntityId = key, name = key, mapKey = key,
+        countries = listOf(CountryItemDto(geoEntityId = key, name = key, mapKey = key, isoAlpha3 = key,
             categoryCodes = listOf("UN_MEMBER_STATE"), visited = true)),
     )
 
     @Test
-    fun definitiveCountryDenialRejectsHeldOlderReadAndDoesNotResurrectMapHighlights() = runTest {
+    fun definitiveCountryDenialRejectsHeldOlderReadAndDoesNotResurrectMapCountries() = runTest {
         for (status in listOf(401, 403)) {
             val settings = MapSettings()
             val cache = OfflineReadCache(settings, "traveller-$status")
             val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
             val prior = requireNotNull(refreshExploreCountryProjection(cache) { progress("PL") })
             fun render() = ExploreUiState().withCountryProjection(prior.visible(cache, exploreCountryProjectionKeys))
-            assertEquals(setOf("PL"), render().visitedCountryKeys)
+            assertEquals(setOf("PL"), render().countryNamesByIso3.keys)
 
             val entered = CompletableDeferred<Unit>()
             val release = CompletableDeferred<Unit>()
@@ -45,7 +45,7 @@ class ExploreCountryProjectionTest {
             entered.await()
             assertNull(refreshExploreCountryProjection(cache) { throw ApiCallException(status, "denied") })
             assertTrue(cache.privateReadDenied(key))
-            assertTrue(render().visitedCountryKeys.isEmpty())
+            assertTrue(render().countryNamesByIso3.keys.isEmpty())
             assertEquals(AtlasTerritoryOptions(), render().territoryOptions)
             assertNull(cachedExploreCountryProjection(OfflineReadCache(settings, "traveller-$status")))
 
@@ -55,7 +55,7 @@ class ExploreCountryProjectionTest {
             assertNull(prior.visible(cache, exploreCountryProjectionKeys))
             assertEquals(setOf("DE"), ExploreUiState().withCountryProjection(
                 fresh.visible(cache, exploreCountryProjectionKeys)
-            ).visitedCountryKeys)
+            ).countryNamesByIso3.keys)
             assertEquals(progress("DE"), cachedExploreCountryProjection(cache)?.visible(cache, exploreCountryProjectionKeys))
         }
     }

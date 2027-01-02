@@ -11,6 +11,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.explore.EvidenceReturnContext
 import io.tripventory.compose.explore.EvidenceReturnMemory
@@ -54,7 +55,8 @@ internal fun rememberPlaceContentRenderer(
     onQuickCaptureHandled: () -> Unit,
     onCheckInEntity: (String) -> Unit,
     searchEditorObscured: Boolean,
-    isExploreMapPhone: Boolean,
+    isExploreMap: Boolean,
+    expandedLayout: Boolean,
     onQuickCapture: () -> Unit,
     navigate: (AppRoute) -> Unit,
     navigateTo: (AppDestination) -> Unit,
@@ -62,6 +64,8 @@ internal fun rememberPlaceContentRenderer(
     evidenceReturnMemory: EvidenceReturnMemory,
     overviewDisclosures: io.tripventory.compose.explore.OverviewDiscoveryDisclosures? = null,
     onOpenEvidenceTarget: (EvidenceTargetDto, EvidenceReturnContext) -> Unit,
+    onVisitsChanged: () -> Unit,
+    wideRouteContentHeight: Dp?,
     refreshOfflineQueue: suspend () -> Unit,
 ): @Composable (ExploreSection) -> Unit {
     val albumRoute = route as? AppRoute.StampAlbum
@@ -107,8 +111,8 @@ internal fun rememberPlaceContentRenderer(
                 onQuickCaptureHandled = onQuickCaptureHandled,
                 searchEditorObscured = searchEditorObscured,
                 placeCatalogue = placeCatalogue,
-                onQuickCapture = if (isExploreMapPhone) onQuickCapture else null,
-                onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
+                onQuickCapture = if (isExploreMap) onQuickCapture else null,
+                onOpenSettings = if (isExploreMap && !expandedLayout) ({ navigate(AppRoute.Settings()) }) else null,
                 albumKind = albumRoute?.kind,
                 albumCode = albumRoute?.code,
                 onAlbumRouteChanged = { kind, code -> navigate(AppRoute.StampAlbum(kind, code)) },
@@ -116,6 +120,8 @@ internal fun rememberPlaceContentRenderer(
                 evidenceReturnMemory = evidenceReturnMemory,
                 overviewDisclosures = overviewDisclosures,
                 onOpenEvidenceTarget = onOpenEvidenceTarget,
+                onVisitsChanged = onVisitsChanged,
+                wideRouteContentHeight = wideRouteContentHeight,
                 refreshOfflineQueue = refreshOfflineQueue,
             )
         }
@@ -135,7 +141,9 @@ internal fun LazyListScope.geoNamesAttributionItem(
     val showsGeoNamesData = isCountryMemories || (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) ||
         selectedDestination == AppDestination.ALBUM ||
         (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory && overviewWidgetsVisible)
-    if (showsGeoNamesData) {
+    // The map keeps the same credit behind its own (i); other Explore sections have no map to carry it.
+    val creditInMap = (route as? AppRoute.Explore)?.let { it.section == null || it.section.equals("map", ignoreCase = true) } == true
+    if (showsGeoNamesData && !creditInMap) {
         item {
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {

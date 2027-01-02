@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.ui.unit.Density
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -7,10 +8,23 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.AppRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AppChromeLayoutTest {
+    @Test
+    fun wideRouteHeightUsesMeasuredViewportAndOnlyVisibleHeader() {
+        fun height(wide: Boolean, viewport: Int, header: Int, shown: Boolean) =
+            resolveWideRouteContentHeight(wide, viewport, header, shown, Density(2f), 12.dp, 20.dp, 8.dp)
+        assertNull(height(false, 1200, 100, true))
+        assertNull(height(true, 0, 100, true))
+        assertNull(height(true, 1200, 0, true))
+        assertEquals(510.dp, height(true, 1200, 100, true))
+        assertEquals(568.dp, height(true, 1200, 100, false))
+        assertEquals(0.dp, height(true, 100, 100, true))
+    }
+
     @Test
     fun albumUsesHeaderCaptureAndKeepsSyncConflictsVisible() {
         for (width in listOf(360f, 390f, 1440f)) for (conflicts in listOf(false, true)) {
@@ -32,11 +46,10 @@ class AppChromeLayoutTest {
             expectedBottom: Dp,
             expectedSpacing: Dp,
             firstRun: Boolean = false,
-            exploreMapPhone: Boolean = false,
             conflicts: Boolean = false,
         ) {
             val chrome = resolveAppChromeLayout(route, wide, conflicts, false, if (wide) 1440f else 390f, 1040f)
-            val actual = resolveAppListLayout(route, wide, chrome, firstRun, exploreMapPhone, safeInsets)
+            val actual = resolveAppListLayout(route, wide, chrome, firstRun, safeInsets)
             assertEquals(route == AppRoute.RoadTrips && !wide, actual.compactTrips)
             assertEquals(expectedHorizontal, actual.padding.calculateLeftPadding(LayoutDirection.Ltr))
             assertEquals(expectedHorizontal, actual.padding.calculateRightPadding(LayoutDirection.Ltr))
@@ -50,12 +63,24 @@ class AppChromeLayoutTest {
         check(AppRoute.RoadTrips, false, 14.dp, 8.dp, 20.dp, 8.dp)
         check(AppRoute.RoadTrips, true, 20.dp, 20.dp, 20.dp, 16.dp)
         check(AppRoute.Flights, false, 20.dp, 8.dp, 20.dp, 8.dp)
-        check(AppRoute.Explore(), false, 20.dp, 8.dp, 20.dp, 8.dp, exploreMapPhone = true)
+        check(AppRoute.Explore(), false, 8.dp, 8.dp, 8.dp, 8.dp)
+        check(AppRoute.Explore("map"), true, 8.dp, 8.dp, 8.dp, 8.dp)
         check(AppRoute.Explore("collections"), false, 20.dp, 20.dp, 20.dp, 16.dp)
         check(AppRoute.FlightDetail("flight-1"), false, 16.dp, 8.dp, 52.dp, 8.dp)
         check(AppRoute.FlightDetail("flight-1"), false, 16.dp, 8.dp, 20.dp, 8.dp, conflicts = true)
         check(AppRoute.FlightDetail("flight-1"), true, 20.dp, 20.dp, 20.dp, 16.dp)
         check(AppRoute.Logbook, false, 20.dp, 8.dp, 20.dp, 16.dp)
+    }
+
+    @Test
+    fun exploreMapGivesTheTitleRowToTheMapOnEveryWidth() {
+        for (wide in listOf(false, true)) {
+            fun header(route: AppRoute) = resolveAppChromeLayout(route, wide, false, false, 1800f, Float.POSITIVE_INFINITY).showGlobalHeader
+            assertFalse(header(AppRoute.Explore()))
+            assertFalse(header(AppRoute.Explore("MAP")))
+            assertTrue(header(AppRoute.Explore("visits")))
+            assertTrue(header(AppRoute.Overview))
+        }
     }
 
     @Test

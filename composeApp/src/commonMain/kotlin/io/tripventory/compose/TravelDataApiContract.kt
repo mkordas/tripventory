@@ -263,6 +263,12 @@ interface TravelDataApi {
         SharingCirclesResponseDto()
     /** Bind only the owner Settings sharing calls to their immutable account, not other API consumers. */
     fun forSharingAccount(accountNamespace: String): TravelDataApi = this
+    /** Bind login and read generation for a first visit. */
+    fun forExploreQuickVisit(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? = null
+    fun isExploreQuickVisitCurrent(): Boolean = false
+    /** Bind private Explore reads and reauthorization. */
+    fun forExploreStateRead(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? = null
+    fun isExploreStateReadCurrent(): Boolean = false
     /** Circle and live-link management for Settings (sharing endpoints under `/api/v1/sharing`, TV-1051/TV-1052/TV-1054). */
     suspend fun createSharingCircle(name: String): io.tripventory.shared.api.SharingCircleDto =
         throw UnsupportedOperationException("Live sharing management not configured")

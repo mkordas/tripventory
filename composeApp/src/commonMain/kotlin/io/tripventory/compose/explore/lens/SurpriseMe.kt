@@ -1,22 +1,15 @@
 package io.tripventory.compose.explore.lens
 
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.explore.ExplorePill
+import io.tripventory.compose.explore.ExploreToolButton
 import io.tripventory.shared.explore.ExploreFilter
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExploreQuery
@@ -64,30 +57,25 @@ internal fun SurpriseMe(
 ) {
     val strings = LocalUiStrings.current
     val recentIds = remember { mutableStateListOf<String>() }
-    var lastSelection by remember { mutableStateOf<String?>(null) }
 
-    FilterChip(
-        selected = lastSelection != null,
-        enabled = candidateIds.isNotEmpty(),
-        onClick = {
-            val selection = surpriseMePlaceId(candidateIds, seed, recentIds)
-            if (selection != null) {
-                if (recentIds.size >= SURPRISE_HISTORY_SIZE) {
-                    repeat(recentIds.size - SURPRISE_HISTORY_SIZE + 1) { recentIds.removeAt(0) }
-                }
-                recentIds.add(selection)
-                lastSelection = selection
-                onSelectPlace(selection)
+    val label = strings.text(UiTextWorld.EXPLORE_LENS_SURPRISE)
+    val surprise: () -> Unit = {
+        val selection = surpriseMePlaceId(candidateIds, seed, recentIds)
+        if (selection != null) {
+            if (recentIds.size >= SURPRISE_HISTORY_SIZE) {
+                repeat(recentIds.size - SURPRISE_HISTORY_SIZE + 1) { recentIds.removeAt(0) }
             }
-        },
-        label = {
-            val label = strings.text(UiTextWorld.EXPLORE_LENS_SURPRISE)
-            if (compact) {
-                Icon(TripventoryIcons.Shuffle, contentDescription = label)
-            } else {
-                Text(label)
-            }
-        },
-        modifier = modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).testTag("explore-lens-surprise"),
-    )
+            recentIds.add(selection)
+            onSelectPlace(selection)
+        }
+    }
+    val tagged = modifier.testTag("explore-lens-surprise")
+    // An action, not a mode: it never stays highlighted after picking a place.
+    if (compact) {
+        ExploreToolButton(TripventoryIcons.Shuffle, label, selected = false, onClick = surprise,
+            enabled = candidateIds.isNotEmpty(), modifier = tagged)
+    } else {
+        ExplorePill(label, selected = false, onClick = surprise,
+            enabled = candidateIds.isNotEmpty(), icon = TripventoryIcons.Shuffle, modifier = tagged)
+    }
 }

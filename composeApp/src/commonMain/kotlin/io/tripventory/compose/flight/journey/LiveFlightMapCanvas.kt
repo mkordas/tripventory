@@ -308,7 +308,7 @@ internal fun LiveFlightMapCanvas(
         val fontScale = density.fontScale.coerceAtLeast(1f)
         val isEstimate = isSynthetic || positionSource == PositionSource.ESTIMATED || positionSource == PositionSource.ESTIMATED_HISTORICAL_ROUTE
         val isLive = positionSource == PositionSource.LIVE_OBSERVED && !isSynthetic
-        val landColor = atlas.unvisitedLand.copy(alpha = 0.72f)
+        val landColor = atlas.land.copy(alpha = 0.72f)
         val borderColor = atlas.border.copy(alpha = 0.45f)
         val nightShade = backgroundColor.copy(alpha = 0.44f)
         val terminatorGlow = primaryColor.copy(alpha = 0.08f)

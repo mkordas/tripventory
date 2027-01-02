@@ -77,10 +77,14 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         context.addInitScript("window.TRIPVENTORY_SYNTHETIC_EARTH={marker:'TV-1229-SYNTHETIC',jpeg:'${generatedJpeg()}',mode:'$mode'};")
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
-        map.scrollComposeIntoView()
+        page.visibleExploreCenter("explore-sight-map")
         assertTrue(page.locator("#explore-layer-atlas").count() == 1)
         assertThat(page.locator("#explore-layer-atlas")).hasAttribute("aria-selected", "true")
-        repeat(5) { page.locator("#explore-map-zoom-in").clickCompose() }
+        repeat(5) {
+            page.locator("#explore-map-zoom-in").scrollComposeInMainList(minimumStableMillis = 350L)
+            page.locator("#explore-map-zoom-in").clickPaintedControl("main-scroll-list")
+            assertThat(page.locator("#flight-window-panel")).hasCount(0)
+        }
     }
 
     private fun terrainFraction(): Double {
@@ -155,7 +159,9 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
 
     private fun expireWhilePanning(baseline: Double, capture: () -> Unit) {
         map.scrollComposeIntoView()
-        val box = checkNotNull(map.boundingBox())
+        val box = map.requireStablePaintedBounds(minimumTargetHeight = 140.0, verticalInset = 0.0)
+        // The middle of a real map surface is below the pin filters and above the zoom toolbar.
+        assertTrue(box.height >= 140.0, "Layer controls must not consume the interactive map")
         val y = box.y + box.height * 0.5
         val before = map.screenshot()
         page.mouse().move(box.x + box.width * 0.65, y)

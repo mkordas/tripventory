@@ -208,7 +208,8 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         page.locator("#explore-sight-map").waitFor()
         val entry = page.locator("#explore-flight-mode")
-        entry.clickCompose()
+        // A disappearing save notice moves bulk selection under the old map button.
+        entry.clickPaintedControl("explore-sight-map")
         val panel = page.locator("#flight-window-panel")
         panel.waitFor()
         val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())

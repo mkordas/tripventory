@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -41,7 +42,7 @@ import io.tripventory.shared.api.CandidatePreviewPlaceDto
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.api.SightScoreDimension
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.ExplorePlaceArt as PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.art.InkState
 import androidx.compose.ui.Alignment
@@ -368,7 +369,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                             TextButton(onClick = { comparisonId = null }) { Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE_CLEAR)) }
                         } else {
                             TextButton(onClick = { comparisonId = selectedResult.id; selected = null },
-                                modifier = Modifier.testTag("candidate-preview-compare-select")) {
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("candidate-preview-compare-select")) {
                                 Text(strings.text(UiTextWorld.SIGHT_SCORE_COMPARE_SELECT))
                             }
                         }
@@ -377,7 +378,7 @@ internal fun CandidatePreviewScreen(api: TravelDataApi, readCache: OfflineReadCa
                     }
                     TextButton(
                         onClick = { selected = null },
-                        modifier = Modifier.testTag("candidate-preview-detail-close"),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("candidate-preview-detail-close"),
                     ) {
                         Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_CLOSE))
                     }

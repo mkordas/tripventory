@@ -1,18 +1,14 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.explore.ExploreSort
@@ -32,20 +28,14 @@ internal fun ExploreSortMenu(
     val usesBrowserEditor = LocalExploreWebSearchEditor.current != null
 
     Box(modifier = modifier) {
-        FilterChip(
+        ExplorePill(
             selected = selected != ExploreSort.PROMINENCE,
             onClick = {
                 focusManager.clearFocus(force = true)
                 onExpandedChange(true)
             },
-            label = {
-                Text(
-                    "${strings.text(UiTextWorld.EXPLORE_SORT)}: ${strings.text(selected.label())}",
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-sort-toggle"),
+            label = "${strings.text(UiTextWorld.EXPLORE_SORT)}: ${strings.text(selected.label())}",
+            modifier = Modifier.testTag("explore-sort-toggle"),
         )
         // On Web the HTML editor is restored synchronously on dismissal. Do not
         // leave a closing popup above that live toolbar: it can consume the next

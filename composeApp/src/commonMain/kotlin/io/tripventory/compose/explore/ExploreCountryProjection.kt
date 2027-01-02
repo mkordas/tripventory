@@ -47,16 +47,11 @@ internal suspend fun refreshExploreCountryProjection(
 /** Render-only derivation; the retained account ViewModel never stores private country highlights. */
 internal fun ExploreUiState.withCountryProjection(progress: CountryProgressDto?): ExploreUiState {
     if (progress == null) return copy(
-        visitedCountryKeys = emptySet(),
         countryNamesByIso3 = emptyMap(),
         territoryOptions = AtlasTerritoryOptions(),
     )
     val selection = CountryCategorySelection.fromProgress(progress)
-    val visited = progress.countries
-        .filter { it.visited && selection.isCounted(it) }
-        .mapNotNullTo(HashSet()) { it.mapKey.takeIf(String::isNotBlank) }
     return copy(
-        visitedCountryKeys = visited,
         countryNamesByIso3 = progress.countries.mapNotNull { country ->
             country.isoAlpha3?.let { it.uppercase() to country.name }
         }.toMap(),

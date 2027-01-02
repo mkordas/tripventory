@@ -85,7 +85,7 @@ import io.tripventory.compose.VisitUndoRow
 import io.tripventory.compose.map.EntityGeometryMap
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.ExplorePlaceArt as PlaceArt
 import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.countryprofile.CountryCollectorHeader
 import io.tripventory.compose.countryprofile.CountryCollectorSlots

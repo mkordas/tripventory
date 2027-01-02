@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -28,6 +29,7 @@ import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.map.worldCopiesFor
+import io.tripventory.shared.explore.Geodesic
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -44,16 +46,21 @@ internal data class MercatorAtlasGeometry(
     val rings: List<MercatorRingPath>,
     val parallelsY: List<Pair<Boolean, Float>>,
     val meridiansX: List<Float>,
-)
+) {
+    // All shores share the same two opaque strokes. Preserve
+    // disjoint contours, but submit them once per pass instead of once per island.
+    // Other maps using only the projected rings need no duplicate path storage.
+    val contours: Path by lazy {
+        Path().apply { for (ring in rings) addPath(ring.path) }
+    }
+}
 
 internal data class AtlasPalette(
     val oceanTop: Color,
     val oceanBottom: Color,
     val graticule: Color,
-    val unvisitedLand: Color,
-    val visitedLand: Color,
+    val land: Color,
     val border: Color,
-    val visitedBorder: Color,
 )
 
 internal fun atlasPaletteFor(darkTheme: Boolean): AtlasPalette = if (darkTheme) {
@@ -61,20 +68,16 @@ internal fun atlasPaletteFor(darkTheme: Boolean): AtlasPalette = if (darkTheme) 
         oceanTop = Color(0xFF0E2238),
         oceanBottom = Color(0xFF0A192B),
         graticule = Color(0x2293C5FD),
-        unvisitedLand = Color(0xFF304454),
-        visitedLand = Color(0xFF2E9E72),
+        land = Color(0xFF304454),
         border = Color(0xFF71889B),
-        visitedBorder = Color(0xFF6CD6AA),
     )
 } else {
     AtlasPalette(
         oceanTop = Color(0xFFDCEEF8),
         oceanBottom = Color(0xFFC8E3F3),
         graticule = Color(0x2E5B8FB9),
-        unvisitedLand = Color(0xFFF3EFE6),
-        visitedLand = Color(0xFF39A377),
+        land = Color(0xFFF3EFE6),
         border = Color(0xFFB9B5A8),
-        visitedBorder = Color(0xFF207552),
     )
 }
 
@@ -113,7 +116,11 @@ internal fun buildMercatorAtlasGeometry(rings: List<WorldMapRing>): MercatorAtla
             val lat = ring.coordinates[i + 1].toDouble()
             val x = (MapCameraState.lonToMercatorX(lon) * ATLAS_BASE_WORLD).toFloat()
             val y = (MapCameraState.latToMercatorY(lat) * ATLAS_BASE_WORLD).toFloat()
-            if (!hasPoint || abs(x - prevX) > ANTIMERIDIAN_JUMP_THRESHOLD) {
+            // The Antarctic closing edge runs along the clipped South Pole from +180 to -180.
+            // Splitting it would close both halves diagonally through the continent.
+            val polarEdge = i >= 2 && lat <= -Geodesic.MAX_MERCATOR_LAT &&
+                ring.coordinates[i - 1] <= -Geodesic.MAX_MERCATOR_LAT
+            if (!hasPoint || (!polarEdge && abs(x - prevX) > ANTIMERIDIAN_JUMP_THRESHOLD)) {
                 path.moveTo(x, y)
             } else {
                 path.lineTo(x, y)
@@ -136,6 +143,13 @@ internal fun buildMercatorAtlasGeometry(rings: List<WorldMapRing>): MercatorAtla
     return MercatorAtlasGeometry(projected, parallels, meridians)
 }
 
+/** Degrees between local grid lines, keeping them a comfortable distance apart at every close zoom. */
+internal fun localGridStep(worldSizePx: Double, minSpacingPx: Double): Double? =
+    LOCAL_GRID_STEPS.firstOrNull { it / 360.0 * worldSizePx >= minSpacingPx }
+
+private val LOCAL_GRID_STEPS = doubleArrayOf(0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0)
+private const val LOCAL_GRID_MIN_ZOOM = 7.0
+
 /** Territory overlay switches for [AtlasBasemap] matching Tripventory's counting settings. */
 data class AtlasTerritoryOptions(
     val includeUkConstituents: Boolean = false,
@@ -145,12 +159,12 @@ data class AtlasTerritoryOptions(
 
 /**
  * Offline zero-network `ATLAS` basemap rendered from bundled `world_territories.bin` geometry
- * re-based on Web Mercator, with horizontal world wrap and visited-country tinting.
+ * re-based on Web Mercator, with horizontal world wrap. Every
+ * country shares one land colour: on Explore the places are the only thing that stands out.
  */
 @Composable
 fun AtlasBasemap(
     camera: MapCameraState,
-    visitedCountryKeys: Set<String> = emptySet(),
     territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
     modifier: Modifier = Modifier,
     labelAvoidPoints: List<GeoPoint> = emptyList(),
@@ -201,7 +215,6 @@ fun AtlasBasemap(
         if (!labelsOnly) drawAtlasBasemap(
             camera = camera,
             geometry = geometry,
-            visitedCountryKeys = visitedCountryKeys,
             palette = palette,
         )
         if (showCountryLabels && camera.zoom in 3.0..8.0) {
@@ -219,7 +232,6 @@ fun AtlasBasemap(
 private fun DrawScope.drawAtlasBasemap(
     camera: MapCameraState,
     geometry: MercatorAtlasGeometry,
-    visitedCountryKeys: Set<String>,
     palette: AtlasPalette,
 ) {
     // Calm ocean backdrop
@@ -236,8 +248,10 @@ private fun DrawScope.drawAtlasBasemap(
 
     val gridWidth = 0.55.dp.toPx() * invScale
     val equatorWidth = 0.85.dp.toPx() * invScale
-    val borderStroke = Stroke(width = 0.95.dp.toPx() * invScale)
-    val visitedBorderStroke = Stroke(width = 0.85.dp.toPx() * invScale)
+    val borderStroke = Stroke(width = 0.65.dp.toPx() * invScale)
+    val night = palette.oceanTop.luminance() < .4f
+    val inshore = Stroke(width = 2.8.dp.toPx() * invScale, join = StrokeJoin.Round)
+    val shelf = Stroke(width = 7.dp.toPx() * invScale, join = StrokeJoin.Round)
 
     for (copy in copies) {
         val originX = size.width * 0.5f - cx * world + copy * world
@@ -263,23 +277,49 @@ private fun DrawScope.drawAtlasBasemap(
                 )
             }
 
+            // Draw the two coastal contours before the opaque land fills so inland
+            // borders stay fine, even where several countries meet.
+            if (night && camera.zoom <= 5.0) {
+                // Opaque passes keep island chains from accumulating a bright halo.
+                drawPath(geometry.contours, Color(0xFF10273E), style = shelf)
+                drawPath(geometry.contours, Color(0xFF17324C), style = inshore)
+            }
             // Territory polygons
             for (ring in geometry.rings) {
-                val visited = ring.countryKey in visitedCountryKeys
                 drawPath(
                     path = ring.path,
-                    color = if (visited) palette.visitedLand else palette.unvisitedLand,
+                    color = palette.land,
                 )
             }
             // Keep shared borders legible even when the neighbouring polygon is drawn later.
             for (ring in geometry.rings) {
-                val visited = ring.countryKey in visitedCountryKeys
                 drawPath(
                     path = ring.path,
-                    color = if (visited) palette.visitedBorder else palette.border,
-                    style = if (visited) visitedBorderStroke else borderStroke,
+                    color = palette.border,
+                    style = borderStroke,
                 )
             }
+        }
+    }
+
+    // Bundled outlines have no local detail. A quiet grid keeps scale and motion readable up close.
+    if (camera.zoom >= LOCAL_GRID_MIN_ZOOM) {
+        val step = localGridStep(camera.worldSizePx, 72.dp.toPx().toDouble()) ?: return
+        val bounds = camera.visibleBounds
+        val line = palette.graticule.copy(alpha = palette.graticule.alpha * 0.7f)
+        val stroke = 0.8.dp.toPx()
+        val halfSpan = size.width * 0.5 / world * 360.0
+        var lon = floor((camera.center.lon - halfSpan) / step) * step
+        while (lon <= camera.center.lon + halfSpan) {
+            val x = size.width * 0.5f + ((lon - camera.center.lon) / 360.0 * world).toFloat()
+            drawLine(line, Offset(x, 0f), Offset(x, size.height), stroke)
+            lon += step
+        }
+        var lat = floor(bounds.south / step) * step
+        while (lat <= bounds.north) {
+            val y = camera.project(GeoPoint(lat, camera.center.lon)).y
+            drawLine(line, Offset(0f, y), Offset(size.width, y), stroke)
+            lat += step
         }
     }
 }

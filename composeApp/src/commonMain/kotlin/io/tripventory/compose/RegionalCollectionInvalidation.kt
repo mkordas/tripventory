@@ -25,6 +25,8 @@ internal fun TravelDataApi.invalidateRegionalAfterWrites(cache: OfflineReadCache
         override fun forBoardingPassLogin(generation: GoogleLoginGeneration): TravelDataApi? =
             api.forBoardingPassLogin(generation)?.invalidateRegionalAfterWrites(cache)
         override suspend fun recordHereNow(request: HereNowRequestDto) = cache.changed(api.recordHereNow(request))
+        override fun forExploreQuickVisit(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? =
+            api.forExploreQuickVisit(accountNamespace, allowed)?.invalidateRegionalAfterWrites(cache)
         override suspend fun createVisit(request: CreateVisitRequestDto) = cache.changed(api.createVisit(request))
         override suspend fun createVisitIdempotent(request: CreateVisitRequestDto, clientMutationId: String, expectedAccount: String?) =
             cache.changed(api.createVisitIdempotent(request, clientMutationId, expectedAccount))

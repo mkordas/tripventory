@@ -10,7 +10,10 @@ internal fun waitForCollectionsAnchor(page: Page, mobileNavTop: Double? = null) 
     // can undo the user's scroll and move the click onto a different card.
     val anchor = page.locator("#explore-section-collections")
     val header = page.locator("#global-header")
-    val nodes = list.or(anchor).or(header)
+    // The heading can be visible even before the relocation coroutine starts.
+    // Wait for the product's actual completion marker, not a time-based guess.
+    val settled = page.locator("#explore-collections-anchor-settled")
+    val nodes = list.or(anchor).or(header).or(settled)
     var priorAnchorY: Double? = null
     var stableAnchorSince = 0L
     page.waitForCondition {
@@ -24,6 +27,7 @@ internal fun waitForCollectionsAnchor(page: Page, mobileNavTop: Double? = null) 
                 return [b.y, b.height];
             };
             const list = rect("main-scroll-list"), anchor = rect("explore-section-collections");
+            if (rect("explore-collections-anchor-settled").length !== 2) return [];
             const headers = nodes.filter(n => n.id === "global-header");
             if (list.length !== 2 || anchor.length !== 2 || headers.length > 1) return [];
             const header = rect("global-header");

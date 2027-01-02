@@ -1,5 +1,10 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.Icons
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.UiTextAviation
 import androidx.compose.foundation.layout.Arrangement
@@ -79,6 +84,27 @@ private fun SightScoreDimension.helpKey(): String = when (this) {
 
 internal fun SightScore.display(strings: UiStrings, dimension: SightScoreDimension? = null): String =
     strings.decimal(displayedTenths(dimension) / 10.0, 1)
+
+/** Rating in a dense place row: the star says what the number is without a second line. */
+@Composable
+internal fun PlaceScoreTag(score: SightScore, placeId: String) {
+    val strings = LocalUiStrings.current
+    val value = score.display(strings)
+    val label = "${strings.text(UiTextWorld.SIGHT_SCORE_TITLE)} $value"
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.testTag("explore-score-$placeId")
+            .clearAndSetSemantics { contentDescription = label }
+            .background(colors.primary.copy(alpha = .16f), RoundedCornerShape(7.dp))
+            .padding(start = 4.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.Star, contentDescription = null, tint = colors.primary, modifier = Modifier.size(12.dp))
+        Text(value, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.Bold, color = colors.onSurface, maxLines = 1)
+    }
+}
 
 @Composable
 internal fun SightScoreBadge(score: SightScore, dimension: SightScoreDimension? = null, airport: Boolean = false) {

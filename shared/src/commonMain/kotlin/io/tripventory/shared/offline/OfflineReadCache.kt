@@ -10,6 +10,7 @@ import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.ExploreStateDto
 import io.tripventory.shared.api.RarestFindsCacheDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.store.ChunkedLocalStore
@@ -60,7 +61,14 @@ class OfflineReadCache(
         explicitNulls = false
     }
 
-    // Durable denials survive restarts and supersede older reads.
+    private val regionalCache = RegionalCollectionCache(namespace,
+        hasSnapshot = { store(KEY_REGIONAL_COLLECTION).storedLabel() != null },
+        clear = {
+            store(KEY_REGIONAL_COLLECTION).clear()
+            bestEffort { storage.remove(legacyStorageKey(KEY_REGIONAL_COLLECTION)) }
+        },
+        save = { save(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer(), it) },
+        load = { load(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer()) })
     private val denialSerializer = SetSerializer(String.serializer())
     private val storedInitialDenials = load(KEY_PRIVATE_READ_DENIALS, denialSerializer).orEmpty()
     private val initialDenials = storedInitialDenials + legacySensitiveDenials()
@@ -73,7 +81,7 @@ class OfflineReadCache(
     private val overviewPending = OverviewReceiptTracker()
     val overviewUnconfirmed = overviewPending.state
     fun retireOverviewReceipts() = overviewPending.reset()
-    // Recorded-track retirement is independent of private-history and film source markers.
+    // Independent track retirement.
     data class FlightPackReadState(val generation: Long = 0, val allowed: Boolean = true)
     private val flightPackPersistence = FlightPackPersistence(storage, namespace)
     val flightPackAccess = flightPackPersistence.flightPackAccess
@@ -89,7 +97,7 @@ class OfflineReadCache(
     }
 
     init {
-        // Both independently owned archive and film sources observe deferred platform rejections.
+        // Observe deferred platform rejections.
         OfflineStorageProvider.addDeferredFailureListener { storageKey, result ->
             val rest = storageKey.removePrefix("tripventory.store.cache.$namespace.")
             if (rest != storageKey) {
@@ -107,9 +115,7 @@ class OfflineReadCache(
     private var readSequence = 0L
     private var cacheEpoch = 0L
     private var dateOnlyWriteRevision = 0L
-    // A platform receipt may take time to unwind after cancellation. Admit only
-    // one physical ordinary observation per cache; a superseded waiting job is
-    // cancellable and the newest generation can wait without holding history UI.
+    // Serialize physical receipts; superseded waiters cancel without blocking history UI.
     private val ordinaryDateOnlyReceiptFence = Mutex()
     private var dateOnlyReceiptSequence = 0L
     private val _dateOnlyReceipt = MutableStateFlow(DateOnlyReceiptState())
@@ -135,18 +141,8 @@ class OfflineReadCache(
             relatedDenial, countryProgress = null, grantCurrent = grantCurrent)
 
     // Journey denials preserve the archive and use an independent fallback.
-    private suspend fun persistJourneyFallback(scope: String): Boolean {
-        val fallback = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: return false
-        return try {
-            val old = readLegacyCountryMarkers(fallback, namespace, json, denialSerializer)
-            val desired = old.scopes + scope
-            if (old.chunked != desired &&
-                fallbackMarkerStore(fallback, namespace).write(json.encodeToString(denialSerializer, desired)) != LocalWriteResult.Stored) return false
-            fallback.awaitPersistence()
-            val confirmed = readLegacyCountryMarkers(fallback, namespace, json, denialSerializer)
-            confirmed.chunked == desired && desired.all { it in confirmed.scopes }
-        } catch (cancelled: CancellationException) { throw cancelled } catch (_: Throwable) { false }
-    }
+    private suspend fun persistJourneyFallback(scope: String): Boolean =
+        persistLegacyDenialMarker(storage, namespace, scope, json, denialSerializer, strictChunkMatch = true)
 
     private suspend fun persistJourneyPrimary(desired: Set<String>): Boolean {
         persistedDenials = null
@@ -266,6 +262,10 @@ class OfflineReadCache(
         return cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
     }
 
+    /** Only a fresh full 200 Explore state can restore this denied private payload. */
+    suspend fun grantExploreState(attempt: Long, fresh: ExploreStateDto, stillCurrent: () -> Boolean): Boolean =
+        grantRecordSource(KEY_EXPLORE_STATE, attempt, ExploreStateDto.serializer(), fresh, stillCurrent)
+
     suspend fun grantTopSights(attempt: Long, fresh: List<SightCatalogItemDto>): Boolean =
         grantRecordSource(KEY_TOP_SIGHTS, attempt, ListSerializer(SightCatalogItemDto.serializer()), fresh)
 
@@ -369,8 +369,7 @@ class OfflineReadCache(
             _privateReadDenials.value = _privateReadDenials.value + scope + listOfNotNull(relatedDenial?.first)
             _privateReadRevocations.update { it.copy(scopes = it.scopes + (scope to attempt) + listOfNotNull(relatedDenial)) }
             overviewPending.revoke(scope); relatedDenial?.first?.let(overviewPending::revoke)
-            // Direct denied cache domains are removed immediately, but denial of one entity
-            // must not erase unrelated account-wide flight/visit history on a working store.
+            // Entity-specific denials preserve unrelated history.
             if (scope == KEY_DATE_ONLY_FLIGHTS || scope == KEY_FLIGHT_BRIEFING_HISTORY_SCOPE ||
                 relatedDenial?.first == KEY_FLIGHT_BRIEFING_HISTORY_SCOPE) {
                 _dateOnlyReceipt.value = DateOnlyReceiptState(++dateOnlyReceiptSequence)
@@ -384,7 +383,7 @@ class OfflineReadCache(
                 if (cacheEpoch != epoch || (allowed && !grantCurrent())) return@withLock false
                 val current = currentPrivateRead(scope, attempt)
                 // Persist live denials without resurrecting a superseded scope.
-                if (!current && (allowed || relatedDenial == null)) return@withLock false
+                if (!current && (allowed || (relatedDenial == null && scope != KEY_EXPLORE_STATE))) return@withLock false
                 if (allowed && overviewReadScope(scope) && overviewRecovery == null &&
                     (privateReadDenied(scope) || privateReadDenied(OVERVIEW_READ_SCOPE))) return@withLock false
                 // Confirm primary refusal before clearing fallback.
@@ -469,14 +468,16 @@ class OfflineReadCache(
                     val encoded = recordRecovery ?: return@withLock false
                     val confirmed = try {
                         withTimeoutOrNull(2_000L) {
-                            persistFlightRecovery(FlightRecovery(scope, encoded)) &&
-                                grantCurrent() && currentPrivateRead(scope, attempt) && cacheEpoch == epoch && clearLegacyDenial(scope)
+                            recoveryCurrent() && currentPrivateRead(scope, attempt) && cacheEpoch == epoch &&
+                                persistFlightRecovery(FlightRecovery(scope, encoded)) &&
+                                grantCurrent() && currentPrivateRead(scope, attempt) && cacheEpoch == epoch &&
+                                (scope == KEY_EXPLORE_STATE || clearLegacyDenial(scope)) && recoveryCurrent()
                         } == true
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Throwable) { false }
                     currentCoroutineContext().ensureActive()
-                    if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return@withLock false
+                    if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || !recoveryCurrent()) return@withLock false
                 }
                 // A denied pair needs proof of both fresh sources.
                 if (allowed && scope in FLIGHT_RECOVERY_SCOPES &&
@@ -497,6 +498,7 @@ class OfflineReadCache(
                     if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) ||
                         !recoveryCurrent()) return@withLock false
                 }
+                if (allowed && !recoveryCurrent()) return@withLock false
                 // Re-read concurrent denials after suspension.
                 if (allowed && !grantCurrent()) return@withLock false
                 val old = _privateReadDenials.value
@@ -520,9 +522,14 @@ class OfflineReadCache(
                         return
                     }
                     if (repaired) persistedDenials = desired
-                    else if (privateReadDenied(scope) || overviewRecovery?.periodKey?.let(::privateReadDenied) == true) evictOnFailure.forEach(::remove)
+                    else if (privateReadDenied(scope) || overviewRecovery?.periodKey?.let(::privateReadDenied) == true) {
+                        if (scope == KEY_EXPLORE_STATE) withContext(NonCancellable) {
+                            try { withTimeoutOrNull(2_000L) { persistLegacyExploreDenial() } } catch (_: Throwable) { }
+                        }
+                        evictOnFailure.forEach(::remove)
+                    }
                 }
-                // A failed confirmation or cancelled write can have changed disk already.
+                // Failed writes may still change disk.
                 persistedDenials = null
                 val persisted = try {
                     save(KEY_PRIVATE_READ_DENIALS, denialSerializer, next) == LocalWriteResult.Stored &&
@@ -538,20 +545,39 @@ class OfflineReadCache(
                     persistedDenials = null
                     return@withLock false
                 }
+                if (!allowed && scope == KEY_EXPLORE_STATE && !persisted && privateReadDenied(scope)) {
+                    // A failing primary marker and failed deletion must not reopen an old Settings copy.
+                    try { withTimeoutOrNull(2_000L) { persistLegacyExploreDenial() } }
+                    catch (cancelled: CancellationException) { throw cancelled }
+                    catch (_: Throwable) { }
+                }
                 if (!currentPrivateRead(scope, attempt) || !recoveryCurrent() || (allowed && !grantCurrent())) {
                     if (allowed) restoreDenialMarker()
-                    else if (relatedDenial != null) {
+                    else if (relatedDenial != null || scope == KEY_EXPLORE_STATE) {
                         if (persisted) persistedDenials = next
-                        else if (privateReadDenied(scope) || privateReadDenied(relatedDenial.first)) evictOnFailure.forEach(::remove)
+                        else if (privateReadDenied(scope) || relatedDenial?.let { privateReadDenied(it.first) } == true) evictOnFailure.forEach(::remove)
                     }
                     return@withLock false
                 }
                 if (persisted) persistedDenials = next
+                val grantConfirmed = if (allowed && persisted && scope == KEY_EXPLORE_STATE) {
+                    // Clear the fallback marker only after the new bytes and primary marker are confirmed.
+                    try {
+                        withTimeoutOrNull(2_000L) { clearLegacyDenial(scope) } == true
+                    } catch (cancelled: CancellationException) {
+                        restoreDenialMarker()
+                        throw cancelled
+                    } catch (_: Throwable) { false }
+                } else persisted
+                if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || !recoveryCurrent()) {
+                    if (allowed) restoreDenialMarker()
+                    return@withLock false
+                }
                 // Clear only this confirmed grant.
-                if (allowed && persisted) _privateReadDenials.value = _privateReadDenials.value - listOfNotNull(scope, overviewRecovery?.periodKey)
+                if (allowed && grantConfirmed) _privateReadDenials.value = _privateReadDenials.value - listOfNotNull(scope, overviewRecovery?.periodKey)
                 else if (allowed) restoreDenialMarker()
                 if (!allowed && !persisted) evictOnFailure.forEach(::remove)
-                !allowed || persisted
+                !allowed || grantConfirmed
             }
         } catch (cancelled: CancellationException) {
             if (!allowed && cacheEpoch == epoch && (privateReadDenied(scope) || relatedDenial?.let { privateReadDenied(it.first) } == true)) {
@@ -572,6 +598,13 @@ class OfflineReadCache(
                     } catch (_: Throwable) { false }
                 }
                 if (!repaired && cacheEpoch == epoch && (privateReadDenied(scope) || relatedDenial?.let { privateReadDenied(it.first) } == true)) {
+                    if (scope == KEY_EXPLORE_STATE) withContext(NonCancellable) {
+                        try {
+                            withTimeoutOrNull(2_000L) { denialPersistence.withLock {
+                                if (cacheEpoch == epoch && privateReadDenied(scope)) persistLegacyExploreDenial()
+                            } }
+                        } catch (_: Throwable) { }
+                    }
                     evictOnFailure.forEach(::remove)
                 }
             }
@@ -680,6 +713,10 @@ class OfflineReadCache(
         FLIGHT_JOURNEY_SCOPE_PREFIX, KEY_FLIGHT_JOURNEY_MARKER_UNCERTAIN, json, denialSerializer,
     )
 
+    /** Independent marker for this exact scope when the primary write cannot be confirmed. */
+    private suspend fun persistLegacyExploreDenial(): Boolean =
+        persistLegacyDenialMarker(storage, namespace, KEY_EXPLORE_STATE, json, denialSerializer)
+
     /** Under the denial mutex, only after the exact replacement is independently durable. */
     private suspend fun clearLegacyDenial(scope: String): Boolean = clearLegacyDenialMarker(
         storage, namespace, scope, json, denialSerializer,
@@ -715,57 +752,10 @@ class OfflineReadCache(
             },
             onConfirmed = filmSource::reportFilmWrite)
 
-    // Only the current per-account request can publish.
-    suspend fun refreshRegionalCollection(
-        code: String,
-        fetch: suspend () -> RegionalCollectionDto,
-    ): RegionalCollectionDto? {
-        val request = Any()
-        regionalReads.update { it + (namespace to request) }
-        try {
-            val result = fetch()
-            currentCoroutineContext().ensureActive()
-            return regionalPublication.withLock {
-                if (regionalReads.value[namespace] !== request) return@withLock null
-                require(result.code == code)
-                if (result.state == "UNAVAILABLE" || result.edition == null) {
-                    clearRegionalSnapshot()
-                } else {
-                    // Never persist owner-only navigation links.
-                    val snapshot = result.copy(members = result.members.map { it.copy(evidence = emptyList()) })
-                    save(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer(), snapshot)
-                }
-                // Undo publication invalidated during a synchronous write.
-                if (regionalReads.value[namespace] !== request) {
-                    clearRegionalSnapshot()
-                    return@withLock null
-                }
-                result
-            }
-        } finally {
-            regionalReads.update { if (it[namespace] === request) it - namespace else it }
-        }
-    }
-
-    fun invalidateRegionalCollection() {
-        regionalReads.update { if (namespace in it) it - namespace else it }
-        if (store(KEY_REGIONAL_COLLECTION).storedLabel() != null) clearRegionalSnapshot()
-    }
-
-    private fun clearRegionalSnapshot() {
-        store(KEY_REGIONAL_COLLECTION).clear()
-        bestEffort { storage.remove(legacyStorageKey(KEY_REGIONAL_COLLECTION)) }
-    }
-
-    fun cachedRegionalCollection(code: String, edition: String): RegionalCollectionDto? {
-        if (!regionalPublication.tryLock()) return null
-        return try {
-            load(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer())
-                ?.takeIf { it.code == code && it.edition == edition }
-        } finally {
-            regionalPublication.unlock()
-        }
-    }
+    suspend fun refreshRegionalCollection(code: String, fetch: suspend () -> RegionalCollectionDto): RegionalCollectionDto? =
+        regionalCache.refresh(code, fetch)
+    fun invalidateRegionalCollection() = regionalCache.invalidate()
+    fun cachedRegionalCollection(code: String, edition: String): RegionalCollectionDto? = regionalCache.cached(code, edition)
 
     /**
      * Saves [value]. A [LocalWriteResult.QuotaExceeded] or [LocalWriteResult.Failed] result is returned, not dropped,
@@ -831,7 +821,7 @@ class OfflineReadCache(
 
     private fun <T> saveInternal(key: String, serializer: KSerializer<T>, value: T, reportStored: Boolean = true): LocalWriteResult {
         if (key == KEY_DATE_ONLY_FLIGHTS) dateOnlyWriteRevision++
-        // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
+        // Keep encoding errors out of UI callers.
         var filmChanged = false
         var witnessRecorded = true
         val result = runCatching { json.encodeToString(serializer, value) }.fold(
@@ -947,7 +937,6 @@ class OfflineReadCache(
                 privateReadDenied(KEY_FLIGHT_JOURNEY_MARKER_UNCERTAIN))) return null
         if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) || recordPayloadDenied(key) || overviewPayloadDenied(key)) return null
         if (overviewPeriodStorageKey(key) && key !in overviewPeriodKeys()) return null
-        // Fresh online bytes do not authorize older offline copies.
         if (unavailablePrivatePayload(key)) return null
         val raw = store(key).read()
             ?: (if (key == KEY_PRIVATE_READ_DENIALS && storage is MigratingStorage)
@@ -977,7 +966,7 @@ class OfflineReadCache(
         val witnessRecorded = key !in TRAVEL_FILM_HISTORY_KEYS || filmSource.recordFilmWitness(key, "absent")
         if (key in MEMORY_HISTORY_KEYS) remove(KEY_ON_THIS_DAY)
         if (key in MEMORY_HISTORY_KEYS || key == KEY_COUNTRIES_PROGRESS) invalidateRegionalCollection()
-        if (key == KEY_REGIONAL_COLLECTION) regionalReads.update { it - namespace }
+        if (key == KEY_REGIONAL_COLLECTION) regionalCache.retireRequest()
         store(key).clear()
         if (key == KEY_PRIVATE_READ_DENIALS && storage is MigratingStorage) {
             fallbackMarkerStore(storage.countryFallbackMarkerStorage(), namespace).clear()
@@ -1056,9 +1045,6 @@ class OfflineReadCache(
         const val KEY_VISITS = "visits"
         const val KEY_VISIT_TIMELINE = "visit_timeline"
         const val KEY_ON_THIS_DAY = "on_this_day"
-        // The same account can have multiple cache handles. Keep only active request identities.
-        private val regionalPublication = Mutex()
-        private val regionalReads = MutableStateFlow<Map<String, Any>>(emptyMap())
         private const val KEY_REGIONAL_COLLECTION = "regional_collection"
         const val KEY_COLLECTIONS = "collections"
         const val KEY_ROAD_TRIPS = "road_trips"
@@ -1081,7 +1067,7 @@ class OfflineReadCache(
         private val MAPPA_EVIDENCE_SCOPES = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_FLIGHT_BRIEFING_HISTORY_SCOPE, KEY_VISITS, KEY_VISIT_TIMELINE,
             KEY_COUNTRIES_PROGRESS, KEY_ROAD_TRIPS) + MAPPA_OWN_SCOPES
 
-        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS, KEY_RAREST_FINDS)
+        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS, KEY_EXPLORE_STATE, KEY_RAREST_FINDS)
         private val WORLDMARK_EVIDENCE_SCOPES = FLIGHT_RECOVERY_SCOPES + setOf(KEY_VISITS, KEY_VISIT_TIMELINE,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_ROAD_TRIPS)
 

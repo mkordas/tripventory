@@ -31,10 +31,12 @@ import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.shared.api.WantAction
+import io.tripventory.shared.api.WantEpisodeDto
+import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.launch
 
 internal fun shouldOfferHistoryRetry(snapshot: ExploreStoreSnapshot, requestFailed: Boolean): Boolean =
-    requestFailed || (snapshot.historyRevision == null &&
+    requestFailed || snapshot.freshness == ExploreFreshness.AUTHORIZATION_DENIED || (snapshot.historyRevision == null &&
         snapshot.freshness == ExploreFreshness.STALE_OFFLINE && snapshot.lastError != null)
 
 internal fun canRetryHistory(
@@ -43,6 +45,29 @@ internal fun canRetryHistory(
     handoffRevision: String? = null,
     eligibleRevision: String? = null,
 ): Boolean = !refreshing && !loading && (handoffRevision == null || handoffRevision != eligibleRevision)
+
+internal data class ExploreAccessEpoch(
+    val namespace: String,
+    val accountEpoch: Long,
+    val revocation: Long?,
+)
+
+internal fun ExploreStoreSnapshot.accessEpoch(): ExploreAccessEpoch? =
+    privateReadStamp?.takeIf { freshness != ExploreFreshness.AUTHORIZATION_DENIED }?.let {
+        ExploreAccessEpoch(accountNamespace, it.accountEpoch, it.scopes[OfflineReadCache.KEY_EXPLORE_STATE])
+    }
+
+internal data class EntityHistoryAccess(val epoch: ExploreAccessEpoch, val revision: String)
+
+internal fun ExploreStoreSnapshot.closedHistoryAccess(): EntityHistoryAccess? =
+    accessEpoch()?.let { epoch -> serverRevision?.takeUnless { editionMismatch }?.let { EntityHistoryAccess(epoch, it) } }
+
+internal fun eligibleEntityHistory(access: EntityHistoryAccess?, revision: String, current: ExploreStoreSnapshot): Boolean =
+    access != null && access == current.closedHistoryAccess() && current.historyRevision == revision
+
+internal fun guardedEntityClosedHistory(
+    history: List<WantEpisodeDto>, access: EntityHistoryAccess?, current: ExploreStoreSnapshot,
+): List<WantEpisodeDto> = history.takeIf { access != null && access == current.closedHistoryAccess() }.orEmpty()
 
 @Composable
 internal fun EntityWantActions(
@@ -54,30 +79,40 @@ internal fun EntityWantActions(
     visitedOnCard: Boolean,
 ) {
     val strings = LocalUiStrings.current
-    val snap by store.snapshot.collectAsState()
+    val observed by store.snapshot.collectAsState()
+    val snap = store.snapshot.value.let { if (it == observed) observed else it }
+    val epoch = snap.accessEpoch()
+    val historyAccess = snap.closedHistoryAccess()
     val scope = rememberCoroutineScope()
-    val session = remember(store, entityId, scope) { ExploreActionSession(store, scope) }
+    val session = remember(store, entityId, scope, epoch) { ExploreActionSession(store, scope) }
     session.onBeen = { onBeen() }
     session.afterChange = afterChange
-    var history by remember(store, entityId, snap.serverRevision) { mutableStateOf(emptyList<io.tripventory.shared.api.WantEpisodeDto>()) }
-    var historyFailed by remember(store, entityId, snap.serverRevision) { mutableStateOf(false) }
-    var historyRetry by remember(store, entityId) { mutableStateOf(0) }
-    var refreshingHistory by remember(store, entityId) { mutableStateOf(false) }
-    var historyHandoffRevision by remember(store, entityId) { mutableStateOf<String?>(null) }
-    var historyRequest by remember(store, entityId) { mutableStateOf<Any?>(null) }
-    LaunchedEffect(store, entityId, snap.historyRevision, historyRetry) {
+    var history by remember(store, entityId, historyAccess) { mutableStateOf(emptyList<io.tripventory.shared.api.WantEpisodeDto>()) }
+    var historyFailed by remember(store, entityId, historyAccess) { mutableStateOf(false) }
+    var historyRetry by remember(store, entityId, epoch) { mutableStateOf(0) }
+    var refreshingHistory by remember(store, entityId, epoch) { mutableStateOf(false) }
+    var historyHandoffRevision by remember(store, entityId, epoch) { mutableStateOf<String?>(null) }
+    var historyRequest by remember(store, entityId, epoch) { mutableStateOf<Any?>(null) }
+    LaunchedEffect(store, entityId, historyAccess, snap.historyRevision, historyRetry) {
         val eligible = store.snapshot.value.historyRevision
         if (historyHandoffRevision != eligible) historyHandoffRevision = null
         val revision = snap.historyRevision ?: return@LaunchedEffect
         // A manual refresh launches exactly one effect via historyRetry after it finishes.
-        if (eligible != revision || refreshingHistory) return@LaunchedEffect
+        if (eligible != revision || !eligibleEntityHistory(historyAccess, revision, store.snapshot.value) || refreshingHistory) return@LaunchedEffect
         val request = Any()
         historyRequest = request
         historyHandoffRevision = null
         try {
             cancellableRunCatching { store.closedHistory(entityId, revision) }
-                .onSuccess { history = it; historyFailed = false }
-                .onFailure { historyFailed = true }
+                .onSuccess {
+                    if (historyRequest === request && eligibleEntityHistory(historyAccess, revision, store.snapshot.value)) {
+                        history = it
+                        historyFailed = false
+                    }
+                }
+                .onFailure {
+                    if (historyRequest === request && eligibleEntityHistory(historyAccess, revision, store.snapshot.value)) historyFailed = true
+                }
         } finally {
             // A cancelled older effect cannot release a newer request's gate.
             if (historyRequest === request) historyRequest = null
@@ -102,7 +137,7 @@ internal fun EntityWantActions(
             detailed = true,
             beenTestTag = "entity-mark-visited",
             visitedOnCard = visitedOnCard,
-            closedHistory = visibleClosedHistory(history, snap, entityId),
+            closedHistory = visibleClosedHistory(guardedEntityClosedHistory(history, historyAccess, store.snapshot.value), snap, entityId),
             onBeen = onBeen,
             onWant = { session.launch { session.want(entityId, model.wantAction) } },
             onLink = { evidenceId -> session.launch { session.want(entityId, WantAction.LINK, evidenceId = evidenceId) } },
@@ -121,9 +156,11 @@ internal fun EntityWantActions(
                         refreshingHistory = true
                         scope.launch {
                             try {
-                                val refreshed = store.refresh().historyRevision
-                                historyHandoffRevision = refreshed
-                                if (refreshed != null) historyRetry++
+                                val refreshed = store.refresh()
+                                if (epoch != null && refreshed.accessEpoch() == epoch && store.snapshot.value.accessEpoch() == epoch) {
+                                    historyHandoffRevision = refreshed.historyRevision
+                                    if (refreshed.historyRevision != null) historyRetry++
+                                }
                             } finally {
                                 // Only this coroutine owns the refresh lock. The handoff can
                                 // block Retry only while the same revision is still eligible.

@@ -31,11 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -48,7 +43,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.common.bestEffort
@@ -281,12 +279,9 @@ internal fun AppRouteHost(
                 val isLogbook = route == AppRoute.Logbook
                 val inFlightJourney = route is AppRoute.FlightJourney
                 val isStoryTaskRoute = route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
-                val isExploreMapPhone = !expandedLayout &&
-                    selectedDestination == AppDestination.EXPLORE &&
-                    (route as? AppRoute.Explore)?.let {
-                        it.section == null || it.section.equals("map", ignoreCase = true)
-                    } == true
+                val isExploreMap = route.isExploreMapRoute()
                 val mainContentMaxWidth = when {
+                    isExploreMap -> Dp.Infinity
                     isLogbook || (route == AppRoute.Flights && !showFlightTools && !showFlightEditor) -> 760.dp
                     route is AppRoute.FlightDetail -> 1280.dp
                     else -> 1040.dp
@@ -313,8 +308,7 @@ internal fun AppRouteHost(
                     state = dashboardState, dismissed = firstAtlasDismissed,
                     isFirstRunOverview = isFirstRunOverview, hasWidgetDeepLink = route.overviewWidget() != null,
                 )
-                // Wait for this layout's actual asynchronous predecessors, without moving
-                // records or airport insights from their existing Flights destination.
+                // Await real asynchronous layout predecessors.
                 val rarityNavigation = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
                     !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate,
                     predecessorsReady = !dashboardState.loading && !airportCatalogueRefreshPending &&
@@ -329,7 +323,6 @@ internal fun AppRouteHost(
                             if (!isSettings) navigate(AppRoute.Settings())
                         }
                     }
-                    // Apply the safe inset to the column even for focused detail routes.
                     Column(modifier = Modifier.weight(1f).fillMaxSize()
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).then(
                         if (route == AppRoute.Overview && !dashboardState.loading && !airportCatalogueRefreshPending &&
@@ -448,8 +441,14 @@ internal fun AppRouteHost(
                 previewFocus.clearFocus(force = true)
                 preview?.close()
             }
-            val listLayout = resolveAppListLayout(route, expandedLayout, chrome, isFirstRunOverview, isExploreMapPhone, safeInsets)
+            val listLayout = resolveAppListLayout(route, expandedLayout, chrome, isFirstRunOverview, safeInsets)
             val compactTrips = listLayout.compactTrips
+            var mainViewportPx by remember { mutableStateOf(0) }
+            var globalHeaderPx by remember { mutableStateOf(0) }
+            val wideRouteContentHeight = resolveWideRouteContentHeight(
+                expandedLayout, mainViewportPx, globalHeaderPx, chrome.showGlobalHeader, LocalDensity.current,
+                listLayout.padding.calculateTopPadding(), listLayout.padding.calculateBottomPadding(), listLayout.itemSpacing,
+            )
             val placeContent = rememberPlaceContentRenderer(
                 api = activeTravelDataApi,
                 route = route,
@@ -474,7 +473,8 @@ internal fun AppRouteHost(
                 onQuickCaptureHandled = { captureFocus = null },
                 onCheckInEntity = { id -> captureCheckInEntity = id },
                 searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,
-                isExploreMapPhone = isExploreMapPhone,
+                isExploreMap = isExploreMap,
+                expandedLayout = expandedLayout,
                 onQuickCapture = { showQuickCapture = true },
                 navigate = navigate,
                 navigateTo = navigateTo,
@@ -482,6 +482,8 @@ internal fun AppRouteHost(
                 evidenceReturnMemory = evidenceReturnMemory,
                 overviewDisclosures = overviewDisclosures.takeIf { route == AppRoute.Overview && platformNeedsOverviewSemanticsRebind() },
                 onOpenEvidenceTarget = openEvidenceTarget,
+                onVisitsChanged = { overviewVisitRevision++; controller.launchLoads(reloadsAfterFlightChange()) },
+                wideRouteContentHeight = wideRouteContentHeight,
                 refreshOfflineQueue = { controller.refreshPendingMutations() },
             )
             val overviewVisible = isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory
@@ -501,7 +503,7 @@ internal fun AppRouteHost(
             val overviewAnchorModifier = if (overviewVisible) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             } else Modifier
-            // Separate scroll composition identities prevent native/canvas offset drift; retain state per account.
+            // Distinct browser scrollers avoid stale canvas offsets; preserve account state.
             androidx.compose.runtime.key(accountNamespace) {
             val scrollSurfaceState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             val scrollSurface = if (route == AppRoute.Overview || !platformNeedsOverviewSemanticsRebind()) "overview" else "other"
@@ -509,15 +511,16 @@ internal fun AppRouteHost(
             androidx.compose.runtime.key(scrollSurface) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier).then(overviewAnchorModifier),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list")
+                    .then(rarityNavigation.listModifier).then(overviewAnchorModifier).onSizeChanged { mainViewportPx = it.height },
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
-                // Recreate semantics when first-run header insets change.
                 if (chrome.showGlobalHeader) item(key = if (isFirstRunOverview) "first-atlas-header" else "global-header") {
                     Column(
                         modifier = (if (isFirstRunOverview) Modifier.padding(horizontal = 20.dp) else Modifier)
-                            .testTag(if (isFirstRunOverview) "first-atlas-header" else "global-header"),
+                            .testTag(if (isFirstRunOverview) "first-atlas-header" else "global-header")
+                            .onSizeChanged { globalHeaderPx = it.height },
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Row(
@@ -969,12 +972,7 @@ internal fun AppRouteHost(
                     overviewWidgetsVisible, uriHandler, strings)
             }}}}}
                             if (chrome.showFloatingCapture && !isFirstRunOverview) {
-                                FloatingActionButton(
-                                    onClick = { showQuickCapture = true },
-                                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).testTag("global-quick-capture")
-                                ) {
-                                    Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                                }
+                                GlobalCaptureButton({ showQuickCapture = true }, strings, Modifier.align(Alignment.BottomEnd).padding(20.dp))
                             }
             }
                         }

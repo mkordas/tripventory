@@ -141,8 +141,8 @@ internal fun NextTripChip(
         latestVisibility(true)
     }
     if (flightId == null) {
-        FilterChip(open, show, { Text(strings.text(UiTextWorld.TRIP_NEXT)) },
-            modifier = Modifier.heightIn(min = 48.dp).testTag("next-trip-chip"))
+        io.tripventory.compose.explore.ExplorePill(strings.text(UiTextWorld.TRIP_NEXT), open, show,
+            modifier = Modifier.testTag("next-trip-chip"))
     } else {
         TextButton(show, Modifier.testTag("next-trip-flight")) {
             Text(strings.text(UiTextWorld.TRIP_NEAR, (flight.scheduledDestinationIata ?: flight.destinationIata).orEmpty()))

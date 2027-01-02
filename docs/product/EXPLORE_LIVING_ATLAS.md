@@ -23,13 +23,13 @@ It must be useful in all three phases of travel, without the user choosing a mod
 
 ## Map
 
-- **Basemap:** OpenStreetMap-derived tiles in a quiet custom Tripventory style (paper-like land, soft water, few labels) so the miniatures are the loudest thing on screen. Below country zoom and whenever tiles are unavailable or offline the existing drawn world atlas is shown instead, with visited countries tinted; the two cross-fade. North-up only: no rotation, no tilt. Attribution is always visible on OSM tiles.
+- **Basemap:** OpenStreetMap-derived tiles in a quiet custom Tripventory style (paper-like land, soft water, few labels) so the miniatures are the loudest thing on screen. Below country zoom and whenever tiles are unavailable or offline the existing drawn world atlas is shown instead, with one neutral land colour for every country; the two cross-fade. North-up only: no rotation, no tilt. Attribution is always visible on OSM tiles.
 - **Layer:** every active curated attraction and UNESCO property — never arbitrary OSM points. Zoom changes representation, never inclusion: a place is either drawn itself or counted inside exactly one cluster.
 - **Clusters are progress rings:** a donut showing the inked share, the number still to collect in the middle, and the miniature of the most prominent member peeking out. Tapping zooms to its members. A fully inked cluster turns into a gold seal.
 - **Declutter by prominence:** the best-known place in a crowded spot is drawn first; the others wait in the cluster until there is room.
 - **Marker states (never colour alone):** ghost outline = not been · ghost with ribbon = Want · full colour = Been · full colour with ribbon = Go again. Rarity is a thin frame outside the drawing.
 - **Tap a marker:** a compact preview (miniature, name, country, rarity, sets it belongs to, distance if location is known, Been / Want buttons) → existing entity page. Serial UNESCO properties show their component points when zoomed in; they remain one place.
-- Optional layers, off by default: curated capitals / Top Cities 250 (OD-11), curated commercial airports as separate non-counting context, visited-country tint, own flight routes and recorded tracks.
+- Optional layers, off by default: curated capitals / Top Cities 250 (OD-11), curated commercial airports as separate non-counting context, own flight routes and recorded tracks.
 
 ## Been and Want
 

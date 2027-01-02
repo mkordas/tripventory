@@ -9,6 +9,38 @@ import org.junit.jupiter.api.Test
 /** Public area link sharing and local Dream Map / Been export menu in Explore (TV-833). */
 class ExploreShareWebE2ETest : WebE2ESupport() {
 
+    /** Measure both the real painted toolbar and its current semantic geometry.
+     * A stable DOM rectangle alone is not proof that the canvas has settled. */
+    private fun clickFramedDesktopToolbar(selector: String) {
+        val control = page.locator(selector)
+        assertThat(control).isVisible()
+        assertThat(control).isEnabled()
+        val bounds = control.requireStablePaintedBounds(verticalInset = 8.0, allowVisibleNotice = true)
+        check(control.isEnabled()) { "Desktop toolbar target is disabled: $selector" }
+        val x = bounds.x + bounds.width / 2.0
+        val y = bounds.y + bounds.height / 2.0
+        val hit = control.evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            const x = r.x + r.width / 2, y = r.y + r.height / 2;
+            let node = el.ownerDocument.elementFromPoint(x, y);
+            while (node?.shadowRoot && typeof node.shadowRoot.elementFromPoint === "function") {
+                const next = node.shadowRoot.elementFromPoint(x, y);
+                if (!next || next === node) break;
+                node = next;
+            }
+            return {target: [r.x, r.y, r.width, r.height], tag: node?.tagName,
+                id: node?.id, role: node?.getAttribute('role')};
+        }""") as Map<*, *>
+        println("EXPLORE_TOOLBAR_INPUT $selector painted=$bounds hit=$hit")
+        val actual = (hit["target"] as List<*>).map { (it as Number).toDouble() }
+        val expected = listOf(bounds.x, bounds.y, bounds.width, bounds.height)
+        assertTrue(actual.zip(expected).all { (a, b) -> kotlin.math.abs(a - b) < 1.0 },
+            "Desktop toolbar moved after its painted proof: $selector painted=$bounds hit=$hit")
+        assertFalse(hit["tag"] in listOf("INPUT", "TEXTAREA"),
+            "Native editor overlaps the toolbar target: $selector hit=$hit")
+        page.mouse().click(x, y)
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -20,7 +52,36 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         val navBox = checkNotNull(page.locator("#navigation-explore").boundingBox())
         val bottomInset = requireNotNull(page.viewportSize()).height - navBox.y + 8.0
 
-        page.locator("#explore-filter-toggle").clickComposeInMainList(browserBottomInset = bottomInset)
+        val filter = page.locator("#explore-filter-toggle")
+        assertThat(filter).hasAccessibleName("Filters")
+        // The previous 48px semantic box lagged the real Tune by 88px and
+        // clicked the map. Require the icon's three separated horizontal
+        // bands and the real dark tool-button surface, never generic map ink.
+        val openFilters = filter.prepareSeatedPaintedPress(allowStableNotice = true, browserBottomInset = bottomInset) { image ->
+            val w = image.width; val h = image.height
+            val xs = w / 5 until w * 4 / 5
+            val ys = h / 4 until h * 3 / 4
+            val rows = ys.map { y -> (w / 4 until w * 3 / 4).count { x ->
+                val rgb = image.getRGB(x, y)
+                minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145
+            } }
+            val groups = mutableListOf<Int>()
+            var run = 0
+            for (row in rows + 0) {
+                if (row >= maxOf(6, w / 6)) run++
+                else if (run > 0) { groups += run; run = 0 }
+            }
+            val fill = ys.sumOf { y -> xs.count { x ->
+                val rgb = image.getRGB(x, y)
+                listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((rgb shr shift) and 255) - ((0x202A3C shr shift) and 255)) <= 16
+                }
+            } }
+            val area = xs.count() * ys.count()
+            area > 0 && groups.size == 3 && groups.all { it in 2..maxOf(3, h / 8) } &&
+                fill * 100 >= 55 * area
+        }
+        openFilters()
         val shareToggle = page.locator("#explore-share-toggle")
         assertThat(shareToggle).isVisible()
         val toggleBox = checkNotNull(shareToggle.boundingBox())
@@ -62,11 +123,11 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         context.grantPermissions(listOf("geolocation"))
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
-        page.locator("#explore-lens-around").clickComposeInMainList()
-        assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
-        page.locator("#explore-lens-around").clickComposeInMainList()
-        assertThat(page.locator("#explore-around-source")).hasCount(0)
-        page.locator("#explore-share-toggle").clickComposeInMainList()
+        clickFramedDesktopToolbar("#explore-lens-around")
+        assertThat(page.locator("#explore-lens-around")).hasAttribute("aria-selected", "true")
+        clickFramedDesktopToolbar("#explore-lens-around")
+        assertThat(page.locator("#explore-lens-around")).not().hasAttribute("aria-selected", "true")
+        clickFramedDesktopToolbar("#explore-share-toggle")
         assertThat(page.locator("#explore-share-dialog")).isVisible()
         val confirm = page.locator("#explore-share-location-confirm")
         val copy = page.locator("#explore-share-copy-link")
@@ -183,15 +244,25 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-result-']").first().waitFor()
 
         val shareToggle = page.locator("#explore-share-toggle")
+        val search = page.locator("input#explore-omni-search")
+        search.waitFor()
         assertThat(shareToggle).isVisible()
-        shareToggle.clickComposeInMainList()
+        clickFramedDesktopToolbar("#explore-share-toggle")
 
         val dialog = page.locator("#explore-share-dialog")
         assertThat(dialog).isVisible()
         assertThat(page.locator("#explore-share-link-preview")).isVisible()
+        val detached = com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        search.waitFor(detached)
         captureEvidence("explore-share-menu-wide")
 
         page.locator("#explore-share-cancel").clickCompose(requireWholeBounds = true)
+        // The native editor is mounted only after the actual modal dismisses.
+        // Wait for that lifecycle event and for removal of the dialog semantics,
+        // then retain the strict count assertion. Never issue a second click.
+        search.waitFor()
+        dialog.waitFor(detached)
         assertThat(dialog).hasCount(0)
     }
 }

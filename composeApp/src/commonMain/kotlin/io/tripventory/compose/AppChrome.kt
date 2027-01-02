@@ -35,9 +35,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.resources.Res
 import io.tripventory.compose.resources.welcome_language
@@ -96,6 +97,11 @@ internal fun AppRoute.showsTripsHeaderCapture(): Boolean =
     this == AppRoute.RoadTrips || this is AppRoute.RoadTripDetail ||
         (this is AppRoute.Explore && section.equals("visits", ignoreCase = true))
 
+/** The exploration panel: a full-bleed workspace on every screen size. */
+internal fun AppRoute.isExploreMapRoute(): Boolean =
+    destination() == AppDestination.EXPLORE && this is AppRoute.Explore &&
+        (section == null || section.equals("map", ignoreCase = true))
+
 internal data class AppChromeLayout(
     val focusedNarrowDetail: Boolean,
     val showGlobalHeader: Boolean,
@@ -128,11 +134,7 @@ internal fun resolveAppChromeLayout(
     val inFlightJourney = route is AppRoute.FlightJourney
     val isStoryTaskRoute = route == AppRoute.MappaMundi || route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
     val selectedDestination = route.destination()
-    val isExploreMapPhone = !expandedLayout &&
-        selectedDestination == AppDestination.EXPLORE &&
-        (route as? AppRoute.Explore)?.let {
-            it.section == null || it.section.equals("map", ignoreCase = true)
-        } == true
+    val isExploreMap = route.isExploreMapRoute()
     val focusedNarrowDetail = !expandedLayout && (route == AppRoute.FlightImport || route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
     val captureInHeader = route.showsOverviewAtlas() || isLogbook || inFlightJourney ||
         route is AppRoute.StampAlbum ||
@@ -149,14 +151,14 @@ internal fun resolveAppChromeLayout(
     val showFloatingCapture = !isSettings && !showCaptureDock && !captureInHeader && !suppressCapture
     return AppChromeLayout(
         focusedNarrowDetail = focusedNarrowDetail,
-        showGlobalHeader = route != AppRoute.FlightImport && !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && route !is AppRoute.CountryProfile && !isExploreMapPhone && !focusedNarrowDetail,
+        showGlobalHeader = route != AppRoute.FlightImport && !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && route !is AppRoute.CountryProfile && !isExploreMap && !focusedNarrowDetail,
         showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail && !inFlightJourney && !isStoryTaskRoute,
         showFloatingCapture = showFloatingCapture,
         showCaptureDock = showCaptureDock,
         showCaptureInDock = showCaptureInDock,
         showFlightDetailHeaderCapture = route is AppRoute.FlightDetail && expandedLayout,
         showFlightDetailHeaderOptions = false,
-        compactTopPadding = isLogbook || route == AppRoute.Flights || isExploreMapPhone || focusedNarrowDetail,
+        compactTopPadding = isLogbook || route == AppRoute.Flights || isExploreMap || focusedNarrowDetail,
     )
 }
 
@@ -173,24 +175,25 @@ internal fun resolveAppListLayout(
     expandedLayout: Boolean,
     chrome: AppChromeLayout,
     isFirstRunOverview: Boolean,
-    isExploreMapPhone: Boolean,
     safeInsets: PaddingValues,
 ): AppListLayout {
     val compactTrips = route == AppRoute.RoadTrips && !expandedLayout
+    val isExploreMap = route.isExploreMapRoute()
     val horizontalPadding = when {
+        isExploreMap -> 8.dp
         compactTrips -> 14.dp
         isFirstRunOverview -> 0.dp
         chrome.focusedNarrowDetail -> 16.dp
         else -> 20.dp
     }
     // The shell column already clears the top inset for every route.
-    val topPadding = if (compactTrips || chrome.compactTopPadding || isFirstRunOverview) 8.dp else 20.dp
-    val bottomPadding = 20.dp +
+    val topPadding = if (isExploreMap || compactTrips || chrome.compactTopPadding || isFirstRunOverview) 8.dp else 20.dp
+    val bottomPadding = (if (isExploreMap) 8.dp else 20.dp) +
         if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
     return AppListLayout(
         compactTrips = compactTrips,
         padding = PaddingValues(start = horizontalPadding, top = topPadding, end = horizontalPadding, bottom = bottomPadding),
-        itemSpacing = if (compactTrips || route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp,
+        itemSpacing = if (compactTrips || route == AppRoute.Flights || isExploreMap || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp,
     )
 }
 
@@ -258,6 +261,21 @@ internal fun MessageCard(message: String, strings: UiStrings, isError: Boolean, 
     }
 }
 
+/** Available height in a wide route, based on the actual measured viewport and preceding header. */
+internal fun resolveWideRouteContentHeight(
+    expandedLayout: Boolean,
+    viewportPx: Int,
+    headerPx: Int,
+    showGlobalHeader: Boolean,
+    density: Density,
+    topPadding: Dp,
+    bottomPadding: Dp,
+    itemSpacing: Dp,
+): Dp? = with(density) {
+    if (!expandedLayout || viewportPx <= 0 || (showGlobalHeader && headerPx <= 0)) null
+    else (viewportPx.toDp() - topPadding - bottomPadding -
+        (if (showGlobalHeader) headerPx.toDp() + itemSpacing else 0.dp)).coerceAtLeast(0.dp)
+}
 
 @Composable
 internal fun TripsViewPicker(visits: Boolean, navigate: (AppRoute) -> Unit) {

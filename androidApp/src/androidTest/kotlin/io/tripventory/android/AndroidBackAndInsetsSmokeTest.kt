@@ -42,7 +42,7 @@ class AndroidBackAndInsetsSmokeTest {
         rule.onNodeWithTag("navigation-overview").performClick()
         rule.onNodeWithTag("navigation-explore").performClick()
         rule.onNodeWithTag("navigation-explore").assertIsSelected()
-        assertTopSafeArea("explore-phone-header")
+        assertExploreTopSafeArea()
         rule.onNodeWithTag("explore-sight-map").assertIsDisplayed()
         captureNativeEvidence("explore-status-bar")
 
@@ -60,7 +60,7 @@ class AndroidBackAndInsetsSmokeTest {
             }
             rule.onNodeWithTag("settings-screen").assertDoesNotExist()
             rule.onNodeWithTag("navigation-explore").assertIsSelected()
-            assertTopSafeArea("explore-phone-header")
+            assertExploreTopSafeArea()
         }
 
         rule.onNodeWithTag("navigation-flights").performClick()
@@ -108,11 +108,12 @@ class AndroidBackAndInsetsSmokeTest {
         // the import or closing the activity while there is still route history.
         pressSystemBack()
         rule.onNodeWithTag("navigation-explore").assertIsSelected()
-        assertTopSafeArea("explore-phone-header")
+        assertExploreTopSafeArea()
         rule.onNodeWithTag("explore-sight-map").assertIsDisplayed()
         pressSystemBack()
         rule.onNodeWithTag("navigation-overview").assertIsSelected()
         rule.onNodeWithTag("explore-phone-header").assertDoesNotExist()
+        rule.onNodeWithTag("explore-phone-toolbar").assertDoesNotExist()
 
         // Root Back belongs to Android itself. Do not send an extra exit key into
         // the instrumentation runner: verify that no application callback captures it.
@@ -200,6 +201,30 @@ class AndroidBackAndInsetsSmokeTest {
         assertTrue("The real list viewport must be below the status bar: $viewport, safe top $safeTop",
             viewport.top >= safeTop - 1f && viewport.height > 0f)
         return viewport
+    }
+
+    /** The compact Explore layout uses one toolbar on ordinary phones; only
+     * narrow widths or enlarged text use the separate title/action row.
+     * Determine which physical row is expected from the actual laid-out
+     * screen, then retain the full native safe-inset geometry assertions. */
+    private fun assertExploreTopSafeArea() {
+        val mapScreen = rule.onNodeWithTag("explore-map-screen").assertIsDisplayed().fetchSemanticsNode()
+        val density = rule.activity.resources.displayMetrics.density
+        val widthDp = mapScreen.size.width / density
+        val fontScale = rule.activity.resources.configuration.fontScale
+        assertTrue("This smoke test requires the phone Explore layout: ${widthDp}dp", widthDp < 840f)
+        if (widthDp < 336f || fontScale > 1.15f) {
+            assertTopSafeArea("explore-phone-header")
+        } else {
+            // Verify that a redundant title row was not retained when the
+            // settings and capture actions fit in the actual toolbar.
+            rule.onNodeWithTag("explore-phone-header").assertDoesNotExist()
+            assertTopSafeArea("explore-phone-toolbar")
+        }
+        rule.onNodeWithTag("explore-phone-toolbar").assertIsDisplayed()
+        // The settings action itself must be visible after each route return.
+        // This is the real action used for subsequent native Back assertions.
+        rule.onNodeWithTag("navigation-options").assertIsDisplayed()
     }
 
     private fun assertTopSafeArea(tag: String) {

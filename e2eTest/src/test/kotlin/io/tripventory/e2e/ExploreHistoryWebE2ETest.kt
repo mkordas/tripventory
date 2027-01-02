@@ -119,7 +119,10 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
         val collections = page.waitForResponse({
             it.request().method() == "POST" && it.url().endsWith("/api/v1/collections/progress")
         }) {
-            val primed = page.waitForResponse({ it.ok() && isThisHistory(it.url()) }) { open.clickComposeInMainList() }
+            // An offline receipt can move the open control by a whole row onto Want.
+            val primed = page.waitForResponse({ it.ok() && isThisHistory(it.url()) }) {
+                open.clickPaintedControl("main-scroll-list")
+            }
             assertTrue(primed.ok())
         }
         assertTrue(collections.ok(), "The real collections progress read must finish before reloading")

@@ -102,6 +102,19 @@ class ExploreIndexPropertyTest : FunSpec({
         }
     }
 
+    test("a map drawn larger than its integer zoom shows more discovery pins and still covers every place once") {
+        val catalogue = syntheticCatalogue(seed = 80511, count = 600, unmappedCount = 0, serialCount = 0)
+        val index = ExploreIndex(catalogue)
+        val state = syntheticState(catalogue, seed = 80512)
+        val query = ExploreQuery(bounds = null)
+        val base = index.discoveryNodes(query, state, 1)
+        val drawnLarger = index.discoveryNodes(query, state, 1, scale = 1.8)
+        assertTrue(drawnLarger.size > base.size, "Expected more pins, got ${drawnLarger.size} after ${base.size}")
+        assertEquals(base, index.discoveryNodes(query, state, 1, scale = 0.5), "A smaller drawing never merges more")
+        val covered = drawnLarger.flatMap { if (it is MapNode.Cluster) it.memberIds else listOf((it as MapNode.Place).id) }
+        assertEquals(index.query(query, state).mappedIds.sorted(), covered.sorted())
+    }
+
     test("global prominence shares the existing ID list when only one subset matches") {
         val mapped = place(id = "mapped", name = "Mapped", lat = 0.0, lon = 0.0, prominence = 2)
         val unmapped = place(id = "unmapped", name = "Unmapped", lat = null, lon = null, prominence = 1)

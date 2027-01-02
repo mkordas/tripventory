@@ -48,13 +48,15 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
-import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.rememberOpenMapPoint
+import io.tripventory.compose.rememberOneShotLocation
 import io.tripventory.compose.art.InkState as ArtInkState
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.EntityGeometryDto
+import io.tripventory.shared.api.GeoPointDto
 import io.tripventory.shared.api.PlaceImpactDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.explore.ExplorePlace
@@ -137,6 +139,16 @@ internal fun ExplorePlacePreview(
     val session = LocalExploreActions.current
     val openMap = rememberOpenMapPoint()
     val mapPoint = remember(place) { place.primaryPoint ?: place.componentPoints.firstOrNull { it.isValid } }
+    val serialGeometry = remember(place, detail) { previewSerialNavigationGeometry(place, detail?.takeIf { it.entityType == "ATTRACTION" }?.geometry) }
+    val serialDeclared = place.componentCount > 1 || serialGeometry != null
+    val canNavigate = previewNavigationAvailable(place, serialGeometry)
+    val navigationText = if (serialGeometry != null) UiTextSightMap.CHOOSE_POINT else UiTextEntity.OPEN_IN_MAPS
+    var pointViewerGeometry by remember(place.id) { mutableStateOf<EntityGeometryDto?>(null) }
+    val locate = rememberOneShotLocation()
+    fun navigatePoint() {
+        if (serialGeometry != null) pointViewerGeometry = serialGeometry
+        else if (!serialDeclared) mapPoint?.let { openMap(it.lat, it.lon, place.name) }
+    }
     val utcMonth = remember { currentUtcMonth() }
     val stateKnown = snapshot.serverRevision != null
     val inkState = snapshot.state.inkStateOf(place.id)
@@ -156,8 +168,9 @@ internal fun ExplorePlacePreview(
     }
 
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 8.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
         modifier = modifier
             .fillMaxWidth()
@@ -198,7 +211,7 @@ internal fun ExplorePlacePreview(
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     var artReady by remember(place.id, canonicalArtKey) { mutableStateOf(false) }
@@ -234,7 +247,7 @@ internal fun ExplorePlacePreview(
                                 text = placeContext.joinToString(" · "),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
+                                maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
@@ -279,6 +292,29 @@ internal fun ExplorePlacePreview(
                     }
                 }
 
+                // The primary actions stay visible without scrolling the compact phone card.
+                if (session != null && actionModel != null) {
+                    PlaceActions(
+                        model = actionModel,
+                        placeId = place.id,
+                        placeName = place.name,
+                        enabled = !session.busy,
+                        detailed = false,
+                        modifier = Modifier.fillMaxWidth(),
+                        onBeen = { session.been(place.id) },
+                        onWant = { session.launch { session.want(place.id, actionModel.wantAction) } },
+                        onLink = { evidenceId ->
+                            session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.LINK, evidenceId = evidenceId) }
+                        },
+                        onUnlink = { session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.UNLINK) } },
+                        onDeleteHistory = { episodeId ->
+                            session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.DELETE_HISTORY, episodeId = episodeId) }
+                        },
+                        onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
+                        onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
+                    )
+                }
+
                 // Show the actionable visit impact before supplementary catalogue badges.
                 PlaceImpactSection(
                     place = place,
@@ -314,31 +350,31 @@ internal fun ExplorePlacePreview(
                                 modifier = Modifier.testTag("explore-preview-sets-${place.id}"),
                             ) { Text(setDisplayName(code), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
-                        mapPoint?.let { point ->
+                        if (canNavigate) {
                             TextButton(
-                                onClick = { openMap(point.lat, point.lon, place.name) },
+                                onClick = ::navigatePoint,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-map-link-${place.id}"),
                             ) {
                                 Icon(
-                                    imageVector = StatIcons.Place,
+                                    imageVector = ExploreIcons.Map,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp).padding(end = 2.dp),
                                 )
-                                Text(strings.text(UiTextEntity.OPEN_IN_MAPS), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(strings.text(navigationText), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
-                } else if (mapPoint != null) {
+                } else if (canNavigate) {
                     TextButton(
-                        onClick = { openMap(mapPoint.lat, mapPoint.lon, place.name) },
+                        onClick = ::navigatePoint,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-map-link-${place.id}"),
                     ) {
                         Icon(
-                            imageVector = StatIcons.Place,
+                            imageVector = ExploreIcons.Map,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp).padding(end = 2.dp),
                         )
-                        Text(strings.text(UiTextEntity.OPEN_IN_MAPS), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(strings.text(navigationText), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 ExploreExperiencePillRow(
@@ -358,32 +394,35 @@ internal fun ExplorePlacePreview(
                         modifier = Modifier.testTag("explore-preview-retry-${place.id}"),
                     ) { Text(strings.text(UiTextEntity.HUNT_RETRY)) }
                 }
-
-                if (session != null && actionModel != null) {
-                    PlaceActions(
-                        model = actionModel,
-                        placeId = place.id,
-                        placeName = place.name,
-                        enabled = !session.busy,
-                        detailed = false,
-                        modifier = Modifier.fillMaxWidth(),
-                        onBeen = { session.been(place.id) },
-                        onWant = { session.launch { session.want(place.id, actionModel.wantAction) } },
-                        onLink = { evidenceId ->
-                            session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.LINK, evidenceId = evidenceId) }
-                        },
-                        onUnlink = { session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.UNLINK) } },
-                        onDeleteHistory = { episodeId ->
-                            session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.DELETE_HISTORY, episodeId = episodeId) }
-                        },
-                        onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
-                        onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
-                    )
-                }
             }
         }
     }
+    pointViewerGeometry?.let { geometry ->
+        val shape = remember(geometry) { sightShape(geometry) }
+        val points = remember(geometry) { sightNavigationPoints(geometry) }
+        DisableSelection {
+            SightMapViewer(
+                name = place.name, shape = shape, points = points,
+                locate = locate, openMap = openMap,
+                canCopy = detail?.let { canCopyCatalogueCoordinate(it.entityType, it.lifecycleStatus) } == true,
+                onClose = { pointViewerGeometry = null },
+            )
+        }
+    }
 }
+
+/** Prefer authoritative detail, otherwise only genuine catalogue components (never the stand-in). */
+internal fun previewSerialNavigationGeometry(place: ExplorePlace, geometry: EntityGeometryDto?): EntityGeometryDto? {
+    if (geometry != null && sightNavigationPoints(geometry).size > 1) return geometry
+    val components = place.componentPoints.filter { it.isValid }.distinct()
+    return if (components.size > 1) EntityGeometryDto(
+        points = emptyList(), outlines = emptyList(),
+        components = components.map { GeoPointDto(it.lat, it.lon) },
+    ) else null
+}
+
+internal fun previewNavigationAvailable(place: ExplorePlace, serialGeometry: EntityGeometryDto?): Boolean =
+    serialGeometry != null || (place.componentCount <= 1 && place.isMappable)
 
 @Composable
 private fun PlaceImpactSection(

@@ -3,9 +3,8 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +39,9 @@ internal fun ExploreCounterLine(
     showBulkSelect: Boolean = false,
     compactBulkSelect: Boolean = false,
     nearbyScope: Boolean = false,
+    narrow: Boolean = false,
     countSourcesReady: Boolean = false,
+    showInfo: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val summaryText = when {
@@ -78,20 +79,13 @@ internal fun ExploreCounterLine(
             )
     }
 
-    FlowRow(
-        modifier = modifier.fillMaxWidth().then(
-            if (countSourcesReady) Modifier.testTag("explore-counter-complete") else Modifier
-        ),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-    ) {
+    val summary: @Composable (Modifier) -> Unit = { summaryModifier ->
         Text(
             text = summaryText,
-            style = MaterialTheme.typography.titleSmall,
+            style = if (narrow) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier
-                .align(Alignment.CenterVertically)
+            modifier = summaryModifier
                 .testTag("explore-counter-line")
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
@@ -101,21 +95,27 @@ internal fun ExploreCounterLine(
                 ExploreBulkSelectButton(session, compactBulkSelect)
             }
         }
+    }
+    FlowRow(
+        modifier = modifier.fillMaxWidth().then(
+            if (countSourcesReady) Modifier.testTag("explore-counter-complete") else Modifier
+        ),
+        horizontalArrangement = Arrangement.spacedBy(if (narrow) 0.dp else 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+    ) {
+        // On a narrow phone a long count wraps inside its own space instead of pushing the action to a new line.
+        if (narrow) Row(verticalAlignment = Alignment.CenterVertically) { summary(Modifier.weight(1f, fill = false)) }
+        else summary(Modifier.align(Alignment.CenterVertically))
         if (!nearbyScope && unmappedCount > 0 && (!isGlobalScope || showingUnmapped)) {
-            FilterChip(
+            ExplorePill(
                 selected = showingUnmapped,
                 onClick = onToggleUnmapped,
-                label = {
-                    Text(
-                        if (showingUnmapped) {
-                            strings.text(UiTextWorld.EXPLORE_UNMAPPED_HIDE)
-                        } else {
-                            strings.text(UiTextWorld.EXPLORE_UNMAPPED_TOGGLE, strings.integer(unmappedCount.toLong()))
-                        }
-                    )
-                },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-unmapped-toggle"),
+                label = if (showingUnmapped) strings.text(UiTextWorld.EXPLORE_UNMAPPED_HIDE)
+                    else strings.text(UiTextWorld.EXPLORE_UNMAPPED_TOGGLE, strings.integer(unmappedCount.toLong())),
+                modifier = Modifier.testTag("explore-unmapped-toggle"),
             )
         }
+        // With the map hidden its own (i) is gone, but the listed places still need their credit.
+        if (showInfo) ExploreInfoButton()
     }
 }

@@ -7,6 +7,25 @@ import org.junit.jupiter.api.Test
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 
 class QuickCaptureWebE2ETest : WebE2ESupport() {
+    private fun hasPaintedQuickCapturePlus(image: java.awt.image.BufferedImage): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 20 || h < 20) return false
+        fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
+        val background = luma(image.getRGB(w / 8, h / 8))
+        fun foreground(x: Int, y: Int) = kotlin.math.abs(luma(image.getRGB(x, y)) - background) >= 40
+        val xs = (w / 2 - w / 10)..(w / 2 + w / 10)
+        val ys = (h / 2 - h / 10)..(h / 2 + h / 10)
+        val horizontal = (h / 2 - maxOf(1, h / 20)..h / 2 + maxOf(1, h / 20)).any { y ->
+            xs.count { x -> foreground(x, y) } * 100 >= xs.count() * 75
+        }
+        val vertical = (w / 2 - maxOf(1, w / 20)..w / 2 + maxOf(1, w / 20)).any { x ->
+            ys.count { y -> foreground(x, y) } * 100 >= ys.count() * 75
+        }
+        val corners = listOf(xs.first, xs.last).all { x -> listOf(ys.first, ys.last).none { y -> foreground(x, y) } }
+        return horizontal && vertical && corners
+    }
+
     private fun openOverviewCapture(populatedFlightFixture: Boolean = false) {
         if (populatedFlightFixture) {
             // Booking-mode consent is independent of onboarding. A genuine local
@@ -297,7 +316,14 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `quick flight opens the origin input ready for typing`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
-        page.locator("#global-quick-capture").clickCompose()
+        val capture = page.locator("#global-quick-capture")
+        assertThat(capture).isEnabled()
+        // This icon is intentionally monochrome: the actual 48×48 target can
+        // contain just two colors. Require the painted plus, not a generic
+        // minimum color count that would reject the healthy control.
+        val hit = capture.requireStablePaintedBounds(verticalInset = 0.0, minimumColors = 2,
+            paintReady = ::hasPaintedQuickCapturePlus)
+        page.mouse().click(hit.x + hit.width / 2.0, hit.y + hit.height / 2.0)
         page.locator("#quick-capture-add-flight").clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights") }
         val origin = page.locator("#origin-airport-field")

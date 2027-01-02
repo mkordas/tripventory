@@ -162,10 +162,17 @@ internal fun OverviewDiscovery(
         // An explicit evidence return must still reopen the collections surface.
         if (restoringEvidence && overviewDisclosures != null) showSets = true
     }
+    // Disclosure belongs to the account's collection surface, not a transient card
+    // instance that may be replaced as cached and fresh catalogue rows arrive.
+    var expandedWorldSets by remember(accountNamespace, readCache) { mutableStateOf(emptySet<String>()) }
+    fun setWorldSetExpanded(id: String, expanded: Boolean) {
+        expandedWorldSets = if (expanded) expandedWorldSets + id else expandedWorldSets - id
+    }
     val detailsOpen = showSets || showCountries
     val collectionsInView = remember { BringIntoViewRequester() }
     var personalCollectionsReady by remember(accountNamespace, active, showSets) { mutableStateOf(false) }
     var anchorInterrupted by remember(accountNamespace, focusSegment, active) { mutableStateOf(false) }
+    var anchorSettled by remember(accountNamespace, focusSegment, active, showSets, showCountries) { mutableStateOf(false) }
     var query by remember(accountNamespace) { mutableStateOf("") }
     var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
     var selectedRarities by remember(accountNamespace) { mutableStateOf<Set<RarityTier>>(emptySet()) }
@@ -321,10 +328,17 @@ internal fun OverviewDiscovery(
             else -> return@LaunchedEffect
         }
         snapshotFlow { sectionsReady || anchorInterrupted }.first { it }
-        if (anchorInterrupted) return@LaunchedEffect
-        withFrameNanos { }
-        withFrameNanos { }
-        if (!anchorInterrupted) target.bringIntoView()
+        if (!anchorInterrupted) {
+            withFrameNanos { }
+            withFrameNanos { }
+            if (!anchorInterrupted) settleExploreAnchor(
+                interrupted = snapshotFlow { anchorInterrupted },
+                relocate = { if (!anchorInterrupted) target.bringIntoView() },
+            )
+        }
+        // Expose completion, not just a heading that happened to be visible while
+        // the cached/fresh layout was still racing the pending relocation.
+        anchorSettled = true
     }
 
     LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace, active, showSets) {
@@ -684,6 +698,8 @@ internal fun OverviewDiscovery(
                                 val code = featuredSetCode(summary.id)
                                 WorldSetCard(
                                     summary = summary,
+                                    expanded = summary.id in expandedWorldSets,
+                                    onExpandedChange = { setWorldSetExpanded(summary.id, it) },
                                     collectionId = code?.let { systemIds[it] },
                                     onAction = action,
                                     onOpenMember = onOpenEntity,
@@ -718,6 +734,8 @@ internal fun OverviewDiscovery(
                                     key(summary.id) {
                                         WorldSetCard(
                                             summary = summary,
+                                            expanded = summary.id in expandedWorldSets,
+                                            onExpandedChange = { setWorldSetExpanded(summary.id, it) },
                                             onAction = action,
                                             onOpenMember = onOpenEntity,
                                             countriesByName = countriesByName,
@@ -784,7 +802,11 @@ internal fun OverviewDiscovery(
                 }
             }
 
-            ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
+            Box(Modifier.fillMaxWidth().then(
+                if (active && focusSegment == "collections" && anchorSettled) Modifier.testTag("explore-collections-anchor-settled") else Modifier
+            )) {
+                ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
+            }
             CollectionsCard(
                 api = api,
                 accountNamespace = accountNamespace,

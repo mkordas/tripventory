@@ -69,31 +69,51 @@ internal fun sightNavigationPoints(geometry: EntityGeometryDto): List<GeoPoint> 
  * viewer is open. Once it is known the points are ordered nearest first and the nearest is selected.
  */
 internal class SightNavigationState(points: List<GeoPoint>) {
-    var points by mutableStateOf(points)
+    private val catalogueOrder = points.toList()
+    private var selectedDuringLocate = false
+    var points by mutableStateOf(catalogueOrder)
         private set
     var origin by mutableStateOf<GeoPoint?>(null)
         private set
     var selected by mutableIntStateOf(if (points.size == 1) 0 else -1)
         private set
     var locating by mutableStateOf(false)
+        private set
     var locateFailed by mutableStateOf(false)
         private set
 
     val selectedPoint: GeoPoint? get() = points.getOrNull(selected)
 
+    fun beginLocate() {
+        if (locating) return
+        locating = true
+        locateFailed = false
+        selectedDuringLocate = false
+        // A new reading must not present the old position as the current one.
+        val choice = selectedPoint
+        origin = null
+        points = catalogueOrder
+        selected = choice?.let(points::indexOf) ?: -1
+    }
+
     fun located(position: GeoPoint?) {
+        val choice = selectedPoint
+        val current = position?.takeIf { it.isValid }
+        val keepChoice = selectedDuringLocate || current == null
         locating = false
-        locateFailed = position == null
-        if (position == null) return
-        origin = position
-        points = points.sortedBy { Geodesic.distanceMeters(position, it) }
-        selected = if (points.isEmpty()) -1 else 0
+        locateFailed = current == null
+        origin = current
+        points = if (current == null) catalogueOrder
+            else catalogueOrder.sortedBy { Geodesic.distanceMeters(current, it) }
+        selected = if (keepChoice) choice?.let(points::indexOf) ?: -1 else if (points.isEmpty()) -1 else 0
+        selectedDuringLocate = false
     }
 
     fun step(delta: Int) {
         if (points.isEmpty()) return
         selected = if (selected < 0) (if (delta > 0) 0 else points.lastIndex)
             else (selected + delta).mod(points.size)
+        if (locating) selectedDuringLocate = true
     }
 
     /** Selects the point closest to [tap] within a finger's reach. */
@@ -102,6 +122,7 @@ internal class SightNavigationState(points: List<GeoPoint>) {
         val index = points.indices.minByOrNull { (camera.project(points[it]) - tap).getDistanceSquared() } ?: return false
         if ((camera.project(points[index]) - tap).getDistance() > reach) return false
         selected = index
+        if (locating) selectedDuringLocate = true
         return true
     }
 }
@@ -124,10 +145,11 @@ internal fun SightLocationEffect(
         }
         val position = sample?.let { GeoPoint(it.latitude, it.longitude) }?.takeIf { it.isValid }
         state.located(position)
-        // Show the person and their nearest point together, so the distance reads on the map.
-        val nearest = state.selectedPoint
-        if (position != null && nearest != null) {
-            camera.fit(GeoBounds.fromPoints(listOf(position, nearest)), padding = 48.dp)
+        // Show the person and their selected point together. Default to the nearest
+        // unless the traveller explicitly chose a different point while waiting.
+        val chosen = state.selectedPoint
+        if (position != null && chosen != null) {
+            camera.fit(GeoBounds.fromPoints(listOf(position, chosen)), padding = 48.dp)
             if (camera.zoom > maxZoom) camera.moveTo(camera.center, maxZoom)
         }
     }
@@ -199,14 +221,16 @@ internal fun SightNavigationPanel(
                 if (point != null) {
                     Button(
                         onClick = {
-                            val label = if (many) "$name (${state.selected + 1}/${state.points.size})" else name
-                            openMap(point.lat, point.lon, label)
+                            state.selectedPoint?.let { current ->
+                                val label = if (state.points.size > 1) "$name (${state.selected + 1}/${state.points.size})" else name
+                                openMap(current.lat, current.lon, label)
+                            }
                         },
                         modifier = Modifier.testTag("sight-point-open"),
                     ) { Text(strings.text(UiTextEntity.OPEN_IN_MAPS)) }
                 }
                 TextButton(
-                    onClick = { state.locating = true },
+                    onClick = state::beginLocate,
                     enabled = !state.locating,
                     modifier = Modifier.testTag("sight-locate"),
                 ) { Text(strings.text(if (state.locating) UiTextSightMap.LOCATING else UiTextSightMap.LOCATE)) }

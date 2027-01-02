@@ -276,7 +276,11 @@ class OfflineOutbox(
         if (current.any { it.mutationType == QueuedPastTrips.MUTATION_TYPE }) tripChanged()
     }
 
-    suspend fun resolveConflict(clientMutationId: String, replacementPayloadJson: String, newBaseVersion: Long?) = mutex.withLock {
+    suspend fun resolveConflict(
+        clientMutationId: String, replacementPayloadJson: String, newBaseVersion: Long?,
+        stillAllowed: () -> Boolean = { true },
+    ) = mutex.withLock {
+        check(stillAllowed()) { "Conflict access changed" }
         require(replacementPayloadJson.isNotBlank())
         val found = read().any { it.clientMutationId == clientMutationId && it.state == MutationState.CONFLICT }
         require(found) { "Conflict mutation was not found" }
@@ -457,13 +461,17 @@ data class SyncSummary(val applied: Int, val conflicts: Int, val remaining: Int,
 class OfflineSyncEngine(private val outbox: PendingMutationStore, private val transport: MutationTransport) {
     private val syncMutex = Mutex()
 
-    suspend fun syncOnce(explicitManualFlightId: String? = null): SyncSummary = syncMutex.withLock {
+    suspend fun syncOnce(
+        explicitManualFlightId: String? = null, stillAllowed: () -> Boolean = { true },
+    ): SyncSummary = syncMutex.withLock {
+        if (!stillAllowed()) return@withLock SyncSummary(0, 0, outbox.pending().size)
         var confirmedExplicitManualFlight = false
         var applied = 0
         var conflicts = 0
         var discarded = 0
         val blocked = mutableSetOf<MutationStream>()
         for (mutation in outbox.pending()) {
+            if (!stillAllowed()) break
             val stream = streamOf(mutation)
             if (stream in blocked) continue
             val current = outbox.pendingById(mutation.clientMutationId) ?: continue
@@ -478,6 +486,7 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
             if (!outbox.tryBeginSend(current)) { blocked += stream; continue }
             try {
                 currentCoroutineContext().ensureActive()
+                if (!stillAllowed()) break
                 when (val result = transport.send(current)) {
                     MutationSendResult.Applied -> { outbox.remove(current.clientMutationId); applied++ }
                     MutationSendResult.AppliedNewActualManualFlight -> {

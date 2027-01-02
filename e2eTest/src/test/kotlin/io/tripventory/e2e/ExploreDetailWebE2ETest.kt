@@ -191,9 +191,10 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
         fun checkLandmarks(visible: Boolean, toggle: Boolean = false) {
+            assertThat(landmarks).hasCount(0)
             layers.clickPaintedAtlasLayers()
             assertThat(landmarks).containsText("Collected landmarks")
-            if (toggle) landmarks.clickComposeInMainList()
+            if (toggle) landmarks.clickComposeInMainList(minimumStableMillis = 350L)
             assertThat(landmarks).hasAttribute("aria-selected", visible.toString())
             layers.clickPaintedAtlasLayers()
             assertThat(landmarks).hasCount(0)
@@ -248,19 +249,18 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     }
 
     private fun openCollectedCountryFixtureSight() {
-        // These scenarios need a visit-capable fixture, not a particular map viewport.
-        page.locator("#explore-toggle-map").clickCompose()
-        val fullList = page.locator("#explore-full-list-mode")
-        assertThat(fullList).isVisible()
-        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
-            .filter(Locator.FilterOptions().setHasText("Colosseum"))
-        assertThat(site).hasCount(1)
-        assertThat(site).containsText("UNESCO")
-        val id = checkNotNull(site.getAttribute("id")).removePrefix("explore-result-").take(36)
-        assertTrue(Regex("[0-9a-f-]{36}").matches(id), "Expected a visit-capable catalogue id, got $id")
-        // This is setup for two visit/country flows, not a second map-card pointer test.
-        // Start from the verified catalogue identity's public detail route.
+        // These scenarios exercise real visit and country flows, not a second map-toggle
+        // test. Resolve the visit-capable UNESCO identity from the real catalogue API;
+        // the transient local-copy receipt can move the toolbar during fixture setup.
+        val response = httpClient.send(backendRequest("/api/v1/sights/unesco")
+            .header("Accept-Language", "en").GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, response.statusCode())
+        val site = com.google.gson.JsonParser.parseString(response.body()).asJsonArray
+            .map { it.asJsonObject }.single { it.get("unescoRef")?.takeUnless { value -> value.isJsonNull }?.asString == "91" }
+        assertTrue(site.get("name").asString.contains("Colosseum"))
+        assertEquals(1, site.get("countryCount").asInt, "Colosseum is an Italy-only visit fixture")
+        assertTrue(site.get("unescoKind")?.isJsonNull == false, "Expected a UNESCO category")
+        val id = java.util.UUID.fromString(site.get("geoEntityId").asString).toString()
         page.navigate("$webBaseUrl/#/explore/$id")
         assertThat(page.locator("#entity-name")).containsText("Colosseum")
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
@@ -582,6 +582,11 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             if (request.method() == "POST" && (request.url().endsWith("/api/v1/sync/mutations") ||
                     request.url().substringBefore('?').endsWith("/api/v1/visits"))) impactWrites++
         }
+        page.setViewportSize(1280, 800)
+        val compactWide = openMatterhornMarkerPreview()
+        assertMatterhornExperiencePills(compactWide, checkList = true)
+        page.locator("[id^='explore-preview-close-']").clickCompose()
+        compactWide.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(1440, 1000)
         val markerPreview = openMatterhornMarkerPreview()
         assertMatterhornExperiencePills(markerPreview, checkList = true)
@@ -592,12 +597,63 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val wideMap = page.locator("#explore-sight-map")
         val wideSerialPreview = page.locator("[id^='explore-marker-preview-']")
             .filter(Locator.FilterOptions().setHasText("Sagrada"))
+        // The large desktop map deliberately uses a compact bottom-left overlay,
+        // not the below-map card reserved for short phone maps. Keep every edge
+        // inside the viewport and leave enough map exposed for component actions.
+        val wideZoom = page.locator("#explore-map-zoom-in")
         page.waitForCondition {
             val map = wideMap.boundingBox() ?: return@waitForCondition false
             val card = wideSerialPreview.boundingBox() ?: return@waitForCondition false
-            card.y + 1.0 >= map.y + map.height
+            val zoom = wideZoom.boundingBox() ?: return@waitForCondition false
+            card.x >= map.x && card.x + card.width <= map.x + map.width &&
+                card.y >= map.y + 100.0 && card.y + card.height <= map.y + map.height + 1.0 &&
+                card.width <= 340.0 + 1.0 && card.width <= map.width / 2.0 &&
+                card.x + card.width < zoom.x
         }
         captureEvidence("explore-serial-components-wide-dark")
+        val choosePoint = wideSerialPreview.locator("[id^='explore-preview-map-link-']")
+        val routeBeforeChooser = page.url()
+        val wideParentId = checkNotNull(wideSerialPreview.getAttribute("id")).removePrefix("explore-marker-preview-")
+        assertThat(choosePoint).containsText("Choose a point to navigate")
+        // Scroll the actual compact preview, rather than a DOM-only offscreen click.
+        val cardBox = checkNotNull(wideSerialPreview.boundingBox())
+        page.mouse().move(cardBox.x + cardBox.width / 2.0, cardBox.y + cardBox.height / 2.0)
+        for (attempt in 0 until 8) {
+            val card = checkNotNull(wideSerialPreview.boundingBox())
+            val button = choosePoint.boundingBox()
+            if (button != null && button.y >= card.y && button.y + button.height <= card.y + card.height) break
+            page.mouse().wheel(0.0, if (button != null && button.y < card.y) -96.0 else 96.0)
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        }
+        page.waitForCondition {
+            val card = wideSerialPreview.boundingBox() ?: return@waitForCondition false
+            val button = choosePoint.boundingBox() ?: return@waitForCondition false
+            button.y >= card.y && button.y + button.height <= card.y + card.height
+        }
+        choosePoint.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        val viewer = page.locator("#sight-map-viewer")
+        val title = viewer.locator("#sight-point-title")
+        val next = viewer.locator("#sight-point-next")
+        val openPoint = viewer.locator("#sight-point-open")
+        assertThat(viewer).isVisible()
+        assertThat(title).hasText("Tap a point on the map to navigate there")
+        assertThat(openPoint).hasCount(0)
+        next.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(title).hasText("Point 1 of 7")
+        assertThat(openPoint).isVisible()
+        assertEquals(routeBeforeChooser, page.url())
+        // The second pointer can be delivered before the asynchronous semantic
+        // mirror publishes its new title. Observe the exact next ordinal, not
+        // the immediate value of an outgoing node, and never retry the click.
+        next.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(title).hasText("Point 2 of 7")
+        assertThat(openPoint).isVisible()
+        assertEquals(routeBeforeChooser, page.url())
+        viewer.locator("#sight-map-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(viewer).hasCount(0)
+        assertEquals(routeBeforeChooser, page.url())
+        assertThat(wideSerialPreview).isVisible()
+        assertEquals("explore-marker-preview-$wideParentId", wideSerialPreview.getAttribute("id"))
 
         // Explore intentionally keeps its filters across navigation and viewport changes.
         // Leave the desktop UNESCO-only scope before searching for the Matterhorn on phone.
@@ -616,25 +672,29 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.locator("#explore-unesco-filter-toggle").clickComposeInMainList()
         assertThat(page.locator("#unesco-kind-cultural")).hasCount(0)
         page.setViewportSize(390, 844)
-        val phonePreview = openMatterhornMarkerPreview()
+        val phonePreview = openMatterhornMarkerPreview(verifyPhoneMapNoMove = true)
         assertMatterhornExperiencePills(phonePreview, checkList = false)
         val zoom = page.locator("#explore-map-zoom-in")
+        val phoneMap = page.locator("#explore-sight-map")
+        val navigation = page.locator("#navigation-explore")
+        // The 390 x 844 search fixture opens HALF, with a short map and a visible
+        // list. A floating card would cover the selected marker; the actual card
+        // hangs below the map, over the list, without consuming map height.
+        page.locator("#explore-sheet-collapse").waitFor()
         page.waitForCondition {
             val card = phonePreview.boundingBox() ?: return@waitForCondition false
             val control = zoom.boundingBox() ?: return@waitForCondition false
-            val map = page.locator("#explore-sight-map").boundingBox() ?: return@waitForCondition false
-            card.y >= map.y + map.height - 1.0 && card.y >= control.y + control.height - 1.0 &&
-                card.width >= map.width - 16.0
-        }
-        val firstResult = page.locator("#explore-place-list [id^='explore-result-']").first()
-        val navigation = page.locator("#navigation-explore")
-        page.waitForCondition {
-            val row = firstResult.boundingBox() ?: return@waitForCondition false
+            val map = phoneMap.boundingBox() ?: return@waitForCondition false
             val nav = navigation.boundingBox() ?: return@waitForCondition false
-            val frame = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
-            row.height > 0.0 && row.y >= frame.y - 1.0 &&
-                row.y + row.height <= minOf(frame.y + frame.height, nav.y) + 1.0
+            val gap = card.y - (map.y + map.height)
+            map.height in 150.0..339.0 && gap in -1.0..16.0 &&
+                card.y >= control.y + control.height - 1.0 &&
+                card.x >= map.x - 1.0 && card.x + card.width <= map.x + map.width + 1.0 &&
+                card.width >= map.width - 16.0 && card.height > 0.0 && card.y + card.height <= nav.y + 1.0
         }
+        // Browsing the nested card can chain a real wheel into the outer list;
+        // sample the actual map and its layout parent together after it settles.
+        val selectedMap = stablePhoneMapFrame()
         val placeId = checkNotNull(phonePreview.getAttribute("id")).removePrefix("explore-marker-preview-")
         val disclosure = phonePreview.locator("[id='explore-preview-impact-$placeId']")
         disclosure.waitFor()
@@ -690,8 +750,81 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         impactDialog.locator("[id='explore-preview-impact-close-$placeId']").clickCompose(requireWholeBounds = true)
         assertThat(impactDialog).hasCount(0)
         assertEquals(0, impactWrites, "Hypothetical impact must never record a visit")
-        page.locator("[id^='explore-preview-close-']").clickCompose()
+        val beforeClose = stablePhoneMapFrame()
+        assertPhoneMapLayoutUnchanged(selectedMap, beforeClose)
+        val previewClose = phonePreview.locator("[id^='explore-preview-close-']")
+        val closeBounds = checkNotNull(previewClose.boundingBox())
+        val dockTop = checkNotNull(navigation.boundingBox()).y
+        assertTrue(closeBounds.x >= 0.0 && closeBounds.x + closeBounds.width <= requireNotNull(page.viewportSize()).width &&
+            closeBounds.y >= 0.0 && closeBounds.y + closeBounds.height <= dockTop,
+            "Close must be physically framed without another list wheel")
+        previewClose.clickCompose(bottomInset = requireNotNull(page.viewportSize()).height - dockTop,
+            requireWholeBounds = true, minimumStableMillis = 350L)
         phonePreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val plainMap = stablePhoneMapFrame()
+        assertPhoneMapLayoutUnchanged(selectedMap, plainMap)
+        assertEquals(beforeClose.mapY, plainMap.mapY, 1.0, "Closing a place without a list wheel must not scroll the map")
+        assertEquals(beforeClose.mapX, plainMap.mapX, 1.0, "Closing a place without a list wheel must not shift the map")
+
+        // Now explicitly collapse HALF to PEEK through the actual sheet control.
+        // The taller map must still support the original floating-card geometry;
+        // neither the map nor its controls may be pushed out of the viewport.
+        page.locator("#explore-sheet-collapse").clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page.locator("#explore-sheet-collapse")).hasCount(0)
+        phoneMap.requireFramedExploreMap()
+        page.waitForCondition { (phoneMap.boundingBox()?.height ?: 0.0) >= 340.0 }
+        val tallBefore = checkNotNull(phoneMap.boundingBox())
+        page.locator("#explore-map-art-sight-matterhorn").clickCompose(
+            requireWholeBounds = true, minimumStableMillis = 350L,
+        )
+        phonePreview.waitFor()
+        page.waitForCondition {
+            val card = phonePreview.boundingBox() ?: return@waitForCondition false
+            val control = zoom.boundingBox() ?: return@waitForCondition false
+            val map = phoneMap.boundingBox() ?: return@waitForCondition false
+            val nav = navigation.boundingBox() ?: return@waitForCondition false
+            map.height >= 340.0 && card.height > 0.0 &&
+                card.y >= control.y + control.height - 1.0 && card.y + card.height <= map.y + map.height + 1.0 &&
+                card.x >= map.x - 1.0 && card.x + card.width <= map.x + map.width + 1.0 &&
+                card.width >= map.width - 16.0 && card.y + card.height <= nav.y + 1.0
+        }
+        val tallSelected = checkNotNull(phoneMap.boundingBox())
+        assertEquals(tallBefore.y, tallSelected.y, 1.0, "The floating card must not move the tall map")
+        assertEquals(tallBefore.height, tallSelected.height, 1.0, "The floating card must not resize the tall map")
+        phonePreview.locator("[id^='explore-preview-close-']").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        phonePreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val tallAfter = checkNotNull(phoneMap.boundingBox())
+        assertEquals(tallBefore.y, tallAfter.y, 1.0)
+        assertEquals(tallBefore.height, tallAfter.height, 1.0)
+        // The PEEK sheet is deliberately docked flush above bottom navigation.
+        // Unlike a scrolling row, its full 48dp button can end exactly at the
+        // unobscured list edge; requiring arbitrary extra gutter causes endless
+        // wheel events over the map without ever moving this control.
+        val expandPeek = page.locator("#explore-sheet-expand")
+        val dock = page.locator("#main-bottom-navigation")
+        val dockFrame = checkNotNull(dock.boundingBox())
+        val expansionFrame = expandPeek.requireStablePaintedBounds(
+            verticalInset = 0.0,
+            browserBottomInset = requireNotNull(page.viewportSize()).height - dockFrame.y,
+            minimumTargetHeight = 48.0,
+        )
+        assertThat(expandPeek).isEnabled()
+        val qualified = page.locator("#explore-sheet-expand, #main-scroll-list, #main-bottom-navigation")
+            .evaluateAll("""(nodes, expected) => {
+                const rect = id => {
+                    const matches = nodes.filter(n => n.id === id && n.isConnected && n.getClientRects().length);
+                    return matches.length === 1 ? matches[0].getBoundingClientRect() : null;
+                };
+                const t = rect('explore-sheet-expand'), p = rect('main-scroll-list'), d = rect('main-bottom-navigation');
+                return !!t && !!p && !!d && t.width >= 48 && t.height >= 48 &&
+                    [t.x,t.y,t.width,t.height].every((v,i) => Math.abs(v-expected[i]) < 1) &&
+                    t.left >= p.left && t.right <= p.right && t.top >= p.top &&
+                    t.bottom <= p.bottom && t.bottom <= d.top;
+            }""", listOf(expansionFrame.x, expansionFrame.y, expansionFrame.width, expansionFrame.height))
+        assertTrue(qualified == true, "The complete painted PEEK button must remain above the actual navigation dock")
+        page.mouse().click(expansionFrame.x + expansionFrame.width / 2.0, expansionFrame.y + expansionFrame.height / 2.0)
+        page.locator("#explore-sheet-collapse").waitFor()
+        page.waitForCondition { (phoneMap.boundingBox()?.height ?: 0.0) in 150.0..339.0 }
         openGaudiComponents()
         val serialPreview = page.locator("[id^='explore-marker-preview-']").filter(
             Locator.FilterOptions().setHasText("Sagrada"),
@@ -712,6 +845,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-serial-components-phone-dark")
 
         val parentId = checkNotNull(serialPreview.getAttribute("id")).removePrefix("explore-marker-preview-")
+        assertEquals(wideParentId, parentId, "Wide and phone selection must expose the same canonical serial parent")
         assertEquals("explore-preview-open-$parentId", openDetails.getAttribute("id"))
         // The text itself opens the card. Other flows exercise the dedicated arrow.
         components.tapCompose(bottomInset = 88.0)
@@ -958,14 +1092,90 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun openMatterhornMarkerPreview(): Locator {
+    private data class PhoneMapFrame(
+        val mapX: Double, val mapY: Double, val mapWidth: Double, val mapHeight: Double,
+        val hostX: Double, val hostY: Double,
+    )
+
+    /** The real phone sheet and its map are measured in a single browser layout snapshot. */
+    private fun stablePhoneMapFrame(): PhoneMapFrame {
+        val nodes = page.locator("#explore-sight-map, #explore-phone-sheet-host")
+        var anchor: PhoneMapFrame? = null
+        var stableSince = 0L
+        var result: PhoneMapFrame? = null
+        page.waitForCondition {
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val values = nodes.evaluateAll("""nodes => {
+                const maps = nodes.filter(n => n.id === 'explore-sight-map');
+                const hosts = nodes.filter(n => n.id === 'explore-phone-sheet-host');
+                if (maps.length !== 1 || hosts.length !== 1 || !maps[0].isConnected || !hosts[0].isConnected) return null;
+                const m = maps[0].getBoundingClientRect(), h = hosts[0].getBoundingClientRect();
+                const values = [m.x,m.y,m.width,m.height,h.x,h.y];
+                return m.width > 0 && m.height > 0 && h.width > 0 && h.height > 0 &&
+                    values.every(Number.isFinite) ? values : null;
+            }""") as? List<*>
+            if (values == null || values.size != 6) {
+                anchor = null
+                return@waitForCondition false
+            }
+            val (mx, my, mw, mh, hx) = values.map { (it as Number).toDouble() }
+            val frame = PhoneMapFrame(mx, my, mw, mh, hx, (values[5] as Number).toDouble())
+            val before = anchor
+            if (before == null || listOf(
+                    frame.mapX - before.mapX, frame.mapY - before.mapY,
+                    frame.mapWidth - before.mapWidth, frame.mapHeight - before.mapHeight,
+                    frame.hostX - before.hostX, frame.hostY - before.hostY,
+                ).any { kotlin.math.abs(it) >= 1.0 }) {
+                anchor = frame
+                stableSince = System.nanoTime()
+                return@waitForCondition false
+            }
+            result = frame
+            System.nanoTime() - stableSince >= 350_000_000L
+        }
+        return checkNotNull(result)
+    }
+
+    private fun assertPhoneMapLayoutUnchanged(before: PhoneMapFrame, after: PhoneMapFrame) {
+        assertEquals(before.mapWidth, after.mapWidth, 1.0, "Selecting a place must not resize the phone map width")
+        assertEquals(before.mapHeight, after.mapHeight, 1.0, "Selecting a place must not resize the phone map height")
+        assertEquals(before.mapX - before.hostX, after.mapX - after.hostX, 1.0, "Selecting a place must not move the phone map horizontally in its sheet")
+        assertEquals(before.mapY - before.hostY, after.mapY - after.hostY, 1.0, "Selecting a place must not move the phone map vertically in its sheet")
+    }
+
+    private fun openMatterhornMarkerPreview(verifyPhoneMapNoMove: Boolean = false): Locator {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        page.locator("#explore-map-art-sight-matterhorn").clickCompose()
+        val map = page.locator("#explore-sight-map")
+        if (checkNotNull(page.viewportSize()).width >= 840) {
+            // The normal desktop map and list must fit without scrolling inside
+            // the interactive map, at both compact-wide and regular desktop sizes.
+            val main = page.locator("#main-scroll-list")
+            val list = page.locator("#explore-place-list")
+            page.waitForCondition {
+                val frame = main.boundingBox() ?: return@waitForCondition false
+                val m = map.boundingBox() ?: return@waitForCondition false
+                val l = list.boundingBox() ?: return@waitForCondition false
+                val bottom = minOf(frame.y + frame.height, checkNotNull(page.viewportSize()).height.toDouble()) - 8.0
+                m.height >= 320 && m.y >= frame.y + 8.0 && m.y + m.height <= bottom &&
+                    m.x >= frame.x && m.x + m.width <= frame.x + frame.width &&
+                    l.y >= frame.y && l.y + l.height <= bottom && l.x >= frame.x && l.x + l.width <= frame.x + frame.width
+            }
+        } else map.requireFramedExploreMap()
+        val before = if (verifyPhoneMapNoMove) stablePhoneMapFrame() else null
+        page.locator("#explore-map-art-sight-matterhorn").clickCompose(
+            requireWholeBounds = true, minimumStableMillis = 350L,
+        )
         val preview = page.locator("[id^='explore-marker-preview-']").filter(
             Locator.FilterOptions().setHasText("Matterhorn"),
         )
         preview.waitFor()
+        if (before != null) {
+            val after = stablePhoneMapFrame()
+            assertPhoneMapLayoutUnchanged(before, after)
+            assertEquals(before.mapX, after.mapX, 1.0, "Physical marker selection must not scroll the map horizontally")
+            assertEquals(before.mapY, after.mapY, 1.0, "Physical marker selection must not scroll the map vertically")
+        }
         assertTrue(page.url().endsWith("#/explore"))
         return preview
     }
@@ -1006,16 +1216,29 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         }
         pins.first().waitFor()
         val map = page.locator("#explore-sight-map")
-        map.scrollComposeIntoView()
+        map.requireFramedExploreMap()
         val phone = checkNotNull(page.viewportSize()).width < 520
-        if (phone) {
+        val selectedPhoneMap = if (phone) {
+            // The caller has physically expanded PEEK back to HALF. On this short map
+            // the serial parent must hang BELOW the map, exactly like the Matterhorn
+            // card: floating here would cover both the parent and its component pins.
+            // The taller PEEK floating-card contract is independently asserted above.
+            val navigation = page.locator("#navigation-explore")
+            assertThat(page.locator("#explore-sheet-collapse")).isVisible()
             page.waitForCondition {
                 val mapBox = map.boundingBox() ?: return@waitForCondition false
                 val cardBox = preview.boundingBox() ?: return@waitForCondition false
-                // On phones the serial preview may not cover any part of the actual map.
-                mapBox.height >= 160.0 && cardBox.y >= mapBox.y + mapBox.height - 1.0
+                val control = zoom.boundingBox() ?: return@waitForCondition false
+                val nav = navigation.boundingBox() ?: return@waitForCondition false
+                val gap = cardBox.y - (mapBox.y + mapBox.height)
+                mapBox.height in 150.0..339.0 && gap in -1.0..16.0 &&
+                    cardBox.y >= control.y + control.height - 1.0 &&
+                    cardBox.x >= mapBox.x - 1.0 && cardBox.x + cardBox.width <= mapBox.x + mapBox.width + 1.0 &&
+                    cardBox.width >= mapBox.width - 16.0 && cardBox.height > 0.0 &&
+                    cardBox.y + cardBox.height <= nav.y + 1.0
             }
-        }
+            stablePhoneMapFrame()
+        } else null
 
         // A settling camera can dispose a previously visible Compose node. Resolve
         // the exposed pin and its actual pointer coordinates together on each frame.
@@ -1037,7 +1260,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
                     return null;
                 }""".trimIndent(),
                 listOf(card.x, card.y, card.x + card.width, card.y + card.height,
-                    frame.x, frame.y, frame.x + frame.width, frame.y + frame.height),
+                    // Phone map controls occupy the top row and would take the pointer first.
+                    frame.x, frame.y + if (phone) 54.0 else 0.0, frame.x + frame.width, frame.y + frame.height),
             ) as? List<*> ?: return null
             return ExposedPin(hit[0] as String, (hit[1] as Number).toDouble(), (hit[2] as Number).toDouble(), hit[3] as? String)
         }
@@ -1083,6 +1307,12 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertEquals(expectedParent, preview.getAttribute("id"))
         assertEquals(1, page.locator("[id^='explore-marker-preview-']").count())
         assertTrue(page.url().endsWith("#/explore"))
+        if (selectedPhoneMap != null) {
+            val after = stablePhoneMapFrame()
+            assertPhoneMapLayoutUnchanged(selectedPhoneMap, after)
+            assertEquals(selectedPhoneMap.mapX, after.mapX, 1.0, "A serial component tap must not scroll the map horizontally")
+            assertEquals(selectedPhoneMap.mapY, after.mapY, 1.0, "A serial component tap must not scroll the map vertically")
+        }
     }
 
     @Test
@@ -1092,22 +1322,65 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     fun `tapping a drawn Explore cluster drills down without losing the map artwork on a phone`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         val map = page.locator("#explore-sight-map")
+        map.waitFor()
+        val viewport = requireNotNull(page.viewportSize())
+        assertEquals(390, viewport.width)
+        assertEquals(844, viewport.height)
+        val nav = page.locator("#main-bottom-navigation")
+        val list = page.locator("#explore-place-list")
+        val rows = list.locator("[id^='explore-result-']")
+        assertThat(nav).isVisible()
+        rows.first().waitFor()
+        fun assertTenCompactRows() {
+            // The accessibility DOM can lag the Compose layout. Wait for actual full
+            // row geometry, not just mounted/visible nodes; do not scroll to pass.
+            page.waitForCondition {
+                val n = nav.boundingBox() ?: return@waitForCondition false
+                val pane = list.boundingBox() ?: return@waitForCondition false
+                if (rows.count() < 10) return@waitForCondition false
+                (0 until 10).all { index ->
+                    rows.nth(index).boundingBox()?.let { b ->
+                        b.height >= 39.5 && b.width >= viewport.width * .8 &&
+                            b.y >= pane.y - .5 && b.y + b.height <= minOf(n.y, pane.y + pane.height) + .5
+                    } == true
+                }
+            }
+        }
+        assertTenCompactRows()
         prepareSignatureEvidence(map)
+        assertThat(page.locator("#explore-pins-visited")).isVisible()
+        page.locator("#explore-pins-all").clickComposeInMainList()
+        assertTenCompactRows()
         val readyClusters = page.locator("[id^='explore-map-cluster-art-']")
-        fun targetCluster(): Locator? {
+        fun targetCluster(wantedId: String? = null): Locator? {
             val viewport = requireNotNull(page.viewportSize())
             val m = map.boundingBox() ?: return null
+            val obstruction = page.locator(
+                "#explore-pins-all, #explore-pins-visited, #explore-flight-mode, " +
+                    "#explore-map-zoom-in, #explore-map-zoom-out, #explore-map-reset"
+            ).all().mapNotNull { it.boundingBox() }
             return readyClusters.all().firstOrNull { candidate ->
+                if (wantedId != null && candidate.getAttribute("id") != wantedId) return@firstOrNull false
                 val b = candidate.boundingBox() ?: return@firstOrNull false
                 val x = b.x + b.width / 2
                 val y = b.y + b.height / 2
-                // Playwright resolves Compose's shadow-root semantics and returns viewport CSS coordinates.
-                // Leave clearance for the map controls and bottom navigation before sending a real touch.
-                x > m.x + 18 && x < m.x + m.width - 46 && y > m.y + 16 &&
-                    y < m.y + m.height - 16 && y > 0 && y < viewport.height - 100
+                // Require the full accessible marker inside the actual drawn map
+                // and exclude the real controls, not an arbitrary top strip.
+                b.width >= 42 && b.height >= 42 && b.x >= m.x && b.x + b.width <= m.x + m.width &&
+                    b.y >= m.y && b.y + b.height <= m.y + m.height &&
+                    y > 0 && y < viewport.height - 100 &&
+                    obstruction.none { c -> x >= c.x - 4 && x <= c.x + c.width + 4 &&
+                        y >= c.y - 4 && y <= c.y + c.height + 4 }
             }
         }
-        page.waitForCondition { targetCluster() != null }
+        // A geometry failure must identify what was actually mounted before any touch.
+        try {
+            page.waitForCondition { targetCluster() != null }
+        } catch (failure: com.microsoft.playwright.TimeoutError) {
+            System.err.println("Cluster candidates: map=${map.boundingBox()}, " +
+                readyClusters.all().take(12).map { it.getAttribute("id") to it.boundingBox() })
+            throw failure
+        }
         val clusterId = checkNotNull(checkNotNull(targetCluster()).getAttribute("id"))
         val cluster = page.locator("[id='$clusterId']")
         val key = clusterId.removePrefix("explore-map-cluster-art-")
@@ -1116,7 +1389,9 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertTrue(cluster.getAttribute("aria-label")?.startsWith("Cluster of ") == true)
         captureEvidence("explore-miniature-cluster-phone-dark", stable = true)
 
-        val target = checkNotNull(cluster.boundingBox())
+        val target = checkNotNull(targetCluster(clusterId)?.boundingBox()) {
+            "The original cluster must still be physically touchable after capturing evidence."
+        }
         page.touchscreen().tap(target.x + target.width / 2, target.y + target.height / 2)
         cluster.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.waitForCondition {
@@ -1138,7 +1413,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         val marker = page.locator("#explore-map-art-sight-matterhorn")
         marker.waitFor()
-        page.locator("#explore-sight-map").scrollComposeIntoView()
+        page.locator("#explore-sight-map").requireFramedExploreMap()
         captureEvidence("signature-explore-matterhorn-map-wide-dark")
         page.setViewportSize(390, 844)
         marker.waitFor()
@@ -1189,7 +1464,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-place-list $CURATED_MACHU_PICCHU_RESULT")).containsText("Machu Picchu Citadel")
         val row = page.locator("#explore-place-list [id^='explore-result-']:not($CURATED_MACHU_PICCHU_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Machu Picchu"))
-        assertThat(row).containsText("UNESCO")
+        assertThat(row.locator("[id^=explore-unesco-kind-]")).hasAccessibleName(java.util.regex.Pattern.compile("UNESCO · .+"))
         row.waitFor()
         val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
         val want = page.locator("#explore-want-$id")
@@ -1268,13 +1543,36 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         val map = page.locator("#explore-sight-map")
         map.waitFor()
+        // The first catalogue result must mount before the phone toolbar is actionable:
+        // the map shell alone can precede the actual responsive catalogue layout.
+        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first().waitFor()
         // The global Full list toggle is folded into the phone filter sheet (TV-1022 D3).
-        // Measure the real canvas target after the map and its mobile layout are mounted.
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
-        page.locator("#explore-toggle-map").clickComposeInMainList()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
-        page.locator("#explore-full-list-mode").waitFor()
+        // Unlike its semantic mirror, the painted Tune icon must be present and settled.
+        fun clickPhoneFilters() {
+            val toggle = page.locator("#explore-filter-toggle")
+            fun painted() = toggle.requireStablePaintedBounds(
+                minimumTargetHeight = 47.5, minimumColors = 3, paintReady = ::hasPaintedPhoneTune,
+            )
+            val before = painted()
+            val x = before.x + before.width / 2.0
+            val y = before.y + before.height / 2.0
+            page.mouse().move(x, y)
+            val seated = painted()
+            assertTrue(kotlin.math.abs(seated.x + seated.width / 2.0 - x) < 1.0 &&
+                kotlin.math.abs(seated.y + seated.height / 2.0 - y) < 1.0,
+                "The actual painted Filters button must not move under the pointer")
+            assertThat(toggle).isEnabled()
+            page.mouse().click(x, y, com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+        }
+        clickPhoneFilters()
+        val sheet = page.locator("#explore-phone-filter-sheet-controls")
+        sheet.waitFor()
+        val fullListToggle = sheet.locator("#explore-toggle-map")
+        fullListToggle.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        fullListToggle.clickPaintedControl("main-scroll-list")
         map.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        clickPhoneFilters()
+        page.locator("#explore-full-list-mode").waitFor()
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
         // The freshly filtered list can relocate while the search keyboard closes.
@@ -1373,7 +1671,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertThat(colosseumPoint).containsText("Colosseum Amphitheatre")
         val colosseumCatalogue = page.locator("[id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
-        assertThat(colosseumCatalogue).containsText("UNESCO")
+        assertThat(colosseumCatalogue.locator("[id^=explore-unesco-kind-]")).hasAccessibleName(java.util.regex.Pattern.compile("UNESCO · .+"))
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
             .containsText("0 of 2 here")
 
@@ -1411,7 +1709,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertThat(citadel).containsText("Machu Picchu Citadel")
         val sanctuary = page.locator("[id^='explore-result-']:not($CURATED_MACHU_PICCHU_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Machu Picchu"))
-        assertThat(sanctuary).containsText("UNESCO")
+        assertThat(sanctuary.locator("[id^=explore-unesco-kind-]")).hasAccessibleName(java.util.regex.Pattern.compile("UNESCO · .+"))
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-counter-line"))
             .containsText("0 of 2 here")
     }
@@ -1442,7 +1740,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
                 else "#explore-map-art-sight-taj-mahal, #explore-map-art-unesco-252, #explore-map-art-unesco-0252"
             ).first()
             mapMarker.waitFor()
-            page.locator("#explore-sight-map").scrollComposeIntoView()
+            page.locator("#explore-sight-map").requireFramedExploreMap()
             if (key == "eiffel") captureEvidence("signature-explore-eiffel-map-dark")
             else captureEvidence("signature-explore-taj-mahal-map-dark")
             page.setViewportSize(390, 844)
@@ -1504,8 +1802,9 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        val (borderId, borderOpen) = page.catalogueExploreAction("Matterhorn", "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
+        borderOpen.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page).hasURL("$webBaseUrl/#/explore/$borderId")
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-place-art-ready-ghost").waitFor()
         captureEvidence("signature-matterhorn-ghost-detail-dark")
@@ -1591,8 +1890,18 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     fun `attraction card shows a separate achievement checklist that survives reload and can be undone`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        // Wait for the settled catalogue card rather than a transient search result.
+        val (expectedSightId, open) = page.catalogueExploreAction("Matterhorn", "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e")
+        val map = page.locator("#explore-sight-map")
+        page.waitForCondition {
+            val viewport = map.boundingBox() ?: return@waitForCondition false
+            val target = open.boundingBox() ?: return@waitForCondition false
+            viewport.width > 0 && viewport.height > 0 && target.width > 0 && target.height > 0 &&
+                target.x >= viewport.x + viewport.width &&
+                target.y >= viewport.y && target.y + target.height <= viewport.y + viewport.height
+        }
+        open.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#sightach-checklist").waitFor()
         page.locator("#sightach-art-summit").waitFor()
         page.locator("#sightach-art-riffelsee-reflection").waitFor()
@@ -1614,6 +1923,50 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.locator("#sightach-undo-summit").clickCompose()
         page.locator("#sightach-confirm-summit").waitFor()
         page.getByText("0 of 8 confirmed").waitFor()
+    }
+
+    /** The phone Tune glyph has three distinct centered horizontal bars separated by dark gaps. */
+    private fun hasPaintedPhoneTune(image: java.awt.image.BufferedImage): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 40 || h < 40) return false
+        val rows = (h / 4 until h * 3 / 4).map { y ->
+            (w / 4 until w * 3 / 4).count { x ->
+                val rgb = image.getRGB(x, y)
+                listOf(0, 8, 16).all { shift -> ((rgb shr shift) and 255) >= 110 }
+            }
+        }
+        val bars = mutableListOf<IntRange>()
+        var start = -1
+        for (i in 0..rows.size) {
+            val bar = i < rows.size && rows[i] >= w * 0.20
+            if (bar && start < 0) start = i
+            if (!bar && start >= 0) {
+                bars += start until i
+                start = -1
+            }
+        }
+        return bars.size == 3 && bars.all { it.count() in 1..3 } &&
+            bars.zipWithNext().all { (a, b) -> b.first - a.last in 3..6 } &&
+            kotlin.math.abs((bars[1].first + bars[1].last) / 2.0 - rows.size / 2.0) <= 2.0
+    }
+
+    private fun hasPaintedItalianFlag(image: java.awt.image.BufferedImage): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 24 || h < 24) return false
+        fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 28
+        }
+        // The actual flag occupies the centered 40×28 part of a 48 dp target.
+        // All three vertical bands must be present in their own interior, not
+        // incidental red/green UI elsewhere or an emoji fallback.
+        val ys = h * 2 / 5 until h * 3 / 5
+        fun band(start: Int, end: Int, color: Int): Boolean {
+            val xs = w * start / 100 until w * end / 100
+            return ys.sumOf { y -> xs.count { x -> near(image.getRGB(x, y), color) } } * 100 >= xs.count() * ys.count() * 85
+        }
+        return band(19, 30, 0x009246) && band(44, 56, 0xFFFFFF) && band(70, 81, 0xCE2B37)
     }
 
     @Test
@@ -1660,7 +2013,20 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.setViewportSize(original.width, original.height)
         }
         assertThat(page.locator("#overview-flag-hover-name")).hasCount(0)
-        flag.clickComposeInMainList()
+        assertThat(flag).hasAccessibleName(java.util.regex.Pattern.compile("\\bItaly\\b"))
+        assertThat(flag).isEnabled()
+        // The actual flag has an entrance and hover spring; wait for its painted
+        // three bands, then seat the pointer and wait for the hovered frame too.
+        fun paintedFlag() = flag.requireStablePaintedBounds(minimumTargetHeight = 47.5,
+            minimumColors = 3, reframeOnShift = true, paintReady = ::hasPaintedItalianFlag)
+        val firstFlag = paintedFlag()
+        val flagX = firstFlag.x + firstFlag.width / 2.0
+        val flagY = firstFlag.y + firstFlag.height / 2.0
+        page.mouse().move(flagX, flagY)
+        val settledFlag = paintedFlag()
+        check(kotlin.math.abs(settledFlag.x + settledFlag.width / 2.0 - flagX) < 1.0 &&
+            kotlin.math.abs(settledFlag.y + settledFlag.height / 2.0 - flagY) < 1.0) { "Flag moved after pointer seating" }
+        page.mouse().click(flagX, flagY, com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
         assertThat(page.locator("#country-profile-screen")).containsText("Italy")
         page.navigate("$webBaseUrl/#/overview")
         val canvas = page.locator("#country-map-canvas")

@@ -429,7 +429,7 @@ internal fun ExpandableSightMap(
 private const val SIGHT_MAP_EXPAND = "explore.sight_map_expand"
 
 @Composable
-private fun SightMapViewer(
+internal fun SightMapViewer(
     name: String,
     shape: SightShape,
     points: List<GeoPoint>,

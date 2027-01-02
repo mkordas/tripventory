@@ -157,6 +157,11 @@ internal fun StampAlbumScreen(
         }
     }
 
+    if (exploreSnapshot.freshness == io.tripventory.compose.explore.ExploreFreshness.AUTHORIZATION_DENIED) {
+        RetryState(error = UserFacingError(strings.text(UiTextWorld.EXPLORE_STATE_ACCESS_UNAVAILABLE)),
+            onRetry = { coroutineScope.launch { exploreStore.refresh() } }, modifier = modifier)
+        return
+    }
     val catalogue = uiState.catalogue
     if (catalogue == null) {
         if (uiState.catalogueLoading) {

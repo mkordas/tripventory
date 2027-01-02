@@ -45,14 +45,25 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
 
     private fun Locator.press() = clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
 
+    private val mapSearchEditor get() = page.locator("input#explore-omni-search")
+    private var restoreMapSearchEditor = false
+
     private fun openList() {
+        // Desktop's native HTML editor overlaps the modal header in screen space.
+        // Exercise the real mounted editor before opening; it must leave the DOM,
+        // not merely be inert in Compose's semantics while still intercepting clicks.
+        restoreMapSearchEditor = requireNotNull(page.viewportSize()).width >= 840
+        if (restoreMapSearchEditor) assertThat(mapSearchEditor).hasCount(1)
         openList.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(page.locator("#offline-regions")).isVisible()
+        assertThat(mapSearchEditor).hasCount(0)
     }
 
     private fun closeList() {
+        assertThat(mapSearchEditor).hasCount(0)
         page.locator("#offline-regions-close").press()
         assertThat(page.locator("#offline-regions")).hasCount(0)
+        if (restoreMapSearchEditor) assertThat(mapSearchEditor).hasCount(1)
     }
 
     /** Share of the map painted with the generated tiles. */

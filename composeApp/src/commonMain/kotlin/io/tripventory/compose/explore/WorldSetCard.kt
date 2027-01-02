@@ -138,6 +138,8 @@ internal const val WORLD_SET_PAGE_SIZE = 30
 @Composable
 internal fun WorldSetCard(
     summary: WorldSetSummary,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
     onAction: (() -> Unit)? = null,
     onOpenMember: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -157,7 +159,6 @@ internal fun WorldSetCard(
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    var expanded by remember(summary.id) { mutableStateOf(false) }
     var pageIndex by remember(summary.id) { mutableStateOf(0) }
     val restoredSheet = remember(summary.id) { BringIntoViewRequester() }
     var restoreMember by remember(summary.id) { mutableStateOf<String?>(null) }
@@ -200,7 +201,7 @@ internal fun WorldSetCard(
         val memberIdx = filteredMembers.indexOfFirst { it.entityId == context.memberEntityId }
         if (memberIdx < 0) return@LaunchedEffect
         val restored = evidenceReturnMemory.consumeRestoreForSet(summary.id) ?: return@LaunchedEffect
-        expanded = true
+        onExpandedChange(true)
         evidenceOpenId = restored
         restoreMember = restored
         pageIndex = memberIdx / WORLD_SET_PAGE_SIZE
@@ -270,7 +271,7 @@ internal fun WorldSetCard(
                 if (summary.members.isNotEmpty()) {
                     val actionLabel = strings.text(if (expanded) UiTextWorld.EXPLORE_SET_HIDE_MEMBERS else UiTextWorld.EXPLORE_SET_SHOW_MEMBERS)
                     IconButton(
-                        onClick = { focus.clearFocus(force = true); expanded = !expanded },
+                        onClick = { onExpandedChange(!expanded); focus.clearFocus(force = true) },
                         modifier = Modifier.testTag("world-set-toggle-${summary.id}").semantics {
                             contentDescription = actionLabel
                         }
@@ -341,7 +342,7 @@ internal fun WorldSetCard(
                                             .selectable(selected = selected, role = Role.Tab) {
                                                 focus.clearFocus(force = true)
                                                 selectedKind = if (selected) null else kind
-                                                expanded = true
+                                                onExpandedChange(true)
                                                 pageIndex = 0
                                             }.testTag("unesco-filter-${kind.name.lowercase()}"),
                                         color = color.copy(alpha = if (selected) 0.18f else 0.06f),

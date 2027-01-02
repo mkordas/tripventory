@@ -330,7 +330,7 @@ internal class MappaArt private constructor(
                     center = Offset(1f, 0.32f), radius = 1.05f
                 ),
                 colors = Colors(
-                    line = palette.graticule, land = palette.unvisitedLand.copy(alpha = 0.72f),
+                    line = palette.graticule, land = palette.land.copy(alpha = 0.72f),
                     coast = palette.border.copy(alpha = 0.55f), dot = text.copy(alpha = 0.5f), text = text, shade = background
                 )
             )

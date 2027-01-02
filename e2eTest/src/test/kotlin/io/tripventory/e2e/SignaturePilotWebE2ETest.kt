@@ -47,7 +47,7 @@ class SignaturePilotWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search countries, cities, sights or airports", "Brugge")
         val marker = page.locator("#explore-map-art-unesco-996, #explore-map-art-unesco-0996").first()
         marker.waitFor()
-        page.locator("#explore-sight-map").scrollComposeIntoView()
+        page.locator("#explore-sight-map").requireFramedExploreMap()
         captureEvidence("signature-pilot-map-dark")
         // Hold the real request until the loading preview is visible. The server
         // response is not mocked: this reproduces the delayed disclosure race.

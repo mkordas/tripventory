@@ -792,6 +792,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.setViewportSize(1440, 1000)
             openSeededFlight("SCHEDULED")
             val arrival = page.locator("#flight-detail-select-scheduled-arrival")
+            // Flight detail sections can move while ancillary data arrives. Frame and
+            // sample the painted text field before the single genuine drag.
             arrival.scrollComposeInMainList(verticalInset = 100.0, minimumStableMillis = 350L)
             val bounds = arrival.requireStablePaintedBounds(verticalInset = 100.0, allowSettledNotice = true)
             val y = bounds.y + bounds.height / 2.0
@@ -1401,13 +1403,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(response.ok(), "The real timed history request must succeed")
         assertTrue(response.text().contains(id), "The real timed history must contain the exact synthetic flight")
         page.locator("#flight-history-header").waitFor()
-        page.waitForReadyFlightHistory()
+        page.waitForReadyFlightHistory(Pattern.compile("1 flight"))
         val row = page.locator("#flight-item-$id")
         revealBelow(row, frame = false)
         val inset = bottomNavigationInset()
         row.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
-        val target = row.requireStablePaintedBounds(browserBottomInset = inset, verticalInset = 0.0,
-            allowStableNotice = true, reframeOnShift = true, paintReady = ::hasPaintedFlightListCard)
+        assertThat(row).containsText("VJ1363")
+        val target = row.requireStablePaintedBounds(browserBottomInset = inset, verticalInset = 0.0, minimumTargetHeight = 48.0,
+            allowStableNotice = true, reframeOnShift = true, paintReady = ::hasPaintedFlightCard)
         check(row.isEnabled()) { "The exact flight row must be enabled" }
         page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/flights/$id") }
@@ -1423,6 +1426,33 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(rasterRequests.isEmpty(), "A supported vector must not be replaced by a bitmap")
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         captureEvidence("flight-detail-wordmark-phone-dark-3x")
+    }
+
+    private fun hasPaintedFlightCard(image: java.awt.image.BufferedImage): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 80 || h < 48) return false
+        fun near(rgb: Int, expected: Int, tolerance: Int = 8) = listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= tolerance
+        }
+        val columns = (w / 8 until w * 7 / 8 step maxOf(1, w / 80)).toList()
+        // The pointer used to reveal/reframe the card may remain over it. Material's
+        // hover state layer tints both its surface and its outline. Recognise these
+        // as two complete paired paint states, not as arbitrary individual colours.
+        fun completeCard(outline: Int, surface: Int): Boolean {
+            fun edge(y: Int) = columns.count { x -> near(image.getRGB(x, y), outline, 14) } * 100 >= columns.size * 70
+            val edgeRows = 0..maxOf(2, h / 20)
+            if (!edgeRows.any(::edge) || !edgeRows.any { distance -> edge(h - 1 - distance) }) return false
+            // Each half must also be actual card surface. Work in proportions so this
+            // witness is independent of Playwright's physical screenshot scale.
+            fun cardFill(start: Int, end: Int): Boolean {
+                val rows = (start until end step maxOf(1, h / 40)).toList()
+                val matching = rows.sumOf { y -> columns.count { x -> near(image.getRGB(x, y), surface) } }
+                return matching * 100 >= rows.size * columns.size * 70
+            }
+            return cardFill(h / 8, h / 2) && cardFill(h / 2, h * 7 / 8)
+        }
+        return completeCard(0x343D52, 0x171E2D) || completeCard(0x424A5F, 0x272E3C)
     }
 
     @Test

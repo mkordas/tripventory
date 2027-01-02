@@ -46,4 +46,33 @@ class SightPointNavigationTest {
         assertEquals(near, state.selectedPoint)
         assertTrue(state.locateFailed)
     }
+
+    @Test
+    fun aRefusedRefreshNeverDisplaysThePreviousPositionOrReordersTheSelectedDestination() {
+        val state = SightNavigationState(listOf(far, near))
+        state.beginLocate()
+        state.located(GeoPoint(46.1, 6.1))
+        assertEquals(near, state.selectedPoint)
+        assertEquals(near, state.points.first())
+        state.beginLocate()
+        assertNull(state.origin)
+        assertEquals(listOf(far, near), state.points)
+        assertEquals(near, state.selectedPoint)
+        state.located(null)
+        assertNull(state.origin)
+        assertEquals(near, state.selectedPoint)
+        assertTrue(state.locateFailed)
+    }
+
+    @Test
+    fun explicitChoiceWhileLocationIsPendingSurvivesTheNearestSort() {
+        val state = SightNavigationState(listOf(far, near))
+        state.beginLocate()
+        state.step(1)
+        assertEquals(far, state.selectedPoint)
+        state.located(GeoPoint(46.1, 6.1))
+        assertEquals(listOf(near, far), state.points)
+        assertEquals(far, state.selectedPoint)
+        assertEquals(1, state.selected)
+    }
 }

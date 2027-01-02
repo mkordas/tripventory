@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
@@ -99,6 +100,8 @@ internal fun PlaceContent(
     evidenceReturnMemory: EvidenceReturnMemory? = null,
     overviewDisclosures: OverviewDiscoveryDisclosures? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
+    onVisitsChanged: () -> Unit = {},
+    wideRouteContentHeight: Dp? = null,
     ledgerFlights: LedgerFlights? = null,
     airportCatalogueRefreshPending: Boolean = false,
     refreshOfflineQueue: suspend () -> Unit,
@@ -225,38 +228,7 @@ internal fun PlaceContent(
         }
     }
     val canOpenCandidatePreview = shouldExposeCandidatePreview(allowCandidatePreview, pilotAccess)
-    val compactHeader = onQuickCapture != null || onOpenSettings != null
-    Column(verticalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 10.dp)) {
-        if (compactHeader) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().testTag("explore-phone-header"),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(strings.text(UiText.NAV_EXPLORE), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                    onQuickCapture?.let { capture ->
-                        IconButton(
-                            onClick = capture,
-                            modifier = Modifier.size(48.dp).testTag("global-quick-capture"),
-                        ) {
-                            Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                        }
-                    }
-                    onOpenSettings?.let { openSettings ->
-                        IconButton(
-                            onClick = openSettings,
-                            modifier = Modifier.size(48.dp).testTag("navigation-options"),
-                        ) {
-                            Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
-                        }
-                    }
-                }
-                androidx.compose.material3.HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
-            }
-        }
-
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         // Quick capture navigates directly to the Visits form. The Map never mounts a second editor.
         if (candidatePreviewOpen) {
             io.tripventory.compose.PlatformBackHandler(enabled = true) {
@@ -287,6 +259,11 @@ internal fun PlaceContent(
             searchEditorObscured = searchEditorObscured,
             onOpenEntity = { id -> onOpenEntity?.invoke(id) },
             onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
+            onVisitsChanged = onVisitsChanged,
+            visitSaveScope = visitSaveScope,
+            wideRouteContentHeight = wideRouteContentHeight,
+            onQuickCapture = onQuickCapture,
+            onOpenSettings = onOpenSettings,
             onOpenCandidatePreview = if (canOpenCandidatePreview) ({
                 focusManager.clearFocus(force = true)
                 candidatePreviewOpen = true

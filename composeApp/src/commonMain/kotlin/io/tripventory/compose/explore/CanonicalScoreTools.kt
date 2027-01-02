@@ -78,40 +78,35 @@ internal fun CanonicalScoreTools(
     val search = androidx.compose.runtime.key(accountNamespace) { rememberTextFieldState() }
     val weights = remember(importance) { PersonalSightWeights.normalize(importance) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().testTag("canonical-score-tools")) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(selected = minimum == null, onClick = { onMinimum(null) },
-                label = { Text(strings.text(UiTextWorld.SIGHT_SCORE_ANY)) })
-            listOf(800, 900, 950, 980).forEach { threshold ->
-                FilterChip(selected = minimum == threshold, onClick = { onMinimum(threshold) },
-                    label = { Text(strings.decimal(threshold / 100.0, 1) + "+") },
-                    modifier = Modifier.testTag("canonical-score-min-$threshold"))
-            }
-            if (uiState.stateKnown) {
-                TextButton(onClick = { onShortcut(ExploreScoreShortcut.UNVISITED) },
-                    modifier = Modifier.testTag("canonical-score-unvisited")) {
-                    Text(strings.text(UiTextWorld.SIGHT_SCORE_UNVISITED))
-                }
-                TextButton(onClick = { onShortcut(ExploreScoreShortcut.BEST_VISITED) },
-                    modifier = Modifier.testTag("canonical-score-best-visited")) {
-                    Text(strings.text(UiTextWorld.SIGHT_SCORE_BEST_VISITED))
-                }
-            }
-        }
+    Column(modifier = Modifier.fillMaxWidth().testTag("canonical-score-tools")) {
+        ExploreSectionLabel(strings.text(UiTextWorld.SIGHT_SCORE_TITLE))
         val top = uiState.query.filter.topScoreCount
         val officialCount = scored.count { it.publishedScore?.officialRank == true }
         val availableSizes = SightRanking.supportedSizes.filter { it <= officialCount || it == top }
-        if (availableSizes.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                availableSizes.forEach { count ->
-                    FilterChip(selected = top == count, onClick = { onTop(if (top == count) null else count) },
-                        label = { Text(strings.text(UiTextWorld.SIGHT_SCORE_TOP, strings.integer(count.toLong()))) },
-                        modifier = Modifier.testTag("canonical-score-top-$count"))
-                }
+        ExplorePillRow {
+            ExplorePill(strings.text(UiTextWorld.SIGHT_SCORE_ANY), selected = minimum == null, onClick = { onMinimum(null) })
+            listOf(800, 900, 950, 980).forEach { threshold ->
+                ExplorePill(strings.decimal(threshold / 100.0, 1) + "+", selected = minimum == threshold,
+                    onClick = { onMinimum(threshold) }, modifier = Modifier.testTag("canonical-score-min-$threshold"))
             }
-        }
-        TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("canonical-score-more")) {
-            Text(strings.text(UiTextWorld.SIGHT_SCORE_EXPLORE_MORE))
+            availableSizes.forEach { count ->
+                ExplorePill(strings.text(UiTextWorld.SIGHT_SCORE_TOP, strings.integer(count.toLong())), selected = top == count,
+                    onClick = { onTop(if (top == count) null else count) },
+                    modifier = Modifier.testTag("canonical-score-top-$count"))
+            }
+            if (uiState.stateKnown) {
+                ExplorePill(strings.text(UiTextWorld.SIGHT_SCORE_UNVISITED), selected = false,
+                    onClick = { onShortcut(ExploreScoreShortcut.UNVISITED) },
+                    modifier = Modifier.testTag("canonical-score-unvisited"))
+                ExplorePill(strings.text(UiTextWorld.SIGHT_SCORE_BEST_VISITED), selected = false,
+                    onClick = { onShortcut(ExploreScoreShortcut.BEST_VISITED) },
+                    modifier = Modifier.testTag("canonical-score-best-visited"))
+                ExplorePill(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS), selected = false,
+                    onClick = { onShortcut(ExploreScoreShortcut.HIDDEN_GEMS) },
+                    modifier = Modifier.testTag("explore-hidden-gems"))
+            }
+            ExplorePill(strings.text(UiTextWorld.SIGHT_SCORE_EXPLORE_MORE), selected = expanded,
+                onClick = { expanded = !expanded }, modifier = Modifier.testTag("canonical-score-more"))
         }
     }
     if (!expanded) return

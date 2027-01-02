@@ -61,7 +61,7 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
         val row = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:taj-mahal'])")
             .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(row).hasCount(1)
-        assertThat(row).containsText("UNESCO")
+        assertThat(row.locator("[id^=explore-unesco-kind-]")).hasAccessibleName(java.util.regex.Pattern.compile("UNESCO · .+"))
         val detail = row.locator("[id^='explore-place-open-']")
         detail.waitFor()
         val id = UUID.fromString(checkNotNull(detail.getAttribute("id")).removePrefix("explore-place-open-"))

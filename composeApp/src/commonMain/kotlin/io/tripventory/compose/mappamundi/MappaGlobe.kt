@@ -483,7 +483,7 @@ internal fun DrawScope.drawGlobeRoof(
 private class GlobeLight(background: Color) {
     private val palette = atlasPaletteFor(darkTheme = true)
     private val sky = palette.graticule.copy(alpha = 1f)
-    val land = lerp(palette.unvisitedLand, palette.oceanTop, 0.15f)
+    val land = lerp(palette.land, palette.oceanTop, 0.15f)
     val coast = palette.border.copy(alpha = 0.6f)
     private val glow = Brush.radialGradient(
         0f to sky.copy(alpha = 0.5f), 0.80f to sky.copy(alpha = 0.40f), 0.85f to sky.copy(alpha = 0.15f), 0.91f to sky.copy(alpha = 0.04f), 0.96f to Color.Transparent,

@@ -299,15 +299,29 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val rejectedUrl = checkNotNull(abortedUrl)
         val expectedFailure = "GET $rejectedUrl: net::ERR_FAILED"
         page.waitForCondition { expectedFailure in failedApiRequests }
+        var observedRetries = 0
+        page.onRequest { request ->
+            if (request.method() == "GET" && request.url() == rejectedUrl) observedRetries++
+        }
         page.unroute(historicalRoute)
+        // The partial-history shelf can move while surrounding content settles.
+        // A stable semantic rectangle can remain one notice-height below the actual
+        // Try again label. Reframe using real gutter input, then require the painted
+        // primary-tinted label before delivering exactly one physical retry.
+        assertThat(retry).containsText("Try again")
+        val target = retry.requirePaintedShelfAction(labelColor = 0x879CF3,
+            scrollTowardShelf = 1.0)
+        assertEquals(0, observedRetries, "Framing the retry must not read history automatically")
         val recovered = page.waitForResponse({ response ->
             response.request().method() == "GET" && response.url() == rejectedUrl && response.ok()
         }) {
-            retry.clickComposeInMainList()
+            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
         }
         assertTrue(recovered.ok(), "The real historical flight retry must succeed")
+        assertEquals(1, observedRetries, "One physical retry must read the exact failed history once")
         panel.scrollComposeInMainList(minimumStableMillis = 350L)
         assertRankedPreview(panel, listOf("CDG", "SIN", "QZZ"))
+        assertThat(panel.locator("#unvisited-history-retry")).hasCount(0)
         assertThat(panel).not().containsText("KRK")
         assertThat(panel).not().containsText("FRA")
         // Consume only the single intentionally aborted GET and console message
@@ -1310,6 +1324,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
         val more = page.locator("#overview-period-more")
         assertThat(more).containsText("More")
+        check(more.isEnabled()) { "Overview period chip is disabled" }
         // A late layout shift can leave the semantic mirror below the real period chip.
         // At the top of the list an upward rebind cannot move any painted pixels;
         // scroll down into the list first, then let the existing shelf gate reframe
@@ -1846,7 +1861,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val catalogueRow = page.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(catalogueRow).hasCount(1)
-        assertThat(catalogueRow).containsText("UNESCO")
+        assertThat(catalogueRow.locator("[id^=explore-unesco-kind-]")).hasAccessibleName(java.util.regex.Pattern.compile("UNESCO · .+"))
         // The map and counter had already updated in the regression, while stale
         // unfiltered rows remained on screen. Require exactly the two matching rows.
         assertThat(page.locator("#explore-place-list [id^='explore-result-']")).hasCount(2)

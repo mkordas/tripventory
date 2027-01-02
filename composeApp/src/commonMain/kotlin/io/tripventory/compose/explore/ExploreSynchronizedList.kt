@@ -13,6 +13,8 @@ internal fun ExploreSynchronizedList(
     onRetryCatalogue: () -> Unit,
     onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
+    columns: Int = 1,
+    phoneRows: Boolean = false,
 ) {
     if (uiState.dreamMapActive) {
         DreamMapLens(
@@ -28,6 +30,8 @@ internal fun ExploreSynchronizedList(
         // its subcomposition or scroll anchor across filter/sort changes.
         key(uiState.query.filter, uiState.query.sort) {
             ExplorePlaceList(
+                columns = columns,
+                phoneRows = phoneRows,
                 uiState = uiState,
                 onSelectAndCenter = viewModel::selectPlaceAndCenter,
                 onOpenPlace = onOpenEntity,

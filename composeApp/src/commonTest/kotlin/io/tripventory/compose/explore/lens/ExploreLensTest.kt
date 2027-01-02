@@ -6,6 +6,7 @@ import io.tripventory.shared.explore.ExploreFilter
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.ExploreStatusFilter
+import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.Geodesic
 import kotlin.math.PI
@@ -211,4 +212,30 @@ class ExploreLensTest {
         componentPoints = emptyList(),
         autoVisit = AutoVisitMode.OFF,
     )
+
+    @Test
+    fun `locate returns to the traveller before it switches the lens off`() {
+        val home = GeoPoint(45.5, 10.7)
+        val session = AroundMeSession(id = 1, origin = home, locationResolved = true, radiusIndex = 1)
+        assertEquals(false, session.shouldReturn(home, aroundMeZoom(1)))
+        // Surprise Me: another country. Then a small pan and a zoom out around the same centre.
+        assertEquals(true, session.shouldReturn(GeoPoint(-13.16, -72.54), aroundMeZoom(1)))
+        assertEquals(true, session.shouldReturn(GeoPoint(45.55, 10.7), aroundMeZoom(1)))
+        assertEquals(true, session.shouldReturn(home, 5.0))
+        assertEquals(false, AroundMeSession(id = 2).shouldReturn(home, 5.0), "A pending request can still be cancelled")
+        // The denied fallback never framed the map itself, so its zoom is not a reason to retry.
+        assertEquals(false, AroundMeSession(id = 3, origin = home).shouldReturn(home, 5.0))
+    }
+
+    @Test
+    fun `around me frames the whole ring on a narrow phone`() {
+        val camera = MapCameraState(GeoPoint(45.5, 10.7), 10.0)
+        camera.updateViewport(androidx.compose.ui.unit.IntSize(366, 438), 1f)
+        for (radiusIndex in aroundMeRadiiMeters.indices) {
+            val origin = GeoPoint(45.5, 10.7)
+            camera.moveTo(origin, aroundMeZoom(radiusIndex, origin, camera))
+            val edge = camera.project(geodesicDestination(origin, 90.0, aroundMeRadiiMeters[radiusIndex]))
+            assertTrue(edge.x < 366f, "Radius $radiusIndex must stay inside the map, was ${edge.x}")
+        }
+    }
 }

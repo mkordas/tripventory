@@ -30,7 +30,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.art.InkState
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.ExplorePlaceArt as PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.LastMemberDto
 import io.tripventory.shared.api.LastMemberSetDto

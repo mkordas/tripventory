@@ -77,6 +77,7 @@ internal fun ExploreExperiencePillRow(
     currentUtcMonth: Int,
     tagPrefix: String,
     modifier: Modifier = Modifier,
+    iconsOnly: Boolean = false,
 ) {
     val pills = resolveExploreExperiencePills(experience, currentUtcMonth)
     if (pills.isEmpty()) return
@@ -125,7 +126,10 @@ internal fun ExploreExperiencePillRow(
                     border = TripventorySemanticColors.success.copy(alpha = 0.40f),
                 )
             }
-            Surface(
+            if (iconsOnly) {
+                Icon(style.icon, style.label, Modifier.size(15.dp).testTag("$tagPrefix-pill-${pill.name.lowercase()}"),
+                    tint = style.foreground)
+            } else Surface(
                 shape = RoundedCornerShape(50),
                 color = style.background,
                 border = BorderStroke(1.dp, style.border),
