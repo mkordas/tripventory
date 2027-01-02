@@ -308,12 +308,14 @@ if (!iosSimOnly && !jvmOnly) {
             outputs.file(workerFile)
             doLast {
                 val root = distribution.get().asFile
-                // Only allowlist and precache the core shell and country-memory assets so the worker never
+                // Only allowlist and precache the core shell, country-memory and aircraft assets so the worker never
                 // intercepts optional resources (such as inlined trophies, place-art packs, or basemap binaries).
                 val assets = root.walkTopDown().filter { it.isFile }.map { it.relativeTo(root).invariantSeparatorsPath }
                     .filter {
                         it == "index.html" || it == "composeApp.js" || it.endsWith(".wasm") ||
                             it.contains("/files/i18n/") || it.endsWith("/files/country/choices.tsv") ||
+                            // Aircraft are drawn from these small tables, so they also work without a network.
+                            it.contains("/files/aircraft/") || it.matches(Regex(".*/files/catalogue/(airline-(artwork|name-exceptions|reference)\\.tsv|aircraft-(icao|types)\\.properties)")) ||
                             it.endsWith("/files/map/world_territories.bin") ||
                             it.endsWith("/files/map/offline_countries.json") || it.contains("/files/territories/") ||
                             it.contains("/font/inter_") || it.endsWith("/font/atlas_flags.ttf")

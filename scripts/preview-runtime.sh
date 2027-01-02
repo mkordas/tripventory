@@ -215,8 +215,9 @@ backend_pid=""
 pg_started=false
 cleanup() {
   local rc=$?
-  trap - EXIT INT TERM
+  trap - EXIT INT TERM ERR
   if [[ -n "${headers:-}" ]]; then rm -f -- "$headers"; fi
+  if [[ -n "${root_html:-}" ]]; then rm -f -- "$root_html"; fi
   if [[ -n "$backend_pid" ]]; then
     kill "$backend_pid" 2>/dev/null || true
     wait "$backend_pid" 2>/dev/null || true
@@ -228,6 +229,10 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
+runtime_stage="database startup"
+# Only report an allowlisted stage and exit status; never print BASH_COMMAND,
+# response bodies, request credentials, or environment contents.
+trap 'rc=$?; printf "Preview runtime failed during %s (exit %s).\n" "$runtime_stage" "$rc" >&2; exit "$rc"' ERR
 
 started=$SECONDS
 if [[ ! -f "$pgdata/PG_VERSION" ]]; then
@@ -248,6 +253,7 @@ if [[ "$(cat "$state/db-key" 2>/dev/null)" != "$db_key" ]] ||
   fresh=true
 fi
 
+runtime_stage="GeoNames setup"
 # One-time GeoNames import (cities500 + localized alternate names) cached under $state/geonames.
 # Runs before LocalDemoDataSeeder (and backfills reused DBs lacking the marker) so demo routes
 # resolve canonical entities and localized names.
@@ -282,6 +288,7 @@ if [[ "${TRIPVENTORY_PREVIEW_GEONAMES:-true}" != "false" ]] &&
       --tripventory.ourairports.import.enabled=false \
       --logging.level.io.tripventory=INFO >"$state/geonames-import.log" 2>&1; then
       printf '%s\n' "$db_key" >"$state/geonames-imported"
+      echo "GeoNames preview import complete."
     else
       echo "WARNING: GeoNames preview import failed; continuing with synthetic demo places." >&2
       tail -n 20 "$state/geonames-import.log" >&2 || true
@@ -291,6 +298,7 @@ if [[ "${TRIPVENTORY_PREVIEW_GEONAMES:-true}" != "false" ]] &&
   fi
 fi
 
+runtime_stage="backend startup/readiness"
 # Clear ambient credentials/configuration. Only synthetic history, no live providers.
 env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 \
   java -Xms64m -Xmx768m -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 \
@@ -318,17 +326,25 @@ for _ in {1..150}; do
   kill -0 "$backend_pid" 2>/dev/null || { tail -n 60 "$state/backend.log" >&2; exit 1; }
   sleep 1
 done
-curl -fsS --max-time 2 "$url/actuator/health/readiness" >/dev/null
-# Public SSR owns / in ordinary deployments; Lite must serve its scoped app.
-# Buffer this short HTML response before matching instead of allowing an early
-# grep exit to break curl's pipe, and keep the first invariant visible in CI.
-if ! root_html="$(curl -fsS --max-time 10 "$url/")" || [[ "$root_html" != *composeApp.js* ]]; then
-  echo "Preview smoke failed: scoped root did not serve the Compose app shell" >&2
-  tail -n 60 "$state/backend.log" >&2 || true
+if ! curl -fsS --max-time 2 "$url/actuator/health/readiness" >/dev/null; then
+  echo "Preview smoke failed: backend readiness did not succeed." >&2
   exit 1
 fi
-unset root_html
-curl -fsS -o /dev/null "$url/composeApp.js"
+runtime_stage="scoped app shell and static assets"
+# Read the entire response before inspecting it: grep -q in a pipe can stop
+# curl early under pipefail. Never dump a returned HTML body into CI logs.
+root_html="$(mktemp "$state/root-html.XXXXXX")"
+if ! curl -fsS --max-time 10 "$url/" -o "$root_html" || ! grep -q 'composeApp.js' "$root_html"; then
+  echo "Preview smoke failed: scoped root did not serve the Compose application." >&2
+  exit 1
+fi
+rm -f -- "$root_html"
+root_html=""
+if ! curl -fsS --max-time 10 -o /dev/null "$url/composeApp.js"; then
+  echo "Preview smoke failed: scoped Compose JavaScript is unavailable." >&2
+  exit 1
+fi
+runtime_stage="fixture persistence validation"
 if $fresh; then
   # Exact persisted counts, not merely the fixture file lengths.
   flights="$(curl -fsS "$url/api/v1/flights" | jq -e 'if type == "array" then length else error("Expected array") end')"
@@ -338,6 +354,7 @@ if $fresh; then
   if [[ "$flights/$visits/$trips" != "10/6/2" ]]; then tail -n 60 "$state/backend.log" >&2; exit 1; fi
   printf '%s\n' "$db_key" >"$state/db-key"
 fi
+runtime_stage="history wire contract"
 # Exercise the real history wire contract before publishing the preview, including reused databases.
 # Read-only requests: no fixture mutation and no dependence on today's anniversary count.
 # Default-valued DTO fields may be omitted by kotlinx.serialization; the shared client
@@ -362,6 +379,7 @@ if ! curl -fsS "$url/api/v1/logbook/on-this-day?date=$today&limit=8" | jq -e --a
   tail -n 60 "$state/backend.log" >&2
   exit 1
 fi
+runtime_stage="context isolation"
 # Assert the old API and unscoped API do not reach this application's database.
 [[ "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/v1/flights")" == 404 ]]
 if [[ "$previous_scope" =~ ^/preview/p[0-9]+-[a-f0-9]{40}-[a-f0-9]{32}$ ]]; then
@@ -373,6 +391,7 @@ printf '%s\n' "$identity" >"$state/ready"
 echo "Preview ready in $((SECONDS-started))s (fresh database: $fresh)"
 echo "Backend RSS: $(ps -o rss= -p "$backend_pid" | tr -d ' ') KiB; database disk: $(du -sh "$pgdata" | cut -f1)"
 if [[ "$smoke" == "--smoke" ]]; then
+  runtime_stage="scoped HTTP compression and cache contract"
   ready
   # The real preview server, not a local development static server, must gzip
   # Wasm and cache only scoped static Wasm, never HTML or the application API.

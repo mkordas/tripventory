@@ -79,6 +79,10 @@ import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.UiTextTravelFilm
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.aircraft.AircraftCast
+import io.tripventory.compose.aircraft.AircraftFlights
+import io.tripventory.compose.aircraft.AircraftMemoryEffect
+import io.tripventory.compose.aircraft.AircraftStudio
 import io.tripventory.compose.globe.GlobeDetail
 import io.tripventory.compose.globe.GlobeGeography
 import io.tripventory.compose.flight.journey.UiTextFlightJourney
@@ -119,6 +123,8 @@ import io.tripventory.shared.domain.wrapped.TravelFilmOutput
 import io.tripventory.shared.domain.wrapped.TravelFilmQuality
 import io.tripventory.shared.domain.wrapped.TravelFilmTheme
 import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
@@ -287,14 +293,28 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     LaunchedEffect(script) { if (globe.imagery != null) script.closeUp?.let { closeUp = GlobeImagery.closeUp(it) } }
     var coasts by remember { mutableStateOf<GlobeCoasts?>(null) }
     LaunchedEffect(script) { if (globe.imagery != null && script.nearGround) coasts = GlobeCoasts.load() }
-    // The pictures of the vehicles are settled before the film moves, so no vehicle changes its look on the way.
+    // Settle both optional asset sources before playback. Neither may replace a vehicle mid-flight.
     val craftSource = LocalFilmCraftSource.current
+    val needsCast = remember(script) { script.film.legs.any { it.aircraft != null } }
     var craft by remember(script) { mutableStateOf<GlobeCraft?>(null) }
-    var craftSettled by remember(script) { mutableStateOf(craftSource == null) }
+    var cast by remember(script) { mutableStateOf(AircraftCast.EMPTY) }
+    var craftSettled by remember(script) { mutableStateOf(craftSource == null && !needsCast) }
     LaunchedEffect(script, craftSource) {
-        if (craftSource != null && !craftSettled) craft = withTimeoutOrNull(CRAFT_WAIT_MS) { GlobeCraft.load(script.vehicles, craftSource::read) }
-        craftSettled = true
+        if (!craftSettled) {
+            coroutineScope {
+                val pictures = async { craftSource?.let { source -> withTimeoutOrNull(CRAFT_WAIT_MS) { GlobeCraft.load(script.vehicles, source::read) } } }
+                val aircraft = async {
+                    if (needsCast) withTimeoutOrNull(CRAFT_WAIT_MS) {
+                        cancellableRunCatching { AircraftStudio.open()?.let { AircraftFlights.cast(it, script.film) } }.getOrNull()
+                    } else null
+                }
+                craft = pictures.await()
+                cast = aircraft.await() ?: AircraftCast.EMPTY
+            }
+            craftSettled = true
+        }
     }
+    AircraftMemoryEffect()
     val flags = FontFamily(Font(Res.font.atlas_flags))
     val signature = TravelFilmFile.signature(choices.signature)
     // A globe without a stage of its own, such as Atlas, leaves the film in its usual night.
@@ -302,8 +322,9 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     val exportCloseUp = closeUp
     val exportCoasts = coasts
     val exportCraft = craft
-    val painter = remember(script, words, globe, measurer, text, display, closeUp, coasts, craft, signature, flags, look) {
-        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display), flags), closeUp, signature, look, coasts, craft)
+    val exportCast = cast
+    val painter = remember(script, words, globe, measurer, text, display, closeUp, coasts, craft, cast, signature, flags, look) {
+        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display), flags), closeUp, signature, look, coasts, craft = craft, cast = cast)
     }
     var systemReduced by remember { mutableStateOf(platformPrefersReducedMotion()) }
     LaunchedEffect(Unit) {
@@ -451,7 +472,7 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
                     val frozenScript = TravelFilmScript(script.film)
                     val workerPainter = TravelFilmPainter(frozenScript, TravelFilmWords(strings), GlobeRenderer(globe.rings),
                         globe.imagery, exportMeasurer, TravelFilmFonts(text, FontFamily(display), flags), exportCloseUp,
-                        movieSignature, look, exportCoasts, exportCraft)
+                        movieSignature, look, exportCoasts, craft = exportCraft, cast = exportCast)
                     TravelFilmNativeFrames(output, frozenScript.timeline.frames(output.fps), workerPainter) { n ->
                         frozenScript.timeline.microsAt(n, output.fps)
                     }

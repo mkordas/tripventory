@@ -1,11 +1,16 @@
 package io.tripventory.publicweb.web
 
+import io.tripventory.backend.isLocalPreviewConfigured
 import io.tripventory.publicweb.catalogue.CountryDefinition
 import io.tripventory.publicweb.catalogue.PublicCatalogueFacade
 import io.tripventory.publicweb.catalogue.PublicLocale
 import io.tripventory.publicweb.catalogue.PublicWebI18n
 import io.tripventory.publicweb.config.PublicWebProperties
 import io.tripventory.publicweb.seo.JsonLdBuilder
+import org.springframework.context.annotation.Condition
+import org.springframework.context.annotation.ConditionContext
+import org.springframework.context.annotation.Conditional
+import org.springframework.core.type.AnnotatedTypeMetadata
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.CacheControl
 import org.springframework.http.MediaType
@@ -13,6 +18,16 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
 import java.util.concurrent.TimeUnit
+
+/**
+ * The public root is normally server-rendered, including ordinary local runs.
+ * The explicitly configured private Lite runtime is the sole exception: its
+ * scoped root must serve the prebuilt Compose app, not an absolute public /app/ link.
+ */
+class PublicHomeOutsideLocalPreview : Condition {
+    override fun matches(context: ConditionContext, metadata: AnnotatedTypeMetadata): Boolean =
+        !isLocalPreviewConfigured(context.environment)
+}
 
 @RestController
 class PublicHomeController(
@@ -206,6 +221,7 @@ class PublicHomeController(
 /** The explicit private static-app preview reserves its scoped root for Boot's welcome page.
  * Public SSR remains the default, and the localized public home is independent of this entry point. */
 @RestController
+@Conditional(PublicHomeOutsideLocalPreview::class)
 @ConditionalOnProperty(name = ["tripventory.local.preview-app-root"], havingValue = "false", matchIfMissing = true)
 class PublicRootController(private val home: PublicHomeController) {
     @GetMapping("/", produces = [MediaType.TEXT_HTML_VALUE])

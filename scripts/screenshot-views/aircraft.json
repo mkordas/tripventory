@@ -1,0 +1,73 @@
+{
+  "checkpoints": [
+    [
+      "aircraft-flight-wide",
+      "desktop"
+    ],
+    [
+      "aircraft-flight-phone",
+      "mobile"
+    ],
+    [
+      "aircraft-airlines-phone",
+      "mobile"
+    ],
+    [
+      "aircraft-flight-turned-phone",
+      "mobile"
+    ],
+    [
+      "aircraft-flight-reset-phone",
+      "mobile"
+    ],
+    [
+      "aircraft-airlines-wide",
+      "desktop"
+    ],
+    [
+      "aircraft-airline-second-phone",
+      "mobile"
+    ],
+    [
+      "aircraft-airline-second-wide",
+      "desktop"
+    ],
+    [
+      "aircraft-fleet-phone",
+      "mobile"
+    ],
+    [
+      "aircraft-fleet-wide",
+      "desktop"
+    ],
+    [
+      "aircraft-fleet-second-phone",
+      "mobile"
+    ],
+    [
+      "aircraft-fleet-second-wide",
+      "desktop"
+    ],
+    [
+      "aircraft-registration-wide",
+      "desktop"
+    ],
+    [
+      "aircraft-film-in-flight-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "e2eTest/src/**/AircraftWebE2ETest.kt"
+  ],
+  "rules": [
+    {
+      "priority": 139,
+      "order": 0,
+      "patterns": [
+        "*/compose/aircraft/*",
+        "*/files/aircraft/*"
+      ]
+    }
+  ]
+}

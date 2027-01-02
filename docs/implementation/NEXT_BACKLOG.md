@@ -5902,6 +5902,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Accept:** Test disabled, invalid, throttled, expired, revoked and successful sessions, logout, full create-edit-delete-restore flows with persistence after re-login, cross-account API denial and Google/demo isolation in both directions. Verify phone and desktop entry, error, history and return to Google at 200% text and reduced motion. Document Cloud Run setup, rotation and rollback. Production activation and private import follow merge under owner control.
 - **Verify:** Backend integration tests, import replay and overlap tests, Wasm browser sign-in tests and registered phone/desktop visual review.
 
+### TV-1290 - Draw every aircraft in the livery of its airline
+**IMPLEMENTED** · High · XL · P1 · Depends: TV-1191 · Lanes: compose-ui/aircraft, compose-ui/flight-detail/aircraft, compose-ui/fleet, compose-ui/globe/aircraft, compose-ui/film/aircraft, shared-domain/travel-film
+- **Run:** ui · Needs: vision, render · Why: one offline system draws the aircraft of a flight, a fleet card, an airline card, the globe and the Travel film.
+- **Contract:** [Aircraft rendering](../architecture/AIRCRAFT_RENDERING.md).
+- **Spec:** Build airframes from parameters and liveries from a declarative language. Resolve types from ICAO, IATA, names and unknown variants. Choose a livery by airframe, airline and family, airline, mark colours, then neutral. Show the operating airline and the livery of the day of the flight. Never show a composed livery as the real one, nor name a model when the type is unknown.
+- **Accept:** Every type and airline of the app catalogue resolves; both sides read correctly; cards are drawn once and then cost nothing; the film is deterministic; seven locales; no new dependency; package growth is measured on a production build.
+- **Verify:** `./gradlew :composeApp:jvmTest --tests '*aircraft*' --tests '*Globe*' --tests '*TravelFilm*'`; `./gradlew :shared:jvmTest --tests '*TravelFilm*'`; visual review of the gallery sheets.
+
 ### TV-1300 - Name the author of the score and open the founder's editorial pages
 **IMPLEMENTED** · High · XL · P1 · Depends: none · Lanes: backend/founder, publicweb/founder, compose-ui/founder
 - **Run:** secure · Needs: vision · Why: public content, founder-only writes and one shared score.

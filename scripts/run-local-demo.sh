@@ -486,6 +486,7 @@ start_backend() { # build_id
   IFS=$'\t' read -r branch revision dirty <<<"${NEW_GIT_ID:-$LAST_GIT_ID}"
   SERVER_PORT="$BACKEND_PORT" java -XX:TieredStopAtLevel=1 "@$BACKEND_CLASSPATH_ARGFILE" \
     io.tripventory.backend.TripventoryApplicationKt --spring.profiles.active=local \
+    "--tripventory.local.craft-root=$ROOT_DIR/server-assets/craft" \
     --tripventory.local.demo-data.enabled=true \
     --tripventory.local.dev.branch="$branch" \
     --tripventory.local.dev.revision="$revision" \

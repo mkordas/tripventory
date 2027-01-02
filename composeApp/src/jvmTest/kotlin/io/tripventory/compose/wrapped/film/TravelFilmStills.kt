@@ -50,7 +50,7 @@ class TravelFilmStills {
         val pixels = ByteArray(width * height * 4)
         // A saved film file can take the place of the synthetic year.
         val saved = System.getenv("TRIPVENTORY_FILM_FILE")?.takeIf { it.isNotBlank() }?.let { checkNotNull(TravelFilmFile.decode(File(it).readText())).film }
-        TravelFilmFrameSource(TravelFilmFile(locale = System.getenv("TRIPVENTORY_FILM_LOCALE") ?: "pl", film = TravelFilmFixture.highlights[kind] ?: saved ?: TravelFilmFixture.year,
+        TravelFilmFrameSource(TravelFilmFile(locale = System.getenv("TRIPVENTORY_FILM_LOCALE") ?: "pl", film = (TravelFilmFixture.highlights[kind] ?: saved ?: TravelFilmFixture.year).let { if (System.getenv("TRIPVENTORY_FILM_AIRCRAFT") == "1") TravelFilmFixture.withAircraft(it) else it },
             output = TravelFilmOutput(motionBlur = System.getenv("TRIPVENTORY_FILM_BLUR") != "0"), look = look), width, height, craftDir = System.getenv("TRIPVENTORY_FILM_CRAFT")?.takeIf { it.isNotBlank() }?.let(::File)).use { source ->
             var done = 0
             val started = System.nanoTime()
