@@ -1,17 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1305": {
-      "owner": "dot-d1814-private-state-fixes",
-      "expectedHead": "e1cca4c7c2b4da445cb4dc7d355842fe3e4e8623",
-      "baseHead": "abd46d743ec58bb2019127ba9fb911107f4f2cd6",
-      "leaseUntil": "2027-01-02T17:18:02.019Z"
-    },
-    "pr:1306": {
-      "owner": "dot-d1814-private-state-fixes",
-      "expectedHead": "b0e1fcd3432e7be7cc658e5c794f5eae7e527dcd",
-      "baseHead": "abd46d743ec58bb2019127ba9fb911107f4f2cd6",
-      "leaseUntil": "2027-01-02T17:18:02.019Z"
-    }
-  }
+  "leases": {}
 }
