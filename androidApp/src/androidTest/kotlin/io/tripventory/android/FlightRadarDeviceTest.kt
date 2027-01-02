@@ -52,6 +52,9 @@ class FlightRadarDeviceTest {
                         card.assertTextContains("You’re offline").performClick()
                         rule.onNodeWithTag("radar-locate").assertDoesNotExist()
                         shot("cached-open")
+                        rule.onNodeWithTag("radar-history").performScrollTo().assertIsDisplayed()
+                        rule.onNodeWithTag("radar-locate").assertDoesNotExist()
+                        shot("cached-scrolled")
                     }
                     "swap" -> card.assertTextContains("Aircraft changed")
                 }

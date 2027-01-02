@@ -6,6 +6,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.platform.*
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -25,6 +28,68 @@ import kotlin.time.Instant
 
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
 class FlightRadarTest {
+    @Test fun terminalBatchHydratesAndRecoversOnExplicitRetry() = runTest {
+        val flight = SavedFlightOption("test", "ZZ102", "MXP – KRK", "PLANNED", departureZone = "Europe/Rome", arrivalZone = "Europe/Warsaw")
+        val session = FlightPulseSession(listOf(flight), timeSource = testScheduler.timeSource)
+        val data = FlightDetailTimesDto(receivedAtUtc = "2030-01-03T18:35:00Z", registration = "SYN-A")
+        for (code in listOf(400,404,null)) {
+            var calls = 0
+            session.monitor {
+                calls++
+                if (code != null) throw ApiCallException(code, "terminal")
+                null
+            }
+            assertTrue(session.hydrated)
+            assertTrue(session.failed(flight.id))
+            assertNull(session[flight])
+            assertEquals(1,calls)
+            val saved = session.saved
+            session.retryBatch()
+            assertEquals(saved + 1, session.saved)
+            session.monitor { PulseBatchDto() }
+            assertFalse(session.failed(flight.id))
+            session.record(flight,data)
+        }
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test fun delayedFirstFetchAndConfirmedSecondDateStayPending() = runTest {
+        val flight = SavedFlightOption("test", "ZZ102", "MXP – KRK", "PLANNED", departureZone = "Europe/Rome", arrivalZone = "Europe/Warsaw")
+        for (lag in listOf(14999L,15001L,60000L)) {
+            val session = FlightPulseSession(listOf(flight), timeSource = testScheduler.timeSource)
+            val action = currentTime
+            val fetched = action + 6200
+            val data = FlightDetailTimesDto(receivedAtUtc="2030-01-03T18:35:00Z",registration="SYN-A")
+            session.manualPending(flight,FlightDetailTimesDto(radarPending=true))
+            val loop = launch {
+                session.monitor {
+                    if (currentTime < fetched) delay(fetched-currentTime)
+                    PulseBatchDto(listOf(PulseStateDto(flight.id,flight.rowVersion,preferences=PulsePreferencesDto(enabled=true),
+                        reading=data.copy(radarPending=currentTime < fetched+lag))))
+                }
+            }
+            advanceTimeBy(15000); runCurrent()
+            assertTrue(session.pending(flight.id))
+            assertFalse(session.failed(flight.id))
+            if (lag == 60000L) {
+                advanceTimeBy(14999)
+                assertTrue(session.pending(flight.id))
+                advanceTimeBy(1)
+                runCurrent()
+                assertTrue(session.failed(flight.id))
+                loop.cancel()
+                continue
+            }
+            advanceUntilIdle()
+            assertTrue(loop.isCompleted)
+            assertFalse(session.failed(flight.id))
+            assertFalse(session.pending(flight.id))
+            assertEquals(data,session[flight]?.detail)
+            assertTrue(currentTime-fetched in lag..lag+2000)
+            println("Radar action-to-visible-ms=${currentTime-action} fetched-to-visible-ms=${currentTime-fetched} lag=$lag")
+        }
+    }
+
     @BeforeTest fun start() = registerSkikoComposeImplementation()
     @AfterTest fun stop() = clearSkikoComposeImplementation()
 
@@ -92,6 +157,9 @@ class FlightRadarTest {
         assertEquals(stamp + 60000, nextRadarMinute(stamp, stamp + 8000))
         assertEquals(stamp + 300000, nextRadarMinute(stamp, stamp + 299999))
         assertEquals("2030-01-04 00:42", pulseTime(stamp, "Europe/Warsaw"))
+        val dst = Instant.parse("2030-03-31T01:00:00Z").toEpochMilliseconds()
+        assertEquals("2030-03-31 01:59", pulseTime(dst - 60000, "Europe/Rome"))
+        assertEquals("2030-03-31 03:00", pulseTime(dst, "Europe/Rome"))
         assertEquals("23:42 UTC", pulseTime(stamp, "Unknown/Zone").substringAfter(' '))
     }
 
@@ -167,6 +235,59 @@ class FlightRadarTest {
         assertFalse(session.failed(flight.id))
         assertFalse(session.pending(flight.id))
         assertNull(session[flight])
+    }
+
+    @Test fun privatePanelsRespectSharingAndPendingCorrection() {
+        val flight = SavedFlightOption("flight","ZZ102","MXP – KRK","PLANNED",departureZone="Europe/Rome",
+            arrivalZone="Europe/Warsaw",originIata="MXP",destinationIata="KRK")
+        val session = FlightPulseSession(listOf(flight)).apply { hydrated = true }
+        val context = FlightShareContextDto(ShareableFlightLegDto("flight","ZZ102",originIata="MXP",destinationIata="KRK"),
+            personalArrivalConfirmedAt="2030-01-03T17:35:00Z")
+        val type = io.tripventory.compose.flight.share.FlightShareApi::class.java
+        val share = type.cast(java.lang.reflect.Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { proxy, method, args ->
+            when (method.name) {
+                "context" -> context
+                "equals" -> proxy === args?.firstOrNull()
+                "hashCode" -> System.identityHashCode(proxy)
+                "toString" -> "synthetic"
+                else -> error(method.name)
+            }
+        })
+        java.awt.EventQueue.invokeAndWait {
+            for (width in listOf(360,1024)) {
+                var sharing by mutableStateOf(false)
+                var blocked by mutableStateOf(false)
+                val scene = ImageComposeScene(width, 1200, Density(1f)) {
+                    TripventoryTheme {
+                        CompositionLocalProvider(LocalPulseSession provides session) {
+                            Column {
+                                FlightDetailPanels(flight,emptyMap(),UiStrings(UiLanguages.fromTag("en")),null,null,
+                                    share.takeIf { sharing },blocked,false,{})
+                            }
+                        }
+                    }
+                }
+                try {
+                    var t = 0L
+                    fun verify() {
+                        repeat(6) { t += 16666667; scene.render(t).close() }
+                        fun count(node: SemanticsNode, tag: String): Int =
+                            (if (node.config.getOrNull(SemanticsProperties.TestTag) == tag) 1 else 0) +
+                                node.children.sumOf { count(it,tag) }
+                        fun total(tag: String) = scene.semanticsOwners.sumOf { count(it.unmergedRootSemanticsNode,tag) }
+                        assertEquals(if (blocked) 0 else 1,total("pulse-rotation"))
+                        assertEquals(if (sharing) 1 else 0,total("fly-personal-arrival-card"))
+                    }
+                    verify()
+                    sharing = true
+                    verify()
+                    blocked = true
+                    verify()
+                    sharing = false
+                    verify()
+                } finally { scene.close() }
+            }
+        }
     }
 
     @Test fun openSelectAndCollapse() {
@@ -313,6 +434,17 @@ class FlightRadarTest {
                     render("parked")
                 }
                 if (width == 1024) {
+                    fun positionText() = nodes().first { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-position" }
+                        .config[SemanticsProperties.Text].single().text.replace('\u00a0', ' ')
+                    assertFalse(positionText().contains(active.number))
+                    val previous = active.copy(departure = now - 86400000L, stand = now - 81000000L,
+                        status = "ARRIVED", position = null)
+                    session.record(flight, data.copy(receivedAtUtc = Instant.fromEpochMilliseconds(now - 3000).toString(),
+                        radar = data.radar!!.copy(legs = listOf(previous, active), predecessor = 1, active = 1)))
+                    render("repeat-active")
+                    click("radar-leg-1")
+                    render("repeat-history")
+                    assertTrue(positionText().contains("ZZ101 · BIO – MXP · " + pulseTime(active.departure!!, flight.departureZone)))
                     // Two visits to the same route must keep distinct selection and time.
                     val five = listOf("BIO", "MXP", "BIO", "MXP", "BIO", "MXP").zipWithNext().mapIndexed { i, (from, to) ->
                         val dep = now - (5 - i) * 7200000L
@@ -326,7 +458,11 @@ class FlightRadarTest {
                     click("radar-leg-4")
                     render("repeat-pair")
                     assertEquals(listOf("radar-leg-4"), selectedRoutes())
-                    click("radar-times")
+                    val utc = nodes().first { it.config.getOrNull(SemanticsProperties.TestTag) == "radar-utc" }
+                    assertTrue(utc.config[SemanticsActions.RequestFocus].action!!.invoke())
+                    render("zone-focus")
+                    scene.sendKeyEvent(KeyEvent(Key.Enter, KeyEventType.KeyDown))
+                    scene.sendKeyEvent(KeyEvent(Key.Enter, KeyEventType.KeyUp))
                     render("repeat-pair-utc")
                     assertTrue(nodes().any { node -> node.config.getOrNull(SemanticsProperties.Text)?.any {
                         it.text.replace('\u00a0', ' ').contains("07:35 UTC")

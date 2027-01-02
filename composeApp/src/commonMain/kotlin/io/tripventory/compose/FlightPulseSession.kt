@@ -29,12 +29,39 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
     var hydrated by mutableStateOf(false)
     val states = mutableStateMapOf<String, PulseStateDto>()
 
-    private val waiting = mutableStateMapOf<String, kotlin.time.TimeMark>()
-    private val deadlines = MutableStateFlow<Map<String, kotlin.time.TimeMark>>(emptyMap())
+    var batchFailed by mutableStateOf(false)
+        private set
+
+    fun retryBatch() {
+        if (batchFailed) {
+            saved++
+        }
+    }
+
+    private fun stopBatch(denied: Boolean) {
+        accessEpoch++
+        states.clear()
+        waiting.clear()
+        deadlines.value = emptyMap()
+        byFlight.clear()
+        errors.clear()
+        batchFailed = !denied
+        hydrated = true
+    }
+
+    private val waiting = mutableStateMapOf<String, Wait>()
+    private data class Wait(val start: kotlin.time.TimeMark, val confirmed: kotlin.time.TimeMark? = null) {
+        fun remaining(): Long {
+            val elapsed = start.elapsedNow().inWholeMilliseconds
+            val remaining = confirmed?.let { 15000L - it.elapsedNow().inWholeMilliseconds } ?: 0L
+            return maxOf(15000L - elapsed, minOf(remaining, 30000L - elapsed))
+        }
+    }
+    private val deadlines = MutableStateFlow<Map<String, Wait>>(emptyMap())
     private val errors = mutableStateMapOf<String, Boolean>()
 
-    fun pending(id: String) = errors[id] != true && waiting[id]?.elapsedNow()?.inWholeMilliseconds?.let { it < 15000 } == true
-    fun failed(id: String) = errors[id] == true || (id in waiting && !pending(id))
+    fun pending(id: String) = errors[id] != true && waiting[id]?.let { it.remaining() > 0 } == true
+    fun failed(id: String) = batchFailed || errors[id] == true || (id in waiting && !pending(id))
     fun retrySoon(): Boolean {
         waiting.keys.filterNot(::pending).forEach { errors[it] = true }
         return waiting.keys.any(::pending)
@@ -47,8 +74,8 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
     ) = coroutineScope {
         val timer = launch {
             deadlines.collectLatest { marks ->
-                for ((id, mark) in marks.entries.sortedByDescending { it.value.elapsedNow() }) {
-                    kotlinx.coroutines.delay((15000L - mark.elapsedNow().inWholeMilliseconds).coerceAtLeast(0))
+                for ((id, mark) in marks.entries.sortedBy { it.value.remaining() }) {
+                    kotlinx.coroutines.delay(mark.remaining().coerceAtLeast(0))
                     if (waiting[id] == mark) errors[id] = true
                 }
             }
@@ -63,26 +90,26 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
                 val batch = try {
                     val response = kotlinx.coroutines.withTimeoutOrNull(10000L) { Result.success(read()) }
                         ?: error("Pulse batch timeout")
-                    response.getOrNull() ?: break
+                    val result = response.getOrNull()
+                    if (result == null) {
+                        stopBatch(denied = false)
+                        break
+                    }
+                    result
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     val status = (e as? ApiCallException)?.statusCode
-                    if (status == 401 || status == 403) {
-                        accessEpoch++
-                        states.clear()
-                        waiting.clear()
-                        byFlight.clear()
-                        errors.clear()
-                        hydrated = true
+                    if (status != null && status in 400..499 && status !in setOf(408, 429)) {
+                        stopBatch(denied = status == 401 || status == 403)
                         break
                     }
-                    if (status != null && status in 400..499 && status !in setOf(408, 429)) break
                     val retry = (e as? ApiCallException)?.retryAfterMillis ?: 0L
                     kotlinx.coroutines.delay(maxOf(retry, backoff + jitter(backoff)))
                     backoff = minOf(backoff * 2, 48000L)
                     continue
                 }
+                batchFailed = false
                 backoff = 1000L
                 val rows = batch.flights.associateBy { it.flightId }
                 for ((id, revision) in revisions) {
@@ -136,7 +163,7 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
             incoming.assignmentRevision < (current.detail?.assignmentRevision ?: 0)) return
         if (state.preferences.enabled && state.revision == prior?.revision && incoming == null && flight.id in waiting) {
             fail(flight.id)
-        } else if (state.revision != prior?.revision || !state.preferences.enabled) {
+        } else if (!state.preferences.enabled || prior != null && state.revision != prior.revision) {
             waiting.remove(flight.id)
             errors.remove(flight.id)
         }
@@ -193,7 +220,12 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
         val prior = get(flight)
         if (received != null && prior != null && received < prior.received) return
         if (data?.radarPending == true) {
-            waiting.getOrPut(flight.id) { timeSource.markNow() }
+            val wait = waiting.getOrPut(flight.id) { Wait(timeSource.markNow()) }
+            // Only a successful pending response confirms progress. A suspended or
+            // failing read cannot move the 15 s deadline. Cap the two dates at 30 s.
+            if (received != null && wait.remaining() > 0 && wait.start.elapsedNow().inWholeMilliseconds > 0) {
+                waiting[flight.id] = wait.copy(confirmed = timeSource.markNow())
+            }
             deadlines.value = waiting.toMap()
             if (received == null) return
         } else {

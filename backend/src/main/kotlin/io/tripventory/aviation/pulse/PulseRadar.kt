@@ -125,13 +125,17 @@ class RadarTurn {
     var high = 0
 }
 
+private fun AircraftRadarDto.historyOnly() = copy(
+    legs = legs.map { it.copy(position = null) }, active = null, inbound = false, reason = "HISTORY",
+    turnLow = null, turnTypical = null, turnHigh = null, predecessor = null)
+
 internal fun FlightDetailTimesDto.withRotation(
     result: AircraftRadarDto, start: Instant, origin: String, now: Instant, cohorts: List<RadarTurn>,
 ): FlightDetailTimesDto {
     val leg = result.inboundLeg()
     val stand = leg?.stand
-    if (assignedAt?.let { now.toEpochMilli() - it !in 0 until 300000L } == true)
-        return copy(radar = result.copy(inbound = false, active = null, predecessor = null, reason = "HISTORY"),
+    if (result.reason == "HISTORY" || assignedAt?.let { now.toEpochMilli() - it !in 0 until 300000L } == true)
+        return copy(radar = result.historyOnly(),
             forecast = null, rotations = emptyList())
     if (!result.usableForForecast(now.toEpochMilli()) || !result.inbound || stand == null || registration == null || leg.to != origin ||
         now.toEpochMilli() - result.observed !in 0 until 300000L) return copy(radar = result)
@@ -171,7 +175,7 @@ internal fun FlightDetailTimesDto.keepFeedHistory(
         prior.rotations.map { RadarLegDto(it.number, it.from, it.to, null, it.scheduledStand, it.expectedStand) }
     }
     if (history.isEmpty()) return this
-    return copy(radar = evidence.copy(legs = history, inbound = false, reason = "HISTORY", turnLow = null, turnTypical = null, turnHigh = null, predecessor = null))
+    return copy(radar = evidence.copy(legs = history).historyOnly())
 }
 
 private fun AircraftRadarDto.usableForForecast(now: Long) = inboundLeg()?.let { leg ->
@@ -195,14 +199,12 @@ internal fun FlightDetailTimesDto.project(now: Long, hours: Int, valid: Boolean)
         return FlightDetailTimesDto(registration = registration, aircraftModel = aircraftModel,
             assignmentRevision = assignmentRevision, assignedAt = assignedAt, segmentVersion = segmentVersion,
             observedAtUtc = observedAtUtc, receivedAtUtc = receivedAtUtc,
-            radar = evidence.copy(legs = history, inbound = false, reason = "HISTORY", predecessor = null,
-                turnLow = null, turnTypical = null, turnHigh = null))
+            radar = evidence.copy(legs = history).historyOnly())
     }
     val assignment = assignedAt ?: (observedAtUtc ?: receivedAtUtc)?.let { Instant.parse(it).toEpochMilli() }
     val assigned = assignment?.let { now - it in 0 until 300000L } ?: (assignmentRevision == 0L)
-    val recent = evidence == null && radar == null || evidence != null && evidence.usableForForecast(now) && now - evidence.observed in 0 until 300000L
-    val projected = if (assigned) evidence else evidence?.copy(active = null, inbound = false,
-        predecessor = null, reason = "HISTORY", turnLow = null, turnTypical = null, turnHigh = null)
+    val recent = evidence == null && radar == null || evidence != null && evidence.reason != "HISTORY" && evidence.usableForForecast(now) && now - evidence.observed in 0 until 300000L
+    val projected = if (assigned && evidence?.reason != "HISTORY") evidence else evidence?.historyOnly()
     return copy(radar = projected, rotations = if (recent && assigned) rotations else emptyList(),
         forecast = forecast?.takeIf { assigned && recent && now - it.issued in 0 until 300000L })
 }
@@ -225,7 +227,7 @@ internal fun AircraftRadarDto.retained(hours: Int): AircraftRadarDto = copy(hist
 
 // Project the shared public cache through the same authorized row as detail/batch.
 // Never copy a leader's private DTO, or fetch from the provider on this read path.
-internal const val RADAR_COLUMNS = """o.leased_until>now() AS busy, o.departure_at,
+internal const val RADAR_COLUMNS = """o.leased_until>statement_timestamp() AS busy, o.departure_at,
     CASE WHEN o.reading->>'radarPending'='true' THEN
         (SELECT f.scheduled_departure_zone $ACTIVE ORDER BY w.flight_id LIMIT 1) END AS radar_zone,
     o.observed_at AS radar_observed, r.cache_key AS radar_key, y.cache_key AS yesterday_key,
@@ -233,8 +235,8 @@ internal const val RADAR_COLUMNS = """o.leased_until>now() AS busy, o.departure_
     y.fetched_at AS yesterday_at, y.movements AS yesterday, y.lease AS yesterday_lease"""
 internal const val RADAR_JOIN = """LEFT JOIN pulse_radar_cache r ON o.reading->>'radarPending'='true'
     AND r.cache_key='adb:'||?||':'||translate(upper(o.reading->>'registration'),' -','')||':'||
-        left(o.reading->>'scheduledDeparture',10)||':both:location' AND r.expires_at>now()
-    LEFT JOIN pulse_radar_cache y ON r.movements IS NOT NULL AND y.expires_at>now()
+        left(o.reading->>'scheduledDeparture',10)||':both:location' AND r.expires_at>statement_timestamp()
+    LEFT JOIN pulse_radar_cache y ON r.movements IS NOT NULL AND y.expires_at>statement_timestamp()
     AND y.cache_key=replace(r.cache_key,':'||left(o.reading->>'scheduledDeparture',10)||':both:',
         ':'||to_char(left(o.reading->>'scheduledDeparture',10)::date-1,'YYYY-MM-DD')||':both:')"""
 
@@ -252,8 +254,7 @@ internal fun java.sql.ResultSet.authorizedReading(config: PulseConfig, version: 
         return cleared
     if (getObject("radar_lease") != null) return reading
     fun unavailable(reason: String): FlightDetailTimesDto = cleared.copy(
-        radar = cleared.radar?.takeIf { it.legs.isNotEmpty() }?.copy(inbound = false, active = null,
-            reason = "HISTORY", predecessor = null) ?: AircraftRadarDto("AERODATABOX",
+        radar = cleared.radar?.takeIf { it.legs.isNotEmpty() }?.historyOnly() ?: AircraftRadarDto("AERODATABOX",
             getTimestamp("radar_observed").time, reason = reason, decisionVersion = 1),
         rotations = emptyList(), forecast = null)
     val fetched = getTimestamp("fetched_at")?.time

@@ -1,5 +1,11 @@
 {
   "checkpoints": [
+    ["flight-radar-utc-wide", "desktop"],
+    ["flight-radar-utc-phone", "mobile"],
+    ["flight-radar-utc-compact", "mobile-compact"],
+    ["flight-radar-full", "desktop"],
+    ["flight-radar-offline", "desktop"],
+    ["flight-radar-retry", "desktop"],
     ["flight-radar-wide", "desktop"],
     ["flight-radar-phone", "mobile"],
     ["flight-radar-compact", "mobile-compact"],

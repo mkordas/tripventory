@@ -43,6 +43,100 @@ import java.util.concurrent.Executors
 )
 @ActiveProfiles("local")
 class FlightPulseIntegrationTest {
+    @Test fun expiredPendingNeverPromotesLateMovements() {
+        val cfg = radarConfig().apply { radar = true }
+        val quota = PulseQuota(cfg, jdbc, transactionManager, MockEnvironment().withProperty("tripventory.flight.aerodatabox.enabled", "true"))
+        val shared = FlightPulseStore(jdbc, flights, cfg, quota)
+        val replica = PulseWorker(jdbc, org.springframework.transaction.support.TransactionTemplate(transactionManager), cfg,
+            quota, io.tripventory.aviation.application.FlightDetailTimes(flights, emptyList()),
+            PulseRadar(jdbc, cfg, io.micrometer.core.instrument.simple.SimpleMeterRegistry()))
+        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val start = now.plusSeconds(7200)
+        val date = start.atZone(ZoneId.of("Europe/Warsaw")).toLocalDate()
+        val id = createTimedFlight(departureInstant=start, arrivalInstant=start.plusSeconds(5400))
+        shared.save(user,id,PulseSaveDto(shared.detail(user,id,null).segmentVersion,0,PulsePreferencesDto(enabled=true)))
+        val occurrence = jdbc.queryForObject("SELECT occurrence_id FROM pulse_watch WHERE flight_id=?", UUID::class.java, id)!!
+        val stamp = now.toEpochMilli()
+        val leg = RadarLegDto("ZZ101","BIO","KRK",stamp-600000, status="DEPARTED", updated=stamp,
+            position=RadarPositionDto(44.0,3.0,stamp))
+        val prior = AircraftRadarDto("AERODATABOX",stamp-1000,listOf(leg.copy(number="ZZ098")),true,
+            active=0,predecessor=0,historyUntil=stamp+60000)
+        val pending = FlightDetailTimesDto(radarPending=true,registration="SYNFULL",scheduledDeparture="${date}T12:00",
+            assignedAt=stamp,receivedAtUtc=now.toString())
+        fun seed(data: FlightDetailTimesDto) = jdbc.update("""UPDATE pulse_occurrence SET reading=?::jsonb,
+            observed_at=statement_timestamp(),valid_until=statement_timestamp(),lease_id=NULL,leased_until=NULL
+            WHERE occurrence_id=?""",pulseJson.encodeToString(data),occurrence)
+        fun stored() = jdbc.queryForObject("SELECT reading::text FROM pulse_occurrence WHERE occurrence_id=?",String::class.java,occurrence)
+            ?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) }
+        fun batch() = shared.batch(user).flights.single().reading
+        seed(pending)
+        jdbc.update("""INSERT INTO pulse_radar_cache(cache_key,expires_at,fetched_at,movements)
+            VALUES(?,now()+interval '5 minutes',now(),?::jsonb)""", "adb:${cfg.scope}:SYNFULL:$date:both:location",
+            pulseJson.encodeToString(listOf(leg)))
+        assertNull(batch())
+        replica.settlePending()
+        assertNull(stored())
+        assertNull(batch())
+        seed(pending.copy(radar=prior))
+        fun checkHistory(data: FlightDetailTimesDto?) {
+            val result = requireNotNull(data)
+            assertFalse(result.radarPending)
+            assertTrue(result.rotations.isEmpty())
+            assertNull(result.forecast)
+            val history = requireNotNull(result.radar)
+            assertEquals("HISTORY",history.reason)
+            assertEquals(prior.observed,history.observed)
+            assertEquals(prior.historyUntil,history.historyUntil)
+            assertNull(history.active)
+            assertNull(history.predecessor)
+            assertFalse(history.inbound)
+            assertEquals("ZZ098",history.legs.single().number)
+            assertNull(history.legs.single().position)
+        }
+        checkHistory(batch())
+        replica.settlePending()
+        checkHistory(stored())
+        checkHistory(batch())
+        // Interleave independent committed writes exactly after the SELECT, before
+        // the worker executes its conditional UPDATE. No sleeps or extra connections held.
+        fun race(advanceClock: Boolean = false, change: () -> Unit) {
+            seed(pending.copy(radar=prior))
+            jdbc.update("UPDATE pulse_occurrence SET valid_until=now()+interval '1 minute' WHERE occurrence_id=?", occurrence)
+            var intercepted = false
+            val interleaved = object : JdbcTemplate(jdbc.dataSource!!) {
+                override fun update(sql: String, vararg args: Any?): Int {
+                    if (sql.startsWith("UPDATE pulse_occurrence")) {
+                        change()
+                        intercepted = true
+                    }
+                    // Advance the DB clock only for this publication, without a wall-clock sleep.
+                    val statement = if (advanceClock) sql.replace("clock_timestamp()",
+                        "(clock_timestamp()+interval '2 minutes')") else sql
+                    return super.update(statement, *args)
+                }
+            }
+            PulseWorker(interleaved, org.springframework.transaction.support.TransactionTemplate(transactionManager), cfg,
+                quota, io.tripventory.aviation.application.FlightDetailTimes(flights, emptyList()),
+                PulseRadar(jdbc, cfg, io.micrometer.core.instrument.simple.SimpleMeterRegistry())).settlePending()
+            assertTrue(intercepted)
+        }
+        race { jdbc.update("UPDATE pulse_occurrence SET valid_until=clock_timestamp() WHERE occurrence_id=?",occurrence) }
+        checkHistory(stored())
+        checkHistory(batch())
+        race(advanceClock = true) {}
+        assertNull(stored())
+        assertNull(batch())
+        race { jdbc.update("UPDATE pulse_occurrence SET revision=revision+1, reading=?::jsonb WHERE occurrence_id=?",
+            pulseJson.encodeToString(pending.copy(registration="NEW")),occurrence) }
+        assertEquals("NEW",stored()?.registration)
+        race { jdbc.update("UPDATE pulse_occurrence SET lease_id=gen_random_uuid(),leased_until=now()+interval '1 minute' WHERE occurrence_id=?",occurrence) }
+        assertTrue(stored()!!.radarPending)
+        race { jdbc.update("UPDATE pulse_watch SET enabled=false WHERE flight_id=?",id) }
+        assertTrue(stored()!!.radarPending)
+        assertTrue(shared.batch(user).flights.none { it.reading != null })
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM pulse_attempt WHERE scope=?",Int::class.java,cfg.scope))
+    }
+
 
     @Autowired private lateinit var jdbc: JdbcTemplate
 
@@ -512,7 +606,8 @@ class FlightPulseIntegrationTest {
             val version = shared.detail(owner,id,null).segmentVersion
             shared.save(owner,id,PulseSaveDto(version,0,PulsePreferencesDto(enabled=true)))
             val reading = FlightDetailTimesDto(radarPending=true, registration=if (n < 160) "SYNEMPTY" else "SYNFULL",
-                scheduledDeparture="${date}T12:00", assignedAt=now.toEpochMilli(), receivedAtUtc=now.toString())
+                scheduledDeparture="${date}T12:00", assignedAt=now.toEpochMilli(), receivedAtUtc=now.toString(),
+                radar=if (n < 160) null else AircraftRadarDto("PULSE",now.toEpochMilli(),listOf(leg.copy(number="ZZ098"))))
             jdbc.update("""UPDATE pulse_occurrence SET reading=?::jsonb,observed_at=now(),valid_until=now()+interval '5 minutes'
                 WHERE occurrence_id=(SELECT occurrence_id FROM pulse_watch WHERE flight_id=?)""",pulseJson.encodeToString(reading),id)
         }
@@ -537,6 +632,13 @@ class FlightPulseIntegrationTest {
         assertTrue(shared.batch(observer).flights.single().reading!!.radar!!.legs.isEmpty())
         at(midnight.plusSeconds(21599))
         assertEquals(leg.number, shared.batch(observer).flights.single().reading!!.radar!!.legs.single().number)
+        jdbc.update("UPDATE pulse_radar_cache SET expires_at=now() WHERE cache_key=?",yesterdayKey)
+        jdbc.update("UPDATE pulse_radar_cache SET fetched_at=now()-interval '14 seconds' WHERE cache_key=?",todayKey)
+        assertTrue(shared.batch(observer).flights.single().reading!!.radarPending)
+        jdbc.update("UPDATE pulse_radar_cache SET fetched_at=now()-interval '16 seconds' WHERE cache_key=?",todayKey)
+        assertEquals("EXPIRED", shared.batch(observer).flights.single().reading!!.radar!!.reason)
+        jdbc.update("UPDATE pulse_radar_cache SET expires_at=now()+interval '5 minutes' WHERE cache_key=?",yesterdayKey)
+        assertEquals(leg.number, shared.batch(observer).flights.single().reading!!.radar!!.legs.single().number)
         jdbc.update("UPDATE pulse_radar_cache SET lease=gen_random_uuid(),movements=NULL,fetched_at=NULL WHERE cache_key=?",yesterdayKey)
         assertTrue(shared.batch(observer).flights.single().reading!!.radarPending)
         jdbc.update("UPDATE pulse_radar_cache SET lease=NULL, movements='[]', fetched_at=now() WHERE cache_key=?",yesterdayKey)
@@ -547,8 +649,12 @@ class FlightPulseIntegrationTest {
             assertTrue(batch.get())
         }
         assertEquals(72,pendingCount())
-        replica().settlePending()
+        Executors.newFixedThreadPool(2).use { pool ->
+            val passes = List(2) { pool.submit { replica().settlePending() } }
+            passes.forEach { it.get() }
+        }
         assertEquals(0,pendingCount())
+        assertEquals(40,jdbc.queryForObject("SELECT count(*) FROM pulse_occurrence WHERE reading->'radar'->'legs'->0->>'number'='ZZ098'",Int::class.java))
         jdbc.update("DELETE FROM pulse_radar_cache WHERE cache_key LIKE ?", "adb:${cfg.scope}:%")
         assertEquals(40,jdbc.queryForObject("SELECT count(*) FROM pulse_occurrence WHERE reading->'radar'->'legs'->0 IS NOT NULL",Int::class.java))
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM pulse_attempt WHERE scope=?",Int::class.java,cfg.scope))

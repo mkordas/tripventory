@@ -148,7 +148,7 @@ class FlightPulseStore(
         val args = if (id == null) arrayOf(user) else arrayOf(user, id)
         return jdbc.query(
             """SELECT a.id, a.row_version, w.revision, w.preferences, w.segment_version,
-               o.occurrence_id, o.suspended, o.reading, $RADAR_COLUMNS, o.valid_until>now() AS current_reading, clock_timestamp() AS db_now
+               o.occurrence_id, o.suspended, o.reading, $RADAR_COLUMNS, o.valid_until>statement_timestamp() AS current_reading, statement_timestamp() AS db_now
                FROM pulse_watch w JOIN activity a ON w.flight_id=a.id AND a.user_id=w.user_id
                JOIN flight_activity f ON f.activity_id=a.id
                LEFT JOIN pulse_occurrence o ON w.occurrence_id=o.occurrence_id AND w.segment_version=a.row_version

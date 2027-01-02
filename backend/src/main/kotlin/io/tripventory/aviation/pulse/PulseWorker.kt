@@ -91,8 +91,8 @@ class PulseWorker(
     fun manual(owner: UUID, flight: UUID): FlightDetailTimesDto {
         if (!config.storageAllowed) return times.refresh(owner, flight)
         val deadline = System.nanoTime() + 750000000L
-        fun snapshot() = jdbc.query("""SELECT o.reading, w.segment_version, o.valid_until>now() AS current_reading,
-            o.occurrence_id, $RADAR_COLUMNS, clock_timestamp() AS db_now
+        fun snapshot() = jdbc.query("""SELECT o.reading, w.segment_version, o.valid_until>statement_timestamp() AS current_reading,
+            o.occurrence_id, $RADAR_COLUMNS, statement_timestamp() AS db_now
             FROM pulse_occurrence o JOIN pulse_watch w USING(occurrence_id)
             JOIN activity a ON a.id=w.flight_id AND a.user_id=w.user_id
             JOIN flight_activity f ON f.activity_id=a.id
@@ -147,21 +147,39 @@ class PulseWorker(
     @Volatile private var afterPending: UUID? = null
 
     internal fun settlePending() {
-        val completed = jdbc.query("""SELECT o.occurrence_id, o.revision, o.reading, true AS current_reading,
-            clock_timestamp() AS db_now, $RADAR_COLUMNS FROM pulse_occurrence o $RADAR_JOIN
-            WHERE o.reading->>'radarPending'='true' AND (o.lease_id IS NULL OR o.leased_until<=now())
-            AND r.lease IS NULL AND EXISTS (SELECT 1 $ACTIVE)
+        data class Pending(val id: UUID, val revision: Long, val lease: UUID?, val raw: String,
+            val resolved: FlightDetailTimesDto?, val history: FlightDetailTimesDto?)
+        val completed = jdbc.query("""SELECT o.occurrence_id, o.revision, o.lease_id, o.reading,
+            o.valid_until>statement_timestamp() AS current_reading,
+            statement_timestamp() AS db_now, $RADAR_COLUMNS FROM pulse_occurrence o $RADAR_JOIN
+            WHERE o.reading->>'radarPending'='true' AND (o.lease_id IS NULL OR o.leased_until<=statement_timestamp())
+            AND (r.lease IS NULL OR o.valid_until IS NULL OR o.valid_until<=statement_timestamp())
+            AND EXISTS (SELECT 1 $ACTIVE)
             ORDER BY (o.occurrence_id <= ?::uuid), o.occurrence_id LIMIT 128""", { rs, _ ->
-            Triple(rs.getObject("occurrence_id", UUID::class.java), rs.getLong("revision"),
-                rs.authorizedReading(config, 0))
+            val raw = rs.getString("reading")
+            val prior = pulseJson.decodeFromString<FlightDetailTimesDto>(raw)
+            Pending(rs.getObject("occurrence_id", UUID::class.java), rs.getLong("revision"),
+                rs.getObject("lease_id", UUID::class.java), raw, rs.authorizedReading(config, 0),
+                prior.project(rs.getTimestamp("db_now").time, config.retentionHours, false))
         }, config.scope, afterPending)
-        afterPending = completed.lastOrNull()?.first
-        for ((id, revision, value) in completed) {
-            if (value == null || value.radarPending) continue
-            val stored = value.copy(segmentVersion = null, radar = value.radar?.retained(config.retentionHours))
-            jdbc.update("""UPDATE pulse_occurrence o SET reading=?::jsonb WHERE occurrence_id=? AND revision=?
-                AND (o.lease_id IS NULL OR o.leased_until<=now()) AND o.reading->>'radarPending'='true'
-                AND EXISTS (SELECT 1 $ACTIVE)""", pulseJson.encodeToString(stored), id, revision)
+        afterPending = completed.lastOrNull()?.id
+        for (row in completed) {
+            val value = row.resolved
+            if (value?.radarPending == true) continue
+            val stored = value?.copy(segmentVersion = null, radar = value.radar?.retained(config.retentionHours))
+            // A lease, correction or second worker may have changed the snapshot. At expiry
+            // only previously authorized history survives, never the late cache publication.
+            val historyUntil = row.history?.let { history ->
+                listOfNotNull(history.radar?.retentionDeadline(config.retentionHours),
+                    history.assignedAt?.plus(config.retentionHours * 3600000L)).minOrNull()?.let(::Timestamp)
+            }
+            jdbc.update("""UPDATE pulse_occurrence o SET reading=CASE
+                WHEN valid_until>clock_timestamp() THEN ?::jsonb
+                WHEN ?::timestamptz>clock_timestamp() THEN ?::jsonb END
+                WHERE occurrence_id=? AND revision=? AND lease_id IS NOT DISTINCT FROM ?::uuid
+                AND (o.lease_id IS NULL OR o.leased_until<=clock_timestamp()) AND reading=?::jsonb
+                AND EXISTS (SELECT 1 $ACTIVE)""", stored?.let { pulseJson.encodeToString(it) },
+                historyUntil, row.history?.let { pulseJson.encodeToString(it) }, row.id, row.revision, row.lease, row.raw)
         }
     }
 

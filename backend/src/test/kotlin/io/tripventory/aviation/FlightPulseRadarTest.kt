@@ -34,6 +34,32 @@ class FlightPulseRadarTest {
         assertFalse(result.inbound)
     }
 
+    @Test fun measuredChainSurvivesCancellationButNotAGap() {
+        val now = 2000000L
+        val cutoff = Instant.ofEpochMilli(now + 600000)
+        val fix = RadarPositionDto(44.0,3.0,now)
+        val airports = listOf("BIO","MXP","FRA","WAW","MAD","LIS","CDG","KRK")
+        val legs = airports.zipWithNext().mapIndexed { i,(from,to) ->
+            RadarLegDto("ZZ10$i",from,to,now+(i-1)*60000L,updated=now,
+                status=if(i==0) "DEPARTED" else "SCHEDULED",position=fix.takeIf { i==0 })
+        } + RadarLegDto("ZZ999","BRU","BER",now+30000,status="CANCELLED")
+        val result = rotation(legs,"KRK",cutoff,now)
+        assertEquals(fix,result.legs[requireNotNull(result.active)].position)
+        assertEquals("ZZ106",result.legs[requireNotNull(result.predecessor)].number)
+        assertTrue(result.inbound)
+        val gap = rotation(legs.map { if(it.number=="ZZ103") it.copy(from="VIE") else it },"KRK",cutoff,now)
+        assertEquals(fix,gap.legs[requireNotNull(gap.active)].position)
+        assertFalse(gap.inbound)
+        assertNull(gap.predecessor)
+        assertEquals("GAP",gap.reason)
+        val old = FlightDetailTimesDto(registration="SYN",assignedAt=now,radar=result.copy(reason="HISTORY",decisionVersion=0))
+        val history = requireNotNull(old.project(now,2,true)?.radar)
+        assertNull(history.active)
+        assertNull(history.predecessor)
+        assertFalse(history.inbound)
+        assertTrue(history.legs.none { it.position != null })
+    }
+
     @Test fun sparseChecksDoNotRefreshHistoryOrAStaleFix() {
         val departure = Instant.parse("2030-03-31T01:30:00Z")
         val arrival = departure.plusSeconds(7200)

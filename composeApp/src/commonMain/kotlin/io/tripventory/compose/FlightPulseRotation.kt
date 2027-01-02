@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Surface
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.unit.dp
@@ -90,7 +91,7 @@ internal fun PulseRotation(
     val disputed = flight.disputes(data)
     val conflict = disputed || radar?.reason == "CONFLICT"
     val assignment = data?.assignedAt ?: latest?.received
-    val assigned = !(data?.radar != null && radar == null) && !conflict && data?.registration != null && assignment != null &&
+    val assigned = radar?.reason != "HISTORY" && !(data?.radar != null && radar == null) && !conflict && data?.registration != null && assignment != null &&
         now - assignment in 0 until 300000L && radar?.reason != "HISTORY"
     val allLegs = radar?.legs.orEmpty().ifEmpty {
         data?.takeIf { it.radar == null || radar != null }?.rotations.orEmpty().map {
@@ -319,20 +320,25 @@ internal fun PulseRotation(
                 if (!drawableSelection || focused.first !in map.airports || focused.second !in map.airports)
                     Text(label("no_route"), style = type.bodyMedium, color = colors.onSurfaceVariant)
                 else if (map.routes.isNotEmpty()) RadarMap(map, focused, allLegs, flight.aircraftTypeCode,
-                    !offline && assigned && !data.assignmentChanged && (radar?.decisionVersion == 0 || radar?.decisionVersion == 1 && radar.active != null),
+                    !offline && !session.failed(flight.id) && !session.pending(flight.id) && assigned && !data.assignmentChanged && (radar?.decisionVersion == 0 || radar?.decisionVersion == 1 && radar.active != null),
                     now, zone, own, start, assignment, inbound != null,
-                    legs.getOrNull(selectedIndex - 1)?.let { leg ->
-                        leg.number
-                    } ?: label("own"))
+                    chosen)
                 chosen?.departure?.let { departure ->
-                    var utc by remember(chosen) { mutableStateOf(false) }
+                    val localZone = zone.takeIf { it != "UTC" && !pulseTime(departure, it).endsWith(" UTC") }
+                    var utc by remember(chosen, localZone) { mutableStateOf(localZone == null) }
                     val fix = chosen.position?.reportedAt
-                    fun stamp(value: Long) = if (utc) pulseTime(value, "UTC") + "\u00a0UTC" else time(value)
-                    Column(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .testTag("radar-times").clickable(role = Role.Button) { utc = !utc }.padding(vertical = 8.dp)) {
+                    fun stamp(value: Long) = if (utc) pulseTime(value, "UTC").removeSuffix(" UTC") + "\u00a0UTC" else time(value)
+                    Column(Modifier.fillMaxWidth().testTag("radar-times")) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (localZone != null) {
+                                FilterChip(selected = !utc, onClick = { utc = false }, label = { Text(localZone) },
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("radar-local"))
+                                FilterChip(selected = utc, onClick = { utc = true }, label = { Text("UTC") },
+                                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("radar-utc"))
+                            }
+                        }
                         Text(label("scheduled_out") + "  " + stamp(departure), style = type.bodySmall, color = colors.onSurfaceVariant)
                         if (fix != null) Text(label("fix") + "  " + stamp(fix), style = type.bodySmall, color = colors.onSurfaceVariant)
-                        Text(if (utc) "UTC  ·  $zone" else "$zone  ·\u00a0UTC", style = type.labelMedium, color = colors.primary)
                     }
                 }
             }

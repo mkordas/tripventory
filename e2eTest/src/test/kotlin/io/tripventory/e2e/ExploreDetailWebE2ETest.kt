@@ -23,6 +23,31 @@ private const val CURATED_MACHU_PICCHU_RESULT = ":is([id='explore-result-sight:m
 class ExploreDetailWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `delayed illustration replacement preserves the catalogue button for Colosseum and Chopok`() = withFailureArtifact {
+        for (name in listOf("Colosseum", "Chopok")) {
+            val uuid = java.util.UUID.randomUUID().toString()
+            page.setContent("""<main id="explore-place-list">
+                <div id="explore-result-sight:editorial">$name</div>
+                <div id="explore-result-$uuid">$name<button id="explore-place-open-$uuid">Open</button></div>
+                </main>""")
+            val (row, id) = page.catalogueExploreResult(name)
+            assertEquals(uuid, id)
+            val button = row.exploreOpenButton(id)
+            // Simulate the asynchronous Compose replacement after resolving the original locator.
+            row.evaluate("""node => {
+                const ready = node.cloneNode(true)
+                ready.id += '-art-ready-ghost'
+                ready.querySelector('button').onclick = () => ready.dataset.opened = 'yes'
+                node.replaceWith(ready)
+            }""")
+            button.click()
+            assertThat(row).hasAttribute("data-opened", "yes")
+            assertEquals(uuid, page.catalogueExploreResult(name).second)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `definitive authorization failure on reconnect clears private entity snapshot`() = withFailureArtifact {
         val placeId = "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"
         val visit = httpClient.send(

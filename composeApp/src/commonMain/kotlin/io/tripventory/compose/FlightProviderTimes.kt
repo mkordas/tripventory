@@ -79,7 +79,7 @@ internal fun FlightProviderTimes(
             val caption = when {
                 LocalOffline.current -> strings.text("flight.radar_offline")
                 waiting -> strings.text("flight.radar_pending")
-                session?.failed(flight.id) == true || unavailable || data != null && flight.status == "PLANNED" && age == null -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
+                flight.status == "PLANNED" && session?.failed(flight.id) == true || unavailable || data != null && flight.status == "PLANNED" && age == null -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
                 reading != null && reading.fresh(now) && data == null ->
                     strings.text(UiTextAviation.PULSE_AGE, (now - reading.received) / 60_000)
                 age != null -> strings.text(UiTextAviation.PULSE_AGE, age)
@@ -93,6 +93,10 @@ internal fun FlightProviderTimes(
             }
             TextButton(enabled = !loading && !waiting && !LocalOffline.current, modifier = Modifier.testTag("pulse-refresh"), onClick = {
                 if (loading || !canRead()) return@TextButton
+                if (flight.status == "PLANNED" && session?.batchFailed == true) {
+                    session.retryBatch()
+                    return@TextButton
+                }
                 loading = true
                 scope.launch {
                     try {
@@ -140,7 +144,7 @@ internal fun FlightProviderTimes(
                         loading = false
                     }
                 }
-            }) { Text(strings.text(UiTextAviation.PULSE_REFRESH)) }
+            }) { Text(strings.text(if (flight.status == "PLANNED" && session?.batchFailed == true) UiText.STATE_RETRY else UiTextAviation.PULSE_REFRESH)) }
             if (changes.isNotEmpty()) {
                 var expanded by remember { mutableStateOf(false) }
                 TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("pulse-history")) {

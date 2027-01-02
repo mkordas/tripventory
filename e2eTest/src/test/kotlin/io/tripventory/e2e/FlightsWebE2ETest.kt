@@ -23,7 +23,57 @@ import java.util.regex.Pattern
 @Order(Int.MAX_VALUE)
 class FlightsWebE2ETest : WebE2ESupport() {
     override val reportViews = setOf("flight-radar-wide", "flight-radar-phone", "flight-radar-compact",
-        "flight-pulse-gate-wide", "flight-pulse-gate-phone")
+        "flight-radar-utc-wide", "flight-radar-utc-phone", "flight-radar-utc-compact",
+        "flight-radar-full", "flight-radar-offline", "flight-radar-retry", "flight-pulse-gate-wide", "flight-pulse-gate-phone")
+
+    @Test
+    @Tag("smoke")
+    @Tag("no-service-worker")
+    fun `pulse terminal error retries only the batch without manual refresh`() = withFailureArtifact {
+        seedManualFlight("ZZ126", "KRK", "FRA", "2028-05-01T10:00", "2028-05-01T11:40", status = "PLANNED")
+        var reads = 0
+        var refreshes = 0
+        var restored = false
+        page.onRequest { if (it.url().endsWith("/detail-times")) refreshes++ }
+        page.route("**/api/v1/flights/pulse") { route ->
+            reads++
+            route.fulfill(Route.FulfillOptions().setStatus(if (restored) 200 else 404)
+                .setContentType("application/json").setBody(if (restored) """{"flights":[]}""" else "{}"))
+        }
+        openSeededFlight("SCHEDULED", "ZZ126")
+        val retry = page.locator("#pulse-refresh")
+        assertThat(retry).hasText("Try again")
+        assertThat(page.locator("#pulse-rotation")).containsText("Couldn’t update aircraft data")
+        retry.scrollComposeIntoView()
+        captureEvidence("flight-radar-retry")
+        val before = reads
+        restored = true
+        retry.clickComposeInMainList()
+        assertThat(retry).hasText("Check AeroDataBox")
+        assertThat(page.locator("#pulse-rotation")).containsText("Monitoring is off")
+        assertEquals(before + 1, reads)
+        assertEquals(0, refreshes)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("no-service-worker")
+    fun `pulse failure leaves completed flight refresh available`() = withFailureArtifact {
+        seedManualFlight("ZZ126", "KRK", "FRA", "2028-05-01T10:00", "2028-05-01T11:40", status = "PLANNED")
+        val past = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        mockProviderBriefing(JsonParser.parseString(past).asJsonObject.get("id").asString)
+        var reads = 0
+        page.route("**/api/v1/flights/pulse") { route ->
+            reads++
+            route.fulfill(Route.FulfillOptions().setStatus(404).setBody("{}"))
+        }
+        openSeededFlight()
+        page.waitForCondition { reads > 0 }
+        val refresh = page.locator("#pulse-refresh")
+        assertThat(refresh).hasText("Check AeroDataBox")
+        refresh.clickComposeInMainList()
+        assertThat(page.locator("#flight-provider-times")).containsText("Airport local times")
+    }
 
     @Test
     @Tag("smoke")
@@ -236,28 +286,42 @@ class FlightsWebE2ETest : WebE2ESupport() {
         rotation.clickComposeInMainList()
         val globe = page.locator("#radar-globe")
         globe.waitFor()
-        assertThat(page.locator("#radar-position")).containsText("ZZ111")
+        assertThat(page.locator("#radar-occurrence")).hasText("ZZ111")
         val localFix = baseline.plusSeconds(10).atZone(java.time.ZoneId.of("Europe/Warsaw"))
             .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
         assertThat(page.locator("#radar-position")).containsText(localFix)
-        captureResponsiveEvidence("flight-radar-wide", "flight-radar-phone", globe, phoneBottomInset = 100.0)
-        if (evidenceRequested("flight-radar-compact")) {
+        assertThat(page.locator("#radar-position")).not().containsText("ZZ111")
+        val times = page.locator("#radar-times")
+        val utc = page.locator("#radar-utc")
+        val local = page.locator("#radar-local")
+        assertThat(local).containsText("Europe/Warsaw")
+        fun compact(view: String) {
+            if (!evidenceRequested(view)) return
             val viewport = requireNotNull(page.viewportSize())
             val main = page.locator("#main-scroll-list")
             page.setViewportSize(360, 800)
             page.waitForCondition { (main.boundingBox()?.width ?: Double.MAX_VALUE) <= 361.0 }
-            globe.scrollComposeIntoView(bottomInset = 100.0)
-            captureEvidence("flight-radar-compact")
+            times.scrollComposeIntoView(bottomInset = 56.0)
+            captureEvidence(view)
             page.setViewportSize(1024, 900)
             page.waitForCondition { (main.boundingBox()?.width ?: 0.0) > 400.0 }
             globe.scrollComposeIntoView()
-            assertThat(page.locator("#radar-position")).containsText("ZZ111")
+            assertThat(page.locator("#radar-occurrence")).hasText("ZZ111")
             page.setViewportSize(viewport.width, viewport.height)
             globe.waitFor()
         }
+        captureResponsiveEvidence("flight-radar-wide", "flight-radar-phone", times, phoneBottomInset = 56.0)
+        compact("flight-radar-compact")
+        utc.clickComposeInMainList()
+        val utcFix = baseline.plusSeconds(10).atZone(java.time.ZoneOffset.UTC)
+            .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+        assertThat(times).containsText(utcFix)
+        captureResponsiveEvidence("flight-radar-utc-wide", "flight-radar-utc-phone", times, phoneBottomInset = 56.0)
+        compact("flight-radar-utc-compact")
         page.locator("#radar-expand").clickComposeInMainList()
         val full = page.locator("#flight-route-globe")
         full.waitFor()
+        captureEvidence("flight-radar-full")
         page.locator("#flight-globe-style").clickCompose()
         page.locator("#journey-style-day").clickCompose()
         page.locator("#journey-style-day").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
@@ -271,15 +335,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-globe-close").clickCompose()
         assertThat(full).hasCount(0)
         globe.waitFor()
+        assertThat(times).containsText(utcFix)
+        local.clickComposeInMainList()
+        assertThat(times).containsText(localFix)
         page.context().setOffline(true)
         try {
             assertThat(rotation).containsText("Saved route")
             assertThat(page.locator("#radar-locate")).hasCount(0)
             assertThat(refresh).isDisabled()
+            rotation.scrollComposeIntoView()
+            captureEvidence("flight-radar-offline")
         } finally {
             page.context().setOffline(false)
         }
-        assertThat(page.locator("#radar-position")).containsText("ZZ111")
+        assertThat(page.locator("#radar-occurrence")).hasText("ZZ111")
+        assertThat(page.locator("#radar-position")).containsText(localFix)
         assertThat(alert).containsText("A08 → A24")
         page.locator("#radar-flat").clickComposeInMainList()
         page.locator("#flight-map-3d").clickComposeInMainList()

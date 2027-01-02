@@ -132,7 +132,7 @@ internal fun RadarRange(count: Int, limit: Int, change: (Int) -> Unit) {
 internal fun RadarMap(
     map: FlightRouteMap, focused: Pair<String, String>, legs: List<RadarLegDto>, code: String?,
     fresh: Boolean, now: Long, zone: String, own: Pair<String, String>, start: Long?,
-    assignedAt: Long?, routeFresh: Boolean, occurrence: String,
+    assignedAt: Long?, routeFresh: Boolean, selectedLeg: RadarLegDto?,
 ) {
     val strings = LocalUiStrings.current
     fun label(key: String) = strings.text("flight.radar_" + key)
@@ -163,14 +163,21 @@ internal fun RadarMap(
     fun local(stamp: Long) = pulseTime(stamp, zone).let {
         if (it.take(10) == pulseTime(at, zone).take(10)) it.substringAfter(' ') else it
     }
+    val occurrence = selectedLeg?.number ?: label("own")
+    // The same designator can fly the same pair twice. Both references come
+    // from this snapshot, so only the exact selected leg owns the fix.
+    val owner = if (flying == null || flying === selectedLeg) "" else
+        " · " + flying.number + " · " + flying.from + " – " + flying.to +
+            (flying.departure?.let { " · " + pulseTime(it, zone) } ?: "")
     val position = when {
-        fix != null -> label("fix") + "  " + local(fix.reportedAt) + " · " + age(fix.reportedAt) + " · " + flying.number
+        fix != null -> label("fix") + "  " + local(fix.reportedAt) + " · " + age(fix.reportedAt) + owner
         fixTime != null && fixTime <= at && at - fixTime >= 300000 ->
             label("old_fix") + "  " + local(fixTime) + " · " + age(fixTime)
         legs.none { it.status == "DEPARTED" } -> ""
         else -> label("no_fix")
     }
     val description = occurrence + "  ·  " + focused.first + " – " + focused.second
+    val mapDescription = if (position.isEmpty()) description else "$description · $position"
     var flat by remember { mutableStateOf(false) }
     var full by remember { mutableStateOf(false) }
     val expandFocus = remember { FocusRequester() }
@@ -186,7 +193,7 @@ internal fun RadarMap(
     Column(Modifier.fillMaxWidth().testTag("radar-map-${focused.first}-${focused.second}"),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            Text(occurrence, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
+            Text(occurrence, Modifier.testTag("radar-occurrence"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(focused.first, style = MaterialTheme.typography.titleSmall)
                 Icon(TripventoryIcons.Flight, null, Modifier.size(16.dp).graphicsLayer { rotationZ = 90f })
@@ -199,13 +206,13 @@ internal fun RadarMap(
         if (ahead.isNotEmpty()) Text(label("ahead") + "  " + ahead.joinToString(" – "), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary)
         if (full) {
-            FlightRouteGlobe(map, description + " · " + position, radarScene = scene) {
+            FlightRouteGlobe(map, mapDescription, radarScene = scene) {
                 manager.clearFocus(force = true)
                 restoreFocus = expandFocus
                 full = false
             }
         } else if (flat) {
-            FlightZoomedRouteMap(map, description + " · " + position, focus = focused,
+            FlightZoomedRouteMap(map, mapDescription, focus = focused,
                 measurement = fix?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
                 heading = scene.aircraft?.headingDegrees, openGlobe = {
                     manager.clearFocus(force = true)
@@ -217,7 +224,7 @@ internal fun RadarMap(
             var mode by remember(camera) { mutableStateOf(GlobeCameraMode.FIT) }
             val focus = remember(scene) { radarGlobeFocus(scene) }
             Box(Modifier.fillMaxWidth().height(302.dp).clip(MaterialTheme.shapes.medium)) {
-                GlobeCanvas(scene, camera, mode, focus, description + " · " + position,
+                GlobeCanvas(scene, camera, mode, focus, mapDescription,
                     Modifier.fillMaxSize().testTag("radar-globe"), PaddingValues(18.dp, 44.dp, 18.dp, 66.dp),
                     easeAircraft = false, reducedMotion = true, onUserMove = { mode = GlobeCameraMode.FREE })
                 if (scene.aircraft != null) FilledTonalIconButton({ mode = GlobeCameraMode.FOLLOW },

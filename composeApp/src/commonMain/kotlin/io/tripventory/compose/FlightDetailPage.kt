@@ -219,16 +219,8 @@ internal fun FlightDetailPage(
                         departureAirportZone = airports[origin]?.timeZoneId,
                     )
                 }
-                if (!briefingBlockedByPendingCorrection) {
-                    FlightPulseSummary(flight, pulseHistory, strings)
-                    PulseOnward(flight, strings, pulseOpen)
-                    FlightPulseDeadline(flight, strings)
-                    PulseRotation(flight, airports, strings, radarOpen, toggleRadar, pulseOpen)
-                }
-                if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
-                flightShareApi?.let { shareApi ->
-                    io.tripventory.compose.flight.share.PersonalArrivalCard(flight.id, shareApi, strings)
-                }
+                FlightDetailPanels(flight, airports, strings, pulseHistory, pulseOpen, flightShareApi,
+                    briefingBlockedByPendingCorrection, radarOpen, toggleRadar)
                 val wide = contentWidth >= 900.dp * scale
                 // Measure the columns directly: weighted FlowRow children can request intrinsics
                 // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).
@@ -931,5 +923,26 @@ private fun FlightDetailValue(label: String, value: String, modifier: Modifier =
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+
+/** Private saved-flight panels. Pending edits block briefing data, not the owner's sharing controls. */
+@Composable
+internal fun FlightDetailPanels(
+    flight: SavedFlightOption, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings,
+    pulseHistory: List<SavedFlightOption>?, pulseOpen: ((String) -> Unit)?,
+    flightShareApi: io.tripventory.compose.flight.share.FlightShareApi?,
+    briefingBlockedByPendingCorrection: Boolean, radarOpen: Boolean, toggleRadar: (Boolean) -> Unit,
+) {
+    if (!briefingBlockedByPendingCorrection) {
+        FlightPulseSummary(flight, pulseHistory, strings)
+        PulseOnward(flight, strings, pulseOpen)
+        FlightPulseDeadline(flight, strings)
+        PulseRotation(flight, airports, strings, radarOpen, toggleRadar, pulseOpen)
+    }
+    if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
+    flightShareApi?.let { shareApi ->
+        io.tripventory.compose.flight.share.PersonalArrivalCard(flight.id, shareApi, strings)
     }
 }
