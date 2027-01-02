@@ -67,8 +67,6 @@ import io.tripventory.compose.story.LocalStoryScope
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import kotlin.time.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.builtins.ListSerializer
 import io.tripventory.shared.api.FlightActivityDto
@@ -671,10 +669,9 @@ internal fun OverviewTravelCard(
                 )
             }
             if (!emptyAccount) OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = figuresPeriod != OverviewPeriod.AllTime)
-            val marginToday = Clock.System.todayIn(TimeZone.currentSystemDefault())
             val marginProviders = remember(
                 accountNamespace, strings.language, historyFlights, logbook, overviewApi, flightApi, airportApi,
-                refreshKey, marginToday, sectionPrefs.showMarginNote,
+                refreshKey, sectionPrefs.showMarginNote,
             ) {
                 if (!sectionPrefs.showMarginNote || overviewApi == null) emptyList()
                 else io.tripventory.compose.overview.marginnote.liveMarginNoteProviders(
@@ -683,7 +680,6 @@ internal fun OverviewTravelCard(
                     ),
                     flights = historyFlights,
                     strings = strings,
-                    today = marginToday,
                 )
             }
             io.tripventory.compose.overview.MarginNoteCard(

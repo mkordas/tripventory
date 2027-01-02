@@ -93,7 +93,7 @@ class MarginNoteProviderTest {
             ),
             pool,
         )
-        val providers = liveMarginNoteProviders(FakeReads(), emptyList(), strings, day, templates)
+        val providers = liveMarginNoteProviders(FakeReads(), emptyList(), strings, { day }, templates)
         assertEquals(MarginNoteSlotIds.ON_THIS_DAY, providers[0].id)
         assertEquals(MarginNoteSlotIds.SCENARIO, providers[1].id)
         assertTrue(providers.drop(2).all { it.rotates })
@@ -110,7 +110,7 @@ class MarginNoteProviderTest {
             )
             potential = scenarioPotential()
         }
-        val providers = liveMarginNoteProviders(reads, listOf(plannedFlight()), strings, day, templates)
+        val providers = liveMarginNoteProviders(reads, listOf(plannedFlight()), strings, { day }, templates)
         val note = MarginNoteSelector.select(providers, day, null)
         assertEquals(MarginNoteSlotIds.ON_THIS_DAY, note?.providerId)
         assertEquals("WAW → KRK", note?.sentence)
@@ -123,7 +123,7 @@ class MarginNoteProviderTest {
     @Test
     fun scenarioUsesSoonestPlannedFlightAndSkipsWhenNone() = runTest {
         val reads = FakeReads().apply { potential = scenarioPotential() }
-        val providers = liveMarginNoteProviders(reads, listOf(plannedFlight()), strings, day, templates)
+        val providers = liveMarginNoteProviders(reads, listOf(plannedFlight()), strings, { day }, templates)
         val note = MarginNoteSelector.select(providers, day, null)
         assertEquals(MarginNoteSlotIds.SCENARIO, note?.providerId)
         assertEquals("New countries: 1", note?.sentence)
@@ -131,7 +131,7 @@ class MarginNoteProviderTest {
         assertEquals(1, reads.potentialReads)
 
         val empty = FakeReads()
-        val skipped = liveMarginNoteProviders(empty, emptyList(), strings, day, templates)
+        val skipped = liveMarginNoteProviders(empty, emptyList(), strings, { day }, templates)
         assertNull(MarginNoteSelector.select(skipped.take(2), day, null))
         assertEquals(0, empty.potentialReads)
         assertNull(soonestPlannedFlight(listOf(plannedFlight(date = "2027-04-01")), day))
@@ -148,7 +148,7 @@ class MarginNoteProviderTest {
                 ),
             )
         }
-        val providers = liveMarginNoteProviders(reads, listOf(plannedFlight()), strings, day, templates)
+        val providers = liveMarginNoteProviders(reads, listOf(plannedFlight()), strings, { day }, templates)
         assertNull(MarginNoteSelector.select(providers.take(2), day, null))
     }
 
@@ -168,7 +168,7 @@ class MarginNoteProviderTest {
             )
             members = listOf(LastMemberDto("place-1", "ATTRACTION", "Wawel", 2))
         }
-        val providers = liveMarginNoteProviders(reads, emptyList(), strings, day, templates)
+        val providers = liveMarginNoteProviders(reads, emptyList(), strings, { day }, templates)
         val firstFact = providers.first { it.id == MarginNoteSlotIds.marginalia("EARTH_LAPS") }
         val otherFact = providers.first { it.id == MarginNoteSlotIds.marginalia("MOON_WAY") }
         val within = providers.first { it.id == MarginNoteSlotIds.WITHIN_REACH }
@@ -182,7 +182,7 @@ class MarginNoteProviderTest {
     @Test
     fun atMostThreeLiveReadsAndAllEmptyHides() = runTest {
         val reads = FakeReads()
-        val providers = liveMarginNoteProviders(reads, emptyList(), strings, day, templates)
+        val providers = liveMarginNoteProviders(reads, emptyList(), strings, { day }, templates)
         assertNull(MarginNoteSelector.resolve(true, providers, day, MarginNoteDayState()).note)
         assertTrue(reads.totalReads <= 3)
         assertEquals(1, reads.onThisDayReads)
@@ -194,7 +194,8 @@ class MarginNoteProviderTest {
         val reads = FakeReads().apply {
             members = listOf(LastMemberDto("place-1", "ATTRACTION", "Wawel", 1))
         }
-        val providers = liveMarginNoteProviders(reads, emptyList(), strings, day, templates)
+        var current = day
+        val providers = liveMarginNoteProviders(reads, emptyList(), strings, { current }, templates)
         val first = MarginNoteSelector.resolve(true, providers, day, MarginNoteDayState())
         val sticky = MarginNoteDayState(date = day.toString(), providerId = first.note?.providerId)
         reads.members = emptyList()
@@ -205,9 +206,14 @@ class MarginNoteProviderTest {
         val revalidated = MarginNoteSelector.resolve(true, providers, day, sticky)
         assertEquals(MarginNoteSlotIds.ON_THIS_DAY, revalidated.note?.providerId)
         val nextDay = LocalDate(2027, 1, 3)
-        reads.onThisDayPage = OnThisDayPageDto("2027-01-03")
+        current = nextDay
+        reads.onThisDayPage = OnThisDayPageDto(
+            "2027-01-03",
+            highlights = listOf(OnThisDayEntryDto("act-2", "VISIT", "2018-01-03", 9, "Next day")),
+        )
         val rolled = MarginNoteSelector.resolve(true, providers, nextDay, sticky)
         assertEquals(nextDay.toString(), rolled.state.date)
+        assertEquals("Next day", rolled.note?.sentence)
     }
 
     private fun plannedFlight(date: String = "2027-01-20") = SavedFlightOption(

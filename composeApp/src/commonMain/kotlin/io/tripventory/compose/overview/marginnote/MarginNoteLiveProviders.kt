@@ -9,7 +9,10 @@ import io.tripventory.shared.api.MarginaliaSummaryDto
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.marginalia.MarginaliaFormatter
 import io.tripventory.shared.resources.Utf8Properties
+import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 
 /** One lazy TV-411 read and one template pack, shared by every Marginalia slot in this load. */
 internal class MarginaliaSession(
@@ -55,7 +58,7 @@ internal fun liveMarginNoteProviders(
     reads: MarginNoteReads,
     flights: List<SavedFlightOption>,
     strings: UiStrings,
-    today: LocalDate,
+    today: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) },
     templates: Map<String, String>? = null,
 ): List<MarginNoteProvider> {
     val session = MarginaliaSession(reads, strings.language.code, templates)
@@ -73,12 +76,13 @@ internal fun liveMarginNoteProviders(
 private class OnThisDayProvider(
     private val reads: MarginNoteReads,
     private val strings: UiStrings,
-    private val today: LocalDate,
+    private val today: () -> LocalDate,
 ) : MarginNoteProvider {
     override val id = MarginNoteSlotIds.ON_THIS_DAY
     override suspend fun load(): MarginNote? {
-        val page = reads.onThisDay(today.toString())
-        if (page.date != today.toString()) return null
+        val day = today()
+        val page = reads.onThisDay(day.toString())
+        if (page.date != day.toString()) return null
         val entry = page.highlights.firstOrNull() ?: page.entries.firstOrNull() ?: return null
         return onThisDayNote(entry, strings)
     }
@@ -88,11 +92,11 @@ private class ScenarioProvider(
     private val reads: MarginNoteReads,
     private val flights: List<SavedFlightOption>,
     private val strings: UiStrings,
-    private val today: LocalDate,
+    private val today: () -> LocalDate,
 ) : MarginNoteProvider {
     override val id = MarginNoteSlotIds.SCENARIO
     override suspend fun load(): MarginNote? {
-        val flight = soonestPlannedFlight(flights, today) ?: return null
+        val flight = soonestPlannedFlight(flights, today()) ?: return null
         val potential = reads.flightPotential(flight.id) ?: return null
         return scenarioNote(flight, potential, strings)
     }
