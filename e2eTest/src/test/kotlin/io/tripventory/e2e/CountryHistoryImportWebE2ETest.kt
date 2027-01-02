@@ -131,9 +131,10 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
         page.waitForCondition { page.url().endsWith("#/explore/countries") }
         admitRetry = false
+        val offlineTarget = tab.requirePaintedOutlineInMainList()
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { tab.clickPaintedOutlineInMainList() }
+            { page.mouse().click(offlineTarget.x + offlineTarget.width / 2.0, offlineTarget.y + offlineTarget.height / 2.0) }
         )
         assertEquals(409, offlineRead.status())
         assertThat(page.locator("#country-memories-back")).isVisible()
