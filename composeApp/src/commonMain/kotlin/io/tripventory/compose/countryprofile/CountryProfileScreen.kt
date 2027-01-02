@@ -116,13 +116,13 @@ internal fun CountryProfileScreen(
     }
     var reloadNonce by remember { mutableStateOf(0) }
 
-    LaunchedEffect(api, countryKey, reloadNonce, strings.language.code, legacyCurrency) {
+    LaunchedEffect(api, readCache, accountNamespace, countryKey, reloadNonce, strings.language.code, legacyCurrency) {
         loading = true
         errorMsg = null
         fxHint = null
-        traveller = TravellerSettingsDto().migrateLegacyCurrency(legacyCurrency)
+        traveller = TravellerSettingsDto().migrateLegacyCurrency(legacyCurrency ?: savedFxHomeCurrency(readCache))
         cancellableRunCatching { api.getTravellerSettings() }
-            .onSuccess { traveller = (it ?: TravellerSettingsDto()).migrateLegacyCurrency(legacyCurrency) }
+            .onSuccess { if (it != null) traveller = it.migrateLegacyCurrency(legacyCurrency) }
         cancellableRunCatching {
             cancellableRunCatching { api.countryProfile(countryKey) }.getOrNull()
                 ?: bundledArrival(countryKey)?.copy(dataVersion = "offline")
@@ -145,8 +145,11 @@ internal fun CountryProfileScreen(
                         } else {
                             cancellableRunCatching { api.fxRates(localCode, setOf(homeCode)) }
                                 .onSuccess { fx ->
-                                    val row = fx?.rows?.firstOrNull { it.quote.equals(homeCode, ignoreCase = true) }
-                                    fxHint = MentalFxEngine.evaluate(
+                                    val row = fx?.rows?.firstOrNull {
+                                        fx?.base?.equals(localCode, ignoreCase = true) == true && it.base.equals(localCode, ignoreCase = true) &&
+                                            it.quote.equals(homeCode, ignoreCase = true) && it.rate.isFinite() && it.rate > 0.0
+                                    }
+                                    fxHint = if (row == null) offlineFxHint(readCache, localCode, homeCode) else MentalFxEngine.evaluate(
                                         localCurrency = localCode,
                                         homeCurrency = homeCode,
                                         rateHomePerLocal = row?.rate,
@@ -185,6 +188,7 @@ internal fun CountryProfileScreen(
             errorMsg != null || profile == null -> Column {
                 CountryBackButton(backLabel, focusBackOnArrival, onBack)
                 RetryState(
+                    recoverableRead = true,
                     error = io.tripventory.compose.common.UserFacingError(errorMsg ?: strings.text(UiTextCountryProfile.UNKNOWN)),
                     onRetry = { reloadNonce++ },
                 )

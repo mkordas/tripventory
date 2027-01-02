@@ -427,7 +427,7 @@ internal fun CountryEssentialsSection(
             val offline = profile.dataVersion == "offline"
             // Bundled arrival data has no exchange quote: the screen passes the saved dated one,
             // if any. Equal currency codes need no external quote.
-            val pocketHint = fxHint?.takeIf { it.homeCurrency.equals(travellerSettings.referenceCurrency, ignoreCase = true) }
+            val pocketHint = fxHint?.takeIf { it.homeCurrency.equals(travellerSettings.referenceCurrency, ignoreCase = true) && it.localCurrency.equals(localCurr.code, ignoreCase = true) }
                 ?: MentalFxEngine.evaluate(localCurr.code, travellerSettings.referenceCurrency, null).takeIf { offline }
             FxPocketCard(
                 localCode = localCurr.code,

@@ -1059,6 +1059,7 @@ class OfflineReadCache(
         const val KEY_COUNTRIES_PROGRESS = "countries_progress"
         const val KEY_COUNTRY_DRAFT = "country_memory_draft"
         const val KEY_COUNTRY_DIRECTORY = "country_directory"
+        const val KEY_FX_HOME_TABLE = "fx_home_table"
         const val KEY_COUNTRY_HISTORY_PROPOSALS = "country_history_proposals"
         const val KEY_COUNTRY_HISTORY_LOCAL_DRAFTS = "country_history_local_drafts"
         const val KEY_COUNTRY_HISTORY_SERVER_PROPOSALS = "country_history_server_proposals"

@@ -647,14 +647,14 @@ internal fun OverviewDiscovery(
                 when (setsState) {
                     ScreenStateKind.CONTENT -> {
                         if (setsOffline) OfflineOrStaleNotice(offline = true, lastUpdated = null)
-                        else setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
+                        else setsUserError?.let { RetryState(recoverableRead = true, error = it, onRetry = { setsReload++ }) }
                     }
                     ScreenStateKind.LOADING -> LoadingState(tag = "explore-sets-loading")
-                    ScreenStateKind.ERROR -> setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
+                    ScreenStateKind.ERROR -> setsUserError?.let { RetryState(recoverableRead = true, error = it, onRetry = { setsReload++ }) }
                     ScreenStateKind.OFFLINE -> {
                         OfflineOrStaleNotice(offline = true, lastUpdated = null)
                         EmptyState(unknown = true)
-                        setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
+                        setsUserError?.let { RetryState(recoverableRead = true, error = it, onRetry = { setsReload++ }) }
                     }
                     ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN ->
                         EmptyState(unknown = setsState == ScreenStateKind.UNKNOWN)
@@ -668,6 +668,7 @@ internal fun OverviewDiscovery(
                     if (unescoLoading && unescoCache == null) LoadingState(tag = "explore-unesco-loading")
                     unescoError?.let { error ->
                         RetryState(
+                            recoverableRead = true,
                             error = userFacingError(error, strings.text(UiTextWorld.EXPLORE_SET_UNESCO_TITLE) + ": " + strings.text(UiText.GENERIC_ERROR)),
                             onRetry = { setsReload++ },
                             modifier = Modifier.testTag("explore-unesco-retry"),

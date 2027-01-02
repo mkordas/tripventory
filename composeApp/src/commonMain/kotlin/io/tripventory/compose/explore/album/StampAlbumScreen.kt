@@ -163,6 +163,7 @@ internal fun StampAlbumScreen(
             LoadingState(modifier = modifier)
         } else {
             RetryState(
+                recoverableRead = true,
                 error = UserFacingError(strings.text(UiText.GENERIC_ERROR)),
                 onRetry = {
                     coroutineScope.launch {

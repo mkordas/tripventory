@@ -809,7 +809,7 @@ fun App(
         if (!disconnected && needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
 
-    if (controllerStarted && !previewScoped) OfflineFxRefresh(baseTravelDataApi, readCache, accountNamespace, disconnected)
+    if (controllerStarted && !previewScoped && !demoRestricted) OfflineFxRefresh(activeTravelDataApi, readCache, accountNamespace, disconnected)
 
     LaunchedEffect(selectedDestination, controller, disconnected, controllerStarted) {
         if (!controllerStarted) return@LaunchedEffect

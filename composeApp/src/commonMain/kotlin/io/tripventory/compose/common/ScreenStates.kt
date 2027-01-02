@@ -89,6 +89,19 @@ fun EmptyState(
     )
 }
 
+internal data class RetryPresentation(val error: UserFacingError, val quiet: Boolean)
+
+/** Infer nothing about a write from its generic error text. Only the caller knows the operation. */
+internal fun retryPresentation(
+    error: UserFacingError, quiet: Boolean, offline: Boolean, recoverableRead: Boolean,
+    generic: String, offlineCopy: String,
+): RetryPresentation {
+    val missingOfflineRead = offline && recoverableRead && error.supportCode == null &&
+        error.message.endsWith(generic)
+    val shown = if (missingOfflineRead) UserFacingError(error.message.removeSuffix(generic) + offlineCopy) else error
+    return RetryPresentation(shown, quiet || missingOfflineRead)
+}
+
 /**
  * Failure with a retry action. The retry button takes focus when it appears so keyboard and screen-reader users land on the recovery action.
  */
@@ -101,13 +114,11 @@ fun RetryState(
     actionTag: String = "screen-state-retry-action",
     // Only opt into quiet for a recoverable read/preview; uncertain writes retain error emphasis.
     quiet: Boolean = false,
+    recoverableRead: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
-    // Offline, "something went wrong" is neither true nor useful: say what is missing, calmly.
-    val generic = strings.text(UiText.GENERIC_ERROR)
-    val offlineRead = LocalOffline.current && error.supportCode == null && error.message.endsWith(generic)
-    val shown = if (offlineRead) UserFacingError(error.message.removeSuffix(generic) + strings.text(UiText.STATE_NO_COPY)) else error
-    val calm = quiet || offlineRead
+    val (shown, calm) = retryPresentation(error, quiet, LocalOffline.current, recoverableRead,
+        strings.text(UiText.GENERIC_ERROR), strings.text(UiText.STATE_NO_COPY))
     val retryFocus = remember(error) { FocusRequester() }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(error) { runCatching { retryFocus.requestFocus() } }

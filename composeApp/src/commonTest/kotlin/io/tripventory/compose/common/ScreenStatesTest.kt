@@ -52,6 +52,21 @@ class ScreenStatesTest {
     }
 
     @Test
+    fun `generic offline error changes only an explicitly classified recoverable read`() {
+        val generic = UserFacingError("Places: Something went wrong")
+        val read = retryPresentation(generic, false, true, true, "Something went wrong", "Connect to see details")
+        assertEquals(UserFacingError("Places: Connect to see details"), read.error)
+        assertTrue(read.quiet)
+        val write = retryPresentation(generic, false, true, false, "Something went wrong", "Connect to see details")
+        assertEquals(generic, write.error)
+        assertFalse(write.quiet)
+        val support = generic.copy(supportCode = "abc-123")
+        val protected = retryPresentation(support, false, true, true, "Something went wrong", "Connect to see details")
+        assertEquals(support, protected.error)
+        assertFalse(protected.quiet)
+    }
+
+    @Test
     fun `every shipped locale has distinct, non-key text for each new state primitive`() {
         val keys = listOf(
             UiText.STATE_LOADING,

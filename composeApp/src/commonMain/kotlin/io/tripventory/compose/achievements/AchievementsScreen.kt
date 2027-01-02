@@ -263,7 +263,7 @@ private fun AccountAchievementsScreen(
         }
         val dto = data.takeIf { currentPrivate() }
         when (AchievementsStates.resolve(dto?.families?.size, loading = !failed, failed = failed)) {
-            ScreenStateKind.ERROR -> RetryState(UserFacingError(strings.text(UiTextAchievements.LOAD_FAILED)), onRetry = { scope.launch { failed = false; load() } })
+            ScreenStateKind.ERROR -> RetryState(recoverableRead = true, error = UserFacingError(strings.text(UiTextAchievements.LOAD_FAILED)), onRetry = { scope.launch { failed = false; load() } })
             ScreenStateKind.LOADING, ScreenStateKind.UNKNOWN -> LoadingState(tag = "achievements-loading")
             else -> if (dto != null) {
                 val openWrapped: () -> Unit = {
@@ -280,7 +280,7 @@ private fun AccountAchievementsScreen(
                 var selectedFamilyId by remember(accountNamespace) { mutableStateOf<String?>(null) }
                 OfflineOrStaleNotice(offline = refreshFailed, lastUpdated = null)
                 TpBanner(dto, preparingWrapped, openWrapped) { selectedFamilyId = it }
-                if (wrappedFailed) RetryState(UserFacingError(strings.text(UiTextWrapped.OPEN_FAILED)), onRetry = openWrapped)
+                if (wrappedFailed) RetryState(recoverableRead = true, error = UserFacingError(strings.text(UiTextWrapped.OPEN_FAILED)), onRetry = openWrapped)
                 if (dto.families.isEmpty()) { if (fetched && !refreshFailed) EmptyState(Modifier.testTag("achievements-empty")) } else TrophyCabinet(
                     dto = dto,
                     filter = filter,

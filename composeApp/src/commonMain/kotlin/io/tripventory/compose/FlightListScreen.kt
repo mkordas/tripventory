@@ -166,6 +166,7 @@ internal fun FlightHistoryHeader(
                 }
             }
             FlightHistoryAvailability.UNAVAILABLE -> RetryState(
+                recoverableRead = true,
                 error = UserFacingError(strings.text(requireNotNull(flightHistoryNoticeKey(availability)))),
                 onRetry = onRetry,
                 tag = "flight-history-availability",

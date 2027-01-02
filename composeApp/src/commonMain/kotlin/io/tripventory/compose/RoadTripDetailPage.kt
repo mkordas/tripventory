@@ -177,7 +177,7 @@ internal fun RoadTripDetailPage(
             val failure = loadError
             when {
                 !loaded -> LoadingState()
-                failure != null -> RetryState(failure, onRetry = { loaded = false; loadError = null; attempt++ })
+                failure != null -> RetryState(recoverableRead = true, error = failure, onRetry = { loaded = false; loadError = null; attempt++ })
                 else -> Text(strings.text(UiTextWorld.ROAD_NOT_FOUND), modifier = Modifier.testTag("road-trip-detail-not-found"))
             }
             return@Column

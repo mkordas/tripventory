@@ -374,6 +374,7 @@ internal fun FlightPotentialCard(
                 unavailable -> {
                     cached?.let { FlightBriefingContent(it, strings, flight, airports, isCached = true) }
                     RetryState(
+                        recoverableRead = true,
                         error = UserFacingError(strings.text(UiTextAviation.FLIGHTD_POTENTIAL_UNAVAILABLE)),
                         onRetry = { reload++ },
                         tag = "flight-potential-unavailable",
@@ -381,6 +382,7 @@ internal fun FlightPotentialCard(
                     )
                 }
                 stale -> RetryState(
+                    recoverableRead = true,
                     error = UserFacingError(strings.text(UiTextAviation.FLIGHTD_POTENTIAL_STALE)),
                     onRetry = { reload++ },
                     tag = "flight-potential-stale",
