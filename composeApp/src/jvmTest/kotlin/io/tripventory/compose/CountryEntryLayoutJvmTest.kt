@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.countryprofile.ClockEntryTiles
 import io.tripventory.compose.countryprofile.EntryDocuments
 import io.tripventory.compose.countryprofile.HomeChoice
 import io.tripventory.compose.countryprofile.PassportPicker
@@ -45,7 +46,7 @@ class CountryEntryLayoutJvmTest {
             val density = Density(1f, 2f)
             val scene = ImageComposeScene(width = 140, height = 220, density = density) {
                 TripventoryTheme {
-                    CompositionLocalProvider(LocalDensity provides density) { EntryDocuments(outcome) }
+                    CompositionLocalProvider(LocalDensity provides density) { EntryDocuments(outcome, availableWidth = 140.dp) }
                 }
             }
             try {
@@ -91,6 +92,39 @@ class CountryEntryLayoutJvmTest {
                     layouts.map { it.layoutInput.text.text }
                 }
                 assertEquals(expectedText, actualText.toSet(), outcome.name)
+            } finally { scene.close() }
+        }
+    }
+
+    @Test
+    fun actualClockAndEntryTilesMeasureEqualHeightWithoutSubcomposeIntrinsics() {
+        for ((width, fontScale) in listOf(360 to 2f, 900 to 1f)) {
+            val density = Density(1f, fontScale)
+            val scene = ImageComposeScene(width = width, height = 480, density = density) {
+                TripventoryTheme {
+                    CompositionLocalProvider(LocalDensity provides density) {
+                        ClockEntryTiles("12:45", "2 h", "Dhaka", "Visa required",
+                            EntryOutcome.PASSPORT_E_VISA, onClock = {}, onEntry = {})
+                    }
+                }
+            }
+            try {
+                scene.render(0L).close()
+                scene.render(32_000_000L).close()
+                val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                fun node(tag: String) = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+                val clock = node("cp-tile-clock").boundsInRoot
+                val entry = node("cp-tile-entry").boundsInRoot
+                val passport = node("cp-entry-document-passport").boundsInRoot
+                val stamp = node("cp-entry-document-stamp").boundsInRoot
+                assertTrue(clock.height >= 108f && kotlin.math.abs(clock.height - entry.height) <= 1f)
+                assertTrue(clock.right <= entry.left && entry.right <= width)
+                for (part in listOf(passport, stamp)) {
+                    assertTrue(part.left >= entry.left && part.right <= entry.right &&
+                        part.top >= entry.top && part.bottom <= entry.bottom)
+                }
+                if (fontScale > 1.3f) assertTrue(stamp.top >= passport.bottom)
+                else assertTrue(stamp.left >= passport.right - 5f)
             } finally { scene.close() }
         }
     }

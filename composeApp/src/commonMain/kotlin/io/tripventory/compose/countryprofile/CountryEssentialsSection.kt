@@ -23,6 +23,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -165,32 +166,23 @@ internal fun CountryEssentialsSection(
                 )
             }
         }
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            // 5. Local clock vs device TZ
-            val clockText by produceState(computeLocalClockPair(ess.primaryTimeZoneId, Clock.System.now()), ess.primaryTimeZoneId) {
-                while (true) {
-                    val now = Clock.System.now()
-                    value = computeLocalClockPair(ess.primaryTimeZoneId, now)
-                    delay(60_000L - (now.toEpochMilliseconds() % 60_000L))
-                }
-            }
-            EssentialTile(title = clockText.second?.let { durationText(it, strings) }, subtitle = profile.atlas.capital?.takeIf { ess.timeZoneIds.size > 1 }, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-clock"), onClick = { detail = "clock" }) {
-                Text(
-                    text = clockText.first,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF879CF3),
-                )
-            }
-            EssentialTile(
-                title = null, subtitle = null,
-                modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-entry")
-                    .semantics { contentDescription = entryTitle },
-                onClick = { detail = "entry" },
-            ) {
-                EntryDocuments(entryRule.outcome)
+        // 5. Local clock vs device TZ
+        val clockText by produceState(computeLocalClockPair(ess.primaryTimeZoneId, Clock.System.now()), ess.primaryTimeZoneId) {
+            while (true) {
+                val now = Clock.System.now()
+                value = computeLocalClockPair(ess.primaryTimeZoneId, now)
+                delay(60_000L - (now.toEpochMilliseconds() % 60_000L))
             }
         }
+        ClockEntryTiles(
+            clock = clockText.first,
+            clockTitle = clockText.second?.let { durationText(it, strings) },
+            clockSubtitle = profile.atlas.capital?.takeIf { ess.timeZoneIds.size > 1 },
+            entryTitle = entryTitle,
+            outcome = entryRule.outcome,
+            onClock = { detail = "clock" },
+            onEntry = { detail = "entry" },
+        )
         if (detail == "passport") PassportPicker(
             directory = directory,
             passports = travellerSettings.passportNationalities,
@@ -534,6 +526,34 @@ internal fun CountryEssentialsSection(
             }
         }
         if (!arrival) EmergencyNumbersSummary(ess.emergency)
+    }
+}
+
+/** Measure width outside the intrinsic-height row so the entry artwork itself stays intrinsic-safe. */
+@Composable
+internal fun ClockEntryTiles(
+    clock: String,
+    clockTitle: String?,
+    clockSubtitle: String?,
+    entryTitle: String,
+    outcome: EntryOutcome,
+    onClock: () -> Unit,
+    onEntry: () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val contentWidth = ((maxWidth - 10.dp) / 2f - 20.dp).coerceAtLeast(0.dp)
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            EssentialTile(title = clockTitle, subtitle = clockSubtitle,
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-clock"), onClick = onClock) {
+                Text(clock, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                    color = Color(0xFF879CF3))
+            }
+            EssentialTile(title = null, subtitle = null,
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-entry")
+                    .semantics { contentDescription = entryTitle }, onClick = onEntry) {
+                EntryDocuments(outcome, availableWidth = contentWidth)
+            }
+        }
     }
 }
 

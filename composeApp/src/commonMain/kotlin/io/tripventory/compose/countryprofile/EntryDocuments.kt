@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextCountryProfile
@@ -30,22 +31,22 @@ import io.tripventory.shared.countryprofile.EntryOutcome
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun EntryDocuments(outcome: EntryOutcome) {
+internal fun EntryDocuments(outcome: EntryOutcome, availableWidth: Dp) {
     val unknown = outcome == EntryOutcome.UNKNOWN || outcome == EntryOutcome.UNSUPPORTED_CITIZENSHIP
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.testTag("cp-entry-documents")) {
-        DocumentRow(outcome, unknown)
+        DocumentRow(outcome, unknown, availableWidth)
         if (unknown) Text("?", style = MaterialTheme.typography.titleLarge)
     }
 }
 
 @Composable
-private fun DocumentRow(outcome: EntryOutcome, unknown: Boolean) {
+private fun DocumentRow(outcome: EntryOutcome, unknown: Boolean, availableWidth: Dp) {
     val colors = MaterialTheme.colorScheme
     val id = outcome == EntryOutcome.ID_ONLY_OR_PASSPORT
-    BoxWithConstraints(Modifier.alpha(if (unknown) .55f else 1f)) {
-        // At large text or a compact tile the stamp belongs below the
-        // fixed-size document silhouettes, not outside the tile.
-        val stackStamp = maxWidth < 130.dp || LocalDensity.current.fontScale > 1.3f
+    // Avoid subcomposition here: this artwork is measured by an intrinsic-height tile row.
+    // The parent supplies its real content width before the intrinsic pass.
+    val stackStamp = availableWidth < 130.dp || LocalDensity.current.fontScale > 1.3f
+    Box(Modifier.alpha(if (unknown) .55f else 1f)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (id || unknown) {
