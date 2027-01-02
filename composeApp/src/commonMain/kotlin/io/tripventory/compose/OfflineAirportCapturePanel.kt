@@ -125,6 +125,7 @@ private fun ManualFlightForm(
 ) {
     val strings = LocalUiStrings.current
     var number by remember { mutableStateOf("") }
+    var excludeFromSharing by remember { mutableStateOf(false) }
     var origin by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
     var destination by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
     var departure by remember { mutableStateOf(WhenPick()) }
@@ -327,6 +328,20 @@ private fun ManualFlightForm(
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("manual-flight-status")
             )
             ManualFlightQualityWarningsBanner(plan.qualityWarnings, strings)
+            if (plan.flight.status == "PLANNED") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(
+                        checked = excludeFromSharing,
+                        onCheckedChange = { excludeFromSharing = it },
+                        enabled = !saving,
+                        modifier = Modifier.testTag("manual-flight-private"),
+                    )
+                    Text(
+                        strings.text(io.tripventory.compose.flight.share.UiTextFlyTogether.PRIVATE_FLIGHT),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
         }
         if (plan is ManualFlightPlan.Ready && api != null) FlightCountryImpactCard(plan.flight, api, strings)
         if (showProblems) {
@@ -347,7 +362,9 @@ private fun ManualFlightForm(
                 onClick = {
                     if (!saving && plan is ManualFlightPlan.Ready) {
                         focus.clearFocus(force = true)
-                        val attempt = submission.attempt(plan.flight)
+                        val attempt = submission.attempt(plan.flight.copy(
+                            excludeFromRecurringSharing = excludeFromSharing && plan.flight.status == "PLANNED",
+                        ))
                         val submittedDraft = draft
                         saving = true
                         saveFailed = false
@@ -357,6 +374,7 @@ private fun ManualFlightForm(
                                 saveFailed = !durable
                                 if (submission.complete(attempt, durable, draftFromCurrentInputs() == submittedDraft && !editingDay && choosingClock == null)) {
                                     number = ""; carrier = ""; origin = null; destination = null
+                                    excludeFromSharing = false
                                     departure = WhenPick(); editingDay = false; arrDate = ""
                                     clearTimes()
                                     showProblems = false

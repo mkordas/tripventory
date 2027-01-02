@@ -78,6 +78,7 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     is AppRoute.EntityCard -> if (album != null) AppDestination.ALBUM else AppDestination.EXPLORE
     is AppRoute.CountryProfile -> AppDestination.EXPLORE
     AppRoute.Achievements, is AppRoute.WrappedJourney, AppRoute.WrappedWorldmark, is AppRoute.WrappedStory -> AppDestination.ACHIEVEMENTS
+    is AppRoute.FlyTogether -> AppDestination.FLIGHTS
     AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot, is AppRoute.LiveOdyssey, is AppRoute.Timeline -> AppDestination.OVERVIEW
 }
 

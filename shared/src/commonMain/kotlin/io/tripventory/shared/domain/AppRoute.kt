@@ -48,6 +48,8 @@ sealed interface AppRoute {
     data class SharedSnapshot(val token: String) : AppRoute
     /** Public Live Odyssey page for a link holder (`#/live/<token>`, TV-1053); needs no sign-in. The fragment never reaches a server. */
     data class LiveOdyssey(val token: String) : AppRoute
+    /** Fly Together flight sharing preview/join route (`#/fly/<token>`). Works for signed-in users and guests. */
+    data class FlyTogether(val token: String) : AppRoute
     /** Google Timeline on this device (`#/timeline`, or `#/timeline?view=places` for the list first); needs no sign-in. Nothing of the file is ever in the address. */
     data class Timeline(val places: Boolean = false) : AppRoute
     /** Typed interactive Country Profile destination (`#/country/<key>` or `#/country/<key>/<section>`). */
@@ -107,6 +109,7 @@ object AppRoutes {
         is AppRoute.Settings -> "#/settings" + (route.group?.let { "/$it" } ?: "")
         is AppRoute.SharedSnapshot -> "#/s/${route.token}"
         is AppRoute.LiveOdyssey -> "#/live/${route.token}"
+        is AppRoute.FlyTogether -> "#/fly/${route.token}"
         is AppRoute.Timeline -> "#/timeline" + if (route.places) "?view=places" else ""
         is AppRoute.CountryProfile -> buildString {
             append("#/country/")
@@ -227,6 +230,7 @@ object AppRoutes {
             "settings" -> AppRoute.Settings(segments.getOrNull(1)?.lowercase()?.takeIf { it in SETTINGS_GROUPS })
             "s" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::SharedSnapshot) ?: DEFAULT
             "live" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::LiveOdyssey) ?: DEFAULT
+            "fly" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::FlyTogether) ?: DEFAULT
             "timeline" -> AppRoute.Timeline("view=places" in query.split('&'))
             else -> DEFAULT
         }

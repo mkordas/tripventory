@@ -51,11 +51,12 @@ class FlightPresentationTest {
     )
 
     @Test
-    fun `share text lists route times and booking`() {
+    fun `share text lists route and times without ever leaking booking code`() {
         val text = FlightShareText.build(facts)
         assertTrue(text.contains("DS1283  BSL → KRK"))
         assertTrue(text.contains("Departs 2026-11-30 17:20 (local)"))
-        assertTrue(text.contains("Booking ABC123"))
+        assertFalse(text.contains("ABC123"))
+        assertFalse(text.contains("Booking"))
     }
 
     @Test
@@ -66,8 +67,16 @@ class FlightPresentationTest {
         assertTrue(ics.contains("DTEND:20261130T181000Z\r\n"))
         assertTrue(ics.contains("UID:flight-11111111-2222@tripventory"))
         assertTrue(ics.contains("Krakow\\, Poland"))
+        assertTrue(ics.contains("Booking ABC123"))
         assertTrue(ics.endsWith("END:VCALENDAR\r\n"))
         ics.split("\r\n").forEach { assertTrue(it.length <= 75, "line too long: $it") }
+    }
+
+    @Test
+    fun `shared or guest calendar file omits booking code`() {
+        val ics = FlightCalendarFile.build(facts.copy(bookingCode = null))!!
+        assertFalse(ics.contains("ABC123"))
+        assertFalse(ics.contains("Booking"))
     }
 
     @Test
@@ -119,12 +128,15 @@ class FlightPresentationTest {
             AppRoute.Trash,
             AppRoute.SharedSnapshot("tvs_AbC-123_def456GHI789jkl"),
             AppRoute.LiveOdyssey("AbC-123_def456GHI789jklMNO0pqrstuv"),
+            AppRoute.FlyTogether("tvf_AbC-123_def456GHI789jklMNO"),
             AppRoute.Timeline(),
             AppRoute.Timeline(places = true),
             AppRoute.FlightDetail("0a1b2c3d-4e5f"),
             AppRoute.RoadTripDetail("0a1b2c3d-4e5f")
         ).forEach { assertEquals(it, AppRoutes.parse(AppRoutes.toHash(it))) }
         assertEquals(AppRoute.Overview, AppRoutes.parse("#/live/short"))
+        assertEquals(AppRoute.Overview, AppRoutes.parse("#/fly/short"))
+        assertEquals(AppRoute.Overview, AppRoutes.parse("#/fly/<script>alert(1)</script>"))
         assertEquals(AppRoute.Overview, AppRoutes.parse("#/live/bad token with spaces and more chars"))
         assertEquals(AppRoute.Explore(), AppRoutes.parse("#/explore/something"))
         assertEquals(AppRoute.Overview, AppRoutes.parse(""))
