@@ -265,7 +265,7 @@ internal fun ColumnScope.DealsScreen(
     LaunchedEffect(filter,selectedGap) { results.scrollToItem(0) }
     val panel = if (draft == null) Modifier.fillMaxWidth() else Modifier.widthIn(max = 620.dp).fillMaxWidth()
     Row(panel,verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
-        TextButton(onClick=::exit,enabled=!saving,contentPadding=PaddingValues(horizontal=2.dp),modifier=Modifier.weight(1.25f,fill=false)) {
+        TextButton(onClick=::exit,enabled=!saving,modifier=Modifier.weight(1.25f,fill=false)) {
             Text(strings.text(if (draft == null) "entity.back" else "common.cancel"))
         }
         Text(strings.text("deals.title"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.weight(1f,fill=false))
@@ -316,9 +316,9 @@ internal fun ColumnScope.DealsScreen(
                     editing=false
                 } else if ((!dismissed && availability==null) || calendar.connected || notice) {
                     FlowRow {
-                        TextButton({ notice=!notice },Modifier.testTag("deals-google"),contentPadding=PaddingValues(horizontal=2.dp)) { Text(strings.text("deals.time.google")) }
-                        TextButton({ editing=true },Modifier.testTag("deals-manual"),contentPadding=PaddingValues(horizontal=2.dp)) { Text(strings.text("deals.time.manual")) }
-                        if (!calendar.connected) TextButton({ dismissed=true; notice=false },contentPadding=PaddingValues(horizontal=2.dp)) { Text(strings.text("story.review.skip")) }
+                        TextButton({ notice=!notice },Modifier.testTag("deals-google"),contentPadding=PaddingValues(horizontal=6.dp)) { Text(strings.text("deals.time.google")) }
+                        TextButton({ editing=true },Modifier.testTag("deals-manual"),contentPadding=PaddingValues(horizontal=6.dp)) { Text(strings.text("deals.time.manual")) }
+                        if (!calendar.connected) TextButton({ dismissed=true; notice=false },contentPadding=PaddingValues(horizontal=6.dp)) { Text(strings.text("story.review.skip")) }
                     }
                     if (notice && calendarEnabled) CalendarConsent(api,calendar) { calendarEpoch++; calendar=it; calendarFailed=false; now=Clock.System.now() }
                     else if (notice && calendar.connected) {
