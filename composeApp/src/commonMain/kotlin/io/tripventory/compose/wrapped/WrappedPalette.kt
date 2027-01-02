@@ -4,6 +4,42 @@ import androidx.compose.ui.graphics.Color
 import io.tripventory.compose.motion.CollectorPalette
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
 
+/**
+ * The colours of the film "My year on the map". Depth is the navy of the app and of the Travel film; brand blue, the mint of the
+ * year passport and the gold of the atlas cover speak only where they mean something. The film is drawn the same whatever theme
+ * or control surrounds it, so none of these follow the state of the interface.
+ */
+internal object YearMapPalette {
+    private val passport = WrappedSlideKind.YEAR_PASSPORT.palette()
+    private val brand = io.tripventory.compose.TripventoryDarkColors.primary
+
+    /** Paper around the year and the edges of every picture. */
+    val ink = Color(0xFF080D19)
+    val inkLight = Color(0xFF0E1527)
+    val ocean = Color(0xFF101B32)
+    /** Light over the region that the film is about. */
+    val light = brand
+    val coast = Color(0xFF5D78AE)
+    val graticule = Color(0xFF8FA6D6)
+    val land = Color(0xFF2C3E5E)
+    val earlier = Color(0xFF526887)
+    val earlierEdge = Color(0xFF8499B8)
+    val returning = brand
+    val returningEdge = Color(0xFFE6EBFF)
+    val fresh = passport.accent
+    val freshEdge = Color(0xFFD2FFF7)
+    /** A visit of the year whose earlier history is not certain. */
+    val visited = Color(0xFFDDE6F4)
+    val milestone = WrappedSlideKind.ATLAS_COVER.palette().accent
+    val type = Color(0xFFF5F7FF)
+    val quietType = Color(0xFFB9C4DD)
+
+    /** Seen through the cut-out year the same map is lit from behind, so the figures read at the size of a thumbnail. */
+    val windowTop = Color(0xFF52689F)
+    val windowBottom = Color(0xFF34467A)
+    val windowLand = Color(0xFF8094CB)
+}
+
 /** The colours of one kind of slide. Deliberately cool and warm neutrals: no pink or magenta. */
 internal fun WrappedSlideKind.palette(): CollectorPalette = when (this) {
     WrappedSlideKind.YEAR_PASSPORT -> CollectorPalette(Color(0xFF06222E), Color(0xFF0B4A55), Color(0xFF5EEAD4))
