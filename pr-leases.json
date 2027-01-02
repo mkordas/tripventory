@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1290": {
+      "owner": "dot-stale-1290-ios-1026",
+      "expectedHead": "41663f368b2f96df6bdf65f90ef55cae3228030e",
+      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
+      "leaseUntil": "2027-01-02T09:35:00Z"
+    }
+  }
 }
