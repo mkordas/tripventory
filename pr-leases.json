@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1179": {
+      "owner": "dot-d0515-fingerprint-coverage",
+      "expectedHead": "58e3a4f53aa07499850b7fa6b0c825a11c31be09",
+      "baseHead": "c625a64528cc44327d70b7169ee06bf91284c439",
+      "leaseUntil": "2027-01-02T04:22:24.347Z"
+    }
+  }
 }
