@@ -1,0 +1,32 @@
+{
+  "pr": 1275,
+  "head": "a320c2787cca07e2119ad897d341441ddfd23a4b",
+  "revision": "a320c2787cca07e2119ad897d341441ddfd23a4b",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/IosTripRecordingSession.kt"
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile"
+  },
+  "key": "0e14d94e1a400926",
+  "merge": {
+    "revision": "1b9ee5f4729b4c1354747ff669d51f15ffb4afbf",
+    "base": "c625a64528cc44327d70b7169ee06bf91284c439",
+    "run": 53218948002,
+    "attempt": 1,
+    "job": 164832054694,
+    "artifacts": {
+      "web-e2e-backend-jar": 18439975519,
+      "web-e2e-wasm-dist": 18439024152,
+      "web-e2e-revision": 18438414906
+    }
+  }
+}
