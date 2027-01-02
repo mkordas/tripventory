@@ -609,9 +609,42 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // actual painted region. Scroll the real list, require the primary label
         // ink in the option, then make one physical click and prove the exact write.
         fun painted() = option.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0)
+        val search = page.locator("#collection-place-search")
+        // The last failed trace repeatedly accepted a clipped rectangle at y=696,
+        // while the actual collection had moved to the bottom of the full viewport.
+        // Verify the exact option inside its painted collection card, including the
+        // wide search field immediately preceding the results. A generic blue label
+        // on a different shelf is not sufficient evidence for a collection write.
+        fun matchesCollectionFrame(image: java.awt.image.BufferedImage, target: PaintBounds,
+                                   anchor: com.microsoft.playwright.options.BoundingBox): Boolean {
+            fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+                kotlin.math.abs((rgb shr shift and 255) - (expected shr shift and 255)) <= 8
+            }
+            fun crop(x: Double, y: Double, width: Double, height: Double): java.awt.image.BufferedImage? {
+                val left = x.toInt(); val top = y.toInt(); val w = width.toInt(); val h = height.toInt()
+                return if (left >= 0 && top >= 0 && w > 0 && h > 0 &&
+                    left + w <= image.width && top + h <= image.height - 8) image.getSubimage(left, top, w, h)
+                else null
+            }
+            val field = crop(anchor.x, anchor.y, anchor.width, anchor.height) ?: return false
+            val button = crop(target.x, target.y, target.width, target.height) ?: return false
+            if (field.width < button.width * 2 || target.y < anchor.y + anchor.height - 1.0 ||
+                kotlin.math.abs(target.x - anchor.x) > 2.0) return false
+            // The broad search pill uses surfaceContainerHigh; neither the
+            // page background nor the surrounding collection card has that fill.
+            val fieldSamples = (field.height / 4 until field.height * 3 / 4 step 3).flatMap { y ->
+                (field.width / 4 until field.width * 3 / 4 step 4).map { x -> field.getRGB(x, y) }
+            }
+            if (fieldSamples.isEmpty() || fieldSamples.count { near(it, 0x202A3C) } * 100 < fieldSamples.size * 90) return false
+            val inkRows = (button.height / 4 until button.height * 3 / 4).map { y ->
+                (button.width / 10 until button.width * 9 / 10).count { x -> near(button.getRGB(x, y), 0x879CF3) }
+            }
+            return inkRows.count { it >= 2 } >= 7 && inkRows.sum() >= maxOf(24, button.width * button.height / 125) &&
+                inkRows.none { it > button.width / 2 }
+        }
         // The implicit move in mouse.click may flush Canvas/semantics reflow.
         // Seat the pointer before the mutation and verify geometry again.
-        fun seatPointer(): PaintBounds {
+        fun clickVerifiedOption() {
             repeat(3) {
                 val candidate = painted()
                 val x = candidate.x + candidate.width / 2.0
@@ -626,19 +659,53 @@ class UnescoWebE2ETest : WebE2ESupport() {
                     kotlin.math.abs(current.width - hovered.width) < 1.0 &&
                     kotlin.math.abs(current.height - hovered.height) < 1.0) {
                     check(option.isEnabled() && option.innerText().contains(name))
-                    return hovered
+                    val anchor = requireNotNull(search.boundingBox())
+                    val latest = requireNotNull(option.boundingBox())
+                    if (kotlin.math.abs(latest.x - hovered.x) >= 1.0 || kotlin.math.abs(latest.y - hovered.y) >= 1.0 ||
+                        kotlin.math.abs(latest.width - hovered.width) >= 1.0 || kotlin.math.abs(latest.height - hovered.height) >= 1.0) return@repeat
+                    // Obtain the full CSS viewport as the final real paint witness.
+                    // There is no browser RPC or artifact I/O between that witness
+                    // and the sole pointer down/up sequence.
+                    val frame = page.screenshot(Page.ScreenshotOptions()
+                        .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0))
+                    val image = javax.imageio.ImageIO.read(frame.inputStream())
+                    if (!matchesCollectionFrame(image, hovered, anchor)) {
+                        val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+                        page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+                        page.mouse().wheel(0.0, minOf(180.0, pane.height / 5.0))
+                        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                        return@repeat
+                    }
+                    try {
+                        page.mouse().down()
+                        page.mouse().up()
+                    } finally {
+                        bestEffortCapture {
+                            java.nio.file.Files.write(artifactsDirectory().resolve(currentTestName)
+                                .resolve("collection-add-before-$id.png"), frame)
+                        }
+                    }
+                    return
                 }
             }
             error("Collection add moved after pointer seating; refusing to click a different painted control")
         }
-        seatPointer()
-        val response = page.waitForResponse(
-            { it.request().method() == "PUT" && it.url().endsWith("/api/v1/collections/$collectionId/members/$id") },
-            {
-                page.mouse().down()
-                page.mouse().up()
-            },
-        )
+        // Subscribe before the potentially long paint/re-seat process, but start
+        // the response timeout only once the single verified real click is sent.
+        val responses = mutableListOf<com.microsoft.playwright.Response>()
+        val listener = java.util.function.Consumer<com.microsoft.playwright.Response> { response ->
+            if (response.request().method() == "PUT" && response.url().endsWith("/api/v1/collections/$collectionId/members/$id")) {
+                responses.add(response)
+            }
+        }
+        page.onResponse(listener)
+        val response = try {
+            clickVerifiedOption()
+            page.waitForCondition { responses.isNotEmpty() }
+            checkNotNull(responses.firstOrNull())
+        } finally {
+            page.offResponse(listener)
+        }
         assertEquals(204, response.status(), "Adding the exact catalogue member must succeed")
         option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val member = page.locator("[id=collection-member-row-$id], [id=collection-member-row-$id-published]")

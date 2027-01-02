@@ -8,6 +8,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.jetbrains.compose.resources.MissingResourceException
+import kotlin.math.round
 
 /**
  * Detailed Natural Earth 1:10m world territory outlines loaded from the bundled binary resource
@@ -45,6 +46,25 @@ internal fun framingRings(rings: List<WorldMapRing>): List<WorldMapRing> {
         area(ring) > area(main) * 0.15f || ring.minLon + by < main.maxLon + reach && ring.maxLon + by > main.minLon - reach &&
             ring.minLat < main.maxLat + reach && ring.maxLat > main.minLat - reach
     }
+}
+
+/**
+ * A longitude interval may extend beyond +180°. Move a whole ring by a single
+ * turn, never individual vertices: this preserves the original, unclamped shape.
+ */
+internal data class CountryFramingBounds(val west: Float, val east: Float, val south: Float, val north: Float) {
+    fun longitudeShift(ring: WorldMapRing): Float {
+        val frameCentre = (west + east) / 2f
+        val ringCentre = (ring.minLon + ring.maxLon) / 2f
+        return 360f * round((frameCentre - ringCentre) / 360f)
+    }
+}
+
+internal fun countryFramingBounds(rings: List<WorldMapRing>): CountryFramingBounds? {
+    val framed = framingRings(rings)
+    if (framed.isEmpty()) return null
+    val (west, east) = minimalMapLongitudeArc(framed.map { it.minLon.toDouble() to it.maxLon.toDouble() })
+    return CountryFramingBounds(west.toFloat(), east.toFloat(), framed.minOf { it.minLat }, framed.maxOf { it.maxLat })
 }
 
 /** Retry one transient resource-loader miss; persistent missing assets and corrupt bytes still fail. */
@@ -151,7 +171,8 @@ internal object WorldMapData {
      *   `SHN`, `SJM`) are drawn; when true, their expanded sub-units are drawn separately.
      * - When `includeDisputedOverlays` is false, overlapping disputed/breakaway overlays
      *   (`NORTHERN_CYPRUS`, `SOMALILAND`, `ABKHAZIA`, `SOUTH_OSSETIA`, `TRANSNISTRIA`,
-     *   `ESH`) are hidden so taps select the surrounding state instead. Kosovo always remains
+     *   `ESH`) are hidden. Taps select an underlying independently sourced territory only
+     *   where its geometry exists; missing or disputed ownership is not invented. Kosovo always remains
      *   separately selectable on the map.
      */
     fun isVisibleKey(

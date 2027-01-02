@@ -4,6 +4,7 @@ import io.tripventory.compose.map.FlightRouteViewport
 import io.tripventory.compose.map.WorldMapProjection
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.map.framingRings
+import io.tripventory.compose.map.minimalMapLongitudeArc
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.FlightRouteGeometry
 
@@ -194,26 +195,8 @@ internal object MotionMapModel {
         return FlightRouteViewport.fitProjected(corners, w, h)
     }
 
-    /**
-     * Shortest arc of longitudes covering every interval, as (west, east) with east possibly above 180 so a group that
-     * straddles the antimeridian (Fiji, Chukotka) stays compact. Found by cutting the circle at its widest empty gap.
-     */
-    internal fun minimalLongitudeArc(intervals: List<Pair<Double, Double>>): Pair<Double, Double> {
-        if (intervals.isEmpty()) return 0.0 to 0.0
-        val merged = ArrayList<Pair<Double, Double>>()
-        for (iv in intervals.sortedBy { it.first }) {
-            val last = merged.lastOrNull()
-            if (last != null && iv.first <= last.second) merged[merged.lastIndex] = last.first to maxOf(last.second, iv.second) else merged += iv
-        }
-        var bestGap = merged.first().first + 360.0 - merged.last().second
-        var cut = -1
-        for (i in 0 until merged.lastIndex) {
-            val gap = merged[i + 1].first - merged[i].second
-            if (gap > bestGap) { bestGap = gap; cut = i }
-        }
-        if (cut < 0) return merged.first().first to merged.last().second
-        return merged[cut + 1].first to merged[cut].second + 360.0
-    }
+    internal fun minimalLongitudeArc(intervals: List<Pair<Double, Double>>): Pair<Double, Double> =
+        minimalMapLongitudeArc(intervals)
 
     internal fun trace(route: MotionMapRoute, progressPermille: Int): MotionMapTrace {
         val segments = FlightRouteGeometry.segments(route.origin, route.destination)

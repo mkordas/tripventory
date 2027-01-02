@@ -5,6 +5,7 @@ import io.tripventory.compose.map.WorldMapProjection
 import io.tripventory.compose.map.nearbyIsland
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.framingRings
+import io.tripventory.compose.map.countryFramingBounds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -68,12 +69,75 @@ class WorldMapDataTest {
     }
 
     @Test
-    fun `no hole is left in disputed land and the far islands of a country are drawn`() {
-        assertEquals(setOf("ARG", "CHL"), WorldMapData.countriesAt(-73.35, -49.5).toSet())
-        assertEquals("ESP", WorldMapData.countryAt(-16.6, 28.3))
-        assertEquals("USA", WorldMapData.countryAt(-155.5, 19.6))
+    fun `new islands have only their source owner and unresolved land stays unattributed`() {
+        assertEquals(setOf("ESP"), WorldMapData.countriesAt(-16.6, 28.3).toSet())
+        assertEquals(setOf("USA"), WorldMapData.countriesAt(-155.5, 19.6).toSet())
+        assertEquals(setOf("FJI"), WorldMapData.countriesAt(179.4, -16.6).toSet())
+        assertEquals(setOf("FJI"), WorldMapData.countriesAt(-179.9, -16.8).toSet())
+        // The previous map did not assign these indeterminate source areas to a state.
+        assertTrue(WorldMapData.countriesAt(-73.35, -49.5).isEmpty())
+        assertTrue(WorldMapData.countriesAt(77.05, 35.42).isEmpty())
+        assertTrue(WorldMapData.countriesAt(33.7, 21.85).isEmpty())
         val spain = WorldMapData.rings.filter { it.countryKey == "ESP" }
         assertTrue(framingRings(spain).all { it.minLat > 35f }, "the Canary Islands must not widen a view of Spain")
+    }
+
+    @Test
+    fun `country framing keeps both sides of the dateline and the full Russian mainland`() {
+        fun framed(key: String) = WorldMapData.rings.filter { it.countryKey == key }
+        val fiji = framed("FJI")
+        val fijiBounds = checkNotNull(countryFramingBounds(fiji))
+        assertTrue(fijiBounds.west in 175f..180f && fijiBounds.east > 180f)
+        assertTrue(fijiBounds.east - fijiBounds.west < 6f, "Fiji must not fit 360 degrees")
+        val russia = framed("RUS")
+        val russianBounds = checkNotNull(countryFramingBounds(russia))
+        assertTrue(russianBounds.west < 35f && russianBounds.east > 180f)
+        assertTrue(russianBounds.east - russianBounds.west in 140f..200f, "Both European and Asian Russia must fit")
+        for (rings in listOf(fiji, russia)) {
+            val frame = checkNotNull(countryFramingBounds(rings))
+            val visible = framingRings(rings)
+            assertTrue(visible.any { it.minLon < -170f })
+            assertTrue(visible.any { it.maxLon > 170f })
+            for (ring in visible) {
+                val shift = frame.longitudeShift(ring)
+                assertTrue(shift == 0f || shift == 360f || shift == -360f)
+                // Geometry is moved identically as a whole; never truncate either side of the shape.
+                assertTrue(ring.minLon + shift >= frame.west - 0.001f)
+                assertTrue(ring.maxLon + shift <= frame.east + 0.001f)
+                assertEquals(ring.maxLon - ring.minLon,
+                    (ring.maxLon + shift) - (ring.minLon + shift), 0.0001f)
+            }
+        }
+        val spain = framed("ESP")
+        val spanishBounds = checkNotNull(countryFramingBounds(spain))
+        assertTrue(spanishBounds.south > 35f)
+        assertTrue(spain.any { it.maxLat < spanishBounds.south },
+            "Far islands remain in the data but must not shrink the mainland framing")
+    }
+
+    @Test
+    fun `identical whole rings belong only to a parent and one alternate child`() {
+        val alternatePairs = WorldMapData.UK_CONSTITUENT_KEYS.map { setOf(WorldMapData.UK_PARENT_KEY, it) } +
+            WorldMapData.ISO_EXPANDED_GROUPS.values.flatMap { (parent, children) -> children.map { setOf(parent, it) } }
+        val ownersByRing = mutableMapOf<String, MutableSet<String>>()
+        for (ring in WorldMapData.rings) {
+            val coordinates = ring.coordinates
+            val points = List(coordinates.size / 2) { i ->
+                "${coordinates[i * 2].toBits()}:${coordinates[i * 2 + 1].toBits()}"
+            }
+            val minimum = points.min()
+            val signature = points.indices.filter { points[it] == minimum }.flatMap { start ->
+                listOf(1, -1).map { direction ->
+                    List(points.size) { offset -> points[(start + direction * offset + points.size) % points.size] }
+                        .joinToString(",")
+                }
+            }.min()
+            ownersByRing.getOrPut(signature) { mutableSetOf() }.add(ring.countryKey)
+        }
+        val invalid = ownersByRing.values.filter { keys ->
+            keys.size > 1 && keys !in alternatePairs
+        }
+        assertTrue(invalid.isEmpty(), "Unrelated or sibling territories share whole geometry: $invalid")
     }
 
     @Test
