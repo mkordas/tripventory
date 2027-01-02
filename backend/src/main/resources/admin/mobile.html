@@ -16,6 +16,14 @@ output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#8ce0
 .metrics input,.metrics select{min-width:0;display:block;width:100%;margin-top:.25rem}
 #rates{scroll-margin-bottom:1rem;margin-top:1rem;font-variant-numeric:tabular-nums}
 summary{cursor:pointer}
+.publication-status{border:1px solid #35415a;border-radius:.85rem;padding:1rem;margin:.75rem 0;background:#141d2e}
+.publication-status p{margin:.65rem 0 0}
+.publication-badge{display:inline-block;border:1px solid #8293b6;border-radius:999px;padding:.3rem .7rem;color:#edf1ff;background:#293650;font-weight:650}
+.publication-status[data-state="LOADED"] .publication-badge{border-color:#5caa91;color:#a6e9d1;background:#174037}
+.publication-status[data-state="INVALID"] .publication-badge,.publication-status[data-state="UNAVAILABLE"] .publication-badge{border-color:#d6a168;color:#ffd9ac;background:#443322}
+#publication-details ul{padding-left:1.3rem;overflow-wrap:anywhere}
+#publication-controls{display:flex;align-items:end;gap:.45rem;flex-wrap:wrap}
+#publication-controls label{display:flex;flex-direction:column;gap:.25rem;max-width:100%}
 @media(max-width:980px){
   body{margin:1rem auto}h1{font-size:1.55rem}
   table,tbody,tr{display:block}tr:first-child{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
@@ -35,11 +43,16 @@ summary{cursor:pointer}
 <label>Currency <input id="currency" size="4" maxlength="3" placeholder="PLN"></label>
 <button id="export" disabled>Export totals CSV</button></details><div id="ledger" aria-live="polite">Loading…</div>
 <button id="reload">Refresh</button></section>
-<section><h2>Offer publication</h2><pre id="status"></pre>
+<section><h2>Offer publication</h2>
+<div id="status" class="publication-status" role="status" aria-live="polite" aria-atomic="true" data-state="LOADING">
+<strong id="publication-state" class="publication-badge">Checking publication…</strong>
+<p id="publication-description">Waiting for the catalogue status.</p></div>
+<details id="publication-details" hidden><summary>Publication details</summary><div id="publication-metadata"></div></details>
+<div id="publication-controls" aria-describedby="publication-description">
 <label>Product, partner, channel or territory <input id="block" placeholder="AIRALO/TEST"></label>
 <button id="disable" class="danger">Disable</button>
 <button id="stop" class="danger">Stop all offers</button>
-<button id="rollback">Restore previous version</button></section>
+<button id="rollback">Restore previous version</button></div></section>
 <section><h2>Review import</h2>
 <label>Source <select id="kind"><option value="affiliate-revenue">Commission statement</option><option value="mobile-offers">Approved catalogue</option></select></label>
 <details id="mapping"><summary>Statement column mapping</summary>
@@ -183,15 +196,86 @@ el('export').onclick = () => {
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
+const publicationStates = {
+  LOADING:['Checking publication…','Waiting for the catalogue status.'],
+  DISABLED:['Publication disabled','Travellers do not see affiliate offers or purchase links. Commission statements remain available. Management changes require separate server authorization.'],
+  UNCONFIGURED:['Catalogue not configured','No offers are published. Management changes require separate server authorization.'],
+  STOPPED:['Offers stopped','No offers are published. Restoring a previous version requires an approved catalogue and administrator permission.'],
+  LOADED:['Catalogue loaded','Only currently approved offers are shown. A loaded catalogue does not guarantee available offers.'],
+  INVALID:['Catalogue invalid','No offers are served. Authorized operators can request an emergency stop.'],
+  UNAVAILABLE:['Status unavailable','The current offer status could not be read. Refresh to check again. Management and emergency actions remain independently server-authorized.']
+}
+function showPublication(data) {
+  const plainRecord = v => v !== null && typeof v === 'object' &&
+    (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null)
+  const record = v => plainRecord(v) ? v : {}
+  data = record(data)
+  const state = typeof data.state === 'string' && Object.hasOwn(publicationStates, data.state) ? data.state : 'UNAVAILABLE'
+  const [title, description] = publicationStates[state]
+  el('status').dataset.state = state
+  el('publication-state').textContent = title
+  el('publication-description').textContent = description
+  const metadata = el('publication-metadata')
+  metadata.replaceChildren()
+  function list(title, values) {
+    if (!values.length) return
+    const heading = document.createElement('h3')
+    heading.textContent = title
+    const items = document.createElement('ul')
+    for (const value of values) {
+      const row = document.createElement('li')
+      row.textContent = value
+      items.append(row)
+    }
+    metadata.append(heading,items)
+  }
+  function count(v) { return Number.isSafeInteger(v) && v >= 0 ? String(v) : 'Unavailable' }
+  function value(v) { return typeof v==='string' && v ? v : Number.isSafeInteger(v) ? String(v) : 'Unavailable' }
+  function timestamp(v) {
+    if (Number.isSafeInteger(v) && Number.isFinite(new Date(v).getTime()))
+      return new Date(v).toISOString().replace('T',' ').replace('Z',' UTC')
+    return value(v)
+  }
+  const last = data?.lastCheckEpochSeconds
+  if (Number.isSafeInteger(last) && Number.isFinite(new Date(last*1000).getTime()))
+    list('Last catalogue check', [new Date(last*1000).toISOString().replace('T',' ').replace('Z',' UTC')])
+  const channels = []
+  for (const [channel,partners] of Object.entries(record(data.channels))) {
+    if (!plainRecord(partners)) continue
+    const rows = Object.entries(partners).filter(([,offers]) => plainRecord(offers))
+    if (!rows.length && !Object.keys(partners).length) channels.push(channel + ' · No visible offers')
+    for (const [partner,offers] of rows)
+      channels.push(channel+' · '+partner+' · '+count(offers.links)+' links · '+count(offers.prices)+' priced')
+  }
+  list('Visible offers by channel',channels)
+  const reasons = {BLOCKED:'Blocked',LINK_EXPIRED:'Link expired',UNAVAILABLE:'Unavailable',
+    COVERAGE_EXPIRED:'Coverage expired',STAGING_MISSING_OR_CHANGED:'Staging missing or changed',
+    LINK_ONLY:'Link only',PRICE_EXPIRED:'Price expired'}
+  list('Offer issues',Array.isArray(data.issues) ? data.issues.filter(plainRecord).map(issue =>
+    [value(issue.product),value(issue.channel),
+      typeof issue.reason==='string' && Object.hasOwn(reasons, issue.reason) ? reasons[issue.reason] : 'Unknown issue'].join(' · ')) : [])
+  const sources = []
+  for (const [partner,source] of Object.entries(record(data.sources))) {
+    if (!plainRecord(source)) continue
+    const rows = Array.isArray(source.sync) ? source.sync.filter(plainRecord) : []
+    if (!rows.length) sources.push(partner+' · Daily limit '+count(source?.dailyLimit)+' · No sync record')
+    for (const row of rows) sources.push(partner+' · Daily limit '+count(source?.dailyLimit)+' · '+value(row?.state)+
+      ' · '+count(row?.calls)+' calls · '+count(row?.products)+' products · Last success: '+timestamp(row?.last_success)+
+      ' · Next run: '+timestamp(row?.next_run))
+  }
+  list('Partner synchronization',sources)
+  el('publication-details').hidden = !metadata.childElementCount
+}
 let refreshId = 0
 function refresh() {
   const id = ++refreshId
   totals = []
   el('export').disabled = true
   request('affiliate-revenue').then(rows=>{if(id===refreshId){totals=rows;showTotals()}}).catch(e=>{if(id===refreshId)el('ledger').textContent=e.message})
+  showPublication({state:'LOADING'})
   request('mobile-offers').then(data=>{
-    if(id===refreshId) el('status').textContent=JSON.stringify(data,null,2)
-  }).catch(e=>{if(id===refreshId) el('status').textContent=e.message})
+    if(id===refreshId) showPublication(data)
+  }).catch(()=>{if(id===refreshId) showPublication({state:'UNAVAILABLE'})})
 }
 let version = 0
 function invalidate() { version++; el('commit').disabled=true }

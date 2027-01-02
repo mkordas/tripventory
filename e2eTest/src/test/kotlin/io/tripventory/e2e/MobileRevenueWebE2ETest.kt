@@ -33,6 +33,9 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
         val root = "$webBaseUrl/api/v1/admin/reference"
         val panel = File("../backend/src/main/resources/admin/mobile.html").readText()
         var saved = false
+        var publicationWrites = 0
+        var failStatusRead = false
+        var failedStatusReads = 0
         val report = listOf("AIRALO", "MOBIMATTER").joinToString(",", "[", "]") {
             """{"partner":"$it","currency":"PLN","pendingMinor":0,"approvedMinor":800,
                 "reversedMinor":300,"paidMinor":800,"netMinor":500,"outstandingMinor":-300,
@@ -53,7 +56,20 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
                         saved = true
                         report
                     }
-                    "/mobile-offers" -> """{"state":"DISABLED"}"""
+                    "/mobile-offers" -> {
+                        if (failStatusRead) {
+                            check(request.method() == "GET")
+                            failedStatusReads++
+                            expectedForbiddenResourceUrls += request.url()
+                            route.fulfill(Route.FulfillOptions().setStatus(403).setContentType("application/json").setBody("{}"))
+                            return@route
+                        }
+                        """{"state":"DISABLED"}"""
+                    }
+                    "/mobile-offers/update" -> {
+                        publicationWrites++
+                        error("Rendering or refreshing status must never attempt an update")
+                    }
                     else -> error("Unexpected panel request")
                 }
                 route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody(body))
@@ -61,6 +77,24 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
         }
         page.navigate("$root/mobile")
         assertThat(page.locator("#ledger")).containsText("No statements")
+        val publication = page.locator("#status")
+        assertThat(publication).hasAttribute("data-state", "DISABLED")
+        assertThat(publication).containsText("Publication disabled")
+        assertThat(publication).containsText("Management changes require separate server authorization")
+        assertThat(publication).not().containsText("{")
+        // The catalogue's display status does not decide the separate management
+        // permission; emergency actions remain available to authorized operators.
+        for (id in listOf("block", "disable", "stop", "rollback")) assertThat(page.locator("#$id")).isEnabled()
+        check(publicationWrites == 0)
+        failStatusRead = true
+        page.locator("#reload").click()
+        assertThat(publication).hasAttribute("data-state", "UNAVAILABLE")
+        assertThat(publication).containsText("Status unavailable")
+        for (id in listOf("block", "disable", "stop", "rollback")) assertThat(page.locator("#$id")).isEnabled()
+        failStatusRead = false
+        page.locator("#reload").click()
+        assertThat(publication).hasAttribute("data-state", "DISABLED")
+        check(failedStatusReads == 1 && publicationWrites == 0)
         page.locator("#csv").fill("partner,transaction,item,revision,stage,amount,currency,campaign\n" +
             listOf("AIRALO", "MOBIMATTER").joinToString("\n") {
                 "$it,SYNTH,TEST,1,APPROVED,800,PLN,WEB_TEST\n$it,SYNTH,TEST,2,PAID,800,PLN,\n$it,SYNTH,TEST,3,REVERSED,300,PLN,"
@@ -98,6 +132,7 @@ class MobileRevenueWebE2ETest : WebE2ESupport() {
         rates.evaluate("e => { document.activeElement.blur(); e.scrollIntoView({block:'end'}) }")
         check(rates.evaluate("e => e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= innerHeight + 1") == true)
         check(page.locator("#figures").evaluate("e => e.scrollWidth <= e.clientWidth") == true)
+        check(publicationWrites == 0)
     }
 
     private fun resetCampaign() {
