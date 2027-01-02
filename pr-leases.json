@@ -3,7 +3,7 @@
   "leases": {
     "pr:1243": {
       "owner": "dot-b0836-sparse-sets",
-      "expectedHead": "99ff29eeeb7f9b27d49d2ed6affdcd950855977b",
+      "expectedHead": "61dc9d562cf1fcd96c5d5ada7efda6b50b0f1345",
       "baseHead": "1d7d53e63943eaa35b9d3cf3331ba3ccd9ced214",
       "leaseUntil": "2027-01-02T07:46:41.111Z"
     }
