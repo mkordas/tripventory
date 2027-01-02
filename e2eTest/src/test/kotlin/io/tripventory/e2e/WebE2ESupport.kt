@@ -1968,7 +1968,6 @@ abstract class WebE2ESupport {
     protected fun Page.catalogueExploreResult(matchingText: String): CatalogueExploreResult {
         val rows = locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText(matchingText))
-        val pattern = Regex("^explore-result-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:-art-ready-(?:ghost|want|inked|go_again))?$")
         // Snapshot all matching identities atomically. Freeze the catalogue UUID, not
         // the UI tag: it changes when the miniature finishes rendering.
         var found: String? = null
@@ -1977,14 +1976,14 @@ abstract class WebE2ESupport {
                 id: node.id, opens: Array.from(node.querySelectorAll('[id^="explore-place-open-"]'), child => child.id)
             }))""") as List<*>
             found = snapshot.filterIsInstance<Map<*, *>>().firstNotNullOfOrNull { item ->
-                val id = pattern.matchEntire(item["id"] as? String ?: "")?.groupValues?.get(1)
+                val id = catalogueExploreResultId(item["id"] as? String)
                     ?: return@firstNotNullOfOrNull null
                 id.takeIf { "explore-place-open-$it" in (item["opens"] as? List<*>).orEmpty() }
             }
             found != null
         }
         val id = checkNotNull(found)
-        val row = locator("""#explore-place-list :is([id="explore-result-$id"],[id^="explore-result-$id-art-ready-"])""")
+        val row = locator(catalogueExploreResultSelector(id))
             .filter(Locator.FilterOptions().setHasText(matchingText))
             .filter(Locator.FilterOptions().setHas(locator("""[id="explore-place-open-$id"]""")))
         return CatalogueExploreResult(id, row)

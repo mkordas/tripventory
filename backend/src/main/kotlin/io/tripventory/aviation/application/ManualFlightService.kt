@@ -17,6 +17,7 @@ import io.tripventory.shared.domain.ActivityStatus
 import io.tripventory.shared.domain.TemporalRange
 import io.tripventory.shared.domain.TimelineValidator
 import io.tripventory.shared.domain.UserId
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
@@ -28,6 +29,9 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeParseException
 import java.util.UUID
+
+/** Published when a new PLANNED manual flight is persisted (never for COMPLETED/DATE_ONLY historical entries). */
+data class PlannedFlightCreatedEvent(val userId: UUID, val flightId: UUID, val privateFlight: Boolean = false)
 
 /** Local airport time as the user knows it; [utcOffset] is only required when the local time is ambiguous (clock change). */
 data class ManualFlightMoment(val localDateTime: String, val utcOffset: String? = null)
@@ -50,6 +54,7 @@ data class ManualFlightCommand(
     val departureSpanStart: String? = null,
     /** Closed inclusive span end (`YYYY-MM-last` for MONTH; `YYYY-12-31` for YEAR). */
     val departureSpanEnd: String? = null,
+    val excludeFromRecurringSharing: Boolean = false,
 )
 
 data class ManualFlightResult(val activity: FlightActivity?, val created: Boolean, val dateOnly: DateOnlyFlight? = null) {
@@ -70,7 +75,8 @@ data class ManualFlightResult(val activity: FlightActivity?, val created: Boolea
 class ManualFlightService(
     private val airports: HistoricalAirportResolver,
     private val repository: FlightActivityRepository,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    private val eventPublisher: ApplicationEventPublisher? = null,
 ) {
     @Transactional
     fun create(userId: UUID, command: ManualFlightCommand): ManualFlightResult {
@@ -145,7 +151,11 @@ class ManualFlightService(
             actualDeparture = departure.takeIf { completed }, actualArrival = arrival.takeIf { completed },
             provenance = if (completed) FlightFieldProvenance(actualDeparture = "MANUAL_USER", actualArrival = "MANUAL_USER") else FlightFieldProvenance()
         )
-        return ManualFlightResult(repository.saveWithAirports(activity, origin.airport.geoEntityId, destination.airport.geoEntityId), created = true)
+        val saved = repository.saveWithAirports(activity, origin.airport.geoEntityId, destination.airport.geoEntityId)
+        if (command.status == FlightStatus.PLANNED) {
+            eventPublisher?.publishEvent(PlannedFlightCreatedEvent(userId, saved.id, command.excludeFromRecurringSharing))
+        }
+        return ManualFlightResult(saved, created = true)
     }
 
     /** Historical flight with dates only: COMPLETED, no times, no timeline window. Same-day onward departures are classified by the country rules (RV-02). */
