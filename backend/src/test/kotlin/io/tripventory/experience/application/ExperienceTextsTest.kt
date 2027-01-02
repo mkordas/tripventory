@@ -60,6 +60,22 @@ class ExperienceTextsTest {
     }
 
     @Test
+    fun `editorial caution does not repeat undated official warning categories`() {
+        val texts = ExperienceTexts.load(::resource)
+        for (ref in listOf("190", "1400", "1475", "1745")) {
+            val placeKey = "unesco:$ref"
+            assertEquals(
+                "Check current official travel advice before planning a visit; avoid travel where restrictions apply.",
+                texts.of(placeKey, "tip", "en"),
+            )
+            assertEquals(
+                "Przed planowaniem wizyty sprawdź aktualne oficjalne zalecenia; unikaj podróży tam, gdzie obowiązują ograniczenia.",
+                texts.of(placeKey, "tip", "pl"),
+            )
+        }
+    }
+
+    @Test
     fun `travel advice goes stale instead of staying current forever`() {
         val advisories = TravelAdvisories.parse(
             "# strict-alert-status-v2\nplace_key\tlevel\tsource\tchecked_on\n" +
