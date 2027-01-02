@@ -209,9 +209,12 @@ class MappaMundiTest {
             assertEquals(x, p.x, 1e-6)
             assertEquals(y, p.y, 1e-6)
         }
-        checkPoint("DEU", 1.047066295, 0.136737118)
-        checkPoint("ITA", 1.059007968, 0.183584382)
-        checkPoint("AUS", 1.709581792, 0.690465790)
+        // Shared-border Natural Earth 1:10m refresh (TVM2 SHA-256 31e203af…).
+        // Largest-ring projected centroids changed slightly with the reviewed
+        // coastline detail; keep the same exact 1e-6 golden tolerance.
+        checkPoint("DEU", 1.047065069, 0.136745433)
+        checkPoint("ITA", 1.059020158, 0.183593515)
+        checkPoint("AUS", 1.709595399, 0.690452264)
         val countries = world.anchors.keys.filter { it.length == 3 }.sorted().mapIndexed { index, code ->
             val n = if (index == 0) 10000 else 1
             OverviewStatsCountryDto(name = code, mapKey = code, mappa = MappaMundiTotals(n, n, 0, 0, 0, null, null))
