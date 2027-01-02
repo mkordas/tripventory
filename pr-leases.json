@@ -5,6 +5,18 @@
       "owner": "dot-p0-20270102-0859",
       "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
       "leaseUntil": "2027-01-02T09:13:53.381Z"
+    },
+    "branch:tv-1037-research-experience-intelligence-for-the": {
+      "owner": "dot-clean-20270102-0901",
+      "expectedHead": "92f5ae07c4d35e034c79842e68b321d6022144cb",
+      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
+      "leaseUntil": "2027-01-02T09:11:05.249Z"
+    },
+    "branch:tv-367-show-what-one-road-trip-uniquely-added-t": {
+      "owner": "dot-clean-20270102-0901",
+      "expectedHead": "7c92bcfb69a61dce87f94b713f3c893bdc5d68e8",
+      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
+      "leaseUntil": "2027-01-02T09:11:05.249Z"
     }
   }
 }
