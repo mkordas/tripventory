@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1298": {
+      "owner": "dot-1298-catalogue-integrity-0143",
+      "expectedHead": "1cea6bffe8badb3c664c298626a9a08beaf9c6fd",
+      "baseHead": "c625a64528cc44327d70b7169ee06bf91284c439",
+      "leaseUntil": "2027-01-02T00:53:41.345Z"
+    }
+  }
 }
