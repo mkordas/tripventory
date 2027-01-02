@@ -65,6 +65,23 @@ class ExperienceValidatorTest(unittest.TestCase):
         self.assertGreaterEqual(report["variant_profiles"], 4)
         self.assertGreaterEqual(report["factors_total"], 45)
 
+    def test_editorial_factor_does_not_count_as_verified_and_rejects_dated_or_variant_estimate(self):
+        root = self._make_fixture()
+        factor = root / "experience-factors/sample.tsv"
+        original = factor.read_text(encoding="utf-8")
+        before = mod.validate(root, today=datetime.date(2026, 12, 21))
+        editorial = "curated:alpha\tGUIDE_REQUIRED\tCONDITION\tHIGH\t\t\t"
+        factor.write_text(original + editorial + "\n", encoding="utf-8")
+        report = mod.validate(root, today=datetime.date(2026, 12, 21))
+        self.assertEqual(before["factors_total"], report["factors_total"])
+        factor.write_text(original + editorial + "2026-12-01\n", encoding="utf-8")
+        with self.assertRaises(mod.ExperienceError):
+            mod.validate(root, today=datetime.date(2026, 12, 21))
+        factor.write_text("\t".join(mod.VARIANT_FACTOR_HEADER) + "\n" +
+                          editorial + "\t\t\tstandard\n", encoding="utf-8")
+        with self.assertRaises(mod.ExperienceError):
+            mod.validate(root, today=datetime.date(2026, 12, 21))
+
     def test_expiry_cli_prints_only_requested_window(self):
         root = self._make_fixture()
         (root / "experience-factors/sample.tsv").write_text(

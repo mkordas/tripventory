@@ -187,6 +187,16 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
             "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e", "Matterhorn",
             setOf("viewing", "hoernli-ascent"),
         )
+        // The real published guide retains its sourced range and separately shows
+        // the owner-supplied planning estimate, without duplicate semantic IDs.
+        val editorial = page.locator("#experience-editorial-estimate")
+        assertThat(editorial).containsText("Unverified editorial estimate")
+        val estimate = page.locator("#place-experience-estimate-timing")
+        val verified = page.locator("#place-experience-timing")
+        assertThat(estimate).hasCount(1)
+        assertThat(estimate).containsText("3 h–6 days")
+        assertThat(verified).hasCount(1)
+        assertThat(verified).containsText("3–6 h")
         val viewing = page.locator("#experience-option-viewing")
         assertThat(viewing).containsText("Exterior view")
         assertThat(viewing).containsText("Riffelsee reflection")

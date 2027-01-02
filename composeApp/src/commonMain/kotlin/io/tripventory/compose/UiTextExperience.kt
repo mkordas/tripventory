@@ -6,6 +6,7 @@ import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceReliability
 import io.tripventory.shared.api.FactorPolarity
 import io.tripventory.shared.api.FactorSeverity
+import io.tripventory.shared.api.TravelAdvisoryLevel
 import io.tripventory.shared.api.VisitTimeOfDay
 
 /** Localization keys for Place Experience Intelligence (`experience.*` in every locale pack). */
@@ -18,6 +19,27 @@ object UiTextExperience {
     const val SEASON_CHART = "experience.season_chart"
     const val SEASON_UNRATED = "experience.season_unrated"
     const val CURRENT_MONTH = "experience.current_month"
+    const val SAFETY_TITLE = "experience.safety_title"
+    const val SAFETY_NONE = "experience.safety_none"
+    const val SAFETY_PARTS = "experience.safety_parts"
+    const val SAFETY_ESSENTIAL = "experience.safety_essential"
+    const val SAFETY_DO_NOT = "experience.safety_do_not"
+    const val SAFETY_OUTDATED = "experience.safety_outdated"
+    const val SAFETY_CHECKED = "experience.safety_checked"
+    const val SAFETY_SOURCE = "experience.safety_source"
+
+    fun safetyKey(level: TravelAdvisoryLevel): String = when (level) {
+        TravelAdvisoryLevel.NO_WARNING -> SAFETY_NONE
+        TravelAdvisoryLevel.PARTS_OF_COUNTRY -> SAFETY_PARTS
+        TravelAdvisoryLevel.ESSENTIAL_ONLY -> SAFETY_ESSENTIAL
+        TravelAdvisoryLevel.DO_NOT_TRAVEL -> SAFETY_DO_NOT
+    }
+    fun recordedSafetyKey(level: TravelAdvisoryLevel): String? = when (level) {
+        TravelAdvisoryLevel.NO_WARNING -> null
+        TravelAdvisoryLevel.PARTS_OF_COUNTRY -> "experience.safety_recorded_parts"
+        TravelAdvisoryLevel.ESSENTIAL_ONLY -> "experience.safety_recorded_essential"
+        TravelAdvisoryLevel.DO_NOT_TRAVEL -> "experience.safety_recorded_do_not"
+    }
     const val DAYPART_CHART = "experience.daypart_chart"
     const val LOCAL_NOTES = "experience.local_notes"
     const val SEVERITY_PREFIX = "experience.severity_prefix"
@@ -36,6 +58,9 @@ object UiTextExperience {
     const val DURATION_HOURS_RANGE = "experience.duration_hours_range"
     const val DURATION_MINUTES_RANGE = "experience.duration_minutes_range"
     const val DURATION_MIXED_RANGE = "experience.duration_mixed_range"
+    const val DURATION_DAY = "experience.duration_day"
+    const val DURATION_DAYS = "experience.duration_days"
+    const val DURATION_DAYS_RANGE = "experience.duration_days_range"
     const val RELIABILITY_LABEL = "experience.reliability_label"
     const val BEST_VIEWPOINT = "experience.best_viewpoint"
     const val PRO_TIP = "experience.pro_tip"

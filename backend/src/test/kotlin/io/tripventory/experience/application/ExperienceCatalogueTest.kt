@@ -31,6 +31,26 @@ class ExperienceCatalogueTest {
     ) = ExperienceShardInput(name, profiles, factors, localePacks, alternatives)
 
     @Test
+    fun `Matterhorn preserves sourced short visit and separate unverified owner planning duration`() {
+        val guide = requireNotNull(ExperienceCatalogueSource().buildGuide(
+            UUID.fromString("d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"), "en", LocalDate.now(ZoneOffset.UTC),
+        ))
+        assertEquals(180, guide.typicalDuration?.minMinutes)
+        assertEquals(360, guide.typicalDuration?.maxMinutes)
+        assertNull(guide.multiDayDuration)
+        assertEquals("2026-12-21", guide.verifiedOn)
+        assertTrue(guide.sourceUrls.isNotEmpty())
+        val editorial = requireNotNull(guide.estimatedProfile)
+        assertEquals(180, editorial.duration?.minMinutes)
+        assertEquals(8640, editorial.duration?.maxMinutes)
+        assertTrue(editorial.bestMonths.isEmpty() && editorial.avoidMonths.isEmpty())
+        assertNull(editorial.bestTimeOfDay)
+        assertNull(editorial.reliability)
+        assertNull(editorial.detourWorthiness)
+        assertEquals(360, guide.effectiveDuration?.maxMinutes)
+    }
+
+    @Test
     fun `shipped anchors shard loads cleanly and serves localized EN and PL guides`() {
         val source = ExperienceCatalogueSource()
         val colosseum = UUID.fromString("a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
@@ -46,6 +66,49 @@ class ExperienceCatalogueTest {
         val pl = requireNotNull(source.buildGuide(colosseum, "pl", shippedToday))
         assertTrue(pl.proTip!!.contains("75 minut"))
         assertNull(source.buildGuide(UUID.randomUUID(), "en", shippedToday))
+    }
+
+    @Test
+    fun `estimates carry planning hints but no verification and no verified wire facts`() {
+        val source = ExperienceCatalogueSource()
+        val today = LocalDate.now(ZoneOffset.UTC)
+        val rows = requireNotNull(javaClass.getResource("/catalogue/experience/estimates.tsv"))
+            .readText().lineSequence().drop(1).filter { it.isNotBlank() }.map { it.split('\t') }.toList()
+        assertTrue(rows.size >= 1382)
+        rows.forEach { row ->
+            assertTrue(row[1].isNotEmpty() && row[4].isNotEmpty())
+            assertTrue(row[10].isEmpty() && row[11].isEmpty())
+            val parsed = requireNotNull(source.catalogue(today).profileOf(row[0]))
+            assertNull(parsed.verifiedOn)
+        }
+        val aconcagua = requireNotNull(source.buildGuide(UUID.fromString("1a9fa232-34f0-652f-6bdd-782001f01171"), "en", today))
+        assertNull(aconcagua.verifiedOn)
+        assertTrue(aconcagua.sourceUrls.isEmpty() && aconcagua.bestMonths.isEmpty())
+        assertNull(aconcagua.typicalDuration)
+        assertNull(aconcagua.multiDayDuration)
+        assertEquals(20160, aconcagua.estimatedProfile?.duration?.maxMinutes)
+        val invalid = "${ExperienceCatalogue.PROFILE_HEADER}\ncurated:alpha\t4-5\t\t\t60-90\t\t\t\t\t\t\t2026-12-01\n"
+        assertThrows(IllegalArgumentException::class.java) {
+            ExperienceCatalogue.parse(listOf(shard(profiles = invalid)), { true }, today)
+        }
+    }
+
+    @Test
+    fun `editorial factors cannot carry verification or leak into sourced variants`() {
+        val profiles = ExperienceCatalogue.EXTENDED_PROFILE_HEADER + "\n" +
+            "curated:alpha\t4-5\t7-8\tOPENING\t60-90\tCONSISTENT\tWORLD_JOURNEY\tsig.a\t\t\thttps://example.org/a\t2026-12-01\tstandard\tSTANDARD_ENTRY\n"
+        val packs = ExperienceCatalogue.SHIPPED_LOCALES.associateWith { mapOf("sig.a" to "Signature") }
+        val header = ExperienceCatalogue.VARIANT_FACTOR_HEADER + "\n"
+        val row = "curated:alpha\tCROWD_PRESSURE\tDIMINISHES\tHIGH\t\t\t"
+        for (tail in listOf("2026-12-01\t\t\t", "\t\t\tstandard", "\tPRESENT\t\t")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                ExperienceCatalogue.parse(listOf(shard(profiles = profiles, factors = header + row + tail + "\n", localePacks = packs)), { true }, today)
+            }
+        }
+        val parsed = ExperienceCatalogue.parse(listOf(shard(profiles = profiles,
+            factors = header + row + "\t\t\t\n", localePacks = packs)), { true }, today)
+        assertNull(parsed.factorsOf("curated:alpha").single().verifiedOn)
+        assertTrue(parsed.factorsOf("curated:alpha", "standard").isEmpty())
     }
 
     @Test

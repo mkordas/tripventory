@@ -346,6 +346,38 @@ class SettingsWebE2ETest : WebE2ESupport() {
         failedApiRequests.removeAll { it == expectedFailure }
     }
 
+    /** Actual Material outlined button: centered secondary label and long perpendicular or opposing outline edges. */
+    private fun hasPaintedPrivacyLinkAction(image: java.awt.image.BufferedImage): Boolean {
+        fun near(rgb: Int, expected: Int) = (0..16 step 8).all { shift ->
+            kotlin.math.abs(((rgb shr shift) and 255) - ((expected shr shift) and 255)) <= 10
+        }
+        val w = image.width
+        val h = image.height
+        if (w < 120 || h < 46) return false
+        var inkX = 0L
+        val rows = (h / 4 until h * 3 / 4).map { y ->
+            (w / 10 until w * 9 / 10).count { x ->
+                near(image.getRGB(x, y), 0xC2C9DA).also { if (it) inkX += x }
+            }
+        }
+        val total = rows.sum()
+        if (rows.count { it >= 2 } < 7 || total < 36 || rows.any { it > w / 3 } ||
+            kotlin.math.abs(inkX.toDouble() / total - w / 2.0) > w / 10.0) return false
+        fun outline(x: Int, y: Int): Boolean {
+            val rgb = image.getRGB(x, y)
+            return near(rgb, 0x77839A) || near(rgb, 0x343D52)
+        }
+        fun edge(y: Int) = (w / 5 until w * 4 / 5).count { x -> outline(x, y) }
+        val top = (0 until h / 3).any { edge(it) >= w / 3 }
+        val bottom = (h * 2 / 3 until h).any { edge(it) >= w / 3 }
+        // A one-pixel CSS crop can lose one outline edge. Then require an
+        // actual long perpendicular edge as well as centered label ink.
+        fun rail(x: Int) = (h / 4 until h * 3 / 4).count { y -> outline(x, y) }
+        return top && bottom || (top || bottom) &&
+            ((0 until w / 10).any { rail(it) >= h / 3 } ||
+                (w * 9 / 10 until w).any { rail(it) >= h / 3 })
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -362,11 +394,44 @@ class SettingsWebE2ETest : WebE2ESupport() {
         }
         page.navigate("$webBaseUrl/#/settings/privacy")
         val path = page.locator("#privacy-created-link-path")
-        for ((index, action) in listOf("wrapped", "trophy").withIndex()) {
-            val control = page.locator("#privacy-create-$action-link")
-            control.clickCompose(requireWholeBounds = true)
+        val pane = page.locator("#settings-detail-pane")
+        val wrapped = page.locator("#privacy-create-wrapped-link")
+        val trophy = page.locator("#privacy-create-trophy-link")
+        assertThat(wrapped).containsText("Create Wrapped link")
+        assertThat(trophy).containsText("Create Trophy link")
+        assertTrue(scopes.isEmpty(), "Opening private settings must not create a share link")
+
+        // The cold mobile semantic mirror reported Wrapped at (195,804) while
+        // the actual canvas still painted the locked GPS row there. Advance the
+        // real Settings scroll pane, not the DOM overlay, before admitting input.
+        val bounds = checkNotNull(pane.boundingBox())
+        val before = page.screenshot()
+        page.mouse().move(bounds.x + 12.0, bounds.y + bounds.height / 2.0)
+        page.mouse().wheel(0.0, bounds.height * 0.45)
+        page.waitForCondition { !page.screenshot().contentEquals(before) }
+
+        val expected = listOf("WRAPPED_SUMMARY", "TROPHY_CABINET")
+        for ((index, control) in listOf(wrapped, trophy).withIndex()) {
+            fun painted() = control.requireStablePaintedBounds(
+                containerId = "settings-detail-pane", verticalInset = 8.0,
+                minimumTargetHeight = 46.0, reframeOnShift = true,
+                paintReady = ::hasPaintedPrivacyLinkAction,
+            )
+            assertThat(control).isEnabled()
+            val target = painted()
+            page.mouse().move(target.x + target.width / 2.0, target.y + target.height / 2.0)
+            val seated = painted()
+            assertTrue(kotlin.math.abs(target.x - seated.x) < 1.0 &&
+                kotlin.math.abs(target.y - seated.y) < 1.0 &&
+                kotlin.math.abs(target.width - seated.width) < 1.0 &&
+                kotlin.math.abs(target.height - seated.height) < 1.0,
+                "Privacy action shifted after pointer entry; refusing to send a share request")
+            assertThat(control).isEnabled()
+            page.mouse().click(seated.x + seated.width / 2.0, seated.y + seated.height / 2.0,
+                com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
             assertThat(path).containsText("test_settings_share_${index + 1}")
+            assertEquals(expected.take(index + 1), scopes, "Each physical action must send only its own scope")
         }
-        assertEquals(listOf("WRAPPED_SUMMARY", "TROPHY_CABINET"), scopes)
+        assertEquals(expected, scopes)
     }
 }

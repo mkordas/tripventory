@@ -39,12 +39,13 @@ import io.tripventory.shared.api.ExperienceGuideDto
 import io.tripventory.shared.api.ExperienceFactorDto
 import io.tripventory.shared.api.ExperienceMeasureUnit
 import io.tripventory.shared.api.FactorFactState
+import io.tripventory.shared.api.MonthRangeDto
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.api.VisitTimeOfDay
 import io.tripventory.shared.experience.MonthWindow
 import io.tripventory.shared.experience.SeasonTimingVerdict
 
-/** No colour or height represents a probability or a rating unless the source supplied one. */
+/** Render all months without interpreting an unclassified month as a recommendation. */
 internal fun seasonChartMonths(guide: ExperienceGuideDto): List<SeasonTimingVerdict> {
     val best = if (guide.stale) 0 else MonthWindow.toBitmask(guide.bestMonths)
     val avoid = if (guide.stale) 0 else MonthWindow.toBitmask(guide.avoidMonths)
@@ -53,6 +54,19 @@ internal fun seasonChartMonths(guide: ExperienceGuideDto): List<SeasonTimingVerd
             SeasonTimingVerdict.NEUTRAL -> SeasonTimingVerdict.UNKNOWN
             else -> verdict
         }
+    }
+}
+
+/** Collapses month numbers into ranges, joining a December–January wrap. */
+internal fun monthRanges(months: List<Int>): List<MonthRangeDto> {
+    val set = months.toSet()
+    if (set.size >= 12) return listOf(MonthRangeDto(1, 12))
+    fun previous(month: Int) = if (month == 1) 12 else month - 1
+    fun next(month: Int) = if (month == 12) 1 else month + 1
+    return set.filter { previous(it) !in set }.sorted().map { start ->
+        var end = start
+        while (next(end) in set) end = next(end)
+        MonthRangeDto(start, end)
     }
 }
 
@@ -91,6 +105,11 @@ internal fun ExperienceSeasonChart(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (!guide.stale && guide.bestMonths.isNotEmpty()) {
                     RangeLabel(strings.text(UiTextExperience.BEST_MONTHS), formatMonthRanges(guide.bestMonths, strings), brand)
+                }
+                val unassessed = months.indices.filter { months[it] == SeasonTimingVerdict.UNKNOWN }.map { it + 1 }
+                if (unassessed.isNotEmpty()) {
+                    RangeLabel(strings.text(UiTextExperience.SEASON_UNRATED), formatMonthRanges(monthRanges(unassessed), strings),
+                        MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (!guide.stale && guide.avoidMonths.isNotEmpty()) {
                     RangeLabel(strings.text(UiTextExperience.AVOID_MONTHS), formatMonthRanges(guide.avoidMonths, strings), caution)
@@ -149,7 +168,7 @@ private fun MonthSpectrum(
                         val fraction = when {
                             count != null -> count.toFloat() / maximum
                             unknown -> 0f
-                            avoid -> 0.64f
+                            avoid -> 0.38f
                             else -> 1f
                         }
                         val tint = when {
@@ -605,7 +624,10 @@ internal fun PriceTierTelemetryTile(resolved: ResolvedPriceTier, modifier: Modif
 }
 
 /** Whole-hour scale covers the actual range, including visits longer than six hours. */
-internal fun durationScaleMaximum(maxMinutes: Int): Long = maxOf(360L, ((maxMinutes.toLong() + 119L) / 120L) * 120L)
+internal fun durationScaleMaximum(maxMinutes: Int): Long {
+    val step = if (maxMinutes > MINUTES_PER_DAY) 2L * MINUTES_PER_DAY else 120L
+    return maxOf(360L, (maxMinutes + step - 1L) / step * step)
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

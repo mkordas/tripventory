@@ -185,7 +185,7 @@ class PlaceExperienceIntegrationTest {
                 id,
             ) == true
         }
-        val expectedGuides = activeBoundIds.mapNotNull { source.buildGuide(it, "en", today) }
+        val expectedGuides = activeBoundIds.mapNotNull { source.buildGuide(it, "en", today) }.filter { it.hasVerifiedContent }
         val expectedKnownSeasons = expectedGuides.count {
             !it.stale && it.bestMonths.isNotEmpty() || it.variants.any { variant -> variant.bestMonths.isNotEmpty() }
         }

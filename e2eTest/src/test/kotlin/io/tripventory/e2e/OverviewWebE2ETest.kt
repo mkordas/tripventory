@@ -270,6 +270,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val historicalRoute = "**/api/v1/flights/date-only"
         val abortMessage = "Failed to load resource: net::ERR_FAILED"
         var abortedUrl: String? = null
+        var observedRetries = 0
+        // Observe the entire rejected window, including any autonomous GET before the retry is framed.
+        // The original request event precedes the route callback assigning abortedUrl.
+        page.onRequest { request ->
+            val rejected = abortedUrl
+            if (rejected != null && request.method() == "GET" && request.url() == rejected) observedRetries++
+        }
         var expectedConsoleErrors = 0
         page.onConsoleMessage { message ->
             val source = message.location().replace(Regex(":\\d+:\\d+$"), "")
@@ -300,14 +307,35 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val expectedFailure = "GET $rejectedUrl: net::ERR_FAILED"
         page.waitForCondition { expectedFailure in failedApiRequests }
         page.unroute(historicalRoute)
+        // The offline notice cleared by 88px after the earlier semantic samples.
+        // Match the real primary-tinted Try again label, not the stale rectangle
+        // covering the WOW Calendar row. Frame outside the response wait.
+        assertThat(retry).containsText("Try again")
+        retry.requirePaintedShelfAction(labelColor = 0x879CF3, scrollTowardShelf = 1.0, allowStableNotice = true)
+        val pressRetry = retry.prepareSeatedPaintedPress(allowStableNotice = true) { image ->
+            val w = image.width
+            val h = image.height
+            val rows = (h / 4 until h * 3 / 4).map { y ->
+                (w / 10 until w * 9 / 10).count { x ->
+                    val rgb = image.getRGB(x, y)
+                    listOf(0, 8, 16).all { shift ->
+                        kotlin.math.abs(((rgb shr shift) and 255) - ((0x879CF3 shr shift) and 255)) <= 8
+                    }
+                }
+            }
+            rows.count { it >= 2 } >= 7 && rows.sum() >= maxOf(24, w * h / 125) && rows.none { it > w / 2 }
+        }
+        assertEquals(0, observedRetries, "Framing the retry must not read history automatically")
         val recovered = page.waitForResponse({ response ->
             response.request().method() == "GET" && response.url() == rejectedUrl && response.ok()
         }) {
-            retry.clickComposeInMainList()
+            pressRetry()
         }
         assertTrue(recovered.ok(), "The real historical flight retry must succeed")
         panel.scrollComposeInMainList(minimumStableMillis = 350L)
         assertRankedPreview(panel, listOf("CDG", "SIN", "QZZ"))
+        assertThat(panel.locator("#unvisited-history-retry")).hasCount(0)
+        assertEquals(1, observedRetries, "One physical retry must read the exact failed history once")
         assertThat(panel).not().containsText("KRK")
         assertThat(panel).not().containsText("FRA")
         // Consume only the single intentionally aborted GET and console message

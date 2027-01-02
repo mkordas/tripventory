@@ -77,6 +77,30 @@ class RequestTest(unittest.TestCase):
             self.execute()
         self.provider.assert_not_called()
 
+    def test_editorial_polish_travels_with_the_request(self):
+        root = cat.CatalogueRoot(self.unit.parents[1] / "experience-i18n", 140, "sharded")
+        unit = root.path / "text-01"
+        unit.mkdir(parents=True)
+        (unit / cat.POLICY).write_text(json.dumps(dict(
+            editorial=["en", "pl"], context="attraction-guide",
+            public_prefixes=["experience.tip."], attribution_ready=True)))
+        queue = self.queue.parent / "text-queue"
+        folder = queue / "experience-i18n" / "text-01"
+        folder.mkdir(parents=True)
+        (folder / "en.properties").write_text("experience.tip.x=Go early\n")
+        polish = folder / "pl.properties"
+        polish.write_text("experience.tip.other=Idź rano\n")
+        with self.assertRaises(pub.Error):
+            pub.process([root], queue, self.db, 500, "project", self.provider)
+        polish.write_text("experience.tip.x=Idź rano\n", encoding="utf-8")
+        pub.process([root], queue, self.db, 500, "project", self.provider)
+        self.assertEqual(sorted(call.args[1] for call in self.provider.call_args_list), ["de", "es", "fr", "it", "pt"])
+        self.assertEqual(cat.read_locale_map(unit, "pl"), {"experience.tip.x": "Idź rano"})
+        self.assertEqual(cat.load_state(unit)[("experience.tip.x", "pl")]["method"], "AGENT")
+        self.assertEqual(cat.check_unit(unit, 140, {}), [])
+        self.assertFalse(polish.exists())
+        self.assertFalse((folder / "en.properties").exists())
+
     def test_reject_symlink(self):
         (self.unit / "en.properties").symlink_to(self.request)
         with self.assertRaises(pub.Error):

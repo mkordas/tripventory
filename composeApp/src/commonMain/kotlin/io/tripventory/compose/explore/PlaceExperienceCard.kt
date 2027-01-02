@@ -69,12 +69,27 @@ internal fun formatMonthRanges(ranges: List<MonthRangeDto>, strings: UiStrings):
         if (range.startMonth == range.endMonth) start else "$start–${strings.shortMonthName(range.endMonth)}"
     }
 
-/** Formats an on-site duration range in concise localized minutes or hours. */
+internal const val MINUTES_PER_DAY = 1440
+
+/** Formats an on-site duration range in concise localized minutes, hours or days. */
 internal fun formatDurationRange(duration: DurationRangeDto, strings: UiStrings): String {
     val min = duration.minMinutes
     val max = duration.maxMinutes
     val minHours = min % 60 == 0
     val maxHours = max % 60 == 0
+    fun single(minutes: Int): String = when {
+        minutes == MINUTES_PER_DAY -> strings.text(UiTextExperience.DURATION_DAY)
+        minutes > MINUTES_PER_DAY && minutes % MINUTES_PER_DAY == 0 ->
+            strings.text(UiTextExperience.DURATION_DAYS, minutes / MINUTES_PER_DAY)
+        minutes % 60 == 0 -> strings.text(UiTextExperience.DURATION_HOURS, minutes / 60)
+        else -> strings.text(UiTextExperience.DURATION_MINUTES, minutes)
+    }
+    if (max >= MINUTES_PER_DAY) return when {
+        min == max -> single(max)
+        min % MINUTES_PER_DAY == 0 && max % MINUTES_PER_DAY == 0 ->
+            strings.text(UiTextExperience.DURATION_DAYS_RANGE, min / MINUTES_PER_DAY, max / MINUTES_PER_DAY)
+        else -> strings.text(UiTextExperience.DURATION_MIXED_RANGE, single(min), single(max))
+    }
     return when {
         min == max && minHours -> strings.text(UiTextExperience.DURATION_HOURS, min / 60)
         min == max -> strings.text(UiTextExperience.DURATION_MINUTES, min)
@@ -292,8 +307,10 @@ internal fun PlaceExperienceCard(
                     }
                 }
             }
+            guide.advisory?.let { ExperienceSafetyBanner(it) }
+            guide.estimatedProfile?.let { ExperienceEditorialEstimate(it) }
             val hasSeason = freshProfile && !optimizing && (guide.bestMonths.isNotEmpty() || guide.avoidMonths.isNotEmpty())
-            val hasSummary = freshProfile && (guide.bestTimeOfDay != null || guide.typicalDuration != null || guide.reliability != null)
+            val hasSummary = freshProfile && (guide.bestTimeOfDay != null || guide.effectiveDuration != null || guide.reliability != null)
             if (hasSeason || hasSummary || resolvedPrice != null) {
                 BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-guide-overview")) {
                     val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -429,7 +446,7 @@ internal fun PlaceExperienceCard(
                                                             ExperienceMetaChip(strings.text(UiTextExperience.DAYPART_CHART), strings.text(UiTextExperience.timeOfDayKey(it)),
                                                                 MaterialTheme.colorScheme.primary, "$prefix-daypart")
                                                         }
-                                                        variant.typicalDuration?.let {
+                                                        variant.effectiveDuration?.let {
                                                             ExperienceMetaChip(strings.text(UiTextExperience.DURATION), formatDurationRange(it, strings),
                                                                 MaterialTheme.colorScheme.primary, "$prefix-duration")
                                                         }
@@ -457,7 +474,7 @@ internal fun PlaceExperienceCard(
                         }
                     }
 
-                    ExperiencePlanningTools(guide, score, currentMonth, exploreStore, optimizing) { optimizing = !optimizing }
+                    if (guide.hasVerifiedContent) ExperiencePlanningTools(guide, score, currentMonth, exploreStore, optimizing) { optimizing = !optimizing }
 
                     if ((freshProfile && listOf(guide.signatureExperience, guide.proTip, guide.bestViewpoint).any { !it.isNullOrBlank() }) || allFactors.any { !it.detail.isNullOrBlank() }) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -647,7 +664,7 @@ private fun SmartAlternativesSection(
 /** Restore the compact A bento: responsive, source-backed duration and qualitative reliability. */
 @Composable
 private fun ExperienceTelemetryRow(guide: ExperienceGuideDto) {
-    val duration = guide.typicalDuration
+    val duration = guide.effectiveDuration
     val reliability = guide.reliability
     if (duration == null && reliability == null) return
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -686,7 +703,7 @@ private fun ExperienceMetaChip(
 }
 
 @Composable
-private fun ExperienceCalloutRow(
+internal fun ExperienceCalloutRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     body: String,
@@ -723,9 +740,9 @@ internal fun sourceDisplayLabel(url: String): String {
 }
 
 @Composable
-private fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: UiStrings) {
+internal fun ExperienceFactorGrid(factors: List<ExperienceFactorDto>, strings: UiStrings, tag: String = "experience-factor-grid") {
     if (factors.isEmpty()) return
-    BoxWithConstraints(Modifier.fillMaxWidth().testTag("experience-factor-grid")) {
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag(tag)) {
         val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
         val columns = when {
             factors.size == 1 -> 1

@@ -1,0 +1,13 @@
+{
+  "context": "attraction-guide",
+  "editorial": [
+    "en",
+    "pl"
+  ],
+  "public_prefixes": [
+    "experience.about.",
+    "experience.tip.",
+    "experience.view."
+  ],
+  "attribution_ready": false
+}
