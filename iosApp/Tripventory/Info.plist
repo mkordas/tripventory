@@ -46,6 +46,10 @@
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Tripventory records a short spoken note only when you tap Speak, reads it once to find your trips and never keeps the audio.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Tripventory uses the camera only when you tap Scan QR to join a shared flight.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Tripventory uses Bluetooth only while Nearby flight sharing is open to exchange an anonymous temporary code. No names or routes are broadcast.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
