@@ -23,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -424,11 +425,13 @@ internal fun OverviewDiscovery(
 
     val crownJewelIatas = remember { loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata } }
     val crownCatalogueSettled = airportSetsReadSettled && airportCatalogue.revision.value == airportRevision
-    val airportSets = remember(airports, visitedAirportIds, crownJewelIatas, airportHistoryKnown, crownCatalogueSettled) {
-        if (!crownCatalogueSettled) emptyList()
+    val readyAirportSets = remember(airports, visitedAirportIds, crownJewelIatas, airportHistoryKnown, crownCatalogueSettled) {
+        if (!crownCatalogueSettled) null
         else AirportWorldSets.progress(airports, visitedAirportIds, crownJewelIatas, crownHistoryKnown = airportHistoryKnown)
             .filter { it.total > 0 }
     }
+    // A refreshed catalogue is read again. Meanwhile its cards stay, or the whole page below them would jump and come back.
+    val airportSets = lastReady(readyAirportSets, accountNamespace, airportCatalogue, readCache, airportFrame.key, airportFrame.denied).orEmpty()
 
     fun handleResultClick(item: OmniSearchResult) {
         if (onSearchEntity != null && item.id.length == 36 && item.id.count { it == '-' } == 4) {
@@ -848,6 +851,14 @@ internal fun OverviewDiscovery(
             ) { refreshOfflineQueue() }
         }
     }
+}
+
+/** [value], or the last one that was there while a new one is being made. Nothing outlives a change of [keys]. */
+@Composable
+internal fun <T : Any> lastReady(value: T?, vararg keys: Any?): T? {
+    var last by remember(*keys) { mutableStateOf(value) }
+    SideEffect { if (value != null) last = value }
+    return value ?: last
 }
 
 @Composable
