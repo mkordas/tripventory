@@ -126,15 +126,17 @@ class ExperienceCatalogueSource {
         val placeKey = keyByEntityId[attractionId] ?: return null
         val profile = cat.profileOf(placeKey)
         val (unsourced, sourced) = cat.factorsOf(placeKey).partition { it.sourceUrls.isEmpty() }
-        fun factorsFor(variantId: String? = null) = (if (variantId == null) sourced else cat.factorsOf(placeKey, variantId)).map { rec ->
-            val stale = isStaleExperienceDate(rec.verifiedOn, rec.code.freshnessMonths.toLong(), today)
+        fun factorsFor(variantId: String? = null) = (if (variantId == null) sourced else cat.factorsOf(placeKey, variantId))
+            .filter { it.sourceUrls.isNotEmpty() && it.verifiedOn != null }.map { rec ->
+            val verifiedOn = requireNotNull(rec.verifiedOn)
+            val stale = isStaleExperienceDate(verifiedOn, rec.code.freshnessMonths.toLong(), today)
             ExperienceFactorDto(
                 code = rec.code,
                 polarity = rec.polarity,
                 severity = rec.severity,
                 detail = if (stale) null else cat.localizedText(rec.shard, rec.detailKey, languageTag),
                 sourceUrls = rec.sourceUrls,
-                verifiedOn = rec.verifiedOn.toString(),
+                verifiedOn = verifiedOn.toString(),
                 stale = stale,
                 factState = if (stale) null else rec.factState,
                 measurement = if (stale) null else rec.measurement,
@@ -230,7 +232,7 @@ class ExperienceCatalogueSource {
                 alternatives = alternatives,
             )
         }
-        return dto.takeIf { it.hasFreshContent }?.copy(advisory = advisories.of(placeKey, today))
+        return dto.copy(advisory = advisories.of(placeKey, today)).takeIf { it.hasFreshContent }
     }
 
     private fun classpathText(path: String): String? =

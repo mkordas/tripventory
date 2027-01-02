@@ -752,8 +752,11 @@ def validate(catalogue_root: Path = CAT, today: datetime.date | None = None) -> 
                     raise ExperienceError(f"{where}: duplicate factor ({pk}, {code})")
                 seen_factors.add((storage_key, code))
                 place_shards.setdefault(pk, set()).add(shard)
-                if src:
-                    check_sources(src, where)
+                if not src:
+                    if ver or variant_id or detail or state or measurement:
+                        raise ExperienceError(f"{where}: editorial factor cannot claim verification, variant, sourced prose or measured facts")
+                    continue  # Editorial conditions never count as verified coverage.
+                check_sources(src, where)
                 verified = check_date(ver, today, where)
                 total_factors += 1
                 factor_counts[code] = factor_counts.get(code, 0) + 1

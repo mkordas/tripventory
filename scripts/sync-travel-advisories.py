@@ -16,10 +16,6 @@ ROOT = Path(__file__).resolve().parents[1]
 API = "https://www.gov.uk/api/content/foreign-travel-advice"
 PAGE = "https://www.gov.uk/foreign-travel-advice"
 RANK = ["NO_WARNING", "PARTS_OF_COUNTRY", "ESSENTIAL_ONLY", "DO_NOT_TRAVEL"]
-# FCDO reports these as partial, but the listed parts add up to the whole country.
-COUNTRY_FLOOR = {"VE": "ESSENTIAL_ONLY", "CF": "ESSENTIAL_ONLY", "ER": "ESSENTIAL_ONLY", "TD": "ESSENTIAL_ONLY",
-                 "IQ": "ESSENTIAL_ONLY", "LY": "DO_NOT_TRAVEL", "SD": "DO_NOT_TRAVEL", "UA": "ESSENTIAL_ONLY",
-                 "SO": "DO_NOT_TRAVEL"}
 # FCDO slugs whose country name differs from the ISO territory list.
 SLUGS = {
     "bolivia": "BO", "brunei": "BN", "cape-verde": "CV", "congo": "CG", "cote-d-ivoire": "CI", "czechia": "CZ",
@@ -40,12 +36,72 @@ def fetch(url):
         return json.load(response)
 
 
+QUALIFIED_HEADER = "# strict-alert-status-v2"
+KNOWN_ALERTS = {
+    "avoid_all_travel_to_whole_country": "DO_NOT_TRAVEL",
+    "avoid_all_but_essential_travel_to_whole_country": "ESSENTIAL_ONLY",
+    "avoid_all_travel_to_parts": "PARTS_OF_COUNTRY",
+    "avoid_all_but_essential_travel_to_parts": "PARTS_OF_COUNTRY",
+}
+
+
 def level(alerts):
-    if "avoid_all_travel_to_whole_country" in alerts:
-        return "DO_NOT_TRAVEL"
-    if "avoid_all_but_essential_travel_to_whole_country" in alerts:
-        return "ESSENTIAL_ONLY"
-    return "PARTS_OF_COUNTRY" if alerts else "NO_WARNING"
+    # Missing, null, malformed or new status is unknown, never an empty warning list.
+    if not isinstance(alerts, list) or any(not isinstance(a, str) or a not in KNOWN_ALERTS for a in alerts):
+        return None
+    return max((KNOWN_ALERTS[a] for a in alerts), key=RANK.index, default="NO_WARNING")
+
+
+def place_advice(country_codes, countries):
+    known = [countries[c] for c in country_codes if c in countries]
+    if not known:
+        return None
+    worst = max(known, key=lambda item: RANK.index(item[0]))
+    # A missing country cannot establish absence of warnings. A known warning must
+    # not be weakened just because another country is clear or not covered.
+    if worst[0] == "NO_WARNING" and len(known) != len(country_codes):
+        return None
+    return worst
+
+
+def record_country_advice(countries, code, found, url):
+    """Aliases must not replace a stronger official warning with a weaker one.
+
+    Keep the level and its own source together. Equal levels have a stable
+    source tie-break so API ordering never changes the recorded provenance.
+    """
+    candidate = (found, url)
+    prior = countries.get(code)
+    if prior is None or RANK.index(found) > RANK.index(prior[0]) or (
+            found == prior[0] and url < prior[1]):
+        countries[code] = candidate
+
+
+def reviewed_date(header, today):
+    prefix = "# Sites judged to lie inside an area FCDO advises against, read from the regional advice on "
+    if not header.startswith(prefix) or not header.endswith("."):
+        raise ValueError("Missing regional advice review date")
+    raw = header[len(prefix):-1]
+    date = datetime.date.fromisoformat(raw)
+    if date.isoformat() != raw or date > datetime.date.fromisoformat(today):
+        raise ValueError("Invalid or future regional advice review date")
+    return raw
+
+
+def qualified_override(found, country_codes, regional, today, reviewed_on):
+    """Only reviewed single-country regional advice can refine an official warning.
+
+    Cross-border and no-warning country advice cannot establish that an editorial
+    regional claim is attributable to the selected official source.
+    """
+    if (len(country_codes) != 1 or found == "NO_WARNING" or regional is None
+            or RANK.index(regional) <= RANK.index(found)):
+        return found, today
+    # Reject impossible provenance even if this helper is called independently.
+    date = datetime.date.fromisoformat(reviewed_on)
+    if date.isoformat() != reviewed_on or date > datetime.date.fromisoformat(today):
+        raise ValueError("Invalid or future regional advice review date")
+    return regional, reviewed_on
 
 
 def main():
@@ -70,33 +126,35 @@ def main():
         if code is None:
             unmatched.append(slug)
             continue
-        short = next((a2 for a2, a3 in alpha3.items() if a3 == code), "")
-        found = level(page["details"].get("alert_status") or [])
-        countries[code] = (max(found, COUNTRY_FLOOR.get(short, found), key=RANK.index), f"{PAGE}/{slug}")
+        found = level(page["details"].get("alert_status"))
+        if found is None:
+            unmatched.append(slug)
+            continue
+        # Do not upgrade an official country status through an unversioned editorial floor.
+        record_country_advice(countries, code, found, f"{PAGE}/{slug}")
     print("unmatched FCDO pages:", sorted(unmatched))
 
     overrides = {}
-    for line in (experience.CAT / "travel-advisory-overrides.tsv").read_text(encoding="utf-8").splitlines():
+    override_lines = (experience.CAT / "travel-advisory-overrides.tsv").read_text(encoding="utf-8").splitlines()
+    # This is the independently recorded regional review date, not today's API fetch.
+    today = datetime.date.today().isoformat()
+    override_checked = reviewed_date(override_lines[0], today)
+    for line in override_lines:
         if line and not line.startswith(("#", "place_key")):
             key, value, _ = line.split("\t")
             overrides[key] = value
 
-    today = datetime.date.today().isoformat()
     rows, uncovered = [], set()
     for key, place in sorted(places.items()):
-        known = [countries[c] for c in place.countries if c in countries]
         uncovered.update(c for c in place.countries if c not in countries)
-        if not known:
-            continue  # FCDO publishes no advice (for example for the United Kingdom itself).
-        worst = max(known, key=lambda item: RANK.index(item[0]))
-        found, url = worst
-        if len({item[0] for item in known}) > 1 and found != "NO_WARNING":
-            found = "PARTS_OF_COUNTRY"  # A transboundary site is not wholly inside the warned country.
-        if key in overrides:
-            found = overrides[key]
-        rows.append("\t".join((key, found, url, today)))
+        advice = place_advice(place.countries, countries)
+        if advice is None:
+            continue
+        found, url = advice
+        found, checked = qualified_override(found, place.countries, overrides.get(key), today, override_checked)
+        rows.append("\t".join((key, found, url, checked)))
     (experience.CAT / "travel-advisory.tsv").write_text(
-        "place_key\tlevel\tsource\tchecked_on\n" + "\n".join(rows) + "\n", encoding="utf-8")
+        QUALIFIED_HEADER + "\nplace_key\tlevel\tsource\tchecked_on\n" + "\n".join(rows) + "\n", encoding="utf-8")
     print(f"{len(rows)} places; no advice for countries: {sorted(uncovered)}")
     for value in RANK:
         print(value, sum(row.split("\t")[1] == value for row in rows))

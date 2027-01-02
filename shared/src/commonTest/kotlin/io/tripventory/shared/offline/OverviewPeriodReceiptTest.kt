@@ -13,6 +13,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.CompletableDeferred
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -81,6 +83,74 @@ class OverviewPeriodReceiptTest {
                 if (scenario == "cancel") assertTrue(saving.isCancelled)
                 else assertTrue(saving.await() is LocalWriteResult.Failed, scenario)
                 assertNull(cache.load(key, codec), scenario)
+            }
+        }
+    }
+
+    @Test
+    fun `a live screen resumes the exact index receipt after the foreground budget without accepting stale data`() = runTest {
+        for (scenario in listOf("confirmed", "rejected", "owner", "account", "cancel", "replaced", "timeout")) {
+            val receipt = CompletableDeferred<Boolean>()
+            val backing = InMemoryCacheStorage()
+            val storage = object : OfflineCacheStorage by backing {
+                override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                    if (keys.any { ".overview_period_keys." in it }) {
+                        assertTrue(keys.size == 2 && keys.all { it.startsWith("tripventory.store.cache.A.overview_period_keys.") })
+                        return receipt.await()
+                    }
+                    return true
+                }
+            }
+            val identity = OverviewReadIdentity.Stats(io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime)
+            val key = identity.key
+            val root = "tripventory.store.cache.A.overview_period_keys.manifest"
+            val codec = io.tripventory.shared.api.OverviewStatsDto.serializer()
+            val payload = io.tripventory.shared.api.OverviewStatsDto(visitedCountries = 17)
+            val events = mutableListOf<LocalWriteResult>()
+            val indexEvents = mutableListOf<LocalWriteResult>()
+            val cache = OfflineReadCache(storage, namespace = "A", onSave = { event, result ->
+                if (event == key) events += result
+                if (event == OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS) indexEvents += result
+            })
+            var ownerLive = true
+            val attempt = cache.beginOverviewRead(identity)
+            assertEquals(OverviewReadGrant.Ordinary, cache.grantOverviewStats(attempt, payload) { ownerLive })
+            var observer: Job? = null
+            val saving = async {
+                cache.persistOwnedOverview(attempt, payload, { ownerLive }) { observe ->
+                    backgroundScope.launch { observe() }.also { if (observer == null) observer = it }
+                }
+            }
+            advanceTimeBy(4_001)
+            runCurrent()
+            assertTrue(observer?.isActive == true)
+            assertNull(cache.load(key, codec))
+            assertTrue(events.isEmpty(), "An outstanding transaction is not yet a failed or successful write")
+            assertTrue(key in cache.overviewUnconfirmed.value.keys)
+            val generation = requireNotNull(storage.getStringOrNull(root))
+            advanceTimeBy(3_000)
+            runCurrent()
+            assertNull(cache.load(key, codec))
+            when (scenario) {
+                "owner" -> cache.beginOverviewRead(identity)
+                "account" -> cache.clearAll()
+                "cancel" -> { ownerLive = false; observer?.cancel() }
+                // The newer shared index is allowed only if it still contains this key.
+                "replaced" -> cache.save(OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS, SetSerializer(String.serializer()), emptySet())
+                "timeout" -> { advanceTimeBy(30_001); runCurrent() }
+            }
+            receipt.complete(scenario != "rejected")
+            runCurrent()
+            assertEquals(LocalWriteResult.Failed("period-receipt-unconfirmed"), saving.await())
+            if (scenario == "confirmed") {
+                assertEquals(generation, storage.getStringOrNull(root))
+                assertEquals(payload, cache.load(key, codec))
+                assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
+                assertTrue(cache.overviewUnconfirmed.value.isEmpty())
+            } else {
+                assertNull(cache.load(key, codec), scenario)
+                assertFalse(LocalWriteResult.Stored in events, scenario)
+                if (scenario == "rejected") assertTrue(indexEvents.any { it is LocalWriteResult.Failed })
             }
         }
     }

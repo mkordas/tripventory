@@ -52,7 +52,7 @@ data class ExperienceFactorRecord(
     val severity: FactorSeverity,
     val detailKey: String?,
     val sourceUrls: List<String>,
-    val verifiedOn: LocalDate,
+    val verifiedOn: LocalDate?,
     val factState: FactorFactState? = null,
     val measurement: ExperienceMeasurementDto? = null,
 )
@@ -392,7 +392,14 @@ class ExperienceCatalogue private constructor(
                 val detailKey = validateLocalizedKey(cols[4], enKeys, where, "detail_key")
                 // Editorial estimates carry no source; a stated source is still validated.
                 val sources = if (cols[5].isEmpty()) emptyList() else parseSources(cols[5], where)
-                val verifiedOn = parseVerifiedOn(cols[6], today, where)
+                val variant = variantId(cols.getOrNull(9), where)
+                val verifiedOn = if (sources.isEmpty()) {
+                    require(cols[6].isEmpty() && variant == null && detailKey == null &&
+                        cols.getOrNull(7).isNullOrEmpty() && cols.getOrNull(8).isNullOrEmpty()) {
+                        "$where: editorial factor cannot claim verification, variant, sourced prose or measured facts"
+                    }
+                    null
+                } else parseVerifiedOn(cols[6], today, where)
 
                 val factState = cols.getOrNull(7)?.takeIf { it.isNotEmpty() }?.let { raw ->
                     FactorFactState.entries.firstOrNull { it.name == raw }
@@ -409,7 +416,7 @@ class ExperienceCatalogue private constructor(
                     "$where: absent or inapplicable factor cannot carry a measurement"
                 }
 
-                val storageKey = variantKey(placeKey, variantId(cols.getOrNull(9), where))
+                val storageKey = variantKey(placeKey, variant)
                 val bucket = out.getOrPut(storageKey) { LinkedHashMap() }
                 require(code !in bucket) { "$where: duplicate factor $code for '$placeKey'" }
                 bucket[code] = ExperienceFactorRecord(

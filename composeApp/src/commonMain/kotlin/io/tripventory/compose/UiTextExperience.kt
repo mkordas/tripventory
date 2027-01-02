@@ -34,6 +34,12 @@ object UiTextExperience {
         TravelAdvisoryLevel.ESSENTIAL_ONLY -> SAFETY_ESSENTIAL
         TravelAdvisoryLevel.DO_NOT_TRAVEL -> SAFETY_DO_NOT
     }
+    fun recordedSafetyKey(level: TravelAdvisoryLevel): String? = when (level) {
+        TravelAdvisoryLevel.NO_WARNING -> null
+        TravelAdvisoryLevel.PARTS_OF_COUNTRY -> "experience.safety_recorded_parts"
+        TravelAdvisoryLevel.ESSENTIAL_ONLY -> "experience.safety_recorded_essential"
+        TravelAdvisoryLevel.DO_NOT_TRAVEL -> "experience.safety_recorded_do_not"
+    }
     const val DAYPART_CHART = "experience.daypart_chart"
     const val LOCAL_NOTES = "experience.local_notes"
     const val SEVERITY_PREFIX = "experience.severity_prefix"
