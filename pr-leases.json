@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1250": {
+      "owner": "dot-1250-collection-paint-0140",
+      "expectedHead": "670c4f562ac29bd1bc2f0678fdf8b55b735974ed",
+      "baseHead": "c625a64528cc44327d70b7169ee06bf91284c439",
+      "leaseUntil": "2027-01-02T00:50:14.704Z"
+    }
+  }
 }
