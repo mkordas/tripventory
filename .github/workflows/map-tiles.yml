@@ -1,6 +1,6 @@
 name: Publish our map tiles
 
-# Manual main-only dry render or separately approved public GCS edition.
+# Manual main-only dry render or separately approved immutable GCS/GitHub edition.
 on:
   workflow_dispatch:
     inputs:
@@ -11,9 +11,16 @@ on:
         description: Enter MCO SGP for a dry run; leave empty for whole-world publication
         default: ''
       publish:
-        description: Publish whole world to the approved GCS bucket (paid)
+        description: Publish whole world using the explicitly selected approved hosting
         type: boolean
         default: false
+      hosting:
+        description: Select approved hosting (GCS requires external bucket verification)
+        type: choice
+        options:
+          - gcs
+          - github-release
+        default: gcs
       diagnose_only:
         description: Diagnose dedicated WIF claim matches only (no cloud exchange, draws or uploads)
         type: boolean
@@ -32,7 +39,7 @@ concurrency:
 
 jobs:
   oidc-diagnosis:
-    if: inputs.diagnose_only && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    if: inputs.diagnose_only && inputs.hosting == 'gcs' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -56,7 +63,7 @@ jobs:
         run: python3 scripts/map-tiles/check_oidc_claims.py
 
   publication-preflight:
-    if: ${{ !inputs.diagnose_only && inputs.publish && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
+    if: ${{ !inputs.diagnose_only && inputs.publish && inputs.hosting == 'gcs' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -90,7 +97,7 @@ jobs:
 
   draw:
     needs: publication-preflight
-    if: always() && !cancelled() && !inputs.diagnose_only && ((inputs.publish && needs.publication-preflight.result == 'success') || (!inputs.publish && needs.publication-preflight.result == 'skipped')) && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    if: always() && !cancelled() && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'gcs' && needs.publication-preflight.result == 'success' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
     environment: map-tiles
     runs-on: ubuntu-24.04
     permissions:
@@ -100,7 +107,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.publish && '[0,1,2,3,4,5,6,7]' || '[0]') }}
+        part: [0,1,2,3,4,5,6,7]
     env:
       BUILD: ${{ inputs.build }}
       COUNTRIES: ${{ inputs.countries }}
@@ -129,25 +136,7 @@ jobs:
           go-version: '1.27'
           cache: false
       - name: Draw and validate maps before any cloud action
-        run: |
-          set -euo pipefail
-          go install github.com/protomaps/go-pmtiles@v1.31.2
-          PATH="$(go env GOPATH)/bin:$PATH"
-          pip install -r scripts/map-tiles/requirements.txt
-          python3 scripts/map-tiles/codec_test.py
-          mkdir -p "$RUNNER_TEMP/packs"
-          if [[ "$PUBLISH" == true ]]; then
-            python3 scripts/map-tiles/pack.py --build "$BUILD" --out "$RUNNER_TEMP/packs" --shard "$PART/8"
-            python3 scripts/map-tiles/pack.py --index "$RUNNER_TEMP/packs" --shard "$PART/8" --require-packs --shard-budget > "$RUNNER_TEMP/validated.json"
-          else
-            python3 scripts/map-tiles/pack.py --build "$BUILD" --out "$RUNNER_TEMP/packs" MCO SGP
-            python3 scripts/map-tiles/pack.py --index "$RUNNER_TEMP/packs" --expected MCO SGP --require-packs > "$RUNNER_TEMP/validated.json"
-          fi
-          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
-          import json, os
-          packs = json.load(open(os.environ["RUNNER_TEMP"] + "/validated.json"))["countries"]
-          print(f"Validated {len(packs)} packs, {sum(x['packBytes'] for x in packs.values())/1e9:.3f} GB.")
-          PY
+        run: bash scripts/map-tiles/draw.sh
       - uses: google-github-actions/auth@v3
         if: inputs.publish
         with:
@@ -164,12 +153,152 @@ jobs:
         with:
           name: index-${{ matrix.part }}
           path: ${{ runner.temp }}/packs/*.json
+          overwrite: true
           if-no-files-found: error
           retention-days: 7
 
+  draw-dry:
+    if: ${{ !inputs.diagnose_only && !inputs.publish && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 180
+    env:
+      BUILD: ${{ inputs.build }}
+      COUNTRIES: ${{ inputs.countries }}
+      PUBLISH: ${{ inputs.publish }}
+      PART: '0'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache: false
+      - name: Draw and validate maps
+        run: bash scripts/map-tiles/draw.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: index-dry
+          path: ${{ runner.temp }}/packs/*.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+
+  github-release-preflight:
+    if: ${{ !inputs.diagnose_only && inputs.publish && inputs.hosting == 'github-release' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
+    environment: map-tiles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    timeout-minutes: 10
+    env:
+      BUILD: ${{ inputs.build }}
+      COUNTRIES: ${{ inputs.countries }}
+      PUBLISH: ${{ inputs.publish }}
+      HOSTING: ${{ inputs.hosting }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify exact dry-run evidence and admit only immutable map draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/map-tiles/publish_release.py preflight --build "$BUILD"
+
+  draw-github:
+    needs: github-release-preflight
+    if: always() && !cancelled() && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'github-release' && needs.github-release-preflight.result == 'success' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    environment: map-tiles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7]
+    env:
+      BUILD: ${{ inputs.build }}
+      COUNTRIES: ${{ inputs.countries }}
+      PUBLISH: ${{ inputs.publish }}
+      HOSTING: ${{ inputs.hosting }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache: false
+      - name: Draw and validate maps
+        run: bash scripts/map-tiles/draw.sh
+      - name: Create exact immutable GitHub release assets (no GCS)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/map-tiles/publish_release.py upload --build "$BUILD" --folder "$RUNNER_TEMP/packs" --shard "$PART/8"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: github-index-${{ matrix.part }}
+          path: ${{ runner.temp }}/packs/*.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+
+  index-github:
+    needs: draw-github
+    if: ${{ !cancelled() && !inputs.diagnose_only && inputs.publish && inputs.hosting == 'github-release' && needs.draw-github.result == 'success' && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' }}
+    environment: map-tiles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 30
+    env:
+      BUILD: ${{ inputs.build }}
+      COUNTRIES: ${{ inputs.countries }}
+      PUBLISH: ${{ inputs.publish }}
+      HOSTING: ${{ inputs.hosting }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: github-index-*
+          path: ${{ runner.temp }}/github-index
+          merge-multiple: false
+      - name: Publish complete non-latest release and verify every anonymous Range
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/map-tiles/publish_release.py finalize --build "$BUILD" --folder "$RUNNER_TEMP/github-index" --verified "$RUNNER_TEMP/verified" > offline_countries.json
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json
+          index = json.load(open("offline_countries.json"))
+          packs = index["countries"]
+          assert len(packs) == 254 and index["hosting"] == "github-release-proxy" and index["approvedBucket"] is None
+          print(f"Verified GitHub release: {len(packs)} countries, {sum(x['packBytes'] for x in packs.values())/1e9:.3f} GB. Separate reviewed activation index PR required.")
+          PY
+      - uses: actions/upload-artifact@v5
+        with:
+          name: offline_countries
+          path: offline_countries.json
+          overwrite: true
+          if-no-files-found: error
+
   index:
-    needs: draw
-    if: ${{ !cancelled() && !inputs.diagnose_only && needs.draw.result == 'success' }}
+    needs: [draw, draw-dry]
+    if: ${{ always() && !cancelled() && !inputs.diagnose_only && github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' && ((inputs.publish && inputs.hosting == 'gcs' && needs.draw.result == 'success') || (!inputs.publish && needs.draw-dry.result == 'success')) }}
     environment: map-tiles
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -206,7 +335,17 @@ jobs:
               assert set(packs)=={"MCO","SGP"} and index["baseUrl"] is None
               print("Two-country dry-run validated, no cloud credentials or uploads. This report is not an activation index.")
           PY
+      - name: Pin exact dry-run generator fingerprint
+        if: ${{ !inputs.publish }}
+        id: dry-fingerprint
+        run: |
+          set -euo pipefail
+          fingerprint="$(python3 scripts/map-tiles/publish_release.py fingerprint --build "$BUILD")"
+          [[ "$fingerprint" =~ ^[a-f0-9]{64}$ ]]
+          echo "value=$fingerprint" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v5
         with:
-          name: ${{ inputs.publish && 'offline_countries' || 'map-tiles-dry-run' }}
+          name: ${{ inputs.publish && 'offline_countries' || format('map-tiles-dry-run-{0}-{1}', inputs.build, steps.dry-fingerprint.outputs.value) }}
           path: offline_countries.json
+          overwrite: true
+          if-no-files-found: error

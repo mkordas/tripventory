@@ -96,6 +96,34 @@ class CountryProfileIntegrationTest {
     }
 
     @Test
+    fun `passport selection changes only latest settings and never evicts a saved passport`() {
+        val settings = "/api/v1/settings/traveller"
+        val passport = "$settings/passport"
+        fun stored() = mapper.readValue(call("GET", settings).body(),
+            io.tripventory.shared.countryprofile.TravellerSettingsDto::class.java)
+        // The first explicit passport does not accidentally discard migrated currency.
+        assertEquals(200, call("PUT", passport, """{"passport":"DE","legacyCurrency":"EUR"}""").statusCode())
+        assertEquals("EUR", stored().referenceCurrency)
+        assertEquals(listOf("DE"), stored().passportNationalities)
+
+        // A different preferences screen has written newer unrelated fields.
+        assertEquals(200, call("PUT", settings,
+            """{"referenceCurrency":"BDT","homeCountryKey":"POL","explicitCurrencyChosen":true,"droneOperator":true,"passportNationalities":["PL","DE","FR","IT","ES"]}""").statusCode())
+        assertEquals(200, call("PUT", passport, """{"passport":"DE","legacyCurrency":"EUR"}""").statusCode())
+        val latest = stored()
+        assertEquals("BDT", latest.referenceCurrency)
+        assertEquals("POL", latest.homeCountryKey)
+        assertTrue(latest.droneOperator && latest.explicitCurrencyChosen)
+        assertEquals(listOf("DE","PL","FR","IT","ES"), latest.passportNationalities)
+
+        assertEquals(409, call("PUT", passport, """{"passport":"GB"}""").statusCode())
+        assertEquals(latest, stored())
+        jdbc.update("UPDATE user_traveller_settings SET settings_json = ? WHERE user_id = ?", "{", demoUser)
+        assertEquals(409, call("PUT", passport, """{"passport":"PL"}""").statusCode())
+        assertEquals("{", jdbc.queryForObject("SELECT settings_json FROM user_traveller_settings WHERE user_id = ?", String::class.java, demoUser))
+    }
+
+    @Test
     fun `traveller settings checklist save and per-user reset work cleanly while keeping shared FX cache`() {
         // Seed shared FX cache row (must survive /__test/reset)
         jdbc.update(

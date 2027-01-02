@@ -116,6 +116,12 @@ internal fun CountryProfileScreen(
     }
     var reloadNonce by remember { mutableStateOf(0) }
 
+    val savePassport: suspend (String) -> Unit = { iso ->
+        // The server locks and changes only the passport preference. A
+        // contemporaneous settings write cannot be lost to a stale copy.
+        val saved = api.selectTravellerPassport(SelectTravellerPassportRequest(iso, legacyCurrency))
+        traveller = saved.migrateLegacyCurrency(legacyCurrency)
+    }
     LaunchedEffect(api, countryKey, reloadNonce, strings.language.code, legacyCurrency) {
         loading = true
         errorMsg = null
@@ -288,7 +294,7 @@ internal fun CountryProfileScreen(
 
                         if (landing) {
                             Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.TopCenter) {
-                                CountryLandingView(p, traveller, fxHint)
+                                CountryLandingView(p, traveller, savePassport, fxHint)
                             }
                         } else if (isWide) {
                             // Desktop editorial spread: 43% map & identity / 57% narrative
@@ -341,6 +347,7 @@ internal fun CountryProfileScreen(
                                         profile = p,
                                         section = activeSection,
                                         traveller = traveller,
+                                        savePassport = savePassport,
                                         fxHint = fxHint,
                                         onToggleChecklist = toggleCheck,
                                         collector = activeCollector,
@@ -391,6 +398,7 @@ internal fun CountryProfileScreen(
                                     profile = p,
                                     section = activeSection,
                                     traveller = traveller,
+                                    savePassport = savePassport,
                                     fxHint = fxHint,
                                     onToggleChecklist = toggleCheck,
                                     collector = activeCollector,
@@ -568,6 +576,7 @@ private fun CountryBodyContent(
     profile: CountryProfileDto,
     section: String,
     traveller: TravellerSettingsDto,
+    savePassport: suspend (String) -> Unit,
     fxHint: MentalFxHint?,
     onToggleChecklist: (String, Boolean) -> Unit,
     collector: CountryCollectorSlots?,
@@ -579,7 +588,7 @@ private fun CountryBodyContent(
         // Real visits replace the summary; it stays only while they are unavailable (offline).
         "my-story" -> if (collector != null) collector.story() else CountryStorySection(profile)
         else -> {
-            CountryEssentialsSection(profile, traveller, fxHint, onToggleChecklist)
+            CountryEssentialsSection(profile, traveller, savePassport, fxHint, onToggleChecklist)
             collector?.places?.invoke()
         }
     }
@@ -589,6 +598,7 @@ private fun CountryBodyContent(
 private fun CountryLandingView(
     profile: CountryProfileDto,
     traveller: TravellerSettingsDto,
+    savePassport: suspend (String) -> Unit,
     fxHint: MentalFxHint?,
 ) {
     val strings = LocalUiStrings.current
@@ -605,7 +615,7 @@ private fun CountryLandingView(
                 color = Color(0xFF879CF3),
             )
             if (profile.dataVersion == "offline") Text(strings.text("cp.guide.offline"))
-            CountryEssentialsSection(profile, traveller, fxHint, { _, _ -> }, arrival = true)
+            CountryEssentialsSection(profile, traveller, savePassport, fxHint, { _, _ -> }, arrival = true)
             EmergencyNumbersSummary(profile.essentials.emergency)
         }
     }

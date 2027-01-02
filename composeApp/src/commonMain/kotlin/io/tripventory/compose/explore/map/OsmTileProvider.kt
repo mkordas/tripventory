@@ -72,6 +72,9 @@ internal sealed interface TileFetchResult {
     /** HTTP 401/403/429, watermark or revocation: provider off for the session, `ATLAS` takes over. */
     data class Denied(val status: Int) : TileFetchResult
 
+    /** Own offline-map relay returned 503 with Retry-After. Keep tiles and await an explicit resume. */
+    data object RelayPaused : TileFetchResult
+
     /** Offline, DNS, 5xx, 404 or oversized body: retry later, `ATLAS` shows meanwhile. */
     data object Transient : TileFetchResult
 }

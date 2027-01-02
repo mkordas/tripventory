@@ -18,3 +18,6 @@ internal fun allowsAutomaticOfflineMaps(
 
 /** Phones prepare maps for upcoming flights by default. A browser keeps little and may be someone else's. */
 internal expect val offlineTripsByDefault: Boolean
+
+/** Browser relay I/O is allowed only from its exact production origin; native clients use the pinned HTTPS URL. */
+internal expect fun offlineMapRelayOriginAllowed(): Boolean

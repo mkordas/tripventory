@@ -1379,13 +1379,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
             if (clearVisible) clear.waitFor()
             else clear.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
             val more = page.locator("#overview-period-more")
-            more.scrollComposeInMainList(minimumStableMillis = 350L)
             assertThat(more).containsText(chipLabel)
             check(more.isEnabled()) { "Overview period chip is disabled" }
             val navTop = checkNotNull(page.locator("#main-bottom-navigation").boundingBox()).y
             val box = more.requireStablePaintedBounds(
                 browserBottomInset = checkNotNull(page.viewportSize()).height.toDouble() - navTop,
-                verticalInset = 0.0, minimumTargetHeight = 47.5, allowStableNotice = true,
+                verticalInset = 0.0, minimumTargetHeight = 47.5, allowStableNotice = true, reframeOnShift = true,
             )
             page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
             page.locator("#overview-period-sheet").waitFor()

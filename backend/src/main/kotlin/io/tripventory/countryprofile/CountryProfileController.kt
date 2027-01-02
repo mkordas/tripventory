@@ -2,6 +2,7 @@ package io.tripventory.countryprofile
 
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.shared.countryprofile.TravellerSettingsDto
+import io.tripventory.shared.countryprofile.SelectTravellerPassportRequest
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -72,6 +73,10 @@ class CountryProfileController(
     @PutMapping("/settings/traveller")
     fun putTravellerSettings(@RequestBody body: TravellerSettingsDto): TravellerSettingsDto =
         service.updateTravellerSettings(currentUser.requireUserId(), body)
+
+    @PutMapping("/settings/traveller/passport")
+    fun selectTravellerPassport(@RequestBody body: SelectTravellerPassportRequest): TravellerSettingsDto =
+        service.selectTravellerPassport(currentUser.requireUserId(), body)
 }
 
 data class ChecklistUpdateRequest(val completed: Boolean)

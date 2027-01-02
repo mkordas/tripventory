@@ -89,6 +89,7 @@ internal object FlightAirlineArtwork {
 
     suspend fun load(): Map<String, AirlineArtworkMark>? = lock.withLock {
         cached?.let { return@withLock it }
+        if (OfflineMode.disconnected.value) return@withLock null
         try {
             parseAirlineArtwork(readBundledResourceBytes(AIRLINE_ARTWORK_PACK).decodeToString()).also { cached = it }
         } catch (cancelled: CancellationException) {
