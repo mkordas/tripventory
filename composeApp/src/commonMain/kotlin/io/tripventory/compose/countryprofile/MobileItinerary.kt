@@ -50,7 +50,12 @@ internal fun SavedFlightOption.mobileDeparture() = flightTime(
     scheduledDepartureInstant, scheduledDepartureLocal, scheduledDepartureOffset, departureZone,
 )
 
-internal data class MobileFlightTime(val flight: SavedFlightOption, val departure: Instant?, val order: Instant?)
+internal data class MobileFlightTime(val flight: SavedFlightOption, val departure: Instant?, val order: Instant?) {
+    /** A contradictory timed leg cannot establish country coverage, even if its arrival looks plausible. */
+    fun arrivalForStay(): Instant? = flight.mobileArrival()?.takeIf { arrival ->
+        departure == null || departure < arrival
+    }
+}
 
 /** The timetable can position a corrupted actual time, but cannot certify a stay. */
 internal fun orderMobileFlights(flights: List<SavedFlightOption>): List<MobileFlightTime> {
@@ -84,7 +89,7 @@ internal fun mobileItinerary(directory: TravellerDirectory): List<MobileLeg> {
                     ?: return@mapIndexedNotNull null
                 runCatching {
                     val zone = flight.actualArrivalZone ?: flight.arrivalZone
-                    val arrival = flight.mobileArrival() ?: return@runCatching null
+                    val arrival = timed.arrivalForStay() ?: return@runCatching null
                     if (arrival < Clock.System.now()) return@runCatching null
                     val following = legs.getOrNull(i + 1)?.flight
                     // Different airports in the same country are a stay, never a sterile connection.
@@ -146,9 +151,13 @@ internal fun List<MobileLeg>.connectedJourney(
                 ?: prior.flight.destinationIata
             val end = prior.stop.endHour
             val start = leg.stop.startHour
+            val exactEnd = prior.stop.departureSecond
+            val exactStart = leg.stop.arrivalSecond
+            val chronological = if (exactEnd != null && exactStart != null) exactEnd <= exactStart
+                else end != null && start != null && end <= start + 1
             if (origin == null || airport == null || (prior.nextId != null && prior.nextId != leg.flight.id) ||
                 (!prior.groundTransfer && airport != leg.flight.originIata) ||
-                end == null || start == null || end > start + 1) {
+                !chronological) {
                 if (selected.isNotEmpty()) break
                 previous = null
             }

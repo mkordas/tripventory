@@ -80,6 +80,25 @@ class MobileItineraryTest {
             orderMobileFlights(listOf(connection, undated, inbound)).map { it.flight })
     }
 
+    @Test fun corruptedChronologyCannotEstablishOrExtendAStay() {
+        val flight = leg("KRK", "FRA", "DEU", 1, 3).flight.copy(
+            scheduledDepartureInstant = "2027-01-03T11:55:00Z", scheduledArrivalInstant = "2027-01-03T11:05:00Z")
+        assertEquals(null, orderMobileFlights(listOf(flight)).single().arrivalForStay())
+        val valid = flight.copy(scheduledArrivalInstant = "2027-01-03T12:55:00Z")
+        assertEquals(valid.mobileArrival(), orderMobileFlights(listOf(valid)).single().arrivalForStay())
+
+        val first = leg("KRK", "FRA", "DEU", 1, 12).let {
+            it.copy(stop = it.stop.copy(arrivalSecond = 3600, departureSecond = 11 * 3600 + 55 * 60))
+        }
+        val following = leg("FRA", "NRT", "JPN", 11, 24).let {
+            it.copy(stop = it.stop.copy(arrivalSecond = 11 * 3600 + 5 * 60, departureSecond = 24 * 3600))
+        }
+        // Earlier rounded hours tolerated this 50-minute overlap. Exact times must not.
+        assertEquals(listOf(first), listOf(first, following).connectedJourney())
+        val after = following.copy(stop = following.stop.copy(arrivalSecond = 11 * 3600 + 59 * 60))
+        assertEquals(listOf(first, after), listOf(first, after).connectedJourney())
+    }
+
     @Test fun actualOffsetWinsAcrossTheDateLine() {
         val scheduled = leg("LAX", "NRT", "JPN", 10, 25).flight.copy(
             scheduledArrivalInstant = "2027-01-01T15:15:00Z", arrivalZone = "Asia/Tokyo")
