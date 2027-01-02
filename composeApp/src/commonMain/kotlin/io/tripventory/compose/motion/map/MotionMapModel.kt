@@ -3,6 +3,7 @@ package io.tripventory.compose.motion.map
 import io.tripventory.compose.map.FlightRouteViewport
 import io.tripventory.compose.map.WorldMapProjection
 import io.tripventory.compose.map.WorldMapRing
+import io.tripventory.compose.map.framingRings
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.FlightRouteGeometry
 
@@ -175,7 +176,7 @@ internal object MotionMapModel {
     }
 
     private fun targetViewport(countries: List<MotionMapCountry>, byKey: Map<String, List<Int>>, rings: List<WorldMapRing>, w: Float, h: Float): FlightRouteViewport {
-        val used = countries.flatMap { byKey[it.key].orEmpty() }.map { rings[it] }
+        val used = countries.flatMap { country -> framingRings(byKey[country.key].orEmpty().map { rings[it] }) }
         val points = ArrayList<GeoCoordinate>()
         for (c in countries) if (byKey[c.key] == null) c.fallbackPoint?.let { points += it }
         if (used.isEmpty() && points.isEmpty()) return WORLD

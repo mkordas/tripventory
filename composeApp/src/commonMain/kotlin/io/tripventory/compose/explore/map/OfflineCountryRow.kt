@@ -37,6 +37,7 @@ import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiText
 import io.tripventory.compose.map.WorldMapRing
+import io.tripventory.compose.map.framingRings
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.min
@@ -198,13 +199,7 @@ internal fun countryOutline(rings: List<WorldMapRing>): List<List<Offset>> {
         val middle = (ring.minLon + ring.maxLon) / 2f
         return if (middle - centre > 180f) -360f else if (middle - centre < -180f) 360f else 0f
     }
-    val reach = maxOf(main.maxLon - main.minLon, main.maxLat - main.minLat) * 0.6f
-    val shown = rings.filter { ring ->
-        val by = shift(ring)
-        area(ring) > area(main) * 0.15f || ring.minLon + by < main.maxLon + reach && ring.maxLon + by > main.minLon - reach &&
-            ring.minLat < main.maxLat + reach && ring.maxLat > main.minLat - reach
-    }
-    val projected = shown.map { ring ->
+    val projected = framingRings(rings).map { ring ->
         List(ring.coordinates.size / 2) { i ->
             val lon = (ring.coordinates[i * 2] + shift(ring)).toDouble()
             Offset(((lon + 180.0) / 360.0).toFloat(), MapCameraState.latToMercatorY(ring.coordinates[i * 2 + 1].toDouble()).toFloat())

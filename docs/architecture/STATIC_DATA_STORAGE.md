@@ -41,4 +41,5 @@ Choose the lowest-complexity tier that fits the data shape and size:
   - No bulk data archives (`*.zip`, `*.gz`, `*.tar`, `*.pmtiles`, `*.sqlite`, `*.db`) or static data files > 512 KB committed under `src/`.
 - `UiStringsTest` validates every shipped `.properties` pack with `Utf8Properties.parseStrict` (no duplicate keys, 100% key coverage, valid `{0}` placeholders).
 - `WorldMapDataTest` validates the binary `world_territories.bin` header, decoding of all 270 territories and disputed-territory/enclave hit-testing.
+- `scripts/map/build-territories.py` rebuilds `world_territories.bin` from Natural Earth, simplifying each shared border once so neighbours stay closed. It runs by hand, never in a build or CI.
 - `CountryCategoryRulesTest` validates `country-classifications.properties` and `special-territory-rules.json` loading and attribution behavior.

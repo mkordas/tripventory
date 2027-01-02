@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextCountryProfile
 import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.framingRings
 import io.tripventory.shared.countryprofile.CountryProfileDto
 import kotlin.math.cos
 import kotlin.math.max
@@ -181,10 +182,11 @@ internal fun CountryProfileCartography(
                     }
                 } else {
                     // Country focus framing with antimeridian safety and coastal halo
-                    val minLon = targetRings.minOf { it.minLon }
-                    val maxLon = targetRings.maxOf { it.maxLon }
-                    val minLat = targetRings.minOf { it.minLat }
-                    val maxLat = targetRings.maxOf { it.maxLat }
+                    val framed = framingRings(targetRings)
+                    val minLon = framed.minOf { it.minLon }
+                    val maxLon = framed.maxOf { it.maxLon }
+                    val minLat = framed.minOf { it.minLat }
+                    val maxLat = framed.maxOf { it.maxLat }
                     val wrapsAntimeridian = (maxLon - minLon) > 240f
                     val midLatRad = ((minLat + maxLat) * 0.5) * kotlin.math.PI / 180.0
                     val cosLat = max(0.25, cos(midLatRad)).toFloat()

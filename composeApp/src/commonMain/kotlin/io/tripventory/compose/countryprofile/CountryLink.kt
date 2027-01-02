@@ -46,6 +46,7 @@ import io.tripventory.compose.CountryFlag
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextCountryProfile
 import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.framingRings
 import io.tripventory.shared.api.CountryItemDto
 import kotlin.math.cos
 import kotlin.math.max
@@ -170,10 +171,11 @@ internal fun CountryMiniSilhouette(
             drawCircle(color = accent.copy(alpha = 0.35f), radius = size.minDimension * 0.25f)
             return@Canvas
         }
-        val minLon = rings.minOf { it.minLon }
-        val maxLon = rings.maxOf { it.maxLon }
-        val minLat = rings.minOf { it.minLat }
-        val maxLat = rings.maxOf { it.maxLat }
+        val framed = framingRings(rings)
+        val minLon = framed.minOf { it.minLon }
+        val maxLon = framed.maxOf { it.maxLon }
+        val minLat = framed.minOf { it.minLat }
+        val maxLat = framed.maxOf { it.maxLat }
         val midLatRad = ((minLat + maxLat) * 0.5) * kotlin.math.PI / 180.0
         val cosLat = max(0.25, cos(midLatRad)).toFloat()
         val spanLon = max(0.05f, (maxLon - minLon) * cosLat)

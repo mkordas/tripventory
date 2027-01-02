@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import io.tripventory.compose.map.WorldMapProjection
 import io.tripventory.compose.map.nearbyIsland
 import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.framingRings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -64,6 +65,15 @@ class WorldMapDataTest {
         assertEquals("SMR", WorldMapData.countryAt(12.457, 43.942))
         assertEquals("LSO", WorldMapData.countryAt(28.23, -29.61))
         assertEquals("SGP", WorldMapData.countryAt(103.82, 1.35))
+    }
+
+    @Test
+    fun `no hole is left in disputed land and the far islands of a country are drawn`() {
+        assertEquals(setOf("ARG", "CHL"), WorldMapData.countriesAt(-73.35, -49.5).toSet())
+        assertEquals("ESP", WorldMapData.countryAt(-16.6, 28.3))
+        assertEquals("USA", WorldMapData.countryAt(-155.5, 19.6))
+        val spain = WorldMapData.rings.filter { it.countryKey == "ESP" }
+        assertTrue(framingRings(spain).all { it.minLat > 35f }, "the Canary Islands must not widen a view of Spain")
     }
 
     @Test

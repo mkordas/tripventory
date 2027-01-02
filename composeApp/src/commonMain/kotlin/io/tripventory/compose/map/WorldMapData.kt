@@ -30,6 +30,23 @@ internal data class WorldMapRing(
         get() = maxOf(maxLon - minLon, maxLat - minLat)
 }
 
+/**
+ * The rings of one territory that a view of it should fit: the largest one, other large ones and those close by.
+ * A far small island is still drawn, but must not shrink the mainland to a dot.
+ */
+internal fun framingRings(rings: List<WorldMapRing>): List<WorldMapRing> {
+    fun area(ring: WorldMapRing) = (ring.maxLon - ring.minLon) * (ring.maxLat - ring.minLat)
+    val main = rings.maxByOrNull(::area) ?: return emptyList()
+    val reach = main.spanDegrees * 0.25f + 1f
+    val centre = (main.minLon + main.maxLon) / 2f
+    return rings.filter { ring ->
+        val middle = (ring.minLon + ring.maxLon) / 2f
+        val by = if (middle - centre > 180f) -360f else if (middle - centre < -180f) 360f else 0f
+        area(ring) > area(main) * 0.15f || ring.minLon + by < main.maxLon + reach && ring.maxLon + by > main.minLon - reach &&
+            ring.minLat < main.maxLat + reach && ring.maxLat > main.minLat - reach
+    }
+}
+
 /** Retry one transient resource-loader miss; persistent missing assets and corrupt bytes still fail. */
 internal suspend fun readWorldMapAsset(read: suspend () -> ByteArray): ByteArray = try {
     read()

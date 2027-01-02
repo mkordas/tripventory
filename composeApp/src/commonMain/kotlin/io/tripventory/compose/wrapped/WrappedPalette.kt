@@ -21,7 +21,7 @@ internal object YearMapPalette {
     val light = brand
     val coast = Color(0xFF5D78AE)
     val graticule = Color(0xFF8FA6D6)
-    val land = Color(0xFF2C3E5E)
+    val land = Color(0xFF2B3D5D)
     val earlier = Color(0xFF526887)
     val earlierEdge = Color(0xFF8499B8)
     val returning = brand
