@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:tv834-first-edition-index": {
-      "owner": "dot-p0-1833-map-index",
-      "expectedHead": "e4fcf9b250376f3739fc7121eef2fb90e8be10f7",
-      "baseHead": "e4fcf9b250376f3739fc7121eef2fb90e8be10f7",
-      "leaseUntil": "2027-01-02T18:37:54.827Z"
-    }
-  }
+  "leases": {}
 }
