@@ -124,7 +124,7 @@ internal fun TimelineStudio(
         val language = UiLanguages.fromTag(locale)
         if (mark == null) mark = cancellableRunCatching { readBundledResourceBytes(YEAR_MAP_MARK).decodeToImageBitmap() }.getOrNull()
         cancellableRunCatching { UiStrings.ensureLoaded(language); TerritoryNames.ensureLoaded(language); TerritoryNames.ensureLoaded(UiLanguages.fromTag("en")) }
-        if (scenery == null) scenery = TimelineScenery(TimelineGlobe(desk.rings), TimelineModels.load())
+        if (scenery == null) scenery = TimelineScenery(TimelineGlobe.load(desk.rings), TimelineModels.load())
         words = TimelineWords(UiStrings(language), TimelinePlaceNames.load(language))
     }
     val spoken = words?.takeIf { it.strings.language.code == UiLanguages.fromTag(locale).code }

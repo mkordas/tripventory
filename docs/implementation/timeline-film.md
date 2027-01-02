@@ -34,6 +34,8 @@ One year is one glowing line on a globe with a running count of kilometres. It o
 
 - `TimelineJourneys` cuts the year into journeys: from leaving the surroundings of home until coming back. A journey over New Year belongs to the year that holds its middle. One that touches anything hidden is left out as a whole, because a gap would point at the hidden place.
 - `TimelinePlanner` shares out the time. Frequent places near home take a fifth of a second and have no name. Nearby journeys take about a second, and the eye stays still over them. Far and rare ones get the rest and a closer view.
+- Each far journey has one place, or up to four when there is time, to which the eye goes down until its roads fill the picture, at the lowest about 75 km wide. First the eye arrives, then the ride begins. The way back is short. The eye never rises or falls by more than about an eighth of its height between two pictures.
+- `TimelineRoads` draws every road around such a place once. The vehicle takes the way to the farthest point and on to the end, and the other roads light up from the crossings it passes. The kilometres stay those of everything that was driven. It does nothing when a place is hidden, because then the recorded points must not be moved.
 - Every change of transport changes the colour of the line. The model changes too when it stays for at least .6 s, because nobody can follow a shorter ride; frequent places have the light alone. A vehicle on the ground never leans, and its heading is smoothed over about half a second. Google does not name the aircraft, so its model follows the length of the flight and the page says so.
 - The plan counts thirtieths of a second and the film has two pictures for each: 60 s are 3600 and 90 s are 5400 pictures at 60 per second, 1080 × 1920, H.264 `yuv420p`, silent, with the index at the front and no place in the file. A year with few journeys makes a shorter film, and the page says so first.
 
@@ -58,6 +60,8 @@ Visits already in the account are left alone. Dates that disagree are shown and 
 
 ## Catalogue
 
-`files/timeline/places.tsv` and the seven `names-*.tsv` are an index of catalogue places, made by `scripts/timeline/places-index.py` from the sources in [Data sources](../legal/DATA_SOURCES.md). Borders are the outlines of the existing maps. `towns.tsv` comes from the same script and only gives names in the film: the larger town stands for its surroundings.
+`files/timeline/places.tsv` and the seven `names-*.tsv` are an index of catalogue places, made by `scripts/timeline/places-index.py` from the sources in [Data sources](../legal/DATA_SOURCES.md). Borders are the outlines of the existing maps. `towns.tsv` comes from the same script and only gives names and town lights in the film: the larger town stands for its surroundings.
+
+Close to the ground `TimelineGlobe` goes over from the plain outlines to the coasts and borders of `files/globe/coasts.bin`. Without that file the film is made from the plain outlines.
 
 `files/timeline/craft.bin` holds the 3D models, built by `scripts/craft/export-mesh.py` from the aircraft dimensions in `render-craft.py`. They are our own geometry without airline marks. `TimelineRaster` draws them with a depth for every point, so no part shows through another.

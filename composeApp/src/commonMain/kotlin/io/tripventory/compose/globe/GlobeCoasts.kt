@@ -67,7 +67,10 @@ internal class GlobeCoasts internal constructor(islands: List<FloatArray>, squar
             return WorldMapRing("", points, lon.min(), lon.max(), lat.min(), lat.max())
         }
 
-        internal fun decode(bytes: ByteArray): GlobeCoasts {
+        internal fun decode(bytes: ByteArray): GlobeCoasts = shapes(bytes).let { (islands, squares, borders) -> GlobeCoasts(islands, squares, borders) }
+
+        /** Islands, squares of land and borders, each a row of longitudes and latitudes. */
+        internal fun shapes(bytes: ByteArray): List<List<FloatArray>> {
             require(bytes.size > 10 && bytes.decodeToString(0, 4) == "TVC2") { "Not a file of coasts" }
             var at = 4
             fun byte() = bytes[at++].toInt() and 255
@@ -96,7 +99,7 @@ internal class GlobeCoasts internal constructor(islands: List<FloatArray>, squar
                     }
                 }
             }
-            return GlobeCoasts(list(), list(), list()).also { require(at == bytes.size) { "Unexpected data after the coasts" } }
+            return listOf(list(), list(), list()).also { require(at == bytes.size) { "Unexpected data after the coasts" } }
         }
 
         /** Cuts every corner twice (Chaikin): a coast of a dozen points reads as a coast and not as a polygon. */

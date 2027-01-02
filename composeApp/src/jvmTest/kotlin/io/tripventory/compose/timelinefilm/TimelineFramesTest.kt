@@ -31,7 +31,7 @@ class TimelineFramesTest {
         val english = UiLanguages.fromTag("en")
         UiStrings.ensureLoaded(english); TerritoryNames.ensureLoaded(english)
         val plan = checkNotNull(TimelineFilmHost.plan(TimelineFilmHost.read(null), TimelineEdits()))
-        val film = TimelineFilm(plan, TimelineWords(UiStrings(english), TimelinePlaceNames.load(english)), TimelineScenery(TimelineGlobe(WorldMapData.ensureLoaded()), TimelineModels.load()))
+        val film = TimelineFilm(plan, TimelineWords(UiStrings(english), TimelinePlaceNames.load(english)), TimelineScenery(TimelineGlobe.load(WorldMapData.ensureLoaded()), TimelineModels.load()))
         fun painter() = film.painter(TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 64), TravelFilmFrameSource.filmFonts(), null)
         fun pixels(draw: (Canvas) -> Unit) = IntArray(FILM_WIDTH * FILM_HEIGHT).also { out -> ImageBitmap(FILM_WIDTH, FILM_HEIGHT).also { draw(Canvas(it)) }.readPixels(out) }
         // No vehicle spins: it turns slowly for as long as it is seen.

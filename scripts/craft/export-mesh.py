@@ -253,19 +253,33 @@ def side_shape(m, outline, half, paint, glass=()):
             m.triangle([(s * half(c[1]), c[0], c[1]), (s * half(o[i][1]), *o[i]), (s * half(o[k][1]), *o[k])], paint, [np.array((s, 0, .15))] * 3)
 
 
+def loft(m, stations, paint, around=28, power=.62):
+    """A rounded body through stations (y, half width, bottom, top, half width at the top)."""
+    rows = []
+    for y, w, low, high, roof in stations:
+        row = []
+        for j in range(around):
+            a = 2 * math.pi * (j + .5) / around
+            s, c = math.sin(a), math.cos(a)
+            x = math.copysign(abs(s) ** power, s); h = .5 + .5 * math.copysign(abs(c) ** power, c)
+            row.append((x * (w + (roof - w) * h), y, low + (high - low) * h))
+        rows.append(row)
+    m.grid(rows, paint)
+
+
 def car():
-    """A family estate car of 4.6 m."""
+    """An electric saloon of 4.8 m: one smooth body, one dark roof of glass."""
     m = Model()
-    half = lambda z: .93 if z < .95 else .93 - (z - .95) * .36
-    side_shape(m, [(2.3, .35), (2.34, .62), (2.1, .86), (1.05, 1.0), (-2.2, 1.02), (-2.32, .8), (-2.28, .35)], half, "accent")
-    side_shape(m, [(1.05, .98), (.2, 1.5), (-.3, 1.56), (-1.6, 1.5), (-2.2, .98)], half, "glass", ("glass", "accent", "accent", "glass", "accent"))
-    m.box(0, -.72, 1.3, 1.6, 1.5, 1.58, "accent")
+    loft(m, [(2.42, .62, .34, .58, .56), (2.36, .78, .26, .70, .70), (2.15, .88, .2, .80, .78), (1.6, .94, .18, .91, .82), (.9, .95, .18, .99, .84), (0, .95, .18, 1.02, .86), (-1.0, .95, .18, 1.04, .86), (-1.8, .94, .2, 1.05, .82), (-2.2, .88, .26, 1.0, .76), (-2.38, .76, .36, .9, .68)], "white")
+    loft(m, [(1.28, .74, .9, .96, .70), (.85, .78, .9, 1.17, .66), (.3, .80, .9, 1.40, .62), (-.25, .81, .9, 1.47, .62), (-.9, .80, .9, 1.43, .61), (-1.5, .77, .9, 1.26, .62), (-2.02, .72, .9, 1.05, .66)], "glass")
+    # Painted frames keep the glass from being one dark lump.
     for s in (-1, 1):
-        for y in (1.42, -1.42):
-            m.wheel(s * .84, y, .34, .24); m.wheel(s * .9, y, .2, .16, "steel")
-        m.box(s * .68, 2.22, .36, .2, .62, .76, "light"); m.box(s * .74, -2.26, .28, .14, .7, .9, "red"); m.box(s * 1.02, .75, .2, .16, .98, 1.12, "accent")
-        for y in (.35, -.55, -1.3):
-            m.box(s * .8, y, .1, .07, 1.0, 1.44, "accent")
+        for y0, z0, y1, z1 in ((.95, 1.14, .3, 1.385), (.3, 1.385, -.25, 1.455), (-.25, 1.455, -.9, 1.415), (-.9, 1.415, -1.5, 1.245), (-1.5, 1.245, -1.95, 1.06)):
+            m.limb((s * .655, y0, z0), (s * .655, y1, z1), .03, .03, "steel", 6)
+        for y in (1.45, -1.45):
+            m.wheel(s * .86, y, .35, .2); m.wheel(s * .9, y, .23, .15, "steel")
+        m.box(s * .6, 2.33, .34, .12, .6, .67, "light"); m.box(s * 1.0, .82, .18, .14, .98, 1.08, "white")
+    m.box(0, -2.34, 1.3, .1, .82, .88, "red")
     return m
 
 

@@ -28,12 +28,18 @@ data class TimelineVector(val x: Double, val y: Double, val z: Double) {
 }
 
 /** One way in space and time. [start] and [end] are frames of the journey, not whole numbers. */
-class TimelineSpan(val trip: Int, val mode: TimelineMode?, val points: List<TimelineVector>, val epochs: LongArray, val km: Double, internal val center: TimelineVector, internal val size: Double, internal val minor: Boolean) {
+class TimelineSpan(val trip: Int, val mode: TimelineMode?, val points: List<TimelineVector>, val epochs: LongArray, val km: Double, internal val center: TimelineVector, internal val size: Double, internal val minor: Boolean, val sides: List<TimelineSide> = emptyList()) {
+    /** Frames at the end in which the light stands at a place worth seeing. */
+    internal var rest = 0.0
+    /** Frames at the start in which the eye goes down before the ride begins. */
+    internal var wait = 0.0
+    /** The eye goes down to the ground here. */
+    internal var chosen = false
     var start = 0.0; internal set
     var end = 0.0; internal set
     val plane: Boolean get() = mode == TimelineMode.FLIGHT
     /** A flight leaves and lands slowly. Roads go on into each other, so they keep their pace. */
-    internal fun eased(u: Double) = if (plane) u * .45 + u * u * (3 - 2 * u) * .55 else u
+    internal fun eased(u: Double) = if (plane) u * .2 + u * u * (3 - 2 * u) * .8 else u
     private val reach = DoubleArray(points.size).also { r -> for (i in 1 until r.size) r[i] = r[i - 1] + (points[i] - points[i - 1]).length }
     val length: Double get() = reach.last()
     /** The last point passed after the share [u] of the way. */
@@ -76,7 +82,7 @@ class TimelinePlan(
         val f = frame.coerceIn(0.0, spans.last().end - 1e-6)
         var a = 0; var b = spans.lastIndex
         while (a < b) { val m = (a + b) ushr 1; if (spans[m].end > f) b = m else a = m + 1 }
-        return a to spans[a].eased(((f - spans[a].start) / max(1e-6, spans[a].end - spans[a].start)).coerceIn(0.0, 1.0))
+        return a to spans[a].eased(((f - spans[a].start - spans[a].wait) / max(1e-6, spans[a].end - spans[a].rest - spans[a].wait - spans[a].start)).coerceIn(0.0, 1.0))
     }
     fun tip(frame: Double): TimelineVector = at(frame).let { (i, u) -> spans[i].at(u) }
     fun kilometres(frame: Double): Double = at(frame).let { (i, u) -> before[i] + u * spans[i].km }
@@ -84,6 +90,8 @@ class TimelinePlan(
     fun look(frame: Double): TimelineVector { val f = frame.coerceIn(0.0, looks.lastIndex.toDouble()); val k = min(f.toInt(), looks.size - 2); return (looks[k] * (1 - (f - k)) + looks[k + 1] * (f - k)).unit() }
     /** Height of the eye over the ground in radii of the earth. */
     fun height(frame: Double): Double { val f = frame.coerceIn(0.0, heights.lastIndex.toDouble()); val k = min(f.toInt(), heights.size - 2); return heights[k] * (1 - (f - k)) + heights[k + 1] * (f - k) }
+    /** The ride is over and only the eye moves on. */
+    fun arrived(frame: Double): Boolean = spans[at(frame).first].let { !it.plane && it.rest > 0 && frame > it.end - it.rest }
     fun carrier(frame: Double): TimelineCarrier = carriers.last { it.from <= frame || it === carriers.first() }
     /** Opening, every journey and the two last pictures, for the bar under the preview. */
     val chapters: List<Int> by lazy { listOf(HOOK + REWIND) + spans.indices.filter { it > 0 && spans[it].trip != spans[it - 1].trip && !journey.trips[spans[it].trip].often }.map { HOOK + REWIND + spans[it].start.toInt() } + finale }
@@ -93,15 +101,15 @@ class TimelinePlan(
         var h = -0x340d631b7bdddcdbL
         fun mix(v: Long) { h = (h xor v) * 0x100000001b3L }
         "$length$year$run$titles$labels$carriers".forEach { mix(it.code.toLong()) }
-        spans.forEach { s -> mix(s.start.toRawBits()); mix(s.km.toRawBits()); s.points.forEach { mix(it.x.toRawBits()); mix(it.y.toRawBits()) } }
+        spans.forEach { s -> mix(s.start.toRawBits()); mix(s.km.toRawBits()); s.points.forEach { mix(it.x.toRawBits()); mix(it.y.toRawBits()) }; s.sides.forEach { side -> side.points.forEach { mix(it.x.toRawBits()); mix(it.y.toRawBits()) } } }
         h.toULong().toString(16)
     }
 
     companion object {
-        const val HOOK = 69
-        const val REWIND = 27
-        const val FINALE = 99
-        const val END = 75
+        const val HOOK = 54
+        const val REWIND = 24
+        const val FINALE = 78
+        const val END = 60
         const val AROUND = 40_075.0
         const val MOON = 384_400.0
     }
@@ -113,7 +121,10 @@ object TimelinePlanner {
     private const val EARTH = 6_371.0
     private const val NAME = 12
     private const val SEEN = 18
-    private const val ROAD = 20.0
+    /** Heights are in radii of the earth: a picture about 75 km wide. */
+    private const val LOW = .019
+    private const val DIVE = .24
+    private const val PACE = 30.0
 
     fun plan(journey: TimelineJourney, length: TimelineLength): TimelinePlan? {
         val year = journey.year ?: return null
@@ -137,10 +148,13 @@ object TimelinePlanner {
         return TimelinePlan(length, year, kept, spans, run, titles(draft), labels(draft), carriers(draft), looks, heights)
     }
 
+    /** A flight, or a long way of which nobody knows how it was travelled: it is not a part of the roads at its end. */
+    private fun alone(mode: TimelineMode?, km: Double) = mode == TimelineMode.FLIGHT || mode == null && km > 300
+
     /** Points of a trip in space. A flight rises over the earth, the more the longer it is. */
     private fun spans(n: Int, trip: TimelineTrip, weights: MutableList<Double>, preserveRouteGeometry: Boolean): List<TimelineSpan> {
         val chunks = ArrayList<MutableList<TimelineWay>>()
-        for (w in trip.ways) { val last = chunks.lastOrNull(); if (w.mode != TimelineMode.FLIGHT && last != null && last[0].mode != TimelineMode.FLIGHT) last += w else chunks += mutableListOf(w) }
+        for (w in trip.ways) { val last = chunks.lastOrNull(); if (last != null && !alone(w.mode, w.km) && !alone(last[0].mode, last[0].km)) last += w else chunks += mutableListOf(w) }
         val first = trip.ways.first().let { TimelineVector.of(it.lats[0], it.lons[0]) }
         val out = ArrayList<TimelineSpan>(); val own = ArrayList<Double>()
         for (chunk in chunks) {
@@ -159,7 +173,8 @@ object TimelinePlanner {
                     preserveRouteGeometry -> w.lats.indices.map { TimelineVector.of(w.lats[it], w.lons[it]) } to w.epochs
                     else -> road(w, size)
                 }
-                out += TimelineSpan(n, w.mode, points, epochs, w.km, center, size, minor); own += max(1e-6, weight * w.km / km)
+                val roads = if (plane || preserveRouteGeometry || size <= 0) null else TimelineRoads.of(points, epochs, size * .022)
+                out += TimelineSpan(n, w.mode, roads?.points ?: points, roads?.epochs ?: epochs, w.km, center, size, minor, roads?.sides.orEmpty()); own += max(1e-6, weight * w.km / km)
             }
         }
         val total = own.sum(); val f = total.pow(.6) / total
@@ -222,7 +237,7 @@ object TimelinePlanner {
         val long = length == TimelineLength.LONG
         val sums = DoubleArray(trips.size).also { s -> spans.forEachIndexed { i, span -> s[span.trip] += weights[i] } }
         fun wide(t: TimelineTrip) = t.flown || t.reachKm > 600
-        val out = DoubleArray(trips.size) { i -> val t = trips[i]; if (t.often && !wide(t)) .2 * (if (long) 1.15 else 1.0) else if (!wide(t)) (.8 + .4 * min(1.0, t.reachKm / 600)) * (if (long) 1.25 else 1.0) else 0.0 }
+        val out = DoubleArray(trips.size) { i -> val t = trips[i]; if (t.often && !wide(t)) .2 * (if (long) 1.15 else 1.0) else if (!wide(t)) (.55 + .4 * min(1.0, t.reachKm / 600)) * (if (long) 1.25 else 1.0) else 0.0 }
         val far = trips.indices.filter { wide(trips[it]) }
         val near = out.sum()
         // Very many short trips become shorter together before they push the far ones out.
@@ -245,57 +260,98 @@ object TimelinePlanner {
         return out
     }
 
+    /** Rides over the ground without a flight between them, and every flight on its own. */
+    private fun legs(spans: List<TimelineSpan>, own: List<Int>): List<List<Int>> = buildList<MutableList<Int>> {
+        for (i in own) { val last = lastOrNull(); if (last != null && !spans[i].let { alone(it.mode, it.km) } && !spans[last[0]].let { alone(it.mode, it.km) }) last += i else add(mutableListOf(i)) }
+    }
+
     /**
-     * Frames of every span. A flight between two rides is long enough to be seen as one: a car must never seem to cross an
-     * ocean because the plane was there only for a blink.
+     * Frames of every span. Each far journey has one place, or a few when there is time, to which the eye goes down: there the
+     * film stays longest. The way there can be followed, the way back is short, and the drive to the airport at home is a blink.
      */
     private fun times(spans: List<TimelineSpan>, weights: List<Double>, frames: DoubleArray): DoubleArray {
         val out = DoubleArray(spans.size)
         for ((trip, own) in spans.indices.groupBy { spans[it].trip }) {
-            val all = frames[trip]
-            // Roads far away are what the journey was for, so the flights leave them enough time to come closer.
-            val roads = own.filter { !spans[it].plane }.groupBy { spans[it].center }.filterValues { r -> r.sumOf { spans[it].km } > 150 && own.any { spans[it].plane } }
-                .values.flatMap { r -> val km = r.sumOf { spans[it].km }; r.map { it to ROAD * spans[it].km / km } }.toMap()
-            val least = own.associateWith { i -> max(roads[i] ?: 0.0, when (spans[i].mode) { TimelineMode.FLIGHT -> if (spans[i].km > 1_000) 21.0 else 17.0; TimelineMode.FERRY, TimelineMode.TRAIN -> if (spans[i].km > 15) SEEN + 1.0 else 0.0; else -> 0.0 }) }
-            val k = min(1.0, all * .85 / max(1e-9, least.values.sum()))
+            val all = frames[trip]; val home = spans[own[0]].points[0]; val legs = legs(spans, own)
+            fun away(v: TimelineVector) = (v.unit() - home).length * EARTH
+            fun km(leg: List<Int>) = leg.sumOf { spans[it].km }
+            val far = own.any { spans[it].plane }
+            // A place is a ride far from home, or the end of a flight with no ride after it.
+            val places = if (!far) emptyList() else legs.indices.filter { l ->
+                val leg = legs[l]
+                if (spans[leg[0]].plane) l < legs.lastIndex && spans[legs[l + 1][0]].plane && away(spans[leg[0]].points.last()) > 300 else spans[leg[0]].mode != null && away(spans[leg[0]].center) > 300 && km(leg) > 12
+            }.sortedByDescending { l -> val leg = legs[l]; if (spans[leg[0]].plane) away(spans[leg[0]].points.last()) * 4 else away(spans[leg[0]].center) * km(leg).pow(.45) }.take((all / 95).toInt().coerceIn(1, 4))
+            val turn = places.maxOrNull() ?: legs.size
+            val least = HashMap<Int, Double>(); val weight = HashMap<Int, Double>()
+            legs.forEachIndexed { l, leg ->
+                val chosen = l in places; val back = l > turn
+                for (i in leg) {
+                    val s = spans[i]; val share = if (s.plane) 1.0 else s.length / max(1e-12, leg.sumOf { spans[it].length })
+                    s.chosen = chosen; s.rest = 0.0; s.wait = 0.0
+                    least[i] = if (s.plane) (if (back) 7.0 else if (s.km > 1_000) 12.0 else 9.0) + (if (chosen) 14.0 else 0.0) else if (chosen) 34 * share + (if (i == leg[0]) 15 else 0) else if (away(s.center) < 300 && far) 4 * share else if (km(leg) > 150) 6 * share else 0.0
+                    weight[i] = (if (s.plane) weights[i] else leg.sumOf { weights[it] } * share).coerceAtLeast(1e-9) * (if (chosen) 6.0 else if (back) .5 else if (far && !s.plane) .35 else 1.0)
+                }
+            }
+            // The first train and the first ferry are seen as such.
+            for (mode in listOf(TimelineMode.TRAIN, TimelineMode.FERRY)) own.filter { spans[it].mode == mode && spans[it].km > 15 }.maxByOrNull { spans[it].km }?.let { least[it] = max(least.getValue(it), SEEN + 1.0) }
+            val k = min(1.0, all * .92 / max(1e-9, least.values.sum()))
             val fixed = hashSetOf<Int>()
             while (true) {
-                val rest = all - fixed.sumOf { least.getValue(it) * k }; val sum = own.filter { it !in fixed }.sumOf { weights[it] }
-                for (i in own) out[i] = if (i in fixed) least.getValue(i) * k else rest * weights[i] / sum
+                val rest = all - fixed.sumOf { least.getValue(it) * k }; val sum = own.filter { it !in fixed }.sumOf { weight.getValue(it) }
+                for (i in own) out[i] = if (i in fixed) least.getValue(i) * k else rest * weight.getValue(i) / sum
                 if (!fixed.addAll(own.filter { it !in fixed && out[it] < least.getValue(it) * k - 1e-9 })) break
             }
+            for (i in own) if (spans[i].plane && spans[i].chosen) spans[i].rest = min(14.0, out[i] * .5)
+            for (l in places) legs[l].first().let { if (!spans[it].plane) spans[it].wait = min(13.0, out[it] * .6) }
+            for (l in places) legs[l].last().let { if (!spans[it].plane) spans[it].rest = min(5.0, out[it] * .2) }
         }
         return out
     }
 
+    /**
+     * The eye rises over a flight and goes down to the ground where the journey was. It never moves up or down faster than
+     * [DIVE], so in a short journey it does not come as low as in a long one, but it is always calm.
+     */
     private fun camera(plan: TimelinePlan): Pair<List<TimelineVector>, DoubleArray> {
         val n = plan.run + 2
         val homes = HashMap<Int, TimelineVector>()
         fun home(trip: Int) = homes.getOrPut(trip) { plan.spans.first { it.trip == trip }.points[0] }
-        val looks = Array(n) { TimelineVector(0.0, 0.0, 0.0) }; val logs = DoubleArray(n); val tips = Array(n) { looks[0] }
+        val looks = Array(n) { TimelineVector(0.0, 0.0, 0.0) }; val logs = DoubleArray(n) { Double.NaN }; val tips = Array(n) { looks[0] }
         for (f in 0 until n) {
             val (i, u) = plan.at(f.toDouble()); val s = plan.spans[i]; val z = s.at(u).unit(); tips[f] = z
             val trip = plan.journey.trips[s.trip]
             when {
                 // Around home the eye stands still over all those short ways instead of jumping after each of them.
-                !trip.flown && trip.reachKm < 600 -> { looks[f] = home(s.trip) * .6 + s.center * .4; logs[f] = ln(max(.17, 1.5 * s.size)) }
-                s.minor -> { looks[f] = z; logs[f] = if (f > 0) logs[f - 1] else ln(.4) }
-                s.plane && s.size >= .11 -> { looks[f] = z * .3 + s.center * .7; logs[f] = ln(min(2.2, .3 + 1.25 * s.size)) }
-                else -> { looks[f] = z * .25 + s.center * .75; logs[f] = ln((2.6 * s.size).coerceIn(.085, 1.3)) }
+                !trip.flown && trip.reachKm < 600 -> { looks[f] = home(s.trip) * .5 + s.center * .5; if (!trip.often) logs[f] = ln(max(.085, 1.1 * s.size)) }
+                s.plane -> { looks[f] = z * .6 + s.center * .4; if (u > .999 && s.chosen) { looks[f] = z; logs[f] = ln(LOW) } else if (u in .3..7e-1) logs[f] = ln((.1 + .85 * s.size).coerceIn(LOW, 1.9)) }
+                s.chosen || !trip.flown -> { looks[f] = z * .3 + s.center * .7; logs[f] = ln((2.0 * s.size).coerceIn(LOW, 1.2)) }
+                else -> looks[f] = z * .5 + s.center * .5
             }
         }
-        fun smooth(x: DoubleArray, sigma: Int): DoubleArray {
-            val r = sigma * 3; val k = DoubleArray(2 * r + 1) { exp(-.5 * ((it - r) / sigma.toDouble()).pow(2)) }; val sum = k.sum()
-            return DoubleArray(x.size) { f -> var v = 0.0; for (j in k.indices) v += k[j] * x[(f + j - r).coerceIn(0, x.lastIndex)]; v / sum }
+        // Where nothing asks for a height, it goes evenly from the one before to the one after.
+        var k = 0
+        while (k < n) {
+            if (!logs[k].isNaN()) { k++; continue }
+            var e = k; while (e < n && logs[e].isNaN()) e++
+            val a = if (k > 0) logs[k - 1] else if (e < n) logs[e] else ln(.5); val b = if (e < n) logs[e] else a
+            for (j in k until e) logs[j] = a + (b - a) * (j - k + 1) / (e - k + 1)
+            k = e
         }
-        val xs = smooth(DoubleArray(n) { looks[it].x }, 11); val ys = smooth(DoubleArray(n) { looks[it].y }, 11); val zs = smooth(DoubleArray(n) { looks[it].z }, 11)
+        fun smooth(x: DoubleArray, sigma: Int): DoubleArray {
+            val r = sigma * 3; val w = DoubleArray(2 * r + 1) { exp(-.5 * ((it - r) / sigma.toDouble()).pow(2)) }; val sum = w.sum()
+            return DoubleArray(x.size) { f -> var v = 0.0; for (j in w.indices) v += w[j] * x[(f + j - r).coerceIn(0, x.lastIndex)]; v / sum }
+        }
+        fun slow(x: DoubleArray) { for (f in 1 until n) x[f] = max(x[f], x[f - 1] - DIVE); for (f in n - 2 downTo 0) x[f] = max(x[f], x[f + 1] - DIVE) }
+        val xs = smooth(DoubleArray(n) { looks[it].x }, 4); val ys = smooth(DoubleArray(n) { looks[it].y }, 4); val zs = smooth(DoubleArray(n) { looks[it].z }, 4)
         val way = List(n) { TimelineVector(xs[it], ys[it], zs[it]).unit() }
-        var logs2 = smooth(logs, 15)
         // High enough to keep the light in the picture, and higher where the eye has to move fast.
-        val apart = DoubleArray(n) { (tips[it] - way[it]).length }
-        logs2 = smooth(DoubleArray(n) { f -> var most = 0.0; for (j in max(0, f - 10)..min(n - 1, f + 10)) most = max(most, apart[j]); max(logs2[f], ln(max(1e-4, min(3.6 * most, 2.9)))) }, 9)
-        repeat(3) { val now = logs2; logs2 = smooth(DoubleArray(n) { f -> max(now[f], ln(max(1e-4, min(90 * (if (f == 0) 0.0 else (way[f] - way[f - 1]).length), 3.0)))) }, 12) }
-        return way to DoubleArray(n) { exp(logs2[it]) }
+        for (f in 0 until n) {
+            val step = if (f == 0) 0.0 else (way[f] - way[f - 1]).length
+            logs[f] = max(logs[f], ln(max(1e-4, max(min(3.7 * (tips[f] - way[f]).length, 2.9), min(PACE * step, 2.9)))))
+        }
+        slow(logs)
+        val calm = smooth(logs, 4)
+        return way to DoubleArray(n) { exp(calm[it]) }
     }
 
     private fun frames(plan: TimelinePlan, trip: Int): IntRange {

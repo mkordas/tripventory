@@ -118,15 +118,22 @@ internal class TimelineFilmPainter(
             }
             for (k in 0..until) put(s.points[k], k == until && i != now)
             if (i == now) put(s.at(share), true)
+            for (side in s.sides) {
+                val part = if (i < now) 1.0 else ((share - side.from) / (side.to - side.from)).coerceIn(0.0, 1.0)
+                if (part <= 0) continue
+                on = false; val n = part * side.points.lastIndex
+                for (k in 0..n.toInt()) put(side.points[k], k == side.points.lastIndex)
+                if (n < side.points.lastIndex) n.toInt().let { k -> put(side.points[k] + (side.points[k + 1] - side.points[k]) * (n - k), true) }
+            }
             if (own) fresh += Triple(path, s.mode, now - i)
         }
         fun glow(path: Path, color: Color, alpha: Float, width: Float, effect: PathEffect? = null) = drawPath(path, color.copy(alpha = (alpha * dim).coerceIn(0f, 1f)), style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = effect), blendMode = BlendMode.Screen)
         glow(old, P.returning, .05f + .05f * bright, 15f); glow(old, P.returning, .09f + .09f * bright, 8f); glow(old, OLD, .5f + .32f * bright, 2.2f + .5f * bright)
         for ((path, mode, age) in fresh) {
             val k = 1 - age / 14f; val color = color(mode); val dash = DASH[mode]
-            glow(path, color, .07f * k, 34f); glow(path, color, .12f * k, 22f); glow(path, color, .22f * k, 12f)
+            glow(path, color, .06f * k, 27f); glow(path, color, .11f * k, 16f); glow(path, color, .24f * k, 8.5f)
             if (dash != null) glow(path, color, .35f * k, 2f)
-            glow(path, color, k, if (dash != null) 5.5f else 4.6f, dash?.let { PathEffect.dashPathEffect(it) })
+            glow(path, color, k, if (dash != null) 4.6f else 3.7f, dash?.let { PathEffect.dashPathEffect(it) })
         }
     }
 
@@ -166,7 +173,7 @@ internal class TimelineFilmPainter(
             }
             val clear = DoubleArray(n) { i ->
                 val turn = (max(0, i - 1)..min(n - 1, i + 1)).maxOf { abs(angle[min(n - 1, it + 1)] - angle[max(0, it - 1)]) / 2 }
-                if (c.mode == TimelineMode.FLIGHT) 1.0 else ease((sure[i] - .08) / .16) * (1 - ease((turn - TURN) / TURN))
+                if (c.mode == TimelineMode.FLIGHT) 1.0 else (if (plan.arrived((c.from + i).toDouble())) 0.0 else 1.0) * ease((sure[i] - .08) / .16) * (1 - ease((turn - TURN) / TURN))
             }
             var k = 0
             while (k < n) { var e = k; while (e < n && clear[e] > .2) e++; if (e - k < SHORTEST && c.mode != TimelineMode.FLIGHT) clear.fill(0.0, k, e); k = e + 1 }
@@ -187,7 +194,7 @@ internal class TimelineFilmPainter(
         if (mode == null) { light(at, .8f, .8f); return }
         fun between(of: DoubleArray, f: Double): Double { val x = f.coerceIn(carrier.from.toDouble(), carrier.to - 1.0); val k = x.toInt(); return of[k] + (of[min(k + 1, carrier.to - 1)] - of[k]) * (x - k) }
         val seen = between(rides.seen, f).toFloat()
-        light(at, .8f + .55f * seen, .8f - .25f * seen)
+        light(at, .8f, .8f - .3f * seen)
         // Only an aircraft leans into its turn. Everything else stands on the ground.
         val lean = if (mode == TimelineMode.FLIGHT) ((between(rides.heading, f + 3) - between(rides.heading, f - 3)) * .8).coerceIn(-.3, .3) else 0.0
         if (seen > .01f) with(board) { drawRide(mode, carrier.km, at, between(rides.heading, f), lean, seen, .9f + .1f * seen) }
@@ -204,16 +211,17 @@ internal class TimelineFilmPainter(
     private fun DrawScope.hud(f: Double) {
         val eye = eye(f, false)
         shade()
-        ride(f, eye)
         var held = Float.NaN
         for (label in plan.labels) {
             if (f < label.from || f > label.to || !eye.sees(label.at * 1.001)) continue
             val at = eye.project(label.at); val alpha = (min(1.0, (f - label.from + 1) / 4) * min(1.0, (label.to - f + 1) / 7)).toFloat()
             if (at.x !in 40f..1_020f || at.y !in 520f..1_220f || abs(at.y - held) < 56f) continue
             held = at.y
-            drawCircle(P.type.copy(alpha = alpha), 6f, at)
+            drawCircle(P.type.copy(alpha = alpha), 5f, at)
             with(type) { text(words.place(label.town), 46f, FontWeight.Bold, P.type, 600f).let { shadowed(it.size.width.toFloat(), at, alpha) { x, y, a, c -> put(text(words.place(label.town), 46f, FontWeight.Bold, c, 600f), x, y, a) } } }
         }
+        // Whoever travels drives over the places, not under them.
+        ride(f, eye)
         with(type) { center(text(words.month(plan.month(f)), 46f, FontWeight.Bold, P.returningEdge, FilmType.WIDTH), 300f, .95f) }
         for (t in plan.titles) if (f >= t.from - 1 && f <= t.to + 1) title(t, min(ease((f - t.from + 1) / 3), if (t.to < plan.run) 1 - ease((f - t.to + 3) / 3) else 1.0).toFloat())
         number(plan.kilometres(f), 1_400f, 1f)

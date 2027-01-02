@@ -9,8 +9,8 @@ import kotlin.math.log10
 class TimelineTown(val id: String, val lat: Double, val lon: Double, val people: Int)
 
 /** Towns of the whole world, thinned so that a name stands for its surroundings. Only for words in the film: nothing is counted with it. */
-class TimelineTowns(towns: List<TimelineTown>) {
-    private val cells = towns.groupBy { cell(floor(it.lat).toInt(), floor(it.lon).toInt()) }
+class TimelineTowns(val all: List<TimelineTown>) {
+    private val cells = all.groupBy { cell(floor(it.lat).toInt(), floor(it.lon).toInt()) }
 
     /** The town people would name for a position: a large one a little farther away wins over the village next door. */
     fun near(lat: Double, lon: Double, km: Double = 40.0): TimelineTown? {

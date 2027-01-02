@@ -77,6 +77,26 @@ class TimelineFilmPlanTest {
         }
     }
 
+    /** A day of driving around a far place fills the picture. From as high as the flight it would be a car twitching on a dot. */
+    @Test fun theEyeGoesDownToTheRoadsOfAFarPlace() {
+        fun way(mode: TimelineMode, hour: Int, km: Double, vararg p: Pair<Double, Double>) = TimelineWay(mode, DoubleArray(p.size) { p[it].first }, DoubleArray(p.size) { p[it].second }, LongArray(p.size) { at(3, 10, hour) + it * 600 }, km)
+        val near = 45.0 to 5.0; val far = 45.0 to 35.0; val end = 45.2 to 35.2
+        val loops = Array(13) { if (it % 2 == 0) far else end }
+        val trip = TimelineTrip("far", TimelineMoment(at(3, 10, 6)), TimelineMoment(at(3, 10, 22)),
+            listOf(way(TimelineMode.FLIGHT, 6, 2_350.0, near, far), way(TimelineMode.CAR, 10, 325.0, *loops), way(TimelineMode.FLIGHT, 18, 2_350.0, far, near)), 2_350.0, false, emptyList(), null, emptyList())
+        for (length in TimelineLength.entries) {
+            val plan = assertNotNull(TimelinePlanner.plan(TimelineJourney(2026, listOf(trip), listOf(trip), false), length))
+            val drive = plan.spans.single { it.mode == TimelineMode.CAR }
+            val frames = drive.start.toInt()..drive.end.toInt()
+            // The road is about 27 km long: from .05 radii of the earth the picture is about 200 km wide.
+            assertTrue(frames.minOf { plan.height(it.toDouble()) } < .05); assertTrue(frames.count() > 40)
+            assertTrue((1 until plan.run).maxOf { plan.height(it.toDouble()) } > .3)
+            // The same road is driven there and back once, and the kilometres stay those of the whole day.
+            assertTrue(drive.length * 6_371 < 70); assertEquals(5_025.0, plan.km, 1.0)
+            for (f in 1 until plan.run) assertTrue(abs(kotlin.math.ln(plan.height(f.toDouble()) / plan.height(f - 1.0))) < .26)
+        }
+    }
+
     @Test fun redactedRoadRetainsOriginalCornerAndRejectsBridgingHiddenZone() {
         val points = doubleArrayOf(0.0, 0.0, 1.0)
         val longitudes = doubleArrayOf(0.0, 1.0, 1.0)

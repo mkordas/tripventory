@@ -42,10 +42,11 @@ internal class TimelineModels private constructor(private val models: Map<String
             val side = size * ROOM
             solid(raster, model, heading, bank, if (person) 34.0 else 50.0, size / side, if (mode == TimelineMode.FLIGHT) .22 else .08)
             sheet.replacePixels(raster.picture())
-            val lift = if (mode == TimelineMode.FLIGHT) 0f else size * .1f; val fall = if (mode == TimelineMode.FLIGHT) 20f else 3f
+            val lift = if (mode == TimelineMode.FLIGHT) 0f else size * .1f; val fall = if (mode == TimelineMode.FLIGHT) 14f else 2f
             // Between whole pixels too, or a slow ride would tremble.
             fun put(x: Float, y: Float, alpha: Float, tint: ColorFilter?) = withTransform({ translate(x - side / 2, y - side / 2); scale(side / SHEET, side / SHEET, Offset.Zero) }) { drawImage(sheet, IntOffset.Zero, IntSize(SHEET, SHEET), alpha = alpha, colorFilter = tint, filterQuality = FilterQuality.Medium) }
-            for (i in 1..3) put(at.x + fall * .9f + i, at.y + fall + 2f * i - lift, .15f * alpha, SHADE)
+// A soft shadow, wider than the model.
+            for (i in 0 until 10) { val a = i * PI / 5; val r = if (i % 2 == 0) 5f else 2.5f; put(at.x + fall * .9f + r * cos(a).toFloat(), at.y + fall + 2f - lift + r * sin(a).toFloat(), .065f * alpha, SHADE) }
             put(at.x, at.y - lift, alpha, null)
         }
     }
@@ -87,8 +88,8 @@ internal class TimelineModels private constructor(private val models: Map<String
         private const val LAMP = 11
         private val SHADE = ColorFilter.tint(YearMapPalette.ink)
         /** Length of a model in a picture 1080 wide. People are smaller than aircraft, but not as small as in life. */
-        private val SIZES = mapOf("dhc6" to 128f, "atr72" to 150f, "b737" to 164f, "a320" to 170f, "a330" to 196f, "b787" to 206f, "a350" to 214f,
-            "car" to 122f, "bus" to 128f, "train" to 176f, "ferry" to 140f, "walk" to 112f, "bike" to 108f, "ski" to 108f)
+private val SIZES = mapOf("dhc6" to 84f, "atr72" to 96f, "b737" to 106f, "a320" to 110f, "a330" to 126f, "b787" to 132f, "a350" to 138f,
+            "car" to 74f, "bus" to 84f, "train" to 120f, "ferry" to 96f, "walk" to 72f, "bike" to 70f, "ski" to 70f)
         /** In the order of the script: white, wing, edge, accent, glass, dark, red, green, skin, jacket, orange, light, steel, tyre, blades. */
         private val PAINT = listOf(Color(0xFFEEF2FC), Color(0xFFB0BCD6), Color(0xFFE2EAF8), YearMapPalette.returning, Color(0xFF161E3A), Color(0xFF28304A), Color(0xFFF04646), Color(0xFF46E682),
             Color(0xFFECBC9C), YearMapPalette.milestone, Color(0xFFFF8A4A), Color(0xFFFFF6D6), Color(0xFF96A2BE), Color(0xFF1E2232), Color(0xFFC8D6FF))

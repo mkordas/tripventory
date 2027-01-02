@@ -75,7 +75,7 @@ internal class TimelineFilmHost(private val encoder: MotionLocalEncoder) {
 
 internal class TimelineFrames(val plan: TimelinePlan, language: UiLanguage, private val width: Int = FILM_WIDTH, workers: Int = Runtime.getRuntime().availableProcessors()) : FilmFrames {
     private val height = width * 16 / 9
-    private val scenery = runBlocking { registerCompose(); UiStrings.ensureLoaded(language); TerritoryNames.ensureLoaded(language); TimelineScenery(TimelineGlobe(WorldMapData.ensureLoaded()), TimelineModels.load()) }
+    private val scenery = runBlocking { registerCompose(); UiStrings.ensureLoaded(language); TerritoryNames.ensureLoaded(language); TimelineScenery(TimelineGlobe.load(WorldMapData.ensureLoaded()), TimelineModels.load()) }
     val words = TimelineWords(UiStrings(language), runBlocking { TimelinePlaceNames.load(language) })
     private val workers = workers.coerceIn(1, 8)
     private val pool = Executors.newFixedThreadPool(this.workers) { Thread(it, "timeline-film").apply { isDaemon = true } }
