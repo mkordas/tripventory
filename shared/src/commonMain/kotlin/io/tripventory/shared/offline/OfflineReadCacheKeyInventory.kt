@@ -1,5 +1,8 @@
 package io.tripventory.shared.offline
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+
 /** Complete, ordered set of cache records retired at account cleanup. Keep the public companion API unchanged. */
 internal fun offlineReadCacheKeyInventory(regionalCollectionKey: String): List<String> = listOf(
     OfflineReadCache.KEY_PRIVATE_READ_DENIALS,
@@ -23,6 +26,7 @@ internal fun offlineReadCacheKeyInventory(regionalCollectionKey: String): List<S
     OfflineReadCache.KEY_VISITS,
     OfflineReadCache.KEY_VISIT_TIMELINE,
     OfflineReadCache.KEY_ON_THIS_DAY,
+    OfflineReadCache.KEY_MARGIN_NOTE_DAY,
     OfflineReadCache.KEY_COLLECTIONS,
     regionalCollectionKey,
     OfflineReadCache.KEY_ROAD_TRIPS,
@@ -41,3 +45,23 @@ internal fun offlineReadCacheKeyInventory(regionalCollectionKey: String): List<S
     OfflineReadCache.KEY_EXPERIENCE_INTERESTS,
     OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS,
 )
+
+internal fun recordRecoveryScopes(): Set<String> = setOf(
+    OfflineReadCache.KEY_TOP_SIGHTS,
+    OfflineReadCache.KEY_ROAD_TRIPS,
+    OfflineReadCache.KEY_OBSERVED_ELEVATIONS,
+    OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS,
+    OfflineReadCache.KEY_RAREST_FINDS,
+    OfflineReadCache.KEY_ON_THIS_DAY,
+)
+
+/** A confirmed page must durably replace any denied anniversary snapshot before its marker is cleared. */
+suspend fun OfflineReadCache.grantOnThisDay(attempt: Long, fresh: io.tripventory.shared.api.OnThisDayPageDto, current: () -> Boolean): Boolean =
+    grantRecordSource(OfflineReadCache.KEY_ON_THIS_DAY, attempt, io.tripventory.shared.api.OnThisDayPageDto.serializer(), fresh, current)
+
+/** Content invalidation is independent of the authorization attempt. A real late refusal still belongs to the owner. */
+const val ON_THIS_DAY_CONTENT_SCOPE = "on-this-day-content"
+
+internal fun MutableStateFlow<PrivateReadRevocations>.retireOnThisDayContent(revision: Long) {
+    update { it.copy(scopes = it.scopes + (ON_THIS_DAY_CONTENT_SCOPE to revision)) }
+}

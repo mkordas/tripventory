@@ -283,7 +283,8 @@ class OfflineReadCache(
     suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto, stillCurrent: () -> Boolean): Boolean =
         grantRecordSource(KEY_RAREST_FINDS, attempt, RarestFindsCacheDto.serializer(), fresh, stillCurrent)
 
-    private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T, stillCurrent: () -> Boolean = { true }): Boolean {
+    internal suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T, stillCurrent: () -> Boolean = { true }): Boolean {
+        require(key in RECORD_RECOVERY_SCOPES)
         val epoch = cacheEpoch
         currentCoroutineContext().ensureActive()
         if (!stillCurrent() || cacheEpoch != epoch || !currentPrivateRead(key, attempt)) return false
@@ -964,6 +965,7 @@ class OfflineReadCache(
     }
 
     fun remove(key: String) {
+        if (key == KEY_ON_THIS_DAY) _privateReadRevocations.retireOnThisDayContent(++readSequence)
         if (key == KEY_FLIGHT_PACKS) {
             flightPackPersistence.retire()
             return
@@ -1056,6 +1058,7 @@ class OfflineReadCache(
         const val KEY_VISITS = "visits"
         const val KEY_VISIT_TIMELINE = "visit_timeline"
         const val KEY_ON_THIS_DAY = "on_this_day"
+        const val KEY_MARGIN_NOTE_DAY = "margin_note_day"
         // The same account can have multiple cache handles. Keep only active request identities.
         private val regionalPublication = Mutex()
         private val regionalReads = MutableStateFlow<Map<String, Any>>(emptyMap())
@@ -1081,7 +1084,7 @@ class OfflineReadCache(
         private val MAPPA_EVIDENCE_SCOPES = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_FLIGHT_BRIEFING_HISTORY_SCOPE, KEY_VISITS, KEY_VISIT_TIMELINE,
             KEY_COUNTRIES_PROGRESS, KEY_ROAD_TRIPS) + MAPPA_OWN_SCOPES
 
-        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS, KEY_RAREST_FINDS)
+        private val RECORD_RECOVERY_SCOPES = recordRecoveryScopes()
         private val WORLDMARK_EVIDENCE_SCOPES = FLIGHT_RECOVERY_SCOPES + setOf(KEY_VISITS, KEY_VISIT_TIMELINE,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_ROAD_TRIPS)
 

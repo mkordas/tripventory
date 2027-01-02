@@ -1,0 +1,11 @@
+{
+  "checkpoints": [
+    ["overview-margin-note-wide", "desktop"],
+    ["overview-margin-note-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/**/MarginNote*.kt",
+    "composeApp/src/**/marginnote/**",
+    "e2eTest/src/**/OverviewWebE2ETest.kt"
+  ]
+}

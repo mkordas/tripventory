@@ -54,6 +54,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.io.IOException
 
 interface FlightApi {
+    /** A dedicated read adapter; unsupported or mismatched login fails closed. */
+    fun forMarginNoteLogin(ownerMatches: (AccessTokenProvider?) -> Boolean, tokens: AccessTokenProvider): FlightApi? = null
     suspend fun searchAirports(query: String): List<AirportDto>
     /** Downloads the offline airport snapshot; sends [knownVersion] as If-None-Match and maps 304 to NotModified. */
     suspend fun airportSnapshot(knownVersion: String?): AirportSnapshotFetch =
@@ -555,6 +557,9 @@ class KtorFlightApi(
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
     }
 
+
+    override fun forMarginNoteLogin(ownerMatches: (AccessTokenProvider?) -> Boolean, tokens: AccessTokenProvider): FlightApi? =
+        if (ownerMatches(accessTokens)) KtorFlightApi(http, baseUrl, tokens, languageTag) else null
 
     companion object {
         fun create(accessTokens: AccessTokenProvider? = null, languageTag: String = platformLanguageTag()): KtorFlightApi {

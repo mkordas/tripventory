@@ -213,7 +213,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
         }
         if (!wrapExpanded) {
             OnThisDaySection(api, readCache, onOpenMemory, memory,
-                refreshKey = attempt, showIndependentFailure = state.loaded, featured = true)
+                refreshKey = attempt, refreshCurrent = { attempt }, showIndependentFailure = state.loaded, featured = true)
         }
         if (state.eras.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("logbook-eras"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

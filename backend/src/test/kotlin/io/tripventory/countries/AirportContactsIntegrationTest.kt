@@ -70,6 +70,13 @@ class AirportContactsIntegrationTest {
         assertNull(page.items.singleOrNull { it.isoAlpha2 == "PL" }, "Poland is collected by its counted stay")
         assertNull(page.items.singleOrNull { it.isoAlpha2 == "FR" }, "France is collected by its counted stay")
         assertEquals(0, page.unresolved.contacts)
+        val selected = countries.airportContacts(userId, "en", page = 0, size = 1, preferredUnitId = germany.unitId)
+        assertEquals(listOf(germany), selected.items)
+        assertEquals(page.totalCount, selected.totalCount)
+        val absent = countries.airportContacts(userId, "en", page = 0, size = 1,
+            preferredUnitId = UUID.fromString("00000000-0000-4000-8000-000000000001"))
+        assertEquals(page.items.take(1), absent.items)
+        assertEquals(page.totalCount, absent.totalCount)
     }
 
     @Test

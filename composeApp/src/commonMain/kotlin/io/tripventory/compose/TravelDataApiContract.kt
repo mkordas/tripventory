@@ -125,6 +125,8 @@ interface TravelDataApi {
 
     /** Private import surface bound to the exact login that owned a boarding pass; unsupported adapters fail closed. */
     fun forBoardingPassLogin(generation: GoogleLoginGeneration): TravelDataApi? = null
+    /** Optional card read adapter. The already-authenticated owner and every token acquisition are fenced. */
+    fun forMarginNoteLogin(ownerMatches: (AccessTokenProvider?) -> Boolean, tokens: AccessTokenProvider): TravelDataApi? = null
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
     suspend fun getFlightCsvPreview(batchId: String): CsvImportPreviewDto
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
@@ -165,6 +167,9 @@ interface TravelDataApi {
     /** One page of countries touched only through airports and not collected (TV-340). */
     suspend fun airportContacts(page: Int = 0, size: Int = 50): AirportContactPageDto =
         AirportContactPageDto(emptyList(), page, size, 0, AirportContactUnresolvedDto(0, emptyList()))
+    /** Prefer one exact canonical airport-only unit if still eligible, else return the current first unit. */
+    suspend fun airportContact(unitId: String): AirportContactPageDto =
+        AirportContactPageDto(emptyList(), 0, 1, 0, AirportContactUnresolvedDto(0, emptyList()))
     /** One page of a set's members; [filter] is `ALL`, `COLLECTED` or `MISSING` (TV-327). */
     suspend fun setMembersPage(collectionId: String, filter: String, cursor: String? = null, limit: Int = 24): SetMemberPageDto = SetMemberPageDto()
     /** Owner-scoped batch evidence explaining visible collected members (TV-334). */

@@ -4,6 +4,7 @@ import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.countries.application.CountryReasonsService
 import io.tripventory.identity.CurrentUserProvider
 import jakarta.validation.Valid
+import java.util.UUID
 import jakarta.validation.constraints.Size
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PutMapping
@@ -34,8 +35,9 @@ class CountryController(
     fun airportContacts(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int,
-        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ) = catalog.airportContacts(currentUser.requireUserId(), acceptLanguage, page, size)
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
+        @RequestParam(required = false) preferredUnitId: UUID? = null,
+    ) = catalog.airportContacts(currentUser.requireUserId(), acceptLanguage, page, size, preferredUnitId)
 
     @PutMapping("/preferences")
     fun updatePreferences(

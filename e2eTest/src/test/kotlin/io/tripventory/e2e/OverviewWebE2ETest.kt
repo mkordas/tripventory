@@ -1959,4 +1959,57 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(overviewUrl, page.url(), "Collected landmarks name the place without leaving Overview")
         captureEvidence("overview-collected-emblem-wide-dark")
     }
+
+    @Test
+    @Tag("smoke")
+    fun `overview shows one margin note and hides it after not today`() = withFailureArtifact {
+        page.clock().setFixedTime("2027-01-02T12:00:00Z")
+        val prior = java.time.LocalDate.of(2023, 1, 2)
+        seedManualFlight("LH1363", "KRK", "FRA", "${prior}T08:00", "${prior}T09:40")
+        page.navigate("$webBaseUrl/#/overview")
+        val card = page.locator("#margin-note-card")
+        card.waitFor()
+        card.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page.locator("#margin-note-sentence")).containsText("KRK")
+        assertThat(page.locator("#margin-note-sentence")).containsText("FRA")
+        captureEvidence("overview-margin-note-wide")
+        page.locator("#margin-note-action").clickComposeInMainList()
+        page.waitForCondition { page.url().contains("#/trips?view=logbook") }
+        page.navigate("$webBaseUrl/#/overview")
+        card.waitFor()
+        page.locator("#margin-note-dismiss").clickComposeInMainList()
+        assertThat(card).hasCount(0)
+        page.reload()
+        page.locator("#overview-stats").waitFor()
+        assertThat(page.locator("#margin-note-card")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone overview keeps the margin note above navigation`() = withFailureArtifact {
+        page.clock().setFixedTime("2027-01-02T12:00:00Z")
+        val prior = java.time.LocalDate.of(2023, 1, 2)
+        seedManualFlight("LH1363", "KRK", "FRA", "${prior}T08:00", "${prior}T09:40")
+        page.setViewportSize(390, 844)
+        page.navigate("$webBaseUrl/#/overview")
+        val card = page.locator("#margin-note-card")
+        card.waitFor()
+        val dock = page.locator("#main-bottom-navigation")
+        val inset = requireNotNull(page.viewportSize()).height - requireNotNull(dock.boundingBox()).y + 8.0
+        card.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L, minimumTargetHeight = 120.0)
+        val bounds = requireNotNull(card.boundingBox())
+        val nav = requireNotNull(dock.boundingBox())
+        val list = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        assertTrue(bounds.y >= list.y + 8.0 && bounds.y + bounds.height <= list.y + list.height - 8.0)
+        for (selector in listOf("#margin-note-sentence", "#margin-note-evidence", "#margin-note-action", "#margin-note-dismiss")) {
+            val child = requireNotNull(page.locator(selector).boundingBox())
+            assertTrue(child.height > 0 && child.y >= bounds.y && child.y + child.height <= bounds.y + bounds.height)
+        }
+        assertThat(page.locator("#margin-note-sentence")).containsText("KRK")
+        assertThat(page.locator("#margin-note-sentence")).containsText("FRA")
+        assertTrue(bounds.y >= 0.0 && bounds.y + bounds.height <= nav.y - 8.0,
+            "The complete margin note must be visible above navigation")
+        captureEvidence("overview-margin-note-phone")
+    }
 }

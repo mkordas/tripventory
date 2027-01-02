@@ -133,6 +133,8 @@ internal fun OverviewTravelCard(
     onCountryPreferencesChanged: () -> Unit = {},
     /** Source of the Era scrubber's years (the Life Logbook's dated eras); null falls back to the years the figures report. */
     logbook: LogbookApi? = null,
+    flightApi: io.tripventory.compose.FlightApi? = null,
+    airportApi: io.tripventory.compose.AirportDirectoryApi? = null,
     /** Account-scoped preferences shared with the last Overview item. */
     sectionPrefs: OverviewSectionPrefs,
     onToggleSection: (OverviewSection) -> Unit,
@@ -152,6 +154,15 @@ internal fun OverviewTravelCard(
     val scope = rememberCoroutineScope()
     val owner = LocalStoryScope.current
     val receiptScope = LocalOverviewReceiptScope.current ?: scope
+    val marginStore = io.tripventory.compose.overview.LocalMarginNoteDayStore.current ?: remember(readCache, owner) {
+        io.tripventory.compose.overview.MarginNoteDayStore(readCache)
+    }
+    val anniversaryReader = io.tripventory.compose.timeline.LocalOnThisDayReader.current ?: remember(readCache, owner, receiptScope) {
+        io.tripventory.compose.timeline.OnThisDayReader(readCache, receiptScope)
+    }
+    val marginReader = io.tripventory.compose.records.LocalMarginaliaReader.current ?: remember(readCache, owner, receiptScope) {
+        io.tripventory.compose.records.MarginaliaReader(readCache, receiptScope)
+    }
     val overviewApi = remember(api, owner) { if (owner == null) api else owner.reviewApi(api) }
     fun ownerCurrent() = owner?.current() != false
     fun stampCurrent(stamp: io.tripventory.shared.offline.PrivateReadRevocations, periodKey: String? = null): Boolean =
@@ -667,10 +678,48 @@ internal fun OverviewTravelCard(
                 )
             }
             if (!emptyAccount) OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = figuresPeriod != OverviewPeriod.AllTime)
+            val marginStamp = revocations
+            val marginDenied = denials.any { it in io.tripventory.compose.overview.marginnote.marginNoteHistoryScopes }
             io.tripventory.compose.overview.MarginNoteCard(
                 accountNamespace = accountNamespace,
-                enabled = sectionPrefs.showMarginNote,
-                onOpenRoute = onOpenMarginNoteRoute
+                store = marginStore,
+                enabled = sectionPrefs.showMarginNote && overviewApi != null && !marginDenied,
+                onOpenRoute = onOpenMarginNoteRoute,
+                loadIdentity = listOf(owner, readCache, strings.language, historyFlights, logbook, overviewApi,
+                    flightApi, airportApi, refreshKey, countryPrefsVersion, marginStamp),
+                ownerCurrent = { ownerCurrent() && readCache.privateReadRevocations.value == marginStamp &&
+                    readCache.privateReadDenials.value.none { it in io.tripventory.compose.overview.marginnote.marginNoteHistoryScopes } },
+                providerFactory = { day, current ->
+                    if (overviewApi == null) emptyList()
+                    else {
+                        val presentation = Any()
+                        io.tripventory.compose.overview.marginnote.liveMarginNoteProviders(
+                        reads = io.tripventory.compose.overview.marginnote.marginNoteReads(
+                            logbook, flightApi, overviewApi, airportApi, owner, current,
+                            loadOnThisDay = { bound, date ->
+                                if (readCache.privateReadDenied(OfflineReadCache.KEY_ON_THIS_DAY))
+                                    io.tripventory.shared.api.OnThisDayPageDto(date)
+                                else anniversaryReader.read(
+                                    date, firstPage = true, persistFirstPage = false, explicitRetry = false,
+                                    ownerCurrent = ::ownerCurrent, sourceCurrent = current,
+                                    fetch = { bound.onThisDay(date) },
+                                )
+                            },
+                            loadMarginalia = { bound ->
+                                val outcome = marginReader.read(
+                                    presentationKey = presentation, retry = null, stamp = marginStamp,
+                                    ownerCurrent = ::ownerCurrent, sourceCurrent = current,
+                                    fetch = { bound.marginalia() },
+                                )
+                                (outcome as? io.tripventory.compose.records.MarginaliaLoad.Ready)?.summary
+                            },
+                        ),
+                        flights = historyFlights,
+                        strings = strings,
+                        today = { day },
+                        )
+                    }
+                },
             )
             val bandEnter = fadeIn(tween(180)) + expandVertically(tween(220))
             val bandExit = fadeOut(tween(140)) + shrinkVertically(tween(180))
