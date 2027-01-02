@@ -22,6 +22,27 @@ class CountrySealsWebE2ETest : WebE2ESupport() {
         }
     }
 
+    private fun clickSealFilter(chip: com.microsoft.playwright.Locator, label: String, bottomInset: Double = 0.0) {
+        chip.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L, gutterOnly = true)
+        assertThat(chip).containsText(label)
+        // The rejected desktop click was at y=556, 40px below the real
+        // unselected chip. The stale rectangle had no label ink, unlike
+        // the real Within reach (150 pixels) or Completed (153 pixels).
+        val press = chip.prepareSeatedPaintedPress(allowStableNotice = true, browserBottomInset = bottomInset) { image ->
+            val w = image.width
+            val h = image.height
+            val rows = (h / 4 until h * 3 / 4).map { y ->
+                (w / 5 until w * 4 / 5).count { x ->
+                    val rgb = image.getRGB(x, y)
+                    minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145
+                }
+            }
+            hasOverviewDisclosureOutline(image) && rows.count { it >= 3 } >= 6 &&
+                rows.sum() >= 70 && rows.none { it > w / 2 }
+        }
+        press()
+    }
+
     @Test
     @Tag("smoke")
     fun `country seals show real completed and one away groups on desktop and phone`() = withFailureArtifact {
@@ -47,15 +68,13 @@ class CountrySealsWebE2ETest : WebE2ESupport() {
         val nordics = page.locator("#country-seal-tile-nordics")
         val scandi = page.locator("#country-seal-tile-scandinavia")
         val progress = page.locator("#country-seals-progress")
-        withinReach.scrollComposeInMainList(minimumStableMillis = 350L)
-        withinReach.clickComposeInMainList(minimumStableMillis = 350L)
+        clickSealFilter(withinReach, "Within reach")
         assertThat(nordics).hasAccessibleName(Pattern.compile("Nordic Five, 4 of 5, In progress"))
         assertThat(scandi).hasCount(0)
         nordics.scrollComposeInMainList(minimumStableMillis = 350L)
         captureEvidence("country-seals-one-away-wide", stable = true)
 
-        completed.scrollComposeInMainList(minimumStableMillis = 350L)
-        completed.clickComposeInMainList(minimumStableMillis = 350L)
+        clickSealFilter(completed, "Completed")
         assertThat(scandi).hasAccessibleName(Pattern.compile("Scandi Trio, 3 of 3, Completed"))
         assertThat(nordics).hasCount(0)
 
@@ -65,8 +84,9 @@ class CountrySealsWebE2ETest : WebE2ESupport() {
         scandi.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
         captureEvidence("country-seals-completed-phone", stable = true)
 
-        withinReach.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
-        withinReach.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        clickSealFilter(withinReach, "Within reach", bottomInset = 88.0)
+        assertThat(nordics).hasAccessibleName(Pattern.compile("Nordic Five, 4 of 5, In progress"))
+        assertThat(scandi).hasCount(0)
         page.setViewportSize(360, 800)
         nordics.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
         val tile = requireNotNull(nordics.boundingBox())

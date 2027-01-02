@@ -43,7 +43,9 @@ object TravelFilmPlanner {
         unit: (TravelFilmPoint) -> TravelFilmPoint = { it },
         /** The class of the recorded aircraft type, or null when it says nothing. */
         craft: (FlightActivityDto) -> TravelFilmCraft? = { null },
-    ): TravelFilmHistory = read(timed, dateOnly, trips, airports, countries, airspace, timedOperator, dateOnlyOperator, unit, craft).first
+        /** The recorded aircraft and its airline, or null when the type is not known. */
+        aircraft: (FlightActivityDto) -> TravelFilmAircraft? = { null },
+    ): TravelFilmHistory = read(timed, dateOnly, trips, airports, countries, airspace, timedOperator, dateOnlyOperator, unit, craft, aircraft).first
 
     /**
      * The film of the flight [id] as the only film of its year. A flight that is planned or in the air has one too: the picture
@@ -61,11 +63,13 @@ object TravelFilmPlanner {
         unit: (TravelFilmPoint) -> TravelFilmPoint = { it },
         /** The class of the recorded aircraft type, or null when it says nothing. */
         craft: (FlightActivityDto) -> TravelFilmCraft? = { null },
+        /** The recorded aircraft and its airline, or null when the type is not known. */
+        aircraft: (FlightActivityDto) -> TravelFilmAircraft? = { null },
     ): TravelFilmHistory {
         fun status(now: String) = if (now == "DIVERTED") now else "COMPLETED"
         val own = timed.orEmpty().filter { it.id == id && it.status != "CANCELLED" }.map { it.copy(status = status(it.status)) }
         val dated = dateOnly.orEmpty().filter { it.id == id && it.status != "CANCELLED" }.map { it.copy(status = status(it.status)) }
-        val flown = read(own, dated, emptyList(), airports, countries, airspace, timedOperator, dateOnlyOperator, unit, craft).second
+        val flown = read(own, dated, emptyList(), airports, countries, airspace, timedOperator, dateOnlyOperator, unit, craft, aircraft).second
         val films = flown.mapNotNull { (year, flights) -> flights.singleOrNull()?.let { TravelFilmHighlights.single(year, it) }?.let { year to it } }.toMap()
         return TravelFilmHistory(films, routesAvailable = airspace != null)
     }
@@ -75,6 +79,7 @@ object TravelFilmPlanner {
         airports: List<AirportSnapshotEntryDto>, countries: List<CountryItemDto>, airspace: FlightAirspace?,
         timedOperator: (FlightActivityDto) -> String?, dateOnlyOperator: (DateOnlyFlightDto) -> String?,
         unit: (TravelFilmPoint) -> TravelFilmPoint, craft: (FlightActivityDto) -> TravelFilmCraft?,
+        aircraft: (FlightActivityDto) -> TravelFilmAircraft?,
     ): Pair<TravelFilmHistory, Map<Int, List<TravelFilmFlight>>> {
         val places = Places(airports, countries, airspace, unit)
         val records = ArrayList<Record>()
@@ -82,11 +87,11 @@ object TravelFilmPlanner {
         val undatedCodes = HashSet<String>()
         val flights = LinkedHashMap<String, Record>()
         fun flight(id: String, order: Order?, originCode: String, destinationCode: String?, operator: String?, flownOn: LocalDate? = order?.from,
-                   minutes: Long? = null, craft: TravelFilmCraft? = null, type: String? = null) {
+                   minutes: Long? = null, craft: TravelFilmCraft? = null, aircraft: TravelFilmAircraft? = null, type: String? = null) {
             if (order == null) { undated++; undatedCodes += listOfNotNull(originCode, destinationCode); return }
             val old = flights[id]
             if (old == null || id.isBlank()) {
-                val record = Record(order, listOf(Ends(originCode, destinationCode, operator, flownOn, order.until, minutes, craft, type)), emptyList())
+                val record = Record(order, listOf(Ends(originCode, destinationCode, operator, flownOn, order.until, minutes, craft, aircraft, type)), emptyList())
                 if (id.isBlank()) records += record else flights[id] = record
                 return
             }
@@ -103,7 +108,7 @@ object TravelFilmPlanner {
             val actual = item.actualDeparture?.instantUtc?.let(::instant) ?: instant(departure.instantUtc)
             flight(item.id, day?.let { Order(actual ?: start(it), it, it, timed = actual != null, item.createdAt, item.id) },
                 item.flight.originIata, item.actualDestinationIata ?: item.flight.destinationIata.takeIf { item.status != "DIVERTED" },
-                timedOperator(item), day(item.actualDeparture?.localDateTime) ?: day, minutes(item), craft(item),
+                timedOperator(item), day(item.actualDeparture?.localDateTime) ?: day, minutes(item), craft(item), aircraft(item),
                 item.flight.aircraftTypeCode?.trim()?.uppercase()?.takeIf(TravelFilmFile.AIRCRAFT_TYPE::matches))
         }
         for (item in dateOnly.orEmpty()) if (item.status == "COMPLETED" || item.status == "DIVERTED") {
@@ -141,7 +146,7 @@ object TravelFilmPlanner {
     }
 
     private data class Order(val at: Instant, val from: LocalDate, val until: LocalDate, val timed: Boolean, val createdAt: String, val id: String)
-    private data class Ends(val from: String?, val to: String?, val operator: String?, val on: LocalDate?, val until: LocalDate?, val minutes: Long? = null, val craft: TravelFilmCraft? = null, val type: String? = null)
+    private data class Ends(val from: String?, val to: String?, val operator: String?, val on: LocalDate?, val until: LocalDate?, val minutes: Long? = null, val craft: TravelFilmCraft? = null, val aircraft: TravelFilmAircraft? = null, val type: String? = null)
     private data class Record(val order: Order, val codes: List<Ends>, val legs: List<TravelFilmLeg>)
 
     /** Dates alone order a year as long as no other journey can fall into the same span. */
@@ -216,7 +221,8 @@ object TravelFilmPlanner {
         fun flightLeg(ends: Ends): TravelFilmLeg {
             val from = airport(ends.from)
             val to = airport(ends.to)
-            val leg = TravelFilmLeg(TravelFilmKind.FLIGHT, from, to, estimate(from, to), craft = ends.craft?.takeIf { it.kind == TravelFilmKind.FLIGHT }, aircraftType = ends.type)
+            val leg = TravelFilmLeg(TravelFilmKind.FLIGHT, from, to, estimate(from, to), craft = ends.craft?.takeIf { it.kind == TravelFilmKind.FLIGHT },
+                aircraft = ends.aircraft, aircraftType = (ends.aircraft?.type ?: ends.type)?.takeIf(TravelFilmFile.AIRCRAFT_TYPE::matches))
             val a = from.coordinate ?: return leg
             val b = to.coordinate ?: return leg
             if (airspace == null) return leg.copy(routeWithheld = true)

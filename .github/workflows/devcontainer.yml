@@ -61,7 +61,9 @@ jobs:
             workspace=$(mktemp -d)
             tar --exclude=.git -cf - . | tar -xf - -C "$workspace"
             cd "$workspace"
-            ./gradlew --no-daemon -Ptripventory.webOnly=true :backend:bootJar :composeApp:wasmJsBrowserDistribution
+            # Match the hosted production Wasm compiler budget; the default 3 GiB
+            # Kotlin daemon exhausted its heap during production linking.
+            ./gradlew --no-daemon -Ptripventory.webOnly=true -Pkotlin.daemon.jvmargs=-Xmx4g :backend:bootJar :composeApp:wasmJsBrowserDistribution
             mkdir -p /tmp/preview-bundle
             mapfile -t jars < <(find backend/build/libs -maxdepth 1 -name "backend-*.jar" ! -name "*-plain.jar")
             test "${#jars[@]}" = 1

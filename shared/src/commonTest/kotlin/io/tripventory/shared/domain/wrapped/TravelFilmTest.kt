@@ -135,6 +135,22 @@ class TravelFilmTest {
     }
 
     @Test
+    fun modelAndLegacyPictureTypeRemainCompatibleWithoutInventingAircraft() {
+        val leg = TravelFilmLeg(TravelFilmKind.FLIGHT, at(0.0, 0.0), at(1.0, 1.0), 900.0)
+        fun roundTrip(value: TravelFilmLeg) = assertNotNull(TravelFilmFile.decode(
+            TravelFilmFile.encode("en", TravelFilmData(2026, listOf(value))))).film.legs.single()
+        assertNull(roundTrip(leg).pictureAircraftType)
+        val old = roundTrip(leg.copy(aircraftType = "A388"))
+        assertEquals("A388", old.pictureAircraftType)
+        assertNull(old.aircraft)
+        val model = TravelFilmAircraft("A388", "emirates")
+        assertEquals("A388", roundTrip(leg.copy(aircraft = model)).pictureAircraftType)
+        assertEquals(model, roundTrip(leg.copy(aircraft = model, aircraftType = "A388")).aircraft)
+        assertFailsWith<IllegalArgumentException> { roundTrip(leg.copy(aircraft = model, aircraftType = "B788")) }
+        assertFailsWith<IllegalArgumentException> { roundTrip(leg.copy(kind = TravelFilmKind.FERRY, aircraft = model)) }
+    }
+
+    @Test
     fun repeatedRoutesStayAndOneRecordInTwoCachesIsOneJourney() {
         val film = plan(
             timed = listOf(flight("b", "KRK", "FRA", "2025-03-02T10:00:00"), flight("a", "KRK", "FRA", "2025-03-01T10:00:00"), flight("x", "KRK", "FRA", "2025-03-03T10:00:00")),
