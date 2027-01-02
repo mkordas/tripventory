@@ -165,11 +165,12 @@ internal fun TimelineStudio(
                 StudioSegment(strings.text("timeline.ui.$key"), null, desk.edits.length == length, "timeline-$key") { desk.edit { it.copy(length = length) } }
             })
             if (plan != null && plan.seconds < plan.length.seconds - 1) StudioNote(strings.text("timeline.ui.shorter", plan.seconds), "timeline-length-note")
+            // Saving stays in the first window of a phone, also when the file has more years.
+            if (film != null) TimelineSave(film, mark, ability, recorder, isCurrent) { publish = true }
             val years = remember(history) { history?.let(TimelineJourneys::years).orEmpty().asReversed() }
             if (years.size > 1) WrappedFilterGroup(strings.text("timeline.ui.years")) {
                 for (year in years) WrappedChip("$year", null, desk.edits.from == year * 12, "timeline-year-$year") { desk.edit { it.ofYear(year) } }
             }
-            if (film != null) TimelineSave(film, mark, ability, recorder, isCurrent) { publish = true }
         }
 
         @Composable
