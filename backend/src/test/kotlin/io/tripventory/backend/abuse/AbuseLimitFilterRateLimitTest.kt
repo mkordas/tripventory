@@ -166,6 +166,40 @@ class AbuseLimitFilterRateLimitTest {
     }
 
     @Test
+    fun `offline pack reads consume isolated IP and deployment buckets before handler`() {
+        val scopes = mutableListOf<AbuseLimitScope>()
+        val limiter = object : IpRateLimiter {
+            override fun tryConsume(scope: AbuseLimitScope, identityHash: String, limits: AbuseLimitProperties.IpBucketLimits): Long? {
+                scopes += scope
+                return if (scope == AbuseLimitScope.OFFLINE_MAP_GLOBAL) 12L else null
+            }
+        }
+        val path = "/api/v1/offline-maps/countries/20261231/POL.pack"
+        val request = MockHttpServletRequest("GET", path).apply { servletPath = path; remoteAddr = "203.0.113.10" }
+        val response = MockHttpServletResponse()
+        val chain = MockFilterChain()
+        AbuseLimitFilter(AbuseLimitProperties(), limiter, problems, objectMapper).doFilter(request, response, chain)
+        assertEquals(listOf(AbuseLimitScope.OFFLINE_MAP_IP, AbuseLimitScope.OFFLINE_MAP_GLOBAL), scopes)
+        assertEquals(503, response.status)
+        assertEquals("12", response.getHeader(HttpHeaders.RETRY_AFTER))
+        assertNull(chain.request)
+
+        val exhaustedIp = object : IpRateLimiter {
+            override fun tryConsume(scope: AbuseLimitScope, identityHash: String, limits: AbuseLimitProperties.IpBucketLimits): Long? {
+                assertEquals(AbuseLimitScope.OFFLINE_MAP_IP, scope)
+                return 120L
+            }
+        }
+        val ipRequest = MockHttpServletRequest("GET", path).apply { servletPath = path; remoteAddr = "203.0.113.10" }
+        val ipResponse = MockHttpServletResponse()
+        val ipChain = MockFilterChain()
+        AbuseLimitFilter(AbuseLimitProperties(), exhaustedIp, problems, objectMapper).doFilter(ipRequest, ipResponse, ipChain)
+        assertEquals(503, ipResponse.status)
+        assertEquals("60", ipResponse.getHeader(HttpHeaders.RETRY_AFTER))
+        assertNull(ipChain.request)
+    }
+
+    @Test
     fun `rate limits HEAD and GET public snapshots, sign-in sessions, and Connect endpoints with single Retry-After`() {
         val recorded = mutableListOf<Pair<AbuseLimitScope, String>>()
         val rejectingLimiter = object : IpRateLimiter {

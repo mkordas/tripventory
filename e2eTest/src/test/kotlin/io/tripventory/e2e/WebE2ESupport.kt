@@ -627,7 +627,7 @@ abstract class WebE2ESupport {
         minimumTargetHeight: Double = 0.0,
         timeout: Duration = Duration.ofSeconds(15),
         gutterOnly: Boolean = false,
-    ): MainListBounds {
+    ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
@@ -700,7 +700,13 @@ abstract class WebE2ESupport {
                         stableSinceNs = System.nanoTime()
                         0
                     }
-                    if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= minimumStableMillis * 1_000_000L) return target
+                    if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= minimumStableMillis * 1_000_000L) {
+                        // Keep the immutable, single-frame sample internally; return the existing
+                        // Playwright CSS box contract without taking another browser sample.
+                        return com.microsoft.playwright.options.BoundingBox().apply {
+                            x = target.x; y = target.y; width = target.width; height = target.height
+                        }
+                    }
                     previous = target
                     previousViewport = viewport
                 } else {
