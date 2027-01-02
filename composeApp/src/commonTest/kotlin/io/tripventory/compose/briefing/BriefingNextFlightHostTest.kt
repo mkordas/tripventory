@@ -29,6 +29,20 @@ class BriefingNextFlightHostTest {
         assertNull(nextSavedBriefingFlight(rows, now) { false })
     }
     @Test
+    fun `overview guide eligibility respects lifecycle and owner gates`() {
+        val rows = listOf(flight("a"), flight("b", "2027-01-02T12:00:00Z"))
+        val ready = io.tripventory.compose.FlightHistoryAvailability.READY
+        assertEquals("a", overviewGuideFlight(rows, now, true, false, true, ready, emptySet()) { true }?.id)
+        assertEquals("b", overviewGuideFlight(rows, now, true, false, true, ready, setOf("a")) { true }?.id)
+        assertNull(overviewGuideFlight(rows, now, false, false, true, ready, emptySet()) { true })
+        assertNull(overviewGuideFlight(rows, now, true, true, true, ready, emptySet()) { true })
+        assertNull(overviewGuideFlight(rows, now, true, false, false, ready, emptySet()) { true })
+        assertNull(overviewGuideFlight(rows, now, true, false, true, io.tripventory.compose.FlightHistoryAvailability.LOADING, emptySet()) { true })
+        assertNull(overviewGuideFlight(rows, now, true, false, true, ready, emptySet()) { false })
+        assertNull(overviewGuideFlight(rows, Instant.parse("2027-01-02T12:01:00Z"), true, false, true, ready, emptySet()) { true })
+    }
+
+    @Test
     fun `linked visit is offered only near an exact planned departure`() {
         assertTrue(canOfferLinkedLoungeVisit(flight("valid"),now))
         assertTrue(canOfferLinkedLoungeVisit(flight("boundary","2027-01-03T10:00:00Z"),now))

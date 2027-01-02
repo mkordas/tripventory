@@ -62,31 +62,53 @@ internal fun nextSavedBriefingFlight(rows: List<SavedFlightOption>, now: Instant
     return eligible.singleOrNull { it.id == selected.segmentId }
 }
 
+/** The route and its lazy item count use the same selected row, including all privacy gates. */
+internal fun overviewGuideFlight(
+    rows: List<SavedFlightOption>, now: Instant, enabled: Boolean, disconnected: Boolean,
+    allowed: Boolean, availability: FlightHistoryAvailability, blocked: Set<String>,
+    canRead: (String) -> Boolean,
+): SavedFlightOption? {
+    if (!enabled || disconnected || !allowed || availability != FlightHistoryAvailability.READY) return null
+    return nextSavedBriefingFlight(rows.filterNot { it.id in blocked }, now, canRead)
+}
+
+@Composable
+internal fun rememberOverviewGuideFlight(
+    controller: AppSessionController, rows: List<SavedFlightOption>, accountNamespace: String,
+    enabled: Boolean, disconnected: Boolean, allowed: Boolean, availability: FlightHistoryAvailability,
+    blocked: Set<String>,
+): SavedFlightOption? {
+    var now by remember(accountNamespace, controller, enabled) { mutableStateOf(Clock.System.now()) }
+    LaunchedEffect(accountNamespace, controller, enabled) {
+        if (enabled) while (true) { now = Clock.System.now(); delay(15_000) }
+    }
+    return overviewGuideFlight(rows, now, enabled, disconnected, allowed, availability, blocked,
+        controller::canReadFlightBriefing)
+}
+
 @Composable
 internal fun OverviewGuideSlot(
-    controller: AppSessionController, airports: Map<String, AirportSnapshotEntryDto>, api: TravelDataApi,
-    strings: UiStrings, accountNamespace: String, firstRun: Boolean, navigate: (AppRoute) -> Unit,
+    row: SavedFlightOption, controller: AppSessionController, airports: Map<String, AirportSnapshotEntryDto>,
+    api: TravelDataApi, strings: UiStrings, accountNamespace: String, navigate: (AppRoute) -> Unit,
 ) {
-    val disconnected by OfflineMode.disconnected.collectAsState()
-    val allowed by controller.briefingAccessAllowed.collectAsState()
-    val blocked by controller.briefingMutations.collectAsState()
-    val state by controller.state.collectAsState()
-    if (firstRun || disconnected || !allowed || controller.flightHistoryAvailability.value != FlightHistoryAvailability.READY) return
-    BriefingNextFlightHost(state.savedFlights.filterNot { it.id in blocked }, airports, strings, api, accountNamespace,
-        controller::canReadFlightBriefing, { navigate(AppRoute.FlightDetail(it)) })
+    // Revalidate the exact selected row at every callback and before/after any read.
+    fun current(id: String): Boolean = id == row.id && !OfflineMode.disconnected.value &&
+        controller.flightHistoryAvailability.value == FlightHistoryAvailability.READY &&
+        controller.canReadFlightBriefing(id) && controller.state.value.savedFlights.singleOrNull { it.id == id } == row
+    if (!current(row.id)) return
+    BriefingNextFlightHost(row, airports, strings, api, accountNamespace, ::current,
+        { navigate(AppRoute.FlightDetail(it)) })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BriefingNextFlightHost(
-    rows: List<SavedFlightOption>, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings,
+    row: SavedFlightOption, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings,
     api: TravelDataApi, accountNamespace: String, canRead: (String) -> Boolean,
     onOpenFlight: (String) -> Unit,
 ) {
-    var now by remember { mutableStateOf(Clock.System.now()) }
-    LaunchedEffect(Unit) { while (true) { now = Clock.System.now(); delay(15_000) } }
     val latestRead by rememberUpdatedState(canRead)
-    val row = nextSavedBriefingFlight(rows, now, canRead) ?: return
+    if (!latestRead(row.id)) return
     val departure = Instant.parse(requireNotNull(row.scheduledDepartureInstant))
     val zone = runCatching { TimeZone.of(row.departureZone) }.getOrNull()
     val dateTime = if (zone != null) strings.dateTime(departure.toLocalDateTime(zone).toString())

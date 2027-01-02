@@ -42,6 +42,31 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         return (viewportHeight - bounds.y + 4.0).coerceAtLeast(10.0)
     }
 
+    private fun hasPaintedQuickCapturePlus(image: java.awt.image.BufferedImage): Boolean {
+        if (image.width < 32 || image.height < 32) return false
+        val cx = image.width / 2
+        val cy = image.height / 2
+        fun near(x: Int, y: Int, color: Int): Boolean {
+            val rgb = image.getRGB(cx + x, cy + y)
+            return listOf(0, 8, 16).all { shift ->
+                kotlin.math.abs(((rgb shr shift) and 255) - ((color shr shift) and 255)) <= 12
+            }
+        }
+        // Both orthogonal arms and the surrounding tonal surface must be real ink.
+        // The neighboring gear and the entirely blank stale rectangle cannot match.
+        val arms = listOf(-7..-4, 4..7)
+        val horizontal = arms.all { range ->
+            range.sumOf { x -> (-2..2).count { y -> near(x, y, 0xDCE4FC) } } >= 4
+        }
+        val vertical = arms.all { range ->
+            range.sumOf { y -> (-2..2).count { x -> near(x, y, 0xDCE4FC) } } >= 4
+        }
+        val tonal = listOf(-10, 10).sumOf { x ->
+            listOf(-10, 10).count { y -> near(x, y, 0x293553) }
+        }
+        return horizontal && vertical && tonal == 4
+    }
+
     private fun com.microsoft.playwright.Locator.clickFocusedStoryControl() =
         clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
 
@@ -627,18 +652,31 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
 
         // Dismissing first run restores the standard Overview shell and Quick Capture FAB.
         page.locator("#first-atlas-skip").clickFocusedStoryControl()
-        val capture = page.locator("#global-quick-capture")
+        val capture = page.locator("#global-header #global-quick-capture")
         capture.waitFor()
         assertThat(capture).isVisible()
         val captureSheet = page.locator("#quick-capture-sheet")
-        capture.clickFocusedStoryControl()
+        fun openOverviewCapture() {
+            // The accessibility mirror can retain the header's old position after
+            // dismissing first Atlas. In the actual failed frame the click was 88px
+            // below the painted plus. Require the complete header control and its
+            // real dark-theme tonal circle/white cross before one physical click.
+            assertThat(capture).isEnabled()
+            val target = capture.requireStablePaintedBounds(
+                containerId = "global-header", verticalInset = 0.0, allowStableNotice = true,
+                paintReady = ::hasPaintedQuickCapturePlus,
+            )
+            assertThat(capture).isEnabled()
+            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
+        }
+        openOverviewCapture()
         assertThat(captureSheet).isVisible()
         captureSheet.locator("#quick-capture-travel-story").clickFocusedStoryControl()
         assertThat(page.locator("#travel-story-screen")).isVisible()
         assertThat(captureSheet).hasCount(0)
         page.locator("#story-back-button").clickFocusedStoryControl()
         page.waitForCondition { page.url().endsWith("#/overview") }
-        capture.clickFocusedStoryControl()
+        openOverviewCapture()
         assertThat(captureSheet.locator("#quick-capture-travel-story")).isVisible()
         captureSheet.locator("#quick-capture-close").clickFocusedStoryControl()
         assertThat(captureSheet).hasCount(0)

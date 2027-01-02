@@ -262,6 +262,8 @@ sealed interface AddFlightEvent {
     data class DestinationOptionsLoaded(val options: List<AirportOption>) : AddFlightEvent
     data class OriginSelected(val airport: AirportOption) : AddFlightEvent
     data class DestinationSelected(val airport: AirportOption) : AddFlightEvent
+    /** Turns the chosen route around, e.g. to enter the flight back. */
+    data object RouteReversed : AddFlightEvent
     data object SearchStarted : AddFlightEvent
     data class SearchCompleted(val candidates: List<FlightOption>) : AddFlightEvent
     data class SearchFailed(val message: String) : AddFlightEvent
@@ -327,6 +329,18 @@ object AddFlightReducer {
             candidates = emptyList(),
             phase = FlightSearchPhase.IDLE,
             errorMessage = null
+        )
+        AddFlightEvent.RouteReversed -> state.copy(
+            originInput = state.destinationInput,
+            destinationInput = state.originInput,
+            selectedOrigin = state.selectedDestination,
+            selectedDestination = state.selectedOrigin,
+            originOptions = emptyList(),
+            destinationOptions = emptyList(),
+            candidates = emptyList(),
+            phase = FlightSearchPhase.IDLE,
+            errorMessage = null,
+            noticeMessage = null
         )
         AddFlightEvent.SearchStarted -> state.copy(phase = FlightSearchPhase.SEARCHING, candidates = emptyList(), errorMessage = null, noticeMessage = null)
         is AddFlightEvent.SearchCompleted -> state.copy(

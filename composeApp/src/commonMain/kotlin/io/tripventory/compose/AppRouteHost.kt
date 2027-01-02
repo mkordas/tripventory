@@ -67,7 +67,6 @@ import io.tripventory.compose.explore.ExploreSection
 import io.tripventory.compose.explore.SetBrowseMemory
 import io.tripventory.compose.settings.SettingsGroup
 import io.tripventory.compose.settings.SettingsHost
-import io.tripventory.compose.telemetry.FunnelOnboardingConsentCard
 import io.tripventory.compose.timeline.LogbookApi
 import io.tripventory.compose.timeline.LogbookMemoryNavigation
 import io.tripventory.shared.domain.AddFlightState
@@ -77,6 +76,7 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import io.tripventory.shared.telemetry.FunnelEvent
 import io.tripventory.shared.telemetry.FunnelTelemetryController
+import io.tripventory.compose.mappamundi.rememberMappaHandoff
 import kotlinx.coroutines.CoroutineScope
 
 @Composable
@@ -174,6 +174,8 @@ internal fun AppRouteHost(
         mutableStateOf(false)
     }
     val worldmark = io.tripventory.compose.wrapped.rememberWorldmarkReturn(accountNamespace, route)
+    val mappa = rememberMappaHandoff(accountNamespace, activeLanguageTag, activeTravelDataApi, readCache,
+        controller, route, pendingMutations, overviewVisitRevision, countryPrefsVersion)
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
@@ -210,14 +212,16 @@ internal fun AppRouteHost(
     val selectedDestination = route.destination()
     // One read: headline, sheet, All time.
     val overviewLifetime = rememberOverviewLifetime(activeTravelDataApi, readCache, accountNamespace,
-        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.MappaMundi &&
+            route != AppRoute.Trash && route !is AppRoute.TravelStory,
         listOf(overviewRefreshKey, countryPrefsVersion, overviewVisitRevision))
     val toggleOverviewSection: (OverviewSection) -> Unit = { section ->
         overviewPrefs = overviewPrefs.toggled(section)
         overviewPrefsStore.save(accountNamespace, overviewPrefs)
     }
     val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
-        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.MappaMundi &&
+            route != AppRoute.Trash && route !is AppRoute.TravelStory,
         googleAuthProvider, googleAccountState)
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
@@ -295,7 +299,8 @@ internal fun AppRouteHost(
                     mainContentMaxWidthDp = mainContentMaxWidth.value,
                 )
                 val isCountryMemories = route.isCountryMemoriesRoute()
-                val isOverviewPage = selectedDestination == AppDestination.OVERVIEW && !isCountryMemories
+                val isOverviewPage = selectedDestination == AppDestination.OVERVIEW && !isCountryMemories &&
+                    route != AppRoute.MappaMundi
                 val isFirstRunOverview = isOverviewPage &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
@@ -477,10 +482,15 @@ internal fun AppRouteHost(
             val overviewVisible = isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory
             val showFirstAtlasFirst = overviewVisible &&
                 io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+            val overviewNextFlight = io.tripventory.compose.briefing.rememberOverviewGuideFlight(
+                controller, state.savedFlights, accountNamespace,
+                enabled = overviewVisible && !isFirstRunOverview, disconnected = disconnected,
+                allowed = briefingAccessAllowed, availability = flightHistoryAvailability, blocked = briefingMutations,
+            )
             val overviewAirportRankingVisible = !isFirstRunOverview && !showFirstAtlasFirst
             val inviteCount = rememberInviteCount(flightShareApi, accountNamespace, isOverviewPage)
             val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
-                (if (dashboardOverviewPanelVisible(dashboardState, disconnected)) 1 else 0) +
+                (if (overviewDashboardItemVisible(dashboardState, disconnected, overviewNextFlight != null)) 1 else 0) +
                 (if (!isFirstRunOverview) 1 else 0) +
                 (if (inviteCount > 0) 1 else 0) +
                 (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0) +
@@ -580,44 +590,31 @@ internal fun AppRouteHost(
                         )
                     }
                 }
+      if (route == AppRoute.MappaMundi) item {
+          mappa.Screen(activeTravelDataApi, readCache) { navigate(AppRoute.Overview) }
+      }
       if (overviewVisible) {
           val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
-            if (dashboardOverviewPanelVisible(dashboardState, disconnected)) item {
-              DashboardOverviewPanel(
-                dashboardState = dashboardState,
-                strings = strings,
-                onRetryDashboard = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
-                onOpenPlaces = { navigateTo(AppDestination.EXPLORE) },
-                onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                onOpenFlightImport = { navigate(AppRoute.FlightImport) },
-                firstAtlasDismissed = firstAtlasDismissed,
-                onDismissFirstAtlas = {
-                  firstAtlasDismissed = true
-                  preferences.putBoolean("tripventory.first_atlas.dismissed.$accountNamespace", true)
-                  funnelTelemetry.onOnboardingDismissed()
-                },
-                onStartVoiceStory = if (storyVoiceCapability.offersVoiceEntry) {
-                  { if (storyScope?.requestVoiceEntry() != false) navigate(AppRoute.TravelStory(startVoice = true)) }
-                } else null,
-                onStartTextStory = { if (storyScope?.current() != false) navigate(AppRoute.TravelStory()) },
-                viewportHeight = viewportHeight,
-                nextFlightSlot = { io.tripventory.compose.briefing.OverviewGuideSlot(controller, airportsByIata, activeTravelDataApi, strings, accountNamespace, isFirstRunOverview, navigate) },
-                onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
-                telemetryConsentSlot = {
-                  if (funnelTelemetry.capability.enabled && funnelConsentState.needsOnboardingPrompt) {
-                    FunnelOnboardingConsentCard(
-                      onAllow = { funnelTelemetry.optIn() },
-                      onDecline = { funnelTelemetry.decline() }
-                    )
-                  }
-                }
+              overviewDashboardItem(
+                  dashboardState, strings, controller, navigate, navigateTo,
+                  firstAtlasDismissedState, preferences, accountNamespace,
+                  storyVoiceCapability.offersVoiceEntry, viewportHeight, funnelTelemetry,
+                  onStartVoiceStory = { if (storyScope?.requestVoiceEntry() != false) navigate(AppRoute.TravelStory(startVoice = true)) },
+                  onStartTextStory = { if (storyScope?.current() != false) navigate(AppRoute.TravelStory()) },
+                  needsConsentPrompt = { funnelConsentState.needsOnboardingPrompt },
+                  disconnected = disconnected,
+                  hasNextFlight = overviewNextFlight != null,
+                  nextFlightSlot = { overviewNextFlight?.let {
+                      io.tripventory.compose.briefing.OverviewGuideSlot(it, controller, airportsByIata, activeTravelDataApi, strings, accountNamespace, navigate)
+                  } },
               )
-            }
           }
           if (showFirstAtlasFirst) emitDashboardPanel()
           if (!isFirstRunOverview) item {
               OverviewTravelCard(
                   historyFlights = historyFlights,
+                  onMappa = { mappa.open(it, navigate) },
+                  lifetimeStatsRefreshKey = mappa.refreshKey,
                   onOpenAtlasFlight = { navigate(AppRoute.FlightDetail(it)) },
                   api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
                   accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
@@ -683,7 +680,7 @@ internal fun AppRouteHost(
                                 }
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 navigate(logbookMemory.backFrom(detail, AppRoute.Flights))
-                                controller.launchLoads(reloadsAfterFlightChange())
+                                controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange())
                             },
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             airportCounters = airportCounters,
@@ -702,11 +699,11 @@ internal fun AppRouteHost(
                             },
                             onHistoricalUpdated = {
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                                controller.launchLoads(reloadsAfterFlightChange())
+                                controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange())
                             },
                             onFlightLiveUpdated = {
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                                controller.launchLoads(reloadsAfterFlightChange())
+                                controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange())
                             },
                             onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) },
                             filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
@@ -726,7 +723,7 @@ internal fun AppRouteHost(
                             flightApi = activeFlightApi,
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onFlightChanged = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
                             discoveryNavigation = DiscoveryNavigation(
                                 addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
@@ -866,7 +863,7 @@ internal fun AppRouteHost(
                             airports = airportsByIata,
                             travelApi = activeTravelDataApi,
                             placeCatalogue = placeCatalogue,
-                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onFlightChanged = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
                             onVisitsChanged = {
                                 overviewVisitRevision++
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
@@ -1027,7 +1024,7 @@ internal fun AppRouteHost(
                     onCheckIn = { openCapture(QuickCaptureTarget.CHECK_IN) },
                     onImport = { openCapture(QuickCaptureTarget.IMPORT) },
                     api = activeFlightApi,
-                    onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
+                    onPasted = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
                     onOpenTravelStory = { draftId ->
                         if (storyScope?.current() != false) {
                             showQuickCapture = false

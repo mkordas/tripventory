@@ -24,6 +24,38 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `healthy returning traveller overview shows the nearest planned flight guide`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val tomorrow = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Warsaw")).plusDays(1)
+        seedManualFlight("LH1364", "KRK", "FRA", "${tomorrow}T08:00", "${tomorrow}T10:00", status = "PLANNED")
+        seedManualFlight("LH1365", "KRK", "FRA", "${tomorrow.plusDays(1)}T08:00", "${tomorrow.plusDays(1)}T10:00", status = "PLANNED")
+        var historyRead = false
+        page.onResponse { response ->
+            if (response.ok() && response.request().method() == "GET" && java.net.URI(response.url()).path == "/api/v1/flights") historyRead = true
+        }
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok())
+        page.waitForCondition { historyRead }
+        val content = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
+        assertTrue(content.get("totalFlights").asInt >= 3)
+        assertTrue(!content.get("partialAirDistance").asBoolean, "Healthy summary must not accidentally mount the notice panel")
+        revealRankingControl("overview-next-flight")
+        val card = page.locator("#overview-next-flight")
+        assertThat(card).containsText("LH1364")
+        assertThat(card).not().containsText("LH1365")
+        assertThat(page.locator("#first-atlas-skip")).hasCount(0)
+        assertThat(page.locator("#dashboard-partial-banner")).hasCount(0)
+        assertThat(page.locator("#dashboard-refresh-error")).hasCount(0)
+        val guide = card.locator("#overview-see-all-airport")
+        guide.waitFor()
+        guide.clickPaintedControl("main-scroll-list", allowStableNotice = true, reframeOnShift = true)
+        assertThat(page.locator("#overview-airport-guide")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `overview previews three unvisited airports and opens a ranked airport`() = withFailureArtifact {
         val panel = openRankedAirports()
         panel.scrollComposeInMainList(minimumStableMillis = 350L)
@@ -1132,8 +1164,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 "The full card must clear the navigation")
             if (width == 390) captureEvidence("rarest-airport-country-phone", stable = true)
             else captureEvidence("rarest-airport-country-wide", stable = true)
-            row.clickComposeInMainList(browserBottomInset = bottomInset,
-                minimumStableMillis = 350L)
+            // Revalidate the actual painted geometry before the one physical
+            // click. A fully framed card does not need a forced list move that
+            // can fail at the end of the scroll range.
+            row.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = bottomInset,
+                minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+            val hit = row.requireStablePaintedBounds(browserBottomInset = bottomInset, verticalInset = 12.0,
+                minimumTargetHeight = 87.0)
+            assertTrue(row.isEnabled())
+            page.mouse().click(hit.x + hit.width / 2.0, hit.y + hit.height / 2.0)
             page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
             page.locator("#entity-back").waitFor()
         }
@@ -1301,7 +1340,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         val flights = page.locator("#overview-stats-flights")
         assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
-        page.locator("#overview-period-more").clickComposeInMainList()
+        val more = page.locator("#overview-period-more")
+        assertThat(more).containsText("More")
+        // A late layout shift can leave the semantic mirror below the real period chip.
+        // At the top of the list an upward rebind cannot move any painted pixels;
+        // scroll down into the list first, then let the existing shelf gate reframe
+        // the exact More chip. Never click the stale rectangle or retry the selection.
+        val box = more.requirePaintedShelfAction(labelColor = 0xC2C9DA, outlined = true,
+            fillColor = 0x202A3C, scrollTowardShelf = 1.0)
+        page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
         page.locator("#overview-period-sheet").waitFor()
         val selected = page.waitForResponse({ response ->
             val uri = java.net.URI(response.url())
@@ -1504,13 +1551,32 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val browser = checkNotNull(page.viewportSize())
         val bottomInset = if (browser.width < 600) 88.0 else 0.0
         tile.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
-        val frame = checkNotNull(tile.boundingBox(Locator.BoundingBoxOptions().setTimeout(1000.0)))
-        val list = checkNotNull(page.locator("#main-scroll-list").boundingBox(Locator.BoundingBoxOptions().setTimeout(1000.0)))
-        assertTrue(frame.width > 0 && frame.height > 0 &&
-            frame.x >= maxOf(0.0, list.x) && frame.y >= maxOf(0.0, list.y) &&
-            frame.x + frame.width <= minOf(browser.width.toDouble(), list.x + list.width) &&
-            frame.y + frame.height <= minOf(browser.height - bottomInset, list.y + list.height),
-            "The live flight count must be fully inside the main viewport")
+        // The slow hosted browser resolved this visible tile but timed out in
+        // a second independent one-second boundingBox RPC. Recheck the complete
+        // real target and clipping pane in one layout read, not stale coordinates.
+        page.waitForCondition {
+            try {
+                tile.evaluate(
+                    """
+                    (element, bottomInset) => {
+                        if (!element.isConnected || element.ownerDocument.defaultView !== window.top) return false;
+                        const panes = element.getRootNode().querySelectorAll('#main-scroll-list');
+                        if (panes.length !== 1) return false;
+                        const visible = n => n.isConnected && n.getClientRects().length > 0 &&
+                            getComputedStyle(n).visibility === 'visible' &&
+                            !n.closest('[inert], [aria-hidden=true]');
+                        if (!visible(element) || !visible(panes[0])) return false;
+                        const a = element.getBoundingClientRect(), b = panes[0].getBoundingClientRect();
+                        return [a.x,a.y,a.width,a.height,b.x,b.y,b.width,b.height,innerWidth,innerHeight].every(Number.isFinite) &&
+                            a.width > 0 && a.height > 0 && b.width > 0 && b.height > 0 &&
+                            a.x >= Math.max(0,b.x) && a.y >= Math.max(0,b.y) &&
+                            a.right <= Math.min(innerWidth,b.right) && a.bottom <= Math.min(innerHeight-bottomInset,b.bottom);
+                    }
+                    """.trimIndent(),
+                    bottomInset, Locator.EvaluateOptions().setTimeout(3000.0),
+                ) == true
+            } catch (_: com.microsoft.playwright.TimeoutError) { false }
+        }
         assertThat(tile).isVisible()
         assertThat(tile).hasAttribute("aria-label", "Flights flown, All time: 1")
         assertThat(page.locator("#first-atlas-import, #first-atlas-skip")).hasCount(0)
@@ -1642,7 +1708,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         fun awaitCommittedCopy(after: Int, expectedFlights: Int): String {
             try {
-                page.waitForCondition { committedManifests() > after }
+                page.waitForFunction("after => window.overviewQuotaAudit.committedManifests > after", after,
+                    Page.WaitForFunctionOptions().setTimeout(30000.0)).dispose()
             } catch (failure: com.microsoft.playwright.TimeoutError) {
                 // Diagnose which real publication boundary was reached, without
                 // logging any payload, generation identifiers, or account data.
@@ -1896,7 +1963,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#home-sights-browse-all")).hasAccessibleName(
             Pattern.compile("^Top Sights Collection\\s+1 / [0-9,]+ visited$")
         )
-        page.locator("#atlas-layers").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#atlas-layers").clickPaintedAtlasLayers()
         val landmarks = page.locator("#atlas-layer-SIGHTS")
         assertThat(landmarks).containsText("Collected landmarks")
         assertThat(landmarks).hasAttribute("aria-selected", "true")
@@ -1905,7 +1972,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(routes).hasAttribute("aria-selected", "false")
         routes.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasAttribute("aria-selected", "true")
-        page.locator("#atlas-layers").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#atlas-layers").clickPaintedAtlasLayers()
         landmarks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")

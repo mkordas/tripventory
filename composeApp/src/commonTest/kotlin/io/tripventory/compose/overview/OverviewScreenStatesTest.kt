@@ -1,6 +1,7 @@
 package io.tripventory.compose.overview
 
 import io.tripventory.compose.dashboardOverviewPanelVisible
+import io.tripventory.compose.overviewDashboardItemVisible
 import io.tripventory.compose.common.ScreenStateKind
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.resolveScreenState
@@ -72,6 +73,9 @@ class OverviewScreenStatesTest {
     fun dashboardBandExistsOnlyForVisibleNoticesOrEntryStates() {
         val ready = DashboardUiState(summary = emptySummary().copy(totalFlights = 2, completedFlights = 2))
         assertFalse(dashboardOverviewPanelVisible(ready))
+        assertEquals(DashboardDisplayState.READY, ready.displayState)
+        assertTrue(overviewDashboardItemVisible(ready, disconnected = false, hasNextFlight = true))
+        assertFalse(overviewDashboardItemVisible(ready, disconnected = false, hasNextFlight = false))
         assertTrue(dashboardOverviewPanelVisible(ready.copy(errorMessage = "Refresh failed")))
         assertFalse(dashboardOverviewPanelVisible(ready.copy(errorMessage = "Refresh failed"), disconnected = true))
         assertTrue(dashboardOverviewPanelVisible(ready.copy(summary = ready.summary!!.copy(
