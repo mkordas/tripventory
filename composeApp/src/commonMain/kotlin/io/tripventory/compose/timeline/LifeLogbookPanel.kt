@@ -1,5 +1,7 @@
 package io.tripventory.compose.timeline
 
+import io.tripventory.compose.ApiCallException
+import io.tripventory.compose.LocalOffline
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -154,8 +156,9 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
         attempt++
     }
 
-    LaunchedEffect(state.year, attempt) {
-        if (state.loaded) return@LaunchedEffect
+    val offline = LocalOffline.current
+    LaunchedEffect(state.year, attempt, offline) {
+        if (state.loaded && (offline || !state.fromCopy)) return@LaunchedEffect
         try {
             val page = api.page(null, state.year, limit = maxOf(30, state.entries.size.coerceAtMost(100)))
             currentCoroutineContext().ensureActive()
@@ -164,6 +167,13 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
+            // A refusal from the server is an answer; only an unreachable one may be covered by saved records.
+            val copy = if (failure is ApiCallException) null else readCache?.let { offlineLogbook(it, state.year) }
+            if (copy != null) {
+                state = state.withPage(copy, append = false).copy(fromCopy = true)
+                error = null
+                return@LaunchedEffect
+            }
             error = userFacingError(failure, strings.text(UiText.GENERIC_ERROR))
             // A failed load is not a successful empty page. Re-entering the route retries it.
             state = state.copy(loaded = false)

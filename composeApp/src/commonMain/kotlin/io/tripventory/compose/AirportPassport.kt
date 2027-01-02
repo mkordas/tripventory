@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.map.TerritoryNames
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
@@ -328,7 +329,7 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    val location = listOfNotNull(airport.cityName, airport.countryName)
+                    val location = listOfNotNull(airport.cityName, airport.countryName?.let { TerritoryNames.localize(it, strings.language) })
                         .filter { it.isNotBlank() && !it.equals(airport.name, ignoreCase = true) }
                         .distinct().joinToString(" · ")
                     if (location.isNotEmpty()) {

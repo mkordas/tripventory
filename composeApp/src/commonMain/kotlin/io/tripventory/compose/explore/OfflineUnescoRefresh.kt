@@ -11,6 +11,7 @@ import io.tripventory.compose.isAuthoritativeDenial
 import io.tripventory.compose.story.LocalStoryScope
 import io.tripventory.compose.story.StoryScope
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.api.ExploreStateDto
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlinx.coroutines.currentCoroutineContext
@@ -119,6 +120,17 @@ internal fun OfflineUnescoRefresh(reader: UnescoReader, disconnected: Boolean) {
         if (disconnected) return@LaunchedEffect
         delay(REFRESH_DELAY_MS)
         reader.refresh(foreground = false)
+    }
+}
+
+/** Fetches the visit state once, so that the country ledger works offline even if it was never scrolled into view. */
+@Composable
+internal fun OfflineAtlasStateRefresh(store: ExploreStateStore, readCache: OfflineReadCache, disconnected: Boolean) {
+    LaunchedEffect(store, disconnected) {
+        if (disconnected) return@LaunchedEffect
+        delay(REFRESH_DELAY_MS)
+        if (readCache.load(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer()) != null) return@LaunchedEffect
+        cancellableRunCatching { store.refresh() }
     }
 }
 

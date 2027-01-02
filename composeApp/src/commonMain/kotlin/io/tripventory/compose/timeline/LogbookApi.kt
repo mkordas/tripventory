@@ -1,5 +1,6 @@
 package io.tripventory.compose.timeline
 
+import io.tripventory.compose.observeConnectivity
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -170,6 +171,7 @@ class KtorLogbookApi(
             val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
             val client = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(json) }
             }
             return KtorLogbookApi(client, platformApiBaseUrl(), accessTokens, languageTag)

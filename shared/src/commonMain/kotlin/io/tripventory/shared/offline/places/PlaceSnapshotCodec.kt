@@ -2,6 +2,8 @@ package io.tripventory.shared.offline.places
 
 import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.ExploreEdition
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import io.tripventory.shared.api.PlaceSnapshotDto
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
@@ -9,21 +11,23 @@ import io.tripventory.shared.api.PlaceSnapshotEntryDto
 /**
  * Compact, deterministic text form of the place snapshot for [io.tripventory.shared.offline.store.ChunkedLocalStore].
  *
- * Line 1: `TVPL3<TAB>version<TAB>count<TAB>edition JSON` (TVPL1/2 remain readable); then one tab-separated line per place (15 columns, including optional Explore JSON).
+ * Line 1: `TVPL4<TAB>version<TAB>count<TAB>edition JSON` (`\N` without one); then one tab-separated line per place
+ * (16 columns, including optional Explore and localized-name JSON). TVPL1-3 predate the city names: they remain
+ * readable offline, and [isCurrent] makes the next sync download a complete copy.
  * `\N` is null; `\\`, `\t`, `\n`, and `\r` escape separators inside text. [decode] is strict and returns null
  * for anything malformed so a damaged local copy is never half-used.
  */
 object PlaceSnapshotCodec {
-    private const val MAGIC = "TVPL3"
-    private const val LEGACY_WITH_METADATA = "TVPL2"
-    private const val FIELD_COUNT = 15
+    private const val MAGIC = "TVPL4"
+    private const val FIELD_COUNT = 16
     private const val NULL = "\\N"
+    private val NAMES = MapSerializer(String.serializer(), String.serializer())
+    private val LEGACY = setOf("TVPL3", "TVPL2", "TVPL1")
     private val ALLOWED_TYPES = setOf("TERRITORIAL_UNIT", "CITY", "ATTRACTION", "AIRPORT", "TRANSPORT_HUB")
 
     fun encode(snapshot: PlaceSnapshotDto): String = buildString {
-        append(if (snapshot.exploreEdition == null) LEGACY_WITH_METADATA else MAGIC)
-            .append('\t').append(escape(snapshot.version)).append('\t').append(snapshot.places.size)
-        snapshot.exploreEdition?.let { append('\t').append(escape(Json.encodeToString(ExploreEdition.serializer(), it))) }
+        append(MAGIC).append('\t').append(escape(snapshot.version)).append('\t').append(snapshot.places.size)
+        append('\t').append(snapshot.exploreEdition?.let { escape(Json.encodeToString(ExploreEdition.serializer(), it)) } ?: NULL)
         append('\n')
         snapshot.places.forEach { p ->
             listOf(
@@ -41,20 +45,26 @@ object PlaceSnapshotCodec {
                 p.parentCountryIds.joinToString(","),
                 p.worldSetCodes.joinToString(","),
                 p.searchRank?.toString(),
-                p.explore?.encoded()
+                p.explore?.encoded(),
+                p.localizedNames.takeIf { it.isNotEmpty() }?.let { Json.encodeToString(NAMES, it) }
             ).joinTo(this, "\t") { it?.let(::escape) ?: NULL }
             append('\n')
         }
     }
 
+    /** False for a readable copy in an older format, which lacks fields the server already sends. */
+    fun isCurrent(text: String): Boolean = text.startsWith("$MAGIC\t")
+
     fun decode(text: String): PlaceSnapshotDto? {
         val lines = text.split('\n')
         if (lines.isEmpty()) return null
         val header = lines[0].split('\t')
-        val format = header.firstOrNull() ?: return null
-        if (format !in setOf(MAGIC, LEGACY_WITH_METADATA, "TVPL1")) return null
-        if (header.size != (if (format == MAGIC) 4 else 3)) return null
-        val edition = if (format == MAGIC) {
+        val format = header[0]
+        if (format != MAGIC && format !in LEGACY) return null
+        val withEdition = format == MAGIC || format == "TVPL3"
+        if (header.size != (if (withEdition) 4 else 3)) return null
+        val columns = when (format) { MAGIC -> FIELD_COUNT; "TVPL1" -> 14; else -> 15 }
+        val edition = if (withEdition && header[3] != NULL) {
             val json = unescape(header[3]) ?: return null
             try { Json.decodeFromString<ExploreEdition>(json) } catch (_: IllegalArgumentException) { return null }
         } else null
@@ -62,13 +72,13 @@ object PlaceSnapshotCodec {
         val count = header[2].toIntOrNull()?.takeIf { it >= 0 } ?: return null
         val rows = lines.drop(1).let { if (it.lastOrNull() == "") it.dropLast(1) else it }
         if (rows.size != count) return null
-        val places = rows.map { decodeRow(it, format != "TVPL1") ?: return null }
+        val places = rows.map { decodeRow(it, columns) ?: return null }
         return PlaceSnapshotDto(version, places, edition)
     }
 
-    private fun decodeRow(line: String, current: Boolean): PlaceSnapshotEntryDto? {
+    private fun decodeRow(line: String, columns: Int): PlaceSnapshotEntryDto? {
         val raw = line.split('\t')
-        if (raw.size != (if (current) FIELD_COUNT else 14)) return null
+        if (raw.size != columns) return null
         val f = raw.map { if (it == NULL) null else (unescape(it) ?: return null) }
         val id = f[0]?.takeIf(String::isNotBlank) ?: return null
         val entityType = f[1]?.takeIf { it in ALLOWED_TYPES } ?: return null
@@ -94,7 +104,10 @@ object PlaceSnapshotCodec {
             searchRank = searchRank,
             explore = f.getOrNull(14)?.let { json ->
                 try { Json.decodeFromString<ExploreMetadata>(json) } catch (_: IllegalArgumentException) { return null }
-            }
+            },
+            localizedNames = f.getOrNull(15)?.let { json ->
+                try { Json.decodeFromString(NAMES, json) } catch (_: IllegalArgumentException) { return null }
+            }.orEmpty()
         )
     }
 

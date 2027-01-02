@@ -50,9 +50,10 @@ class PlaceCatalogSync(
     }
 
     private suspend fun refreshLocked(local: PlaceSnapshotDto?): PlaceRefreshResult {
-        // Only a verified copy may be advertised in If-None-Match so a damaged copy always self-repairs.
+        // Only a verified, complete copy may be advertised in If-None-Match, so a damaged or outdated one self-repairs.
+        val complete = local?.takeIf { store.usesCurrentFormat() }
         val fetched = try {
-            source.fetch(local?.version)
+            source.fetch(complete?.version)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -69,7 +70,7 @@ class PlaceCatalogSync(
                         PlaceRefreshResult.Failed("Refusing an incomplete Explore edition; previous offline copy retained")
                     snapshot.places.isEmpty() && local != null && local.places.isNotEmpty() ->
                         PlaceRefreshResult.Failed("Refusing to replace the place copy with an empty snapshot")
-                    snapshot.version == local?.version -> PlaceRefreshResult.Unchanged(snapshot.version)
+                    snapshot.version == complete?.version -> PlaceRefreshResult.Unchanged(snapshot.version)
                     else -> when (val saved = store.save(snapshot)) {
                         LocalWriteResult.Stored -> PlaceRefreshResult.Updated(snapshot.version, snapshot.places.size)
                         LocalWriteResult.QuotaExceeded -> PlaceRefreshResult.QuotaExceeded

@@ -259,7 +259,7 @@ internal fun CollectionsCard(
                     selectedCollection = list.firstOrNull { it.editable }?.id
                 }
             }
-        }.onFailure { if (version == collectionsLoadVersion && collections.isEmpty()) message = strings.text(UiText.LOAD_COLLECTIONS_FAILED) }
+        }.onFailure { if (version == collectionsLoadVersion && collections.isEmpty()) message = strings.text(if (OfflineMode.disconnected.value || OfflineMode.unreachable.value) UiText.STATE_NO_COPY else UiText.LOAD_COLLECTIONS_FAILED) }
         if (version == collectionsLoadVersion) collectionsListSettled = true
     }
     fun requestMemberPage(cursors: List<String?> = listOf(null), scrollToStart: Boolean = false) {

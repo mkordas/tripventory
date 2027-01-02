@@ -32,6 +32,7 @@ class JdbcPlaceSnapshotRepository(
                       COALESCE(
                         (SELECT n.name FROM geo_entity_name n
                           WHERE n.geo_entity_id = e.id AND lower(n.language_tag) = 'en'
+                            AND NOT COALESCE(n.is_colloquial, FALSE) AND n.name_type <> 'HISTORICAL'
                           ORDER BY n.is_preferred_name DESC, n.name_type, n.name
                           LIMIT 1),
                         e.canonical_name
@@ -52,6 +53,8 @@ class JdbcPlaceSnapshotRepository(
                           FROM geo_entity_name n
                          WHERE n.geo_entity_id = e.id
                            AND lower(n.language_tag) IN ('pl','de','es','fr','it','pt')
+                           -- Never show a nickname or a former name as the translation.
+                           AND NOT COALESCE(n.is_colloquial, FALSE) AND n.name_type <> 'HISTORICAL'
                          ORDER BY lower(n.language_tag), n.is_preferred_name DESC, n.name_type, n.name
                       ) AS translations,
                       ARRAY(
@@ -312,6 +315,7 @@ class JdbcPlaceSnapshotRepository(
                       COALESCE(
                         (SELECT n.name FROM geo_entity_name n
                           WHERE n.geo_entity_id = e.id AND lower(n.language_tag) = 'en'
+                            AND NOT COALESCE(n.is_colloquial, FALSE) AND n.name_type <> 'HISTORICAL'
                           ORDER BY n.is_preferred_name DESC, n.name_type, n.name
                           LIMIT 1),
                         e.canonical_name
@@ -329,6 +333,8 @@ class JdbcPlaceSnapshotRepository(
                           FROM geo_entity_name n
                          WHERE n.geo_entity_id = e.id
                            AND lower(n.language_tag) IN ('pl','de','es','fr','it','pt')
+                           -- Never show a nickname or a former name as the translation.
+                           AND NOT COALESCE(n.is_colloquial, FALSE) AND n.name_type <> 'HISTORICAL'
                          ORDER BY lower(n.language_tag), n.is_preferred_name DESC, n.name_type, n.name
                       ) AS translations
                  FROM geo_entity e
@@ -370,6 +376,7 @@ class JdbcPlaceSnapshotRepository(
                       COALESCE(
                         (SELECT n.name FROM geo_entity_name n
                           WHERE n.geo_entity_id = country.id AND lower(n.language_tag) = 'en'
+                            AND NOT COALESCE(n.is_colloquial, FALSE) AND n.name_type <> 'HISTORICAL'
                           ORDER BY n.is_preferred_name DESC, n.name_type, n.name
                           LIMIT 1),
                         country.canonical_name

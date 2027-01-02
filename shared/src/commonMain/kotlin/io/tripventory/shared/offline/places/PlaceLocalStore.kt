@@ -21,6 +21,9 @@ class PlaceLocalStore(
     /** The version label recorded for the stored copy; use [load] to verify chunk integrity. */
     fun storedVersion(): String? = store.storedLabel()?.substringBeforeLast(LABEL_SEPARATOR)
 
+    /** Whether the stored copy holds everything the server sends today. */
+    fun usesCurrentFormat(): Boolean = store.read()?.let(PlaceSnapshotCodec::isCurrent) == true
+
     fun load(): PlaceSnapshotDto? {
         val label = store.storedLabel() ?: return null
         val text = store.read() ?: return null

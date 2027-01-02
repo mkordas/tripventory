@@ -1,5 +1,6 @@
 package io.tripventory.compose.countryprofile
 
+import io.tripventory.compose.map.TerritoryNames
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -419,7 +420,7 @@ private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit
     val flagDto = remember(profile) {
         CountryItemDto(
             geoEntityId = profile.geoEntityId,
-            name = profile.name,
+            name = TerritoryNames.localize(profile.name, strings.language),
             isoAlpha2 = profile.isoAlpha2,
             isoAlpha3 = profile.isoAlpha3,
             mapKey = profile.mapKey,
@@ -458,7 +459,7 @@ private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = profile.name,
+                    text = TerritoryNames.localize(profile.name, strings.language),
                     modifier = Modifier.testTag("cp-name"),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
@@ -606,7 +607,7 @@ private fun CountryLandingView(
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "${strings.text(UiTextCountryProfile.LANDING_PACK)} · ${profile.name}",
+                text = "${strings.text(UiTextCountryProfile.LANDING_PACK)} · ${TerritoryNames.localize(profile.name, strings.language)}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF879CF3),

@@ -1,5 +1,6 @@
 package io.tripventory.compose.flight.share
 
+import io.tripventory.compose.observeConnectivity
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -339,6 +340,7 @@ class KtorFlightShareApi(
         fun create(accessTokens: AccessTokenProvider?, languageTag: String = "en"): KtorFlightShareApi {
             val client = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) {
                     json(Json { ignoreUnknownKeys = true; encodeDefaults = true })
                 }

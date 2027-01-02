@@ -1,5 +1,7 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.runtime.collectAsState
+import io.tripventory.compose.OfflineMode
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -204,7 +206,7 @@ internal fun ExploreInteractiveMapPane(
             onOpenCollection = { code ->
                 if (viewModel.applySystemSetScope(code)) viewModel.selectPlace(null)
             },
-            onRetryDetail = if (previewFailed) {
+            onRetryDetail = if (previewFailed && !OfflineMode.disconnected.collectAsState().value) {
                 {
                     if (previewFailed && viewModel.uiState.value.selectedPlaceId == place.id) {
                         previewFailed = false

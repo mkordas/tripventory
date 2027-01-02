@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.platform.FlightNearbyLifecycleBridge
@@ -101,12 +102,19 @@ internal fun FlightsInboxAndFollowingSection(
                 }
             }
             .onFailure {
-                if (inbox == null) setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
+                // Nothing was asked for: offline, the banner explains the missing inbox.
+                val offline = OfflineMode.disconnected.value || OfflineMode.unreachable.value
+                if (inbox == null && !offline) setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
             }
         return ok
     }
 
-    LaunchedEffect(api) { refresh() }
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(api, disconnected) {
+        if (disconnected) return@LaunchedEffect
+        notice = null
+        refresh()
+    }
 
     LaunchedEffect(fgSignal) {
         if (fgSignal != initialFg) {

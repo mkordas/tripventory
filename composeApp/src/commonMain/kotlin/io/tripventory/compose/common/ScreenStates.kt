@@ -1,5 +1,7 @@
 package io.tripventory.compose.common
 
+import androidx.compose.runtime.collectAsState
+import io.tripventory.compose.OfflineMode
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -121,7 +123,9 @@ fun RetryState(
         strings.text(UiText.GENERIC_ERROR), strings.text(UiText.STATE_NO_COPY))
     val retryFocus = remember(error) { FocusRequester() }
     val focusManager = LocalFocusManager.current
-    LaunchedEffect(error) { runCatching { retryFocus.requestFocus() } }
+    // Offline the card is expected, and focusing it would scroll the page away from what was opened.
+    val offline = OfflineMode.disconnected.collectAsState().value
+    LaunchedEffect(error) { if (!offline) runCatching { retryFocus.requestFocus() } }
     val retryAction: @Composable () -> Unit = {
         // Release focus before the state changes, so the removed button does not drop focus to the root.
         Button(onClick = { focusManager.clearFocus(force = true); onRetry() }, modifier = Modifier.focusRequester(retryFocus).testTag(actionTag)) {
@@ -147,10 +151,13 @@ fun RetryState(
 @Composable
 fun OfflineOrStaleNotice(offline: Boolean, lastUpdated: String?, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
+    // The app-wide banner already says the device is offline; a section only adds what it alone knows.
+    val sayOffline = offline && !LocalOffline.current
+    val stale = lastUpdated?.let { strings.text(UiText.STATE_STALE, strings.date(it)) }
     val message = when {
-        lastUpdated != null && offline -> strings.text(UiText.STATE_OFFLINE) + " " + strings.text(UiText.STATE_STALE, lastUpdated)
-        lastUpdated != null -> strings.text(UiText.STATE_STALE, lastUpdated)
-        offline -> strings.text(UiText.STATE_OFFLINE)
+        stale != null && sayOffline -> strings.text(UiText.STATE_OFFLINE) + " · " + stale
+        stale != null -> stale
+        sayOffline -> strings.text(UiText.STATE_OFFLINE)
         else -> return
     }
     ScreenStateNotice(message, modifier)

@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.map.TerritoryNames
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.BorderStroke
@@ -314,7 +315,7 @@ private fun AirportHighlightDetails(set: AirportSetProgress, onClose: () -> Unit
                     Text(airport.iataCode, color = accent, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Column(Modifier.weight(1f)) {
                         Text(airport.name, style = MaterialTheme.typography.bodyMedium)
-                        val place = listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · ")
+                        val place = listOfNotNull(airport.cityName, airport.countryName?.let { TerritoryNames.localize(it, strings.language) }).distinct().joinToString(" · ")
                         if (place.isNotBlank()) Text(place, style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

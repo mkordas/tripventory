@@ -5,6 +5,7 @@ import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -217,6 +218,30 @@ class PlaceOfflineCatalogueTest {
 
         val encoded = PlaceSnapshotCodec.encode(original)
         assertEquals(original, PlaceSnapshotCodec.decode(encoded))
+    }
+
+    @Test
+    fun `localized names survive the local copy`() {
+        val named = sampleSnapshot("v1").let { it.copy(places = it.places.map { p -> p.copy(localizedNames = mapOf("pl" to "Rzym")) }) }
+        assertEquals(named, PlaceSnapshotCodec.decode(PlaceSnapshotCodec.encode(named)))
+    }
+
+    @Test
+    fun `copy from before localized names stays readable offline and is downloaded again`() = runTest {
+        val storage = FakeStorage()
+        val store = PlaceLocalStore(storage)
+        val old = sampleSnapshot("v1")
+        val rows = PlaceSnapshotCodec.encode(old).trimEnd().split('\n').drop(1).map { it.substringBeforeLast('\t') }
+        ChunkedLocalStore(storage, "tripventory.places.v1")
+            .write((listOf("TVPL2\tv1\t${rows.size}") + rows).joinToString("\n"), "v1|${rows.size}")
+        assertEquals(old, store.load())
+
+        val named = old.copy(places = old.places.map { it.copy(localizedNames = mapOf("pl" to "Rzym")) })
+        var advertised: String? = "unset"
+        PlaceCatalogSync({ known -> advertised = known; PlaceSnapshotFetch.Updated(named) }, store).refresh()
+
+        assertNull(advertised)
+        assertEquals(named, store.load())
     }
 
     @Test

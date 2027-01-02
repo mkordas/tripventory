@@ -11,6 +11,7 @@ import java.nio.file.Path
 import java.sql.Date
 import java.time.LocalDate
 import java.util.UUID
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 
 private const val IMPORT_BATCH_SIZE = 500
@@ -40,6 +41,15 @@ private val SPECIAL_TERRITORY_IDS = mapOf(
 )
 
 /** countryInfo.txt still lists Netherlands Antilles and Serbia and Montenegro; neither is a country to visit. */
+/**
+ * The data file inside a GeoNames archive. alternateNamesV2.zip lists its language-code table first, and reading
+ * that instead of the names imports no translations at all.
+ */
+internal fun geoNamesDataEntry(zip: ZipFile): ZipEntry? =
+    zip.entries().asSequence().firstOrNull { !it.isDirectory && it.name !in GEONAMES_SIDE_FILES }
+
+private val GEONAMES_SIDE_FILES = setOf("iso-languagecodes.txt", "readme.txt")
+
 private val DISSOLVED_ISO2 = setOf("AN", "CS")
 
 /**
@@ -376,8 +386,7 @@ class GeoNamesImportService @Autowired constructor(
 
     private fun readFirstZipEntry(path: Path, consume: (String) -> Unit) {
         ZipFile(path.toFile()).use { zip ->
-            val entry = zip.entries().asSequence().firstOrNull { !it.isDirectory }
-                ?: error("GeoNames archive has no data entry: $path")
+            val entry = geoNamesDataEntry(zip) ?: error("GeoNames archive has no data entry: $path")
             zip.getInputStream(entry).bufferedReader(StandardCharsets.UTF_8).useLines { lines ->
                 lines.forEach(consume)
             }

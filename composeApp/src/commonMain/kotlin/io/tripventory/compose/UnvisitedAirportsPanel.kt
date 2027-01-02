@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.map.TerritoryNames
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -496,7 +497,7 @@ private fun AirportLocation(airport: AirportSnapshotEntryDto, modifier: Modifier
     Column(modifier) {
         Text(airport.cityName?.takeIf { it.isNotBlank() } ?: airport.name, style = MaterialTheme.typography.titleSmall)
         airport.countryName?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(TerritoryNames.localize(it, LocalUiStrings.current.language), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

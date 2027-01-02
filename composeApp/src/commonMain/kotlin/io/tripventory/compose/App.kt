@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import io.tripventory.compose.countryprofile.OfflineFxRefresh
 import io.tripventory.compose.explore.OfflineUnescoRefresh
+import io.tripventory.compose.explore.OfflineAtlasStateRefresh
 import io.tripventory.compose.autovisit.AutoVisitAuthProvider
 import io.tripventory.compose.autovisit.AutoVisitRuntime
 import io.tripventory.compose.autovisit.AutoVisitSessionEffects
@@ -849,6 +850,7 @@ fun App(
     if (controllerStarted && !previewScoped && !demoRestricted) {
         OfflineFxRefresh(activeTravelDataApi, readCache, accountNamespace, disconnected)
         OfflineUnescoRefresh(unescoReader, disconnected)
+        OfflineAtlasStateRefresh(exploreStore, readCache, disconnected)
     }
 
     LaunchedEffect(selectedDestination, controller, disconnected, controllerStarted) {
