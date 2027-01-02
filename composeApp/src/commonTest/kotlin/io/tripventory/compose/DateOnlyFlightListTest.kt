@@ -13,6 +13,29 @@ class DateOnlyFlightListTest {
     )
 
     @Test
+    fun `nearest planned departure leads across local month boundaries and moves to history on departure`() {
+        val early = dto("early", "2027-02-01").toSavedOption().copy(
+            dateOnly = false, timePrecision = "EXACT_INSTANT", status = "PLANNED",
+            scheduledDepartureLocal = "2027-02-01T01:00", scheduledDepartureInstant = "2027-01-31T12:00:00Z",
+        )
+        val late = early.copy(id = "late", scheduledDepartureLocal = "2027-01-31T10:00",
+            scheduledDepartureInstant = "2027-01-31T20:00:00Z")
+        val past = late.copy(id = "past", actualDepartureLocal = "2027-01-31T09:00", actualDepartureOffset = "+01:00")
+        val flights = listOf(late, past, early, dto("date", "2020-01-01").toSavedOption())
+        fun at(time: String) = projectFlightHistory(
+            flights, SavedFlightFilter(), kotlin.time.Instant.parse(time).toEpochMilliseconds(),
+        ) { null }
+
+        val before = at("2027-01-31T11:59:59Z")
+        assertEquals(listOf("early", "late"), before.upcoming.map { it.id })
+        assertEquals(listOf("past", "date"), before.monthGroups.flatMap { it.value }.map { it.id })
+        val after = at("2027-01-31T12:00:00Z")
+        assertEquals(listOf("late"), after.upcoming.map { it.id })
+        assertEquals("early", after.monthGroups.first().value.single().id)
+        assertEquals(4, after.matchingCount)
+    }
+
+    @Test
     fun `a date-only flight keeps plain dates and invents no time, zone or instant`() {
         val option = dto("a", "2019-08-14").toSavedOption()
         assertTrue(option.dateOnly)

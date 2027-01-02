@@ -26,8 +26,7 @@ class TravelFilmHost(private val encoder: MotionLocalEncoder, /** Folder with th
                 return@use MotionHostResult.Refused(MotionHostRefusal.UNSUPPORTED_PROFILE, "$total frames; the limit is ${profile.maxFrames}")
             }
             val manifest = sha256("tripventory.travel-film.export|${sha256(filmText)}|${profile.pinHash()}|blur=${file.output.motionBlur}|$total${craftDir?.let { "|craft=" + sha256(File(it, "manifest.json").readText()) }.orEmpty()}")
-            val name = "tripventory-${file.slug}-${file.output.quality.label}${profile.fps}"
-            encodeToNewFile(encoder, profile, total, outDir, name, manifest, cancelled, onProgress, source::frame)
+            FilmFiles.encode(encoder, source, profile, outDir, "tripventory-${file.slug}-${file.output.quality.label}${profile.fps}", manifest, cancelled, onProgress)
         }
     }
 

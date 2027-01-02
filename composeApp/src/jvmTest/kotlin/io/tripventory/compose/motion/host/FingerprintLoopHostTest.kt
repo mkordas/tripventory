@@ -41,6 +41,13 @@ class FingerprintLoopHostTest {
         assertEquals("tripventory-fingerprint-loop-2-2.mp4", assertIs<MotionHostResult.Saved>(FingerprintLoopHost(encoder).export(FingerprintLoopFile.encode(file), out, true)).file.name)
     }
 
+    @Test fun cancelledLoopLeavesNoIncompleteOrPublishedFile() {
+        val host = FingerprintLoopHost(Ends())
+        val result = host.export(FingerprintLoopFile.encode(file), out, true, cancelled = { true })
+        assertEquals(MotionHostRefusal.CANCELLED, assertIs<MotionHostResult.Refused>(result).reason)
+        assertTrue(out.list().isNullOrEmpty())
+    }
+
     @Test fun nothingStartsWithoutAGoAheadOrAValidFile() {
         val host = FingerprintLoopHost(Ends())
         assertEquals(MotionHostRefusal.NOT_AUTHORIZED, assertIs<MotionHostResult.Refused>(host.export(FingerprintLoopFile.encode(file), out, false)).reason)

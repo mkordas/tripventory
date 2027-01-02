@@ -41,6 +41,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -118,6 +120,9 @@ import io.tripventory.shared.domain.wrapped.TravelFilmQuality
 import io.tripventory.shared.domain.wrapped.TravelFilmTheme
 import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 import org.jetbrains.compose.resources.Font
 
@@ -130,7 +135,7 @@ internal fun travelFilmLength(timeline: TravelFilmTimeline): String {
     return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 }
 
-private class FilmGlobe(rings: List<GlobeRing>, val imagery: GlobeImagery?) {
+private class FilmGlobe(val rings: List<GlobeRing>, val imagery: GlobeImagery?) {
     /** Kept while the person moves between films, so the geometry is prepared once. Only one player draws at a time. */
     val renderer = GlobeRenderer(rings)
 }
@@ -180,7 +185,11 @@ internal fun TravelFilmPanel(
             return@Column
         }
         var globe by remember { mutableStateOf<FilmGlobe?>(null) }
-        val choices = remember { FilmChoices().apply { playNext = autoplay } }
+        val native = remember { travelFilmNativeExporter() }
+        val choices = remember { FilmChoices().apply {
+            playNext = autoplay
+            if (native != null) output = output.copy(motionBlur = false)
+        } }
         val look = LocalGlobeLook.current ?: remember { GlobeLook() }
         // Stays when the year changes: the same story of another year, or the whole year when that one has no such story.
         var wanted by remember { mutableStateOf<TravelFilmHighlightKind?>(null) }
@@ -224,7 +233,7 @@ internal fun TravelFilmPanel(
         // A new player for every film: nothing of the previous one, such as its frame or a saved message, can appear in the next.
         key(script) {
             val start = remember { choices.playNext.also { choices.playNext = false } }
-            Player(script, ready, authorizedHistory, choices, look, start, periods, saveFilmFile, ::step, sourceCurrent, canSave)
+            Player(script, ready, authorizedHistory, choices, look, start, periods, saveFilmFile, ::step, sourceCurrent, canSave, native)
         }
     }
 }
@@ -263,13 +272,14 @@ private fun HistoryNotes(history: TravelFilmHistory?) {
 
 @Composable
 private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFilmHistory?, choices: FilmChoices, globeLook: GlobeLook, autoplay: Boolean,
-                   periods: @Composable () -> Unit, saveFilmFile: (String, ByteArray) -> Boolean, onStep: (Int) -> Unit, sourceCurrent: () -> Boolean, canSave: () -> Boolean) {
+                   periods: @Composable () -> Unit, saveFilmFile: (String, ByteArray) -> Boolean, onStep: (Int) -> Unit, sourceCurrent: () -> Boolean, canSave: () -> Boolean, native: TravelFilmNativeExporter?) {
     val strings = LocalUiStrings.current
     val timeline = script.timeline
     val total = timeline.totalFrames
     val last = total - 1
     val words = remember(strings) { TravelFilmWords(strings) }
     val measurer = rememberTextMeasurer(cacheSize = 192)
+    val exportMeasurer = rememberTextMeasurer(cacheSize = 192)
     val text = collectorFontFamily()
     val display = Font(Res.font.geist_black)
     var closeUp by remember { mutableStateOf<GlobeImagery.CloseUp?>(null) }
@@ -289,6 +299,9 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     val signature = TravelFilmFile.signature(choices.signature)
     // A globe without a stage of its own, such as Atlas, leaves the film in its usual night.
     val look = TravelFilmLook(TravelFilmTheme.entries.firstOrNull { it.style == globeLook.style } ?: TravelFilmTheme.NIGHT, globeLook.flags)
+    val exportCloseUp = closeUp
+    val exportCoasts = coasts
+    val exportCraft = craft
     val painter = remember(script, words, globe, measurer, text, display, closeUp, coasts, craft, signature, flags, look) {
         TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display), flags), closeUp, signature, look, coasts, craft)
     }
@@ -432,7 +445,17 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
                     WrappedChip(strings.text(UiTextMotion.REDUCED), null, reduced.selected, "travel-film-reduced", enabled = reduced.enabled) { choices.reduced = !choices.reduced }
                 }
             }
-            Export(script, words, choices, look, saveFilmFile) { sourceCurrent() && canSave() }
+            Export(script, words, choices, look, saveFilmFile, native, { sourceCurrent() && canSave() },
+                renderFrames = { output, movieSignature ->
+                    // Freeze the selected scene, look and local image assets; do not reuse the preview renderer.
+                    val frozenScript = TravelFilmScript(script.film)
+                    val workerPainter = TravelFilmPainter(frozenScript, TravelFilmWords(strings), GlobeRenderer(globe.rings),
+                        globe.imagery, exportMeasurer, TravelFilmFonts(text, FontFamily(display), flags), exportCloseUp,
+                        movieSignature, look, exportCoasts, exportCraft)
+                    TravelFilmNativeFrames(output, frozenScript.timeline.frames(output.fps), workerPainter) { n ->
+                        frozenScript.timeline.microsAt(n, output.fps)
+                    }
+                }, mediaSettled = craftSettled)
             StudioDrawer(strings.text(UiTextTravelFilm.ABOUT), StatIcons.Info, choices.about, "travel-film-about", { choices.about = !choices.about }) {
                 for ((tag, note) in listOfNotNull(
                     ("routes" to strings.text(UiTextTravelFilm.NOTE_ROUTES)).takeIf { script.stats.flights > 0 },
@@ -457,23 +480,78 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
 }
 
 @Composable
-private fun Export(script: TravelFilmScript, words: TravelFilmWords, choices: FilmChoices, look: TravelFilmLook, save: (String, ByteArray) -> Boolean, canSave: () -> Boolean) {
+private fun Export(
+    script: TravelFilmScript, words: TravelFilmWords, choices: FilmChoices, look: TravelFilmLook,
+    save: (String, ByteArray) -> Boolean, native: TravelFilmNativeExporter?, canSave: () -> Boolean,
+    renderFrames: (TravelFilmOutput, String?) -> TravelFilmNativeFrames, mediaSettled: Boolean,
+) {
     val strings = LocalUiStrings.current
     // Another look is another file, so an earlier message no longer speaks about it.
     var result by remember(look) { mutableStateOf<String?>(null) }
     val output = choices.output
+    val nativeSupported = remember(native, output) { native?.supports(output) == true }
+    val scope = rememberCoroutineScope()
+    val current by rememberUpdatedState(canSave)
+    val selectedLook by rememberUpdatedState(look)
+    var renderJob by remember { mutableStateOf<Job?>(null) }
+    var percent by remember { mutableIntStateOf(0) }
+    var running by remember { mutableStateOf(false) }
+    var handingOff by remember { mutableStateOf(false) }
+    fun beginNative(share: Boolean) {
+        if (native == null || !nativeSupported || !canSave() || running) return
+        val signature = TravelFilmFile.signature(choices.signature)
+        val file = TravelFilmFile(locale = words.locale, film = script.film, output = output, signature = signature, look = look)
+        // The whole selected film remains local, and publication is explicit.
+        val frames = { renderFrames(output, signature) }
+        running = true
+        handingOff = false
+        percent = 0
+        result = null
+        renderJob = scope.launch {
+            try {
+                result = if (native.export("tripventory-${file.slug}.mp4", share, { current() && selectedLook == look }, frames, { handingOff = true }) { percent = it })
+                    "motion.export.saved_notice" else "motion.export.failed"
+            } catch (cancelled: CancellationException) {
+                // After an explicit system handoff, the app cannot promise a copy was not created.
+                result = if (handingOff) null else "motion.export.cancelled"
+                throw cancelled
+            } finally { running = false }
+        }
+    }
     fun choose(next: TravelFilmOutput) { choices.output = next; result = null }
     WrappedFilterCard {
         WrappedFilterGroup(strings.text(UiTextTravelFilm.EXPORT_QUALITY)) {
             for ((quality, label) in listOf(TravelFilmQuality.FULL_HD to "1080p", TravelFilmQuality.QUAD_HD to "2K", TravelFilmQuality.ULTRA_HD to "4K"))
-                WrappedChip(label, null, output.quality == quality, "travel-film-${label.lowercase()}") { choose(output.copy(quality = quality)) }
-            for (fps in listOf(30, 60)) WrappedChip("$fps fps", null, output.fps == fps, "travel-film-$fps") { choose(output.copy(fps = fps)) }
-            WrappedChip(strings.text(UiTextTravelFilm.EXPORT_BLUR), null, output.motionBlur, "travel-film-blur") { choose(output.copy(motionBlur = !output.motionBlur)) }
+                WrappedChip(label, null, output.quality == quality, "travel-film-${label.lowercase()}", enabled = !running) { choose(output.copy(quality = quality)) }
+            for (fps in listOf(30, 60)) WrappedChip("$fps fps", null, output.fps == fps, "travel-film-$fps", enabled = !running) { choose(output.copy(fps = fps)) }
+            WrappedChip(strings.text(UiTextTravelFilm.EXPORT_BLUR), null, output.motionBlur, "travel-film-blur", enabled = !running) { choose(output.copy(motionBlur = !output.motionBlur)) }
         }
         OutlinedTextField(choices.signature, { choices.signature = it.take(31); result = null }, Modifier.fillMaxWidth().testTag("travel-film-signature"),
             label = { Text(strings.text(UiTextTravelFilm.SIGNATURE)) }, supportingText = { Text(strings.text(UiTextTravelFilm.SIGNATURE_HELP)) }, singleLine = true,
-            isError = choices.signature.isNotBlank() && TravelFilmFile.signature(choices.signature) == null)
+            enabled = !running, isError = choices.signature.isNotBlank() && TravelFilmFile.signature(choices.signature) == null)
+        if (native != null) {
+            if (running) {
+                Text(strings.text("travelFilm.export.nativeProgress", percent), modifier = Modifier.testTag("travel-film-native-progress").semantics { liveRegion = LiveRegionMode.Polite })
+                TextButton(onClick = { renderJob?.cancel() }, enabled = !handingOff, modifier = Modifier.testTag("travel-film-native-cancel")) {
+                    Text(strings.text("motion.export.cancel"))
+                }
+            } else {
+                val available = mediaSettled && nativeSupported && canSave()
+                Button(onClick = { beginNative(false) }, enabled = available,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("travel-film-native-save")) {
+                    Text(strings.text("motion.export.save_video"))
+                }
+                TextButton(onClick = { beginNative(true) }, enabled = available,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("travel-film-native-share")) {
+                    Text(strings.text("motion.export.share_video"))
+                }
+                if (!nativeSupported) Text(strings.text("travelFilm.export.nativeUnsupported"), Modifier.testTag("travel-film-native-unsupported"))
+            }
+            StudioNote(strings.text("motion.export.mobile_silent_local_note"), "travel-film-native-local")
+            StudioNote(strings.text("motion.export.copy_disclosure"), "travel-film-native-disclosure")
+        }
         Button(
+            enabled = !running,
             onClick = {
                 if (!canSave()) { result = UiTextTravelFilm.EXPORT_FAILED; return@Button }
                 val file = TravelFilmFile(locale = words.locale, film = script.film, output = output, signature = TravelFilmFile.signature(choices.signature), look = look)

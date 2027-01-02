@@ -17,7 +17,7 @@
       "mobile"
     ]
   ],
-  "paths": [],
+  "paths": ["composeApp/src/commonMain/kotlin/io/tripventory/compose/GlobalCaptureDock.kt"],
   "rules": [
     {
       "priority": 0,

@@ -1,5 +1,6 @@
 package io.tripventory.compose.motion.host
 
+import io.tripventory.shared.domain.wrapped.YearMapFilmFile
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -11,16 +12,8 @@ private const val USAGE = "Usage: runMotionHost --handoff <file> --script <file>
 fun main(args: Array<String>) {
     val flags = args.toList()
     fun value(name: String) = flags.indexOf(name).takeIf { it >= 0 }?.let { flags.getOrNull(it + 1)?.takeUnless { v -> v.startsWith("--") } }
-    value("--film")?.let { film ->
-        exitProcess(exportFilm(film, value("--ffmpeg"), value("--out"), "--authorize" in flags, value("--craft")) { encoder, pictures ->
-            TravelFilmHost(encoder, craftDir = pictures)::export
-        })
-    }
-    value("--fingerprint")?.let { loop ->
-        exitProcess(exportFilm(loop, value("--ffmpeg"), value("--out"), "--authorize" in flags) { encoder, _ ->
-            FingerprintLoopHost(encoder)::export
-        })
-    }
+    value("--film")?.let { film -> exitProcess(exportFilm(film, value("--ffmpeg"), value("--out"), "--authorize" in flags, value("--craft"))) }
+    value("--fingerprint")?.let { loop -> exitProcess(exportFilm(loop, value("--ffmpeg"), value("--out"), "--authorize" in flags, null, fingerprint = true)) }
     val handoffFile = value("--handoff")
     val scriptFile = value("--script")
     val outDir = value("--out")
@@ -36,13 +29,8 @@ fun main(args: Array<String>) {
     }
 }
 
-private typealias LocalExport = (String, File, Boolean, () -> Boolean, (Int, Int) -> Unit) -> MotionHostResult
-
-/** Local Travel film and Travel Fingerprint: a file from the app, the person's own FFmpeg, and an explicit go-ahead. */
-private fun exportFilm(
-    film: String, ffmpeg: String?, out: String?, authorized: Boolean, craft: String? = null,
-    host: (MotionLocalEncoder, File?) -> LocalExport,
-): Int {
+/** Travel film, Year Map or Fingerprint: a local file, the person's own FFmpeg, and an explicit go-ahead. */
+private fun exportFilm(film: String, ffmpeg: String?, out: String?, authorized: Boolean, craft: String?, fingerprint: Boolean = false): Int {
     if (ffmpeg == null || out == null) { System.err.println(USAGE); return 2 }
     val program = File(ffmpeg)
     if (!program.isFile || !program.canExecute()) { System.err.println("No FFmpeg program at the given path"); return 3 }
@@ -55,8 +43,12 @@ private fun exportFilm(
     val hook = Thread { stop.set(true); finished.await(20, java.util.concurrent.TimeUnit.SECONDS) }
     Runtime.getRuntime().addShutdownHook(hook)
     val result = try {
-        host(FfmpegMotionEncoder(program), pictures)(text, File(out), authorized, stop::get) { done, total ->
-            if (done == total || done % 60 == 0) println("Frame $done of $total (${done * 100L / total}%)")
+        val encoder = FfmpegMotionEncoder(program)
+        val progress = { done: Int, total: Int -> if (done == total || done % 60 == 0) println("Frame $done of $total (${done * 100L / total}%)") }
+        when {
+            fingerprint -> FingerprintLoopHost(encoder).export(text, File(out), authorized, stop::get, progress)
+            YearMapFilmFile.decode(text) != null -> YearMapFilmHost(encoder).export(text, File(out), authorized, stop::get, progress)
+            else -> TravelFilmHost(encoder, craftDir = pictures).export(text, File(out), authorized, stop::get, progress)
         }
     } finally {
         finished.countDown()

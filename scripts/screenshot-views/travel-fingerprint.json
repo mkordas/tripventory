@@ -63,6 +63,7 @@
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelFingerprintEntry.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextFingerprint.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApi.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApiContract.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/TripventoryIcons.kt"
   ]
 }

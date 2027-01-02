@@ -49,10 +49,17 @@ class FingerprintLoopHost(private val encoder: MotionLocalEncoder) {
             .joinToString("") { "%02x".format(it) }
         return Surface.makeRaster(ImageInfo(profile.width, profile.height, ColorType.RGBA_8888, ColorAlphaType.PREMUL)).use { surface ->
             val canvas = surface.canvas.asComposeCanvas()
-            encodeToNewFile(encoder, profile, total, outDir, "tripventory-fingerprint-loop-${file.countries.size}", manifest, cancelled, onProgress) { n, into ->
-                scope.draw(Density(1f), LayoutDirection.Ltr, canvas, size) { with(poster) { loop(n / profile.fps.toFloat(), material) } }
-                surface.makeImageSnapshot().use { image -> checkNotNull(image.peekPixels()?.buffer?.bytes) { "Frame $n has no pixels" }.copyInto(into) }
+            // The surface is owned by the enclosing use block; the same file writer/encoder
+            // serves Travel Film, Year Map and this local loop without duplicating persistence.
+            val source = object : FilmFrames {
+                override val frameCount = total
+                override fun frame(n: Int, into: ByteArray) {
+                    scope.draw(Density(1f), LayoutDirection.Ltr, canvas, size) { with(poster) { loop(n / profile.fps.toFloat(), material) } }
+                    surface.makeImageSnapshot().use { image -> checkNotNull(image.peekPixels()?.buffer?.bytes) { "Frame $n has no pixels" }.copyInto(into) }
+                }
+                override fun close() = Unit
             }
+            FilmFiles.encode(encoder, source, profile, outDir, "tripventory-fingerprint-loop-${file.countries.size}", manifest, cancelled, onProgress)
         }
     }
 }
