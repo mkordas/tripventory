@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1065": {
+      "owner": "dot-d1743-1065-fleet-fix",
+      "expectedHead": "b86b22164e99a5a3cade5526049c777da94253cf",
+      "baseHead": "abd46d743ec58bb2019127ba9fb911107f4f2cd6",
+      "leaseUntil": "2027-01-02T17:47:16.939Z"
+    }
+  }
 }
