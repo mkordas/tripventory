@@ -395,15 +395,78 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-card")).containsText("Yellowstone")
     }
 
+    /** A tonal pager button must contain the centered, correctly directed chevron.
+     * A stale rectangle on the rarity shelf must never admit a click. */
+    private fun hasPaintedCollectionChevron(image: java.awt.image.BufferedImage, right: Boolean): Boolean {
+        val w = image.width
+        val h = image.height
+        if (w < 32 || h < 32) return false
+        fun near(rgb: Int, expected: Int) = listOf(0, 8, 16).all { shift ->
+            kotlin.math.abs((rgb shr shift and 255) - (expected shr shift and 255)) <= 12
+        }
+        val corners = listOf(w / 4, w * 3 / 4).flatMap { x -> listOf(h / 4, h * 3 / 4).map { y -> image.getRGB(x, y) } }
+        // Material3 uses an 8% onSecondaryContainer state layer on pointer hover.
+        // Both actual tonal fills are valid, but the unrelated rarity shelf is not.
+        val normalFill = 0x293553
+        val hoveredFill = 0x374360
+        if (listOf(normalFill, hoveredFill).none { fill -> corners.count { near(it, fill) } >= 3 }) return false
+        val ink = (h / 4 until h * 3 / 4).flatMap { y ->
+            (w / 4 until w * 3 / 4).filter { x -> near(image.getRGB(x, y), 0xDCE4FC) }.map { x -> x to y }
+        }
+        if (ink.size < 16) return false
+        val spanX = ink.maxOf { it.first } - ink.minOf { it.first } + 1
+        val minY = ink.minOf { it.second }; val maxY = ink.maxOf { it.second }
+        val spanY = maxY - minY + 1
+        if (spanX !in w / 10..w / 2 || spanY !in h / 5..h / 2) return false
+        val upper = ink.filter { it.second < minY + spanY / 3.0 }
+        val lower = ink.filter { it.second > maxY - spanY / 3.0 }
+        val middle = ink.filter { it.second >= minY + spanY / 3.0 && it.second <= maxY - spanY / 3.0 }
+        if (upper.isEmpty() || lower.isEmpty() || middle.isEmpty()) return false
+        val a = upper.map { it.first }.average()
+        val b = lower.map { it.first }.average()
+        val c = middle.map { it.first }.average()
+        return if (right) c - a > 1.0 && c - b > 1.0 else a - c > 1.0 && b - c > 1.0
+    }
+
     @Test
     @Tag("smoke")
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
         openCollectionDeepLink()
+        val catalogue = httpClient.send(
+            backendRequest("/api/v1/collections").GET().build(), HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, catalogue.statusCode())
+        val parkCollection = JsonParser.parseString(catalogue.body()).asJsonArray
+            .map { it.asJsonObject }
+            .single { it.get("systemCode")?.takeIf { value -> value.isJsonPrimitive }?.asString == "WORLD_NATIONAL_PARKS" }
+        val collectionId = java.util.UUID.fromString(parkCollection.get("id").asString).toString()
+        assertEquals(32, parkCollection.get("memberCount").asInt)
+        val membersPath = "/api/v1/collections/$collectionId/members"
+        fun parameters(url: String): Map<String, String> {
+            val query = java.net.URI.create(url).rawQuery ?: return emptyMap()
+            val entries = query.split('&')
+            val values = entries.associate { entry ->
+                val (key, value) = entry.split('=', limit = 2)
+                java.net.URLDecoder.decode(key, Charsets.UTF_8) to java.net.URLDecoder.decode(value, Charsets.UTF_8)
+            }
+            return values.takeIf { it.size == entries.size } ?: emptyMap()
+        }
+        fun matches(request: com.microsoft.playwright.Request, cursor: String?): Boolean =
+            request.method() == "GET" && java.net.URI.create(request.url()).path == membersPath &&
+                parameters(request.url()) == (mapOf("filter" to "ALL", "limit" to "30") +
+                    if (cursor == null) emptyMap() else mapOf("cursor" to cursor))
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
         // The collection chooser follows an asynchronously painted shelf. A stale
         // canvas coordinate can close the chooser by selecting a different set.
         parks.scrollComposeInMainList(minimumStableMillis = 350L)
-        parks.clickPaintedControl("main-scroll-list", reframeOnShift = true)
+        val initial = page.waitForResponse({ matches(it.request(), null) }) {
+            parks.clickPaintedControl("main-scroll-list", reframeOnShift = true)
+        }
+        assertEquals(200, initial.status())
+        val initialPage = JsonParser.parseString(initial.text()).asJsonObject
+        assertEquals(30, initialPage.getAsJsonArray("items").size())
+        val firstCursor = initialPage.get("nextCursor").asString
+        assertTrue(firstCursor.isNotBlank())
         parks.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val selected = page.locator("#collection-picker")
         assertThat(selected).containsText("National Parks & Nature Reserves")
@@ -413,16 +476,96 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val firstPark = memberIdentity(rows.first())
         val nextMembers = page.locator("#collection-more-members")
         val previousMembers = page.locator("#collection-previous-members")
+        fun clickPager(control: Locator, right: Boolean) {
+            val list = page.locator("#main-scroll-list")
+            fun matchesFrame(frame: ByteArray, target: com.microsoft.playwright.options.BoundingBox): Boolean {
+                val image = javax.imageio.ImageIO.read(frame.inputStream()) ?: return false
+                val x = target.x.toInt(); val y = target.y.toInt()
+                val w = target.width.toInt(); val h = target.height.toInt()
+                if (target.x < 0 || target.y < 0 || w < 32 || h < 32 ||
+                    x + w > image.width || y + h > image.height) return false
+                return hasPaintedCollectionChevron(image.getSubimage(x, y, w, h), right)
+            }
+            fun frame() = page.screenshot(Page.ScreenshotOptions()
+                .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS).setTimeout(2500.0))
+            fun painted(reframe: Boolean = true) = control.requireStablePaintedBounds(verticalInset = 0.0,
+                minimumColors = 3, reframeOnShift = reframe) { hasPaintedCollectionChevron(it, right) }
+            // Collections follows Rarity. Start toward the real collection, but
+            // search both directions because the list can reflow in either direction.
+            // Never click the stale rarity card even if its semantic box is stable.
+            val directions = List(3) { 1.0 } + List(6) { -1.0 } + List(3) { 1.0 }
+            var nextWheel = 0
+            fun findPaintedPager(): PaintBounds {
+                while (true) {
+                    control.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
+                    val box = requireNotNull(control.boundingBox())
+                    val before = frame()
+                    if (matchesFrame(before, box)) return painted()
+                    check(nextWheel < directions.size) { "No real painted collection pager found in the list" }
+                    val pane = requireNotNull(list.boundingBox())
+                    page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+                    page.mouse().wheel(0.0, directions[nextWheel++] * pane.height * 0.25)
+                    // The list can reach an edge. A lack of movement is not a
+                    // click; continue the bounded search in the other direction.
+                    try {
+                        page.waitForCondition({ !frame().contentEquals(before) },
+                            Page.WaitForConditionOptions().setTimeout(1500.0))
+                    } catch (_: com.microsoft.playwright.TimeoutError) {
+                        // A physical edge does not establish a painted witness.
+                    }
+                }
+            }
+            val pane = requireNotNull(list.boundingBox())
+            page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+            // A moved pointer is not a click. Re-seat if late layout changed
+            // the actual control. Require both the semantic box and the entire
+            // CSS viewport's painted arrow immediately before one real action.
+            repeat(3) {
+                val before = findPaintedPager()
+                val x = before.x + before.width / 2.0
+                val y = before.y + before.height / 2.0
+                page.mouse().move(x, y)
+                // Once the pointer is seated, no helper may move it to the gutter.
+                val after = try { painted(reframe = false) }
+                    catch (_: com.microsoft.playwright.TimeoutError) { return@repeat }
+                val current = requireNotNull(control.boundingBox())
+                if (kotlin.math.abs(after.x + after.width / 2.0 - x) < 1.0 &&
+                    kotlin.math.abs(after.y + after.height / 2.0 - y) < 1.0 &&
+                    kotlin.math.abs(current.x - after.x) < 1.0 &&
+                    kotlin.math.abs(current.y - after.y) < 1.0 &&
+                    kotlin.math.abs(current.width - after.width) < 1.0 &&
+                    kotlin.math.abs(current.height - after.height) < 1.0) {
+                    check(control.isEnabled()) { "Collection pager must be enabled" }
+                    val finalFrame = frame()
+                    if (!matchesFrame(finalFrame, current)) return@repeat
+                    // Do not call mouse.click(), which moves the pointer again.
+                    // No browser call between the full-frame witness and down/up.
+                    page.mouse().down()
+                    page.mouse().up()
+                    return
+                }
+            }
+            error("Collection pager kept moving after pointer seating; refusing to click another control")
+        }
+
         var rejectedPath: String? = null
-        var restarted = false
+        val observed = mutableListOf<Pair<String?, Int>>()
+        val responses = mutableListOf<com.microsoft.playwright.Response>()
         page.onResponse { response ->
-            if (response.status() == 200 && response.url().substringBefore("?") == rejectedPath &&
-                !response.url().contains("cursor=")) restarted = true
+            when {
+                matches(response.request(), firstCursor) -> {
+                    observed += firstCursor to response.status()
+                    responses += response
+                }
+                matches(response.request(), null) -> {
+                    observed += null to response.status()
+                    responses += response
+                }
+            }
         }
         page.route(Pattern.compile(".*/api/v1/collections/[^/]+/members[?].*")) { route ->
-            val url = route.request().url()
-            if (rejectedPath == null && url.contains("cursor=")) {
-                rejectedPath = url.substringBefore("?")
+            if (rejectedPath == null && matches(route.request(), firstCursor)) {
+                rejectedPath = route.request().url()
                 route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(400).setContentType("application/problem+json")
                     .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
@@ -431,10 +574,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
-        nextMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        clickPager(nextMembers, right = true)
         // Observe the actual successful restart response for the rejected collection,
         // not just the request being issued while the old rows are still painted.
-        page.waitForCondition { restarted }
+        page.waitForCondition { observed.size >= 2 }
+        assertEquals(listOf(firstCursor to 400, null to 200), observed)
+        assertTrue(rejectedPath != null, "A real cursor request must have been rejected")
         assertThat(selected).containsText("National Parks & Nature Reserves")
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
@@ -442,14 +587,26 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(nextMembers).isEnabled()
         // The rejected request is deliberate; do not hide any other browser errors.
         consoleErrors.removeAll { it.contains("400") && it.contains("Failed to load resource") }
-        nextMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        clickPager(nextMembers, right = true)
+        page.waitForCondition { responses.size >= 3 }
+        val second = responses[2]
+        assertTrue(matches(second.request(), firstCursor))
+        assertEquals(200, second.status())
+        assertEquals(2, JsonParser.parseString(second.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(rows).hasCount(2)
         assertThat(rows.first()).not().hasAttribute("id", firstPark)
         assertThat(nextMembers).isDisabled()
-        previousMembers.clickComposeInMainList(minimumStableMillis = 350L)
+        clickPager(previousMembers, right = false)
+        page.waitForCondition { responses.size >= 4 }
+        val returned = responses[3]
+        assertTrue(matches(returned.request(), null))
+        assertEquals(200, returned.status())
+        assertEquals(30, JsonParser.parseString(returned.text()).asJsonObject.getAsJsonArray("items").size())
         assertThat(rows).hasCount(30)
         assertThat(rows.first()).hasAttribute("id", firstPark)
         assertThat(previousMembers).isDisabled()
+        assertEquals(listOf(firstCursor to 400, null to 200, firstCursor to 200, null to 200), observed)
+        assertEquals("#/explore/collections", page.evaluate("() => location.hash"))
     }
 
     private fun hasPaintedDownChevron(image: java.awt.image.BufferedImage): Boolean {
