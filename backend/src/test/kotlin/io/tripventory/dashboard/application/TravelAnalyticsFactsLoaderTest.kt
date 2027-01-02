@@ -3,6 +3,11 @@ package io.tripventory.dashboard.application
 import io.tripventory.countries.application.CountryFlightOverview
 import io.tripventory.countries.application.FlightAirportRead
 import io.tripventory.countries.application.FlightLanding
+import io.tripventory.countries.application.mappaEpisodeForEvidence
+import io.tripventory.shared.domain.analytics.AnalyticsEvidence
+import io.tripventory.shared.domain.analytics.AnalyticsSource
+import io.tripventory.shared.mappamundi.MappaEpisode
+import io.tripventory.shared.mappamundi.mappaTotals
 import io.tripventory.countries.application.OverviewFlightRead
 import io.tripventory.footprint.application.FootprintProjection
 import io.tripventory.footprint.application.CountrySourceProjection
@@ -32,6 +37,38 @@ import java.util.UUID
 
 class TravelAnalyticsFactsLoaderTest {
     private val date = LocalDate(2024, 3, 10)
+
+    @Test
+    fun `Mappa uses the same accepted typed country facts without inventing unknown intervals`() {
+        val first = LocalDate(2023, 12, 31)
+        val next = LocalDate(2024, 1, 2)
+        val span = WrappedSpan(first, next)
+        fun evidence(kind: EvidenceSourceKind, range: WrappedSpan?, exact: Boolean) =
+            AnalyticsEvidence("country", AnalyticsKind.COUNTRY, range, exact,
+                AnalyticsSource(AnalyticsKind.COUNTRY, "same-id", kind))
+        val exactVisit = evidence(EvidenceSourceKind.DIRECT_VISIT, span, true)
+        val uncertain = exactVisit.copy(exactDays = false)
+        val coarse = evidence(EvidenceSourceKind.DIRECT_VISIT, WrappedSpan.year(2024), false)
+        val stop = evidence(EvidenceSourceKind.TRIP_STOP, span, false)
+        val noStopDates = TripStopFact("same-id", "city", tripStartsOn = first, tripEndsOn = next)
+        val measuredStop = noStopDates.copy(stopStartsOn = first, stopEndsOn = next)
+        val flight = evidence(EvidenceSourceKind.FLIGHT, WrappedSpan.day(first), true)
+        assertEquals(MappaEpisode(2023, first, next), mappaEpisodeForEvidence(exactVisit))
+        assertEquals(MappaEpisode(null, null, null), mappaEpisodeForEvidence(uncertain))
+        assertEquals(MappaEpisode(2024, null, null), mappaEpisodeForEvidence(coarse))
+        assertEquals(MappaEpisode(null, null, null), mappaEpisodeForEvidence(stop, noStopDates))
+        assertEquals(MappaEpisode(2023, first, next), mappaEpisodeForEvidence(stop, measuredStop))
+        assertEquals(MappaEpisode(2023, null, null), mappaEpisodeForEvidence(stop, measuredStop.copy(stopEndsOn = null)))
+        assertEquals(MappaEpisode(2023, first, null), mappaEpisodeForEvidence(flight))
+        assertEquals(MappaEpisode(2023, first, next), mappaEpisodeForEvidence(flight, flightStayEnd = next))
+        assertEquals(MappaEpisode(2023, first, null), mappaEpisodeForEvidence(flight, flightStayEnd = LocalDate(2023, 12, 30)))
+        val totals = mappaTotals(listOf(mappaEpisodeForEvidence(exactVisit), mappaEpisodeForEvidence(flight, flightStayEnd = next),
+            mappaEpisodeForEvidence(stop, noStopDates)), 2, null)
+        assertEquals(3, totals.episodes)
+        assertEquals(2, totals.visits)
+        assertEquals(2, totals.knownLengths)
+        assertEquals(3, totals.days)
+    }
 
     @Test
     fun `lean Overview airport counts equal all endpoint evidence including unknown and circular arrivals`() {

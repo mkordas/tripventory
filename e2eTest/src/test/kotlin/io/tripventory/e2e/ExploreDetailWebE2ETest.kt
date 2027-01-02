@@ -142,9 +142,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // A transient suggestion and the settled map result share a tag prefix.
         // On desktop, wait until the result is in the pane beside the rendered map.
         // The result semantics can materialize below that pane during search relayout.
-        val result = page.catalogueExploreResult("Colosseum")
-        val expectedSightId = result.id
-        val open = result.row.exploreOpenButton(expectedSightId)
+        // The curated catalogue fixture's canonical UUID stays the same when PlaceArt changes the row tag.
+        val (expectedSightId, open) = page.catalogueExploreAction("Colosseum", "a1a0a188-efdc-6a1d-2abe-b9980c45fb1c")
         val map = page.locator("#explore-sight-map")
         page.waitForCondition {
             val viewport = map.boundingBox() ?: return@waitForCondition false
@@ -153,7 +152,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
                 target.x >= viewport.x + viewport.width &&
                 target.y >= viewport.y && target.y + target.height <= viewport.y + viewport.height
         }
-        open.clickComposeInMainList()
+        open.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#entity-name").waitFor()
         page.locator("#entity-no-visits").waitFor()
@@ -211,11 +210,11 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
         fun checkLandmarks(visible: Boolean, toggle: Boolean = false) {
-            layers.clickComposeInMainList()
+            layers.clickPaintedAtlasLayers()
             assertThat(landmarks).containsText("Collected landmarks")
             if (toggle) landmarks.clickComposeInMainList()
             assertThat(landmarks).hasAttribute("aria-selected", visible.toString())
-            layers.clickComposeInMainList()
+            layers.clickPaintedAtlasLayers()
             assertThat(landmarks).hasCount(0)
         }
         fun tapColosseum() {
@@ -1686,8 +1685,13 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val canvas = page.locator("#country-map-canvas")
         val card = page.locator("#overview-country-panel")
         fun tapCountry(x: Double, y: Double, name: String) {
-            canvas.scrollComposeInMainList()
-            val box = checkNotNull(canvas.boundingBox())
+            // The fixed Robinson coordinates only mean anything at 1x. A wheel
+            // in the map's center changes that projection, so frame only via gutters.
+            canvas.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
+            val reset = page.locator("#atlas-reset")
+            if (reset.isVisible) reset.clickComposeInMainList(minimumStableMillis = 350L)
+            assertThat(reset).hasCount(0)
+            val box = canvas.requireStablePaintedBounds(verticalInset = 0.0)
             page.mouse().click(box.x + x * box.width, box.y + y * box.height)
             assertThat(card.locator("#overview-country-open-profile")).containsText(name)
         }

@@ -129,23 +129,43 @@ class MailboxAttachmentIntegrationTest {
         nextDay("COPY")
         assertEquals(SyncResult.COMPLETE, runSync())
         assertEquals(2, reviews().count { it.suggestion.link == ReviewLink.POSSIBLE_MATCH })
-        // A DOCUMENT_LEG outcome followed by a byte '1' in the next receipt would
-        // form LEG1 only in a concatenated string. Inspect every stored field, even
-        // when there is no suggestion, with a one-to-one byte mapping for ASCII.
-        val receipts = jdbc.query(
-            "SELECT suggestion, message_digest, outcome FROM mailbox_receipt WHERE connection_id = ?",
-            { rs, _ ->
-                listOfNotNull(
-                    rs.getBytes("suggestion")?.toString(Charsets.ISO_8859_1),
-                    rs.getBytes("message_digest")?.toString(Charsets.ISO_8859_1),
-                    rs.getString("outcome"),
-                )
+        // Random ciphertext can contain short ASCII fragments by chance. In
+        // particular, concatenating DOCUMENT_LEG with the next binary row can
+        // fabricate LEG1 at the boundary. Authenticate each actual stored row
+        // and prove exactly which data is present instead of inspecting noise.
+        val expectedMessages = listOf("SYNTH-MAIL", "COPY").flatMap { listOf(it, "$it\u00001") }.toMutableSet()
+        val expectedReviews = reviews().associateBy { it.id }
+        val mapper = tools.jackson.module.kotlin.jacksonObjectMapper()
+        val receiptIds = jdbc.query(
+            """SELECT id, message_digest, booking_digest, segment_digest, outcome, suggestion, key_version
+               FROM mailbox_receipt WHERE connection_id = ?""", { rs, _ ->
+                val id = rs.getObject(1, UUID::class.java)
+                val message = assertNotNull(expectedMessages.singleOrNull {
+                    first.message(owner.connection, it).contentEquals(rs.getBytes(2))
+                }, "Receipt must contain the keyed digest of one expected message or derived leg")
+                assertTrue(expectedMessages.remove(message))
+                val child = message.endsWith("\u00001")
+                assertContentEquals(first.booking(owner.connection, "ABC123"), rs.getBytes(3))
+                assertContentEquals(first.segment(owner.connection, "ABC123", if (child) "LEG2" else "LEG1"), rs.getBytes(4))
+                assertEquals(if (child) MailOutcome.DOCUMENT_LEG.name else MailOutcome.DOCUMENT_PROPOSED.name, rs.getString(5))
+                assertEquals(first.version, rs.getInt(7))
+
+                val sealed = assertNotNull(rs.getBytes(6))
+                val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(javax.crypto.Cipher.DECRYPT_MODE, encryption, javax.crypto.spec.GCMParameterSpec(128, sealed.copyOf(12)))
+                cipher.updateAAD("mailbox/v1/$user/${owner.connection}/$id".encodeToByteArray())
+                val plain = cipher.doFinal(sealed, 12, sealed.size - 12)
+                val expected = assertNotNull(expectedReviews[id]).suggestion
+                assertEquals(mapper.readTree(mapper.writeValueAsBytes(expected)), mapper.readTree(plain))
+                assertEquals(if (child) "AB124" else "AB123", expected.leg?.number)
+                for (marker in listOf("ABC123", "LEG1", "LEG2", "booking.ics", "SYNTH-MAIL", "COPY", "VCALENDAR"))
+                    assertFalse(plain.decodeToString().contains(marker), "Unexpected raw identifier or attachment content: $marker")
+                id
             }, owner.connection
         )
-        assertTrue(receipts.isNotEmpty())
-        for (marker in listOf("ABC123", "LEG1", "AB123", "AB124", "booking.ics", "SYNTH-MAIL", "VCALENDAR")) {
-            assertFalse(receipts.any { fields -> fields.any { marker in it } }, "Unexpected plaintext marker: $marker")
-        }
+        assertEquals(expectedReviews.keys, receiptIds.toSet())
+        assertEquals(4, receiptIds.size)
+        assertTrue(expectedMessages.isEmpty())
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, user))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM import_staging_proposal WHERE user_id = ?", Int::class.java, user))
     }

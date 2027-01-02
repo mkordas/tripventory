@@ -1,0 +1,40 @@
+{
+  "checkpoints": [
+    [
+      "flight-reverse-search-wide",
+      "desktop"
+    ],
+    [
+      "flight-reverse-search-phone",
+      "mobile"
+    ],
+    [
+      "manual-reversed-route-wide",
+      "desktop"
+    ],
+    [
+      "manual-reversed-route-phone",
+      "mobile"
+    ],
+    [
+      "manual-return-action-wide",
+      "desktop"
+    ],
+    [
+      "manual-return-action-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "e2etest/src/*/kotlin/io/tripventory/e2e/flightreverseroutewebe2etest.kt"
+  ],
+  "rules": [
+    {
+      "priority": 150,
+      "order": 0,
+      "patterns": [
+        "*flightreverseroute*"
+      ]
+    }
+  ]
+}

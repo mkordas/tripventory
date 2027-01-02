@@ -150,7 +150,7 @@ internal suspend fun refreshOverviewRarityScrollMirror(
     val mismatch = mirrorNeedsRefresh(before)
     if (mismatch == false) return true
     if (mismatch != true) return false
-    if (!current() || !pulsePx.isFinite() || pulsePx <= 0f) return false
+    if (!current() || frame() != before || !pulsePx.isFinite() || pulsePx <= 0f) return false
     // Move the shelf toward the middle so the tiny accessibility refresh never
     // deliberately clips a correctly restored item.
     val direction = if (before.offset + before.size / 2f >=
@@ -246,9 +246,16 @@ internal fun overviewRarityOffset(saved: Int, viewportStart: Int, viewportEnd: I
 internal fun overviewRarityClipped(offset: Int, size: Int, start: Int, end: Int): Boolean =
     size <= 0 || end <= start || overviewRarityOffset(offset, start, end, size) != offset
 
-/** A browser Forward may re-enter only this same previously captured round trip. */
-internal fun mayRearmOverviewRarity(previousOverview: Boolean, sameRoot: Boolean, currentPayload: Boolean,
-    sameGesture: Boolean): Boolean = previousOverview && sameRoot && currentPayload && sameGesture
+/** A browser Forward may retain the inert anchor while its payload is loading.
+ * It may not act until canAcknowledge observes the same authorized shelf and item. */
+internal fun mayRearmOverviewRarity(previousOverview: Boolean, sameRoot: Boolean, currentOwnerStamp: Boolean,
+    sameGesture: Boolean): Boolean = previousOverview && sameRoot && currentOwnerStamp && sameGesture
+
+/** Rearming an inert location must not authorize movement or render a stale payload.
+ * Recheck the live receipt and exact target when the returning shelf actually mounts. */
+internal fun mayAcknowledgeOverviewRarity(ownerAndRouteCurrent: Boolean, shelfVisible: Boolean,
+    ownerStampCurrent: Boolean, payloadCurrent: Boolean, exactRootPresent: Boolean): Boolean =
+    ownerAndRouteCurrent && shelfVisible && ownerStampCurrent && payloadCurrent && exactRootPresent
 
 private enum class RarityLayoutReadiness { WAITING, READY, RETIRED }
 
@@ -423,9 +430,10 @@ internal fun rememberOverviewRarityNavigation(
         }
     fun onOverview(): Boolean = routeState.value == AppRoute.Overview &&
         platformRouteHash().let { it.isBlank() || AppRoutes.parse(it) == AppRoute.Overview }
-    fun canAcknowledge(captured: OverviewRarityAnchor): Boolean =
-        ownerActive.value && onOverview() && visibleNow && captured.currentFor(readCache) &&
-            findsNow.payloadCurrent(readCache) && findsNow.cached?.result?.items?.any { it.geoEntityId == captured.root } == true
+    fun canAcknowledge(captured: OverviewRarityAnchor): Boolean = mayAcknowledgeOverviewRarity(
+        ownerActive.value && onOverview(), visibleNow, captured.currentFor(readCache),
+        findsNow.payloadCurrent(readCache), findsNow.cached?.result?.items?.any { it.geoEntityId == captured.root } == true,
+    )
     fun canRestore(captured: OverviewRarityAnchor): Boolean = readyNow && canAcknowledge(captured)
     LaunchedEffect(route, list, readCache) {
         val departedOverview = previousRoute == AppRoute.Overview
@@ -437,8 +445,7 @@ internal fun rememberOverviewRarityNavigation(
             forwardAnchor = null
             if (anchor == null && previous != null && mayRearmOverviewRarity(
                     departedOverview, root == previous.root,
-                    ownerActive.value && previous.currentFor(readCache) && findsNow.payloadCurrent(readCache) &&
-                        findsNow.cached?.result?.items?.any { it.geoEntityId == previous.root } == true,
+                    ownerActive.value && previous.currentFor(readCache),
                     userScrollEpoch.longValue == previous.userScrollEpoch)) {
                 anchor = previous
             }
@@ -455,7 +462,8 @@ internal fun rememberOverviewRarityNavigation(
             fun currentShelf() = active() && positioned.value && canAcknowledge(captured)
             // Retain the inert, exact round-trip witness even if a predecessor's
             // receipt is temporarily loading. Forward rearm still requires the
-            // same root, live payload, account, revocation stamp and gesture epoch.
+            // same root, account, revocation stamp and gesture epoch. The live
+            // payload remains required before moving or acknowledging the shelf.
             if (active()) forwardAnchor = captured
             // A returning dashboard can mount before the authorized shelf is
             // composed. Wait for its data as well as layout, but retire on any
@@ -549,6 +557,16 @@ internal fun loadRarestFindsCache(cache: OfflineReadCache, languageTag: String):
     return stampedRarestFinds(cache, cached, stamp, fresh = false)
 }
 
+/** A durable refusal survives route, language, refresh and connectivity changes. */
+internal class RarestFindsRetryGate(initialGeneration: Int) {
+    private var consumed = initialGeneration
+    fun mayRead(denied: Boolean, generation: Int): Boolean {
+        val explicit = generation > consumed
+        if (explicit) consumed = generation
+        return !denied || explicit
+    }
+}
+
 /** Hoisted above the lazy list: scrolling, changing the recap year or recomposition never reloads this lifetime shelf. */
 @Composable
 internal fun rememberRarestFinds(
@@ -557,22 +575,28 @@ internal fun rememberRarestFinds(
     accountNamespace: String,
     languageTag: String,
     enabled: Boolean,
-    refreshKey: Any?
+    refreshKey: Any?,
+    retryGeneration: Int,
 ): RarestFindsState {
     val key = OfflineReadCache.KEY_RAREST_FINDS
     val denied by readCache.privateReadDenials.collectAsState()
     val revocations by readCache.privateReadRevocations.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
     var state by remember(api, accountNamespace, languageTag, readCache) { mutableStateOf(RarestFindsState()) }
+    val retryGate = remember(readCache, accountNamespace) { RarestFindsRetryGate(retryGeneration) }
     // Observe revocations synchronously in rendering, but do not make a refusal
     // itself start another automatic request.
-    LaunchedEffect(api, readCache, accountNamespace, languageTag, enabled, refreshKey, disconnected) {
+    LaunchedEffect(api, readCache, accountNamespace, languageTag, enabled, refreshKey, disconnected, retryGeneration) {
         if (!enabled) return@LaunchedEffect
         val initial = readCache.privateReadRevocations.value
         val cached = state.takeIf { it.payloadCurrent(readCache) } ?: loadRarestFindsCache(readCache, languageTag)
         if (disconnected) {
             state = cached?.copy(fresh = false, loading = false, failed = false)
                 ?: RarestFindsState(loading = false, failed = true)
+            return@LaunchedEffect
+        }
+        if (!retryGate.mayRead(readCache.privateReadDenied(key), retryGeneration)) {
+            state = RarestFindsState(loading = false, failed = true)
             return@LaunchedEffect
         }
         state = cached?.copy(fresh = false, loading = true, failed = false) ?: RarestFindsState()
@@ -595,12 +619,16 @@ internal fun rememberRarestFinds(
         val fresh = response.getOrNull()
         if (fresh != null) {
             val next = RarestFindsCache(languageTag, Clock.System.now().toString(), fresh)
-            if (!readCache.grantRarestFinds(attempt, next)) return@LaunchedEffect
+            val granted = readCache.grantRarestFinds(attempt, next, ::current)
             currentCoroutineContext().ensureActive()
-            if (!current() || readCache.privateReadDenied(key)) return@LaunchedEffect
+            if (!current()) return@LaunchedEffect
+            if (!granted || readCache.privateReadDenied(key)) {
+                state = RarestFindsState(loading = false, failed = true)
+                return@LaunchedEffect
+            }
             val stamp = readCache.privateReadRevocations.value
             val projection = stampedRarestFinds(readCache, next, stamp, fresh = true)
-            if (current() && projection != null) state = projection
+            if (current()) state = projection ?: RarestFindsState(loading = false, failed = true)
         } else {
             state = cached?.takeIf { it.payloadCurrent(readCache) }?.copy(fresh = false, loading = false, failed = true)
                 ?: RarestFindsState(loading = false, failed = true)
