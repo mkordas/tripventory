@@ -11,6 +11,8 @@ import io.tripventory.shared.domain.analytics.TravelAnalytics
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.FlightDistanceCalculator
 import io.tripventory.shared.domain.StatisticsCoverage
+import io.tripventory.geography.application.ContinentCatalogLoader
+import io.tripventory.shared.mappamundi.mappaTotals
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.DateTimeException
@@ -39,6 +41,8 @@ data class OverviewStatsCountry(
     /** How many times the user visited it in the period (counted landings; at least 1 for a visited country). */
     val visits: Int = 1,
     val visitsAtLeast: Boolean = false,
+    /** Absent on period reads and older cached responses. */
+    val mappa: io.tripventory.shared.mappamundi.MappaMundiTotals? = null,
 )
 
 data class OverviewStats(
@@ -89,6 +93,8 @@ class OverviewStatsService(
     private val countries: CountryCatalogService,
     private val countryEvidence: CountryEvidenceReader,
 ) {
+    private val continents by lazy { ContinentCatalogLoader.loadResource() }
+
     @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     fun stats(
         userId: UUID,
@@ -115,7 +121,7 @@ class OverviewStatsService(
         }
         val allTime = year == null && through == null && range == null
         val zone = zone(requestedTimeZone)
-        val (countryOptions, flightOverview) = phase(phaseObserver, "flight-read") { countries.overviewFlights(userId) }
+        val (countryOptions, flightOverview) = phase(phaseObserver, "flight-read") { countries.overviewFlights(userId, includeMeasuredStays = allTime) }
         val landings = flightOverview.landings
         val period = when {
             year != null -> AnalyticsPeriod.Year(year)
@@ -123,9 +129,11 @@ class OverviewStatsService(
             range != null -> AnalyticsPeriod.Range(range.start.toKotlinLocalDate(), range.endInclusive.toKotlinLocalDate())
             else -> AnalyticsPeriod.Lifetime
         }
-        val sources = phase(phaseObserver, "non-flight-sources") {
-            countryEvidence.read(userId, countryOptions, landings)
+        val presence = phase(phaseObserver, "non-flight-sources") {
+            countryEvidence.readOverview(userId, countryOptions, landings,
+                flightOverview.footprintAirportIds.takeIf { allTime }, flightOverview.knownStayEnds)
         }
+        val sources = presence.evidence
         val (flightStats, airportSummary) = phase(phaseObserver, "flight-summary") {
             val routeDistances = mutableMapOf<Pair<UUID?, UUID?>, Double?>()
             val flights = flightOverview.flights.asSequence().map { flight ->
@@ -178,6 +186,7 @@ class OverviewStatsService(
             worldPercent = if (total == 0) 0.0 else Math.round(visited.size * 1000.0 / total) / 10.0,
             worldPercentCoverage = StatisticsCoverage.COMPLETE,
             countries = CountryRarity.rarestFirst(visited, { it.annualVisitors }, { it.name }).map {
+                val id = it.geoEntityId.toString()
                 OverviewStatsCountry(
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
                     flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors,
@@ -185,7 +194,12 @@ class OverviewStatsService(
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
                     airportIatas = airportsByCountry[it.geoEntityId].orEmpty().sorted(), population = it.population, safetyLevel = it.safetyLevel,
                     visits = countryRows.getValue(it.geoEntityId.toString()).stays,
-                    visitsAtLeast = countryRows.getValue(it.geoEntityId.toString()).staysAtLeast
+                    visitsAtLeast = countryRows.getValue(it.geoEntityId.toString()).staysAtLeast,
+                    mappa = if (allTime) mappaTotals(
+                        presence.episodes[id].orEmpty(),
+                        presence.discoveries[id].orEmpty().size,
+                        it.isoAlpha3?.let { code -> continents.assignmentOf(code)?.productContinent?.name },
+                    ) else null,
                 )
             },
             flights = flightStats.flights,

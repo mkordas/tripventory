@@ -57,6 +57,8 @@ data class TravelAnalyticsItemDto(
     val activityId: String? = null, val departureSpan: TravelAnalyticsRangeDto? = null,
     val datePrecision: String? = null, val originIata: String? = null, val destinationIata: String? = null,
     val diverted: Boolean? = null, val possibleDuplicate: Boolean? = null,
+    /** COUNTRY rows of one year only: separate visits in order, when there are several or a record is less precise than a day. */
+    val visits: List<TravelAnalyticsRangeDto>? = null,
 )
 @Serializable
 data class TravelAnalyticsItemsDto(val items: List<TravelAnalyticsItemDto>, val nextCursor: String? = null)
