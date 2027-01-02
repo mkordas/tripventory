@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1277": {
+      "owner": "dot-0102-pulse-real-views",
+      "expectedHead": "f52b1424dae4ca41e7ca6121515b30cc049bbef6",
+      "baseHead": "c625a64528cc44327d70b7169ee06bf91284c439",
+      "leaseUntil": "2027-01-02T01:36:25.077Z"
+    }
+  }
 }
