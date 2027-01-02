@@ -3,7 +3,7 @@
   "leases": {
     "pr:1025": {
       "owner": "dot-b0809-pager-left",
-      "expectedHead": "5b687e2b1e794ff2b7c66961939aeb3d7291af11",
+      "expectedHead": "77db9b9d01772131ae89de78718d97daecd4128b",
       "baseHead": "1d7d53e63943eaa35b9d3cf3331ba3ccd9ced214",
       "leaseUntil": "2027-01-02T07:19:11.043Z"
     }
