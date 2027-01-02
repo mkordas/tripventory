@@ -1,5 +1,6 @@
 package io.tripventory.compose.story
 
+import io.tripventory.compose.common.userFacingError
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,7 +73,7 @@ internal fun TravelContextCard(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (err: Exception) {
-            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
+            errorText = userFacingError(err, strings.text(UiTextStory.CONTEXT_BASE_ERROR)).message
         }
     }
 
@@ -125,7 +126,7 @@ internal fun TravelContextCard(
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled
                                 } catch (err: Exception) {
-                                    errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BIRTH_ERROR)
+                                    errorText = userFacingError(err, strings.text(UiTextStory.CONTEXT_BIRTH_ERROR)).message
                                 }
                             }
                         },
@@ -150,7 +151,7 @@ internal fun TravelContextCard(
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (err: Exception) {
-                            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BIRTH_ERROR)
+                            errorText = userFacingError(err, strings.text(UiTextStory.CONTEXT_BIRTH_ERROR)).message
                         }
                     }
                 }
@@ -230,7 +231,7 @@ internal fun TravelContextCard(
                                             } catch (cancelled: CancellationException) {
                                                 throw cancelled
                                             } catch (err: Exception) {
-                                                errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
+                                                errorText = userFacingError(err, strings.text(UiTextStory.CONTEXT_BASE_ERROR)).message
                                             }
                                         }
                                     },
@@ -295,7 +296,7 @@ internal fun TravelContextCard(
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
                                         } catch (err: Exception) {
-                                            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
+                                            errorText = userFacingError(err, strings.text(UiTextStory.CONTEXT_BASE_ERROR)).message
                                         }
                                     }
                                 },
@@ -319,7 +320,7 @@ internal fun TravelContextCard(
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
                                         } catch (err: Exception) {
-                                            errorText = err.message ?: strings.text(UiTextStory.CONTEXT_BASE_ERROR)
+                                            errorText = userFacingError(err, strings.text(UiTextStory.CONTEXT_BASE_ERROR)).message
                                         }
                                     }
                                 },

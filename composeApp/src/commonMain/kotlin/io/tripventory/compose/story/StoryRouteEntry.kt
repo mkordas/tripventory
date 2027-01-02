@@ -1,5 +1,8 @@
 package io.tripventory.compose.story
 
+import io.tripventory.compose.UiText
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.REJECTED_FETCH
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -141,7 +144,7 @@ private fun TravelStoryFlow(
             completedChunksCount = uiState.completedChunksCount,
             failedChunkIndices = uiState.failedChunkIndices,
             finalizing = uiState.finalizing,
-            syncError = uiState.errorMsg,
+            syncError = uiState.errorMsg.readable(strings),
             onRetryFailedChunk = controller::retryFailedChunk,
             onProceedPartial = controller::proceedWithPartialDraft,
             onPause = controller::pauseRecording,
@@ -159,7 +162,7 @@ private fun TravelStoryFlow(
             voiceSupported = audioSupported,
             hasActiveDraft = uiState.activeDraftId != null,
             processingStageKey = uiState.processingKey,
-            errorMessage = uiState.errorMsg,
+            errorMessage = uiState.errorMsg.readable(strings),
             onTranscriptChanged = controller::onTranscriptChanged,
             onBookingChanged = controller::onBookingChanged,
             onStartVoice = {
@@ -267,6 +270,7 @@ private fun SavedJourneyFlow(
 ) {
     val scope = rememberCoroutineScope()
     var journey by remember(journeyId, api) { mutableStateOf<SavedJourneyDto?>(null) }
+    val strings = LocalUiStrings.current
     var errorMsg by remember(journeyId, api) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(journeyId, api) {
@@ -277,7 +281,7 @@ private fun SavedJourneyFlow(
 
     JourneyDetailScreen(
         journey = journey,
-        errorMessage = errorMsg,
+        errorMessage = errorMsg.readable(strings),
         onBack = onBack,
         onOpenEntity = onOpenEntity,
         onUpdateJourney = { id, version, payload ->
@@ -326,3 +330,6 @@ private fun SavedJourneyFlow(
         }
     )
 }
+
+private fun String?.readable(strings: UiStrings): String? =
+    if (this == REJECTED_FETCH) strings.text(UiText.STATE_NO_COPY) else this

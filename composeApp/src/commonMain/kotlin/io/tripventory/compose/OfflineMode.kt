@@ -31,6 +31,9 @@ internal object OfflineMode {
 
 internal val LocalOffline = compositionLocalOf { false }
 
+/** A technical message: a screen that shows an exception's text must replace this one. */
+internal const val REJECTED_FETCH = "Fetch rejected"
+
 // A browser reports an unreachable server as a Kotlin Error, which passes every `catch (Exception)` and takes
 // the whole screen down. Make it the same IOException that Android and iOS throw.
 private val RejectedFetchAsIOException = createClientPlugin("RejectedFetchAsIOException") {
@@ -39,7 +42,7 @@ private val RejectedFetchAsIOException = createClientPlugin("RejectedFetchAsIOEx
             proceed(request)
         } catch (error: Error) {
             if (!isRejectedJourneyTransport(error)) throw error
-            throw IOException("Fetch rejected", error)
+            throw IOException(REJECTED_FETCH, error)
         }
     }
 }
