@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1253": {
+      "owner": "dot-2024-map-panel-recovery",
+      "expectedHead": "df2f159d389cdf9ee485f6b8878e80eaa7de18d8",
+      "baseHead": "e4fcf9b250376f3739fc7121eef2fb90e8be10f7",
+      "leaseUntil": "2027-01-02T19:34:18.753Z"
+    }
+  }
 }
