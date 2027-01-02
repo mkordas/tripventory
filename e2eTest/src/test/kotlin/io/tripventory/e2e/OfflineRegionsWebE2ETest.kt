@@ -145,7 +145,37 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
             context.setOffline(false)
         }
 
-        openList()
+        // Reconnection removes the 32px offline banner asynchronously. In the
+        // failed trace the semantic button stayed at its old position while the
+        // actual painted action moved up; no deletion dialog was ever opened.
+        val offlineBanner = page.locator("#offline-mode")
+        assertThat(offlineBanner).hasCount(0)
+        assertThat(openList).containsText("Offline maps")
+        val target = openList.seatPaintedControl { image ->
+            val w = image.width; val h = image.height
+            if (w < 100 || h < 40) false else {
+                fun primary(x: Int, y: Int): Boolean {
+                    val rgb = image.getRGB(x, y)
+                    return kotlin.math.abs((rgb shr 16 and 255) - 135) <= 8 &&
+                        kotlin.math.abs((rgb shr 8 and 255) - 156) <= 8 &&
+                        kotlin.math.abs((rgb and 255) - 243) <= 8
+                }
+                // The actual download icon is left of the primary label; a
+                // blank old rectangle or an incidental icon cannot admit input.
+                val icon = (h / 4 until h * 3 / 4).map { y ->
+                    (0 until w / 4).count { x -> primary(x, y) }
+                }
+                val label = (h / 4 until h * 3 / 4).map { y ->
+                    (w / 4 until w * 9 / 10).count { x -> primary(x, y) }
+                }
+                icon.count { it >= 2 } >= 3 && icon.sum() >= 8 &&
+                    label.count { it >= 2 } >= 7 && label.sum() >= maxOf(24, w * h / 125)
+            }
+        }
+        check(offlineBanner.count() == 0) { "Offline banner moved after seating the maps action" }
+        page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
+            Mouse.ClickOptions().setDelay(100.0))
+        assertThat(page.locator("#offline-regions")).isVisible()
         act("remove")
         assertThat(page.locator("#offline-region-save-$HERE")).isVisible()
         closeList()
@@ -190,6 +220,41 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
         act("resume")
         assertThat(status).containsText("available until", READY)
         assertThat(failure).hasCount(0)
+        closeList()
+        awaitSavedMap()
+        assertEquals(emptySet<String>(), externalHosts)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `a busy map relay preserves downloaded tiles and offers explicit resume`() = withFailureArtifact {
+        // Loopback-only generated tiles: this exercises the real browser manager, store and row,
+        // not an HTTP relay. The verified reader's 503/Retry-After contract has separate JVM tests.
+        openMap(remaining = 6, then = "relay-paused")
+        openList()
+        act("save")
+        assertThat(failure).containsText("Map downloads are temporarily busy. Saved tiles are kept. Resume in a little while.", READY)
+        assertThat(status).containsText("Paused")
+        assertThat(page.locator("#offline-region-resume-$HERE")).isVisible()
+        val partial = (onTileStore("return keys;") as List<*>).toSet()
+        assertTrue(partial.isNotEmpty(), "A relay pause must retain the already saved tiles")
+        failure.scrollComposeIntoView()
+        captureEvidence("offline-regions-relay-paused-phone")
+
+        closeList()
+        map.scrollComposeIntoView()
+        assertTrue(savedMapFraction() < 0.05, "A partly saved country must not be drawn")
+        // Restore service without automatically resuming the existing download.
+        supply(remaining = 1_000)
+        openList()
+        assertThat(status).containsText("Paused")
+        assertEquals(partial, (onTileStore("return keys;") as List<*>).toSet())
+        act("resume")
+        assertThat(status).containsText("available until", READY)
+        assertThat(failure).hasCount(0)
+        val complete = (onTileStore("return keys;") as List<*>).toSet()
+        assertTrue(complete.containsAll(partial) && complete.size > partial.size, "Resume must preserve and complete the region")
         closeList()
         awaitSavedMap()
         assertEquals(emptySet<String>(), externalHosts)

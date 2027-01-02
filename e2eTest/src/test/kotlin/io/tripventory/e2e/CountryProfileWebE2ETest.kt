@@ -550,8 +550,11 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-decision-line")).containsText("Sights rated 9+: 2")
         captureEvidence("country-profile-jpn-phone", stable = true)
         val languages = page.locator("#cp-tile-languages")
-        languages.scrollComposeIntoView(bottomInset = 32.0)
-        languages.clickCompose(requireWholeBounds = true)
+        languages.scrollComposeInMainList(browserBottomInset = 32.0, minimumStableMillis = 350L)
+        val painted = languages.requireStablePaintedBounds(browserBottomInset = 32.0, verticalInset = 0.0,
+            allowStableNotice = true, reframeOnShift = true, paintReady = ::hasPaintedLanguageBars)
+        check(languages.isEnabled()) { "The language tile must be enabled" }
+        page.mouse().click(painted.x + painted.width / 2.0, painted.y + painted.height / 2.0)
         val languageDetail = page.locator("#cp-detail")
         assertThat(languageDetail).containsText("こんにちは")
         assertThat(languageDetail).containsText("助けてください")
