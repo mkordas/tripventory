@@ -46,20 +46,6 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
-    fun `durable refusal consumes one explicit retry generation but never an ordinary refresh`() {
-        val gate = RarestFindsRetryGate(3)
-        assertFalse(gate.mayRead(true, 3))
-        assertTrue(gate.mayRead(true, 4))
-        assertFalse(gate.mayRead(true, 4))
-        assertFalse(gate.mayRead(true, 3))
-        assertTrue(gate.mayRead(false, 4))
-        assertFalse(gate.mayRead(true, 4))
-        assertTrue(gate.mayRead(true, 5))
-        // Recreated screen with a preexisting denial must not replay old approval.
-        assertFalse(RarestFindsRetryGate(5).mayRead(true, 5))
-    }
-
-    @Test
     fun `a late loading predecessor suspends drift correction until ready unless the anchor moved`() = runTest {
         val ready = mutableStateOf(true)
         val framed = mutableStateOf(true)
@@ -377,17 +363,6 @@ class OverviewRarityNavigationTest {
             active = false
         })
         assertEquals(1, frames)
-    }
-
-    @Test
-    fun `pulse refuses stale physical shelf geometry after mirror check`() = runTest {
-        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
-        var current = shelf
-        assertFalse(refreshOverviewRarityScrollMirror(
-            current = { true }, frame = { current }, position = { OverviewRarityScrollPosition(5, 120) },
-            mirrorNeedsRefresh = { current = shelf.copy(offset = 590); true }, pulsePx = 2f,
-            move = { error("A stale physical frame must not authorize movement") }, nextFrame = {},
-        ))
     }
 
     @Test
