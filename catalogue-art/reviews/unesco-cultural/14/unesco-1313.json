@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1313",
+  "placeSha256": "e33fe73149819f8683b79ce967511746ea0490574e417f9ae95a34c58cb1f1d0",
+  "briefSha256": "a0f20f0e0326e557aba13efd2af352c4a406df0a93ad9a5c32d9137e7df9a6e0",
+  "author": "Codex /root/south22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1313-001",
+    "rationale": "Almadén Old Town, mine surface works (1313rev-001, pinned 1313-001) — The shaft structure and its neighbouring brick building stand against the slope of Almadén."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Minas_de_Almad%C3%A9n_12.jpg",
+      "title": "Minas de Almadén 12.jpg",
+      "author": "LBM1948",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Minas de Almadén 12.jpg — LBM1948, CC BY-SA 4.0",
+      "features": [
+        "open steel mine headframe with long inclined braces",
+        "red brick building with stepped gable and tall arched windows",
+        "rising hillside behind the mine"
+      ],
+      "representativeComponent": "Almadén Old Town, mine surface works (1313rev-001, pinned 1313-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1313-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Almad%C3%A9n_en_verde_y_gris.jpg",
+      "title": "Almadén en verde y gris.jpg",
+      "author": "amata_es",
+      "licence": "CC BY 2.0",
+      "attribution": "Almadén en verde y gris.jpg — amata_es, CC BY 2.0",
+      "features": [
+        "rising hillside behind the mine"
+      ],
+      "representativeComponent": "Almadén Old Town, mine surface works (1313rev-001, pinned 1313-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1313-001"
+    }
+  ]
+}

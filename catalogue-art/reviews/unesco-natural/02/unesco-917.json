@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-917",
+  "placeSha256": "c6ed9493e61fd910ed0869f4911b8fedda5600c674f3ee87bbf7132877603f19",
+  "briefSha256": "f0590114d4f10de347088625d5b08286aa3ffe98ad69cd7aa4279b121e6750ed",
+  "author": "Codex /root/east28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Three_Sisters_from_echo_point.jpg",
+      "title": "Three Sisters from echo point.jpg",
+      "author": "MrActiniuM",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Three Sisters from echo point.jpg — MrActiniuM, CC BY-SA 4.0",
+      "features": [
+        "three sandstone towers joined at the base",
+        "uneven broken caps",
+        "forested valley below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Three_Sisters_Sunset.jpg",
+      "title": "Three Sisters Sunset.jpg",
+      "author": "JJ Harrison (https://www.jjharrison.com.au/)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Three Sisters Sunset.jpg — JJ Harrison (https://www.jjharrison.com.au/), CC BY-SA 3.0",
+      "features": [
+        "three sandstone towers joined at the base",
+        "uneven broken caps",
+        "forested valley below"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

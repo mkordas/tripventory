@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-570",
+    "svgSha256": "1d062aa5f4b935b37f5a38f2cd8281bf8e3a4bb12cd28b2a638653c705164d70",
+    "placeSha256": "3d3601cd10dfd65301476fe68addf182d386907c2f940c0c8bc9d7d99feffe3c",
+    "briefSha256": "e98122841c881ffedde2d190a94faeb0104f6600f23fb8191a99d27f3d77cef4",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ef7ff6ccbffdc1bc852a90aa931f42625224a3f1d829270f15e8f732d4e7e030",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west19",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7586050724637681,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8272980501392758,
+        "nearestArtKey": "unesco-1440",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch19",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "semicircular ranks of pale stone seats",
+            "three open doorways through a low ruined stage wall"
+        ],
+        "notes": "Pale seating curves in stepped semicircles around the flooded orchestra. Three dark door openings interrupt the broken stage wall, with a shorter bay on the right.",
+        "inputBinding": [
+            "1d062aa5f4b935b37f5a38f2cd8281bf8e3a4bb12cd28b2a638653c705164d70",
+            "3d3601cd10dfd65301476fe68addf182d386907c2f940c0c8bc9d7d99feffe3c",
+            "e98122841c881ffedde2d190a94faeb0104f6600f23fb8191a99d27f3d77cef4",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ef7ff6ccbffdc1bc852a90aa931f42625224a3f1d829270f15e8f732d4e7e030",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind19a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-01c7db571ab5",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Butrint",
+                    "Old Town of Corfu",
+                    "Historic Centres of Berat and Gjirokastra",
+                    "Natural and Cultural Heritage of the Ohrid region",
+                    "Zagori Cultural Landscape"
+                ],
+                "selectedCandidate": "Butrint",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind19a",
+                "testId": "g4-01c7db571ab5",
+                "expectedAnswer": "Butrint",
+                "inputBinding": [
+                    "1d062aa5f4b935b37f5a38f2cd8281bf8e3a4bb12cd28b2a638653c705164d70",
+                    "3d3601cd10dfd65301476fe68addf182d386907c2f940c0c8bc9d7d99feffe3c",
+                    "e98122841c881ffedde2d190a94faeb0104f6600f23fb8191a99d27f3d77cef4",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ef7ff6ccbffdc1bc852a90aa931f42625224a3f1d829270f15e8f732d4e7e030",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "c4ab2bdd6605c85c8db0ecdecbe8563e445a9a074413ae89944eff49714644c7"
+            }
+        ]
+    }
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-364",
+    "svgSha256": "5b0eebb33bd742c96e1f5d34235bcfdd0725576a3cfcc98b88003661d2bf8a23",
+    "placeSha256": "5eb627ac920ca2e8ba3ad999ed98f9a53b17f7be776667b360b94a19047d9e9e",
+    "briefSha256": "223de01b5512389250fdc503edcb3f5b9e12dc68ce8400d06b6aded7538d3a93",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b89558e643eaaf063ea8fdb3f3c308a48f7b4de435efaf4c0d321713f63de83a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south10",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8284960422163589,
+        "nearestArtKey": "sight-greenland",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch10",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "curving dry stone walls",
+            "tapering conical tower",
+            "open inner court"
+        ],
+        "notes": "Stone courses curve around an open court. A distinct tapering tower rises behind the near wall.",
+        "inputBinding": [
+            "5b0eebb33bd742c96e1f5d34235bcfdd0725576a3cfcc98b88003661d2bf8a23",
+            "5eb627ac920ca2e8ba3ad999ed98f9a53b17f7be776667b360b94a19047d9e9e",
+            "223de01b5512389250fdc503edcb3f5b9e12dc68ce8400d06b6aded7538d3a93",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b89558e643eaaf063ea8fdb3f3c308a48f7b4de435efaf4c0d321713f63de83a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind10b",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-5fee1d59fa36",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mapungubwe Cultural Landscape",
+                    "Matobo Hills",
+                    "Great Zimbabwe National Monument",
+                    "Mount Mulanje Cultural Landscape",
+                    "Khami Ruins National Monument"
+                ],
+                "selectedCandidate": "Great Zimbabwe National Monument",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind10b",
+                "testId": "g4-5fee1d59fa36",
+                "expectedAnswer": "Great Zimbabwe National Monument",
+                "inputBinding": [
+                    "5b0eebb33bd742c96e1f5d34235bcfdd0725576a3cfcc98b88003661d2bf8a23",
+                    "5eb627ac920ca2e8ba3ad999ed98f9a53b17f7be776667b360b94a19047d9e9e",
+                    "223de01b5512389250fdc503edcb3f5b9e12dc68ce8400d06b6aded7538d3a93",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b89558e643eaaf063ea8fdb3f3c308a48f7b4de435efaf4c0d321713f63de83a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "2b23095d3106438433bcaf6f8d141bb8a611f1354cd2fdd0e1f38f464ee40765"
+            }
+        ]
+    }
+}

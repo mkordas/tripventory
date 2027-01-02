@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-278",
+  "placeSha256": "4798d0d293d96de8f036a204107ad956a348ce8e54a72acde22e3b0f7b01df0f",
+  "briefSha256": "9510bc5db1fbf53668d11188c8ede54cf18333163ef63d3ba64b54b0f60a34ee",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Berl%C3%ADn%2C_Museo_de_P%C3%A9rgamo_05.jpg",
+      "title": "Berlín, Museo de Pérgamo 05.jpg",
+      "author": "LBM1948",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Berlín, Museo de Pérgamo 05.jpg — LBM1948, CC BY-SA 4.0",
+      "features": [
+        "blue glazed brick gate with round arch",
+        "gold borders and rows of animal reliefs",
+        "crenellated crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ishtar_Gate_at_Berlin_Museum.jpg",
+      "title": "Ishtar Gate at Berlin Museum.jpg",
+      "author": "Rictor Norton",
+      "licence": "CC BY 2.0",
+      "attribution": "Ishtar Gate at Berlin Museum.jpg — Rictor Norton, CC BY 2.0",
+      "features": [
+        "blue glazed brick gate with round arch",
+        "gold borders and rows of animal reliefs",
+        "crenellated crown"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Close-up_of_Ishtar_Gate_tiles%2C_Pergamon_Museum_3.jpg",
+      "title": "Close-up of Ishtar Gate tiles, Pergamon Museum 3.jpg",
+      "author": "Jami430",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Close-up of Ishtar Gate tiles, Pergamon Museum 3.jpg — Jami430, CC BY-SA 4.0",
+      "features": [
+        "gold borders and rows of animal reliefs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

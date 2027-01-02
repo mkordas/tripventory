@@ -23,7 +23,7 @@ class AndroidMotionDeviceTest {
         val scratch = File(context.cacheDir, "motion-encoding")
         try {
             for ((p, codec) in codecs) {
-                val job = MotionPhoneFixture.request(p)
+                val job = MotionSample.request(p)
                 val video = File.createTempFile("device-test-", ".mp4", context.cacheDir)
                 try {
                     AndroidMotionHost.setForeground(true)

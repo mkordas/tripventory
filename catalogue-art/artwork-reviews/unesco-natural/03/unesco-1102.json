@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1102",
+    "svgSha256": "cb70e3d636ee0fa960e373546a3d1ca7a50fc7a7b6df565964327604654cfbe7",
+    "placeSha256": "073110d6685c4c3fec0d842f2774c4a26f4d575ed445ef1c07f2d2929a2da712",
+    "briefSha256": "8754b618ecf7f03e461561448e1bf57c9f5293402bf88be232a298f290b5b862",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0e8d7720398f41df4d1c36e6100a9efa431184de63a7052902f7e45c51164595",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east29",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.4417989417989418,
+        "nearestArtKey": "unesco-866",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch29",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "paired greater flamingos with long sinuous necks",
+            "dark downturned bill tips and stilt legs",
+            "flat steppe lake margin"
+        ],
+        "notes": "One flamingo bends to feed while the other raises its S-shaped neck. Both dark downturned bill tips, the stilt legs and a flat far bank across the water remain clear in the icon and plate.",
+        "inputBinding": [
+            "cb70e3d636ee0fa960e373546a3d1ca7a50fc7a7b6df565964327604654cfbe7",
+            "073110d6685c4c3fec0d842f2774c4a26f4d575ed445ef1c07f2d2929a2da712",
+            "8754b618ecf7f03e461561448e1bf57c9f5293402bf88be232a298f290b5b862",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0e8d7720398f41df4d1c36e6100a9efa431184de63a7052902f7e45c51164595",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind29a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-c35f845de5e4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "paired greater flamingos with long sinuous necks",
+                    "massive snowy Pamir peak above high plateau",
+                    "low forked saxaul with twisted woody base",
+                    "juniper scrub scattered across a sloping meadow",
+                    "Bactrian deer silhouette beside riverine woodland"
+                ],
+                "selectedCandidate": "paired greater flamingos with long sinuous necks",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind29a",
+                "testId": "g4-c35f845de5e4",
+                "expectedAnswer": "paired greater flamingos with long sinuous necks",
+                "inputBinding": [
+                    "cb70e3d636ee0fa960e373546a3d1ca7a50fc7a7b6df565964327604654cfbe7",
+                    "073110d6685c4c3fec0d842f2774c4a26f4d575ed445ef1c07f2d2929a2da712",
+                    "8754b618ecf7f03e461561448e1bf57c9f5293402bf88be232a298f290b5b862",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0e8d7720398f41df4d1c36e6100a9efa431184de63a7052902f7e45c51164595",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6536a1872dc3b007c4a09a7a87afc153c7dd762a41d432df3c2fc81c345fbd5a"
+            }
+        ]
+    }
+}

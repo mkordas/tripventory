@@ -2,10 +2,10 @@
   "schemaVersion": 2,
   "artKey": "sight-madagascar",
   "placeSha256": "b42d486c0ddfee7c0f0f4685579a76299fe6ee7727d01b3ddada53cd4e0acc7c",
-  "briefSha256": "5e8bb2e6d6603397005bc168c4583deccb42cc93566f4176aa5140e658f5ecb9",
+  "briefSha256": "ccc5decf62b995645fb04cdfa9c90ad1ca3975ccb821fd0abf4d6fd2a93338a3",
   "author": "Codex TV-837",
-  "reviewer": "Codex factual_review",
-  "reviewedOn": "2026-12-30",
+  "reviewer": "Codex /root/review TV-837-r3-brief",
+  "reviewedOn": "2026-12-31",
   "sources": [
     {
       "url": "https://commons.wikimedia.org/wiki/File:Adansonia_grandidieri_Pat_Hooper.jpg",

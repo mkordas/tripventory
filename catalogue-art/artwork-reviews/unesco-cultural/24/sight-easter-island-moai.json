@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-easter-island-moai",
+    "svgSha256": "898a1d4f41db8a6a0bc87b6ed5e7183f7e9bb3c1c23d5d7faed57885a2e7a881",
+    "placeSha256": "3f7c2c04b973505e7c9ee09577fafe8e85ba16bd5528524aec15250243361a85",
+    "briefSha256": "b81b832c05d190662a6765054f3540e42ca2b331d97c496cc6cca1bbd2d1de1d",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d8d4bb5871dc42d6cfdb5a83fc8083a168456a173c3fefdc4979c64ad6f7e075",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7136363636363636,
+        "nearestArtKey": "unesco-1587",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "receding group of elongated stone heads and upright torsos",
+            "heavy brows projecting over long noses",
+            "raised continuous stone ahu"
+        ],
+        "notes": "Four upright torsos diminish to the right along one raised ahu. Heavy projecting brows shade long angular noses.",
+        "inputBinding": [
+            "898a1d4f41db8a6a0bc87b6ed5e7183f7e9bb3c1c23d5d7faed57885a2e7a881",
+            "3f7c2c04b973505e7c9ee09577fafe8e85ba16bd5528524aec15250243361a85",
+            "b81b832c05d190662a6765054f3540e42ca2b331d97c496cc6cca1bbd2d1de1d",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d8d4bb5871dc42d6cfdb5a83fc8083a168456a173c3fefdc4979c64ad6f7e075",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "red multistorey block beside a blue gabled entrance",
+                    "receding group of elongated stone heads and upright torsos",
+                    "single stepped timber tower with a slender cross",
+                    "stacked gabled houses on a steep hill",
+                    "straight coastal Inka road narrowing to a distant opening"
+                ],
+                "selectedCandidate": "receding group of elongated stone heads and upright torsos",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "receding group of elongated stone heads and upright torsos",
+                "inputBinding": [
+                    "898a1d4f41db8a6a0bc87b6ed5e7183f7e9bb3c1c23d5d7faed57885a2e7a881",
+                    "3f7c2c04b973505e7c9ee09577fafe8e85ba16bd5528524aec15250243361a85",
+                    "b81b832c05d190662a6765054f3540e42ca2b331d97c496cc6cca1bbd2d1de1d",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d8d4bb5871dc42d6cfdb5a83fc8083a168456a173c3fefdc4979c64ad6f7e075",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a9174481278eb9e47c8a44c2ad76380a7986c386c38cfbe2db2d7b07e71860cc"
+            }
+        ]
+    }
+}

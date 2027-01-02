@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-203",
+  "placeSha256": "5616fd19068defbbef9187ddbe4138cd3490611a3ea82fa9ad8d283a6a60f780",
+  "briefSha256": "f1c4ab1895791586137faada2cdf9601bc8296b622bfb779c817d1b6a4955a34",
+  "author": "Codex /root/west24",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "203-001",
+    "rationale": "Saline Royale d’Arc-et-Senans (203-001) — The director’s house gives the saltworks a monumental centre with its unusual block-built portico."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:France_arc_et_senas_saline_royal_main_building_1.jpg",
+      "title": "France arc et senas saline royal main building 1.jpg",
+      "author": "Rolf Süssbrich",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "France arc et senas saline royal main building 1.jpg — Rolf Süssbrich, CC BY-SA 3.0",
+      "features": [
+        "six rusticated columns with alternating projecting blocks",
+        "round oculus in a triangular pediment",
+        "raised hipped roof above the portico"
+      ],
+      "representativeComponent": "Saline Royale d’Arc-et-Senans (203-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "203-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:SalinesRoyales-PortailMaisonDirecteur.jpg",
+      "title": "SalinesRoyales-PortailMaisonDirecteur.jpg",
+      "author": "Jean-Christophe BENOIST",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "SalinesRoyales-PortailMaisonDirecteur.jpg — Jean-Christophe BENOIST, CC BY-SA 3.0",
+      "features": [
+        "six rusticated columns with alternating projecting blocks",
+        "round oculus in a triangular pediment"
+      ],
+      "representativeComponent": "Saline Royale d’Arc-et-Senans (203-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "203-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Saline_royale_d%27Arc-et-Senans_nord.jpg",
+      "title": "Saline royale d'Arc-et-Senans nord.jpg",
+      "author": "Wolfgang Moroder",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Saline royale d'Arc-et-Senans nord.jpg — Wolfgang Moroder, CC BY-SA 3.0",
+      "features": [
+        "six rusticated columns with alternating projecting blocks",
+        "round oculus in a triangular pediment",
+        "raised hipped roof above the portico"
+      ],
+      "representativeComponent": "Saline Royale d’Arc-et-Senans (203-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "203-001"
+    }
+  ]
+}

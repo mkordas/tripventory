@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-tenerife",
+  "placeSha256": "3dd08fcb13c97e260979a28c448fd3a5ff7114eda7a536a68706421149b3890e",
+  "briefSha256": "d27150c4643e8c6e8b1003360c5c27c4f8d011c40e23d5e4bbaf0f4bf44b051b",
+  "author": "Codex /root/med5",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:At_Icod_de_los_Vinos_2022_004.jpg",
+      "title": "At Icod de los Vinos 2022 004.jpg",
+      "author": "Photograph by Mike Peel (www.mikepeel.net).",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "At Icod de los Vinos 2022 004.jpg — Photograph by Mike Peel (www.mikepeel.net)., CC BY-SA 4.0",
+      "features": [
+        "umbrella-shaped Drago Milenario tree with thick branching trunk",
+        "small rocky garden base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dracaena_draco.jpg",
+      "title": "Dracaena draco.jpg",
+      "author": "Parents of Commons user MPF",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dracaena draco.jpg — parents of Commons user MPF, CC BY-SA 3.0",
+      "features": [
+        "umbrella-shaped Drago Milenario tree with thick branching trunk",
+        "small rocky garden base"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

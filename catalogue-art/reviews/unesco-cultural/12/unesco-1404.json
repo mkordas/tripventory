@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1404",
+  "placeSha256": "ba812ae2b0e295aeba4c8cf38ce4711f4ba0646c4febde695b3f2a92c1c68f76",
+  "briefSha256": "f34e92b23ca812ce667d0925c711451220ee78ca18abb4d50924c2b6cf8e7cc8",
+  "author": "Codex /root/east20",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Landscape_of_Grand_Pr%C3%A9_1.jpg",
+      "title": "Landscape of Grand Pré 1.jpg",
+      "author": "Mykola Swarnyk",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Landscape of Grand Pré 1.jpg — Mykola Swarnyk, CC BY-SA 3.0",
+      "features": [
+        "low rectangular fields in long strips",
+        "Memorial Church spire among trees",
+        "broad tidal water below a flat topped headland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Landscape_of_Grand_Pr%C3%A9_2.jpg",
+      "title": "Landscape of Grand Pré 2.jpg",
+      "author": "Mykola Swarnyk",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Landscape of Grand Pré 2.jpg — Mykola Swarnyk, CC BY-SA 3.0",
+      "features": [
+        "low rectangular fields in long strips",
+        "broad tidal water below a flat topped headland"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grand-Pr%C3%A9_National_Historic_Site%2C_Nova_Scotia.jpg",
+      "title": "Grand-Pré National Historic Site, Nova Scotia.jpg",
+      "author": "Quintin Soloviev",
+      "licence": "CC BY 4.0",
+      "attribution": "Grand-Pré National Historic Site, Nova Scotia.jpg — Quintin Soloviev, CC BY 4.0",
+      "features": [
+        "Memorial Church spire among trees"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

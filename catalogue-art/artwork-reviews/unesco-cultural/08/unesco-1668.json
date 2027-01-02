@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1668",
+    "svgSha256": "ff469dc0b662f0ba65b7aa82e1b4caf14c2e771b5d799fec8fd903b21977bd9a",
+    "placeSha256": "e749e919f9ac5988c6fbf663b771b85154f6e1887c52b916adb4869da99d8f25",
+    "briefSha256": "bce8028c8098196a31b339cbad42c1d49e1d2034acac1cecffcf26359295059b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3dea135be9d02e5ca68dbc181bf9f169a6c87324ad045728679876af2d869e32",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7812499999999999,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8367346938775511,
+        "nearestArtKey": "unesco-1712",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "round caravanserai with five projecting towers",
+            "open central courtyard",
+            "broad pale roof"
+        ],
+        "notes": "Five projecting round towers interrupt the circular perimeter. A wide pale roof surrounds the dark open court, with the two far towers visible beyond it.",
+        "inputBinding": [
+            "ff469dc0b662f0ba65b7aa82e1b4caf14c2e771b5d799fec8fd903b21977bd9a",
+            "e749e919f9ac5988c6fbf663b771b85154f6e1887c52b916adb4869da99d8f25",
+            "bce8028c8098196a31b339cbad42c1d49e1d2034acac1cecffcf26359295059b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3dea135be9d02e5ca68dbc181bf9f169a6c87324ad045728679876af2d869e32",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "high broad arch joining two rock faces",
+                    "deep pointed iwan with a small roof pavilion",
+                    "long open rectangle framed by converging arcades",
+                    "three rounded openings within a single decorated arch",
+                    "round caravanserai with five projecting towers"
+                ],
+                "selectedCandidate": "round caravanserai with five projecting towers",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "round caravanserai with five projecting towers",
+                "inputBinding": [
+                    "ff469dc0b662f0ba65b7aa82e1b4caf14c2e771b5d799fec8fd903b21977bd9a",
+                    "e749e919f9ac5988c6fbf663b771b85154f6e1887c52b916adb4869da99d8f25",
+                    "bce8028c8098196a31b339cbad42c1d49e1d2034acac1cecffcf26359295059b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3dea135be9d02e5ca68dbc181bf9f169a6c87324ad045728679876af2d869e32",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3d02a1c505b356e168f51747827ba5bdf2bc1e88bb91e91b3e1fe39a09959b4e"
+            }
+        ]
+    }
+}

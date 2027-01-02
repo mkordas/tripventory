@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1279",
+    "svgSha256": "6c96d729714d781c71d6cda7bea13f32d7afb5396c2846506e201baa94e4b575",
+    "placeSha256": "c9f44f1286528fe0b3e08322a87565f5cb960d3a1c3245174054e3689b0f241e",
+    "briefSha256": "4e481fece267cbb8eb44f2f03dacf536f39a43cc56442364a58e4bea2c961a22",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dc01038c0818988c735d7e90656bd1a5999dad536be4339ddd65b42b16c26eca",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8384279475982532,
+        "nearestArtKey": "unesco-1305",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "white bell body with rounded shoulders",
+            "ribbed taper below a broad canopy",
+            "stepped spreading base"
+        ],
+        "notes": "The pale bell bulges above a flared base with several steps. A slender ribbed neck rises from its rounded shoulders to a projecting cap.",
+        "inputBinding": [
+            "6c96d729714d781c71d6cda7bea13f32d7afb5396c2846506e201baa94e4b575",
+            "c9f44f1286528fe0b3e08322a87565f5cb960d3a1c3245174054e3689b0f241e",
+            "4e481fece267cbb8eb44f2f03dacf536f39a43cc56442364a58e4bea2c961a22",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dc01038c0818988c735d7e90656bd1a5999dad536be4339ddd65b42b16c26eca",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "low angular cave mouth under a projecting rock brow",
+                    "square crenellated tower on a ridge",
+                    "white bell body with rounded shoulders",
+                    "battered brick bastions diminishing along the wall",
+                    "monumental seated Buddha against an open cliff recess"
+                ],
+                "selectedCandidate": "white bell body with rounded shoulders",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "white bell body with rounded shoulders",
+                "inputBinding": [
+                    "6c96d729714d781c71d6cda7bea13f32d7afb5396c2846506e201baa94e4b575",
+                    "c9f44f1286528fe0b3e08322a87565f5cb960d3a1c3245174054e3689b0f241e",
+                    "4e481fece267cbb8eb44f2f03dacf536f39a43cc56442364a58e4bea2c961a22",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dc01038c0818988c735d7e90656bd1a5999dad536be4339ddd65b42b16c26eca",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "07c744b84cddd7dbbe7da0697e96bcc33b83ae9b5041f96d58a930d0b956eedb"
+            }
+        ]
+    }
+}

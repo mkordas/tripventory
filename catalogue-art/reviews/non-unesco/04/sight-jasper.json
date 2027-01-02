@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-jasper",
+  "placeSha256": "54fcbc5736b7146b712d585538de7a4be67633aeeed919e5ed66df454b5f2170",
+  "briefSha256": "bbde9eef368efde4187676a58deb8195db088ae45d649c61269826c7dcb8c0ac",
+  "author": "Codex /root/north4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Spirit_Island%2C_Maligne_Lake%2C_Jasper_NP.jpg",
+      "title": "Spirit Island, Maligne Lake, Jasper NP.jpg",
+      "author": "Christian Abend from Laufen /, Bayern / Deutschland",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Spirit Island, Maligne Lake, Jasper NP.jpg — Christian Abend from Laufen /, Bayern / Deutschland, CC BY-SA 2.0",
+      "features": [
+        "small wooded point on a low spit",
+        "deep blue lake around the point",
+        "steep mountain walls framing a distant gap"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Maligne_Lake_%28Spirit_Island%29.jpg",
+      "title": "Maligne Lake (Spirit Island).jpg",
+      "author": "Tony Vo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Maligne Lake (Spirit Island).jpg — Tony Vo, CC BY-SA 4.0",
+      "features": [
+        "small wooded point on a low spit",
+        "deep blue lake around the point",
+        "steep mountain walls framing a distant gap"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

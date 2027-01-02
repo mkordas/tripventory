@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1486",
+    "svgSha256": "85c1b3669a14d6f60a4b4ecb51424abe241d22738c5c4797f22e7e13d00f5db0",
+    "placeSha256": "c9f2918726ff0b133b487cdae3bf70d374a0e8d4fafbcce1ce1dc4c8b39c1c71",
+    "briefSha256": "9cb0647c361c4a2c050721c505e2295300a75f318bcdc6b7f0d19a4f23e5392a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "87eaa7d2233c788c2f53d4c366ad8f1abe21f51360654affb0a2bcf6706d6029",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south34",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.788235294117647,
+        "nearestArtKey": "unesco-1063",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch34",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "bank of parallel penstocks descending a forested slope",
+            "long pale turbine hall with tall arched windows",
+            "small central gable"
+        ],
+        "notes": "Parallel penstocks descend the wooded right slope toward a long pale hall. A small gable interrupts the roof above a row of tall arched windows.",
+        "inputBinding": [
+            "85c1b3669a14d6f60a4b4ecb51424abe241d22738c5c4797f22e7e13d00f5db0",
+            "c9f2918726ff0b133b487cdae3bf70d374a0e8d4fafbcce1ce1dc4c8b39c1c71",
+            "9cb0647c361c4a2c050721c505e2295300a75f318bcdc6b7f0d19a4f23e5392a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "87eaa7d2233c788c2f53d4c366ad8f1abe21f51360654affb0a2bcf6706d6029",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind34b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3d7ada080f0a",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "bank of parallel penstocks descending a forested slope",
+                    "staggered dark stave church roofs and pointed turret",
+                    "female common eider with long wedge bill and barred flanks",
+                    "close row of narrow timber warehouse gables",
+                    "square pale church tower with dark framing and needle spire"
+                ],
+                "selectedCandidate": "bank of parallel penstocks descending a forested slope",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind34b",
+                "testId": "g4-3d7ada080f0a",
+                "expectedAnswer": "bank of parallel penstocks descending a forested slope",
+                "inputBinding": [
+                    "85c1b3669a14d6f60a4b4ecb51424abe241d22738c5c4797f22e7e13d00f5db0",
+                    "c9f2918726ff0b133b487cdae3bf70d374a0e8d4fafbcce1ce1dc4c8b39c1c71",
+                    "9cb0647c361c4a2c050721c505e2295300a75f318bcdc6b7f0d19a4f23e5392a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "87eaa7d2233c788c2f53d4c366ad8f1abe21f51360654affb0a2bcf6706d6029",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cbf8983203fd713d27187c44788114213cfc9a4fb91ec566b9d2c61a38ad67d0"
+            }
+        ]
+    }
+}

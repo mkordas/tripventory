@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-90",
+  "placeSha256": "80e3b0fafe2ced95a7fe28da26efbacc9c44dab37f4a95b50025eb2e6f62488b",
+  "briefSha256": "7577a0d77b1eb23aadf886ab6e82b635f758788f779a577399c244b0a80a12df",
+  "author": "Codex /root/west11",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pilgrimage_Center_at_Abu_Mena_%28IV%29.jpg",
+      "title": "Pilgrimage Center at Abu Mena (IV).jpg",
+      "author": "Iris Fernandez, Institute for the Study of the Ancient World",
+      "licence": "CC BY 2.0",
+      "attribution": "Pilgrimage Center at Abu Mena (IV).jpg — Iris Fernandez, Institute for the Study of the Ancient World, CC BY 2.0",
+      "features": [
+        "single surviving arch across a narrow street",
+        "roofless walls in block courses",
+        "fallen blocks on sandy ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pilgrimage_Center_at_Abu_Mena_%28II%29.jpg",
+      "title": "Pilgrimage Center at Abu Mena (II).jpg",
+      "author": "Iris Fernandez, Institute for the Study of the Ancient World",
+      "licence": "CC BY 2.0",
+      "attribution": "Pilgrimage Center at Abu Mena (II).jpg — Iris Fernandez, Institute for the Study of the Ancient World, CC BY 2.0",
+      "features": [
+        "roofless walls in block courses",
+        "fallen blocks on sandy ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

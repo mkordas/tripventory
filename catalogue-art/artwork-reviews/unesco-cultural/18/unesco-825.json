@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-825",
+    "svgSha256": "67834c6524bb13c9539b251e226b372ad46b06afd08962b6536bc20710c690b3",
+    "placeSha256": "9cfcf832d1080d6db8986824f00aa33c87cbd6ae9439708af338689d45144348",
+    "briefSha256": "299bc9d8523361ceef85a0d10b7c10ce53c441b32272c42d458b8a8a2330620e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "b991a86fd7b6d9f047466db416043f15b97865774043928d8ff789ca9f6c4ce2",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south26",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8349705304518664,
+        "nearestArtKey": "unesco-43",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch26",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "snails with spiral shells gathered on a low stand",
+            "two angular floral panels beneath the scene",
+            "interlaced bands at the sides"
+        ],
+        "notes": "Crossing strands now overlap the loops at both sides of the spiral-shelled snails. The low patterned stand and two angular panels with central flowers match the mosaic.",
+        "inputBinding": [
+            "67834c6524bb13c9539b251e226b372ad46b06afd08962b6536bc20710c690b3",
+            "9cfcf832d1080d6db8986824f00aa33c87cbd6ae9439708af338689d45144348",
+            "299bc9d8523361ceef85a0d10b7c10ce53c441b32272c42d458b8a8a2330620e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "b991a86fd7b6d9f047466db416043f15b97865774043928d8ff789ca9f6c4ce2",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind26a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-1bc212b5e272",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Area and the Patriarchal Basilica of Aquileia",
+                    "Doge's Palace",
+                    "Venice and its Lagoon",
+                    "Botanical Garden (Orto Botanico), Padua",
+                    "Le Colline del Prosecco di Conegliano e Valdobbiadene"
+                ],
+                "selectedCandidate": "Archaeological Area and the Patriarchal Basilica of Aquileia",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind26a",
+                "testId": "g4-1bc212b5e272",
+                "expectedAnswer": "Archaeological Area and the Patriarchal Basilica of Aquileia",
+                "inputBinding": [
+                    "67834c6524bb13c9539b251e226b372ad46b06afd08962b6536bc20710c690b3",
+                    "9cfcf832d1080d6db8986824f00aa33c87cbd6ae9439708af338689d45144348",
+                    "299bc9d8523361ceef85a0d10b7c10ce53c441b32272c42d458b8a8a2330620e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "b991a86fd7b6d9f047466db416043f15b97865774043928d8ff789ca9f6c4ce2",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "40a9f441ad417d05c9118b539f6ba1c05d1f1b2d12cdfe5fe3911d31ec926e1b"
+            }
+        ]
+    }
+}

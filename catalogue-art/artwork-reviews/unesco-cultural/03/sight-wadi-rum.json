@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-wadi-rum",
+    "svgSha256": "22257db12d7000d5ef9888416c04a3ba50decc438214fe4ffcbf95b3cb24badc",
+    "placeSha256": "8b6fde72f60329250647c75d80049deef023a26392b478aaa77185c1fd483fac",
+    "briefSha256": "0fc774cb5774a042947f8def8bcc71e3d47c30572b873f1a2a37f0db81b94d6b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "72d0f68e242d8362349d068cbc8e779919e5ca50c8fe9c89c2af390972e277cc",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8045112781954887,
+        "nearestArtKey": "sight-fuji",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "cluster of steep rounded sandstone ribs",
+            "descending rocky shoulder",
+            "broad sandy floor"
+        ],
+        "notes": "Uneven rounded ribs and deep clefts step down toward the right shoulder, above a wide strip of sand.",
+        "inputBinding": [
+            "22257db12d7000d5ef9888416c04a3ba50decc438214fe4ffcbf95b3cb24badc",
+            "8b6fde72f60329250647c75d80049deef023a26392b478aaa77185c1fd483fac",
+            "0fc774cb5774a042947f8def8bcc71e3d47c30572b873f1a2a37f0db81b94d6b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "72d0f68e242d8362349d068cbc8e779919e5ca50c8fe9c89c2af390972e277cc",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Petra",
+                    "Dead Sea",
+                    "Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)",
+                    "Um er-Rasas (Kastrom Mefa'a)",
+                    "Wadi Rum"
+                ],
+                "selectedCandidate": "Wadi Rum",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "Wadi Rum",
+                "inputBinding": [
+                    "22257db12d7000d5ef9888416c04a3ba50decc438214fe4ffcbf95b3cb24badc",
+                    "8b6fde72f60329250647c75d80049deef023a26392b478aaa77185c1fd483fac",
+                    "0fc774cb5774a042947f8def8bcc71e3d47c30572b873f1a2a37f0db81b94d6b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "72d0f68e242d8362349d068cbc8e779919e5ca50c8fe9c89c2af390972e277cc",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "313692d17e92f878aab750f6d2de4f983a9e11eb148ac35972a9d7501adc625f"
+            }
+        ]
+    }
+}

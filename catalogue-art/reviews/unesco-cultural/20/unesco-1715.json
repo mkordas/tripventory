@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1715",
+  "placeSha256": "bed764d8d04a96b066ef0671c93bcbb523f9bf4ee3c36d64771eeb4ac163e4c7",
+  "briefSha256": "2090541f942d0e2162c5b1296d6167c5ac1c535ca4eb348ca1a1cc4597dd0a48",
+  "author": "Codex /root/south34",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Empik_w_Gdyni.jpg",
+      "title": "Empik w Gdyni.jpg",
+      "author": "PiotrMig",
+      "licence": "CC BY 4.0",
+      "attribution": "Empik w Gdyni.jpg — PiotrMig, CC BY 4.0",
+      "features": [
+        "pale modernist apartment block with rounded corner beside a taller square edge",
+        "five recessed horizontal window bands",
+        "glazed shop base at the street junction"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Empik_in_Gdynia.jpg",
+      "title": "Empik in Gdynia.jpg",
+      "author": "Pomeranian",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Empik in Gdynia.jpg — Pomeranian, CC BY-SA 4.0",
+      "features": [
+        "pale modernist apartment block with rounded corner beside a taller square edge",
+        "five recessed horizontal window bands",
+        "glazed shop base at the street junction"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-hermitage-winter-palace",
+    "svgSha256": "b4115453a659dd58873eeefe41ff2ac47b41ba83080f5f542850ad6f863d1b93",
+    "placeSha256": "a14a708101f02ab07f98ff38e587bb7c574124d21a1fe5848d6e9f43cb5e592b",
+    "briefSha256": "3db70b2ba4690f8506e582c9c20da7bac2160ef463f32aaa64ca493fb833a54e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "0144b8e69c2bfb7cabbe27a85cc2c6a4dec56b77496692539f6a2aba1d1c2905",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east36",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.823076923076923,
+        "nearestArtKey": "unesco-321",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch36",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "three arched passages under the central pediment",
+            "paired pale columns across the green facade",
+            "projecting end bays"
+        ],
+        "notes": "Three central arched passages sit beneath the pediment. Pale columns flank the green bays in pairs and the two end pavilions project symmetrically.",
+        "inputBinding": [
+            "b4115453a659dd58873eeefe41ff2ac47b41ba83080f5f542850ad6f863d1b93",
+            "a14a708101f02ab07f98ff38e587bb7c574124d21a1fe5848d6e9f43cb5e592b",
+            "3db70b2ba4690f8506e582c9c20da7bac2160ef463f32aaa64ca493fb833a54e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "0144b8e69c2bfb7cabbe27a85cc2c6a4dec56b77496692539f6a2aba1d1c2905",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind36c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-d1337666d8cb",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "three arched passages under the central pediment",
+                    "Saint Sophia Cathedral with clustered helmet domes and a gold centre",
+                    "large globe on a projecting square capital",
+                    "ascending tiers of shingled onion domes",
+                    "broad white belfry wall with four arched bays"
+                ],
+                "selectedCandidate": "three arched passages under the central pediment",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind36c",
+                "testId": "g4-d1337666d8cb",
+                "expectedAnswer": "three arched passages under the central pediment",
+                "inputBinding": [
+                    "b4115453a659dd58873eeefe41ff2ac47b41ba83080f5f542850ad6f863d1b93",
+                    "a14a708101f02ab07f98ff38e587bb7c574124d21a1fe5848d6e9f43cb5e592b",
+                    "3db70b2ba4690f8506e582c9c20da7bac2160ef463f32aaa64ca493fb833a54e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "0144b8e69c2bfb7cabbe27a85cc2c6a4dec56b77496692539f6a2aba1d1c2905",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "55db412256605c2bd2ea1ac12ebd57a8c081bb63a430910a3d80abb39b1c2ff8"
+            }
+        ]
+    }
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-240",
+  "placeSha256": "8c0b08ea965e6486fa65a9d3f4b0b338705b2baae24ff35ebefd68023e126cd5",
+  "briefSha256": "949792be725278d08991f1e10b226357d3aa866b94c70676cf908565d4789d8e",
+  "author": "Codex /root/west15",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "240-001",
+    "rationale": "Protected Temple Area, Western Group (240-001), Kandariya Mahadeva Temple — A cascade of smaller roofs leads up to the sanctuary in the western group."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Khajuraho.KandariyaMahadeva.jpg",
+      "title": "Khajuraho.KandariyaMahadeva.jpg",
+      "author": "China Crisis",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Khajuraho.KandariyaMahadeva.jpg — China Crisis, CC BY-SA 3.0",
+      "features": [
+        "curving spire clustered with smaller ascending ribs",
+        "descending porch roofs",
+        "high layered base"
+      ],
+      "representativeComponent": "Protected Temple Area, Western Group (240-001), Kandariya Mahadeva Temple",
+      "componentScope": "COMPONENT",
+      "componentRef": "240-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kandariya_mahadeva_temple.jpg",
+      "title": "Kandariya mahadeva temple.jpg",
+      "author": "Antorjal at English Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Kandariya mahadeva temple.jpg — Antorjal at English Wikipedia, CC BY-SA 3.0",
+      "features": [
+        "curving spire clustered with smaller ascending ribs"
+      ],
+      "representativeComponent": "Protected Temple Area, Western Group (240-001), Kandariya Mahadeva Temple",
+      "componentScope": "COMPONENT",
+      "componentRef": "240-001"
+    }
+  ]
+}

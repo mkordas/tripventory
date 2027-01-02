@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-574",
+  "placeSha256": "d82bb6b0fbc04ca2b061c1d269a474e70afb568c57308dbd82339c4368214fe8",
+  "briefSha256": "7e3db945797d0aeb2c21b1a955ac41cc38ba670f7959d94dcc128c2a030a4479",
+  "author": "Codex /root/east18",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "574-001",
+    "rationale": "Wat Mahathat, Sukhotai Historical Park (574-001) — The frontal view at Wat Mahathat aligns the figure and the high chedi between the surviving columns."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:13th_Century_Thai_City_of_Sukhothai-_Wat_Mahathat%2C_Sukhothai_Historical_Park.jpg",
+      "title": "13th Century Thai City of Sukhothai- Wat Mahathat, Sukhothai Historical Park.jpg",
+      "author": "Gary Todd",
+      "licence": "Public Domain",
+      "attribution": "13th Century Thai City of Sukhothai- Wat Mahathat, Sukhothai Historical Park.jpg — Gary Todd, Public Domain",
+      "features": [
+        "seated Buddha with hand lowered to the knee",
+        "tall tapering brick chedi behind the image",
+        "truncated columns framing the approach"
+      ],
+      "representativeComponent": "Wat Mahathat, Sukhotai Historical Park (574-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "574-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:13th_Century_Thai_City_of_Sukhothai-_Wat_Mahathat%2C_Buddha_Statue%2C_Sukhothai_Historical_Park.jpg",
+      "title": "13th Century Thai City of Sukhothai- Wat Mahathat, Buddha Statue, Sukhothai Historical Park.jpg",
+      "author": "Gary Todd",
+      "licence": "Public Domain",
+      "attribution": "13th Century Thai City of Sukhothai- Wat Mahathat, Buddha Statue, Sukhothai Historical Park.jpg — Gary Todd, Public Domain",
+      "features": [
+        "seated Buddha with hand lowered to the knee"
+      ],
+      "representativeComponent": "Wat Mahathat, Sukhotai Historical Park (574-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "574-001"
+    }
+  ]
+}

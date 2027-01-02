@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1502",
+    "svgSha256": "185b652c22184632a342f1a177cd2ec70b9bb423a4748e955200d890fcc504bd",
+    "placeSha256": "a92dca000166b4ffc4256e5acba28da4725dc5290d828dfdfe12f8d86806f9f2",
+    "briefSha256": "95caae8f5c196d1d67d3d09ad6f6b0109732376d360894569cbf5a8c1439cdea",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "caa9eb9599e7e034c2705826da2c77dbba311b8509d9e344af7ab2b788d1edcb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south14",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8038949275362318,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8356164383561644,
+        "nearestArtKey": "unesco-927",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch14",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "massive truncated brick shrine with a long rising stair",
+            "small tiered tower at its foot",
+            "low brick foundations in front"
+        ],
+        "notes": "A long diagonal stair ascends the truncated brick shrine. A smaller tiered tower stands at the foot of the stair above low foreground foundations.",
+        "inputBinding": [
+            "185b652c22184632a342f1a177cd2ec70b9bb423a4748e955200d890fcc504bd",
+            "a92dca000166b4ffc4256e5acba28da4725dc5290d828dfdfe12f8d86806f9f2",
+            "95caae8f5c196d1d67d3d09ad6f6b0109732376d360894569cbf5a8c1439cdea",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "caa9eb9599e7e034c2705826da2c77dbba311b8509d9e344af7ab2b788d1edcb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind14a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-a54b1502de74",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Varanasi Ghats",
+                    "Santiniketan",
+                    "Ancient Buddhist Site of Sarnath",
+                    "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar",
+                    "Mahabodhi Temple Complex at Bodh Gaya"
+                ],
+                "selectedCandidate": "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind14a",
+                "testId": "g4-a54b1502de74",
+                "expectedAnswer": "Archaeological Site of Nalanda Mahavihara at Nalanda, Bihar",
+                "inputBinding": [
+                    "185b652c22184632a342f1a177cd2ec70b9bb423a4748e955200d890fcc504bd",
+                    "a92dca000166b4ffc4256e5acba28da4725dc5290d828dfdfe12f8d86806f9f2",
+                    "95caae8f5c196d1d67d3d09ad6f6b0109732376d360894569cbf5a8c1439cdea",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "caa9eb9599e7e034c2705826da2c77dbba311b8509d9e344af7ab2b788d1edcb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "fca9d2e968f6d0cfdcb75499c7e71fadee7555246b0277175c34c68cf2eb467a"
+            }
+        ]
+    }
+}

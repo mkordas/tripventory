@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-564",
+  "placeSha256": "f6d23bb8b26312140fbbaa3d524fceb9ceead539d4229ad169eb9d173a7f5b13",
+  "briefSha256": "1fcfe4a095bf6c9c3acb20463d8d5566cc83eca0b83a74328dc45dd508144616",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zamosc_ratusz_01.jpg",
+      "title": "Zamosc ratusz 01.jpg",
+      "author": "Andrzej Otrębski",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Zamosc ratusz 01.jpg — Andrzej Otrębski, CC BY-SA 4.0",
+      "features": [
+        "Zamość Town Hall with curved double stair",
+        "slender tower with green spire",
+        "coloured Armenian house facades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zamo%C5%9B%C4%87%2C_Osiedle_Stare_Miasto_DZolopa_2019-08-12_112631_1243.jpg",
+      "title": "Zamość, Osiedle Stare Miasto DZolopa 2019-08-12 112631 1243.jpg",
+      "author": "Daniel.zolopa",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Zamość, Osiedle Stare Miasto DZolopa 2019-08-12 112631 1243.jpg — Daniel.zolopa, CC BY-SA 4.0",
+      "features": [
+        "coloured Armenian house facades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Zamosc_Great_Market_panorama1.jpg",
+      "title": "Zamosc Great Market panorama1.jpg",
+      "author": "MarW",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Zamosc Great Market panorama1.jpg — MarW, CC BY-SA 4.0",
+      "features": [
+        "Zamość Town Hall with curved double stair",
+        "slender tower with green spire",
+        "coloured Armenian house facades"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

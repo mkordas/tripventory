@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-527",
+    "svgSha256": "34a05b0c7f501db5f9fc890c740e47e7426590d414d49b6eae55520f1e6a1631",
+    "placeSha256": "267871a738861f13292ca71f3a1d104aa1cf0ca73d98e87cef6e1ef9fe4035af",
+    "briefSha256": "7b708e46cd9790cbf2823754beb0e81e09c613aedd331e02138925d273d0626a",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a9c0a80c0e1064b67aa0f751a8b85d684194a3d875b75b15cc5b9e422a8c5e3f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east37",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8400900900900901,
+        "nearestArtKey": "sight-borobudur",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch37",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "tall central gold cupola among green domes with gold tips",
+            "stepped white walls and tall arched windows",
+            "exposed brick apse"
+        ],
+        "notes": "The tallest gold cupola rises above gold-tipped green domes. Stepped white walls and tall arched openings frame the brick-colored projecting apse.",
+        "inputBinding": [
+            "34a05b0c7f501db5f9fc890c740e47e7426590d414d49b6eae55520f1e6a1631",
+            "267871a738861f13292ca71f3a1d104aa1cf0ca73d98e87cef6e1ef9fe4035af",
+            "7b708e46cd9790cbf2823754beb0e81e09c613aedd331e02138925d273d0626a",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a9c0a80c0e1064b67aa0f751a8b85d684194a3d875b75b15cc5b9e422a8c5e3f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind37a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-39b506191c09",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "stepped brick crown above three entrance arches",
+                    "narrow adjoining ochre and pale townhouses",
+                    "tall central gold cupola among green domes with gold tips",
+                    "square central timber volume with stepped pyramidal cap",
+                    "broad stone staircase narrowing sharply uphill"
+                ],
+                "selectedCandidate": "tall central gold cupola among green domes with gold tips",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind37a",
+                "testId": "g4-39b506191c09",
+                "expectedAnswer": "tall central gold cupola among green domes with gold tips",
+                "inputBinding": [
+                    "34a05b0c7f501db5f9fc890c740e47e7426590d414d49b6eae55520f1e6a1631",
+                    "267871a738861f13292ca71f3a1d104aa1cf0ca73d98e87cef6e1ef9fe4035af",
+                    "7b708e46cd9790cbf2823754beb0e81e09c613aedd331e02138925d273d0626a",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a9c0a80c0e1064b67aa0f751a8b85d684194a3d875b75b15cc5b9e422a8c5e3f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a6d12f00ec2feeaceb27662aea77989b60e80f1a8f2a39fe3b74cc697d7bfc33"
+            }
+        ]
+    }
+}

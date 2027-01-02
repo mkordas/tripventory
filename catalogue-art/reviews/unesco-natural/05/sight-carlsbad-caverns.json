@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-carlsbad-caverns",
+  "placeSha256": "9af5b303bff696bd74355682cec97d6d0545859c60b20f643dedecf0f225acb7",
+  "briefSha256": "003caa1e0198406a35fe5189fc52ae280f765262b0cfc820712170db4f473cb5",
+  "author": "Codex /root/south31",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Carlsbad-_Rock_of_Ages_in_the_Big_Room_Aaw27.jpg",
+      "title": "Carlsbad- Rock of Ages in the Big Room Aaw27.jpg",
+      "author": "Ansel Adams",
+      "licence": "Public Domain",
+      "attribution": "Carlsbad- Rock of Ages in the Big Room Aaw27.jpg — Ansel Adams, Public Domain",
+      "features": [
+        "tall knobbly Rock of Ages stalagmite",
+        "lower cones rising from the chamber floor",
+        "fringe of hanging stalactites"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Carlsbad_Interior_Formations.jpg",
+      "title": "Carlsbad Interior Formations.jpg",
+      "author": "Eric Guinther, User:Marshman",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Carlsbad Interior Formations.jpg — Eric Guinther, User:Marshman, CC BY-SA 3.0",
+      "features": [
+        "fringe of hanging stalactites"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -113,7 +113,7 @@ class Mp4RenderService : Service() {
         }
         val file = File(filesDir, "pending.mp4")
         try {
-            val request = MotionPhoneFixture.request(profile)
+            val request = MotionSample.request(profile)
             val started = SystemClock.elapsedRealtime()
             var lastUpdate = started
             val encoder = AndroidMotionEncoder(applicationContext, profiles)

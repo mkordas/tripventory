@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-hawaii-big-island",
+  "placeSha256": "9ebf127a6bf083f4357368d94d0b4dade0cd172771d5335203fe33d7154a1fe0",
+  "briefSha256": "2612b666763280f70d990e21c564cff92b54fe28068cb8fa2eed845225c06850",
+  "author": "Codex /root/south7",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Punaluu_Black_Sand_Beach%2C_Hawaii%2C_USA8.jpg",
+      "title": "Punaluu Black Sand Beach, Hawaii, USA8.jpg",
+      "author": "Diego Delso",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Punaluu Black Sand Beach, Hawaii, USA8.jpg — Diego Delso, CC BY-SA 3.0",
+      "features": [
+        "black lava shore",
+        "palms above the sand"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Punaluu_Black_Sand_Beach_Park.JPG",
+      "title": "Punaluu Black Sand Beach Park.JPG",
+      "author": "Kevin512 at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Punaluu Black Sand Beach Park.JPG — Kevin512 at English Wikipedia, Public domain",
+      "features": [
+        "black lava shore",
+        "palms above the sand"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Mauna_loa_from_hilo_bay.JPG",
+      "title": "Mauna loa from hilo bay.JPG",
+      "author": "Kaleodu at English Wikipedia",
+      "licence": "CC0",
+      "attribution": "Mauna loa from hilo bay.JPG — Kaleodu at English Wikipedia, CC0",
+      "features": [
+        "broad shield-volcano profile"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

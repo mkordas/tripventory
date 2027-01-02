@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1660",
+  "placeSha256": "7f050b2ae7fb12d16a39b0860283c23f7dfcfcb40f202072def3be67fd7b3cfe",
+  "briefSha256": "3bbc2db6ac5aad5842185e3f610d75ed98319799d562b7065424cf6781154980",
+  "author": "Codex /root/east22",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1660-004",
+    "rationale": "Trelleborg (1660-004) — The grassy ring encloses the faint footprints of longhouses in four quarters."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Trelleborg_airphoto.JPG",
+      "title": "Trelleborg airphoto.JPG",
+      "author": "Thue C. Leibrandt",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Trelleborg airphoto.JPG — Thue C. Leibrandt, CC BY-SA 3.0",
+      "features": [
+        "Trelleborg circular grassy bank cut by four gates",
+        "crossing interior routes",
+        "low ship-shaped foundation outlines"
+      ],
+      "representativeComponent": "Trelleborg (1660-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1660-004"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vikingborg.JPG",
+      "title": "Vikingborg.JPG",
+      "author": "Leon Petrosyan",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Vikingborg.JPG — Leon Petrosyan, CC BY-SA 3.0",
+      "features": [
+        "Trelleborg circular grassy bank cut by four gates",
+        "low ship-shaped foundation outlines"
+      ],
+      "representativeComponent": "Trelleborg (1660-004)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1660-004"
+    }
+  ]
+}

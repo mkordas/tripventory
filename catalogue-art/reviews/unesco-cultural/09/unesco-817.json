@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-817",
+  "placeSha256": "9a4cb1e54ac81a9ea85f4956fcfeb5f59b4c570ff78d6553cac7d5e5a6175933",
+  "briefSha256": "2920b9236696897600a9356c45ea1bcaaee020ab1a0ac7bf96410323abdffb14",
+  "author": "Codex /root/west17",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paldalmn.jpg",
+      "title": "Paldalmn.jpg",
+      "author": "Marcopolis at English Wikipedia",
+      "licence": "Public Domain",
+      "attribution": "Paldalmn.jpg — Marcopolis at English Wikipedia, Public Domain",
+      "features": [
+        "curving crenellated stone enclosure",
+        "round-headed passage",
+        "two tiers of flared pavilion roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paldal_Gate_-_Hwaseong_Fortress_-_2008-10-17.JPG",
+      "title": "Paldal Gate - Hwaseong Fortress - 2008-10-17.JPG",
+      "author": "Jpbarrass",
+      "licence": "Public Domain",
+      "attribution": "Paldal Gate - Hwaseong Fortress - 2008-10-17.JPG — Jpbarrass, Public Domain",
+      "features": [
+        "curving crenellated stone enclosure",
+        "two tiers of flared pavilion roofs"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

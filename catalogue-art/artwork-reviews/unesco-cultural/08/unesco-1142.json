@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1142",
+    "svgSha256": "198fd1058f2ce83007f445cb77eca257b347ca7af425d989b0c85f461ec7229e",
+    "placeSha256": "48b65090f6b30731cbf3421502f7609321ddd702b07ce42d6c3073df8fa99cdf",
+    "briefSha256": "9c41431dbc2faecb260f8009600d9a70f9c38f14ae3dd3d64f513c7f9529815e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2a1a08ff455affde04ef294ff50f46e3679a3c83742bd8bddf943001b4081e1a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south16",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7986425339366516,
+        "nearestArtKey": "unesco-1577",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch16",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "three-storey pagoda with slender spire",
+            "single tall waterfall to its right",
+            "forested mountain hollow"
+        ],
+        "notes": "Three roofs and a slender spire rise at left. A single white fall drops down the far cliff at right within a green mountain hollow.",
+        "inputBinding": [
+            "198fd1058f2ce83007f445cb77eca257b347ca7af425d989b0c85f461ec7229e",
+            "48b65090f6b30731cbf3421502f7609321ddd702b07ce42d6c3073df8fa99cdf",
+            "9c41431dbc2faecb260f8009600d9a70f9c38f14ae3dd3d64f513c7f9529815e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2a1a08ff455affde04ef294ff50f46e3679a3c83742bd8bddf943001b4081e1a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind16a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-40eba0a678b4",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "two immense swept roofs over a broad timber hall",
+                    "keyhole mound with broad squared toe and round rear",
+                    "short round red posts in receding rows",
+                    "three-storey pagoda with slender spire",
+                    "five flared pagoda roofs tapering to a slim finial"
+                ],
+                "selectedCandidate": "three-storey pagoda with slender spire",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind16a",
+                "testId": "g4-40eba0a678b4",
+                "expectedAnswer": "three-storey pagoda with slender spire",
+                "inputBinding": [
+                    "198fd1058f2ce83007f445cb77eca257b347ca7af425d989b0c85f461ec7229e",
+                    "48b65090f6b30731cbf3421502f7609321ddd702b07ce42d6c3073df8fa99cdf",
+                    "9c41431dbc2faecb260f8009600d9a70f9c38f14ae3dd3d64f513c7f9529815e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2a1a08ff455affde04ef294ff50f46e3679a3c83742bd8bddf943001b4081e1a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "36f70da217950a96960ba6076640faca913241130b96bbe6e6eeda327aaef157"
+            }
+        ]
+    }
+}

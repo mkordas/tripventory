@@ -68,7 +68,12 @@ internal val worldmarkPrivateScopes = privateAirportHistoryKeys + listOf(
 
 
 @Composable
-internal fun OverviewTitle(worldmark: @Composable () -> Unit) {
+internal fun OverviewTitle(
+    /** A returning traveller's recorded state (D8), blank while unknown; null shows the tagline of the empty state. */
+    headline: String?,
+    edit: @Composable () -> Unit = {},
+    worldmark: @Composable () -> Unit,
+) {
     Row(
         // The asynchronous history snapshot must not push the atlas down during zoom.
         modifier = Modifier.fillMaxWidth().heightIn(min = emblemSize),
@@ -76,11 +81,12 @@ internal fun OverviewTitle(worldmark: @Composable () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            LocalUiStrings.current.text(UiText.APP_TAGLINE),
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.headlineLarge,
+            headline ?: LocalUiStrings.current.text(UiText.APP_TAGLINE),
+            modifier = Modifier.weight(1f).testTag("overview-headline"),
+            style = if (headline == null) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
+        edit()
         // Keep the same line breaks when the compact emblem becomes available.
         Box(Modifier.widthIn(min = emblemSize), contentAlignment = Alignment.CenterEnd) { worldmark() }
     }

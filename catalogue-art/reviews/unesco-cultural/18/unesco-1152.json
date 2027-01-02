@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1152",
+  "placeSha256": "2b55569679bbaf32a15afbec0c5e59a5597511851c751d0944527ebff379f3cb",
+  "briefSha256": "3651a5c1ed79aa119a3f5d2dda8d55febfe837d920e9990444b3b3e6e1aa9bda",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%96xar%C3%A1rfoss_in_Thingvellir.jpg",
+      "title": "Öxarárfoss in Thingvellir.jpg",
+      "author": "joiseyshowaa",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Öxarárfoss in Thingvellir.jpg — joiseyshowaa, CC BY-SA 2.0",
+      "features": [
+        "single pale fall over a long fractured cliff",
+        "boulders below the drop",
+        "whitewater threading left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C3%96xar%C3%A1rfoss%2C_%C3%9Eingvellir_National_Park%2C_Iceland%2C_20230502_0948_4129.jpg",
+      "title": "Öxarárfoss, Þingvellir National Park, Iceland, 20230502 0948 4129.jpg",
+      "author": "Jakub Hałun",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Öxarárfoss, Þingvellir National Park, Iceland, 20230502 0948 4129.jpg — Jakub Hałun, CC BY-SA 4.0",
+      "features": [
+        "single pale fall over a long fractured cliff",
+        "boulders below the drop",
+        "whitewater threading left"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-169",
+    "svgSha256": "e22e877a3744b7511299c690e01df56d5e4e6e5c879f15dfec90cd7d95930432",
+    "placeSha256": "e021b1439723b98fdd75a9fc8a0727a159223a86e20b08a3466ec03e93a3c189",
+    "briefSha256": "4f032bc04e4b6ecb5b601c5835c5e154663fc26fa7b289041861fb6082351103",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "f9d113706d70d2337d68bc8b0c1ab30bacd26ed61eba2bf28cb886a5f4ec2a53",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east22",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8495575221238938,
+        "nearestArtKey": "unesco-729",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch22",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "recessed central entrance between projecting palace wings",
+            "pediments below hipped roofs",
+            "ordered window bays"
+        ],
+        "notes": "Two projecting wings frame a recessed arched entrance. Ordered window tiers sit below triangular pediments and hipped roofs.",
+        "inputBinding": [
+            "e22e877a3744b7511299c690e01df56d5e4e6e5c879f15dfec90cd7d95930432",
+            "e021b1439723b98fdd75a9fc8a0727a159223a86e20b08a3466ec03e93a3c189",
+            "4f032bc04e4b6ecb5b601c5835c5e154663fc26fa7b289041861fb6082351103",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "f9d113706d70d2337d68bc8b0c1ab30bacd26ed61eba2bf28cb886a5f4ec2a53",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind22a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-04e55f7a13f8",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "half timbered gable over the river",
+                    "deep receding aisle of paired classical columns",
+                    "three open round arches",
+                    "recessed central entrance between projecting palace wings",
+                    "five rounded copper roof fingers stepping up to a tall centre"
+                ],
+                "selectedCandidate": "recessed central entrance between projecting palace wings",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind22a",
+                "testId": "g4-04e55f7a13f8",
+                "expectedAnswer": "recessed central entrance between projecting palace wings",
+                "inputBinding": [
+                    "e22e877a3744b7511299c690e01df56d5e4e6e5c879f15dfec90cd7d95930432",
+                    "e021b1439723b98fdd75a9fc8a0727a159223a86e20b08a3466ec03e93a3c189",
+                    "4f032bc04e4b6ecb5b601c5835c5e154663fc26fa7b289041861fb6082351103",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f9d113706d70d2337d68bc8b0c1ab30bacd26ed61eba2bf28cb886a5f4ec2a53",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "aa77356ad08b7b38a1372e84e119ae40260b581230d87fd34690ad00724cf381"
+            }
+        ]
+    }
+}

@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.window.ComposeUIViewController
 import io.tripventory.compose.motion.MobileVectorPlaybackSmokeHost
 import io.tripventory.shared.offline.store.OfflineStorageProvider
@@ -12,9 +14,11 @@ fun MainViewController(): UIViewController {
     runBlocking { OfflineStorageProvider.prepare() }
     initializePlatformWebBaseUrl(NSBundle.mainBundle.objectForInfoDictionaryKey("TRIPVENTORY_WEB_BASE_URL")?.toString())
     return ComposeUIViewController {
+        val locationRecorder = remember { IosDeviceLocationRecorder() }
+        DisposableEffect(locationRecorder) { onDispose { locationRecorder.stop() } }
         App(
             googleAuthProvider = platformGoogleAuthProvider(),
-            locationRecorder = IosDeviceLocationRecorder()
+            locationRecorder = locationRecorder
         )
     }
 }
@@ -27,4 +31,13 @@ fun OsmBasemapSmokeViewController(): UIViewController = ComposeUIViewController 
 /** Debug/simulator smoke entry point for TV-541 live v1/v2 vector playback verification. */
 fun MobileMotionPlaybackSmokeViewController(): UIViewController = ComposeUIViewController {
     MobileVectorPlaybackSmokeHost()
+}
+
+/** Actual product panels with synthetic data; Swift exposes them only on Debug simulator. */
+fun NativeTravelFilmExportSmokeViewController(): UIViewController = ComposeUIViewController {
+    io.tripventory.compose.motion.export.NativeMotionProductSmokeHost(wrapped = false)
+}
+
+fun NativeWrappedExportSmokeViewController(): UIViewController = ComposeUIViewController {
+    io.tripventory.compose.motion.export.NativeMotionProductSmokeHost(wrapped = true)
 }

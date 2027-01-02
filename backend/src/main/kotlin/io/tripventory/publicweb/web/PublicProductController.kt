@@ -70,11 +70,52 @@ class PublicProductController(
     @GetMapping("/pl/methodology", produces = [MediaType.TEXT_HTML_VALUE])
     fun methodologyPl(): ResponseEntity<String> = renderMethodology(PublicLocale.PL)
 
+    private fun worldHeritageCredits(loc: PublicLocale): String {
+        val pl = loc == PublicLocale.PL
+        val title = if (pl) "Dane o światowym dziedzictwie" else "World Heritage data"
+        val changes = if (pl) {
+            "Tripventory łączy i normalizuje nazwy, współrzędne i powiązania z krajami. Uzupełnienia pochodzą z Unesco.cc i Wikidanych (CC0)."
+        } else {
+            "Tripventory combines and normalises names, coordinates and country links, with additional fields from Unesco.cc and Wikidata (CC0)."
+        }
+        val terms = if (pl) {
+            "Opracowany zbiór danych o światowym dziedzictwie udostępniamy na licencji"
+        } else {
+            "We share the adapted World Heritage dataset under"
+        }
+        val reuse = if (pl) {
+            "Przy ponownym udostępnianiu podaj autorów i źródła, dołącz odnośnik do licencji i oznacz zmiany. Opracowania udostępniaj na tej samej lub zgodnej licencji. UNESCO nie patronuje Tripventory."
+        } else {
+            "When sharing, credit the creators and sources, link to the licence and indicate changes. Share adaptations under the same or a compatible licence. No UNESCO endorsement is implied."
+        }
+        return """
+            <section id="world-heritage-data" class="prose card-surface">
+              <h2>$title</h2>
+              <p>UNESCO World Heritage Centre · <a href="https://data.unesco.org/explore/assets/whc001/">UNESCO DataHub (whc001)</a> · <a href="https://www.unesco.cc/en/world-heritage-observatory.htm">Unesco.cc</a> · <a href="https://www.wikidata.org/">Wikidata</a></p>
+              <p>$changes</p>
+              <p>$terms <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. $reuse</p>
+            </section>
+        """.trimIndent()
+    }
+
     private fun renderMethodology(loc: PublicLocale): ResponseEntity<String> {
+        val pl = loc == PublicLocale.PL
         val correction = properties.correctionChannelUrl.takeIf { it.isNotBlank() }?.let {
-            """<p class="small">Spot a factual error? <a href="${layout.escapeHtml(it)}">Submit a correction</a>.</p>"""
-        } ?: """<p class="small muted">Correction channel not configured in this environment.</p>"""
-        val body = """
+            val label = if (pl) "Zgłoś błąd w danych" else "Submit a correction"
+            """<p class="small"><a href="${layout.escapeHtml(it)}">$label</a></p>"""
+        }.orEmpty()
+        val rules = if (pl) """
+        <section class="page-head"><h1>Metodologia i zasady oceniania</h1><p class="lead">Jak oceniamy miejsca, liczymy odwiedzone kraje i mierzymy odległości.</p></section>
+        <section class="prose card-surface">
+          <h2>Oceny miejsc i lotnisk</h2>
+          <p>Na ocenę od 0 do 100 punktów składają się pierwsze wrażenie (30%), wyjątkowość (25%), znaczenie (20%), atmosfera (15%) i doświadczenie podróżnego (10%). Rankingi obejmują tylko ocenione pozycje opublikowane w katalogu Tripventory.</p>
+          <h2>Jak liczymy kraje</h2>
+          <p>Możesz liczyć 193 państwa członkowskie ONZ, 195 państw z obserwatorami, 249 krajów i terytoriów według ISO 3166-1 lub 270 pozycji rozszerzonego atlasu. Przy atrakcjach transgranicznych wybierasz odwiedzoną stronę granicy.</p>
+          <h2>Loty i odległości</h2>
+          <p>Odległość mierzymy po łuku wielkiego koła między punktami o współrzędnych WGS-84. Wynik może różnić się od długości trasy drogowej. Samo lądowanie nie zalicza wizyty w mieście. Kraj wliczamy po spełnieniu kryteriów pobytu.</p>
+          <h2>Źródła i poprawki</h2>
+          <p>Natural Earth (domena publiczna), GeoNames (CC BY 4.0), OurAirports (domena publiczna), Wikidata (CC0).</p>
+        """.trimIndent() else """
         <section class="page-head"><h1>Methodology &amp; scoring rules</h1><p class="lead">Plain-language rules behind Tripventory ratings, country counts and distances.</p></section>
         <section class="prose card-surface">
           <h2>Place &amp; airport editorial scores</h2>
@@ -84,11 +125,17 @@ class PublicProductController(
           <h2>Flight &amp; distance calculations</h2>
           <p>All public distances use WGS-84 great-circle straight-line geometry — never driving time. Airport arrivals never credit cities, and only qualifying stays credit countries.</p>
           <h2>Sources &amp; corrections</h2>
-          <p>Natural Earth (public domain), GeoNames (CC BY 4.0), OurAirports (public domain), Wikidata (CC0). UNESCO World Heritage redistribution remains subject to owner CC BY-SA 4.0 review.</p>
+          <p>Natural Earth (public domain), GeoNames (CC BY 4.0), OurAirports (public domain), Wikidata (CC0).</p>
+        """.trimIndent()
+        val body = """
+          $rules
+          ${worldHeritageCredits(loc)}
           $correction
         </section>
         """.trimIndent()
-        return okHtml(layout.render(PublicPageMeta(loc, "/methodology", "Methodology | Tripventory", "How Tripventory calculates ratings, country definitions and great-circle distances."), body))
+        val title = if (pl) "Metodologia i zasady oceniania | Tripventory" else "Methodology | Tripventory"
+        val description = if (pl) "Sprawdź, jak Tripventory ocenia miejsca i lotniska, liczy kraje i mierzy odległości między nimi." else "How Tripventory calculates ratings, country definitions and great-circle distances."
+        return okHtml(layout.render(PublicPageMeta(loc, "/methodology", title, description), body))
     }
 
     @GetMapping("/about", produces = [MediaType.TEXT_HTML_VALUE])
@@ -124,27 +171,27 @@ class PublicProductController(
     @GetMapping("/pl/changelog", produces = [MediaType.TEXT_HTML_VALUE])
     fun changelogPl(): ResponseEntity<String> = renderInfoPage(PublicLocale.PL, "/changelog", "Zmiany", "Najnowsze zmiany: publiczny atlas EN/PL renderowany po stronie serwera, mapa SVG bez WebGL, Ślad Podróży i anonimowe porównanie.")
 
-    // --- Legal drafts (TV-1009: strictly noindex until owner/legal approval) ---
     @GetMapping("/privacy", produces = [MediaType.TEXT_HTML_VALUE])
-    fun privacyEn(): ResponseEntity<String> = renderLegalDraft(PublicLocale.EN, "/privacy", "Privacy Policy (Draft)")
+    fun privacyEn(): ResponseEntity<String> = renderLegal(PublicLocale.EN, "/privacy", "Privacy Policy")
 
     @GetMapping("/pl/privacy", produces = [MediaType.TEXT_HTML_VALUE])
-    fun privacyPl(): ResponseEntity<String> = renderLegalDraft(PublicLocale.PL, "/privacy", "Polityka prywatności (wersja robocza)")
+    fun privacyPl(): ResponseEntity<String> = renderLegal(PublicLocale.PL, "/privacy", "Polityka prywatności")
 
     @GetMapping("/terms", produces = [MediaType.TEXT_HTML_VALUE])
-    fun termsEn(): ResponseEntity<String> = renderLegalDraft(PublicLocale.EN, "/terms", "Terms of Service (Draft)")
+    fun termsEn(): ResponseEntity<String> = renderLegal(PublicLocale.EN, "/terms", "Terms of Service")
 
     @GetMapping("/pl/terms", produces = [MediaType.TEXT_HTML_VALUE])
-    fun termsPl(): ResponseEntity<String> = renderLegalDraft(PublicLocale.PL, "/terms", "Regulamin (wersja robocza)")
+    fun termsPl(): ResponseEntity<String> = renderLegal(PublicLocale.PL, "/terms", "Regulamin")
 
-    private fun renderLegalDraft(loc: PublicLocale, path: String, title: String): ResponseEntity<String> {
-        val body = """
-        <section class="page-head">
-          <div class="draft-banner" role="note">${layout.escapeHtml(i18n.get(loc, "common.draft_notice"))}</div>
-          <h1>${layout.escapeHtml(title)}</h1>
-          <p class="muted">Full engineering-sourced draft resides in <code>docs/legal/</code> under TV-1009 awaiting legal entity identity and owner approval prior to public indexing.</p>
-        </section>
-        """.trimIndent()
+    private fun renderLegal(loc: PublicLocale, path: String, title: String): ResponseEntity<String> {
+        val content = if (properties.legalContactsVerified) {
+            val email = if (path == "/privacy") "privacy@tripventory.app" else "contact@tripventory.app"
+            PublicLegalPages.content(loc, path == "/privacy", email)
+        } else {
+            val pending = if (loc == PublicLocale.PL) "Dokument czeka na weryfikację danych kontaktowych." else "This document is pending verification of contact details."
+            """<p class="draft-banner" role="note">$pending</p>"""
+        }
+        val body = """<section class="page-head"><h1>$title</h1></section>$content"""
         return ResponseEntity.ok()
             .cacheControl(CacheControl.noStore().cachePrivate())
             .body(layout.render(PublicPageMeta(loc, path, "$title | Tripventory", title, robots = "noindex, nofollow", hasAlternateLocale = false), body))
@@ -212,7 +259,8 @@ class PublicProductController(
     }
 
     private fun renderInfoPage(loc: PublicLocale, path: String, h1: String, text: String): ResponseEntity<String> {
-        val body = """<section class="page-head"><h1>${layout.escapeHtml(h1)}</h1><p class="lead">${layout.escapeHtml(text)}</p></section>"""
+        val body = """<section class="page-head"><h1>${layout.escapeHtml(h1)}</h1><p class="lead">${layout.escapeHtml(text)}</p></section>""" +
+            if (path == "/about") worldHeritageCredits(loc) else ""
         return okHtml(layout.render(PublicPageMeta(loc, path, "$h1 | Tripventory", text.take(155)), body))
     }
 

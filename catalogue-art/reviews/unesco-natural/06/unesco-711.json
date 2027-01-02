@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-711",
+  "placeSha256": "3253103377221fa647afd47a1b85e02e05a18b6f3dd0db49ca0d5ae1ace96201",
+  "briefSha256": "3b29c0ac76644904056327d799dd2e8c5672510a6b90e0693a30743e194d90c7",
+  "author": "Codex /root/east32",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Atrato_river_Medio_Atrato_region.jpg",
+      "title": "Atrato river Medio Atrato region.jpg",
+      "author": "Luukslegers",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Atrato river Medio Atrato region.jpg — Luukslegers, CC BY-SA 4.0",
+      "features": [
+        "wide winding Atrato channel",
+        "pale crescent bars inside the bends",
+        "dense low forest canopy"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Rio_Atrato.JPG",
+      "title": "Rio Atrato.JPG",
+      "author": "Nelammog",
+      "licence": "Public Domain",
+      "attribution": "Rio Atrato.JPG — Nelammog, Public Domain",
+      "features": [
+        "wide winding Atrato channel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

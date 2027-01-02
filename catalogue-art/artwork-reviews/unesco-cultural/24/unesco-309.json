@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-309",
+    "svgSha256": "9f54e372b0a24077c49be70a3605836b8220b5f5899d0756074f8c9a91c5c6c9",
+    "placeSha256": "8c22cc1abcaa4a2c8c5025bf3d9a483d89107d95b9e50519e9473475d0a384fa",
+    "briefSha256": "b70f3e9ec02e8079a973980c5e039ba99d8e081fb97f111ab82572708afabcd5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "02d1ed0ea75dd4cefb7e34c6b0cfe6836e5f9237ac493f12f5edbcf6e657b666",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east38",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.802660753880266,
+        "nearestArtKey": "sight-dubrovnik-old-town",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch38",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "stepped colourful multistorey houses",
+            "paired ornate towers of Rosário dos Pretos on the right",
+            "sloping cobbled square"
+        ],
+        "notes": "Colourful multistorey fronts step down the left side of the sloping cobbled plaza toward a right-hand church with two pinnacled towers.",
+        "inputBinding": [
+            "9f54e372b0a24077c49be70a3605836b8220b5f5899d0756074f8c9a91c5c6c9",
+            "8c22cc1abcaa4a2c8c5025bf3d9a483d89107d95b9e50519e9473475d0a384fa",
+            "b70f3e9ec02e8079a973980c5e039ba99d8e081fb97f111ab82572708afabcd5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "02d1ed0ea75dd4cefb7e34c6b0cfe6836e5f9237ac493f12f5edbcf6e657b666",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind38b",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3a1364cda68f",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historic Centre of Salvador de Bahia",
+                    "São Francisco Square in the Town of São Cristóvão",
+                    "Serra da Capivara National Park",
+                    "Historic Centre of the Town of Diamantina",
+                    "Historic Centre of the Town of Olinda"
+                ],
+                "selectedCandidate": "Historic Centre of Salvador de Bahia",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind38b",
+                "testId": "g4-3a1364cda68f",
+                "expectedAnswer": "Historic Centre of Salvador de Bahia",
+                "inputBinding": [
+                    "9f54e372b0a24077c49be70a3605836b8220b5f5899d0756074f8c9a91c5c6c9",
+                    "8c22cc1abcaa4a2c8c5025bf3d9a483d89107d95b9e50519e9473475d0a384fa",
+                    "b70f3e9ec02e8079a973980c5e039ba99d8e081fb97f111ab82572708afabcd5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "02d1ed0ea75dd4cefb7e34c6b0cfe6836e5f9237ac493f12f5edbcf6e657b666",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f7a04c12c6aafb6a650191dac987265ef05dae4bf841f433813952b7a1ff24ab"
+            }
+        ]
+    }
+}

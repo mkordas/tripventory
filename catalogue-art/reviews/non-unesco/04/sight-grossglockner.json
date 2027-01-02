@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-grossglockner",
+  "placeSha256": "48222f314e3334bb94efcc8ccb1f97e862d22a1a61f96c5aa558fd66e07b7bc5",
+  "briefSha256": "2e544bd88ca7c195d0d21ad7524e71160863e4099dbd8fab6c578a5b6a7f6039",
+  "author": "Codex /root/north4",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Gro%C3%9Fglockner_Northeast.jpg",
+      "title": "Großglockner Northeast.jpg",
+      "author": "Grossglockner_at_sunrise.jpg: Berbl derivative work: Svíčková (talk)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Großglockner Northeast.jpg — Grossglockner_at_sunrise.jpg: Berbl derivative work: Svíčková (talk), CC BY-SA 3.0",
+      "features": [
+        "uneven close summits divided by a notch",
+        "fluted rock face striped by snow",
+        "broad glacier beneath the ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Grossglockner2.jpg",
+      "title": "Grossglockner2.jpg",
+      "author": "Tomasz Muszer",
+      "licence": "Public Domain",
+      "attribution": "Grossglockner2.jpg — Tomasz Muszer, Public domain",
+      "features": [
+        "uneven close summits divided by a notch",
+        "fluted rock face striped by snow",
+        "broad glacier beneath the ridge"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1386",
+    "svgSha256": "e6208bd03edc83844dd817c029e172fa527db48821bfe3fbb93c2df173348411",
+    "placeSha256": "ac5fa669e40b3cffd17f70d9dbd784eeae8021b634056b2a49470c5687bcb5c0",
+    "briefSha256": "26fe540df0ce8318aca37d38c45b71a8f656eab92ea3ae03b59e66f511a66e24",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a200e3e42ed86b99f77eee4bdd3177507e93fcbda77e0f4dd81d4da5ebc0d39a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8382749326145552,
+        "nearestArtKey": "sight-lincoln-memorial",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rounded forest caps on separate islands",
+            "undercut rock at the waterline",
+            "turquoise channels between islets"
+        ],
+        "notes": "Separate rounded green caps stand over narrower rock bases with dark undercuts. Turquoise channels thread between them.",
+        "inputBinding": [
+            "e6208bd03edc83844dd817c029e172fa527db48821bfe3fbb93c2df173348411",
+            "ac5fa669e40b3cffd17f70d9dbd784eeae8021b634056b2a49470c5687bcb5c0",
+            "26fe540df0ce8318aca37d38c45b71a8f656eab92ea3ae03b59e66f511a66e24",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a200e3e42ed86b99f77eee4bdd3177507e93fcbda77e0f4dd81d4da5ebc0d39a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Kuk Early Agricultural Site",
+                    "Baroque Churches of the Philippines",
+                    "Rock Islands Southern Lagoon",
+                    "Rice Terraces of the Philippine Cordilleras",
+                    "Historic City of Vigan"
+                ],
+                "selectedCandidate": "Rock Islands Southern Lagoon",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "Rock Islands Southern Lagoon",
+                "inputBinding": [
+                    "e6208bd03edc83844dd817c029e172fa527db48821bfe3fbb93c2df173348411",
+                    "ac5fa669e40b3cffd17f70d9dbd784eeae8021b634056b2a49470c5687bcb5c0",
+                    "26fe540df0ce8318aca37d38c45b71a8f656eab92ea3ae03b59e66f511a66e24",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a200e3e42ed86b99f77eee4bdd3177507e93fcbda77e0f4dd81d4da5ebc0d39a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7fa5428a66498797fb824fa8244468cd76ca3db30574ab17c19b64765ffe42f9"
+            }
+        ]
+    }
+}

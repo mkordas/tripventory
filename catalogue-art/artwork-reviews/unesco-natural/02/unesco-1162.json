@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1162",
+    "svgSha256": "29eb3a25a6ff62e780b931fa5e47d5f198acde9f438b6789899818d9acdb26b5",
+    "placeSha256": "28868eab7b6f29a30145674a757b964ecf12450ee801fe2ec255477a7326a5d9",
+    "briefSha256": "bbe664fa793b99917901b6d2fe66fddc90dd50d57626721f35952457f6616010",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "51a976fa11eec3edf2346be7e9f5b07edba1cc67cb7028a20a8ee1e81f67ad06",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.5899705014749262,
+        "nearestArtKey": "sight-bora-bora",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "broken concentric arc of exposed ridges",
+            "winding Vaal River through the hills"
+        ],
+        "notes": "Nested partial ridges open to the lower right and a winding blue river cuts across their western ends.",
+        "inputBinding": [
+            "29eb3a25a6ff62e780b931fa5e47d5f198acde9f438b6789899818d9acdb26b5",
+            "28868eab7b6f29a30145674a757b964ecf12450ee801fe2ec255477a7326a5d9",
+            "bbe664fa793b99917901b6d2fe66fddc90dd50d57626721f35952457f6616010",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "51a976fa11eec3edf2346be7e9f5b07edba1cc67cb7028a20a8ee1e81f67ad06",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "surfacing hippopotamus",
+                    "rust and dark bands of Barberton iron formation",
+                    "low grazing rhinoceros head",
+                    "king protea with a deep cup of pointed bracts",
+                    "broken concentric arc of exposed ridges"
+                ],
+                "selectedCandidate": "broken concentric arc of exposed ridges",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "broken concentric arc of exposed ridges",
+                "inputBinding": [
+                    "29eb3a25a6ff62e780b931fa5e47d5f198acde9f438b6789899818d9acdb26b5",
+                    "28868eab7b6f29a30145674a757b964ecf12450ee801fe2ec255477a7326a5d9",
+                    "bbe664fa793b99917901b6d2fe66fddc90dd50d57626721f35952457f6616010",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "51a976fa11eec3edf2346be7e9f5b07edba1cc67cb7028a20a8ee1e81f67ad06",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "ede54e83fed9b399738e6b62ef2da09e713ffb24d36efce45e3e81be51c9bdb3"
+            }
+        ]
+    }
+}

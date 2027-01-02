@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1752",
+  "placeSha256": "10f824acd74b6d1a2512045520081c75da3a5afca45be75700fcc25aae706fc1",
+  "briefSha256": "b3f33ca8995f8e912c309a8df22f1b218736216cb624417933c4975b3798959e",
+  "author": "Codex /root/south23",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1752-002",
+    "rationale": "Paimio Sanatorium, Paimio (1752-002) — The change from single windows to continuous glazing identifies the terrace end of the ward wing."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paimio_Sanatorium2.jpg",
+      "title": "Paimio Sanatorium2.jpg",
+      "author": "Leon Liao from Barcelona, España",
+      "licence": "CC BY 2.0",
+      "attribution": "Paimio Sanatorium2.jpg — Leon Liao from Barcelona, España, CC BY 2.0",
+      "features": [
+        "stacked glazed terraces turning at a rounded end",
+        "long adjoining grid of individual windows",
+        "projecting roof canopy"
+      ],
+      "representativeComponent": "Paimio Sanatorium, Paimio (1752-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1752-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Paimion_parantolan_p%C3%A4%C3%A4rakennus_2025_Marit_Henriksson.jpg",
+      "title": "Paimion parantolan päärakennus 2025 Marit Henriksson.jpg",
+      "author": "Marit Henriksson",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Paimion parantolan päärakennus 2025 Marit Henriksson.jpg — Marit Henriksson, CC BY-SA 4.0",
+      "features": [
+        "stacked glazed terraces turning at a rounded end",
+        "long adjoining grid of individual windows",
+        "projecting roof canopy"
+      ],
+      "representativeComponent": "Paimio Sanatorium, Paimio (1752-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1752-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:The_terrace_of_Paimio_Sanatorium.jpg",
+      "title": "The terrace of Paimio Sanatorium.jpg",
+      "author": "Saandraaa",
+      "licence": "CC0",
+      "attribution": "The terrace of Paimio Sanatorium.jpg — Saandraaa, CC0",
+      "features": [
+        "projecting roof canopy"
+      ],
+      "representativeComponent": "Paimio Sanatorium, Paimio (1752-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1752-002"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1481",
+    "svgSha256": "1a427f882ff3d91845ead4f3ae7eba55a620302b428549edd2ab974b66e6929c",
+    "placeSha256": "0fa17ae1aad94ab949b687552ad5b864646d01edb6ccca559dcd5595cd97c4d2",
+    "briefSha256": "c51e213392707e6c23f46d170b0da71c92c7748dc9a21edd450826314d1d4784",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "83dc0adf77dc184e6e44e5a2869275577808c12c403006af1c703a8e05b98798",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east11",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8484848484848485,
+        "nearestArtKey": "sight-galapagos-santa-cruz",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch11",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "arched reed mudhif",
+            "bound ribs along the flank",
+            "quiet marsh channel"
+        ],
+        "notes": "A pointed reed arch opens onto still blue water. Repeated curved ribs on the long side meet the horizontal bindings.",
+        "inputBinding": [
+            "1a427f882ff3d91845ead4f3ae7eba55a620302b428549edd2ab974b66e6929c",
+            "0fa17ae1aad94ab949b687552ad5b864646d01edb6ccca559dcd5595cd97c4d2",
+            "c51e213392707e6c23f46d170b0da71c92c7748dc9a21edd450826314d1d4784",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "83dc0adf77dc184e6e44e5a2869275577808c12c403006af1c703a8e05b98798",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind11d",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4ccf66d28cc1",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "tapered minaret encircled by a continuous rising ramp",
+                    "arched reed mudhif",
+                    "continuous line of brick houses on a high tell",
+                    "blue glazed brick gate with round arch",
+                    "rounded eroded ziggurat mound"
+                ],
+                "selectedCandidate": "arched reed mudhif",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind11d",
+                "testId": "g4-4ccf66d28cc1",
+                "expectedAnswer": "arched reed mudhif",
+                "inputBinding": [
+                    "1a427f882ff3d91845ead4f3ae7eba55a620302b428549edd2ab974b66e6929c",
+                    "0fa17ae1aad94ab949b687552ad5b864646d01edb6ccca559dcd5595cd97c4d2",
+                    "c51e213392707e6c23f46d170b0da71c92c7748dc9a21edd450826314d1d4784",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "83dc0adf77dc184e6e44e5a2869275577808c12c403006af1c703a8e05b98798",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "069a464dafdb8eefd9aac5a4f57c623ef425ca1f63b96afb6baee35cb5d3979b"
+            }
+        ]
+    }
+}

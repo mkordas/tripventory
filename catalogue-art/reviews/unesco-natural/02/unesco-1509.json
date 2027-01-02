@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1509",
+  "placeSha256": "b203db04a52333b8110c4f527f93fa422c9beac4a8c8c3e5e2373226079d44a2",
+  "briefSha256": "fe691a91afff8fbc084de1dd029ec620f34cd776d9e38ec107a1c12793f37795",
+  "author": "Codex /root/south28",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Shennongjia mountain forest, property-wide wildlife symbol — UNESCO records the golden snub-nosed monkey in Hubei Shennongjia. The family represents its forest habitat and the animal studies supply anatomy alone."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Golden_Snub-nosed_Monkeys%2C_Qinling_Mountains_-_China.jpg",
+      "title": "Golden Snub-nosed Monkeys, Qinling Mountains - China.jpg",
+      "author": "Giovanni Mari",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Golden Snub-nosed Monkeys, Qinling Mountains - China.jpg — Giovanni Mari, CC BY-SA 2.0",
+      "features": [
+        "golden snub-nosed monkey cradling an infant",
+        "short blue face with pale muzzle"
+      ],
+      "representativeComponent": "Shennongjia mountain forest, property-wide wildlife symbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2011_Rhinopithecus_roxellana.JPG",
+      "title": "2011 Rhinopithecus roxellana.JPG",
+      "author": "J. Patrick Fischer",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "2011 Rhinopithecus roxellana.JPG — J. Patrick Fischer, CC BY-SA 3.0",
+      "features": [
+        "short blue face with pale muzzle"
+      ],
+      "representativeComponent": "Shennongjia mountain forest, property-wide wildlife symbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Shennongjia_virgin_forest.jpg",
+      "title": "Shennongjia virgin forest.jpg",
+      "author": "Evilbish",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Shennongjia virgin forest.jpg — Evilbish, CC BY-SA 3.0",
+      "features": [
+        "misty forest trunks"
+      ],
+      "representativeComponent": "Shennongjia mountain forest, property-wide wildlife symbol",
+      "componentScope": "PROPERTY_SYMBOLIC",
+      "componentRef": ""
+    }
+  ]
+}

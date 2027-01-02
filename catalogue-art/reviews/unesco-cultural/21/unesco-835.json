@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-835",
+  "placeSha256": "c115a48f43d32caa54d2e08a38046b8233d33aba5b44bdaca236297867918f67",
+  "briefSha256": "272a8443c25bc5f883b6158c2a5fa70a520bea3f7f63bd5fdfbd3bdb33be6f2c",
+  "author": "Codex /root/west35",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torun_Ratusz_Staromiejski_2010_03_04_7189.JPG",
+      "title": "Torun Ratusz Staromiejski 2010 03 04 7189.JPG",
+      "author": "Piotr Kożurno",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Torun Ratusz Staromiejski 2010 03 04 7189.JPG — Piotr Kożurno, CC BY-SA 4.0",
+      "features": [
+        "red brick square tower with raised corners and clock faces",
+        "two pitched wings with projecting gables"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Stare_Miasto%2C_Ratusz_Staromiejski_w_Toruniu.jpg",
+      "title": "Stare Miasto, Ratusz Staromiejski w Toruniu.jpg",
+      "author": "Domun",
+      "licence": "CC BY 3.0",
+      "attribution": "Stare Miasto, Ratusz Staromiejski w Toruniu.jpg — Domun, CC BY 3.0",
+      "features": [
+        "red brick square tower with raised corners and clock faces",
+        "two pitched wings with projecting gables"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Torun_rynek_staromiejski_%282%29.jpg",
+      "title": "Torun rynek staromiejski (2).jpg",
+      "author": "Kapitel",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Torun rynek staromiejski (2).jpg — Kapitel, CC BY-SA 4.0",
+      "features": [
+        "two pitched wings with projecting gables"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1695",
+  "placeSha256": "9cbc230b87c0b14eaa39f06912a7c067dc94bdf28ef6986ef05ca5b737b64a86",
+  "briefSha256": "7fc38485db516773eaace2c82f44cf5a622d81356430d68c4ce6dc1fa0c84a8e",
+  "author": "Codex /root/west26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%CE%93%CE%B5%CF%86%CF%85%CF%81%CE%B9_%CE%9A%CE%BF%CE%BA%CE%BA%CE%BF%CF%81%CE%B7.jpg",
+      "title": "Γεφυρι Κοκκορη.jpg",
+      "author": "ChrLoukop",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Γεφυρι Κοκκορη.jpg — ChrLoukop, CC BY-SA 4.0",
+      "features": [
+        "single high humpback stone arch",
+        "small opening in the right spandrel",
+        "rocky gorge and narrow stream"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kokkoris_Bridge.jpg",
+      "title": "Kokkoris Bridge.jpg",
+      "author": "Scientistartist",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kokkoris Bridge.jpg — Scientistartist, CC BY-SA 4.0",
+      "features": [
+        "single high humpback stone arch",
+        "small opening in the right spandrel"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kokori_bridge.jpg",
+      "title": "Kokori bridge.jpg",
+      "author": "Vassiliki Feidopoulou",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Kokori bridge.jpg — Vassiliki Feidopoulou, CC BY-SA 4.0",
+      "features": [
+        "single high humpback stone arch",
+        "small opening in the right spandrel",
+        "rocky gorge and narrow stream"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

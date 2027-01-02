@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1329",
+    "svgSha256": "024ae8cc6c6e9730e19552b5e2f976d0d0d6b52e0a7d5ec2137986b881032e99",
+    "placeSha256": "c381159b693a57a27e9bf6f369fc650fbd0550fb2c82945b7f17d6035e2a9721",
+    "briefSha256": "fde6bc45d0430bcfbf021b93106d2831ae05aa75ae7488ce5f6111cb976f22c5",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "58a5f3b52068d35f4d37963fbf0a457585df31653cb426a97a51a8c8f668cbb8",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east12",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.816,
+        "nearestArtKey": "unesco-954",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch12",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "stepped mudbrick palace walls with scooped crests",
+            "small clustered vents",
+            "low buttresses beside doorways"
+        ],
+        "notes": "Concave crests rise in stages. Small groups of dark vents punctuate the earthen walls above squat buttresses beside the doors.",
+        "inputBinding": [
+            "024ae8cc6c6e9730e19552b5e2f976d0d0d6b52e0a7d5ec2137986b881032e99",
+            "c381159b693a57a27e9bf6f369fc650fbd0550fb2c82945b7f17d6035e2a9721",
+            "fde6bc45d0430bcfbf021b93106d2831ae05aa75ae7488ce5f6111cb976f22c5",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "58a5f3b52068d35f4d37963fbf0a457585df31653cb426a97a51a8c8f668cbb8",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind12a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-ffbb2e03c174",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Rock Art in the Hail Region of Saudi Arabia",
+                    "At-Turaif District in ad-Dir'iyah",
+                    "The Cultural Landscape of Al-Faw Archaeological Area",
+                    "Ḥimā Cultural Area",
+                    "Al-Ahsa Oasis, an Evolving Cultural Landscape"
+                ],
+                "selectedCandidate": "At-Turaif District in ad-Dir'iyah",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind12a",
+                "testId": "g4-ffbb2e03c174",
+                "expectedAnswer": "At-Turaif District in ad-Dir'iyah",
+                "inputBinding": [
+                    "024ae8cc6c6e9730e19552b5e2f976d0d0d6b52e0a7d5ec2137986b881032e99",
+                    "c381159b693a57a27e9bf6f369fc650fbd0550fb2c82945b7f17d6035e2a9721",
+                    "fde6bc45d0430bcfbf021b93106d2831ae05aa75ae7488ce5f6111cb976f22c5",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "58a5f3b52068d35f4d37963fbf0a457585df31653cb426a97a51a8c8f668cbb8",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a6b251078cd7df41c284c616f19f802cf1e6ff9b7d7049a05e8ea61ad2fc8b68"
+            }
+        ]
+    }
+}

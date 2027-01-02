@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-659",
+  "placeSha256": "c1e3905735bdbf4cf5bc922e01dafa0f7a21dc120e4e33cffb0f73698277d110",
+  "briefSha256": "0b9c0a457423aa6c3c1c65c029a848a9b18ab2484e6813cdf758b7d29eee3ddd",
+  "author": "Codex /root/east26",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Newgrange%2C_Meath.jpg",
+      "title": "Newgrange, Meath.jpg",
+      "author": "spudmurphy",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Newgrange, Meath.jpg — spudmurphy, CC BY-SA 2.0",
+      "features": [
+        "dark passage below a smaller roof-box opening",
+        "broad entrance stone with spirals",
+        "contrasting masonry flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Entrance_to_New_Grange.jpg",
+      "title": "Entrance to New Grange.jpg",
+      "author": "Andrew Wilkinson",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Entrance to New Grange.jpg — Andrew Wilkinson, CC BY-SA 2.0",
+      "features": [
+        "dark passage below a smaller roof-box opening",
+        "broad entrance stone with spirals",
+        "contrasting masonry flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ireland_2010_etc_079.jpg",
+      "title": "Ireland 2010 etc 079.jpg",
+      "author": "Johnbod",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Ireland 2010 etc 079.jpg — Johnbod, CC BY-SA 3.0",
+      "features": [
+        "broad entrance stone with spirals"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Irelands_history.jpg",
+      "title": "Irelands history.jpg",
+      "author": "Tjp finn",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Irelands history.jpg — Tjp finn, CC BY-SA 4.0",
+      "features": [
+        "contrasting masonry flanks"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1492",
+  "placeSha256": "a33df186fbfb534d8cf40d6b49380ceb086a430f9644b8ca7978046651825d6f",
+  "briefSha256": "23cbcf87cbbd8da2bd9f40d63ca22a163521408c221e7a5c8eac03b4151f7d42",
+  "author": "Codex /root/west12",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2026-12-31",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1492-001",
+    "rationale": "Battir agricultural terraces, Area 1 (1492-001) — Narrow green plots step down from pale housing in long bending bands."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:BattirVillageJan212023.jpg",
+      "title": "BattirVillageJan212023.jpg",
+      "author": "Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "BattirVillageJan212023.jpg — Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר, CC BY-SA 4.0",
+      "features": [
+        "curving courses of dry-stone terraces",
+        "scattered orchard trees",
+        "pale hillside houses above"
+      ],
+      "representativeComponent": "Battir agricultural terraces, Area 1 (1492-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1492-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Battir-Land-of-Olives-and-Vines.jpg",
+      "title": "Battir-Land-of-Olives-and-Vines.jpg",
+      "author": "Ali.batha",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Battir-Land-of-Olives-and-Vines.jpg — Ali.batha, CC BY-SA 4.0",
+      "features": [
+        "curving courses of dry-stone terraces",
+        "scattered orchard trees",
+        "pale hillside houses above"
+      ],
+      "representativeComponent": "Battir agricultural terraces, Area 1 (1492-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1492-001"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Beitar-146.jpg",
+      "title": "Beitar-146.jpg",
+      "author": "Bukvoed",
+      "licence": "CC BY 4.0",
+      "attribution": "Beitar-146.jpg — Bukvoed, CC BY 4.0",
+      "features": [
+        "curving courses of dry-stone terraces",
+        "scattered orchard trees",
+        "pale hillside houses above"
+      ],
+      "representativeComponent": "Battir agricultural terraces, Area 1 (1492-001)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1492-001"
+    }
+  ]
+}

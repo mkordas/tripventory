@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-597",
+    "svgSha256": "c15016df822d18dcbfeb811481d322809647a38c7c70959d58ddbde649912fbe",
+    "placeSha256": "de905568ff846038f7f4ec6761dbe7ef61abebbd3b1fa997ba28b49474165a04",
+    "briefSha256": "b02e128e267359351d8d2fafe581334054141f94558effc4ce30e0283166ae58",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "e742f5504ab06382c6ea3a465b464c44391b3f3bfd19b2cc3b25d7abcadb29c5",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south35",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8265398550724637,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.844311377245509,
+        "nearestArtKey": "unesco-873",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch35",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "Hurezi church with a five-arched porch and tall central drum",
+            "arcaded courtyard wing",
+            "grassy court"
+        ],
+        "notes": "Five porch arches include a larger hooded central arch beneath the tall drum. Side arcades extend around the green court.",
+        "inputBinding": [
+            "c15016df822d18dcbfeb811481d322809647a38c7c70959d58ddbde649912fbe",
+            "de905568ff846038f7f4ec6761dbe7ef61abebbd3b1fa997ba28b49474165a04",
+            "b02e128e267359351d8d2fafe581334054141f94558effc4ce30e0283166ae58",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "e742f5504ab06382c6ea3a465b464c44391b3f3bfd19b2cc3b25d7abcadb29c5",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind35c",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-3adf9e98d30b",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Hurezi Monastery",
+                    "Dacian Fortresses of the Orastie Mountains",
+                    "Villages with Fortified Churches in Transylvania",
+                    "Brâncuși Monumental Ensemble of Târgu Jiu",
+                    "Historic Centre of Sighişoara"
+                ],
+                "selectedCandidate": "Hurezi Monastery",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind35c",
+                "testId": "g4-3adf9e98d30b",
+                "expectedAnswer": "Hurezi Monastery",
+                "inputBinding": [
+                    "c15016df822d18dcbfeb811481d322809647a38c7c70959d58ddbde649912fbe",
+                    "de905568ff846038f7f4ec6761dbe7ef61abebbd3b1fa997ba28b49474165a04",
+                    "b02e128e267359351d8d2fafe581334054141f94558effc4ce30e0283166ae58",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "e742f5504ab06382c6ea3a465b464c44391b3f3bfd19b2cc3b25d7abcadb29c5",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "cdb6ac565dc83c269872e3b9902021f7e62746c040cf04484bb2d269f5946ad8"
+            }
+        ]
+    }
+}

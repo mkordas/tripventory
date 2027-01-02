@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1141",
+    "svgSha256": "0e254c972599de54aa5a795f87163abd1f77281fb95a02be7396bec28b3248e5",
+    "placeSha256": "80733b449f3c296f62c00736fd506dfff2f4248a0982d967a59512528ab2826b",
+    "briefSha256": "c7b6d32ec7fe212db3484cec51f1f3b0be46186786f77610a08b4b720fb2680c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a973a64d334cb75608b84a59e7fa533ff40a473bb4830aed5245cf619f0d0b79",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south18",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8319559228650137,
+        "nearestArtKey": "unesco-1592",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch18",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "rounded mudbrick room with a circular floor feature",
+            "lowered entrance between worn jambs",
+            "partition walls continuing behind"
+        ],
+        "notes": "The irregular mudbrick enclosure has rounded edges, a low gap between worn jambs and a clear circular floor ring. Pale wall tops now extend behind it and divide another space at rear right.",
+        "inputBinding": [
+            "0e254c972599de54aa5a795f87163abd1f77281fb95a02be7396bec28b3248e5",
+            "80733b449f3c296f62c00736fd506dfff2f4248a0982d967a59512528ab2826b",
+            "c7b6d32ec7fe212db3484cec51f1f3b0be46186786f77610a08b4b720fb2680c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a973a64d334cb75608b84a59e7fa533ff40a473bb4830aed5245cf619f0d0b79",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind18a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-e038fe3ada0e",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Silk Roads: Zarafshan-Karakum Corridor",
+                    "Proto-urban Site of Sarazm",
+                    "Historic Centre of Shakhrisyabz",
+                    "Cultural Heritage Sites of Ancient Khuttal",
+                    "Registan, Samarkand"
+                ],
+                "selectedCandidate": "Proto-urban Site of Sarazm",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind18a",
+                "testId": "g4-e038fe3ada0e",
+                "expectedAnswer": "Proto-urban Site of Sarazm",
+                "inputBinding": [
+                    "0e254c972599de54aa5a795f87163abd1f77281fb95a02be7396bec28b3248e5",
+                    "80733b449f3c296f62c00736fd506dfff2f4248a0982d967a59512528ab2826b",
+                    "c7b6d32ec7fe212db3484cec51f1f3b0be46186786f77610a08b4b720fb2680c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a973a64d334cb75608b84a59e7fa533ff40a473bb4830aed5245cf619f0d0b79",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "a95432668d0e74c012c5dd951869470e2d7aad5df62975af4f81c34bb1169957"
+            }
+        ]
+    }
+}

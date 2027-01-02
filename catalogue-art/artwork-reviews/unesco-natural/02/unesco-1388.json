@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1388",
+    "svgSha256": "0c456085133f520e44e1a8991655784b0126442607f1e895db6ef95b39a01f03",
+    "placeSha256": "ee95cf80b31bb93df603dbd43a4baa6cf188d7651ec2a5f6363f163e28a1acc5",
+    "briefSha256": "60ac8647f42cbb3ba1804de75be041b895911fd65385fa3a405b27c4196cf74b",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "3b8e5e141a3b61d8c37e7f0cd74dc35af6eff48d69fafb431fb59af33acd9b40",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/east28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8259911894273128,
+        "nearestArtKey": "sight-iguazu-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "curved segmented Leanchoilia impression",
+            "fringe of preserved appendages",
+            "layered broken shale"
+        ],
+        "notes": "Dark divisions segment a curved rust-colored impression, with a row of projecting limbs on a fractured layered slab.",
+        "inputBinding": [
+            "0c456085133f520e44e1a8991655784b0126442607f1e895db6ef95b39a01f03",
+            "ee95cf80b31bb93df603dbd43a4baa6cf188d7651ec2a5f6363f163e28a1acc5",
+            "60ac8647f42cbb3ba1804de75be041b895911fd65385fa3a405b27c4196cf74b",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "3b8e5e141a3b61d8c37e7f0cd74dc35af6eff48d69fafb431fb59af33acd9b40",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Chengjiang Fossil Site",
+                    "Fanjingshan",
+                    "South China Karst",
+                    "Sichuan Giant Panda Sanctuaries - Wolong, Mt Siguniang and Jiajin Mountains",
+                    "Three Parallel Rivers of Yunnan Protected Areas"
+                ],
+                "selectedCandidate": "Chengjiang Fossil Site",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Chengjiang Fossil Site",
+                "inputBinding": [
+                    "0c456085133f520e44e1a8991655784b0126442607f1e895db6ef95b39a01f03",
+                    "ee95cf80b31bb93df603dbd43a4baa6cf188d7651ec2a5f6363f163e28a1acc5",
+                    "60ac8647f42cbb3ba1804de75be041b895911fd65385fa3a405b27c4196cf74b",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "3b8e5e141a3b61d8c37e7f0cd74dc35af6eff48d69fafb431fb59af33acd9b40",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "8055592dfef6617ec810c36ea670e5943e20621d1715e9add02a62bc931a9bcc"
+            }
+        ]
+    }
+}

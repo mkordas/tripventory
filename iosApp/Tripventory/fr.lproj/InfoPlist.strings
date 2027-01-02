@@ -1,2 +1,4 @@
 "NSLocationWhenInUseUsageDescription" = "Tripventory utilise votre position actuelle une seule fois pour À proximité. Si vous activez le mode voyage, il détecte aussi les lieux visités à proximité sans envoyer d’échantillons GPS bruts. Un trajet est enregistré uniquement lorsque vous lancez l’enregistrement.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Tripventory poursuit l’enregistrement d’un trajet explicitement démarré ou détecte localement les visites lorsque vous activez le mode voyage. Les échantillons bruts des visites automatiques ne quittent jamais votre appareil.";
+
+"NSPhotoLibraryAddUsageDescription" = "Enregistrez une vidéo de voyage uniquement si vous choisissez de l’ajouter à Photos.";

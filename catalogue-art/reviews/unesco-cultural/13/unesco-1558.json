@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1558",
+  "placeSha256": "f65555a80f8804d321b65edd1f6dc9010d4c859f6a6718d6ee7a8a4a74c9d532",
+  "briefSha256": "199ee5275e3b3b4ca4b34a8d013aa67162102618ad52edc23dfd52b1a89cc2ed",
+  "author": "Codex /root/west21",
+  "reviewer": "Codex /root",
+  "reviewedOn": "2027-01-01",
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1558-002",
+    "rationale": "Žatec (1558rev-002; pinned 1558-002) — The former hop warehouse now houses the Hop Museum in Žatec."
+  },
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C5%BDatec_Chmela%C5%99sk%C3%A9_muzeum_1.jpg",
+      "title": "Žatec Chmelařské muzeum 1.jpg",
+      "author": "VitVit",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Žatec Chmelařské muzeum 1.jpg — VitVit, CC BY-SA 4.0",
+      "features": [
+        "slender banded chimney rising behind a clipped corner",
+        "three rows of rectangular upper windows",
+        "arched ground-floor openings"
+      ],
+      "representativeComponent": "Žatec (1558rev-002; pinned 1558-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1558-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C5%BDatec_Chmela%C5%99sk%C3%A9_muzeum_2.jpg",
+      "title": "Žatec Chmelařské muzeum 2.jpg",
+      "author": "VitVit",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Žatec Chmelařské muzeum 2.jpg — VitVit, CC BY-SA 4.0",
+      "features": [
+        "slender banded chimney rising behind a clipped corner",
+        "three rows of rectangular upper windows",
+        "arched ground-floor openings"
+      ],
+      "representativeComponent": "Žatec (1558rev-002; pinned 1558-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1558-002"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:%C5%BDatec%2C_Chmela%C5%99sk%C3%A9_muzeum.jpg",
+      "title": "Žatec, Chmelařské muzeum.jpg",
+      "author": "ŠJů",
+      "licence": "CC BY 4.0",
+      "attribution": "Žatec, Chmelařské muzeum.jpg — ŠJů, CC BY 4.0",
+      "features": [
+        "slender banded chimney rising behind a clipped corner"
+      ],
+      "representativeComponent": "Žatec (1558rev-002; pinned 1558-002)",
+      "componentScope": "COMPONENT",
+      "componentRef": "1558-002"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1742",
+    "svgSha256": "e3e99da8f8320ab19789216374079d367e498426f8c3f0705554eff182be50d9",
+    "placeSha256": "24058d99b18ace2d4e55f4ce687a56e62a8ea8775b0155d746eea8591a188558",
+    "briefSha256": "a0d8bce2e29070f7db61a457142a36bdb0362ba6ef61b4fb934ae958c5b96f02",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d9859d87107375f8b63a26ce73853532a20c58f26e9246b6899141febbdae4b7",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west28",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2027-01-01"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7935034802784223,
+        "nearestArtKey": "unesco-19",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch28",
+        "reviewedOn": "2027-01-01",
+        "verifiedFeatures": [
+            "folded lobes of a large reef coral",
+            "shoal of small fish above the colony"
+        ],
+        "notes": "Rounded coral lobes turn back into deep shadowed folds beneath several small orange fish.",
+        "inputBinding": [
+            "e3e99da8f8320ab19789216374079d367e498426f8c3f0705554eff182be50d9",
+            "24058d99b18ace2d4e55f4ce687a56e62a8ea8775b0155d746eea8591a188558",
+            "a0d8bce2e29070f7db61a457142a36bdb0362ba6ef61b4fb934ae958c5b96f02",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d9859d87107375f8b63a26ce73853532a20c58f26e9246b6899141febbdae4b7",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind28a",
+        "reviewedOn": "2027-01-01",
+        "testId": "g4-9c6622cc69a0",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park",
+                    "Aqaba Marine Reserve",
+                    "Wadi Al-Hitan (Whale Valley)",
+                    "Wadi Wurayah",
+                    "‘Uruq Bani Ma’arid"
+                ],
+                "selectedCandidate": "Aqaba Marine Reserve",
+                "correct": true,
+                "recordedAt": "2027-01-01",
+                "reviewer": "Codex /root/blind28a",
+                "testId": "g4-9c6622cc69a0",
+                "expectedAnswer": "Aqaba Marine Reserve",
+                "inputBinding": [
+                    "e3e99da8f8320ab19789216374079d367e498426f8c3f0705554eff182be50d9",
+                    "24058d99b18ace2d4e55f4ce687a56e62a8ea8775b0155d746eea8591a188558",
+                    "a0d8bce2e29070f7db61a457142a36bdb0362ba6ef61b4fb934ae958c5b96f02",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d9859d87107375f8b63a26ce73853532a20c58f26e9246b6899141febbdae4b7",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d7116cb5fe69d78e5c8e28aa36d5119c041b589fdea08447e0e3aeaacf3305cd"
+            }
+        ]
+    }
+}

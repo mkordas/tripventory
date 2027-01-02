@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-167",
+    "svgSha256": "621d0a14a14fad47015acbc1ffc4b735def89cda13c59d470e9055ec79bfefec",
+    "placeSha256": "d8d012c80f3a9f69cf9f150bdc678f7964cba7c9c7b9e917f8c471e98e659728",
+    "briefSha256": "6dd30697479de7227404e8780f929dc5f676e3b154a9568d2c085864ff4e9ba8",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "830842efe3e60bfe4354c7b58da0928d4c2b4afc8a98ea548fc033c44d54dae0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/west13",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7575757575757576,
+        "nearestArtKey": "unesco-1407",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch13",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "pale flat-capped clay remnants",
+            "deep vertical fluting",
+            "dry branching gullies"
+        ],
+        "notes": "The pale clay remnants retain flat caps above deeply fluted sides. Dry gullies fork around their bases.",
+        "inputBinding": [
+            "621d0a14a14fad47015acbc1ffc4b735def89cda13c59d470e9055ec79bfefec",
+            "d8d012c80f3a9f69cf9f150bdc678f7964cba7c9c7b9e917f8c471e98e659728",
+            "6dd30697479de7227404e8780f929dc5f676e3b154a9568d2c085864ff4e9ba8",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "830842efe3e60bfe4354c7b58da0928d4c2b4afc8a98ea548fc033c44d54dae0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind13a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-88866eb72842",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "ribbed dome on a windowed drum",
+                    "roofless four-storey prison block",
+                    "single steel through arch",
+                    "green crater lake enclosed by a steep wooded bank",
+                    "pale flat-capped clay remnants"
+                ],
+                "selectedCandidate": "pale flat-capped clay remnants",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind13a",
+                "testId": "g4-88866eb72842",
+                "expectedAnswer": "pale flat-capped clay remnants",
+                "inputBinding": [
+                    "621d0a14a14fad47015acbc1ffc4b735def89cda13c59d470e9055ec79bfefec",
+                    "d8d012c80f3a9f69cf9f150bdc678f7964cba7c9c7b9e917f8c471e98e659728",
+                    "6dd30697479de7227404e8780f929dc5f676e3b154a9568d2c085864ff4e9ba8",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "830842efe3e60bfe4354c7b58da0928d4c2b4afc8a98ea548fc033c44d54dae0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "527a8935ae76bfbaefc14d1d35487f14060d560c1022d764c2170d88cb3f0eee"
+            }
+        ]
+    }
+}
