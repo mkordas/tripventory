@@ -62,14 +62,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `pulse failure leaves completed flight refresh available`() = withFailureArtifact {
         seedManualFlight("ZZ126", "KRK", "FRA", "2028-05-01T10:00", "2028-05-01T11:40", status = "PLANNED")
         val past = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        mockProviderBriefing(JsonParser.parseString(past).asJsonObject.get("id").asString)
+        val pastId = JsonParser.parseString(past).asJsonObject.get("id").asString
+        mockProviderBriefing(pastId)
         var reads = 0
         page.route("**/api/v1/flights/pulse") { route ->
             reads++
             expectedNotFoundResourceUrls += route.request().url()
             route.fulfill(Route.FulfillOptions().setStatus(404).setBody("{}"))
         }
-        openSeededFlight()
+        page.navigate("$webBaseUrl/#/flights")
+        page.waitForReadyFlightHistory()
+        page.locator("#flight-period-history").clickComposeInMainList()
+        page.locator("#flight-item-$pastId").clickComposeInMainList()
+        assertThat(page.locator("#flight-detail-number")).containsText("LH1363")
         page.waitForCondition { reads > 0 }
         val refresh = page.locator("#pulse-refresh")
         assertThat(refresh).hasText("Check AeroDataBox")
