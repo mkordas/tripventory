@@ -88,14 +88,37 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-import-tab-countries")).hasCount(0)
         page.navigate("$webBaseUrl/#/explore/countries")
         val tab = page.locator("#country-memories-open")
+        // Use the existing outline witness and the painted center label; settle
+        // pointer entry before one physical press, outside the HTTP wait budget.
+        fun seatCountryMemories(): PaintBounds {
+            tab.waitFor()
+            assertThat(tab).isEnabled()
+            assertThat(tab).containsText("Country memories")
+            return tab.seatPaintedControl { image ->
+                val w = image.width
+                val h = image.height
+                val rows = (h / 4 until h * 3 / 4).map { y ->
+                    (w / 4 until w * 3 / 4).count { x ->
+                        val rgb = image.getRGB(x, y)
+                        minOf((rgb shr 16) and 255, (rgb shr 8) and 255, rgb and 255) >= 145
+                    }
+                }
+                hasOverviewDisclosureOutline(image) &&
+                    rows.count { it >= maxOf(5, w / 50) } >= maxOf(4, h / 12) &&
+                    rows.sum() >= maxOf(80, w * h / 100)
+            }
+        }
+        fun pressCountryMemories(target: PaintBounds) {
+            // Real 100ms press, not a fixed wait or a second attempt.
+            page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0,
+                com.microsoft.playwright.Mouse.ClickOptions().setDelay(100.0))
+        }
         tab.waitFor()
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
-        // Start the network deadline at the single physical click, after the
-        // actual painted outline has stabilized.
-        val target = tab.requirePaintedOutlineInMainList()
+        val initialTarget = seatCountryMemories()
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0) }
+            { pressCountryMemories(initialTarget) }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
@@ -131,10 +154,10 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
         page.waitForCondition { page.url().endsWith("#/explore/countries") }
         admitRetry = false
-        val offlineTarget = tab.requirePaintedOutlineInMainList()
+        val returnTarget = seatCountryMemories()
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { page.mouse().click(offlineTarget.x + offlineTarget.width / 2.0, offlineTarget.y + offlineTarget.height / 2.0) }
+            { pressCountryMemories(returnTarget) }
         )
         assertEquals(409, offlineRead.status())
         assertThat(page.locator("#country-memories-back")).isVisible()

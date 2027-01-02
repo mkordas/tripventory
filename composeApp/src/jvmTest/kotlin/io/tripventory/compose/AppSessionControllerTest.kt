@@ -90,6 +90,9 @@ class AppSessionControllerTest {
         var dateOnlyFlights: List<DateOnlyFlightDto> = emptyList()
         var timedFailure = false
         var dateOnlyFailure = false
+        var selectedFlight: FlightActivityDto? = null
+        var selectionSuccessGate: CompletableDeferred<Unit>? = null
+        var correctionSuccessGate: CompletableDeferred<Unit>? = null
         var timedError: Throwable? = null
         var dateOnlyError: Throwable? = null
         var dashboardError: Throwable? = null
@@ -110,7 +113,13 @@ class AppSessionControllerTest {
         }
         override suspend fun searchFlights(request: FlightSearchRequest): List<FlightCandidateDto> { calls += "searchFlights"; return emptyList() }
         override suspend fun searchFlightsByNumber(request: FlightNumberSearchRequest): List<FlightCandidateDto> { calls += "searchFlightsByNumber"; return emptyList() }
-        override suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto = error("not used")
+        override suspend fun selectFlight(request: SelectFlightRequest): FlightActivityDto {
+            calls += "selectFlight"
+            val saved = checkNotNull(selectedFlight)
+            flights = flights.filterNot { it.id == saved.id } + saved
+            selectionSuccessGate?.await()
+            return saved
+        }
         override suspend fun myFlights(): List<FlightActivityDto> {
             calls += "myFlights"
             flightsGate?.await()
@@ -145,7 +154,13 @@ class AppSessionControllerTest {
             dashboardError?.let { throw it }
             error("offline")
         }
-        override suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto) { calls += "correctFlight" }
+        override suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto) {
+            calls += "correctFlight"
+            flights = flights.map { row ->
+                if (row.id != flightId) row else row.copy(status = request.status ?: row.status, rowVersion = row.rowVersion + 1)
+            }
+            correctionSuccessGate?.await()
+        }
     }
 
     private fun flight(id: String) = FlightActivityDto(
@@ -428,6 +443,159 @@ class AppSessionControllerTest {
     }
 
     @Test
+    fun `first cached or partial history publication is baseline but later actual edits change the map revision`() = runTest {
+        for (completeCache in listOf(false, true)) {
+            val storage = MapStorage()
+            val cache = OfflineReadCache(storage, "acct-a")
+            cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(flight("cached")))
+            if (completeCache) cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), emptyList())
+            val s = setup(storage = storage)
+            assertEquals(if (completeCache) FlightHistoryAvailability.CACHED else FlightHistoryAvailability.PARTIAL,
+                s.controller.flightHistoryAvailability.value)
+            val date = DateOnlyFlightDto("date", originIata = "KRK", destinationIata = "FRA", departureDate = "2024-06-01")
+            s.api.flights = listOf(flight("server"))
+            s.api.dateOnlyFlights = listOf(date)
+            s.controller.start()
+            advanceUntilIdle()
+            assertEquals(0L, s.controller.mappaHistoryRevision.value)
+            assertEquals(setOf("server", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+            s.api.flights = listOf(flight("server").copy(rowVersion = 2))
+            s.controller.loadMyFlights()
+            assertEquals(1L, s.controller.mappaHistoryRevision.value)
+            s.api.dateOnlyFlights = listOf(date.copy(rowVersion = 2))
+            s.controller.loadMyFlights()
+            assertEquals(2L, s.controller.mappaHistoryRevision.value)
+            s.controller.loadMyFlights()
+            assertEquals(2L, s.controller.mappaHistoryRevision.value)
+            // A subsequent start establishes a new hydration baseline, without resetting the monotonic revision.
+            s.api.flights = listOf(flight("other"))
+            s.controller.start()
+            advanceUntilIdle()
+            assertEquals(2L, s.controller.mappaHistoryRevision.value)
+        }
+    }
+
+    @Test
+    fun `direct completed flight selection changes the map revision while startup history is held`() = runTest {
+        val s = setup()
+        val gate = CompletableDeferred<Unit>()
+        s.api.flightsGate = gate
+        launch { s.controller.start() }
+        runCurrent()
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        assertEquals(0L, s.controller.mappaHistoryRevision.value)
+        val saved = flight("direct").copy(status = "COMPLETED")
+        s.api.selectedFlight = saved
+        s.controller.addFlight(saved.flight.toOption(strings))
+        runCurrent()
+        assertEquals(listOf("direct"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(1L, s.controller.mappaHistoryRevision.value, "The committed mutation must invalidate the footprint before hydration")
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("direct"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(1L, s.controller.mappaHistoryRevision.value, "Hydration and an identical follow-up must not invalidate again")
+    }
+
+    @Test
+    fun `committed cancellation before cached startup publication also invalidates the footprint once`() = runTest {
+        val storage = MapStorage()
+        val cache = OfflineReadCache(storage, "acct-a")
+        val planned = flight("planned")
+        cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(planned))
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), emptyList())
+        val s = setup(storage = storage)
+        s.api.flights = listOf(planned)
+        val gate = CompletableDeferred<Unit>()
+        s.api.flightsGate = gate
+        launch { s.controller.start() }
+        runCurrent()
+        assertEquals(FlightHistoryAvailability.CACHED, s.controller.flightHistoryAvailability.value)
+        assertEquals(0L, s.controller.mappaHistoryRevision.value)
+        s.controller.cancelFlight(s.controller.state.value.savedFlights.single())
+        runCurrent()
+        assertTrue("correctFlight" in s.api.calls)
+        assertEquals(1L, s.controller.mappaHistoryRevision.value, "The committed correction cannot disappear into the initial publication")
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals("CANCELLED", s.controller.state.value.savedFlights.single().status)
+        assertEquals(1L, s.controller.mappaHistoryRevision.value, "The identical follow-up is not a second mutation")
+    }
+
+    @Test
+    fun `late committed selection response still invalidates if startup already published its row`() = runTest {
+        val s = setup()
+        val historyGate = CompletableDeferred<Unit>()
+        val successGate = CompletableDeferred<Unit>()
+        s.api.flightsGate = historyGate
+        s.api.selectionSuccessGate = successGate
+        launch { s.controller.start() }
+        runCurrent()
+        val saved = flight("direct").copy(status = "COMPLETED")
+        s.api.selectedFlight = saved
+        s.controller.addFlight(saved.flight.toOption(strings))
+        runCurrent()
+        assertTrue("selectFlight" in s.api.calls)
+        assertEquals(0L, s.controller.mappaHistoryRevision.value, "The committed response is still held")
+        historyGate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("direct"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(0L, s.controller.mappaHistoryRevision.value, "Startup publication is still baseline")
+        successGate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(1L, s.controller.mappaHistoryRevision.value, "The later certified success cannot vanish into the baseline")
+    }
+
+    @Test
+    fun `late committed correction response still invalidates after startup published the changed row`() = runTest {
+        val storage = MapStorage()
+        val cache = OfflineReadCache(storage, "acct-a")
+        val planned = flight("planned")
+        cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(planned))
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), emptyList())
+        val s = setup(storage = storage)
+        s.api.flights = listOf(planned)
+        val historyGate = CompletableDeferred<Unit>()
+        val successGate = CompletableDeferred<Unit>()
+        s.api.flightsGate = historyGate
+        s.api.correctionSuccessGate = successGate
+        launch { s.controller.start() }
+        runCurrent()
+        s.controller.cancelFlight(s.controller.state.value.savedFlights.single())
+        runCurrent()
+        assertTrue("correctFlight" in s.api.calls)
+        assertEquals(0L, s.controller.mappaHistoryRevision.value)
+        historyGate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals("CANCELLED", s.controller.state.value.savedFlights.single().status)
+        assertEquals(0L, s.controller.mappaHistoryRevision.value, "Initial publication establishes baseline")
+        successGate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(1L, s.controller.mappaHistoryRevision.value, "Committed response must invalidate despite identical reload")
+    }
+
+    @Test
+    fun `external committed callback invalidates once and later distinct history edits are not suppressed`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("already-published").copy(rowVersion = 2))
+        s.controller.start()
+        advanceUntilIdle()
+        assertEquals(0L, s.controller.mappaHistoryRevision.value)
+        s.controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange())
+        assertEquals(1L, s.controller.mappaHistoryRevision.value)
+        advanceUntilIdle()
+        assertEquals(1L, s.controller.mappaHistoryRevision.value, "Identical follow-up does not bump")
+        val gate = CompletableDeferred<Unit>()
+        s.api.flightsGate = gate
+        s.controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange())
+        runCurrent()
+        assertEquals(2L, s.controller.mappaHistoryRevision.value)
+        s.api.flights = s.api.flights + flight("distinct-concurrent-edit")
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(3L, s.controller.mappaHistoryRevision.value, "A distinct changed row discovered by the later read remains observable")
+    }
+
+    @Test
     fun `cold history is loading until both sources confirm empty`() = runTest {
         val s = setup()
         s.api.flightsGate = CompletableDeferred()
@@ -670,12 +838,38 @@ class AppSessionControllerTest {
         s.controller.loadMyFlights()
         assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
         assertTrue(!s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertEquals(0L, s.controller.mappaHistoryRevision.value)
         s.api.timedFailure = false
         s.api.dateOnlyFailure = false
         s.api.flights = listOf(flight("f1"))
         s.controller.loadMyFlights()
         assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
         assertEquals(listOf("f1"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(1L, s.controller.mappaHistoryRevision.value, "A later successful history read is not startup hydration")
+    }
+
+    @Test
+    fun `retry publishes changed timed history revision before the independent date source settles`() = runTest {
+        val s = setup()
+        s.api.timedFailure = true
+        s.api.dateOnlyFailure = true
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
+        s.api.timedFailure = false
+        s.api.dateOnlyFailure = false
+        s.api.flights = listOf(flight("retry-timed"))
+        val gate = CompletableDeferred<Unit>()
+        s.api.dateOnlyGate = gate
+        val retry = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals(listOf("retry-timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(1L, s.controller.mappaHistoryRevision.value)
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        gate.complete(Unit)
+        retry.join()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(1L, s.controller.mappaHistoryRevision.value, "Identical final publication must not invalidate again")
+        s.controller.close()
     }
 
     @Test
@@ -1298,6 +1492,7 @@ class AppSessionControllerTest {
     fun `timed denial closes briefing and known total before independent date source returns`() = runTest {
         val s = setup()
         warmBriefing(s)
+        val revisionBeforeDenial = s.controller.mappaHistoryRevision.value
         s.api.timedError = ApiCallException(403, "denied")
         s.api.dateOnlyGate = CompletableDeferred()
         val job = launch { s.controller.loadMyFlights() }
@@ -1305,6 +1500,7 @@ class AppSessionControllerTest {
         assertFalse(s.controller.briefingAccessAllowed.value)
         assertEquals(listOf("date"), s.controller.state.value.savedFlights.map { it.id })
         assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertEquals(revisionBeforeDenial + 1L, s.controller.mappaHistoryRevision.value)
         job.cancel()
         advanceUntilIdle()
         s.controller.close()

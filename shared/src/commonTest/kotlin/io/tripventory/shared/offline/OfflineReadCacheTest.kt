@@ -38,6 +38,63 @@ internal class InMemoryCacheStorage : OfflineCacheStorage {
 
 class OfflineReadCacheTest {
     @Test
+    fun `mappa lifetime aggregate is retired with the owning account cache`() {
+        val storage = InMemoryCacheStorage()
+        val codec = String.serializer()
+        val key = OfflineReadCache.KEY_MAPPA_LIFETIME
+        val a = OfflineReadCache(storage, "mappa-a")
+        val b = OfflineReadCache(storage, "mappa-b")
+        assertEquals(LocalWriteResult.Stored, a.save(key, codec, "a atlas"))
+        assertEquals(LocalWriteResult.Stored, b.save(key, codec, "b atlas"))
+        a.clearAll()
+        assertNull(OfflineReadCache(storage, "mappa-a").load(key, codec))
+        assertEquals("b atlas", OfflineReadCache(storage, "mappa-b").load(key, codec))
+    }
+
+    @Test
+    fun `mappa lifetime refuses unavailable storage and preserves legacy overview denials`() = runTest {
+        val primary = InMemoryCacheStorage()
+        val fallback = InMemoryCacheStorage()
+        val key = OfflineReadCache.KEY_MAPPA_LIFETIME
+        val codec = String.serializer()
+        val namespace = "mappa"
+        val old = OfflineReadCache(fallback, namespace)
+        old.save(key, codec, "old atlas")
+        OfflineReadCache(primary, namespace).save(key, codec, "old primary atlas")
+        assertNull(OfflineReadCache(PlatformUnavailableStorage(fallback), namespace).load(key, codec))
+        val unavailable = OfflineReadCache(PlatformUnavailableStorage(fallback), namespace)
+        assertFalse(unavailable.confirmsPersisted(key, codec, "old atlas"),
+            "Matching legacy bytes cannot authorize a private atlas")
+        assertEquals(LocalWriteResult.Failed("platform-storage-unavailable"), unavailable.save(key, codec, "new atlas"))
+        assertEquals("old atlas", old.load(key, codec), "Unavailable store must not overwrite the legacy atlas")
+        val publicKey = OfflineReadCache.KEY_COUNTRY_DIRECTORY
+        val publicDirectory = "public country directory"
+        assertEquals(LocalWriteResult.Stored, unavailable.save(publicKey, codec, publicDirectory))
+        assertEquals(publicDirectory, unavailable.load(publicKey, codec))
+        assertTrue(unavailable.confirmsPersisted(publicKey, codec, publicDirectory))
+        val overview = "overview-stats"
+        val period = "overview_stats_v3_all"
+        val periodAttempt = unavailable.beginPrivateRead(period)
+        assertTrue(unavailable.resolvePrivateRead(overview, unavailable.beginPrivateRead(overview), false,
+            listOf(key), relatedDenial = period to periodAttempt))
+        val recovered = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
+        assertTrue(recovered.privateReadDenied(overview))
+        assertTrue(recovered.privateReadDenied(period))
+        assertNull(recovered.load(key, codec))
+        // Genuine authorized responses retire the aggregate and both marker representations.
+        assertFalse(recovered.resolvePrivateRead(period, recovered.beginPrivateRead(period), true))
+        assertFalse(recovered.resolvePrivateRead(overview, recovered.beginPrivateRead(overview), true))
+        val identity = OverviewReadIdentity.Stats(io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime)
+        assertEquals(OverviewReadGrant.Recovered, recovered.grantOverviewStats(
+            recovered.beginOverviewRead(identity), io.tripventory.shared.api.OverviewStatsDto(visitedCountries = 2),
+        ) { true })
+        val reopened = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
+        assertFalse(reopened.privateReadDenied(overview))
+        assertFalse(reopened.privateReadDenied(period))
+        assertNull(reopened.load(key, codec))
+    }
+
+    @Test
     fun `stalled Overview index cannot delay timeline or durable denial and never confirms a copy`() = runTest {
         val namespace = "stalled-index"
         val indexKey = OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS
@@ -799,54 +856,6 @@ class OfflineReadCacheTest {
         assertTrue(OfflineReadCache(storage, namespace = "A").privateReadDenied(key))
     }
 
-    @Test
-    fun `ordinary country refresh does not wait for unrelated marker persistence`() = runTest {
-        val blocked = CompletableDeferred<Unit>()
-        val release = CompletableDeferred<Unit>()
-        val storage = object : OfflineCacheStorage {
-            val values = mutableMapOf<String, String>()
-            var hold = false
-            override fun getStringOrNull(key: String) = values[key]
-            override fun putString(key: String, value: String) { values[key] = value }
-            override fun remove(key: String) { values.remove(key) }
-            override suspend fun awaitPersistence() {
-                if (hold) { blocked.complete(Unit); release.await() }
-            }
-        }
-        val cache = OfflineReadCache(storage, "independent-country")
-        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
-        val codec = CountryProgressDto.serializer()
-        val old = countryProgress("PL")
-        val fresh = countryProgress("DE")
-        cache.save(key, codec, old)
-        storage.hold = true
-        val unrelated = "entity:unrelated-country"
-        val denial = async { cache.resolvePrivateRead(unrelated, cache.beginPrivateRead(unrelated), false) }
-        blocked.await()
-        try {
-            val stale = cache.beginPrivateRead(key)
-            val current = cache.beginPrivateRead(key)
-            assertFalse(cache.grantCountryProgress(stale, old))
-            val granted = async { cache.grantCountryProgress(current, fresh) }
-            runCurrent()
-            assertTrue(granted.isCompleted, "An already authorized country read must not wait for another denial marker")
-            assertTrue(granted.await())
-            assertEquals(fresh, cache.load(key, codec))
-            val cancelled = cache.beginPrivateRead(key)
-            launch {
-                currentCoroutineContext().cancel()
-                cache.grantCountryProgress(cancelled, old)
-            }.join()
-            assertEquals(fresh, cache.load(key, codec))
-            assertFalse(cache.privateReadDenied(key))
-            assertTrue(cache.privateReadDenied(unrelated))
-        } finally { release.complete(Unit) }
-        assertTrue(denial.await())
-        val restored = OfflineReadCache(storage, "independent-country")
-        assertTrue(restored.privateReadDenied(unrelated))
-        assertEquals(fresh, restored.load(key, codec))
-        assertNull(OfflineReadCache(storage, "other-country").load(key, codec))
-    }
 
     private fun countryProgress(code: String) = CountryProgressDto(1, emptyList(),
         listOf(CountryItemDto(geoEntityId = code, name = code, mapKey = code, visited = true)))

@@ -23,6 +23,20 @@ import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
     @Test
+    fun `durable refusal consumes one explicit retry generation but never an ordinary refresh`() {
+        val gate = RarestFindsRetryGate(3)
+        assertFalse(gate.mayRead(true, 3))
+        assertTrue(gate.mayRead(true, 4))
+        assertFalse(gate.mayRead(true, 4))
+        assertFalse(gate.mayRead(true, 3))
+        assertTrue(gate.mayRead(false, 4))
+        assertFalse(gate.mayRead(true, 4))
+        assertTrue(gate.mayRead(true, 5))
+        // Recreated screen with a preexisting denial must not replay old approval.
+        assertFalse(RarestFindsRetryGate(5).mayRead(true, 5))
+    }
+
+    @Test
     fun `late widget insertion cannot recapture a retired manual scroll`() {
         assertTrue(mayReanchorOverviewWidget(false, false, 5, 5, false, false))
         assertTrue(mayReanchorOverviewWidget(false, true, 5, 6, false, false))
@@ -366,6 +380,17 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `pulse refuses stale physical shelf geometry after mirror check`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        assertFalse(refreshOverviewRarityScrollMirror(
+            current = { true }, frame = { current }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { current = shelf.copy(offset = 590); true }, pulsePx = 2f,
+            move = { error("A stale physical frame must not authorize movement") }, nextFrame = {},
+        ))
+    }
+
+    @Test
     fun `unrepaired native origin tries one canonical repair and at most two bounded pulses`() = runTest {
         val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
         var repairs = 0
@@ -415,8 +440,10 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
-    fun `only the same current round trip can be rearmed by Forward`() {
-        assertTrue(mayRearmOverviewRarity(true, true, true, true))
+    fun `only the same authorized round trip can be rearmed by Forward while its payload reloads`() {
+        // Forward retains only an inert location witness. The payload is checked
+        // separately by the navigation effect before moving or acknowledging.
+        assertTrue(mayRearmOverviewRarity(true, true, currentOwnerStamp = true, sameGesture = true))
         assertFalse(mayRearmOverviewRarity(false, true, true, true))
         assertFalse(mayRearmOverviewRarity(true, false, true, true))
         assertFalse(mayRearmOverviewRarity(true, true, false, true))
@@ -453,13 +480,38 @@ class OverviewRarityNavigationTest {
     private class MemoryStore : OfflineCacheStorage {
         private val values = mutableMapOf<String, String>()
         var failRarityPayload = false
+        var onRarityWrite: (() -> Unit)? = null
         fun hasPhysicalRarity(): Boolean = values.keys.any { it.contains(OfflineReadCache.KEY_RAREST_FINDS) }
         private fun checkAvailable(key: String) {
             check(!failRarityPayload || !key.contains(OfflineReadCache.KEY_RAREST_FINDS)) { "storage unavailable" }
         }
         override fun getStringOrNull(key: String): String? = values[key]
-        override fun putString(key: String, value: String) { checkAvailable(key); values[key] = value }
+        override fun putString(key: String, value: String) {
+            checkAvailable(key)
+            values[key] = value
+            if (key.contains(OfflineReadCache.KEY_RAREST_FINDS)) onRarityWrite?.invoke()
+        }
         override fun remove(key: String) { checkAvailable(key); values.remove(key) }
+    }
+
+    @Test
+    fun `retired rarity recovery cannot clear the durable denial`() = runTest {
+        val storage = MemoryStore()
+        val key = OfflineReadCache.KEY_RAREST_FINDS
+        val cache = OfflineReadCache(storage, "retired-rarity")
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        val fresh = RarestFindsCache("en", "2020-05-01T10:00:00Z", RarestFindsDto(emptyList()))
+        var current = true
+        storage.onRarityWrite = { current = false }
+        assertFalse(cache.grantRarestFinds(cache.beginPrivateRead(key), fresh) { current })
+        assertFalse(current, "Retire the owner at the real typed payload write")
+        assertTrue(cache.privateReadDenied(key))
+        assertTrue(OfflineReadCache(storage, "retired-rarity").privateReadDenied(key))
+        assertNull(loadRarestFindsCache(cache, "en"))
+
+        storage.onRarityWrite = null
+        assertTrue(cache.grantRarestFinds(cache.beginPrivateRead(key), fresh) { true })
+        assertFalse(OfflineReadCache(storage, "retired-rarity").privateReadDenied(key))
     }
 
     @Test

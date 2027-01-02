@@ -26,7 +26,7 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         fun tapIslands() {
             map.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
             val bounds = map.requireStablePaintedBounds(browserBottomInset = 104.0, verticalInset = 0.0,
-                minimumTargetHeight = 120.0, minimumColors = 24, reframeOnShift = true,
+                minimumTargetHeight = 120.0, minimumColors = 24, reframeMainList = true, allowSettledNotice = true,
                 paintReady = ::hasExactVisitedGermanyInk)
             assertTrue(bounds.width >= 160.0, "The atlas must be visibly painted before a country hit")
             // The very same bundled FLK interior point used on desktop;
@@ -163,7 +163,7 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         atlas.waitFor()
         val panel = page.locator("#atlas-country")
         val bounds = atlas.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
-            minimumTargetHeight = 120.0, minimumColors = 24,
+            minimumTargetHeight = 120.0, minimumColors = 24, allowSettledNotice = true,
             paintReady = ::hasExactVisitedGermanyInk)
         assertTrue(bounds.width >= 160.0, "The atlas must be visibly painted before a country hit")
         // Interior point in the bundled FLK ring (-59.81694, -51.64175), projected by
@@ -245,10 +245,9 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#first-atlas-header")).isHidden()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
-        // An offline-copy warning must not prevent an otherwise fully framed map
-        // from responding to wheel input. Track its geometry rather than hiding it.
+        // A visible, stable, nonoverlapping storage warning must not disable online map input.
         val bounds = map.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
-            minimumTargetHeight = 120.0, minimumColors = 24, allowStableNotice = true, paintReady = ::hasVisitedGermany)
+            minimumTargetHeight = 120.0, minimumColors = 24, allowSettledNotice = true, paintReady = ::hasVisitedGermany)
         val viewport = checkNotNull(page.viewportSize())
         val left = maxOf(0.0, bounds.x)
         val top = maxOf(0.0, bounds.y)
