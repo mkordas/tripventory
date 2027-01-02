@@ -1,0 +1,24 @@
+{
+  "pr": 1284,
+  "head": "2b2e3b6b7e9bc286e57794fb6b7083168804be1c",
+  "revision": "2b2e3b6b7e9bc286e57794fb6b7083168804be1c",
+  "spec": "flight-reverse-search-wide, flight-reverse-search-phone, manual-reversed-route-wide, manual-reversed-route-phone, manual-return-action-wide, manual-return-action-phone",
+  "views": [
+    "flight-reverse-search-wide",
+    "flight-reverse-search-phone",
+    "manual-reversed-route-wide",
+    "manual-reversed-route-phone",
+    "manual-return-action-wide",
+    "manual-return-action-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-reverse-search-wide": "desktop",
+    "flight-reverse-search-phone": "mobile",
+    "manual-reversed-route-wide": "desktop",
+    "manual-reversed-route-phone": "mobile",
+    "manual-return-action-wide": "desktop",
+    "manual-return-action-phone": "mobile"
+  },
+  "key": "af75e2b4568284ff"
+}
