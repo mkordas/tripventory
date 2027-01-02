@@ -344,7 +344,10 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
         val flightId = seedLiveWindowPlannedFlight()
 
         page.navigate("$webBaseUrl/#/overview")
-        page.locator("#pulse-next").clickComposeInMainList()
+        // The loading notice moves the card as history settles. Click only its painted position.
+        val next = page.locator("#pulse-next")
+        assertThat(next).containsText("LH1363")
+        next.clickPaintedControl("main-scroll-list", reframeOnShift = true)
         page.waitForURL("**/#/flights/$flightId")
         page.locator("#flight-detail-header").waitFor()
         assertThat(page.locator("#flight-status-pill")).hasText("SCHEDULED")
