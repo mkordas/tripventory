@@ -34,13 +34,14 @@ class ExperienceTextsTest {
 
     @Test
     fun `every shipped attraction has a description and a tip`() {
-        val texts = ExperienceTexts.load(::resource)
-        val places = requireNotNull(resource("catalogue/experience-identities.tsv")).lineSequence()
-            .drop(1).filter { it.isNotBlank() && !it.startsWith("#") }.map { it.substringBefore('\t') }.toList()
-        assertTrue(places.size > 1_500)
-        places.forEach {
-            assertNotNull(texts.of(it, "about", "pl"), "$it has no description")
-            assertNotNull(texts.of(it, "tip", "pl"), "$it has no tip")
+        val source = ExperienceCatalogueSource()
+        val today = LocalDate.now(java.time.ZoneOffset.UTC)
+        val ids = source.boundEntityIds
+        assertTrue(ids.size > 1_500)
+        ids.forEach { id ->
+            val guide = requireNotNull(source.buildGuide(id, "pl", today))
+            assertNotNull(guide.signatureExperience ?: guide.estimatedProfile?.about, "$id has no description")
+            assertNotNull(guide.proTip ?: guide.estimatedProfile?.proTip, "$id has no tip")
         }
     }
 

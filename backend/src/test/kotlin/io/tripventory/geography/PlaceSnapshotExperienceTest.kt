@@ -36,7 +36,8 @@ class PlaceSnapshotExperienceTest {
                     val lines = reader.readLines().filter { it.isNotBlank() && !it.startsWith("#") }
                     val dateIndex = lines.first().split('\t').indexOf("verified_on")
                     require(dateIndex >= 0) { "Missing verified_on in ${resource.filename}" }
-                    lines.drop(1).map { LocalDate.parse(it.split('\t')[dateIndex]) }
+                    // Editorial estimates carry no research date.
+                    lines.drop(1).mapNotNull { line -> line.split('\t')[dateIndex].takeIf { it.isNotEmpty() }?.let(LocalDate::parse) }
                 }
             }
         }.maxOrNull() ?: error("No packaged Experience Intelligence research dates")
