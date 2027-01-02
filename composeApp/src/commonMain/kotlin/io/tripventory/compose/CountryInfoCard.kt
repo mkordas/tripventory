@@ -65,14 +65,18 @@ internal class CountryVisitActions(
 @Composable
 internal fun CountryInfoCard(
     country: CountryItemDto,
-    actions: CountryVisitActions,
+    actions: CountryVisitActions?,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     notVisitedInYear: Int? = null,
     eraView: Boolean = false,
     definition: CountryDefinitionUi? = null,
     visits: Int = 1,
-    dependentOf: String? = null
+    /** The name of the country a dependent territory belongs to, when the catalogue knows it. */
+    dependentOf: String? = null,
+    measureLine: String? = null,
+    // Map dock owns bounded content; Mappa's parent list already scrolls the card.
+    scrollContent: Boolean = true,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -87,7 +91,8 @@ internal fun CountryInfoCard(
         modifier = modifier.fillMaxWidth().testTag("overview-country-panel")
     ) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
+            (if (scrollContent) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -118,6 +123,10 @@ internal fun CountryInfoCard(
                 }
             }
             CountrySnapshot(country)
+            if (measureLine != null) Text(
+                measureLine, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag("mappa-country-measure")
+            )
             TravelSafety.of(country.safetyLevel)?.let { TravelSafetyBadge(it) }
             if (notVisitedInYear != null) {
                 Text(
@@ -134,7 +143,7 @@ internal fun CountryInfoCard(
                 )
             }
             definition?.takeIf { it.actions.isNotEmpty() }?.let { CountryDefinitionSection(it) }
-            if (!country.visited && notVisitedInYear == null && actions.manualAllowed) {
+            if (!country.visited && notVisitedInYear == null && actions != null && actions.manualAllowed) {
                 MarkVisitedRow(actions)
             }
             CardDetailsDisclosure(country.geoEntityId, "overview-country-definition-toggle", leading = {
@@ -157,7 +166,7 @@ internal fun CountryInfoCard(
                         StatusPill(strings)
                         if (visits >= 2) Text("×$visits", style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.testTag("overview-country-visits"))
-                    } else if (!actions.manualAllowed) {
+                    } else if (actions != null && !actions.manualAllowed) {
                         MarkVisitedRow(actions)
                     }
                 }

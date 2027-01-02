@@ -65,6 +65,22 @@ class WebE2ELifecycleTest {
     }
 
     @Test
+    fun viewportCropRejectsTheLateOffscreenShelfRectangle() {
+        val image = java.awt.image.BufferedImage(1440, 1000, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        image.setRGB(645, 920, 0xff879cf3.toInt())
+        // The real failing trace reported this complete target below the viewport.
+        assertEquals(null, completeCssViewportCrop(image, 645.0, 1008.0, 111.0, 48.0))
+        assertEquals(null, completeCssViewportCrop(image, 645.0, 960.0, 111.0, 48.0))
+        assertEquals(null, completeCssViewportCrop(image, -1.0, 920.0, 111.0, 48.0))
+        assertEquals(null, completeCssViewportCrop(image, 645.0, 920.0, 0.0, 48.0))
+        assertEquals(null, completeCssViewportCrop(image, Double.NaN, 920.0, 111.0, 48.0))
+        val crop = checkNotNull(completeCssViewportCrop(image, 645.0, 920.0, 111.0, 48.0))
+        assertEquals(111, crop.width)
+        assertEquals(48, crop.height)
+        assertEquals(image.getRGB(645, 920), crop.getRGB(0, 0))
+    }
+
+    @Test
     fun resetFailureIsMeasuredWithoutBrowser(info: TestInfo) {
         val fixture = Fixture(artifacts, failReset = true)
         fixture.beginLifecycle("fixture", "reset failure")

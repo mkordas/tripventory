@@ -1,9 +1,12 @@
 package io.tripventory.android
 
+import android.app.KeyguardManager
 import android.graphics.Bitmap
+import android.os.PowerManager
 import android.view.KeyEvent
 import android.view.WindowInsets
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
@@ -145,13 +148,16 @@ class AndroidBackAndInsetsSmokeTest {
                     val lifecycle = activity.lifecycle.currentState
                     val focused = activity.hasWindowFocus()
                     val visible = activity.window.decorView.isShown
-                    lastState = "lifecycle=$lifecycle, focused=$focused, visible=$visible, finishing=${activity.isFinishing}"
+                    val keyguard = activity.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked
+                    val interactive = activity.getSystemService(PowerManager::class.java)?.isInteractive
+                    lastState = "lifecycle=$lifecycle, focused=$focused, visible=$visible, finishing=${activity.isFinishing}, " +
+                        "destroyed=${activity.isDestroyed}, keyguardLocked=$keyguard, interactive=$interactive"
                     ready = lifecycle.isAtLeast(Lifecycle.State.RESUMED) && focused && visible &&
                         !activity.isFinishing && !activity.isDestroyed
                 }
                 ready
             }
-        } catch (failure: androidx.compose.ui.test.ComposeTimeoutException) {
+        } catch (failure: ComposeTimeoutException) {
             val foreground = runCatching { instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString() }.getOrNull()
             throw AssertionError("Native input owner not ready at $stage: $lastState; accessibility foreground=$foreground", failure)
         }

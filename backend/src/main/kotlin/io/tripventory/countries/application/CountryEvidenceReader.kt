@@ -9,12 +9,21 @@ import io.tripventory.shared.domain.analytics.AnalyticsEvidence
 import io.tripventory.shared.domain.analytics.AnalyticsKind
 import io.tripventory.shared.domain.analytics.AnalyticsSource
 import io.tripventory.shared.domain.footprint.EvidenceSourceKind
+import io.tripventory.shared.domain.footprint.GeoType
+import io.tripventory.shared.domain.footprint.TripStopFact
+import io.tripventory.shared.mappamundi.MappaEpisode
 import io.tripventory.shared.domain.wrapped.WrappedSpan
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import java.util.UUID
+
+internal data class CountryOverviewEvidence(
+    val evidence: List<AnalyticsEvidence>,
+    val episodes: Map<String, List<MappaEpisode>> = emptyMap(),
+    val discoveries: Map<String, Set<String>> = emptyMap(),
+)
 
 /** Shared country credit read: exact footprint paths and the canonical landing decision, not a second visit model. */
 @Component
@@ -24,25 +33,42 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
         options: CountryCountingOptions,
         landings: List<FlightLanding>,
         projection: FootprintProjection? = null,
-    ): List<AnalyticsEvidence> {
-        val sources = projection?.let { CountrySourceProjection(it.facts, it.result) }
-            ?: footprint.countryAnalyticsProjection(userId)
-        return readSources(options, landings, sources)
-    }
+    ): List<AnalyticsEvidence> = readSources(options, landings,
+        projection?.let { CountrySourceProjection(it.facts, it.result) }
+            ?: footprint.countryAnalyticsProjection(userId))
 
     /** Reuse one grouped non-flight graph for the country, city and sight projections. */
     internal fun readSources(
         options: CountryCountingOptions,
         landings: List<FlightLanding>,
         sources: CountrySourceProjection,
-    ): List<AnalyticsEvidence> {
+    ): List<AnalyticsEvidence> = readProjection(options, landings, sources, null, emptyMap()).evidence
+
+    internal fun readOverview(
+        userId: UUID,
+        options: CountryCountingOptions,
+        landings: List<FlightLanding>,
+        discoveryAirportIds: Set<String>?,
+        knownStayEnds: Map<UUID, java.time.LocalDate>,
+    ): CountryOverviewEvidence = readProjection(options, landings,
+        footprint.countryAnalyticsProjection(userId, discoveryAirportIds), discoveryAirportIds, knownStayEnds)
+
+    private fun readProjection(
+        options: CountryCountingOptions,
+        landings: List<FlightLanding>,
+        sources: CountrySourceProjection,
+        discoveryAirportIds: Set<String>?,
+        knownStayEnds: Map<UUID, java.time.LocalDate>,
+    ): CountryOverviewEvidence {
+        val discoveries = if (discoveryAirportIds == null) null else mutableMapOf<String, MutableSet<String>>()
         val visits = sources.facts.visits.associateBy { it.id }
         val stops = sources.facts.stops.associateBy { it.id }
         val achievements = sources.facts.achievements.associateBy { it.id }
         val units = sources.result.territorialUnits
         // The footprint deliberately keeps its graph general. Country counting still applies
         // the existing sovereign-overseas switch to territorial ancestry, not to the named place.
-        val ancestorIds = units.keys.map(UUID::fromString).toTypedArray()
+        val graphTerritories = sources.nodes.values.filter { it.type == GeoType.TERRITORIAL_UNIT }.map { it.id }
+        val ancestorIds = (units.keys + graphTerritories).map(UUID::fromString).toTypedArray()
         val allowedEdges = if (ancestorIds.isEmpty()) emptySet() else jdbc.query(
             """SELECT child_geo_entity_id, parent_geo_entity_id FROM geo_entity_relationship
                 WHERE child_geo_entity_id = ANY(?::uuid[]) AND parent_geo_entity_id = ANY(?::uuid[])
@@ -85,11 +111,21 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
                         } ?: continue
                         add(AnalyticsEvidence(id, AnalyticsKind.COUNTRY, date.span, date.span != null && date.exactDays,
                             AnalyticsSource(AnalyticsKind.COUNTRY, sourceId, because.sourceKind)))
+                        if (discoveries != null) {
+                            val found = discoveries.getOrPut(id) { mutableSetOf() }
+                            if (origin in sources.result.cities || origin in sources.result.places) found.add(origin)
+                            // A border sight may prove a chosen side without proving its linked city
+                            // belongs to that same country. Never borrow the other side's discovery.
+                            sources.nodes[origin]?.withinCityId?.takeIf { city ->
+                                city in sources.result.cities && sources.nodes[city]?.territorialUnitIds.orEmpty()
+                                    .any { unit -> unit in because.path.drop(1) }
+                            }?.let(found::add)
+                        }
                     }
                 }
             }
         }.distinctBy { it.entityId to it.source }
-        return buildList {
+        val evidence = buildList {
             addAll(events)
             // One landing per eligible segment. The recursive UNION also makes
             // each (root, ancestor) unique, so only propagated paths need deduplication.
@@ -116,7 +152,49 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
                 }
             }
         }
+        if (discoveries == null) return CountryOverviewEvidence(evidence)
+        // Actual flown endpoints and direct ground airport discoveries do not themselves credit a country.
+        // Follow only the same allowed territorial edges, including the saved overseas preference.
+        val parents = allowedEdges.groupBy({ it.first }, { it.second })
+        for (airport in discoveryAirportIds.orEmpty() + sources.result.airports.keys) {
+            val root = sources.nodes[airport]?.territorialUnitIds?.singleOrNull() ?: continue
+            val pending = ArrayDeque<String>()
+            val seen = mutableSetOf<String>()
+            pending.add(root)
+            while (pending.isNotEmpty()) {
+                val id = pending.removeFirst()
+                if (!seen.add(id)) continue
+                discoveries.getOrPut(id) { mutableSetOf() }.add(airport)
+                parents[id].orEmpty().forEach(pending::add)
+            }
+        }
+        val stayEnds = knownStayEnds.mapKeys { it.key.toString() }
+        val episodes = evidence.groupBy({ it.entityId }, {
+            mappaEpisodeForEvidence(it, stops[it.source.id], stayEnds[it.source.id]?.toKotlinLocalDate())
+        })
+        return CountryOverviewEvidence(evidence, episodes, discoveries)
     }
+}
+
+/** The accepted country credit supplies one typed episode. A trip-level fallback cannot establish a stop's stay. */
+internal fun mappaEpisodeForEvidence(
+    evidence: AnalyticsEvidence,
+    stop: TripStopFact? = null,
+    flightStayEnd: LocalDate? = null,
+): MappaEpisode {
+    if (evidence.source.factKind == EvidenceSourceKind.TRIP_STOP) {
+        val start = stop?.stopStartsOn
+        val end = stop?.stopEndsOn
+        val year = if (start != null && end != null && start > end) null else (start ?: end)?.year
+        return if (start != null && end != null && start <= end) MappaEpisode(year, start, end)
+        else MappaEpisode(year, null, null)
+    }
+    val span = evidence.span
+    val year = span?.takeIf { evidence.exactDays || it.start.year == it.end.year }?.start?.year
+    val start = span?.start?.takeIf { evidence.exactDays }
+    val end = if (evidence.source.factKind == EvidenceSourceKind.FLIGHT) flightStayEnd?.takeIf { start != null && it >= start }
+        else span?.end?.takeIf { evidence.exactDays }
+    return MappaEpisode(year, start, end)
 }
 
 /** A coarse confirmed stay has the recorded period, never a fabricated day or clock. */
