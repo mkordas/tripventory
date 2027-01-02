@@ -675,7 +675,8 @@ fun App(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
         languageTag = activeLanguageTag,
         enabled = showingOverview && overviewPrefs.showRarityVaultPreview,
-        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload, disconnected)
+        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, disconnected),
+        retryGeneration = overviewFindReload
     )
     val fingerprint = io.tripventory.compose.fingerprint.rememberTravelFingerprint(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, strings = strings,

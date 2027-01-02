@@ -1,5 +1,7 @@
 package io.tripventory.shared.offline
 
+import kotlinx.coroutines.ensureActive
+
 import io.tripventory.shared.offline.OfflineReadCache.Companion.KEY_FLIGHT_BRIEFINGS
 import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.GenerationReceiptOutcome
@@ -93,4 +95,29 @@ internal fun prepareRecoveryBytes(
         return true
     }
     return ::confirm
+}
+
+/** Retire each dependent aggregate before lifting its source refusal. Preserve the independent
+ * bounded receipt windows and recheck the account/generation after every suspension. */
+internal suspend fun retireDerivedBeforeGrant(
+    worldmark: Boolean,
+    mappa: Boolean,
+    clearMappaOwnScope: Boolean,
+    retire: suspend (String) -> Boolean,
+    clearLegacyDenial: suspend () -> Boolean,
+    current: () -> Boolean,
+): Boolean {
+    suspend fun confirm(operation: suspend () -> Boolean): Boolean {
+        val retired = try {
+            kotlinx.coroutines.withTimeoutOrNull(2_000L) { operation() } == true
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Throwable) { false }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        return retired && current()
+    }
+    if (worldmark && !confirm { retire(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS) }) return false
+    if (mappa && !confirm { retire(OfflineReadCache.KEY_MAPPA_LIFETIME) &&
+            (!clearMappaOwnScope || clearLegacyDenial()) }) return false
+    return true
 }
