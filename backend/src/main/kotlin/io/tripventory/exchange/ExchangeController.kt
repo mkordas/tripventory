@@ -1,5 +1,6 @@
 package io.tripventory.exchange
 
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.common.ApiErrorCode
 import io.tripventory.common.ApiErrorMessages
 import io.tripventory.common.NotFoundException
@@ -327,7 +328,7 @@ class ExchangeController(
               AND e.entity_type IN ('CITY','ATTRACTION','TERRITORIAL_UNIT','AIRPORT','TRANSPORT_HUB')""",
         { rs,_ -> StoryCandidatePlaceDto(rs.getString(1),rs.getString(2),rs.getString(2),rs.getString(3),
             latitude=rs.getObject("latitude",Double::class.javaObjectType),
-            longitude=rs.getObject("longitude",Double::class.javaObjectType)) }, UUID.fromString(id)
+            longitude=rs.getObject("longitude",Double::class.javaObjectType)) }, CuratedSightCatalogLoader.currentId(UUID.fromString(id))
     ).singleOrNull()
 
     private fun matchingCountryIds(ids: List<String>, code: String): Set<String> = jdbc.query(

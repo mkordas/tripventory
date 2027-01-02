@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "ticket": "TV-812",
-  "catalogueEditionSha256": "d09b4755634314890e6c3c91ceee1f8d035915a5f755d6ec065f42f75c9dd979",
-  "totalCanonicalPlaces": 1474,
+  "catalogueEditionSha256": "249294f2ab8dc2079d9df1e56db16c466d1f38db0499621ae9a4b7edca3bc552",
+  "totalCanonicalPlaces": 1746,
   "countsByGroup": {
-    "non-unesco": 201,
+    "non-unesco": 473,
     "unesco-natural": 240,
     "unesco-cultural": 1033
   },
   "totalAliases": 100,
-  "preservedIllustrationKeys": 16,
+  "preservedIllustrationKeys": 18,
   "heroCount": 106,
   "maxShardSize": 45,
-  "shardCount": 40,
+  "shardCount": 47,
   "svgTokens": [
     "t-ink",
     "t-shade",
@@ -794,6 +794,159 @@
       "countryRange": [
         "MEX",
         "VEN"
+      ]
+    },
+    {
+      "shard": "non-unesco/09",
+      "group": "non-unesco",
+      "ticket": "TV-1298",
+      "registryFile": "catalogue-art/registry/non-unesco-09.tsv",
+      "briefsFile": "catalogue-art/briefs/non-unesco-09.tsv",
+      "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-41.bin",
+      "count": 39,
+      "heroCount": 0,
+      "goldenCount": 0,
+      "regions": [
+        "Africa",
+        "Arab States",
+        "Asia and the Pacific",
+        "Europe and North America",
+        "Latin America and the Caribbean"
+      ],
+      "countryRange": [
+        "ARG",
+        "ZMB"
+      ]
+    },
+    {
+      "shard": "non-unesco/10",
+      "group": "non-unesco",
+      "ticket": "TV-1298",
+      "registryFile": "catalogue-art/registry/non-unesco-10.tsv",
+      "briefsFile": "catalogue-art/briefs/non-unesco-10.tsv",
+      "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-42.bin",
+      "count": 39,
+      "heroCount": 0,
+      "goldenCount": 0,
+      "regions": [
+        "Africa",
+        "Arab States",
+        "Asia and the Pacific",
+        "Europe and North America",
+        "Latin America and the Caribbean"
+      ],
+      "countryRange": [
+        "ARG",
+        "ZAF"
+      ]
+    },
+    {
+      "shard": "non-unesco/11",
+      "group": "non-unesco",
+      "ticket": "TV-1298",
+      "registryFile": "catalogue-art/registry/non-unesco-11.tsv",
+      "briefsFile": "catalogue-art/briefs/non-unesco-11.tsv",
+      "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-43.bin",
+      "count": 39,
+      "heroCount": 0,
+      "goldenCount": 0,
+      "regions": [
+        "Africa",
+        "Arab States",
+        "Asia and the Pacific",
+        "Europe and North America",
+        "Latin America and the Caribbean"
+      ],
+      "countryRange": [
+        "AUS",
+        "ZMB"
+      ]
+    },
+    {
+      "shard": "non-unesco/12",
+      "group": "non-unesco",
+      "ticket": "TV-1298",
+      "registryFile": "catalogue-art/registry/non-unesco-12.tsv",
+      "briefsFile": "catalogue-art/briefs/non-unesco-12.tsv",
+      "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-44.bin",
+      "count": 39,
+      "heroCount": 0,
+      "goldenCount": 0,
+      "regions": [
+        "Africa",
+        "Arab States",
+        "Asia and the Pacific",
+        "Europe and North America",
+        "Latin America and the Caribbean"
+      ],
+      "countryRange": [
+        "AUS",
+        "VNM"
+      ]
+    },
+    {
+      "shard": "non-unesco/13",
+      "group": "non-unesco",
+      "ticket": "TV-1298",
+      "registryFile": "catalogue-art/registry/non-unesco-13.tsv",
+      "briefsFile": "catalogue-art/briefs/non-unesco-13.tsv",
+      "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-45.bin",
+      "count": 39,
+      "heroCount": 0,
+      "goldenCount": 0,
+      "regions": [
+        "Africa",
+        "Arab States",
+        "Asia and the Pacific",
+        "Europe and North America",
+        "Latin America and the Caribbean"
+      ],
+      "countryRange": [
+        "ARG",
+        "ZMB"
+      ]
+    },
+    {
+      "shard": "non-unesco/14",
+      "group": "non-unesco",
+      "ticket": "TV-1298",
+      "registryFile": "catalogue-art/registry/non-unesco-14.tsv",
+      "briefsFile": "catalogue-art/briefs/non-unesco-14.tsv",
+      "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-46.bin",
+      "count": 39,
+      "heroCount": 0,
+      "goldenCount": 0,
+      "regions": [
+        "Africa",
+        "Arab States",
+        "Asia and the Pacific",
+        "Europe and North America",
+        "Latin America and the Caribbean"
+      ],
+      "countryRange": [
+        "BRA",
+        "UZB"
+      ]
+    },
+    {
+      "shard": "non-unesco/15",
+      "group": "non-unesco",
+      "ticket": "TV-1298",
+      "registryFile": "catalogue-art/registry/non-unesco-15.tsv",
+      "briefsFile": "catalogue-art/briefs/non-unesco-15.tsv",
+      "packChunk": "composeApp/src/commonMain/composeResources/files/art/places-47.bin",
+      "count": 38,
+      "heroCount": 0,
+      "goldenCount": 0,
+      "regions": [
+        "Africa",
+        "Asia and the Pacific",
+        "Europe and North America",
+        "Latin America and the Caribbean"
+      ],
+      "countryRange": [
+        "ARG",
+        "USA"
       ]
     }
   ]

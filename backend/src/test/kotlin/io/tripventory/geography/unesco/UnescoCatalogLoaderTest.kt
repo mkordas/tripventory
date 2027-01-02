@@ -74,8 +74,7 @@ class UnescoCatalogLoaderTest {
     @Test
     fun geographicAssociationsUseRealPropertiesWithoutChangingIdentityMapping() {
         val loader = UnescoCatalogLoader()
-        assertEquals(listOf("438"), loader.relatedRefs("great-wall"))
-        assertEquals(UnescoKind.CULTURAL, loader.relatedKind("great-wall"))
+        assertEquals(listOf("120"), loader.relatedRefs("everest"))
         assertEquals(listOf("303", "355"), loader.relatedRefs("iguazu-falls"))
         assertEquals(UnescoKind.NATURAL, loader.relatedKind("iguazu-falls"))
         assertTrue(loader.curatedLinks.none { it.slug in loader.relatedRefsBySlug })
@@ -87,8 +86,25 @@ class UnescoCatalogLoaderTest {
         assertEquals(mapOf("303" to "Iguazu National Park · Argentina", "355" to "Iguaçu National Park · Brazil"),
             loader.relatedLabels("iguazu-falls", "en"))
         assertTrue(loader.relatedLabels("iguazu-falls", "pl").getValue("355").endsWith("Brazylia"))
-        assertEquals(loader.relatedLabels("great-wall", "en"), loader.relatedLabels("great-wall", "unsupported"))
+        assertEquals(loader.relatedLabels("everest", "en"), loader.relatedLabels("everest", "unsupported"))
         assertTrue(loader.relatedLabels("unknown", "en").isEmpty())
+    }
+
+    /** Every place exists once, and the UNESCO id is the primary one. */
+    @Test
+    fun aPlaceThatIsAPropertyHasTheIdOfTheProperty() {
+        val primary = UnescoCatalogLoader.primaryRefsBySlug
+        assertEquals(mapOf("galapagos-santa-cruz" to "1", "great-wall" to "438", "lake-baikal" to "754", "vatnajokull" to "1604", "west-lake" to "1334"), primary.toSortedMap())
+        val entries = CuratedSightCatalogLoader().allEntries.groupBy { it.slug }
+        for ((slug, ref) in primary) {
+            val id = UnescoCatalogLoader.entityId(ref)
+            assertEquals(setOf(id), entries.getValue(slug).map { it.geoEntityId }.toSet())
+            val before = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$slug")
+            assertEquals(id, CuratedSightCatalogLoader.currentId(before))
+            assertEquals(id, CuratedSightCatalogLoader.currentId(id))
+        }
+        val other = CuratedSightCatalogLoader.sightId("everest")
+        assertEquals(other, CuratedSightCatalogLoader.currentId(other))
     }
 
     @Test

@@ -492,7 +492,7 @@ internal fun destinationArt(place: io.tripventory.publicweb.catalogue.PublicPlac
     val horizon = when (place.category.uppercase()) {
         "CANYON", "DESERT" -> "M0 10H54L68 42H95L110 70L155 60L171 32H203L220 7H260V90H0Z"
         "CITY", "LANDMARK", "CAPITAL", "TEMPLE" -> "M0 65H33V40H55V63H75V24H90V52H109V35L130 12L151 35V55H180V30H199V63H224V42H260V90H0Z"
-        "ISLAND", "BEACH", "LAKE", "WATERFALL" -> "M0 68Q60 64 92 44T167 55L220 68H260V90H0Z"
+        "ISLAND", "BEACH", "LAKE", "RIVER", "WATERFALL" -> "M0 68Q60 64 92 44T167 55L220 68H260V90H0Z"
         else -> "M0 70L46 32L72 48L112 8L155 53L182 36L230 68H260V90H0Z"
     }
     return """<svg class="destination-art" aria-hidden="true" viewBox="0 0 260 90" preserveAspectRatio="xMidYMid slice"><rect width="260" height="90" fill="$sky"/><circle cx="$sun" cy="25" r="16" fill="#F6D795"/><path d="$distant" fill="#BBD8DC" opacity=".28"/><path d="$horizon" fill="#284966"/><path d="M0 46Q55 85 146 64T260 48V90H0Z" fill="#163751"/><path d="M0 70Q74 53 130 77T260 70V90H0Z" fill="#0C2035"/></svg>"""

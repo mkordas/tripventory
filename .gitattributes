@@ -11,3 +11,8 @@ backend/src/main/resources/catalogue/standalone-sights.tsv whitespace=-blank-at-
 # Empty sibling_of keeps a trailing tab so registry rows stay seven columns.
 catalogue-art/registry/*.tsv whitespace=-blank-at-eol
 catalogue-art/fixtures/registry/*.tsv whitespace=-blank-at-eol
+
+# Generated rows with empty last columns. generate-art-registry.py --check and the nature set test compare them exactly.
+catalogue-art/briefs/*.tsv whitespace=-blank-at-eol
+backend/src/main/resources/catalogue/sets/*.tsv whitespace=-blank-at-eol
+backend/src/main/resources/catalogue/candidate-preview.tsv whitespace=-blank-at-eol

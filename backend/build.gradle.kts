@@ -99,6 +99,8 @@ tasks.withType<Test>().configureEach {
     systemProperty("junit.jupiter.execution.parallel.enabled", "false")
     // Each cached integration context retains a pool against the same PostGIS container.
     systemProperty("spring.test.context.cache.maxSize", "8")
+    // Eight contexts, each with the whole catalogue, no longer fit in Gradle's default of 512 MB.
+    maxHeapSize = "1g"
 }
 
 // CI-only opt-in. Keep each package group in a separate, sequential test JVM.

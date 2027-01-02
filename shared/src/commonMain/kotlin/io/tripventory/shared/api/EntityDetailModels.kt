@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 /** `GET /api/v1/entities/{id}`: the collector card of one place, with the caller's own visits and read-time ancestors. */
 @Serializable
 data class EntityDetailDto(
+    /** The id that was asked for. */
     val id: String,
     /** One of the five canonical GeoEntity types. */
     val entityType: String,
@@ -40,6 +41,8 @@ data class EntityDetailDto(
     val memoryHunt: Boolean = false,
     val unescoKind: String? = null,
     val artKey: String? = null,
+    /** The id of the place today, when [id] belongs to a record that was joined into it. */
+    val replacedBy: String? = null,
     val shortDescription: String? = null,
     val publishedScore: PublishedSightScore? = null,
     /** Navigation only. These references never form visit or footprint edges. */

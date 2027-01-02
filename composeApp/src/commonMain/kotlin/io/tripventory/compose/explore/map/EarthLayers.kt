@@ -53,6 +53,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
@@ -269,12 +270,21 @@ internal fun EarthImageryBasemap(
                 }
             }
     }
+    // The atlas rests under opaque pictures. Not at once, because every move brings a new edge that is still loading.
+    var full by remember(loader) { mutableStateOf(false) }
+    LaunchedEffect(loader, camera) {
+        snapshotFlow { full to (osmCrossFadeAlpha(camera.zoom) >= 1f) }.collectLatest { (full, opaque) ->
+            if (opaque) delay(if (full) 600 else 1500)
+            camera.covered = full && opaque
+        }
+    }
     // Evidence is emitted only after the actual DrawScope drew those images, not from a
     // requested/decoded plan. In particular, do not call mutating cache.peek in snapshotFlow.
     LaunchedEffect(loader,frames) {
         frames.receiveAsFlow().distinctUntilChanged().collect { frame ->
             onCredits(frame.credits)
             onCoverage(frame.coverage)
+            full = frame.coverage == ImageryCoverage.FULL
         }
     }
     DisposableEffect(loader) {
@@ -283,6 +293,7 @@ internal fun EarthImageryBasemap(
             loader.request(emptyList(), networkEnabled = false)
             onCredits(emptyList())
             onCoverage(ImageryCoverage.NOT_VISIBLE)
+            camera.covered = false
         }
     }
     Canvas(modifier) {

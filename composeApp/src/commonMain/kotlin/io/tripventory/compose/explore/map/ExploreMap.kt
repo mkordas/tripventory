@@ -116,6 +116,7 @@ fun ExploreMap(
     showSinglePlaceLabel: Boolean = false,
     onAuxiliaryTap: (Offset) -> Boolean = { false },
     clusterBadgeObstruction: Rect? = null,
+    visitedPlaceIds: Set<String> = emptySet(),
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -346,6 +347,8 @@ fun ExploreMap(
             modifier = Modifier.fillMaxSize(),
             showCountryLabels = showSinglePlaceLabel,
             mapControlsBounds = clusterBadgeObstruction,
+            visitedPlaceIds = visitedPlaceIds,
+            markers = { nodes.mapNotNull { node -> atlasMarker(node, anchorLookup)?.let(camera::project) } },
             labelAvoidPoints = if (showSinglePlaceLabel) nodes.filterIsInstance<MapNode.Place>()
                 .mapNotNull { it.anchor ?: anchorLookup(it.id) } else emptyList(),
         )
@@ -367,6 +370,11 @@ fun ExploreMap(
             modifier = Modifier.fillMaxSize(),
         )
     }
+}
+
+private fun atlasMarker(node: MapNode, anchorLookup: (String) -> GeoPoint?): GeoPoint? = when (node) {
+    is MapNode.Place -> node.anchor ?: anchorLookup(node.id)
+    is MapNode.Cluster -> GeoPoint(node.lat, node.lon)
 }
 
 /** An overlap must keep receiving taps to cycle members, even over a serial component. */

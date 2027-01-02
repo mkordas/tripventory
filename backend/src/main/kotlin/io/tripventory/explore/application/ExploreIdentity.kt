@@ -6,7 +6,7 @@ import java.util.UUID
 
 /** Resolve the authored subject before attaching facts. Editorial links never participate. */
 internal object ExploreIdentity {
-    fun sightId(slug: String): UUID = CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$slug")
+    fun sightId(slug: String): UUID = CuratedSightCatalogLoader.sightId(slug)
 
     fun requireExact(key: String, id: UUID) {
         val externalId = key.substringAfter(':')

@@ -144,7 +144,13 @@ internal fun setDisplayName(code: String): String {
         "WORLD_ISLANDS" -> UiTextEntity.SET_WORLD_ISLANDS
         "WORLD_NATIONAL_PARKS" -> UiTextEntity.SET_WORLD_NATIONAL_PARKS
         "WORLD_PEAKS_VOLCANOES" -> UiTextEntity.SET_WORLD_PEAKS_VOLCANOES
-        "WORLD_WATERFALLS_CAVES_DESERTS" -> UiTextEntity.SET_WORLD_WATERFALLS_CAVES_DESERTS
+        "WORLD_WATERFALLS" -> UiTextEntity.SET_WORLD_WATERFALLS
+        "WORLD_CAVES" -> UiTextEntity.SET_WORLD_CAVES
+        "WORLD_DESERTS" -> UiTextEntity.SET_WORLD_DESERTS
+        "WORLD_RIVERS_LONGEST_100" -> UiTextEntity.SET_WORLD_RIVERS_LONGEST_100
+        "WORLD_RIVERS_BEAUTIFUL" -> UiTextEntity.SET_WORLD_RIVERS_BEAUTIFUL
+        "WORLD_LAKES_LARGEST_100" -> UiTextEntity.SET_WORLD_LAKES_LARGEST_100
+        "WORLD_LAKES_BEAUTIFUL" -> UiTextEntity.SET_WORLD_LAKES_BEAUTIFUL
         else -> null
     }
     return key?.let(strings::text) ?: code.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
@@ -157,6 +163,10 @@ internal fun setEmblemCategory(code: String): CollectibleCategory = when (code) 
     "WORLD_ISLANDS" -> CollectibleCategory.ISLAND
     "WORLD_NATIONAL_PARKS" -> CollectibleCategory.NATIONAL_PARK
     "WORLD_PEAKS_VOLCANOES" -> CollectibleCategory.MOUNTAIN_PEAK
-    "WORLD_WATERFALLS_CAVES_DESERTS" -> CollectibleCategory.WATERFALL
+    "WORLD_WATERFALLS" -> CollectibleCategory.WATERFALL
+    "WORLD_CAVES" -> CollectibleCategory.CAVE
+    "WORLD_DESERTS" -> CollectibleCategory.DESERT
+    "WORLD_RIVERS_LONGEST_100", "WORLD_RIVERS_BEAUTIFUL" -> CollectibleCategory.RIVER
+    "WORLD_LAKES_LARGEST_100", "WORLD_LAKES_BEAUTIFUL" -> CollectibleCategory.LAKE
     else -> CollectibleCategory.LANDMARK
 }

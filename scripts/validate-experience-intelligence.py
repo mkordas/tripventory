@@ -233,8 +233,17 @@ class CataloguePlace:
     top1000: bool
 
 
+def unesco_primary() -> dict[str, str]:
+    """Curated places that have the id of their UNESCO property."""
+    path = Path(__file__).resolve().parents[1] / "backend/src/main/resources/catalogue/sets/unesco-primary.tsv"
+    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
+    return dict(line.split("\t")[:2] for line in lines[1:])
+
+
 def canonical_uuid(key: str) -> str:
     namespace, slug = key.split(":", 1)
+    if namespace == "curated" and slug in unesco_primary():
+        namespace, slug = "unesco", unesco_primary()[slug]
     seed = f"UNESCO_WHC:SITE:{slug}" if namespace == "unesco" else f"TRIPVENTORY_SIGHT:{slug}"
     digest = hashlib.md5(seed.encode("utf-8"), usedforsecurity=False).digest()
     return str(uuid.UUID(bytes=digest, version=3) if namespace == "unesco" else uuid.UUID(bytes=digest))

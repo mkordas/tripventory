@@ -134,7 +134,9 @@ class SightAchievementMembership(
             "WORLD_ISLANDS",
             "WORLD_NATIONAL_PARKS",
             "WORLD_PEAKS_VOLCANOES",
-            "WORLD_WATERFALLS_CAVES_DESERTS",
+            "WORLD_WATERFALLS",
+            "WORLD_CAVES",
+            "WORLD_DESERTS",
         )
     }
 }

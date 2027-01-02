@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 /** The collectible categories that carry an emblem. Each one has its own vector icon in [CollectibleEmblems]. */
 enum class CollectibleCategory {
     UNESCO, LANDMARK, CAPITAL, ISLAND, NATIONAL_PARK, MOUNTAIN_PEAK, VOLCANO, WATERFALL, CAVE, DESERT, TRANSPORT_HUB,
-    MONUMENT, GLACIER, CANYON, CAPE, RUINS, SACRED, CASTLE, OLD_TOWN, PREHISTORIC, INDUSTRIAL, LANDSCAPE;
+    MONUMENT, GLACIER, CANYON, CAPE, RUINS, SACRED, CASTLE, OLD_TOWN, PREHISTORIC, INDUSTRIAL, LANDSCAPE, RIVER, LAKE;
 
     companion object {
         /**
@@ -76,6 +76,18 @@ internal object CollectibleEmblems {
     val Waterfall: ImageVector = emblem(
         "Waterfall",
         "M1 4L5 2L9 4L14 3L18 5L23 4V8L19 9V12L17 14V17L14 18L15 14L16 10L13 9L12 12L12 16L10 18L8 16L9 12L10 8L7 7L6 12L6 15L4 17L2 15L3 11L4 7L1 8Z M1 19Q4 17 7 19T13 19T19 19Q21 18 23 19V21Q20 20 18 21T12 21T6 21Q3 20 1 21Z"
+    )
+
+    /** A river winding from a mountain towards the viewer. */
+    val River: ImageVector = emblem(
+        "River",
+        "M2 9L8 2L12 7L15 4L22 9Z M11 10H14Q11 12 15 14Q22 17 17 22H5Q13 18 8 15Q4 12 11 10Z"
+    )
+
+    /** A mountain over its broken reflection. */
+    val Lake: ImageVector = emblem(
+        "Lake",
+        "M2 12L8 4L12 9L15 6L22 12Z M2 14H22V16H2Z M5 18H19V20H5Z M9 22H15V23.5H9Z"
     )
 
     /** Collection emblem: a globe with a star, distinct from an individual map pin. */
@@ -261,6 +273,8 @@ internal object CollectibleEmblems {
         CollectibleCategory.PREHISTORIC -> Prehistoric
         CollectibleCategory.INDUSTRIAL -> Industrial
         CollectibleCategory.LANDSCAPE -> Landscape
+        CollectibleCategory.RIVER -> River
+        CollectibleCategory.LAKE -> Lake
     }
 }
 

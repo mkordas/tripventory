@@ -823,11 +823,15 @@ internal object PlaceArtEditionLoader {
         }
         val metaByRef = unescoMetaRows.associateBy { it.getValue("unesco_ref").trim() }
 
+        val primary = PlaceArtTsvCodec.readTsv(File(setsDir, "unesco-primary.tsv")).second
+            .map { it.getValue("slug").trim() to it.getValue("unesco_ref").trim() }.toSet()
         val places = linkedMapOf<String, ArtPlaceRecord>()
 
         for ((slug, c) in curated.entries.sortedBy { it.key }) {
             if (slug in slugToRef) continue
             val artKey = c.illustrationKey.ifEmpty { "sight-$slug" }
+            // The place is its UNESCO record, which has the approved drawing, as in generate-art-registry.py.
+            if (slug to artKey.removePrefix("unesco-") in primary) continue
             val primaryCountry = c.countries.first()
             val region = mapCountryToUnescoRegion(primaryCountry, m49Map)
             val rank = c.worldIconsRank

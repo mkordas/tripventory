@@ -107,6 +107,16 @@ internal fun OsmBasemap(
     }
     // Leaving OSM mode (zoom below the fade start) or composition cancels loads: no off-screen fetching.
     DisposableEffect(controller) { onDispose { controller.request(emptyList()) } }
+    LaunchedEffect(controller, camera) {
+        snapshotFlow {
+            controller.version
+            val tiles = visibleTiles(camera)
+            !controller.disabled && osmCrossFadeAlpha(camera.zoom) >= 1f && tiles.isNotEmpty() && tiles.all { tile ->
+                (0..minOf(MAX_FALLBACK_LEVELS, tile.key.z)).any { controller.peek(tile.key.parent(it)) != null }
+            }
+        }.distinctUntilChanged().collect { camera.covered = it }
+    }
+    DisposableEffect(camera) { onDispose { camera.covered = false } }
     if (controller.disabled) return
     Canvas(modifier) {
         controller.version // redraw when tiles arrive

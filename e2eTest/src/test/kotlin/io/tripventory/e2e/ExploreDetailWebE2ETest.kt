@@ -249,7 +249,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
 
     private fun openCollectedCountryFixtureSight() {
         // These scenarios need a visit-capable fixture, not a particular map viewport.
-        page.locator("#explore-toggle-map").clickCompose()
+        // Initial atlas hydration can expose the semantic chip before the corresponding canvas
+        // frame accepts input. Wait for the loaded result counter and a genuinely painted control;
+        // do not retry an uncertain toggle or use a hidden semantic click.
+        page.locator("#explore-counter-line").waitFor()
+        page.locator("[id^='explore-result-']").first().waitFor()
+        val toggle = page.locator("#explore-toggle-map")
+        assertThat(toggle).hasAttribute("aria-selected", "false")
+        toggle.clickPaintedControl("main-scroll-list", allowStableNotice = true, reframeOnShift = true)
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")

@@ -8,7 +8,8 @@ fun placeArtKeySql(entityId: String, unescoRef: String): String = """
        WHERE art.geo_entity_id = $entityId AND art.active
          AND (NULLIF(art.illustration_asset_key, '') IS NOT NULL OR
               art_collection.collection_code IN ('WORLD_ICONS_250', 'WORLD_ISLANDS', 'WORLD_NATIONAL_PARKS',
-                'WORLD_PEAKS_VOLCANOES', 'WORLD_WATERFALLS_CAVES_DESERTS'))
+                'WORLD_PEAKS_VOLCANOES', 'WORLD_WATERFALLS', 'WORLD_CAVES', 'WORLD_DESERTS',
+                'WORLD_RIVERS_LONGEST_100', 'WORLD_RIVERS_BEAUTIFUL', 'WORLD_LAKES_LARGEST_100', 'WORLD_LAKES_BEAUTIFUL'))
        ORDER BY CASE WHEN NULLIF(art.illustration_asset_key, '') IS NULL THEN 1 ELSE 0 END,
                 CASE art_collection.collection_code WHEN 'WORLD_ICONS_250' THEN 0 WHEN 'WORLD_UNESCO' THEN 2 ELSE 1 END,
                 art.rank, art_collection.collection_code, art.id LIMIT 1),

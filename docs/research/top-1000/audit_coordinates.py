@@ -105,7 +105,11 @@ def load_catalogue(directory):
                                       "|".join(sorted(parent.countries)),
                                       "component:" + component, "component:" + component)
     linked = set()
-    for slug, row in unique_rows(directory / "unesco-curated-map.tsv", "slug").items():
+    links = dict(unique_rows(directory / "unesco-curated-map.tsv", "slug"))
+    primary = directory / "unesco-primary.tsv"
+    if primary.exists():
+        links |= unique_rows(primary, "slug")
+    for slug, row in links.items():
         ref = row["unesco_ref"]
         if slug not in curated or ref not in properties or ref in linked:
             raise ValueError(f"Invalid curated UNESCO mapping: {slug}")

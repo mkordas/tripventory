@@ -28,6 +28,8 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.art.PlaceArtStore
+import io.tripventory.compose.explore.map.OneThread
+import io.tripventory.compose.explore.map.mapImages
 import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotDto
@@ -256,11 +258,13 @@ class ExploreMapLayoutJvmTest {
                 }
 
                 val height = 844
+                val thread = OneThread()
+                val before = mapImages.used
                 val scene = ImageComposeScene(
                     width = width,
                     height = height,
                     density = Density(1f, fontScale = fontScale),
-                    coroutineContext = Dispatchers.Unconfined,
+                    coroutineContext = thread,
                 ) {
                     TripventoryTheme {
                         CompositionLocalProvider(
@@ -291,7 +295,9 @@ class ExploreMapLayoutJvmTest {
                     }
                 }
                 try {
+                    thread.run()
                     scene.render(0L).close()
+                    thread.run()
                     val rendered = scene.render(32_000_000L)
                     try {
                         Bitmap().use { bmp ->
@@ -319,7 +325,7 @@ class ExploreMapLayoutJvmTest {
                         rendered.close()
                     }
                 } finally {
-                    scene.close()
+                    thread.close(scene, before)
                 }
             }
 

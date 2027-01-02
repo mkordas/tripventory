@@ -14,9 +14,12 @@ class WorldSetCatalogTest {
     private fun resource(path: String) = javaClass.classLoader.getResourceAsStream(path)!!.readBytes()
 
     @Test
-    fun `five curated sets load with unique codes ids and non-empty entries`() {
+    fun `every curated set loads with unique codes ids and non-empty entries`() {
         assertEquals(
-            listOf("WORLD_ICONS_250", "WORLD_ISLANDS", "WORLD_NATIONAL_PARKS", "WORLD_PEAKS_VOLCANOES", "WORLD_WATERFALLS_CAVES_DESERTS"),
+            listOf(
+                "WORLD_ICONS_250", "WORLD_ISLANDS", "WORLD_NATIONAL_PARKS", "WORLD_PEAKS_VOLCANOES", "WORLD_WATERFALLS", "WORLD_CAVES",
+                "WORLD_DESERTS", "WORLD_RIVERS_LONGEST_100", "WORLD_RIVERS_BEAUTIFUL", "WORLD_LAKES_LARGEST_100", "WORLD_LAKES_BEAUTIFUL",
+            ),
             catalogs.map { it.collectionCode }
         )
         assertEquals(catalogs.size, catalogs.map { it.collectionId }.toSet().size)
@@ -64,7 +67,7 @@ class WorldSetCatalogTest {
         assertEquals("Kuba", islands.getValue("cuba").localizedNames.getValue("pl"))
         assertEquals("Jeju", islands.getValue("jeju").localizedNames.getValue("pl"))
         assertEquals("Viti Levu", islands.getValue("fiji-viti-levu").localizedNames.getValue("pl"))
-        val waterfalls = loader.catalog("WORLD_WATERFALLS_CAVES_DESERTS").entries
+        val waterfalls = loader.catalog("WORLD_WATERFALLS").entries
         assertEquals(1, waterfalls.count { it.slug == "detian-falls" })
         assertTrue(waterfalls.none { it.slug == "ban-gioc" })
         assertEquals(listOf("CHN", "VNM"), waterfalls.single { it.slug == "detian-falls" }.countryCodes)
@@ -72,13 +75,37 @@ class WorldSetCatalogTest {
 
     @Test
     fun `categories are valid place_detail codes and elevations are plausible`() {
-        val allowed = setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE")
+        val allowed = setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE", "RIVER", "LAKE")
         catalogs.flatMap { it.entries }.forEach { e ->
             assertTrue(e.categoryCode in allowed, "${e.slug}: ${e.categoryCode}")
             e.elevationMeters?.let { assertTrue(it in -500..8849, "${e.slug} elevation $it") }
         }
         loader.catalog("WORLD_PEAKS_VOLCANOES").entries.filter { it.categoryCode == "PEAK" }
             .forEach { assertTrue(it.elevationMeters != null, "peak ${it.slug} needs an elevation") }
+    }
+
+    @Test
+    fun `nature sets hold one category each and rivers and lakes keep their promises`() {
+        fun set(code: String) = loader.catalog(code).entries
+        mapOf(
+            "WORLD_WATERFALLS" to "WATERFALL", "WORLD_CAVES" to "CAVE", "WORLD_DESERTS" to "DESERT",
+            "WORLD_RIVERS_LONGEST_100" to "RIVER", "WORLD_RIVERS_BEAUTIFUL" to "RIVER",
+            "WORLD_LAKES_LARGEST_100" to "LAKE", "WORLD_LAKES_BEAUTIFUL" to "LAKE",
+        ).forEach { (code, category) ->
+            // Two lakes keep their reviewed LANDMARK record; set membership is an additional facet.
+            assertEquals(setOf(category), set(code).filter { it.slug !in setOf("dead-sea", "lake-titicaca") }.map { it.categoryCode }.toSet(), code)
+        }
+        assertEquals(45, listOf("WORLD_WATERFALLS", "WORLD_CAVES", "WORLD_DESERTS").sumOf { set(it).size })
+        assertEquals(100, set("WORLD_RIVERS_LONGEST_100").size)
+        assertEquals(100, set("WORLD_LAKES_LARGEST_100").size)
+        assertEquals("Tamiza", set("WORLD_RIVERS_BEAUTIFUL").single { it.slug == "thames" }.localizedNames.getValue("pl"))
+        assertEquals("caspian-sea", set("WORLD_LAKES_LARGEST_100").first().slug)
+        assertTrue(set("WORLD_LAKES_LARGEST_100").any { it.slug == "lake-kariba" }, "reservoirs count as lakes")
+        // One lake, one identity: the World Icons record is reused, never copied.
+        assertEquals(
+            loader.catalog("WORLD_ICONS_250").entries.single { it.slug == "lake-titicaca" }.geoEntityId,
+            set("WORLD_LAKES_BEAUTIFUL").single { it.slug == "lake-titicaca" }.geoEntityId,
+        )
     }
 
     @Test
@@ -113,7 +140,8 @@ class WorldSetCatalogTest {
     fun `the retired top-sights stub is gone and every set file stays under the static data limit`() {
         assertTrue(javaClass.classLoader.getResource("catalogue/top-sights.json") == null)
         listOf(
-            "world-icons-250", "islands", "national-parks", "peaks-volcanoes", "waterfalls-caves-deserts"
+            "world-icons-250", "islands", "national-parks", "peaks-volcanoes", "waterfalls", "caves", "deserts",
+            "rivers-longest-100", "rivers-beautiful", "lakes-largest-100", "lakes-beautiful",
         ).forEach { assertTrue(resource("catalogue/sets/$it.tsv").size < 512 * 1024, it) }
         val expectedSlugs = catalogs.flatMap { it.entries }.map { it.slug }.toSet()
         CuratedSightCatalogLoader.SUPPORTED_LOCALES.forEach { locale ->

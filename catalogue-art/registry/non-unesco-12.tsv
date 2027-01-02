@@ -1,0 +1,42 @@
+# Living Atlas place-art registry shard non-unesco/12 (TV-812; ticket TV-1298).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-tara-river	tara-river	non-unesco/12	false	BRIEFED		
+sight-verdon	verdon	non-unesco/12	false	BRIEFED		
+sight-dordogne	dordogne	non-unesco/12	false	BRIEFED		
+sight-dunajec	dunajec	non-unesco/12	false	BRIEFED		
+sight-shannon	shannon	non-unesco/12	false	BRIEFED		
+sight-hudson	hudson	non-unesco/12	false	BRIEFED		
+sight-potomac	potomac	non-unesco/12	false	BRIEFED		
+sight-niagara-river	niagara-river	non-unesco/12	false	BRIEFED		
+sight-li-river	li-river	non-unesco/12	false	BRIEFED		
+sight-chao-phraya	chao-phraya	non-unesco/12	false	BRIEFED		
+sight-perfume-river	perfume-river	non-unesco/12	false	BRIEFED		
+sight-khwae-yai	khwae-yai	non-unesco/12	false	BRIEFED		
+sight-jordan-river	jordan-river	non-unesco/12	false	BRIEFED		
+sight-iguazu-river	iguazu-river	non-unesco/12	false	BRIEFED		
+sight-cano-cristales	cano-cristales	non-unesco/12	false	BRIEFED		
+sight-futaleufu	futaleufu	non-unesco/12	false	BRIEFED		
+sight-whanganui	whanganui	non-unesco/12	false	BRIEFED		
+sight-sumida	sumida	non-unesco/12	false	BRIEFED		
+sight-caspian-sea	caspian-sea	non-unesco/12	false	BRIEFED		
+sight-lake-superior	lake-superior	non-unesco/12	false	BRIEFED		
+sight-lake-victoria	lake-victoria	non-unesco/12	false	BRIEFED		
+sight-lake-huron	lake-huron	non-unesco/12	false	BRIEFED		
+sight-lake-michigan	lake-michigan	non-unesco/12	false	BRIEFED		
+sight-lake-tanganyika	lake-tanganyika	non-unesco/12	false	BRIEFED		
+sight-great-bear-lake	great-bear-lake	non-unesco/12	false	BRIEFED		
+sight-lake-malawi	lake-malawi	non-unesco/12	false	BRIEFED		
+sight-great-slave-lake	great-slave-lake	non-unesco/12	false	BRIEFED		
+sight-lake-erie	lake-erie	non-unesco/12	false	BRIEFED		
+sight-lake-winnipeg	lake-winnipeg	non-unesco/12	false	BRIEFED		
+sight-lake-ontario	lake-ontario	non-unesco/12	false	BRIEFED		
+sight-lake-ladoga	lake-ladoga	non-unesco/12	false	BRIEFED		
+sight-lake-balkhash	lake-balkhash	non-unesco/12	false	BRIEFED		
+sight-lake-onega	lake-onega	non-unesco/12	false	BRIEFED		
+sight-lake-eyre	lake-eyre	non-unesco/12	false	BRIEFED		
+sight-lake-volta	lake-volta	non-unesco/12	false	BRIEFED		
+sight-lake-nicaragua	lake-nicaragua	non-unesco/12	false	BRIEFED		
+sight-lake-athabasca	lake-athabasca	non-unesco/12	false	BRIEFED		
+sight-reindeer-lake	reindeer-lake	non-unesco/12	false	BRIEFED		
+sight-smallwood-reservoir	smallwood-reservoir	non-unesco/12	false	BRIEFED		

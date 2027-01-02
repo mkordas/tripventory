@@ -146,9 +146,8 @@ class CollectionSetReadsIntegrationTest {
         assertEquals(listOf("303", "355"), falls.relatedUnescoRefs)
         assertEquals("NATURAL", falls.relatedUnescoKind)
         assertEquals("Iguaçu National Park · Brazil", falls.relatedUnescoLabels["355"])
-        assertNull(wall.unescoKind)
-        assertEquals(listOf("438"), wall.relatedUnescoRefs)
-        assertEquals("CULTURAL", wall.relatedUnescoKind)
+        assertEquals("CULTURAL", wall.unescoKind)
+        assertEquals(emptyList<String>(), wall.relatedUnescoRefs)
         assertEquals(falls, collections.pagedMembers(userId, icons.id, "ALL", null, 30, query = falls.name).items.single())
         assertEquals(wall, collections.pagedMembers(userId, icons.id, "ALL", null, 30, query = wall.name).items.single())
         val paged = collections.pagedMembers(userId, icons.id, "ALL", null, 200).items

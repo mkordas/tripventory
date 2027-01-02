@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.explore.map.MapCameraState
-import io.tripventory.compose.explore.map.atlasPaletteFor
+import io.tripventory.compose.explore.map.FlatAtlasPalette
 import io.tripventory.compose.explore.map.buildMercatorAtlasGeometry
 import io.tripventory.compose.explore.map.visibleWorldCopies
 import io.tripventory.compose.map.WorldMapData
@@ -79,7 +79,7 @@ import kotlin.math.roundToInt
 /**
  * Interactive map-first canvas for Live Flight Journey.
  * Reuses [MapCameraState] (Web-Mercator with continuous ±180° world wrap — antimeridian-safe),
- * [atlasPaletteFor] semantic colors, and offline [WorldMapData] coastlines rendered via
+ * [FlatAtlasPalette] semantic colors, and offline [WorldMapData] coastlines rendered via
  * zero-allocation GPU `withTransform` scaling.
  */
 @Composable
@@ -109,7 +109,7 @@ internal fun LiveFlightMapCanvas(
         buildMercatorAtlasGeometry(WorldMapData.visibleRings(sourceRings = allRings))
     }
 
-    val atlas = remember { atlasPaletteFor(darkTheme = true) }
+    val atlas = FlatAtlasPalette
     val primaryColor = MaterialTheme.colorScheme.primary
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
     val onSurfaceColor = MaterialTheme.colorScheme.onSurface
@@ -554,7 +554,7 @@ private fun buildGeodesicPath(
 }
 
 /** Prebuilt unit-radius commercial jet silhouette pointing north before scaling/rotation. */
-private fun buildUnitAircraftPath(): Path = Path().apply {
+internal fun buildUnitAircraftPath(): Path = Path().apply {
     moveTo(0f, -1.1f)
     cubicTo(0.16f, -0.85f, 0.18f, -0.45f, 0.18f, -0.25f)
     lineTo(0.98f, 0.18f)

@@ -362,16 +362,17 @@ def load_bundled_catalogue():
         "WORLD_ISLANDS": [r["slug"].strip() for r in read_tsv(CAT / "sets/islands.tsv")],
         "WORLD_NATIONAL_PARKS": [r["slug"].strip() for r in read_tsv(CAT / "sets/national-parks.tsv")],
         "WORLD_PEAKS_VOLCANOES": [r["slug"].strip() for r in read_tsv(CAT / "sets/peaks-volcanoes.tsv")],
-        "WORLD_WATERFALLS_CAVES_DESERTS": [r["slug"].strip() for r in read_tsv(CAT / "sets/waterfalls-caves-deserts.tsv")],
+        # Three sets since V1293; the ladder fixtures still draw from their fixed joint order.
+        "WORLD_WATERFALLS_CAVES_DESERTS": [r["slug"].strip() for name in ("waterfalls", "caves", "deserts") for r in read_tsv(CAT / f"sets/{name}.tsv")],
     }
     slug_meta = {}
-    for fname in ["world-icons-250.tsv", "islands.tsv", "national-parks.tsv", "peaks-volcanoes.tsv", "waterfalls-caves-deserts.tsv"]:
+    for fname in ["world-icons-250.tsv", "islands.tsv", "national-parks.tsv", "peaks-volcanoes.tsv", "waterfalls.tsv", "caves.tsv", "deserts.tsv"]:
         for r in read_tsv(CAT / "sets" / fname):
             slug = r["slug"].strip()
             slug_meta.setdefault(slug, {"slug": slug, "countries": set(c for c in r["countries"].split("|") if c), "sets": set()})
             slug_meta[slug]["sets"].add(fname)
 
-    curated_to_unesco = {r["slug"].strip(): r["unesco_ref"].strip() for r in read_tsv(CAT / "sets/unesco-curated-map.tsv")}
+    curated_to_unesco = {r["slug"].strip(): r["unesco_ref"].strip() for name in ("unesco-curated-map", "unesco-primary") for r in read_tsv(CAT / f"sets/{name}.tsv")}
     unesco_to_curated = {}
     for slug, ref in curated_to_unesco.items():
         unesco_to_curated.setdefault(ref, []).append(slug)
@@ -732,7 +733,7 @@ def evaluate_fixture(
             if TIER_ORDINAL[ac["tier"]] >= TIER_ORDINAL["RARE"]:
                 rare_aircraft.add(icao)
 
-    # Sights & UNESCO canonical deduplication via unesco-curated-map.tsv
+    # Sights & UNESCO canonical deduplication via unesco-curated-map.tsv and unesco-primary.tsv
     c2u = cat_data["curatedToUnesco"]
     u2c = cat_data["unescoToCurated"]
     effective_refs = set(ref_set)

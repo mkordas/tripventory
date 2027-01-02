@@ -55,7 +55,7 @@ class RarityFilterBarTest {
     @Test
     fun everyCollectibleCategoryHasItsOwnEmblem() {
         val emblems = CollectibleCategory.entries.map { CollectibleEmblems.of(it) }
-        assertEquals(22, emblems.size)
+        assertEquals(24, emblems.size)
         assertEquals(emblems.size, emblems.map { it.name }.toSet().size)
         assertNotEquals(CollectibleEmblems.of(CollectibleCategory.CAVE), CollectibleEmblems.of(CollectibleCategory.DESERT))
     }

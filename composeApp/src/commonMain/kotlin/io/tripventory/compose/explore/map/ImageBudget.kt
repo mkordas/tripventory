@@ -23,10 +23,36 @@ internal class ImageBudget(val limit: Long) {
 
     suspend fun <T> fetching(block: suspend () -> T): T = permits.withPermit { block() }
 
-    inner class Reservation internal constructor(val bytes: Long) {
+    inner class Reservation internal constructor(bytes: Long) {
+        var bytes = bytes
+            private set
+
+        /** The certified upper bound is reserved before decoding. A smaller
+         * actual bitmap may return unused capacity without another admission. */
+        fun shrinkTo(actualBytes: Long) {
+            check(!released)
+            require(actualBytes in 1..bytes)
+            used -= bytes - actualBytes
+            bytes = actualBytes
+        }
         internal var pinned: () -> Boolean = { false }
         internal var evict: () -> Unit = {}
         private var released = false
+        private var borrowers = 0
+
+        /** The background atlas painter still owns the bitmap if its cache is evicted. */
+        fun borrow(): () -> Unit {
+            check(!released)
+            borrowers++
+            var returned = false
+            return {
+                if (!returned) {
+                    returned = true
+                    borrowers--
+                    if (released && borrowers == 0) used -= bytes
+                }
+            }
+        }
 
         internal fun touch() {
             check(!released)
@@ -38,7 +64,8 @@ internal class ImageBudget(val limit: Long) {
             if (released) return
             released = true
             tiles.remove(this)
-            used -= bytes
+            // Eviction drops the cache's ownership, not a painter's snapshot.
+            if (borrowers == 0) used -= bytes
         }
     }
 
@@ -78,6 +105,12 @@ internal class ImageLru<K, T : Any>(
         return entry.value
     }
 
+    /** Acquire an immutable snapshot lease before leaving the UI dispatcher. */
+    fun borrow(key: K): Pair<T, () -> Unit>? {
+        val value = get(key) ?: return null
+        return value to entries.getValue(key).held.borrow()
+    }
+
     fun remove(key: K) {
         entries.remove(key)?.held?.release()
     }
@@ -99,11 +132,20 @@ internal class ImageLru<K, T : Any>(
     /** Local budget pressure is not a failed provider response. */
     fun admit(key: K, bytes: Long, valid: () -> Boolean = { true }, load: () -> T?): ImageAdmission {
         remove(key)
-        val now = clockMs()
         pruneInvalid()
         if (!valid()) return ImageAdmission.INVALID
         val held = budget.reserve(bytes) ?: return ImageAdmission.NO_BUDGET
+        return admitReserved(key, held, valid, load)
+    }
+
+    /** Takes ownership of a reservation held by an asynchronous decoder. */
+    fun admitReserved(key: K, held: ImageBudget.Reservation, valid: () -> Boolean = { true }, load: () -> T?): ImageAdmission {
+        remove(key)
+        val now = clockMs()
+        pruneInvalid()
+        var installed = false
         try {
+            if (!valid()) return ImageAdmission.INVALID
             val value = load() ?: return ImageAdmission.INVALID
             // A lease can expire while a synchronous native decoder is working.
             if (!valid()) return ImageAdmission.INVALID
@@ -111,10 +153,11 @@ internal class ImageLru<K, T : Any>(
             held.evict = { entries.remove(key); changed() }
             held.touch()
             entries[key] = Entry(value, held, now, valid)
+            installed = true
             changed()
             return ImageAdmission.STORED
         } finally {
-            if (key !in entries) held.release()
+            if (!installed) held.release()
         }
     }
 

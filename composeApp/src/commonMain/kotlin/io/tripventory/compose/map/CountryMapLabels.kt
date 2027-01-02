@@ -4,11 +4,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.shared.explore.GeoPoint
@@ -130,8 +133,10 @@ internal fun DrawScope.drawCountryLabels(
     priorityKeys: Set<String> = emptySet(),
     /** Keeps names readable over pictures. */
     halo: Shadow? = null,
+    /** Colour of a thin line around the letters, for a map with its own colours underneath. */
+    outline: Color? = null,
     project: (GeoPoint) -> Offset,
-) {
+): List<Rect> {
     val margin = 8.dp.toPx()
     val occupied = excluded.toMutableList()
     val style = TextStyle(
@@ -139,17 +144,18 @@ internal fun DrawScope.drawCountryLabels(
         fontSize = 11.sp,
         fontWeight = FontWeight.Medium,
         shadow = halo,
+        letterSpacing = if (outline != null) 1.8.sp else TextUnit.Unspecified,
     )
     var drawn = 0
     for (region in regions.sortedByDescending { it.key in priorityKeys }) {
         if (drawn >= 12) break
-        val name = names[region.key]?.takeIf { it.isNotBlank() } ?: continue
+        val name = names[region.key]?.takeIf { it.isNotBlank() }?.let { if (outline != null) it.uppercase() else it } ?: continue
         val candidates = region.anchors.map { it to project(it.point) }.filter { (_, p) ->
             p.x in margin..(size.width - margin) && p.y in margin..(size.height - margin)
         }
         if (candidates.isEmpty()) continue
         // Project the outline only if the fast interior-circle test cannot fit a label.
-        val outline by lazy {
+        val shape by lazy {
             val coords = region.ring.coordinates
             buildList(coords.size / 2) {
                 for (i in 0 until coords.size - 1 step 2) {
@@ -177,7 +183,8 @@ internal fun DrawScope.drawCountryLabels(
                 val requiredRadius = kotlin.math.sqrt(halfWidth * halfWidth + halfHeight * halfHeight) + 2.dp.toPx()
                 val inkBounds = Rect(p.x - halfWidth - 1.dp.toPx(), p.y - halfHeight - 1.dp.toPx(),
                     p.x + halfWidth + 1.dp.toPx(), p.y + halfHeight + 1.dp.toPx())
-                if (safeRadius < requiredRadius && !countryLabelRectFits(inkBounds, outline)) continue
+                if (safeRadius < requiredRadius && !countryLabelRectFits(inkBounds, shape)) continue
+                outline?.let { drawText(measured, it, Offset(p.x - halfWidth, p.y - halfHeight), drawStyle = Stroke(1.8.dp.toPx(), join = StrokeJoin.Round)) }
                 drawText(measured, topLeft = Offset(p.x - halfWidth, p.y - halfHeight))
                 occupied += rect
                 drawn++
@@ -187,4 +194,5 @@ internal fun DrawScope.drawCountryLabels(
             if (placed) break
         }
     }
+    return occupied.drop(excluded.size)
 }

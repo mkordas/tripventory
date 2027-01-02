@@ -58,6 +58,54 @@ The owner explicitly prefers Everest over the larger, less recognizable park as 
 
 The seven same-entity rows and Everest RELATED_ONLY row are now in `canonical-migrations.tsv`; the publication gate validates the actual catalogue identities and separate relation. `pending-canonical-migrations.tsv` is empty. The importer fails closed if an affected legacy owner has user evidence or an unexpected identity; no existing user data is deleted. Fresh and legacy-owner regression tests cover ownership and the Everest/Sagarmatha distinction, including an explicit Want-revision conflict. The art registry uses 1,474 active canonical keys, 100 aliases, unchanged reserved shard ownership and draft briefs for the affected subjects. No reviewed artwork or compiled signature pack was replaced. Tests and live deployment must be verified before calling the operational migration complete.
 
+## Curated places with the id of their UNESCO property
+
+The owner decided on 2027-01-01 that every place exists once in the app and that the UNESCO id is the primary one (OP-08). `unesco-primary.tsv` lists the curated places that are a UNESCO property and have its id: Lake Baikal (754), West Lake (1334), the Great Wall (438), Vatnajökull (1604) and the Galápagos Islands (1). The name, category, country, point and drawing come from the curated row.
+
+The full OP-08 catalogue edition is delivered in one change, with a guarded one-way identity cutover. It does not silently rewrite history or choose between competing user records. On 2027-01-02 the owner requested the entire edition together and stated that production has no users; activation still verifies the actual database, rather than treating that statement as evidence that old references do not exist.
+
+- V1293 is additive schema preparation only. The first catalogue transaction locks and rechecks the affected data, requires the reviewed catalogue ownership, and fails closed if any obsolete identifier has a user, opaque or otherwise unreviewed reference.
+- It rebuilds only the approved public catalogue rows, retaining the UNESCO UUID. Existing visits, wishes, receipts, confirmations and personal collection data on the kept IDs are unchanged. If old user evidence exists, stop; a separate reversible and verified history-preserving migration is required instead of deduplication, deletion or guessing.
+- The retired identity stays as a permanent `MERGED` alias. Old client requests resolve through the existing canonical resolver; the epoch receipt prevents accidental reruns. A fresh database can activate in its ordinary initial import.
+
+### Existing-database activation
+
+On 2027-01-02 the owner chose to run the cutover as a step of the deployment workflow. The database is Neon in Frankfurt (#1153), so there is no provider backup that this workflow could order. Start `hourly.yml` on `main` with `identity_cutover=check`, then with `activate`.
+
+`check` leaves the service open. A revision without traffic asks the real server and is removed again. It fails in these cases:
+
+- The server is not Neon.
+- The registry does not show the image of the running version, which the way back needs.
+- The service does not own the database, or may not read every table.
+- Copying a database, or exchanging two names in one transaction, does not work. This is tried on empty databases.
+- The database has settings of its own, which a copy does not take along.
+- There is no room for a second copy, or the name for the way back is taken.
+- A retired id has a reference.
+
+It prints only these answers, sizes, the number of sessions of other roles, and table names. While it runs, its address is public and shows the same.
+
+`activate` does this in order:
+
+1. Repeats `check`. Then it makes sure that one revision has all traffic and that no instance is kept running. Otherwise nothing changes.
+2. Closes the service to the public, scales it to zero and waits until a running request can no longer write.
+3. Starts the new version with approval. Before Flyway runs, `CatalogueCutoverBackup` copies the whole database inside the same server (`<database>_before_unesco_primary`) and compares the number and the content of the rows of every table. PostgreSQL refuses the copy while anyone else is connected.
+4. Runs the guarded cutover in one transaction.
+5. Starts the same version without approval and waits for `/actuator/health/catalogueIdentitySteady`. That answer is UP only if the receipt is committed in the database and the approval is gone. Then the service is marked with the label `identity-cutover` and opened.
+
+If a step fails, or the run is cancelled or lost, the job `identity` tries to open the service again. It first stops an instance that may still change the database. Then it asks the database: with `prove-pending` the new version answers only if the cutover was not committed, and with `prove-complete` only if it was. Both decide before Flyway changes anything. It chooses an image only on one of these proofs. Without a proof the service stays closed and nothing is guessed; start `identity_cutover=recover` when the server answers again. The service itself keeps the state, in an environment variable with the previous image. Do not retry by weakening the guard or deleting old records.
+
+The guard refuses any visit, wish, achievement or collection entry on one of the old ids, also a closed one. It also refuses private binary content that it cannot read: a connected mailbox and a story draft, which expires after seven days. The workflow prints the table name if it may read the log. A local database of a developer needs `TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_APPROVED=true` once, or a fresh volume.
+
+Rehearsed on 2027-01-02 on PostGIS with a database that `main` created, plus 30,000 synthetic places: the check while the previous version served, copy and cutover on a quarter of one processor (114 seconds of the 240 that the startup probe allows), the receipt without approval, the refused `prove-pending`, the copy put back, and the previous version on it. The rehearsal ran on plain PostgreSQL. It proves nothing about the real Neon and Cloud Run. `check` tries the steps there, but not the copy of the real database and not the time it takes.
+
+Until the public receipt is there, `revision.py` holds every ordinary Web deployment. The migration has the highest number, so that an older version still starts after it. A lower number would make Flyway refuse the older version.
+
+The copy holds private data and is for this cutover only. Remove it within seven days with `identity_cutover=drop-backup`. To go back while it exists, the owner can start `identity_cutover=restore-backup`. It first asks, with the service open, whether the copy can come back. Then it closes and stops the service, exchanges the two databases in one transaction, and starts the previous version. If the exchange fails, the version after the cutover opens again with all data. After a way back, writes made since the cutover are no longer in the app. They stay in `<database>_after_unesco_primary` until the owner removes it, and until then a new cutover is refused. Grants of the database to other roles are not in the copy. Do not put a binary from before the cutover on the new database: it recreates retired rows or does not start.
+
+The exact fresh/legacy PostGIS integration tests, concurrent/rollback behavior, native/web CI and current visual evidence are release prerequisites; no production migration is claimed until these and operational verification actually pass.
+
+The reviewed drawings of the three UNESCO records stay in the edition but are no longer shown. `everest` with 120 and `iguazu-falls` with 303 and 355 are different places and stay apart. The places of `unesco-curated-map.tsv` already are one record each and keep their id, because a change would only rename it.
+
 ## Le Morne Brabant and UNESCO 1259 (TV-1270)
 
 The owner decided on 2026-12-26 that the UNESCO identity survives. This is the reverse of the seven rows above: no curated sight ever existed for Le Morne, so nothing takes over the property and nothing is added to `unesco-curated-map.tsv`. The roster relation is `UNESCO_CANONICAL`.

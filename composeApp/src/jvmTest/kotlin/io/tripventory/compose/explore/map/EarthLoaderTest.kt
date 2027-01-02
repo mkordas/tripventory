@@ -55,6 +55,39 @@ class EarthLoaderTest {
         assertEquals(0L, budget.used)
     }
 
+    @Test
+    fun reservedDecodeTransfersAndReleasesExactDimensions() {
+        val budget = ImageBudget(1000)
+        val cache = ImageLru<String, String>(budget, Long.MAX_VALUE, { 0L }, { false }) {}
+        val held = assertNotNull(budget.reserve(800))
+        held.shrinkTo(200)
+        assertEquals(200L, budget.used)
+        assertEquals(ImageAdmission.STORED, cache.admitReserved("tile", held) { "decoded" })
+        assertEquals(200L, cache.totalBytes)
+        val invalid = assertNotNull(budget.reserve(100))
+        assertEquals(ImageAdmission.INVALID, cache.admitReserved("stale", invalid, valid = { false }) { error("must not decode") })
+        assertEquals(200L, budget.used)
+        cache.clear()
+        assertEquals(0L, budget.used)
+    }
+
+    @Test
+    fun anEvictedSourceStillOwnsItsBudgetWhilePainting() {
+        val budget = ImageBudget(1000)
+        val cache = ImageLru<String, String>(budget, Long.MAX_VALUE, { 0L }, { false }) {}
+        assertTrue(cache.decode("source", 800) { "pixels" })
+        val snapshot = assertNotNull(cache.borrow("source"))
+        assertEquals("pixels", snapshot.first)
+        assertNull(budget.reserve(300), "Evicting the cache cannot free an active painter's pixels")
+        assertNull(cache["source"])
+        assertEquals(800L, budget.used)
+        snapshot.second()
+        snapshot.second() // returning a snapshot is idempotent
+        assertEquals(0L, budget.used)
+        assertNotNull(budget.reserve(1000)).release()
+        assertEquals(0L, budget.used)
+    }
+
     private val bounds = GeoBounds(-80.0, -180.0, 80.0, 180.0)
     private val descriptor = EarthImageryDescriptor(
         "fixture", "edition", "https://tiles.example/", Instant.fromEpochMilliseconds(0),

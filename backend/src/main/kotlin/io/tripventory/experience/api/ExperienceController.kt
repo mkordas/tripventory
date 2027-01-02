@@ -1,5 +1,6 @@
 package io.tripventory.experience.api
 
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.experience.application.ExperienceGuideReader
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.api.ExperienceGuideDto
@@ -34,7 +35,8 @@ class ExperienceController(
         @PathVariable id: UUID,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
     ): ResponseEntity<ExperienceGuideDto> {
-        val dto = reader.guide(id, LanguagePreferences.fromAcceptLanguage(acceptLanguage), LocalDate.now(clock))
+        val dto = reader.guide(CuratedSightCatalogLoader.currentId(id), LanguagePreferences.fromAcceptLanguage(acceptLanguage), LocalDate.now(clock))
+            ?.copy(attractionId = id.toString())
         return if (dto != null) {
             ResponseEntity.ok().varyBy(HttpHeaders.ACCEPT_LANGUAGE).body(dto)
         } else {

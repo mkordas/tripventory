@@ -76,7 +76,8 @@ class VisitController(
                 request.countryGeoEntityIds, request.firstVisitOnly, request.autoVisitReceipt?.toDomain(),
             ))
         }
-        return episode.toResponse(visits.placeName(episode.geoEntityId, acceptLanguage ?: "en"))
+        // The app checks that the answer is about the id it sent, which may be a replaced one.
+        return episode.toResponse(visits.placeName(episode.geoEntityId, acceptLanguage ?: "en")).copy(geoEntityId = request.geoEntityId)
     }
 
     @PatchMapping("/{id}")

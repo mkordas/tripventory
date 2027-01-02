@@ -32,8 +32,20 @@ SETS = [
      "Protected landscapes and wildlife reserves worth the journey."),
     ("peaks-volcanoes", "WORLD_PEAKS_VOLCANOES", "Peaks & Volcanoes",
      "Famous summits and volcanoes, from the Seven Summits to active craters."),
-    ("waterfalls-caves-deserts", "WORLD_WATERFALLS_CAVES_DESERTS", "Waterfalls, Caves & Deserts",
-     "Thundering falls, underground wonders and the world's great deserts."),
+    ("waterfalls", "WORLD_WATERFALLS", "Waterfalls",
+     "Thundering falls, from giant border cataracts to hidden jungle cascades."),
+    ("caves", "WORLD_CAVES", "Caves",
+     "Underground wonders: ice halls, crystal chambers and sea grottoes."),
+    ("deserts", "WORLD_DESERTS", "Deserts",
+     "The world's great deserts, hot and frozen."),
+    ("rivers-longest-100", "WORLD_RIVERS_LONGEST_100", "100 Longest Rivers",
+     "The hundred longest rivers on Earth. Being on the bank, sailing or swimming counts."),
+    ("rivers-beautiful", "WORLD_RIVERS_BEAUTIFUL", "Beautiful & Famous Rivers",
+     "Rivers loved for their scenery or their cities, whatever their length."),
+    ("lakes-largest-100", "WORLD_LAKES_LARGEST_100", "100 Largest Lakes",
+     "The hundred largest lakes and reservoirs by area. Being on the shore, sailing or swimming counts."),
+    ("lakes-beautiful", "WORLD_LAKES_BEAUTIFUL", "Beautiful & Famous Lakes",
+     "Lakes loved for their colour, setting or stories, whatever their size."),
 ]
 
 # slug|CATEGORY|ISO3,ISO3|lat|lon|elevation_m|English name|English description[|xx=Name;yy=Name]
@@ -308,7 +320,7 @@ gasherbrum-ii|PEAK|PAK,CHN|35.7575|76.6542|8034|Gasherbrum II|Karakoram eight-th
 shishapangma|PEAK|CHN|28.3525|85.7792|8027|Shishapangma|Lowest of the classic fourteen eight-thousanders, entirely in Tibet.|pl=Sziszapangma;de=Shishapangma;es=Shishapangma;fr=Shishapangma;it=Shishapangma;pt=Shishapangma
 """.strip().splitlines()
 
-WCD = """
+WATERFALLS = """
 iguazu-falls|WATERFALL|ARG,BRA|-25.6953|-54.4367||Iguazú Falls|Vast semi-circular curtain of waterfalls spanning the Iguazú River gorge.
 victoria-falls|WATERFALL|ZMB,ZWE|-17.9243|25.8572||Victoria Falls|Mighty Zambezi River cataract known locally as Mosi-oa-Tunya.
 niagara-falls|WATERFALL|CAN,USA|43.0962|-79.0377||Niagara Falls|Three great waterfalls on the US-Canada border.|pl=Wodospad Niagara;de=Niagarafälle;es=Cataratas del Niágara;fr=Chutes du Niagara;it=Cascate del Niagara;pt=Cataratas do Niágara
@@ -325,6 +337,9 @@ rhine-falls|WATERFALL|CHE|47.6779|8.6153||Rhine Falls|Europe's largest plain wat
 krka-falls|WATERFALL|HRV|43.8089|15.9726||Krka Waterfalls|Travertine cascades along the Krka river.|pl=Wodospady Krka;de=Krka-Wasserfälle;es=Cascadas de Krka;fr=Chutes de Krka;it=Cascate di Krka;pt=Cascatas de Krka
 gocta|WATERFALL|PER|-6.0214|-77.8919||Gocta Falls|Cloud-forest waterfall long hidden from outsiders.|pl=Wodospad Gocta;de=Gocta-Wasserfall;es=Catarata de Gocta;fr=Chute de Gocta;it=Cascata di Gocta;pt=Cachoeira de Gocta
 blue-nile-falls|WATERFALL|ETH|11.4883|37.5889||Blue Nile Falls|"Smoking Water" cataract in northern Ethiopia.|pl=Wodospad Nilu Błękitnego;de=Tis-Issat-Fälle;es=Cataratas del Nilo Azul;fr=Chutes du Nil Bleu;it=Cascate del Nilo Azzurro;pt=Cataratas do Nilo Azul
+""".strip().splitlines()
+
+CAVES = """
 fingal-cave|CAVE|GBR|56.4328|-6.3394||Fingal's Cave|Basalt-columned sea cave on the island of Staffa.|pl=Jaskinia Fingala;de=Fingalshöhle;es=Cueva de Fingal;fr=Grotte de Fingal;it=Grotta di Fingal;pt=Gruta de Fingal
 blue-grotto|CAVE|ITA|40.5604|14.2008||Blue Grotto, Capri|Sea cave lit by an eerie sapphire glow.|pl=Grota Błękitna;de=Blaue Grotte;es=Gruta Azul;fr=Grotte d'Azur;it=Grotta Azzurra;pt=Gruta Azul
 postojna|CAVE|SVN|45.7826|14.2038||Postojna Cave|Slovenian karst cave system with a train ride inside.|pl=Jaskinia Postojna;de=Höhle von Postojna;es=Cueva de Postojna;fr=Grotte de Postojna;it=Grotte di Postumia;pt=Gruta de Postojna
@@ -337,6 +352,9 @@ reed-flute-cave|CAVE|CHN|25.3139|110.2736||Reed Flute Cave|Illuminated limestone
 eisriesenwelt|CAVE|AUT|47.5058|13.1903||Eisriesenwelt|World's largest ice cave, in the Austrian Alps.|pl=Eisriesenwelt;de=Eisriesenwelt;es=Eisriesenwelt;fr=Eisriesenwelt;it=Eisriesenwelt;pt=Eisriesenwelt
 skocjan-caves|CAVE|SVN|45.6633|13.9928||Škocjan Caves|Vast underground canyon of the Reka river.|pl=Jaskinie Szkocjańskie;de=Höhlen von Škocjan;es=Cuevas de Škocjan;fr=Grottes de Škocjan;it=Grotte di San Canziano;pt=Cavernas de Škocjan
 dachstein-ice-cave|CAVE|AUT|47.5333|13.6167||Dachstein Giant Ice Cave|Frozen caverns beneath the Dachstein massif.|pl=Lodowa Jaskinia Dachstein;de=Dachstein-Rieseneishöhle;es=Cueva de hielo de Dachstein;fr=Grotte glacée de Dachstein;it=Grotta di ghiaccio del Dachstein;pt=Caverna de gelo de Dachstein
+""".strip().splitlines()
+
+DESERTS = """
 sahara|DESERT|DZA,EGY,LBY,MAR,MRT,MLI,NER,TCD,SDN,TUN,ESH|23.4162|25.6628||Sahara|World's largest hot desert, spanning North Africa.|pl=Sahara;de=Sahara;es=Sáhara;fr=Sahara;it=Sahara;pt=Saara
 namib|DESERT|AGO,NAM,ZAF|-24.7|15.2||Namib Desert|Coastal desert of towering red dunes and Sossusvlei.|pl=Pustynia Namib;de=Namib;es=Desierto del Namib;fr=Désert du Namib;it=Deserto del Namib;pt=Deserto do Namibe
 atacama|DESERT|CHL|-24.5|-69.25|2400|Atacama Desert|Driest non-polar desert, with salt flats and star-filled skies.|pl=Pustynia Atakama;de=Atacama;es=Desierto de Atacama;fr=Désert d'Atacama;it=Deserto di Atacama;pt=Deserto do Atacama
@@ -357,7 +375,7 @@ sossusvlei|DESERT|NAM|-24.7333|15.4667||Sossusvlei Dunes|Rust-red dunes rising a
 """.strip().splitlines()
 
 DATA = {"world-icons-250": ICONS, "islands": ISLANDS, "national-parks": PARKS,
-        "peaks-volcanoes": PEAKS, "waterfalls-caves-deserts": WCD}
+        "peaks-volcanoes": PEAKS, "waterfalls": WATERFALLS, "caves": CAVES, "deserts": DESERTS}
 
 SET_TEXT = {  # set title/description translations (en is the SETS table)
     "WORLD_ICONS_250": {
@@ -372,10 +390,62 @@ SET_TEXT = {  # set title/description translations (en is the SETS table)
     "WORLD_PEAKS_VOLCANOES": {
         "pl": "Szczyty i wulkany", "de": "Gipfel und Vulkane", "es": "Cumbres y volcanes",
         "fr": "Sommets et volcans", "it": "Vette e vulcani", "pt": "Picos e vulcões"},
-    "WORLD_WATERFALLS_CAVES_DESERTS": {
-        "pl": "Wodospady, jaskinie i pustynie", "de": "Wasserfälle, Höhlen und Wüsten",
-        "es": "Cascadas, cuevas y desiertos", "fr": "Cascades, grottes et déserts",
-        "it": "Cascate, grotte e deserti", "pt": "Cachoeiras, cavernas e desertos"},
+    "WORLD_WATERFALLS": {
+        "pl": "Wodospady",
+        "de": "Wasserfälle",
+        "es": "Cascadas",
+        "fr": "Cascades",
+        "it": "Cascate",
+        "pt": "Cachoeiras",
+    },
+    "WORLD_CAVES": {
+        "pl": "Jaskinie",
+        "de": "Höhlen",
+        "es": "Cuevas",
+        "fr": "Grottes",
+        "it": "Grotte",
+        "pt": "Cavernas",
+    },
+    "WORLD_DESERTS": {
+        "pl": "Pustynie",
+        "de": "Wüsten",
+        "es": "Desiertos",
+        "fr": "Déserts",
+        "it": "Deserti",
+        "pt": "Desertos",
+    },
+    "WORLD_RIVERS_LONGEST_100": {
+        "pl": "100 najdłuższych rzek",
+        "de": "Die 100 längsten Flüsse",
+        "es": "Los 100 ríos más largos",
+        "fr": "Les 100 plus longs fleuves",
+        "it": "I 100 fiumi più lunghi",
+        "pt": "Os 100 rios mais longos",
+    },
+    "WORLD_RIVERS_BEAUTIFUL": {
+        "pl": "Piękne i słynne rzeki",
+        "de": "Schöne und berühmte Flüsse",
+        "es": "Ríos bellos y famosos",
+        "fr": "Beaux fleuves célèbres",
+        "it": "Fiumi belli e famosi",
+        "pt": "Rios belos e famosos",
+    },
+    "WORLD_LAKES_LARGEST_100": {
+        "pl": "100 największych jezior",
+        "de": "Die 100 größten Seen",
+        "es": "Los 100 lagos más grandes",
+        "fr": "Les 100 plus grands lacs",
+        "it": "I 100 laghi più grandi",
+        "pt": "Os 100 maiores lagos",
+    },
+    "WORLD_LAKES_BEAUTIFUL": {
+        "pl": "Piękne i słynne jeziora",
+        "de": "Schöne und berühmte Seen",
+        "es": "Lagos bellos y famosos",
+        "fr": "Beaux lacs célèbres",
+        "it": "Laghi belli e famosi",
+        "pt": "Lagos belos e famosos",
+    },
 }
 
 SET_DESCRIPTIONS = {
@@ -411,23 +481,73 @@ SET_DESCRIPTIONS = {
         "it": "Vette e vulcani famosi, dalle Seven Summits ai crateri attivi.",
         "pt": "Picos e vulcões famosos, dos Sete Cumes às crateras ativas."
     },
-    "WORLD_WATERFALLS_CAVES_DESERTS": {
-        "pl": "Huczące wodospady, podziemne cuda i wielkie pustynie świata.",
-        "de": "Tosende Wasserfälle, unterirdische Wunder und die großen Wüsten der Erde.",
-        "es": "Cascadas estruendosas, maravillas subterráneas y los grandes desiertos del mundo.",
-        "fr": "Des cascades grondantes, des merveilles souterraines et les grands déserts du monde.",
-        "it": "Cascate fragorose, meraviglie sotterranee e i grandi deserti del mondo.",
-        "pt": "Cascatas estrondosas, maravilhas subterrâneas e os grandes desertos do mundo."
-    }
+    "WORLD_WATERFALLS": {
+        "pl": "Huczące wodospady: od wielkich kaskad na granicach po ukryte w dżungli.",
+        "de": "Tosende Wasserfälle, von riesigen Katarakten an Grenzen bis zu versteckten Dschungelkaskaden.",
+        "es": "Saltos estruendosos, de las grandes cataratas fronterizas a las cascadas ocultas en la selva.",
+        "fr": "Des chutes grondantes, des géantes frontalières aux cascades cachées dans la jungle.",
+        "it": "Cascate fragorose, dalle grandi cateratte di confine a quelle nascoste nella giungla.",
+        "pt": "Quedas estrondosas, das grandes cataratas de fronteira às cascatas escondidas na selva.",
+    },
+    "WORLD_CAVES": {
+        "pl": "Podziemne cuda: lodowe sale, kryształowe komory i morskie groty.",
+        "de": "Unterirdische Wunder: Eishallen, Kristallkammern und Meeresgrotten.",
+        "es": "Maravillas subterráneas: salas de hielo, cámaras de cristal y grutas marinas.",
+        "fr": "Merveilles souterraines : salles de glace, chambres de cristal et grottes marines.",
+        "it": "Meraviglie sotterranee: sale di ghiaccio, camere di cristallo e grotte marine.",
+        "pt": "Maravilhas subterrâneas: salas de gelo, câmaras de cristal e grutas marinhas.",
+    },
+    "WORLD_DESERTS": {
+        "pl": "Wielkie pustynie świata, gorące i lodowe.",
+        "de": "Die großen Wüsten der Erde, heiß und eisig.",
+        "es": "Los grandes desiertos del mundo, cálidos y helados.",
+        "fr": "Les grands déserts du monde, brûlants et glacés.",
+        "it": "I grandi deserti del mondo, caldi e ghiacciati.",
+        "pt": "Os grandes desertos do mundo, quentes e gelados.",
+    },
+    "WORLD_RIVERS_LONGEST_100": {
+        "pl": "Sto najdłuższych rzek Ziemi. Liczy się pobyt nad rzeką, rejs lub kąpiel.",
+        "de": "Die hundert längsten Flüsse der Erde. Es zählt, wer am Ufer war, auf ihnen fuhr oder darin badete.",
+        "es": "Los cien ríos más largos de la Tierra. Cuenta estar en la orilla, navegar o bañarse.",
+        "fr": "Les cent plus longs fleuves et rivières de la Terre. Être sur la rive, naviguer ou se baigner compte.",
+        "it": "I cento fiumi più lunghi della Terra. Conta essere sulla riva, navigarli o farci il bagno.",
+        "pt": "Os cem rios mais longos da Terra. Conta estar na margem, navegar ou nadar.",
+    },
+    "WORLD_RIVERS_BEAUTIFUL": {
+        "pl": "Rzeki słynne z krajobrazów i miast, bez względu na długość.",
+        "de": "Flüsse, berühmt für ihre Landschaft oder ihre Städte, egal wie lang.",
+        "es": "Ríos célebres por su paisaje o sus ciudades, sea cual sea su longitud.",
+        "fr": "Des fleuves célèbres pour leurs paysages ou leurs villes, quelle que soit leur longueur.",
+        "it": "Fiumi celebri per i paesaggi o le città, qualunque sia la lunghezza.",
+        "pt": "Rios célebres pelas paisagens ou pelas cidades, seja qual for o comprimento.",
+    },
+    "WORLD_LAKES_LARGEST_100": {
+        "pl": "Sto największych jezior i sztucznych zbiorników. Liczy się pobyt nad wodą, rejs lub kąpiel.",
+        "de": "Die hundert größten Seen und Stauseen. Es zählt, wer am Ufer war, auf ihnen fuhr oder darin badete.",
+        "es": "Los cien lagos y embalses más grandes. Cuenta estar en la orilla, navegar o bañarse.",
+        "fr": "Les cent plus grands lacs et réservoirs. Être sur la rive, naviguer ou se baigner compte.",
+        "it": "I cento laghi e bacini più grandi. Conta essere sulla riva, navigarli o farci il bagno.",
+        "pt": "Os cem maiores lagos e albufeiras. Conta estar na margem, navegar ou nadar.",
+    },
+    "WORLD_LAKES_BEAUTIFUL": {
+        "pl": "Jeziora słynne z barwy, położenia lub legend, bez względu na rozmiar.",
+        "de": "Seen, berühmt für Farbe, Lage oder Legenden, egal wie groß.",
+        "es": "Lagos célebres por su color, su entorno o sus leyendas, sea cual sea su tamaño.",
+        "fr": "Des lacs célèbres pour leur couleur, leur cadre ou leurs légendes, quelle que soit leur taille.",
+        "it": "Laghi celebri per il colore, il paesaggio o le leggende, qualunque sia la dimensione.",
+        "pt": "Lagos célebres pela cor, pelo cenário ou pelas lendas, seja qual for o tamanho.",
+    },
 }
 
 # Preserve historical illustration identities and explicitly bind newly authored curated assets.
+# These had an approved drawing under their UNESCO key before they joined a set, and keep that key.
+UNESCO_ILLUSTRATED = {"lake-baikal": "unesco-754", "west-lake": "unesco-1334"}
 LEGACY_ILLUSTRATED = {"machu-picchu", "petra", "taj-mahal", "angkor-wat", "colosseum", "iguazu-falls", "victoria-falls",
                       "grand-canyon", "great-wall", "sagrada-familia", "acropolis", "pyramids-giza", "matterhorn",
                       "torres-del-paine", "ha-long-bay", "eiffel-tower"}
 
 CATEGORIES = {"LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL", "CAVE", "GLACIER", "DESERT",
-              "CANYON", "CAPE"}
+              "CANYON", "CAPE", "RIVER", "LAKE"}
 
 
 # Editorial World Icons expansion: select existing canonical places, never create duplicate entities.
@@ -586,7 +706,57 @@ def parse(line: str):
     return dict(slug=slug, cat=cat, countries=countries, lat=lat, lon=lon, elev=elev, name=name, desc=desc, tr=tr)
 
 
+# Ranked members without a hand-written line get one factual sentence from their published size.
+WATER_FACTS = {
+    "RIVER": {"en": "About {n} km long, counted with its longest headstream.", "pl": "Około {n} km długości, licząc z najdłuższym źródłowym dopływem.",
+              "de": "Rund {n} km lang, mit dem längsten Quellfluss gerechnet.", "es": "Unos {n} km de longitud, contando su afluente de cabecera más largo.",
+              "fr": "Environ {n} km de long, avec son plus long cours supérieur.", "it": "Circa {n} km di lunghezza, contando il ramo sorgentifero più lungo.",
+              "pt": "Cerca de {n} km de extensão, contando o curso superior mais longo."},
+    "NATURAL": {"en": "Natural lake of about {n} km².", "pl": "Naturalne jezioro o powierzchni około {n} km².", "de": "Natürlicher See mit rund {n} km² Fläche.",
+                "es": "Lago natural de unos {n} km².", "fr": "Lac naturel d'environ {n} km².", "it": "Lago naturale di circa {n} km².", "pt": "Lago natural com cerca de {n} km²."},
+    "SALT": {"en": "Salt lake of about {n} km².", "pl": "Słone jezioro o powierzchni około {n} km².", "de": "Salzsee mit rund {n} km² Fläche.",
+             "es": "Lago salado de unos {n} km².", "fr": "Lac salé d'environ {n} km².", "it": "Lago salato di circa {n} km².", "pt": "Lago salgado com cerca de {n} km²."},
+    "VARIABLE": {"en": "Its size changes a lot with the seasons or years; about {n} km² when high.", "pl": "Jego wielkość mocno się zmienia; przy wysokim stanie wody około {n} km².",
+                 "de": "Seine Größe schwankt stark; bei hohem Wasserstand rund {n} km².", "es": "Su tamaño cambia mucho; unos {n} km² con el nivel alto.",
+                 "fr": "Sa taille varie beaucoup ; environ {n} km² en hautes eaux.", "it": "La sua estensione varia molto; circa {n} km² con acque alte.",
+                 "pt": "O seu tamanho varia muito; cerca de {n} km² com o nível alto."},
+    "RESERVOIR": {"en": "Man-made reservoir of about {n} km².", "pl": "Sztuczny zbiornik o powierzchni około {n} km².", "de": "Stausee mit rund {n} km² Fläche.",
+                  "es": "Embalse artificial de unos {n} km².", "fr": "Lac artificiel d'environ {n} km².", "it": "Bacino artificiale di circa {n} km².", "pt": "Albufeira artificial com cerca de {n} km²."},
+}
+THOUSANDS = {"en": ",", "pl": "\u00a0", "de": ".", "es": "\u00a0", "fr": "\u202f", "it": ".", "pt": "\u00a0"}
+
+
+def water_number(value, lang: str) -> str:
+    """4-digit numbers stay unbroken except in English and German, as is usual in the other locales."""
+    return str(value) if value < 10000 and lang not in ("en", "de") else f"{value:,}".replace(",", THOUSANDS[lang])
+
+
+def water_line(slug: str, place: dict) -> str:
+    """A rivers/lakes record as the shared pipe row; every locale is mandatory."""
+    name = place["name"]
+    missing = [lang for lang in LANGS if not name.get(lang)]
+    if missing:
+        raise ValueError(f"{slug}: missing water names for {missing}")
+    translations = ";".join(f"{lang}={name[lang]}" for lang in LANGS[1:])
+    description = water_description(slug, place, "en")
+    return "|".join([slug, place["kind"], ",".join(place["countries"]), place["lat"], place["lon"], "",
+                     name["en"], description, translations])
+
+
+def water_description(slug: str, place: dict, lang: str) -> str:
+    text = place.get("description", {}).get(lang)
+    if text:
+        return text
+    size = place.get("km") if place["kind"] == "RIVER" else place.get("km2")
+    if not size:
+        raise ValueError(f"{slug}: a place without a hand-written description needs a size")
+    fact = WATER_FACTS["RIVER" if place["kind"] == "RIVER" else place["water"]][lang]
+    return fact.format(n=water_number(size, lang))
+
+
 def main():
+    water = json.loads((ROOT / "scripts/data/water-sets.json").read_text(encoding="utf8"))
+    water_places = water["places"]
     overrides = json.loads((ROOT / "scripts/data/curated-nature-sets-i18n.json").read_text(encoding="utf8"))
     sets_dir = CAT / "sets"
     sets_dir.mkdir(parents=True, exist_ok=True)
@@ -595,7 +765,11 @@ def main():
     places = {}  # slug -> record (names/descriptions are global per slug)
     manifest = []
     for stem, code, title, description in SETS:
-        rows = [parse(line) for line in DATA[stem]]
+        if stem in water["sets"]:
+            # A place another set already owns (Lake Titicaca, the Dead Sea) keeps that one record.
+            rows = [places.get(slug) or parse(water_line(slug, water_places[slug])) for slug in water["sets"][stem]]
+        else:
+            rows = [parse(line) for line in DATA[stem]]
         lines = ["slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key"]
         seen = set()
         for rank, r in enumerate(rows, start=1):
@@ -612,7 +786,8 @@ def main():
                 places[r["slug"]] = r
             lines.append("\t".join([r["slug"], str(rank), r["cat"], r["countries"].replace(",", "|"),
                                     r["lat"], r["lon"], r["elev"],
-                                    f"sight-{r['slug']}" if r["slug"] in LEGACY_ILLUSTRATED else ""]))
+                                    UNESCO_ILLUSTRATED.get(r["slug"]) or (
+                                        f"sight-{r['slug']}" if r["slug"] in LEGACY_ILLUSTRATED else "")]))
         (sets_dir / f"{stem}.tsv").write_text("\n".join(lines) + "\n", encoding="utf8")
         manifest.append({
             "code": code,
@@ -672,6 +847,8 @@ def main():
                 )
             out.append(f"{slug}.name={name}")
             desc = ov.get("description", {}).get(lang) or (r["desc"] if lang == "en" else None)
+            if not desc and slug in water_places:
+                desc = water_description(slug, water_places[slug], lang)
             if not desc:
                 raise ValueError(f"Missing {lang} description for {slug}")
             out.append(f"{slug}.description={desc}")

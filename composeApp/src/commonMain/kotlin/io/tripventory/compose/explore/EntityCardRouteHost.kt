@@ -76,6 +76,7 @@ internal fun EntityCardRouteContent(
         )
     } else {
         androidx.compose.runtime.key(accountNamespace, card.entityId) {
+            var entityId by remember { mutableStateOf(card.entityId) }
             var countryUnavailable by remember { mutableStateOf(false) }
             var visitRevision by remember { mutableStateOf(0) }
             val backLabel = when {
@@ -110,7 +111,8 @@ internal fun EntityCardRouteContent(
                 airportCollector = airportCollector,
                 offlineOutbox = offlineOutbox,
                 accountNamespace = accountNamespace,
-                entityId = card.entityId,
+                entityId = entityId,
+                onReplaced = { entityId = it },
                 focusBackOnArrival = card.fromFlightRecords && expandedLayout,
                 focusChecklist = card.focusChecklist,
                 focusVisitId = card.focusVisitId,
@@ -125,7 +127,7 @@ internal fun EntityCardRouteContent(
                 backLabel = backLabel,
                 onBack = onBack,
                 onOpenEntity = { id ->
-                    if (id != card.entityId) {
+                    if (id != entityId) {
                         setBrowseMemory.openMember(card.entityId, id)
                         navigate(card.copy(entityId = id))
                     }

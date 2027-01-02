@@ -83,7 +83,7 @@ internal object ApprovedSightScoreSeeds {
     /** The external ID is authoritative; only an audited identity link may point it at a different UUID. */
     fun publicationTargets(links: List<UnescoCuratedLink>, source: List<Entry> = entries): List<PublicationTarget> {
         val curatedByRef = links.associate { link ->
-            link.unescoRef to CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:${link.slug}")
+            link.unescoRef to CuratedSightCatalogLoader.sightId(link.slug)
         }
         val targets = source.mapNotNull { entry ->
             val binding = entry.binding ?: return@mapNotNull null
@@ -118,7 +118,7 @@ internal object ApprovedSightScoreSeeds {
                     require(previewIdPattern.matches(key))
                     Binding(
                         "TRIPVENTORY_CURATED_SIGHT", key,
-                        CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$key"),
+                        CuratedSightCatalogLoader.sightId(key),
                     )
                 }
                 "unesco" -> {

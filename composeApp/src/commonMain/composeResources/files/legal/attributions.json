@@ -23,7 +23,8 @@
       "shownIn": [
         "composeApp i18n app.geo_credit (footer)",
         "README GeoNames attribution section",
-        "docs/data/GEONAMES.md"
+        "docs/data/GEONAMES.md",
+        "Offline atlas (docs/architecture/OFFLINE_ATLAS.md)"
       ]
     },
     {
@@ -35,7 +36,8 @@
       "attribution": "OurAirports (David Megginson)",
       "shownIn": [
         "Airport catalogue imported at demo/startup (no in-app footer yet)",
-        "docs/data/AIRPORT_INTELLIGENCE_SOURCES.md"
+        "docs/data/AIRPORT_INTELLIGENCE_SOURCES.md",
+        "Offline atlas (docs/architecture/OFFLINE_ATLAS.md)"
       ]
     },
     {
@@ -142,7 +144,8 @@
       "attribution": "Natural Earth",
       "shownIn": [
         "README visited-countries map note",
-        "Offline simplified political boundaries in the country map"
+        "Offline simplified political boundaries in the country map",
+        "Offline atlas (docs/architecture/OFFLINE_ATLAS.md)"
       ]
     },
     {
@@ -218,6 +221,28 @@
       ]
     },
     {
+      "id": "noaa_etopo",
+      "name": "NOAA ETOPO 2022",
+      "license": "Work of the United States government; citation requested",
+      "licenseUrl": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+      "sourceUrl": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+      "attribution": "NOAA National Centers for Environmental Information, ETOPO 2022, doi:10.25921/fd45-gt74",
+      "shownIn": [
+        "Offline atlas (docs/architecture/OFFLINE_ATLAS.md)"
+      ]
+    },
+    {
+      "id": "hydroatlas",
+      "name": "HydroATLAS / RiverATLAS v1.0",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://www.hydrosheds.org/hydroatlas",
+      "attribution": "Linke et al. (2019), HydroATLAS v1.0, doi:10.1038/s41597-019-0300-6; river network: Lehner and Grill (2013); discharge: WaterGAP v2.2, Döll et al. (2003). Selected, smoothed and turned into river widths.",
+      "shownIn": [
+        "Offline atlas (docs/architecture/OFFLINE_ATLAS.md)"
+      ]
+    },
+    {
       "id": "nasa_earth_observatory",
       "name": "NASA Blue Marble Next Generation (July 2004) and Black Marble 2016",
       "license": "NASA images and media usage guidelines: generally not subject to copyright in the United States; credit required, no endorsement implied",
@@ -226,7 +251,8 @@
       "attribution": "NASA Earth Observatory (Reto Stöckli; Joshua Stevens, Suomi NPP VIIRS data from Miguel Román, NASA GSFC)",
       "shownIn": [
         "Satellite and city-lights styles of the 3D globe",
-        "docs/architecture/GLOBE_RENDERING_ENGINE.md"
+        "docs/architecture/GLOBE_RENDERING_ENGINE.md",
+        "Offline atlas (docs/architecture/OFFLINE_ATLAS.md)"
       ]
     }
   ],

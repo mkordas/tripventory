@@ -15,6 +15,19 @@ import kotlin.test.assertTrue
 
 class ExploreStateTest : FunSpec({
 
+    test("beenIds lists visited places without removed visits and wishes") {
+        val visit = PlaceEvidence(
+            evidenceId = "e", placeId = "nile", precision = EvidencePrecision.EXACT_DAY,
+            startDate = LocalDate(2024, 5, 1), endDate = LocalDate(2024, 5, 1),
+        )
+        val state = ExploreState(
+            footprintBeenIds = setOf("thames", "vistula"),
+            evidencesByPlace = mapOf("nile" to listOf(visit), "vistula" to listOf(visit.copy(evidenceId = "f", placeId = "vistula", active = false))),
+            wantEpisodesByPlace = mapOf("amazon" to listOf(WantEpisode("w", "amazon", wantedOn = LocalDate(2026, 6, 10)))),
+        )
+        assertEquals(setOf("thames", "nile"), state.beenIds)
+    }
+
     test("historical import after Want does NOT fulfil the Want and projects GO_AGAIN") {
         // User tapped Want on 2026-06-10, then later imported a historical visit from 2024-05-01.
         val state = ExploreState(

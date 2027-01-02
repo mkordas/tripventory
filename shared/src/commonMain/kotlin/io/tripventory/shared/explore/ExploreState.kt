@@ -201,6 +201,11 @@ data class ExploreState(
         }
     }
 
+    /** Every place the traveller has been to. */
+    val beenIds: Set<String> by lazy {
+        (footprintSnapshot + evidenceSnapshot.keys).filterTo(LinkedHashSet()) { project(it).isBeen }
+    }
+
     /** Fast derived [InkState] lookup in O(1) without per-call allocations. */
     fun inkStateOf(placeId: String): InkState = inkStateCache[placeId] ?: InkState.GHOST
 

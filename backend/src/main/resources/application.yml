@@ -34,6 +34,17 @@ management:
     health:
       probes:
         enabled: true
+      group:
+        readiness:
+          include: readinessState,catalogueIdentityReceipt
+        "[catalogueIdentity]":
+          include: catalogueIdentityReceipt
+          show-components: never
+          show-details: never
+        "[catalogueIdentitySteady]":
+          include: catalogueIdentitySteadyReceipt
+          show-components: never
+          show-details: never
 logging:
   pattern:
     level: "%5p [requestId:%X{requestId}]"

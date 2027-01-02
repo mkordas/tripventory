@@ -7,6 +7,7 @@ import io.tripventory.shared.domain.UnescoPinCategory
 import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import org.springframework.jdbc.core.JdbcTemplate
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
@@ -96,7 +97,7 @@ class CollectionService(
                 ELSE 'UNCHANGED'
             END
             """.trimIndent(),
-            String::class.java, collectionId, userId, geoEntityId, UUID.randomUUID()
+            String::class.java, collectionId, userId, CuratedSightCatalogLoader.currentId(geoEntityId), UUID.randomUUID()
         )
         when (outcome) {
             "NO_COLLECTION" -> throw NotFoundException("Collection was not found")
@@ -112,7 +113,7 @@ class CollectionService(
             """UPDATE collection_member cm SET removed_at = now()
                  FROM collection c WHERE cm.collection_id = c.id AND c.id = ? AND c.owner_user_id = ?
                    AND cm.geo_entity_id = ? AND cm.removed_at IS NULL""".trimIndent(),
-            collectionId, userId, geoEntityId
+            collectionId, userId, CuratedSightCatalogLoader.currentId(geoEntityId)
         )
         if (updated == 0) throw NotFoundException("Active collection member was not found")
         jdbc.update("UPDATE collection SET row_version = row_version + 1 WHERE id = ?", collectionId)

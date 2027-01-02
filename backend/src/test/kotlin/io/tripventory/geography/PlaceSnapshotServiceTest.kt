@@ -220,7 +220,7 @@ class PlaceSnapshotServiceTest {
                     isRoadlessIsland = false,
                     unescoRef = "303",
                     withinCityBoundaryParentId = null,
-                    worldSetCodes = listOf("WORLD_WATERFALLS_CAVES_DESERTS"),
+                    worldSetCodes = listOf("WORLD_WATERFALLS"),
                     parentCountries = listOf(brazil, argentina)
                 ),
                 AttractionSnapshotRow(

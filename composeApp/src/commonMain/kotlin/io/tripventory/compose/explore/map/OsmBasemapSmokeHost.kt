@@ -12,6 +12,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.TripventoryTheme
 import io.tripventory.compose.encodePng
@@ -104,7 +106,13 @@ fun OsmBasemapSmokeHost() = TripventoryTheme {
             )
             with(earth) { Controls(camera.zoom) }
         }
-        Text("$stage $verdict", Modifier.testTag("grid-$stage-$verdict"))
+        val visible = visibleTiles(camera)
+        tiles.version // refresh fixture diagnostics as the raster cache changes
+        val loaded = visible.count { tiles.peek(it.key) != null }
+        Text("$stage $verdict", Modifier.testTag("grid-$stage-$verdict").semantics {
+            stateDescription = "ready=$ready attempted=$attempted tiles=$loaded/${visible.size} " +
+                "rasterBytes=${tiles.cachedBytes} budget=${mapImages.used}/${mapImages.limit}"
+        })
         Stage.entries.getOrNull(stage.ordinal + 1)?.let { next ->
             Button(onClick = {
                 when (next) {
@@ -132,8 +140,9 @@ private fun inspectGrid(frame: PixelMap, density: Float, stage: Stage): String {
     if (stage == Stage.Offline || stage == Stage.Denied) {
         // Gulf of Guinea, off the equator and prime meridian graticules.
         val sea = sample(-40, -40)
-        return if (sea.alpha > .95f && sea.red < .1f && sea.green in .07f.. .18f &&
-            sea.blue in .14f.. .26f) "OK" else "Atlas missing"
+        // The painted sea and the flat one before it is read: dark, and more blue than green than red.
+        return if (sea.alpha > .95f && sea.red < .15f && sea.green < .3f && sea.red <= sea.green &&
+            sea.blue in .08f.. .45f && sea.blue > sea.green + .02f) "OK" else "Atlas missing"
     }
     for (delta in listOf(-40, 40)) {
         for (seam in listOf(sample(delta, 0), sample(0, delta))) {

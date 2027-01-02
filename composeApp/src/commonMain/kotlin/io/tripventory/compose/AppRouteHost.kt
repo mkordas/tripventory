@@ -977,6 +977,9 @@ internal fun AppRouteHost(
                                 }
                             }
             }
+                            val showCaptureDock = chrome.showCaptureDock && (!isFirstRunOverview || hasSyncConflicts)
+                            val pendingInset = if (chrome.showBottomNavigation || showCaptureDock) 0.dp else safeInsets.calculateBottomPadding()
+                            OfflineCopyPending(offlineCopyStatus, Modifier.align(Alignment.BottomCenter).padding(bottom = pendingInset).padding(12.dp))
                         }
                         if (chrome.showCaptureDock && (!isFirstRunOverview || hasSyncConflicts)) {
                             GlobalCaptureDock(

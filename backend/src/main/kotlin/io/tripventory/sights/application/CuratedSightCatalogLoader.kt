@@ -1,5 +1,6 @@
 package io.tripventory.sights.application
 
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.resources.Utf8Properties
 import org.springframework.stereotype.Component
 import tools.jackson.module.kotlin.jacksonObjectMapper
@@ -65,6 +66,18 @@ class CuratedSightCatalogLoader {
         private val TSV_HEADER = listOf(
             "slug", "rank", "category", "countries", "latitude", "longitude", "elevation_m", "illustration_key"
         )
+
+        /** The one id of a curated place. A place that is a UNESCO property listed in `unesco-primary.tsv` has the id of that record. */
+        fun sightId(slug: String): UUID =
+            UnescoCatalogLoader.primaryRefsBySlug[slug]?.let(UnescoCatalogLoader::entityId) ?: deterministicUuid("TRIPVENTORY_SIGHT:$slug")
+
+        /** Ids such a place had before, each with the id that stays. Older apps and waiting offline changes still use them. */
+        val replacedIds: Map<UUID, UUID> by lazy {
+            UnescoCatalogLoader.primaryRefsBySlug.entries.associate { (slug, ref) -> deterministicUuid("TRIPVENTORY_SIGHT:$slug") to UnescoCatalogLoader.entityId(ref) }
+        }
+
+        /** The id a place has today. */
+        fun currentId(id: UUID): UUID = replacedIds[id] ?: id
 
         fun deterministicUuid(seed: String): UUID {
             val bytes = MessageDigest.getInstance("MD5").digest(seed.toByteArray(StandardCharsets.UTF_8))
@@ -178,7 +191,7 @@ class CuratedSightCatalogLoader {
             ) { "Bad or duplicate ISO-3166-1 alpha-3 countries for '$slug'" }
             val allowedCategories = setOf(
                 "LANDMARK", "PARK", "ISLAND", "PEAK", "VOLCANO", "WATERFALL",
-                "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE"
+                "CAVE", "GLACIER", "DESERT", "CANYON", "CAPE", "RIVER", "LAKE"
             )
             require(cols[2] in allowedCategories) { "Unsupported category '${cols[2]}' for '$slug'" }
             val latitude = cols[4].toDouble()
@@ -218,7 +231,7 @@ class CuratedSightCatalogLoader {
 
             CuratedSightDefinition(
                 slug = slug,
-                geoEntityId = deterministicUuid("TRIPVENTORY_SIGHT:$slug"),
+                geoEntityId = sightId(slug),
                 catalogEntryId = deterministicUuid("TRIPVENTORY_SIGHT_ENTRY:$code:$slug"),
                 rank = rank,
                 categoryCode = cols[2],

@@ -217,7 +217,7 @@ class ExploreStatsTest : FunSpec({
             prominence = 5,
             countries = listOf("ZMB", "ZWE"),
             continents = listOf("AF", "AS"),
-            sets = listOf("WORLD_ICONS_250", "WORLD_WATERFALLS_CAVES_DESERTS"),
+            sets = listOf("WORLD_ICONS_250", "WORLD_WATERFALLS"),
         )
         val equalRarity = place(
             id = "p-eq",
@@ -252,7 +252,7 @@ class ExploreStatsTest : FunSpec({
         // Same rarity -> lower prominence wins.
         assertEquals("p-tb", ledger.rarestInked?.id)
         // Multi-set place counts in both sets and both continents, once in totals.
-        assertEquals(1, ledger.bySet.first { it.code == "WORLD_WATERFALLS_CAVES_DESERTS" }.inked)
+        assertEquals(1, ledger.bySet.first { it.code == "WORLD_WATERFALLS" }.inked)
         assertEquals(2, ledger.bySet.first { it.code == "WORLD_ICONS_250" }.inked)
         assertEquals(2, ledger.byContinent.first { it.code == "AF" }.inked)
         assertEquals(1, ledger.byContinent.first { it.code == "AS" }.inked)

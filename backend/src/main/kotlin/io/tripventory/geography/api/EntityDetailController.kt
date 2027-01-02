@@ -1,5 +1,6 @@
 package io.tripventory.geography.api
 
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.infrastructure.jdbc.JdbcEntityDetailRepository
 import io.tripventory.geography.infrastructure.jdbc.JdbcMemoryHuntRepository
@@ -28,7 +29,9 @@ class EntityDetailController(
     fun get(
         @PathVariable id: UUID,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ): EntityDetailDto = details.find(currentUser.requireUserId(), id, LanguagePreferences.fromAcceptLanguage(acceptLanguage))
+    ): EntityDetailDto = details.find(currentUser.requireUserId(), CuratedSightCatalogLoader.currentId(id), LanguagePreferences.fromAcceptLanguage(acceptLanguage))
+        // Older apps refuse an answer about another id than they asked for. Newer ones go on with the id that replaced it.
+        ?.let { place -> if (place.id == id.toString()) place else place.copy(id = id.toString(), replacedBy = place.id) }
         ?: throw NotFoundException("Place not found")
 
     /** `GET /api/v1/entities/{id}/memory-hunt`: user-invoked, read-only (TV-353). 404 unless the place is a collected country or OD-11 city. */

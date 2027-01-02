@@ -10,6 +10,9 @@ from pathlib import Path
 REPO = "mkordas/tripventory"
 ORIGIN = "https://tripventory-test-424715901681.europe-west3.run.app"
 REQUIRED = {"web-e2e-revision", "web-e2e-backend-jar", "web-e2e-wasm-dist"}
+CATALOGUE_MARKER = "deploy/test/catalogue-identity-cutover.txt"
+CATALOGUE_BLOB = "22762341e595faac1494aeddfe9346aa28533f99"
+CUTOVER_WORKFLOW = f"{REPO}/.github/workflows/hourly.yml@refs/heads/main"
 
 
 def sha(value):
@@ -94,9 +97,81 @@ def validate(target, run_id, deployed, get=api):
         raise ValueError("Refusing to roll production back or cross divergent history")
 
 
+def catalogue_aware(target, get=api):
+    """Exact revision-owned marker, not a moving branch or guessed commit date."""
+    target = sha(target)
+    directory = get(f"contents/deploy/test?ref={target}")
+    if not isinstance(directory, list):
+        raise ValueError("Unexpected deployment marker listing")
+    matches = [item for item in directory if item.get("name") == CATALOGUE_MARKER.rsplit("/", 1)[-1]]
+    if not matches:
+        return False
+    if (len(matches) != 1 or matches[0].get("type") != "file" or matches[0].get("path") != CATALOGUE_MARKER
+            or matches[0].get("sha") != CATALOGUE_BLOB):
+        raise ValueError("Unexpected catalogue compatibility marker")
+    return True
+
+
+def live_catalogue_receipt():
+    try:
+        raw = subprocess.check_output(
+            ["curl", "-fsS", "--max-time", "15", "--max-filesize", "1024",
+             f"{ORIGIN}/actuator/health/catalogueIdentitySteady"], text=True
+        )
+        return json.loads(raw) == {"status": "UP"}
+    except (subprocess.CalledProcessError, ValueError):
+        return False
+
+
+def ordinary_catalogue_allowed(target, deployed, get=api, receipt=live_catalogue_receipt, live=live_revision):
+    """Once the cutover lands on main, even old green fallback images are held.
+
+    The protected one-shot workflow, not the hourly selector, crosses the first
+    irreversible boundary. A missing receipt never authorizes old binaries.
+    """
+    main = sha(get("commits/main")["sha"])
+    target_aware = catalogue_aware(target, get)
+    deployed_aware = catalogue_aware(deployed, get)
+    main_aware = catalogue_aware(main, get)
+    if not (target_aware or deployed_aware or main_aware):
+        return True  # pre-cutover historic behavior
+    return main_aware and target_aware and deployed_aware and receipt() and live() == deployed
+
+
+def require_cutover_invocation(env):
+    if (env.get("GITHUB_REPOSITORY") != REPO or env.get("GITHUB_REF") != "refs/heads/main"
+            or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or env.get("GITHUB_WORKFLOW_REF") != CUTOVER_WORKFLOW
+            or env.get("CUTOVER") not in ("check", "activate") or env.get("URL") != ORIGIN):
+        raise ValueError("Explicit protected catalogue cutover invocation required")
+
+
+def validate_cutover(target, run_id, deployed, get=api):
+    # Ordinary green CI and monotonic ancestry still apply; only the exact
+    # compatible main workflow can cross the initial receipt boundary.
+    validate(target, run_id, deployed, get)
+    if not has_artifacts(int(run_id), get):
+        raise ValueError("Exact cutover CI artifacts unavailable")
+    if not catalogue_aware(target, get):
+        raise ValueError("Cutover target lacks exact compatibility marker")
+
+
 def main():
     if os.environ.get("GITHUB_REPOSITORY") != REPO:
         raise ValueError("Unexpected deployment repository")
+    if sys.argv[1:] == ["select-cutover"]:
+        require_cutover_invocation(os.environ)
+        result = select_green()
+        if result is None:
+            raise ValueError("No recent deployable green main CI found")
+        target, run_id = result
+        live = live_revision()
+        if live_catalogue_receipt():
+            raise ValueError("The cutover is already complete")
+        validate_cutover(target, run_id, live)
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as out:
+            out.write(f"run_id={run_id}\ntarget_sha={target}\n")
+        print(f"Selected green main revision {target} from CI {run_id} for the cutover")
+        return
     if sys.argv[1:] == ["select"]:
         result = select_green()
         if result is None:
@@ -104,6 +179,9 @@ def main():
             return
         target, run_id = result
         live = live_revision()
+        if not ordinary_catalogue_allowed(target, live):
+            print("Catalogue cutover pending or unverified; ordinary deployment held")
+            return
         if live == target:
             print(f"{target} already deployed")
             return
@@ -114,9 +192,15 @@ def main():
     elif len(sys.argv) == 4 and sys.argv[1] == "validate":
         if os.environ.get("URL") != ORIGIN:
             raise ValueError("Unexpected deployment origin")
-        validate(sys.argv[2], sys.argv[3], live_revision())
+        deployed = live_revision()
+        validate(sys.argv[2], sys.argv[3], deployed)
+        if not ordinary_catalogue_allowed(sys.argv[2], deployed):
+            raise ValueError("Catalogue receipt is not verified; ordinary deployment refused")
+    elif len(sys.argv) == 4 and sys.argv[1] == "validate-cutover":
+        require_cutover_invocation(os.environ)
+        validate_cutover(sys.argv[2], sys.argv[3], live_revision())
     else:
-        raise ValueError("use select or validate <sha> <run-id>")
+        raise ValueError("use select, select-cutover, validate <sha> <run-id>, or protected validate-cutover <sha> <run-id>")
 
 
 if __name__ == "__main__":

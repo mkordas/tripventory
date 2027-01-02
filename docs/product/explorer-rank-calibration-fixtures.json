@@ -581,9 +581,9 @@
       "waterfallsCavesDeserts": 45,
       "islandsAndNatureUnion": 179,
       "overlapIconsAndNature": 128,
-      "curatedToUnescoMappings": 100,
-      "curatedMappedInIcons": 99,
-      "curatedMappedInNature": 26,
+      "curatedToUnescoMappings": 105,
+      "curatedMappedInIcons": 102,
+      "curatedMappedInNature": 28,
       "unescoTotal": 1273,
       "unescoByKind": {
         "NATURAL": 240,
@@ -2509,17 +2509,17 @@
             "tp": 200
           },
           "unesco": {
-            "collected": 224,
+            "collected": 225,
             "highest": "EPIC",
             "tp": 500
           },
           "islands_nature": {
-            "collected": 50,
+            "collected": 51,
             "highest": "EPIC",
             "tp": 500
           },
           "world_icons": {
-            "collected": 138,
+            "collected": 139,
             "highest": "EPIC",
             "tp": 500
           },
@@ -2529,7 +2529,7 @@
             "tp": 300
           },
           "echoes_of_civilization": {
-            "collected": 153,
+            "collected": 154,
             "highest": "EPIC",
             "tp": 300
           }
@@ -2543,12 +2543,12 @@
           "airportsRarePlus": 0,
           "aircraftTypes": 0,
           "aircraftRarePlus": 0,
-          "unescoTotal": 224,
-          "unescoCultural": 153,
+          "unescoTotal": 225,
+          "unescoCultural": 154,
           "unescoNatural": 55,
           "unescoMixed": 16,
-          "worldIcons": 138,
-          "islandsAndNature": 50
+          "worldIcons": 139,
+          "islandsAndNature": 51
         },
         "countryTierCounts": {
           "COMMON": 42,
@@ -2754,7 +2754,7 @@
             "tp": 200
           },
           "unesco": {
-            "collected": 19,
+            "collected": 20,
             "highest": "UNCOMMON",
             "tp": 75
           },
@@ -2778,9 +2778,9 @@
           "airportsRarePlus": 26,
           "aircraftTypes": 16,
           "aircraftRarePlus": 5,
-          "unescoTotal": 19,
+          "unescoTotal": 20,
           "unescoCultural": 15,
-          "unescoNatural": 3,
+          "unescoNatural": 4,
           "unescoMixed": 1,
           "worldIcons": 15,
           "islandsAndNature": 20
@@ -4297,22 +4297,22 @@
             "tp": 500
           },
           "unesco": {
-            "collected": 205,
+            "collected": 206,
             "highest": "EPIC",
             "tp": 500
           },
           "islands_nature": {
-            "collected": 50,
+            "collected": 51,
             "highest": "EPIC",
             "tp": 500
           },
           "world_icons": {
-            "collected": 142,
+            "collected": 143,
             "highest": "EPIC",
             "tp": 500
           },
           "echoes_of_civilization": {
-            "collected": 158,
+            "collected": 159,
             "highest": "EPIC",
             "tp": 300
           }
@@ -4326,12 +4326,12 @@
           "airportsRarePlus": 90,
           "aircraftTypes": 42,
           "aircraftRarePlus": 18,
-          "unescoTotal": 205,
-          "unescoCultural": 158,
+          "unescoTotal": 206,
+          "unescoCultural": 159,
           "unescoNatural": 35,
           "unescoMixed": 12,
-          "worldIcons": 142,
-          "islandsAndNature": 50
+          "worldIcons": 143,
+          "islandsAndNature": 51
         },
         "countryTierCounts": {
           "COMMON": 52,
@@ -7858,7 +7858,7 @@
             "tp": 75
           },
           "unesco": {
-            "collected": 102,
+            "collected": 103,
             "highest": "RARE",
             "tp": 200
           },
@@ -7882,8 +7882,8 @@
           "airportsRarePlus": 0,
           "aircraftTypes": 6,
           "aircraftRarePlus": 0,
-          "unescoTotal": 102,
-          "unescoCultural": 78,
+          "unescoTotal": 103,
+          "unescoCultural": 79,
           "unescoNatural": 17,
           "unescoMixed": 7,
           "worldIcons": 69,
@@ -8335,22 +8335,22 @@
             "tp": 25
           },
           "unesco": {
-            "collected": 138,
+            "collected": 139,
             "highest": "RARE",
             "tp": 200
           },
           "islands_nature": {
-            "collected": 12,
+            "collected": 13,
             "highest": "UNCOMMON",
             "tp": 75
           },
           "world_icons": {
-            "collected": 97,
+            "collected": 98,
             "highest": "RARE",
             "tp": 200
           },
           "echoes_of_civilization": {
-            "collected": 103,
+            "collected": 104,
             "highest": "EPIC",
             "tp": 300
           }
@@ -8364,12 +8364,12 @@
           "airportsRarePlus": 0,
           "aircraftTypes": 12,
           "aircraftRarePlus": 2,
-          "unescoTotal": 138,
-          "unescoCultural": 103,
+          "unescoTotal": 139,
+          "unescoCultural": 104,
           "unescoNatural": 25,
           "unescoMixed": 10,
-          "worldIcons": 97,
-          "islandsAndNature": 12
+          "worldIcons": 98,
+          "islandsAndNature": 13
         },
         "countryTierCounts": {
           "COMMON": 48,
@@ -8965,22 +8965,22 @@
             "tp": 25
           },
           "unesco": {
-            "collected": 196,
+            "collected": 197,
             "highest": "EPIC",
             "tp": 500
           },
           "islands_nature": {
-            "collected": 12,
+            "collected": 13,
             "highest": "UNCOMMON",
             "tp": 75
           },
           "world_icons": {
-            "collected": 124,
+            "collected": 125,
             "highest": "EPIC",
             "tp": 500
           },
           "echoes_of_civilization": {
-            "collected": 148,
+            "collected": 149,
             "highest": "EPIC",
             "tp": 300
           }
@@ -8994,12 +8994,12 @@
           "airportsRarePlus": 0,
           "aircraftTypes": 16,
           "aircraftRarePlus": 2,
-          "unescoTotal": 196,
-          "unescoCultural": 148,
+          "unescoTotal": 197,
+          "unescoCultural": 149,
           "unescoNatural": 38,
           "unescoMixed": 10,
-          "worldIcons": 124,
-          "islandsAndNature": 12
+          "worldIcons": 125,
+          "islandsAndNature": 13
         },
         "countryTierCounts": {
           "COMMON": 48,
@@ -9713,22 +9713,22 @@
             "tp": 25
           },
           "unesco": {
-            "collected": 240,
+            "collected": 241,
             "highest": "EPIC",
             "tp": 500
           },
           "islands_nature": {
-            "collected": 22,
+            "collected": 23,
             "highest": "RARE",
             "tp": 200
           },
           "world_icons": {
-            "collected": 140,
+            "collected": 141,
             "highest": "EPIC",
             "tp": 500
           },
           "echoes_of_civilization": {
-            "collected": 182,
+            "collected": 183,
             "highest": "EPIC",
             "tp": 300
           }
@@ -9742,12 +9742,12 @@
           "airportsRarePlus": 0,
           "aircraftTypes": 16,
           "aircraftRarePlus": 2,
-          "unescoTotal": 240,
-          "unescoCultural": 182,
+          "unescoTotal": 241,
+          "unescoCultural": 183,
           "unescoNatural": 46,
           "unescoMixed": 12,
-          "worldIcons": 140,
-          "islandsAndNature": 22
+          "worldIcons": 141,
+          "islandsAndNature": 23
         },
         "countryTierCounts": {
           "COMMON": 48,
@@ -10472,22 +10472,22 @@
             "tp": 25
           },
           "unesco": {
-            "collected": 241,
+            "collected": 242,
             "highest": "EPIC",
             "tp": 500
           },
           "islands_nature": {
-            "collected": 21,
+            "collected": 22,
             "highest": "RARE",
             "tp": 200
           },
           "world_icons": {
-            "collected": 140,
+            "collected": 141,
             "highest": "EPIC",
             "tp": 500
           },
           "echoes_of_civilization": {
-            "collected": 180,
+            "collected": 181,
             "highest": "EPIC",
             "tp": 300
           }
@@ -10501,12 +10501,12 @@
           "airportsRarePlus": 0,
           "aircraftTypes": 16,
           "aircraftRarePlus": 2,
-          "unescoTotal": 241,
-          "unescoCultural": 180,
+          "unescoTotal": 242,
+          "unescoCultural": 181,
           "unescoNatural": 49,
           "unescoMixed": 12,
-          "worldIcons": 140,
-          "islandsAndNature": 21
+          "worldIcons": 141,
+          "islandsAndNature": 22
         },
         "countryTierCounts": {
           "COMMON": 48,
@@ -11339,7 +11339,7 @@
             "tp": 25
           },
           "unesco": {
-            "collected": 273,
+            "collected": 274,
             "highest": "EPIC",
             "tp": 500
           },
@@ -11359,7 +11359,7 @@
             "tp": 300
           },
           "echoes_of_civilization": {
-            "collected": 205,
+            "collected": 206,
             "highest": "EPIC",
             "tp": 300
           }
@@ -11373,8 +11373,8 @@
           "airportsRarePlus": 0,
           "aircraftTypes": 16,
           "aircraftRarePlus": 2,
-          "unescoTotal": 273,
-          "unescoCultural": 205,
+          "unescoTotal": 274,
+          "unescoCultural": 206,
           "unescoNatural": 56,
           "unescoMixed": 12,
           "worldIcons": 171,
@@ -12214,7 +12214,7 @@
             "tp": 25
           },
           "unesco": {
-            "collected": 150,
+            "collected": 151,
             "highest": "EPIC",
             "tp": 500
           },
@@ -12229,7 +12229,7 @@
             "tp": 500
           },
           "echoes_of_civilization": {
-            "collected": 118,
+            "collected": 119,
             "highest": "EPIC",
             "tp": 300
           }
@@ -12243,8 +12243,8 @@
           "airportsRarePlus": 0,
           "aircraftTypes": 10,
           "aircraftRarePlus": 2,
-          "unescoTotal": 150,
-          "unescoCultural": 118,
+          "unescoTotal": 151,
+          "unescoCultural": 119,
           "unescoNatural": 23,
           "unescoMixed": 9,
           "worldIcons": 153,
@@ -12909,7 +12909,7 @@
             "tp": 75
           },
           "world_icons": {
-            "collected": 68,
+            "collected": 69,
             "highest": "RARE",
             "tp": 200
           },
@@ -12942,7 +12942,7 @@
           "unescoCultural": 403,
           "unescoNatural": 76,
           "unescoMixed": 21,
-          "worldIcons": 68,
+          "worldIcons": 69,
           "islandsAndNature": 14
         },
         "countryTierCounts": {
@@ -15951,22 +15951,22 @@
             "tp": 25
           },
           "unesco": {
-            "collected": 205,
+            "collected": 206,
             "highest": "EPIC",
             "tp": 500
           },
           "islands_nature": {
-            "collected": 50,
+            "collected": 51,
             "highest": "EPIC",
             "tp": 500
           },
           "world_icons": {
-            "collected": 142,
+            "collected": 143,
             "highest": "EPIC",
             "tp": 500
           },
           "echoes_of_civilization": {
-            "collected": 158,
+            "collected": 159,
             "highest": "EPIC",
             "tp": 300
           }
@@ -15980,12 +15980,12 @@
           "airportsRarePlus": 45,
           "aircraftTypes": 16,
           "aircraftRarePlus": 2,
-          "unescoTotal": 205,
-          "unescoCultural": 158,
+          "unescoTotal": 206,
+          "unescoCultural": 159,
           "unescoNatural": 35,
           "unescoMixed": 12,
-          "worldIcons": 142,
-          "islandsAndNature": 50
+          "worldIcons": 143,
+          "islandsAndNature": 51
         },
         "countryTierCounts": {
           "COMMON": 52,
@@ -21629,7 +21629,7 @@
     },
     {
       "id": "long_term_broad_collector",
-      "uniquePlaces": 665,
+      "uniquePlaces": 663,
       "aviationTp": 47945,
       "confirmedContinentLowerBound": 6,
       "demonstratedFinalePaths": {
@@ -21667,11 +21667,11 @@
           "stage": 18
         },
         "sightsOnlyChange": {
-          "tp": 99585,
+          "tp": 99525,
           "stage": 20
         },
         "balanced": {
-          "tp": 74676,
+          "tp": 74616,
           "stage": 20
         }
       }
@@ -22609,7 +22609,7 @@
     },
     {
       "id": "un_193",
-      "uniquePlaces": 356,
+      "uniquePlaces": 355,
       "aviationTp": 2930,
       "confirmedContinentLowerBound": 6,
       "demonstratedFinalePaths": {
@@ -22647,11 +22647,11 @@
           "stage": 17
         },
         "sightsOnlyChange": {
-          "tp": 51300,
+          "tp": 51270,
           "stage": 19
         },
         "balanced": {
-          "tp": 59302,
+          "tp": 59272,
           "stage": 19
         }
       }
@@ -22805,7 +22805,7 @@
     },
     {
       "id": "broad_regular_only",
-      "uniquePlaces": 665,
+      "uniquePlaces": 663,
       "aviationTp": 6635,
       "confirmedContinentLowerBound": 6,
       "demonstratedFinalePaths": {
@@ -22843,18 +22843,18 @@
           "stage": 17
         },
         "sightsOnlyChange": {
-          "tp": 58275,
+          "tp": 58215,
           "stage": 19
         },
         "balanced": {
-          "tp": 64348,
+          "tp": 64288,
           "stage": 20
         }
       }
     },
     {
       "id": "broad_no_aviation",
-      "uniquePlaces": 665,
+      "uniquePlaces": 663,
       "aviationTp": 0,
       "confirmedContinentLowerBound": 6,
       "demonstratedFinalePaths": {
@@ -22892,11 +22892,11 @@
           "stage": 16
         },
         "sightsOnlyChange": {
-          "tp": 51640,
+          "tp": 51580,
           "stage": 19
         },
         "balanced": {
-          "tp": 61940,
+          "tp": 61880,
           "stage": 20
         }
       }
@@ -23001,7 +23001,7 @@
     },
     {
       "id": "broad_no_mythic_or_fleet",
-      "uniquePlaces": 665,
+      "uniquePlaces": 663,
       "aviationTp": 19220,
       "confirmedContinentLowerBound": 6,
       "demonstratedFinalePaths": {
@@ -23039,18 +23039,18 @@
           "stage": 17
         },
         "sightsOnlyChange": {
-          "tp": 70860,
+          "tp": 70800,
           "stage": 20
         },
         "balanced": {
-          "tp": 67495,
+          "tp": 67435,
           "stage": 20
         }
       }
     },
     {
       "id": "broad_without_rare_hubs",
-      "uniquePlaces": 665,
+      "uniquePlaces": 663,
       "aviationTp": 12635,
       "confirmedContinentLowerBound": 6,
       "demonstratedFinalePaths": {
@@ -23088,11 +23088,11 @@
           "stage": 17
         },
         "sightsOnlyChange": {
-          "tp": 64275,
+          "tp": 64215,
           "stage": 20
         },
         "balanced": {
-          "tp": 65848,
+          "tp": 65788,
           "stage": 20
         }
       }

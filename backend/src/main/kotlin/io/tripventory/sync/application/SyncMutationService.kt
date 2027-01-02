@@ -27,6 +27,7 @@ import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
 import io.tripventory.visits.domain.VisitSource
 import org.springframework.jdbc.core.JdbcTemplate
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.JsonNode
@@ -347,7 +348,7 @@ class SyncMutationService(
                     val present = jdbc.queryForObject(
                         """SELECT EXISTS(SELECT 1 FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
                                           WHERE c.id = ? AND c.owner_user_id = ? AND cm.geo_entity_id = ? AND cm.removed_at IS NULL)""".trimIndent(),
-                        Boolean::class.java, c.collectionId, userId, c.geoEntityId
+                        Boolean::class.java, c.collectionId, userId, CuratedSightCatalogLoader.currentId(c.geoEntityId)
                     ) ?: false
                     if (present) collections.removeMember(userId, c.collectionId, c.geoEntityId)
                 }

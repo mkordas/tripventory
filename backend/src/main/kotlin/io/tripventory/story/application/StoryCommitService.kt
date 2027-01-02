@@ -1,5 +1,6 @@
 package io.tripventory.story.application
 
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.aviation.application.FlightActivityRepository
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
@@ -112,7 +113,7 @@ class StoryCommitService(
         fun createVisit(visit: StoryVisitDraftDto, journeyId: UUID?, keyToNodeId: MutableMap<String, UUID>,
                         tripYear: Int? = null): String {
             require(!visit.needsResolution) { "Please resolve or remove this place before saving" }
-            val entityId = visit.geoEntityId?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+            val entityId = visit.geoEntityId?.let { runCatching { CuratedSightCatalogLoader.currentId(UUID.fromString(it)) }.getOrNull() }
                 ?: throw IllegalArgumentException("Please resolve or remove \"${visit.rawMention}\" before saving")
             val authoritativeType = jdbc.query(
                 """SELECT entity_type FROM geo_entity WHERE id = ? AND canonical_entity_id IS NULL

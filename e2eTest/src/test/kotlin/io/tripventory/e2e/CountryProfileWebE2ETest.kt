@@ -63,8 +63,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(entryCheck).hasAttribute("aria-checked", after)
         page.reload()
         assertThat(page.locator("#country-profile-screen")).isVisible()
-        checklist.scrollComposeIntoView(bottomInset = 32.0)
-        checklist.clickCompose()
+        // The reloaded page can still be settling. Click only inside the list, never under the bar above it.
+        checklist.clickComposeInMainList(browserBottomInset = 32.0, minimumStableMillis = 350L)
         assertThat(page.locator("#cp-check-entry-docs")).hasAttribute("aria-checked", after)
 
         page.locator("#cp-open-landing").scrollComposeIntoView(bottomInset = 32.0)

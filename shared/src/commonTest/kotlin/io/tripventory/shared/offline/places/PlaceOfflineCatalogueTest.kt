@@ -192,7 +192,7 @@ class PlaceOfflineCatalogueTest {
                 rarityTier = "UNCOMMON",
                 withinCityBoundaryParentId = null,
                 parentCountryIds = listOf("country-ar", "country-br"),
-                worldSetCodes = listOf("UNESCO_SITES", "WORLD_WATERFALLS_CAVES_DESERTS")
+                worldSetCodes = listOf("UNESCO_SITES", "WORLD_WATERFALLS")
             )
         )
     )

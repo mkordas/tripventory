@@ -527,6 +527,10 @@ def audit(root, as_of):
     unique(mapping, lambda r: r["slug"], "UNESCO_MAP_SLUG")
     unique(mapping, lambda r: r["unesco_ref"], "UNESCO_MAP_REF")
     record("UNESCO_MAP_TARGET", all(r["slug"] in places and r["unesco_ref"] in refs for r in mapping), "Orphaned UNESCO mapping")
+    primary = tsv(cat / "sets/unesco-primary.tsv")
+    unique(mapping + primary, lambda r: r["slug"], "UNESCO_PRIMARY_SLUG")
+    unique(mapping + primary, lambda r: r["unesco_ref"], "UNESCO_PRIMARY_REF")
+    record("UNESCO_PRIMARY_TARGET", all(r["slug"] in places and r["unesco_ref"] in refs for r in primary), "Orphaned primary UNESCO place")
     metrics.update(unesco_sites=len(refs), unesco_components=len(components), unesco_curated_links=len(mapping))
     record("UNESCO_LICENSE_REVIEW", False, "Verify deployed UNESCO attribution, change notice and ShareAlike for each distribution surface", review=True)
 

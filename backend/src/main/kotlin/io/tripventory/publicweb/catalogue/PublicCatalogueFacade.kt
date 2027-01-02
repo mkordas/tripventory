@@ -442,7 +442,13 @@ class PublicCatalogueFacade(
             "WORLD_ISLANDS" to "/catalogue/sets/islands.tsv",
             "WORLD_NATIONAL_PARKS" to "/catalogue/sets/national-parks.tsv",
             "WORLD_PEAKS_VOLCANOES" to "/catalogue/sets/peaks-volcanoes.tsv",
-            "WORLD_WATERFALLS_CAVES_DESERTS" to "/catalogue/sets/waterfalls-caves-deserts.tsv",
+            "WORLD_WATERFALLS" to "/catalogue/sets/waterfalls.tsv",
+            "WORLD_CAVES" to "/catalogue/sets/caves.tsv",
+            "WORLD_DESERTS" to "/catalogue/sets/deserts.tsv",
+            "WORLD_RIVERS_LONGEST_100" to "/catalogue/sets/rivers-longest-100.tsv",
+            "WORLD_RIVERS_BEAUTIFUL" to "/catalogue/sets/rivers-beautiful.tsv",
+            "WORLD_LAKES_LARGEST_100" to "/catalogue/sets/lakes-largest-100.tsv",
+            "WORLD_LAKES_BEAUTIFUL" to "/catalogue/sets/lakes-beautiful.tsv",
         )
         for ((setCode, path) in setFiles) {
             readTsvRows(path).forEach { row ->

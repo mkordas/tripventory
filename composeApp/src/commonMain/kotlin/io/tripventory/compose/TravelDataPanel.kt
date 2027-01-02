@@ -747,7 +747,8 @@ private fun CollectionChoice(
     val strings = LocalUiStrings.current
     val title = when (val code = collection.systemCode) {
         "WORLD_UNESCO", "WORLD_ICONS_250", "TOP_1000_SIGHTS", "WORLD_ISLANDS",
-        "WORLD_NATIONAL_PARKS", "WORLD_PEAKS_VOLCANOES", "WORLD_WATERFALLS_CAVES_DESERTS" -> setDisplayName(code)
+        "WORLD_NATIONAL_PARKS", "WORLD_PEAKS_VOLCANOES", "WORLD_WATERFALLS", "WORLD_CAVES", "WORLD_DESERTS",
+        "WORLD_RIVERS_LONGEST_100", "WORLD_RIVERS_BEAUTIFUL", "WORLD_LAKES_LARGEST_100", "WORLD_LAKES_BEAUTIFUL" -> setDisplayName(code)
         else -> collection.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: collection.name
     }
     val tint = MaterialTheme.colorScheme.primary

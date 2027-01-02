@@ -70,6 +70,8 @@ import io.tripventory.compose.icons.CollectibleEmblems
 import androidx.compose.ui.graphics.Brush
 import io.tripventory.compose.explore.ExploreStoreSnapshot
 import io.tripventory.compose.explore.SetMemberFilter
+import io.tripventory.compose.explore.WATER_SET_CODES
+import io.tripventory.compose.explore.WaterVisitInfo
 import io.tripventory.compose.explore.setDisplayName
 import io.tripventory.compose.explore.setEmblemCategory
 import io.tripventory.compose.icons.CollectibleCategory
@@ -202,6 +204,7 @@ internal fun StampAlbumPage(
             kindLabel = kindLabel,
             milestoneLabel = milestoneLabel,
         )
+        if (scope.kind == AlbumScopeKind.SET && scope.normalizedCode in WATER_SET_CODES) WaterVisitInfo()
 
         if (action == AlbumAction.SHARE) {
             StampAlbumSharePanel(

@@ -1,0 +1,18 @@
+slug	rank	category	countries	latitude	longitude	elevation_m	illustration_key
+sahara	1	DESERT	DZA|EGY|LBY|MAR|MRT|MLI|NER|TCD|SDN|TUN|ESH	23.4162	25.6628		
+namib	2	DESERT	AGO|NAM|ZAF	-24.7	15.2		
+atacama	3	DESERT	CHL	-24.5	-69.25	2400	
+gobi	4	DESERT	MNG|CHN	42.5	105.0		
+kalahari	5	DESERT	BWA|NAM|ZAF	-23.0	22.0		
+arabian-rub-al-khali	6	DESERT	SAU|OMN|ARE|YEM	20.0	51.0		
+thar	7	DESERT	IND|PAK	27.0	71.0		
+taklamakan	8	DESERT	CHN	38.5	83.5		
+mojave	9	DESERT	USA	35.0	-115.5		
+death-valley	10	DESERT	USA	36.2298	-116.7674	-86	
+sonoran	11	DESERT	USA|MEX	32.5	-112.0		
+great-victoria-desert	12	DESERT	AUS	-29.5	127.0		
+wahiba-sands	13	DESERT	OMN	22.0	58.8		
+white-desert	14	DESERT	EGY	27.3	28.1		
+danakil	15	DESERT	ETH	14.2417	40.3	-125	
+antarctic-polar-desert	16	DESERT	ATA	-82.0	0.0		
+sossusvlei	17	DESERT	NAM	-24.7333	15.4667		

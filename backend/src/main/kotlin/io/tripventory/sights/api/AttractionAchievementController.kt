@@ -1,5 +1,6 @@
 package io.tripventory.sights.api
 
+import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.sights.application.AttractionAchievementService
@@ -27,7 +28,7 @@ class AttractionAchievementController(
     fun list(
         @PathVariable parentId: UUID,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
-    ) = achievements.list(currentUser.requireUserId(), parentId, LanguagePreferences.fromAcceptLanguage(acceptLanguage).baseTag)
+    ) = achievements.list(currentUser.requireUserId(), CuratedSightCatalogLoader.currentId(parentId), LanguagePreferences.fromAcceptLanguage(acceptLanguage).baseTag)
 
     @PutMapping("/{slug}/confirmation")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -35,10 +36,10 @@ class AttractionAchievementController(
         @PathVariable parentId: UUID,
         @PathVariable slug: String,
         @RequestBody observation: AchievementObservation,
-    ) = achievements.confirm(currentUser.requireUserId(), AttractionAchievementKey(parentId, slug), observation)
+    ) = achievements.confirm(currentUser.requireUserId(), AttractionAchievementKey(CuratedSightCatalogLoader.currentId(parentId), slug), observation)
 
     @DeleteMapping("/{slug}/confirmation")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun revoke(@PathVariable parentId: UUID, @PathVariable slug: String) =
-        achievements.revoke(currentUser.requireUserId(), AttractionAchievementKey(parentId, slug))
+        achievements.revoke(currentUser.requireUserId(), AttractionAchievementKey(CuratedSightCatalogLoader.currentId(parentId), slug))
 }

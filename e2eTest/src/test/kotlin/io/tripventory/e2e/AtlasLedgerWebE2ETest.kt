@@ -101,13 +101,16 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         val top = kotlin.math.ceil(box.y).toInt().coerceIn(0, image.height)
         val right = kotlin.math.floor(box.x + box.width).toInt().coerceIn(0, image.width)
         val bottom = kotlin.math.floor(box.y + box.height).toInt().coerceIn(0, image.height)
+        // A pin has a few grey points too, so land has to cover a real part of the map.
+        val needed = ((right - left) / 3) * ((bottom - top) / 3) / 50
         var land = 0
         for (y in top until bottom step 3) {
             for (x in left until right step 3) {
-                val rgb = image.getRGB(x, y) and 0xffffff
-                // Atlas unvisited land in dark/light themes; neither color is ocean or grid.
-                if (rgb == 0x304454 || rgb == 0xF3EFE6) {
-                    if (++land >= 24) return true
+                val rgb = image.getRGB(x, y)
+                val (red, green, blue) = Triple(rgb shr 16 and 0xff, rgb shr 8 and 0xff, rgb and 0xff)
+                // Painted land is a dark green grey. The sea, the panels and the flat map that stands in are clearly bluer than green.
+                if (green in 25..99 && green >= red && blue < 100 && blue - green <= 10) {
+                    if (++land > needed) return true
                 }
             }
         }

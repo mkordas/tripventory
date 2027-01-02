@@ -37,10 +37,6 @@ class AttractionAchievementCatalogSyncService(
      * still describe the succession. Retain all previously imported edges.
      */
     private fun syncSuccessors(unescoParents: Map<String, UUID>) {
-        val path = "catalogue/attraction-achievement-successors.tsv"
-        val rows = requireNotNull(javaClass.classLoader.getResourceAsStream(path)).bufferedReader(StandardCharsets.UTF_8)
-            .use { it.readLines().filter(String::isNotBlank) }
-        require(rows.firstOrNull() == "previous_parent_slug\tprevious_slug\tsuccessor_parent_slug\tsuccessor_slug\tsuccessor_state")
         val curated = jdbc.query(
             "SELECT external_id, geo_entity_id FROM geo_entity_external_id WHERE source_code = 'TRIPVENTORY_CURATED_SIGHT'",
             { rs, _ -> rs.getString(1) to rs.getObject(2, UUID::class.java) }
@@ -50,10 +46,7 @@ class AttractionAchievementCatalogSyncService(
         ) { "Unknown successor catalogue parent $slug" }
         val seenPrevious = hashSetOf<Pair<UUID, String>>()
         val seenSuccessor = hashSetOf<Pair<UUID, String>>()
-        rows.drop(1).forEach { line ->
-            val columns = line.split('\t')
-            require(columns.size == 5 && columns.take(4).all { it.matches(Regex("[a-z0-9]+(-[a-z0-9]+)*")) }
-                && columns[4] in setOf("PUBLISHED", "RETIRED"))
+        reviewedAchievementSuccessors().forEach { columns ->
             val (oldParent, oldSlug, newParent, newSlug) = columns
             val previous = parent(oldParent) to oldSlug
             val successor = parent(newParent) to newSlug
@@ -93,5 +86,19 @@ class AttractionAchievementCatalogSyncService(
                   ON (s.previous_parent_id, s.previous_slug) = (a.parent_geo_entity_id, a.slug)
             )""".trimIndent(), Boolean::class.java
         ) == true) { "A historical predecessor cannot be published again" }
+    }
+}
+
+/** Previous parent and slug, successor parent and slug, and the state of the successor. */
+internal fun reviewedAchievementSuccessors(): List<List<String>> {
+    val path = "catalogue/attraction-achievement-successors.tsv"
+    val rows = requireNotNull(AttractionAchievementCatalogSyncService::class.java.classLoader.getResourceAsStream(path))
+        .bufferedReader(StandardCharsets.UTF_8).use { it.readLines().filter(String::isNotBlank) }
+    require(rows.firstOrNull() == "previous_parent_slug\tprevious_slug\tsuccessor_parent_slug\tsuccessor_slug\tsuccessor_state")
+    return rows.drop(1).map { line ->
+        line.split('\t').also { columns ->
+            require(columns.size == 5 && columns.take(4).all { it.matches(Regex("[a-z0-9]+(-[a-z0-9]+)*")) }
+                && columns[4] in setOf("PUBLISHED", "RETIRED"))
+        }
     }
 }

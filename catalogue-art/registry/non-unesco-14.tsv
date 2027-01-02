@@ -1,0 +1,42 @@
+# Living Atlas place-art registry shard non-unesco/14 (TV-812; ticket TV-1298).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-aydar-lake	aydar-lake	non-unesco/14	false	BRIEFED		
+sight-tucurui	tucurui	non-unesco/14	false	BRIEFED		
+sight-dongting-lake	dongting-lake	non-unesco/14	false	BRIEFED		
+sight-robert-bourassa	robert-bourassa	non-unesco/14	false	BRIEFED		
+sight-khovsgol	khovsgol	non-unesco/14	false	BRIEFED		
+sight-lake-tharthar	lake-tharthar	non-unesco/14	false	BRIEFED		
+sight-tsimlyansk	tsimlyansk	non-unesco/14	false	BRIEFED		
+sight-lake-kivu	lake-kivu	non-unesco/14	false	BRIEFED		
+sight-tonle-sap	tonle-sap	non-unesco/14	false	BRIEFED		
+sight-cahora-bassa	cahora-bassa	non-unesco/14	false	BRIEFED		
+sight-lake-alakol	lake-alakol	non-unesco/14	false	BRIEFED		
+sight-iliamna-lake	iliamna-lake	non-unesco/14	false	BRIEFED		
+sight-la-grande-3	la-grande-3	non-unesco/14	false	BRIEFED		
+sight-vilyuy-reservoir	vilyuy-reservoir	non-unesco/14	false	BRIEFED		
+sight-zeya-reservoir	zeya-reservoir	non-unesco/14	false	BRIEFED		
+sight-siling-lake	siling-lake	non-unesco/14	false	BRIEFED		
+sight-balbina	balbina	non-unesco/14	false	BRIEFED		
+sight-hulun-lake	hulun-lake	non-unesco/14	false	BRIEFED		
+sight-lake-mistassini	lake-mistassini	non-unesco/14	false	BRIEFED		
+sight-boguchany	boguchany	non-unesco/14	false	BRIEFED		
+sight-lake-edward	lake-edward	non-unesco/14	false	BRIEFED		
+sight-lake-mai-ndombe	lake-mai-ndombe	non-unesco/14	false	BRIEFED		
+sight-wollaston-lake	wollaston-lake	non-unesco/14	false	BRIEFED		
+sight-lake-tai	lake-tai	non-unesco/14	false	BRIEFED		
+sight-kremenchuk-reservoir	kremenchuk-reservoir	non-unesco/14	false	BRIEFED		
+sight-sergio-motta	sergio-motta	non-unesco/14	false	BRIEFED		
+sight-ust-khantai	ust-khantai	non-unesco/14	false	BRIEFED		
+sight-nueltin-lake	nueltin-lake	non-unesco/14	false	BRIEFED		
+sight-southern-indian-lake	southern-indian-lake	non-unesco/14	false	BRIEFED		
+sight-krasnoyarsk-reservoir	krasnoyarsk-reservoir	non-unesco/14	false	BRIEFED		
+sight-lake-chany	lake-chany	non-unesco/14	false	BRIEFED		
+sight-hongze-lake	hongze-lake	non-unesco/14	false	BRIEFED		
+sight-manicouagan	manicouagan	non-unesco/14	false	BRIEFED		
+sight-ust-ilimsk	ust-ilimsk	non-unesco/14	false	BRIEFED		
+sight-namtso	namtso	non-unesco/14	false	BRIEFED		
+sight-kama-reservoir	kama-reservoir	non-unesco/14	false	BRIEFED		
+sight-vattern	vattern	non-unesco/14	false	BRIEFED		
+sight-lake-okeechobee	lake-okeechobee	non-unesco/14	false	BRIEFED		
+sight-lake-como	lake-como	non-unesco/14	false	BRIEFED		

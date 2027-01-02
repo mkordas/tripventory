@@ -1,0 +1,42 @@
+# Living Atlas place-art registry shard non-unesco/11 (TV-812; ticket TV-1298).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-khatanga	khatanga	non-unesco/11	false	BRIEFED		
+sight-jubba	jubba	non-unesco/11	false	BRIEFED		
+sight-uruguay-river	uruguay-river	non-unesco/11	false	BRIEFED		
+sight-churchill-river	churchill-river	non-unesco/11	false	BRIEFED		
+sight-blue-nile	blue-nile	non-unesco/11	false	BRIEFED		
+sight-okavango-river	okavango-river	non-unesco/11	false	BRIEFED		
+sight-volta-river	volta-river	non-unesco/11	false	BRIEFED		
+sight-beni	beni	non-unesco/11	false	BRIEFED		
+sight-shilka	shilka	non-unesco/11	false	BRIEFED		
+sight-tobol	tobol	non-unesco/11	false	BRIEFED		
+sight-alazeya	alazeya	non-unesco/11	false	BRIEFED		
+sight-kafue	kafue	non-unesco/11	false	BRIEFED		
+sight-yalong	yalong	non-unesco/11	false	BRIEFED		
+sight-magdalena	magdalena	non-unesco/11	false	BRIEFED		
+sight-han-river-china	han-river-china	non-unesco/11	false	BRIEFED		
+sight-kura	kura	non-unesco/11	false	BRIEFED		
+sight-oka	oka	non-unesco/11	false	BRIEFED		
+sight-yana	yana	non-unesco/11	false	BRIEFED		
+sight-pecos	pecos	non-unesco/11	false	BRIEFED		
+sight-murrumbidgee	murrumbidgee	non-unesco/11	false	BRIEFED		
+sight-godavari	godavari	non-unesco/11	false	BRIEFED		
+sight-sangha	sangha	non-unesco/11	false	BRIEFED		
+sight-thames	thames	non-unesco/11	false	BRIEFED		
+sight-seine	seine	non-unesco/11	false	BRIEFED		
+sight-rhine	rhine	non-unesco/11	false	BRIEFED		
+sight-vistula	vistula	non-unesco/11	false	BRIEFED		
+sight-vltava	vltava	non-unesco/11	false	BRIEFED		
+sight-tiber	tiber	non-unesco/11	false	BRIEFED		
+sight-arno	arno	non-unesco/11	false	BRIEFED		
+sight-douro	douro	non-unesco/11	false	BRIEFED		
+sight-loire	loire	non-unesco/11	false	BRIEFED		
+sight-rhone	rhone	non-unesco/11	false	BRIEFED		
+sight-elbe	elbe	non-unesco/11	false	BRIEFED		
+sight-moselle	moselle	non-unesco/11	false	BRIEFED		
+sight-neva	neva	non-unesco/11	false	BRIEFED		
+sight-tagus	tagus	non-unesco/11	false	BRIEFED		
+sight-guadalquivir	guadalquivir	non-unesco/11	false	BRIEFED		
+sight-soca	soca	non-unesco/11	false	BRIEFED		
+sight-neretva	neretva	non-unesco/11	false	BRIEFED		

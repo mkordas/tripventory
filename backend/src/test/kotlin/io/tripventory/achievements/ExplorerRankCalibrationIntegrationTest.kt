@@ -204,7 +204,7 @@ class ExplorerRankCalibrationIntegrationTest {
         val natureCount = jdbc.queryForObject(
             """SELECT COUNT(DISTINCT entry.geo_entity_id)::int FROM sight_catalog_entry entry
                  JOIN sight_collection sc ON sc.id = entry.collection_id
-                WHERE sc.collection_code IN ('WORLD_ISLANDS','WORLD_NATIONAL_PARKS','WORLD_PEAKS_VOLCANOES','WORLD_WATERFALLS_CAVES_DESERTS')
+                WHERE sc.collection_code IN ('WORLD_ISLANDS','WORLD_NATIONAL_PARKS','WORLD_PEAKS_VOLCANOES','WORLD_WATERFALLS','WORLD_CAVES','WORLD_DESERTS')
                   AND entry.active = TRUE""",
             Int::class.java,
         )

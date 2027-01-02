@@ -1,0 +1,51 @@
+slug	rank	category	countries	latitude	longitude	elevation_m	illustration_key
+lake-baikal	1	LAKE	RUS	53.3028	108.0047		unesco-754
+lake-titicaca	2	LANDMARK	PER|BOL	-15.8402	-69.3	3812	
+dead-sea	3	LANDMARK	JOR|ISR|PSE	31.559	35.4732	-430	
+lake-como	4	LAKE	ITA	46.0000	9.2667		
+lake-garda	5	LAKE	ITA	45.6333	10.6667		
+lake-maggiore	6	LAKE	ITA|CHE	46.0981	8.7147		
+lake-geneva	7	LAKE	CHE|FRA	46.4500	6.5500		
+lake-lucerne	8	LAKE	CHE	47.0194	8.4011		
+lake-bled	9	LAKE	SVN	46.3644	14.0947		
+lake-bohinj	10	LAKE	SVN	46.2834	13.8589		
+hallstatt-lake	11	LAKE	AUT	47.5786	13.6606		
+konigssee	12	LAKE	DEU	47.5500	12.9750		
+lake-constance	13	LAKE	DEU|CHE|AUT	47.6500	9.3167		
+lake-balaton	14	LAKE	HUN	46.8500	17.7200		
+lake-ohrid	15	LAKE	MKD|ALB	41.0333	20.7167		
+lake-annecy	16	LAKE	FRA	45.8720	6.1651		
+morskie-oko	17	LAKE	POL	49.1978	20.0709		
+sniardwy	18	LAKE	POL	53.7500	21.7167		
+lake-solina	19	LAKE	POL	49.3800	22.4550		
+loch-ness	20	LAKE	GBR	57.3000	-4.4500		
+windermere	21	LAKE	GBR	54.3583	-2.9361		
+lake-louise	22	LAKE	CAN	51.4117	-116.2281		
+moraine-lake	23	LAKE	CAN	51.3225	-116.1856		
+lake-tahoe	24	LAKE	USA	39.0833	-120.0333		
+lake-powell	25	LAKE	USA	37.0700	-111.2500		
+great-salt-lake	26	LAKE	USA	41.1667	-112.5833		
+lake-superior	27	LAKE	CAN|USA	47.5288	-87.7600		
+lake-atitlan	28	LAKE	GTM	14.7000	-91.2000		
+nahuel-huapi	29	LAKE	ARG	-41.0903	-71.3356		
+general-carrera-lake	30	LAKE	CHL|ARG	-46.4375	-71.7150		
+laguna-colorada	31	LAKE	BOL	-22.1986	-67.7811		
+inle-lake	32	LAKE	MMR	20.5500	96.9167		
+tonle-sap	33	LAKE	KHM	12.8833	104.0667		
+lake-toba	34	LAKE	IDN	2.6700	98.8875		
+phewa-lake	35	LAKE	NPL	28.2142	83.9472		
+pangong-tso	36	LAKE	IND|CHN	33.7047	78.7500		
+namtso	37	LAKE	CHN	30.7208	90.4681		
+west-lake	38	LAKE	CHN	30.2375	120.1408		unesco-1334
+lake-kawaguchi	39	LAKE	JPN	35.5150	138.7567		
+issyk-kul	40	LAKE	KGZ	42.4167	77.2500		
+lake-sevan	41	LAKE	ARM	40.3106	45.3492		
+lake-tekapo	42	LAKE	NZL	-43.9000	170.5250		
+lake-pukaki	43	LAKE	NZL	-44.1167	170.1667		
+lake-wakatipu	44	LAKE	NZL	-45.0850	168.5610		
+lake-hillier	45	LAKE	AUS	-34.0958	123.2028		
+lake-natron	46	LAKE	KEN|TZA	-2.4167	36.0000		
+lake-victoria	47	LAKE	TZA|UGA|KEN	-1.0000	33.0000		
+lake-malawi	48	LAKE	MWI|MOZ|TZA	-12.1833	34.3667		
+lake-retba	49	LAKE	SEN	14.8389	-17.2344		
+jokulsarlon	50	LAKE	ISL	64.0757	-16.2297		

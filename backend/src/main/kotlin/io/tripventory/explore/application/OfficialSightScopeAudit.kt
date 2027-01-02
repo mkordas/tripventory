@@ -32,9 +32,9 @@ internal object OfficialSightScopeAudit {
                 val externalId = key.substringAfter(':')
                 if (key.startsWith("unesco:")) {
                     add(UnescoCatalogLoader.entityId(externalId))
-                    curatedByRef[externalId]?.let { add(CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$it")) }
+                    curatedByRef[externalId]?.let { add(CuratedSightCatalogLoader.sightId(it)) }
                 } else {
-                    add(CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:$externalId"))
+                    add(CuratedSightCatalogLoader.sightId(externalId))
                 }
             }
         }

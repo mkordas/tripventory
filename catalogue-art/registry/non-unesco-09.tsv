@@ -1,0 +1,42 @@
+# Living Atlas place-art registry shard non-unesco/09 (TV-812; ticket TV-1298).
+# Canonical columns (art_key, canonical_id, shard, hero) are generated; status/source_hash/sibling_of are updated per shard PR.
+art_key	canonical_id	shard	hero	status	source_hash	sibling_of
+sight-nile	nile	non-unesco/09	false	BRIEFED		
+sight-amazon	amazon	non-unesco/09	false	BRIEFED		
+sight-yangtze	yangtze	non-unesco/09	false	BRIEFED		
+sight-mississippi	mississippi	non-unesco/09	false	BRIEFED		
+sight-yenisei	yenisei	non-unesco/09	false	BRIEFED		
+sight-yellow-river	yellow-river	non-unesco/09	false	BRIEFED		
+sight-ob	ob	non-unesco/09	false	BRIEFED		
+sight-parana	parana	non-unesco/09	false	BRIEFED		
+sight-congo	congo	non-unesco/09	false	BRIEFED		
+sight-amur	amur	non-unesco/09	false	BRIEFED		
+sight-lena	lena	non-unesco/09	false	BRIEFED		
+sight-mekong	mekong	non-unesco/09	false	BRIEFED		
+sight-mackenzie	mackenzie	non-unesco/09	false	BRIEFED		
+sight-niger	niger	non-unesco/09	false	BRIEFED		
+sight-brahmaputra	brahmaputra	non-unesco/09	false	BRIEFED		
+sight-murray	murray	non-unesco/09	false	BRIEFED		
+sight-tocantins	tocantins	non-unesco/09	false	BRIEFED		
+sight-volga	volga	non-unesco/09	false	BRIEFED		
+sight-euphrates	euphrates	non-unesco/09	false	BRIEFED		
+sight-madeira-river	madeira-river	non-unesco/09	false	BRIEFED		
+sight-purus	purus	non-unesco/09	false	BRIEFED		
+sight-yukon	yukon	non-unesco/09	false	BRIEFED		
+sight-indus	indus	non-unesco/09	false	BRIEFED		
+sight-sao-francisco	sao-francisco	non-unesco/09	false	BRIEFED		
+sight-syr-darya	syr-darya	non-unesco/09	false	BRIEFED		
+sight-salween	salween	non-unesco/09	false	BRIEFED		
+sight-saint-lawrence	saint-lawrence	non-unesco/09	false	BRIEFED		
+sight-rio-grande	rio-grande	non-unesco/09	false	BRIEFED		
+sight-lower-tunguska	lower-tunguska	non-unesco/09	false	BRIEFED		
+sight-colorado-river	colorado-river	non-unesco/09	false	BRIEFED		
+sight-danube	danube	non-unesco/09	false	BRIEFED		
+sight-irrawaddy	irrawaddy	non-unesco/09	false	BRIEFED		
+sight-zambezi	zambezi	non-unesco/09	false	BRIEFED		
+sight-vilyuy	vilyuy	non-unesco/09	false	BRIEFED		
+sight-ganges	ganges	non-unesco/09	false	BRIEFED		
+sight-amu-darya	amu-darya	non-unesco/09	false	BRIEFED		
+sight-japura	japura	non-unesco/09	false	BRIEFED		
+sight-nelson-river	nelson-river	non-unesco/09	false	BRIEFED		
+sight-paraguay-river	paraguay-river	non-unesco/09	false	BRIEFED		
