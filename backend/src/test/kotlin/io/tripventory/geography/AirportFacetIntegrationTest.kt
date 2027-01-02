@@ -113,6 +113,36 @@ class AirportFacetIntegrationTest {
         assertNull(facet("LPPM", "annual_passengers"))
     }
 
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `explicit Wrapped browser fixture resolves canonical airport country names without replacing existing rows`() {
+        val expected = mapOf("WAW" to "Poland", "AMS" to "Netherlands", "AUA" to "Aruba", "BON" to "Caribbean Netherlands")
+        val args = org.springframework.boot.DefaultApplicationArguments()
+        val snapshots = io.tripventory.geography.application.AirportSnapshotService(
+            io.tripventory.geography.infrastructure.jdbc.JdbcAirportCatalog(jdbc)
+        )
+        fun rankingAirports() = snapshots.snapshot().airports.filter { it.iataCode in expected.keys }
+        // Ordinary local startup is not changed by the explicit browser-only fixture.
+        assertEquals(0, rankingAirports().size)
+        io.tripventory.backend.LocalWrappedRankingAirportFixture(jdbc, false).run(args)
+        assertEquals(0, rankingAirports().size)
+        val fixture = io.tripventory.backend.LocalWrappedRankingAirportFixture(jdbc, true)
+        fixture.run(args)
+        val inserted = rankingAirports()
+        assertEquals(expected, inserted.associate { requireNotNull(it.iataCode) to it.countryName })
+        for (airport in inserted) {
+            assertEquals(java.util.UUID.nameUUIDFromBytes("OURAIRPORTS:${airport.icaoCode}".toByteArray(Charsets.UTF_8)), airport.geoEntityId)
+            org.junit.jupiter.api.Assertions.assertNotNull(airport.latitude)
+            org.junit.jupiter.api.Assertions.assertNotNull(airport.longitude)
+            org.junit.jupiter.api.Assertions.assertNotNull(airport.timeZoneId)
+        }
+        val existing = inserted.single { it.iataCode == "WAW" }
+        jdbc.update("UPDATE geo_entity SET canonical_name = 'Existing catalogue airport' WHERE id = ?", existing.geoEntityId)
+        fixture.run(args)
+        assertEquals(expected.keys, rankingAirports().mapNotNull { it.iataCode }.toSet())
+        assertEquals("Existing catalogue airport", rankingAirports().single { it.iataCode == "WAW" }.name)
+    }
+
     companion object {
         @JvmStatic @DynamicPropertySource
         fun props(registry: DynamicPropertyRegistry) {

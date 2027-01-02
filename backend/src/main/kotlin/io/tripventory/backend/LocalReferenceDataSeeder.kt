@@ -270,3 +270,62 @@ class LocalChangiLandingFixture(
         )
     }
 }
+
+/**
+ * The Polish Wrapped ranking scenario uses real airport records without importing an external catalogue.
+ * Run only for the explicit local browser fixture, after TerritoryCatalogSyncService (order 5).
+ * Codes, names and coordinates match the checked-in OurAirports calibration fixture.
+ */
+@Component
+@Profile("local")
+@Order(6)
+class LocalWrappedRankingAirportFixture(
+    private val jdbc: JdbcTemplate,
+    @Value("\${tripventory.local.e2e-knowledge-fixture:false}") private val enabled: Boolean,
+) : ApplicationRunner {
+    @org.springframework.transaction.annotation.Transactional
+    override fun run(args: ApplicationArguments) {
+        if (!enabled) return
+        val airports = listOf(
+            RankingAirport("WAW", "EPWA", "Warsaw Chopin Airport", "PL", 52.165699, 20.9671, "Europe/Warsaw"),
+            RankingAirport("AMS", "EHAM", "Amsterdam Airport Schiphol", "NL", 52.308601, 4.76389, "Europe/Amsterdam"),
+            RankingAirport("AUA", "TNCA", "Queen Beatrix International Airport", "AW", 12.501056, -70.014281, "America/Aruba"),
+            RankingAirport("BON", "TNCB", "Flamingo International Airport", "BQ", 12.131, -68.268501, "America/Kralendijk"),
+        )
+        for (airport in airports) {
+            // A real catalogue supplied by a developer must never be replaced or duplicated.
+            val id = UUID.nameUUIDFromBytes("OURAIRPORTS:${airport.icao}".toByteArray(Charsets.UTF_8))
+            if (jdbc.queryForObject(
+                    """SELECT count(*) FROM airport_detail WHERE current_iata_code = ? OR current_icao_code = ?
+                       OR source_ident = ? OR geo_entity_id = ?""".trimIndent(),
+                    Int::class.java, airport.iata, airport.icao, airport.icao, id,
+                ) != 0) continue
+            val country = requireNotNull(jdbc.queryForObject(
+                "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ?",
+                UUID::class.java, airport.iso2,
+            ))
+            jdbc.update(
+                "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', ?, 'ACTIVE') ON CONFLICT (id) DO NOTHING",
+                id, airport.name,
+            )
+            jdbc.update(
+                """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, source_ident,
+                    country_geo_entity_id, latitude, longitude, timezone_id, scheduled_service)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE) ON CONFLICT (geo_entity_id) DO NOTHING""".trimIndent(),
+                id, airport.iata, airport.icao, airport.icao, country, airport.lat, airport.lon, airport.zone,
+            )
+            for ((type, code) in listOf("IATA" to airport.iata, "ICAO" to airport.icao)) {
+                jdbc.update(
+                    """INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code)
+                       VALUES (?, ?, ?, ?, 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING""".trimIndent(),
+                    UUID.nameUUIDFromBytes("OURAIRPORTS:${airport.icao}:$type".toByteArray(Charsets.UTF_8)), id, type, code,
+                )
+            }
+        }
+    }
+
+    private data class RankingAirport(
+        val iata: String, val icao: String, val name: String, val iso2: String,
+        val lat: Double, val lon: Double, val zone: String,
+    )
+}
