@@ -10,6 +10,7 @@ import io.tripventory.shared.domain.timeline.TimelinePlace
 import io.tripventory.shared.domain.timeline.TimelinePlaceHit
 import io.tripventory.shared.domain.timeline.TimelinePlaceIndex
 import io.tripventory.shared.domain.timeline.TimelinePlaceKind
+import io.tripventory.shared.domain.timeline.TimelineTowns
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -19,7 +20,7 @@ import kotlin.math.sin
  * The app's own world outlines and the bundled catalogue index, asked on the device. The outlines are simplified, so a
  * position within [BORDER_KM] of another country is not certain and one just off a coast still belongs to it.
  */
-internal class TimelineWorldAtlas(rings: List<WorldMapRing>, private val index: TimelinePlaceIndex) : TimelineAtlas {
+internal class TimelineWorldAtlas(rings: List<WorldMapRing>, private val index: TimelinePlaceIndex, private val towns: TimelineTowns? = null) : TimelineAtlas {
     val places: Collection<TimelinePlace> get() = index.all
     private val rings = WorldMapData.visibleRings(sourceRings = rings)
     private val small = this.rings.groupBy { it.countryKey }.filterValues { r -> r.maxOf { it.spanDegrees } < .35f }.keys
@@ -32,6 +33,7 @@ internal class TimelineWorldAtlas(rings: List<WorldMapRing>, private val index: 
     }
 
     override val version = VERSION
+    override fun towns() = towns
     private fun cell(y: Int, x: Int) = (y + 91) * 400 + (x + 180).mod(360)
 
     private fun ring(lat: Double, lon: Double): Int? {
@@ -83,6 +85,7 @@ internal class TimelineWorldAtlas(rings: List<WorldMapRing>, private val index: 
         /** Countries that are one island of the catalogue, so their largest outline is that island. */
         private val ISLAND_COUNTRIES = setOf("MLT", "CYP", "ISL", "GRL", "LKA", "MDG", "MUS", "CUB", "JAM", "LCA")
         private const val INDEX = "files/timeline/places.tsv"
+        private const val TOWNS = "files/timeline/towns.tsv"
 
         private fun inside(ring: WorldMapRing, lon: Double, lat: Double): Boolean {
             if (lon < ring.minLon || lon > ring.maxLon || lat < ring.minLat || lat > ring.maxLat) return false
@@ -96,7 +99,8 @@ internal class TimelineWorldAtlas(rings: List<WorldMapRing>, private val index: 
             return odd
         }
 
-        suspend fun load(): TimelineWorldAtlas = TimelineWorldAtlas(WorldMapData.ensureLoaded(), TimelinePlaceIndex.parse(readBundledResourceBytes(INDEX).decodeToString()))
+        suspend fun load(): TimelineWorldAtlas = TimelineWorldAtlas(WorldMapData.ensureLoaded(), TimelinePlaceIndex.parse(readBundledResourceBytes(INDEX).decodeToString()),
+            TimelineTowns.parse(readBundledResourceBytes(TOWNS).decodeToString()))
     }
 }
 

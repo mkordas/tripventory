@@ -1,235 +1,296 @@
 package io.tripventory.shared.domain.timeline
 
+import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.roundToInt
+import kotlin.math.acos
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.ln
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
-enum class TimelineFigureKind { COUNTRIES, CITIES, HERITAGE, ISLANDS }
-data class TimelineFigure(val kind: TimelineFigureKind, val value: Int)
-
-enum class TimelineShotRole { OPENING, NAMES, SCENE, SWEEP, FINALE }
-
-/** One picture of the film in frames, [start] included and [end] not. */
-data class TimelineShot(
-    val start: Int, val end: Int, val role: TimelineShotRole, val scene: TimelineScene? = null,
-    /** Countries named here. More than one is a group: the picture shows its range and a "+N". */
-    val countries: List<String> = emptyList(), val block: Int = 0,
-) { val frames: Int get() = end - start }
-
-data class TimelineReveal(val key: String, val frame: Int)
-
-enum class TimelineShortage { NOTHING, FEW_FOR_STORY }
-
-/**
- * The film, frame by frame. The preview, the covers, the transcript and the encoder all follow this one value; [revision]
- * names it, and a file made from another revision is not handed over. It holds no stay, no Google identifier and no
- * position that the facts did not release.
- */
-data class TimelinePlan(
-    val length: TimelineLength, val hook: TimelineHook, val hooks: List<TimelineHook>, val shots: List<TimelineShot>, val reveals: List<TimelineReveal>,
-    val years: IntRange?, val firstMonth: Int?, val lastMonth: Int?, val home: Set<String>, val figures: List<TimelineFigure>, val shortage: TimelineShortage?,
-    /** Pinned scenes for which there is no room. They are named, never silently left out. */
-    val overflow: List<String>, val recommended: TimelineLength, val transport: Boolean,
-    /** Photos by the scene that shows them. One whose scene is hidden or has no room is not here. */
-    val photos: Map<String, Pair<String, TimelinePhotoPlace>> = emptyMap(),
-) {
-    val frames: Int get() = length.frames
-    val countries: List<String> get() = reveals.map { it.key }
-    val scenes: List<TimelineScene> get() = shots.mapNotNull { it.scene }
-    fun shotAt(frame: Int): TimelineShot = shots.last { frame >= it.start }
-    fun counter(frame: Int): Int = reveals.count { it.frame <= frame }
-    val revision: String by lazy {
-        // FNV-1a over everything that can be seen.
-        var h = -0x340d631b7bdddcdbL
-        listOf(length, hook, shots.map { it.copy(scene = it.scene?.copy(proof = emptyList(), chapter = null)) }, reveals, years, firstMonth, lastMonth, home, figures, transport, photos).toString().forEach { h = (h xor it.code.toLong()) * 0x100000001b3L }
-        h.toULong().toString(16)
+/** A point over the earth, which is the unit sphere, with z through the north pole. */
+data class TimelineVector(val x: Double, val y: Double, val z: Double) {
+    operator fun plus(o: TimelineVector) = TimelineVector(x + o.x, y + o.y, z + o.z)
+    operator fun minus(o: TimelineVector) = TimelineVector(x - o.x, y - o.y, z - o.z)
+    operator fun times(k: Double) = TimelineVector(x * k, y * k, z * k)
+    infix fun dot(o: TimelineVector) = x * o.x + y * o.y + z * o.z
+    infix fun cross(o: TimelineVector) = TimelineVector(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x)
+    val length: Double get() = sqrt(this dot this)
+    fun unit(): TimelineVector = length.let { if (it < 1e-12) this else this * (1 / it) }
+    companion object {
+        fun of(lat: Double, lon: Double): TimelineVector { val a = lat * PI / 180; val o = lon * PI / 180; return TimelineVector(cos(a) * cos(o), cos(a) * sin(o), sin(a)) }
     }
 }
 
-/** Chooses and times the scenes. The same facts and the same decisions always give the same frames. */
-object TimelinePlanner {
-    private const val NAME = 48
+/** One way in space and time. [start] and [end] are frames of the journey, not whole numbers. */
+class TimelineSpan(val trip: Int, val mode: TimelineMode?, val points: List<TimelineVector>, val epochs: LongArray, val km: Double, internal val center: TimelineVector, internal val size: Double, internal val minor: Boolean) {
+    var start = 0.0; internal set
+    var end = 0.0; internal set
+    val plane: Boolean get() = mode == TimelineMode.FLIGHT
+    private val reach = DoubleArray(points.size).also { r -> for (i in 1 until r.size) r[i] = r[i - 1] + (points[i] - points[i - 1]).length }
+    val length: Double get() = reach.last()
+    /** The last point passed after the share [u] of the way. */
+    fun passed(u: Double): Int { val s = u * length; var a = 0; var b = reach.lastIndex; while (a < b) { val m = (a + b + 1) ushr 1; if (reach[m] <= s) a = m else b = m - 1 }; return a }
+    private inline fun <T> between(u: Double, take: (Int, Double) -> T): T { val i = min(passed(u), max(0, points.size - 2)); val d = if (points.size < 2) 0.0 else reach[i + 1] - reach[i]; return take(i, if (d <= 0) 0.0 else ((u * length - reach[i]) / d).coerceIn(0.0, 1.0)) }
+    fun at(u: Double): TimelineVector = between(u) { i, k -> if (points.size < 2) points[0] else points[i] + (points[i + 1] - points[i]) * k }
+    fun epoch(u: Double): Long = between(u) { i, k -> if (points.size < 2) epochs[0] else epochs[i] + ((epochs[i + 1] - epochs[i]) * k).toLong() }
+}
 
-    /** More photos would leave too little of the map. */
-    fun photos(length: TimelineLength) = if (length == TimelineLength.SHORT) 2 else 5
+/** Words over a part of the journey: countries, or a town when the person stayed in their own country. */
+data class TimelineTitle(val from: Int, val to: Int, val lands: List<String>, val town: String?)
+data class TimelineLabel(val from: Int, val to: Int, val town: String, val at: TimelineVector)
+/** What carries the light from a frame on. A change shorter than a blink is not announced. */
+data class TimelineCarrier(val from: Int, val mode: TimelineMode?, val km: Double)
 
-    fun figures(facts: TimelineFacts): List<TimelineFigure> = listOfNotNull(
-        TimelineFigure(TimelineFigureKind.COUNTRIES, facts.countries.size),
-        TimelineFigure(TimelineFigureKind.CITIES, facts.count(TimelinePlaceKind.CITY)).takeIf { it.value > 0 },
-        TimelineFigure(TimelineFigureKind.HERITAGE, facts.count(TimelinePlaceKind.UNESCO)).takeIf { it.value > 0 }
-            ?: TimelineFigure(TimelineFigureKind.ISLANDS, facts.count(TimelinePlaceKind.ISLAND)).takeIf { it.value > 0 },
-    ).filter { it.value > 0 }
+/**
+ * The film, frame by frame: a promise, the line running back to its beginning, the whole year, and how far it was. The preview,
+ * the covers, the transcript and the encoder all follow this one value; [revision] names it, and a file made from another
+ * revision is not handed over.
+ */
+class TimelinePlan(
+    val length: TimelineLength, val year: Int, val journey: TimelineJourney, val spans: List<TimelineSpan>, val run: Int,
+    val titles: List<TimelineTitle>, val labels: List<TimelineLabel>, val carriers: List<TimelineCarrier>,
+    private val looks: List<TimelineVector>, private val heights: DoubleArray,
+) {
+    val frames: Int get() = HOOK + REWIND + run + FINALE + END
+    val seconds: Int get() = (frames + TimelineLength.FPS / 2) / TimelineLength.FPS
+    val finale: Int get() = HOOK + REWIND + run
+    val end: Int get() = finale + FINALE
+    val km: Double = spans.sumOf { it.km }
+    private val before = DoubleArray(spans.size + 1).also { for (i in spans.indices) it[i + 1] = it[i] + spans[i].km }
+    val laps: Double get() = km / AROUND
+    /** The line is long enough to end at the Moon. Nothing is shown of a Moon that was not reached. */
+    val moon: Boolean get() = km >= MOON
 
-    private class Block(val start: Int, val end: Int, val scenes: Int)
+    /** The span and the share of it at [frame] of the journey. */
+    fun at(frame: Double): Pair<Int, Double> {
+        val f = frame.coerceIn(0.0, spans.last().end - 1e-6)
+        var a = 0; var b = spans.lastIndex
+        while (a < b) { val m = (a + b) ushr 1; if (spans[m].end > f) b = m else a = m + 1 }
+        return a to ((f - spans[a].start) / max(1e-6, spans[a].end - spans[a].start)).coerceIn(0.0, 1.0)
+    }
+    fun tip(frame: Double): TimelineVector = at(frame).let { (i, u) -> spans[i].at(u) }
+    fun kilometres(frame: Double): Double = at(frame).let { (i, u) -> before[i] + u * spans[i].km }
+    fun month(frame: Double): Int = at(frame).let { (i, u) -> TimelineMoment.monthAt(spans[i].epoch(u) + (journey.trips[spans[i].trip].start.offset ?: 0)) }
+    fun look(frame: Double): TimelineVector { val f = frame.coerceIn(0.0, looks.lastIndex.toDouble()); val k = min(f.toInt(), looks.size - 2); return (looks[k] * (1 - (f - k)) + looks[k + 1] * (f - k)).unit() }
+    /** Height of the eye over the ground in radii of the earth. */
+    fun height(frame: Double): Double { val f = frame.coerceIn(0.0, heights.lastIndex.toDouble()); val k = min(f.toInt(), heights.size - 2); return heights[k] * (1 - (f - k)) + heights[k + 1] * (f - k) }
+    fun carrier(frame: Double): TimelineCarrier = carriers.last { it.from <= frame || it === carriers.first() }
+    /** Opening, every journey and the two last pictures, for the bar under the preview. */
+    val chapters: List<Int> by lazy { listOf(HOOK + REWIND) + spans.indices.filter { it > 0 && spans[it].trip != spans[it - 1].trip && !journey.trips[spans[it].trip].often }.map { HOOK + REWIND + spans[it].start.toInt() } + finale }
 
-    private fun blocks(length: TimelineLength) = if (length == TimelineLength.SHORT) listOf(Block(48, 210, 0), Block(210, 450, 3))
-    else listOf(Block(60, 210, 0), Block(210, 570, 3), Block(570, 960, 3), Block(960, 1350, 3))
-
-    fun plan(facts: TimelineFacts, finder: TimelineSceneFinder = TimelineSceneFinder(facts)): TimelinePlan {
-        val edits = facts.edits
-        val length = edits.length
-        val away = facts.countries.filter { !it.home }
-        val order = away + facts.countries.filter { it.home }
-        val blocks = blocks(length)
-        val room = blocks.sumOf { it.scenes }
-        val usable = finder.scenes.filter { it.id !in edits.dropped }
-        val pins = edits.pinned.mapNotNull { id -> usable.firstOrNull { it.id == id } }
-        // A scene with a photo stays in the film as long as there is room beside the pinned ones.
-        val pictured = edits.photos.values.map { it.scene }.distinct().mapNotNull { id -> usable.firstOrNull { it.id == id } }.filter { it !in pins }
-        val chosen = choose(usable, (pins + pictured).take(room), room, edits.emphasis, length).sortedWith(compareBy({ it.at }, { it.id }))
-        val sweepEnd = if (length == TimelineLength.SHORT) 600 else 1_620
-        val intro = blocks.first().start
-        val shots = mutableListOf<TimelineShot>()
-        val hook = finder.hooks.getOrNull(edits.opening ?: 0) ?: finder.hooks.first()
-        shots += TimelineShot(0, intro, TimelineShotRole.OPENING, countries = hook.countries)
-
-        // The first names: as many as can be read.
-        val lead = blocks.first()
-        val named = mutableListOf<String>()
-        val firsts = away.take(if (length == TimelineLength.SHORT) 3 else 2).map { it.key }
-        divide(lead.start, lead.end, firsts.map { 1.0 }).forEachIndexed { i, (a, b) -> shots += TimelineShot(a, b, TimelineShotRole.NAMES, countries = listOf(firsts[i])) }
-        named += firsts
-        if (firsts.isEmpty()) shots += TimelineShot(lead.start, lead.end, TimelineShotRole.NAMES, countries = order.take(1).map { it.key })
-
-        // Chapters in order of time. Where scenes are missing, countries without a picture of their own fill the time.
-        val groups = spread(chosen, blocks.drop(1))
-        blocks.drop(1).forEachIndexed { b, block ->
-            val scenes = groups[b]
-            val until = groups.getOrNull(b + 1)?.firstOrNull()?.at ?: if (b == blocks.size - 2) Long.MAX_VALUE else null
-            val shown = chosen.flatMap { it.countries }.toSet()
-            val waiting = away.filter { it.key !in named && it.key !in shown && (until == null || it.first.start.epoch < until) }.map { it.key }
-            val want = (if (length == TimelineLength.STORY) 4 else 3) - scenes.size
-            val fill = if (want <= 0) (if (waiting.size > 2 && length == TimelineLength.STORY) listOf(waiting.take(12)) else emptyList()) else pack(waiting, want)
-            val rows = (scenes.map { s -> (s.at to 1.0 + s.score * .25 + longName(s)) to TimelineShot(0, 0, TimelineShotRole.SCENE, s, s.countries, b + 1) } +
-                fill.map { keys -> (away.first { it.key == keys.first() }.first.start.epoch to if (keys.size > 1) 1.1 else .9) to TimelineShot(0, 0, TimelineShotRole.NAMES, countries = keys, block = b + 1) }).sortedBy { it.first.first }
-            fill.forEach { named += it }
-            if (rows.isEmpty()) {
-                // Nothing of its own: the picture before stays longer instead of repeating a visit.
-                shots[shots.lastIndex] = shots.last().copy(end = block.end)
-            } else divide(block.start, block.end, rows.map { it.first.second }).forEachIndexed { i, (a, z) -> shots += rows[i].second.copy(start = a, end = z) }
-        }
-        shots += TimelineShot(shots.last().end, sweepEnd, TimelineShotRole.SWEEP)
-        shots += TimelineShot(sweepEnd, length.frames, TimelineShotRole.FINALE)
-        val timed = edits.rhythm?.let { onBeat(shots, it) } ?: shots
-
-        // Each country lights up once: with its own picture, or in its turn during the sweep.
-        val reveals = LinkedHashMap<String, Int>()
-        timed.forEach { shot ->
-            if (shot.role == TimelineShotRole.NAMES || shot.role == TimelineShotRole.SCENE) {
-                val fresh = shot.countries.filter { it !in reveals && it in facts.countryKeys }
-                val step = (shot.frames - 30).coerceAtLeast(1) / maxOf(1, fresh.size)
-                fresh.forEachIndexed { i, key -> reveals[key] = shot.start + 12 + minOf(step, 10) * i }
-            }
-        }
-        val sweep = timed.first { it.role == TimelineShotRole.SWEEP }
-        val months = facts.months
-        // In the sweep a country arrives with its own month. Many at once still come one after the other.
-        val rest = order.filter { it.key !in reveals }.sortedWith(compareBy({ it.first.start.epoch }, { it.key }))
-        val pace = ((sweep.frames - 30) / maxOf(1, rest.size)).coerceIn(0, 4)
-        var last = sweep.start + 10 - pace
-        rest.forEachIndexed { i, c ->
-            val month = c.first.start.month ?: TimelineMoment.monthAt(c.first.start.epoch)
-            last = monthFrame(sweep, month, months.minOrNull() ?: month, months.maxOrNull() ?: month).coerceAtLeast(last + pace).coerceAtMost(sweep.end - 20 - pace * (rest.lastIndex - i)).coerceAtLeast(last)
-            reveals[c.key] = last
-        }
-        val strong = usable.count { it.score >= 2.4 }
-        return TimelinePlan(length, hook, finder.hooks, timed, reveals.map { TimelineReveal(it.key, it.value) }.sortedWith(compareBy({ it.frame }, { it.key })), facts.years, months.minOrNull(), months.maxOrNull(),
-            facts.countries.filter { it.home }.mapTo(hashSetOf()) { it.key }, figures(facts),
-            when { away.isEmpty() && chosen.isEmpty() -> TimelineShortage.NOTHING; length == TimelineLength.STORY && chosen.size + away.size < 6 -> TimelineShortage.FEW_FOR_STORY; else -> null },
-            pins.drop(room).map { it.id }, if (facts.chapters.size >= 3 && strong >= 8) TimelineLength.STORY else TimelineLength.SHORT, edits.transport,
-            timed.mapNotNull { shot -> shot.scene?.takeIf { shot.frames >= 60 }?.let { s -> edits.photos.entries.filter { it.value.scene == s.id }.minByOrNull { it.key }?.let { s.id to (it.key to it.value) } } }.take(photos(length)).toMap())
+    val revision: String by lazy {
+        // FNV-1a over everything that can be seen.
+        var h = -0x340d631b7bdddcdbL
+        fun mix(v: Long) { h = (h xor v) * 0x100000001b3L }
+        "$length$year$run$titles$labels$carriers".forEach { mix(it.code.toLong()) }
+        spans.forEach { s -> mix(s.start.toRawBits()); mix(s.km.toRawBits()); s.points.forEach { mix(it.x.toRawBits()); mix(it.y.toRawBits()) } }
+        h.toULong().toString(16)
     }
 
-    /** The months run through the first four fifths of the sweep; the last one then stays. */
-    fun monthAt(sweep: TimelineShot, frame: Int, first: Int, last: Int): Int = first + ((last - first) * ((frame - sweep.start) / (sweep.frames * .8)).coerceIn(0.0, 1.0)).toInt()
-    private fun monthFrame(sweep: TimelineShot, month: Int, first: Int, last: Int): Int =
-        if (last <= first) sweep.start + 10 else sweep.start + kotlin.math.ceil(sweep.frames * .8 * (month - first) / (last - first)).toInt()
+    companion object {
+        const val HOOK = 69
+        const val REWIND = 27
+        const val FINALE = 99
+        const val END = 75
+        const val AROUND = 40_075.0
+        const val MOON = 384_400.0
+    }
+}
 
-    private fun longName(s: TimelineScene) = if (s.kind == TimelineSceneKind.DAY || s.kind == TimelineSceneKind.TRAIL) .6 else 0.0
+/** Times the line and moves the eye. The same journeys and the same length always give the same frames. */
+object TimelinePlanner {
+    private const val FPS = TimelineLength.FPS
+    private const val EARTH = 6_371.0
+    private const val NAME = 12
 
-    /** Up to [parts] groups. Single names first; a longer list is joined at the end and shown as a group. */
-    private fun pack(keys: List<String>, parts: Int): List<List<String>> = if (keys.size <= parts) keys.map { listOf(it) } else keys.take(parts - 1).map { listOf(it) } + listOf(keys.drop(parts - 1).take(24))
+    fun plan(journey: TimelineJourney, length: TimelineLength): TimelinePlan? {
+        val year = journey.year ?: return null
+        val trips = journey.trips.filter { t -> t.ways.any { it.lats.size > 1 } }
+        if (trips.isEmpty()) return null
+        val kept = TimelineJourney(year, journey.all, trips)
+        val weights = ArrayList<Double>()
+        val spans = trips.flatMapIndexed { n, trip -> spans(n, trip, weights) }
+        val room = length.frames - TimelinePlan.HOOK - TimelinePlan.REWIND - TimelinePlan.FINALE - TimelinePlan.END
+        val seconds = shares(trips, spans, weights, room / FPS.toDouble(), length)
+        val run = min(room.toDouble(), seconds.sum() * FPS).toInt()
+        val scale = run / seconds.sum()
+        var at = 0.0
+        val times = times(spans, weights, DoubleArray(trips.size) { seconds[it] * scale })
+        spans.forEachIndexed { i, s -> s.start = at; at += times[i]; s.end = at }
+        val draft = TimelinePlan(length, year, kept, spans, run, emptyList(), emptyList(), emptyList(), listOf(spans[0].points[0], spans[0].points[0]), doubleArrayOf(1.0, 1.0))
+        val (looks, heights) = camera(draft)
+        return TimelinePlan(length, year, kept, spans, run, titles(draft), labels(draft), carriers(draft), looks, heights)
+    }
 
-    /** Consecutive scenes per block, no block over its room, earlier ones first. */
-    private fun spread(scenes: List<TimelineScene>, blocks: List<Block>): List<List<TimelineScene>> {
-        val out = mutableListOf<List<TimelineScene>>()
-        var left = scenes
-        blocks.forEachIndexed { i, b -> val n = minOf(b.scenes, (left.size + (blocks.size - i) - 1) / (blocks.size - i)); out += left.take(n); left = left.drop(n) }
+    /** Points of a trip in space. A flight rises over the earth, the more the longer it is. */
+    private fun spans(n: Int, trip: TimelineTrip, weights: MutableList<Double>): List<TimelineSpan> {
+        val chunks = ArrayList<MutableList<TimelineWay>>()
+        for (w in trip.ways) { val last = chunks.lastOrNull(); if (w.mode != TimelineMode.FLIGHT && last != null && last[0].mode != TimelineMode.FLIGHT) last += w else chunks += mutableListOf(w) }
+        val first = trip.ways.first().let { TimelineVector.of(it.lats[0], it.lons[0]) }
+        val out = ArrayList<TimelineSpan>(); val own = ArrayList<Double>()
+        for (chunk in chunks) {
+            val km = chunk.sumOf { it.km }.coerceAtLeast(1e-3)
+            val plane = chunk[0].mode == TimelineMode.FLIGHT
+            val minor = !plane && km < 70 && chunks.size > 1
+            val all = chunk.flatMap { w -> w.lats.indices.map { TimelineVector.of(w.lats[it], w.lons[it]) } }
+            val center = (TimelineVector(all.minOf { it.x }, all.minOf { it.y }, all.minOf { it.z }) + TimelineVector(all.maxOf { it.x }, all.maxOf { it.y }, all.maxOf { it.z })).unit()
+            val away = acos((center dot first).coerceIn(-1.0, 1.0)) * EARTH
+            // Far from home the road gets more time than at home, and the flight there a little less.
+            val weight = if (minor) .35 else if (plane) (if (km > 500) km.pow(.3) * .9 else km.pow(.33)) else km.pow(.41) * (1 + away / 4_200)
+            val size = if (plane) km / EARTH else 2 * all.maxOf { (it - center).length }
+            for (w in chunk) {
+                val (points, epochs) = if (plane) arc(w, km) else w.lats.indices.map { TimelineVector.of(w.lats[it], w.lons[it]) } to w.epochs
+                out += TimelineSpan(n, w.mode, points, epochs, w.km, center, size, minor); own += max(1e-6, weight * w.km / km)
+            }
+        }
+        val total = own.sum(); val f = total.pow(.6) / total
+        own.forEach { weights += it * f }
         return out
     }
 
-    /** Whole frames from [start] to [end] in the given shares, none shorter than a name can be read. */
-    private fun divide(start: Int, end: Int, shares: List<Double>): List<Pair<Int, Int>> {
-        if (shares.isEmpty()) return emptyList()
-        val free = (end - start) - NAME * shares.size
-        require(free >= 0)
-        val sum = shares.sum()
-        var passed = 0.0
-        val cuts = shares.mapIndexed { i, s -> passed += s; start + NAME * (i + 1) + (free * passed / sum).roundToInt() }
-        return cuts.mapIndexed { i, c -> (if (i == 0) start else cuts[i - 1]) to c }
+    private fun arc(w: TimelineWay, km: Double): Pair<List<TimelineVector>, LongArray> {
+        val a = TimelineVector.of(w.lats[0], w.lons[0]); val b = TimelineVector.of(w.lats.last(), w.lons.last())
+        val angle = acos((a dot b).coerceIn(-1.0, 1.0)).coerceAtLeast(1e-9)
+        val n = max(28, (km / 90).toInt()); val lift = min(.16, .008 + km / 9_000 * .11)
+        return (0 until n).map { i -> val t = i / (n - 1.0); (a * (sin((1 - t) * angle) / sin(angle)) + b * (sin(t * angle) / sin(angle))) * (1 + lift * (4 * t * (1 - t)).pow(.8)) } to
+            LongArray(n) { w.epochs[0] + ((w.epochs.last() - w.epochs[0]) * (it / (n - 1.0))).toLong() }
     }
 
-    private fun weight(s: TimelineScene, emphasis: TimelineEmphasis): Double = s.score + when (emphasis) {
-        TimelineEmphasis.GEOGRAPHY -> if (s.kind == TimelineSceneKind.PLACE && s.why == TimelineWhy.ISLAND || s.record == TimelineRecordKind.FARTHEST_PAIR || s.kind == TimelineSceneKind.CROSSING) 1.0 else 0.0
-        TimelineEmphasis.MOVEMENT -> if (s.kind in setOf(TimelineSceneKind.DAY, TimelineSceneKind.TRAIL, TimelineSceneKind.CROSSING)) 2.2 else 0.0
-        TimelineEmphasis.PLACES -> if (s.kind == TimelineSceneKind.RETURN || s.why == TimelineWhy.HERITAGE || s.kind == TimelineSceneKind.PLACE && s.why == TimelineWhy.LONGEST_STAY) 2.0 else 0.0
-    }
-
-    /** One at a time, by what a scene adds: another region, another season, another kind of picture. */
-    private fun choose(all: List<TimelineScene>, pins: List<TimelineScene>, room: Int, emphasis: TimelineEmphasis, length: TimelineLength): List<TimelineScene> {
-        val taken = pins.toMutableList()
-        // The minute has room for one whole day on the way.
-        if (length == TimelineLength.STORY && taken.size < room && taken.none { it.kind == TimelineSceneKind.DAY }) all.filter { it.kind == TimelineSceneKind.DAY }.maxWithOrNull(compareBy({ it.score }, { it.id }))?.let { taken += it }
-        val records = if (length == TimelineLength.SHORT) 1 else 2
-        // The best of each journey is enough; the rest could not win a place anyway.
-        val pool = all.filter { it !in taken }.groupBy { it.chapter to it.kind }.values.flatMap { g -> g.sortedWith(compareBy({ -weight(it, emphasis) }, { it.id })).take(room) }.toMutableList()
-        while (taken.size < room && pool.isNotEmpty()) {
-            fun gain(s: TimelineScene): Double {
-                var v = weight(s, emphasis)
-                if (taken.none { t -> t.countries.any { it in s.countries } }) v += 1.2 else v -= .5 * taken.count { t -> t.countries.any { it in s.countries } }
-                if (taken.none { it.chapter == s.chapter }) v += .7
-                v -= taken.filter { it.kind == s.kind }.sumOf { (if (it.chapter == s.chapter) .8 else .2) + (if (it.why == s.why) .5 else .0) }
-                if (taken.none { t -> t.month != null && t.month == s.month }) v += .3
-                if (taken.any { t -> t.place != null && s.place != null && (t.place in s.place || s.place in t.place) }) v -= 3
-                if (taken.any { t -> t.proof.any { it in s.proof } && t.kind != s.kind }) v -= 1.5
-                return v
-            }
-            val best = pool.sortedWith(compareBy({ -gain(it) }, { it.id })).first()
-            pool.remove(best)
-            if (best.kind == TimelineSceneKind.RECORD && taken.count { it.kind == TimelineSceneKind.RECORD } >= records) continue
-            if (best.kind == TimelineSceneKind.TRAIL && taken.any { it.kind == TimelineSceneKind.TRAIL }) continue
-            if (best.kind == TimelineSceneKind.DAY && taken.count { it.kind == TimelineSceneKind.DAY } >= records) continue
-            taken += best
+    /** Seconds of every trip: a blink for the usual ones, a moment for those nearby, and the rest for what is far and rare. */
+    private fun shares(trips: List<TimelineTrip>, spans: List<TimelineSpan>, weights: List<Double>, room: Double, length: TimelineLength): DoubleArray {
+        val long = length == TimelineLength.LONG
+        val sums = DoubleArray(trips.size).also { s -> spans.forEachIndexed { i, span -> s[span.trip] += weights[i] } }
+        fun wide(t: TimelineTrip) = t.flown || t.reachKm > 600
+        val out = DoubleArray(trips.size) { i -> val t = trips[i]; if (t.often && !wide(t)) .2 * (if (long) 1.15 else 1.0) else if (!wide(t)) (.46 + .34 * min(1.0, t.reachKm / 700)) * (if (long) 1.15 else 1.0) else 0.0 }
+        val far = trips.indices.filter { wide(trips[it]) }
+        val near = out.sum()
+        // Very many short trips become shorter together before they push the far ones out.
+        val most = if (far.isEmpty()) room else room * .5
+        if (near > most) for (i in out.indices) out[i] *= most / near
+        val left = room - out.sum()
+        val base = min(if (long) 1.5 else 1.0, left / max(1, far.size) * .6); val top = if (long) 15.0 else 11.0
+        val want = DoubleArray(trips.size) { if (wide(trips[it])) sums[it] * (.6 + min(1.2, trips[it].reachKm / 6_000)) else 0.0 }
+        var open = far; var free = left - base * far.size
+        far.forEach { out[it] = base }
+        // No trip lasts longer than it can hold the eye; what it gives back goes to the others.
+        repeat(4) {
+            val sum = open.sumOf { want[it] }; if (sum <= 0 || free <= 1e-6) return@repeat
+            val give = free; free = 0.0
+            for (i in open) { val v = out[i] + give * want[i] / sum; out[i] = min(v, top); free += v - out[i] }
+            open = open.filter { out[it] < top }
         }
-        return taken
+        // Only short trips: each may take a little longer, but the film does not pretend to be a full minute.
+        if (far.isEmpty() && near < room) { val k = min(2.6, room / near); for (i in out.indices) out[i] *= k }
+        return out
     }
-
-    /** Other scenes that could stand where [id] stands, the closest in time and kind first. */
-    fun alternatives(facts: TimelineFacts, finder: TimelineSceneFinder, plan: TimelinePlan, id: String): List<TimelineScene> {
-        val now = plan.scenes.firstOrNull { it.id == id } ?: return emptyList()
-        val used = plan.scenes.mapTo(hashSetOf()) { it.id }
-        return finder.scenes.filter { it.id !in used && it.id !in facts.edits.dropped }.sortedWith(compareBy({ -weight(it, facts.edits.emphasis) - (if (it.kind == now.kind) .5 else 0.0) }, { it.id }))
-            .distinctBy { it.place ?: it.id }.take(3)
-    }
-
-    /** Montages that really differ from the current one and from each other. */
-    fun versions(history: TimelineHistory, atlas: TimelineAtlas, edits: TimelineEdits): List<Pair<TimelineEmphasis, TimelinePlan>> =
-        TimelineEmphasis.entries.map { it to plan(TimelineFacts(history, atlas, edits.copy(emphasis = it))) }.distinctBy { (_, p) -> p.scenes.map { it.id } }
 
     /**
-     * Moves cuts to the nearest beat when that takes no more than a third of a second and leaves every name its time. Beats are
-     * counted from the start of the film, so nothing drifts, and the two ends stay where they are.
+     * Frames of every span. A flight between two rides is long enough to be seen as one: a car must never seem to cross an
+     * ocean because the plane was there only for a blink.
      */
-    private fun onBeat(shots: List<TimelineShot>, rhythm: TimelineRhythm): List<TimelineShot> {
-        val beat = 60.0 / rhythm.bpm * TimelineLength.FPS
-        val shift = rhythm.shiftMillis / 1000.0 * TimelineLength.FPS
-        val out = shots.toMutableList()
-        for (i in 0 until out.lastIndex) {
-            val cut = out[i].end
-            val to = (shift + ((cut - shift) / beat).roundToInt() * beat).roundToInt()
-            val least = if (i == 0) 40 else NAME
-            if (abs(to - cut) > 10 || to - out[i].start < least || out[i + 1].end - to < if (i + 1 == out.lastIndex) 90 else NAME) continue
-            out[i] = out[i].copy(end = to); out[i + 1] = out[i + 1].copy(start = to)
+    private fun times(spans: List<TimelineSpan>, weights: List<Double>, frames: DoubleArray): DoubleArray {
+        val out = DoubleArray(spans.size)
+        for ((trip, own) in spans.indices.groupBy { spans[it].trip }) {
+            val all = frames[trip]
+            val least = own.associateWith { i -> when (spans[i].mode) { TimelineMode.FLIGHT -> if (spans[i].km > 1_000) 13.0 else 10.0; TimelineMode.FERRY, TimelineMode.TRAIN -> if (spans[i].km > 15) 6.0 else 0.0; else -> 0.0 } }
+            val k = min(1.0, all * .7 / max(1e-9, least.values.sum()))
+            val fixed = hashSetOf<Int>()
+            while (true) {
+                val rest = all - fixed.sumOf { least.getValue(it) * k }; val sum = own.filter { it !in fixed }.sumOf { weights[it] }
+                for (i in own) out[i] = if (i in fixed) least.getValue(i) * k else rest * weights[i] / sum
+                if (!fixed.addAll(own.filter { it !in fixed && out[it] < least.getValue(it) * k - 1e-9 })) break
+            }
         }
         return out
+    }
+
+    private fun camera(plan: TimelinePlan): Pair<List<TimelineVector>, DoubleArray> {
+        val n = plan.run + 2
+        val looks = Array(n) { TimelineVector(0.0, 0.0, 0.0) }; val logs = DoubleArray(n); val tips = Array(n) { looks[0] }
+        for (f in 0 until n) {
+            val (i, u) = plan.at(f.toDouble()); val s = plan.spans[i]; val z = s.at(u).unit(); tips[f] = z
+            when {
+                s.minor -> { looks[f] = z; logs[f] = if (f > 0) logs[f - 1] else ln(.4) }
+                s.plane && s.size >= .11 -> { looks[f] = z * .62 + s.center * .38; logs[f] = ln(.34 + min(1.15, s.km / 6_200)) }
+                else -> { looks[f] = z * .25 + s.center * .75; logs[f] = ln((2.6 * s.size).coerceIn(.085, 1.3)) }
+            }
+        }
+        fun smooth(x: DoubleArray, sigma: Int): DoubleArray {
+            val r = sigma * 3; val k = DoubleArray(2 * r + 1) { exp(-.5 * ((it - r) / sigma.toDouble()).pow(2)) }; val sum = k.sum()
+            return DoubleArray(x.size) { f -> var v = 0.0; for (j in k.indices) v += k[j] * x[(f + j - r).coerceIn(0, x.lastIndex)]; v / sum }
+        }
+        val xs = smooth(DoubleArray(n) { looks[it].x }, 7); val ys = smooth(DoubleArray(n) { looks[it].y }, 7); val zs = smooth(DoubleArray(n) { looks[it].z }, 7)
+        val way = List(n) { TimelineVector(xs[it], ys[it], zs[it]).unit() }
+        var logs2 = smooth(logs, 9)
+        // High enough to keep the light in the picture, and higher where the eye has to move fast.
+        val apart = DoubleArray(n) { (tips[it] - way[it]).length }
+        logs2 = smooth(DoubleArray(n) { f -> var most = 0.0; for (j in max(0, f - 5)..min(n - 1, f + 5)) most = max(most, apart[j]); max(logs2[f], ln(max(1e-4, min(3.6 * most, 2.9)))) }, 5)
+        repeat(3) { val now = logs2; logs2 = smooth(DoubleArray(n) { f -> max(now[f], ln(max(1e-4, min(27 * (if (f == 0) 0.0 else (way[f] - way[f - 1]).length), 3.0)))) }, 5) }
+        return way to DoubleArray(n) { exp(logs2[it]) }
+    }
+
+    private fun frames(plan: TimelinePlan, trip: Int): IntRange {
+        val own = plan.spans.filter { it.trip == trip }
+        return own.first().start.toInt()..max(own.first().start.toInt(), own.last().end.toInt() - 1)
+    }
+
+    private fun titles(plan: TimelinePlan): List<TimelineTitle> = buildList {
+        plan.journey.trips.forEachIndexed { n, trip ->
+            val frames = frames(plan, n); val from = frames.first; val to = frames.last + 1
+            if (trip.often || to - from < NAME / 2) return@forEachIndexed
+            if (trip.lands.size <= 3) { if (trip.lands.isNotEmpty() || trip.town != null) add(TimelineTitle(from, to, trip.lands.map { it.key }, trip.town.takeIf { trip.lands.isEmpty() })); return@forEachIndexed }
+            // Many countries: each one stands while the line is in it or on its way there. Those too short to be read stand together.
+            val order = trip.lands.sortedBy { it.until }
+            val runs = ArrayList<TimelineTitle>()
+            for (f in frames) {
+                val now = plan.at(f.toDouble()).let { (i, u) -> plan.spans[i].epoch(u) }
+                val key = (order.firstOrNull { it.until >= now } ?: order.last()).key
+                val last = runs.lastOrNull()
+                if (last != null && last.lands.single() == key) runs[runs.lastIndex] = last.copy(to = f + 1) else runs += TimelineTitle(f, f + 1, listOf(key), null)
+            }
+            while (runs.size > 1) {
+                val k = runs.indices.minBy { runs[it].to - runs[it].from }
+                if (runs[k].to - runs[k].from >= NAME) break
+                val other = listOf(k - 1, k + 1).filter { it in runs.indices }.minBy { runs[it].lands.size * 1_000 + runs[it].to - runs[it].from }
+                val a = runs[min(k, other)]; val b = runs[max(k, other)]
+                runs[min(k, other)] = TimelineTitle(a.from, b.to, (a.lands + b.lands).sortedByDescending { l -> trip.lands.first { it.key == l }.minutes }.take(3).let { most -> (a.lands + b.lands).filter { it in most } }, null)
+                runs.removeAt(max(k, other))
+            }
+            addAll(runs)
+        }
+    }
+
+    private fun labels(plan: TimelinePlan): List<TimelineLabel> = plan.journey.trips.flatMapIndexed { n, trip ->
+        if (trip.often) emptyList() else trip.stops.mapNotNull { stop ->
+            val at = TimelineVector.of(stop.lat, stop.lon)
+            val own = frames(plan, n); val best = own.minBy { (plan.tip(it.toDouble()).unit() - at).length }
+            // It goes with its journey and never stands under the name of the next one.
+            TimelineLabel(max(own.first, best - 3), min(max(own.first, best - 3) + FPS, max(own.last, best + 9)), stop.town, at).takeIf { (plan.tip(best.toDouble()).unit() - at).length < .012 }
+        }
+    }.sortedBy { it.from }
+
+    private fun carriers(plan: TimelinePlan): List<TimelineCarrier> {
+        val runs = ArrayList<Triple<Int, TimelineMode?, Double>>()
+        for (f in 0 until plan.run) { val s = plan.spans[plan.at(f.toDouble()).first]; val last = runs.lastOrNull(); if (last == null || last.second != s.mode || s.plane && abs(last.third - s.km) > 1) runs += Triple(f, s.mode, s.km) }
+        return runs.filterIndexed { i, r -> i == 0 || r.second == TimelineMode.FLIGHT || (runs.getOrNull(i + 1)?.first ?: plan.run) - r.first >= 5 }.map { TimelineCarrier(it.first, it.second, it.third) }
+    }
+}
+
+/** The model that stands for a ride. Google does not tell the type of an aircraft, so its size only follows the distance. */
+object TimelineCraft {
+    fun of(mode: TimelineMode, km: Double): String = when (mode) {
+        TimelineMode.FLIGHT -> when { km < 130 -> "dhc6"; km < 420 -> "atr72"; km < 1_500 -> "b737"; km < 3_600 -> "a320"; km < 5_500 -> "a330"; km < 9_000 -> "b787"; else -> "a350" }
+        TimelineMode.CAR, TimelineMode.MOTORCYCLE -> "car"
+        TimelineMode.BUS -> "bus"
+        TimelineMode.TRAIN, TimelineMode.SUBWAY, TimelineMode.TRAM -> "train"
+        TimelineMode.FERRY -> "ferry"
+        TimelineMode.WALK, TimelineMode.RUN -> "walk"
+        TimelineMode.SKI -> "ski"
+        TimelineMode.BIKE -> "bike"
     }
 }

@@ -18,11 +18,12 @@ import io.tripventory.shared.domain.timeline.TimelineFacts
 import io.tripventory.shared.domain.timeline.TimelineFile
 import io.tripventory.shared.domain.timeline.TimelineHistory
 import io.tripventory.shared.domain.timeline.TimelineInputLimits
+import io.tripventory.shared.domain.timeline.TimelineJourney
+import io.tripventory.shared.domain.timeline.TimelineJourneys
 import io.tripventory.shared.domain.timeline.TimelinePlan
 import io.tripventory.shared.domain.timeline.TimelinePlanner
 import io.tripventory.shared.domain.timeline.TimelineProblem
 import io.tripventory.shared.domain.timeline.TimelineReadException
-import io.tripventory.shared.domain.timeline.TimelineSceneFinder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -66,7 +67,7 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
     val canUndo: Boolean get() = past.isNotEmpty()
     var importRevision by mutableIntStateOf(0); private set
     private fun applyEdit(next: TimelineEdits) {
-        val changesImport = edits.answers != next.answers || edits.splits != next.splits || edits.joins != next.joins
+        val changesImport = edits.answers != next.answers
         edits = next
         if (changesImport) {
             importRevision++
@@ -82,17 +83,15 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
     fun undo() { past.lastOrNull()?.let { applyEdit(it); past = past.dropLast(1) } }
 
     val facts: TimelineFacts? by derivedStateOf { history?.let { h -> atlas?.let { TimelineFacts(h, it, edits) } } }
-    val finder: TimelineSceneFinder? by derivedStateOf { facts?.let(::TimelineSceneFinder) }
-    val plan: TimelinePlan? by derivedStateOf { facts?.takeIf { it.countries.isNotEmpty() }?.let { TimelinePlanner.plan(it, finder!!) } }
+    /** The journeys of the chosen year, those the person hid included. */
+    val journey: TimelineJourney? by derivedStateOf { facts?.let { f -> atlas?.let { TimelineJourneys.find(f, it) } } }
+    val plan: TimelinePlan? by derivedStateOf { journey?.let { TimelinePlanner.plan(it, edits.length) } }
 
     /** Questions answered with "I don't know". They change nothing and do not come back. */
     var unsure by mutableStateOf<Set<String>>(emptySet())
 
     /** The choice for the account. It has its own range and is not touched by anything in the film. */
     val import = TimelineImportState()
-
-    /** Photos the person chose, smaller than they came and only in memory. Where they stand is part of [edits]. */
-    val photos = TimelinePhotoState()
 
     private var job: Job? = null
     private var generation = 0
@@ -115,8 +114,8 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
                 if (mine != generation) return@launch
                 files = listOf(file)
                 history = result
-                edits = TimelineEdits()
-                plan?.let { edits = edits.copy(length = it.recommended) }
+                // A film always shows one year, and opens with the last one.
+                edits = TimelineEdits().ofYear(TimelineJourneys.latest(result))
                 // A fully redacted film must not prevent the private findings/import review.
                 phase = if (plan == null && result.stays.isEmpty()) TimelinePhase.Failed(TimelineProblem.EMPTY) else TimelinePhase.Ready
             } catch (e: CancellationException) { throw e } catch (e: Throwable) {
@@ -200,7 +199,7 @@ internal class TimelineDesk(private val scope: CoroutineScope) {
         job?.cancel(); job = null
         phase = TimelinePhase.Start; demo = false; history = null; files = emptyList(); addition = null; addingProblem = null; addedTwice = false; adding = false
         edits = TimelineEdits(); past = emptyList(); unsure = emptySet()
-        import.reset(); photos.clear()
+        import.reset()
     }
 }
 

@@ -12,7 +12,7 @@ Three decisions stay apart:
 |---|---|---|
 | "I was not there" | leaves | leaves |
 | "Hide in the film" | leaves | stays |
-| Range or journey of the film | changes | stays |
+| Year of the film | changes | stays |
 | Choice of visits to add | stays | changes |
 
 ## What counts
@@ -26,20 +26,27 @@ Strong evidence counts, a suggestion waits for an answer, and a skipped stay sta
 - A point near a World Heritage property is always a suggestion, because the catalogue has points and not outlines.
 - A mode without a reliable class draws no vehicle. There is no default aircraft.
 
-Home, work and weekly places come from labels or from habit. They are never approached, named or offered for the import. The home country counts. The last 48 hours of the file stay out of the film, because they would tell where the person is now.
+Home, work and weekly places come from labels or from habit. Work and weekly places are never approached, named or offered for the import. The line begins and ends at the centre of the home town, never at the door. The last 48 hours of the file stay out of the film, because they would tell where the person is now.
 
 ## Film
 
-24 s are 720 frames and 60 s are 1800 frames at 30 per second, 1080 × 1920, H.264 `yuv420p`, silent, with the index at the front and no place in the file. `TimelinePlanner` makes one plan out of the facts. The preview, covers and the file draw the same frame of the same plan, and `revision` names it. A film on screen or saved for an older revision is withdrawn when a decision changes it.
+One year is one glowing line on a globe with a running count of kilometres. It opens with the finished line, runs back to January, follows every journey and ends with how far that was: laps around the Earth, or the Moon when the line really is 384,400 km long.
 
-| Platform | Preview | MP4 | Own photos |
-|---|---|---|---|
-| Web | yes | WebCodecs, checked before the file is chosen | yes |
-| Android | yes | MediaCodec | yes |
-| iOS | yes | AVFoundation | yes |
-| Desktop | host command | ffmpeg, see [local export](../architecture/MOTION_LOCAL_EXPORT.md) | no |
+- `TimelineJourneys` cuts the year into journeys: from leaving the surroundings of home until coming back. A journey over New Year belongs to the year that holds its middle. One that touches anything hidden is left out as a whole, because a gap would point at the hidden place.
+- `TimelinePlanner` shares out the time. Frequent places near home take a fifth of a second and have no name. Nearby journeys take about half a second. Far and rare ones get the rest and a closer view.
+- Every change of transport changes the colour and the model. Google does not name the aircraft, so its model follows the length of the flight and the page says so.
+- 60 s are 1800 frames and 90 s are 2700 frames at 30 per second, 1080 × 1920, H.264 `yuv420p`, silent, with the index at the front and no place in the file. A year with few journeys makes a shorter film, and the page says so first.
 
-In the browser a graphics card paints the film. Without one, or with an imitated one, the processor does it at about two pictures a second. Both ways hand BT.709 in limited range to the encoder. Light that stays still is painted once (`FilmPanes`).
+The preview, covers and the file draw the same frame of the same plan, and `revision` names it. A film on screen or saved for an older revision is withdrawn when a decision changes it.
+
+| Platform | Preview | MP4 |
+|---|---|---|
+| Web | yes | WebCodecs, checked before the file is chosen |
+| Android | yes | MediaCodec |
+| iOS | yes | AVFoundation |
+| Desktop | host command | ffmpeg, see [local export](../architecture/MOTION_LOCAL_EXPORT.md) |
+
+In the browser a graphics card paints the film. Without one, or with an imitated one, the processor does it at about two pictures a second. Both ways hand BT.709 in limited range to the encoder.
 
 The demo is an invented history and can never be imported.
 
@@ -51,4 +58,6 @@ Visits already in the account are left alone. Dates that disagree are shown and 
 
 ## Catalogue
 
-`files/timeline/places.tsv` and the seven `names-*.tsv` are an index of catalogue places, made by `scripts/timeline/places-index.py` from the sources in [Data sources](../legal/DATA_SOURCES.md). Borders are the outlines of the existing maps.
+`files/timeline/places.tsv` and the seven `names-*.tsv` are an index of catalogue places, made by `scripts/timeline/places-index.py` from the sources in [Data sources](../legal/DATA_SOURCES.md). Borders are the outlines of the existing maps. `towns.tsv` comes from the same script and only gives names in the film: the larger town stands for its surroundings.
+
+`files/timeline/craft.bin` holds the 3D models, built by `scripts/craft/export-mesh.py` from the aircraft dimensions in `render-craft.py`. They are our own geometry without airline marks.

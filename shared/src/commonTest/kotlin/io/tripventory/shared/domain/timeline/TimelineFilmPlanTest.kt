@@ -3,6 +3,7 @@ package io.tripventory.shared.domain.timeline
 import io.tripventory.shared.domain.timeline.TimelineWorld.at
 import io.tripventory.shared.domain.timeline.TimelineWorld.back
 import io.tripventory.shared.domain.timeline.TimelineWorld.facts
+import io.tripventory.shared.domain.timeline.TimelineWorld.film
 import io.tripventory.shared.domain.timeline.TimelineWorld.home
 import io.tripventory.shared.domain.timeline.TimelineWorld.routine
 import kotlinx.coroutines.test.runTest
@@ -14,6 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -29,134 +31,134 @@ class TimelineFilmPlanTest {
         move(at(9, 10, 8), 90, "FLYING", home, 45.3 to 15.3); visit(at(9, 10, 12), 2600, 45.0, 15.0); move(at(9, 13, 8), 120, "FLYING", 45.3 to 15.3, home); back()
     }
     private fun TimelineFacts.with(edits: TimelineEdits) = TimelineFacts(history, TimelineWorld, edits)
+    private fun TimelinePlan.names() = titles.flatMap { it.lands + listOfNotNull(it.town) } + labels.map { it.town }
+    private fun TimelinePlan.near(lat: Double, lon: Double, km: Double) = spans.any { s -> (if (s.plane) listOf(s.points.first(), s.points.last()) else s.points).any { (it.unit() - TimelineVector.of(lat, lon)).length * 6_371 < km } }
+    private fun TimelinePlan.held(trip: Int) = spans.filter { it.trip == trip }.let { it.last().end - it.first().start } / TimelineLength.FPS
     private fun check(plan: TimelinePlan) {
-        assertEquals(if (plan.length == TimelineLength.SHORT) 720 else 1800, plan.frames)
-        assertEquals(0, plan.shots.first().start); assertEquals(plan.frames, plan.shots.last().end)
-        plan.shots.zipWithNext { a, b -> assertEquals(a.end, b.start) }
-        for (s in plan.shots.filter { it.role == TimelineShotRole.NAMES || it.role == TimelineShotRole.SCENE }) assertTrue(s.frames >= 45, "$s")
-        assertEquals(plan.figures.first { it.kind == TimelineFigureKind.COUNTRIES }.value, plan.counter(plan.frames - 1))
-        assertEquals(plan.reveals.size, plan.reveals.distinctBy { it.key }.size)
+        assertTrue(plan.frames <= plan.length.frames, "${plan.frames}")
+        assertEquals(0.0, plan.spans.first().start); assertEquals(plan.run.toDouble(), plan.spans.last().end, 1e-6)
+        plan.spans.zipWithNext { a, b -> assertEquals(a.end, b.start, 1e-9); assertTrue((a.points.last().unit() - b.points.first().unit()).length < .02, "The pen never leaves the globe") }
+        var km = 0.0; var at = plan.look(0.0)
+        for (f in 0 until plan.run) {
+            plan.kilometres(f.toDouble()).let { assertTrue(it >= km - 1e-6); km = it }
+            val look = plan.look(f.toDouble()); val height = plan.height(f.toDouble())
+            // The eye glides: between two pictures it never moves by more than a part of what it sees.
+            assertTrue((look - at).length < .5 * height, "$f"); at = look
+            assertTrue(height in .01..4.0, "$f: $height")
+        }
+        assertEquals(plan.km, plan.kilometres(plan.run.toDouble()), 1.0)
+        for (t in plan.titles) assertTrue(t.from in 0..<t.to && t.to <= plan.run, "$t")
+        assertEquals(plan.chapters, plan.chapters.sorted())
     }
 
-    @Test fun bothMontagesAreExactAndTheLongOneShowsMore() = runTest {
+    @Test fun oneLineIsExactInBothLengths() = runTest {
         val facts = journeys()
-        val short = TimelinePlanner.plan(facts); val story = TimelinePlanner.plan(facts.with(TimelineEdits(length = TimelineLength.STORY)))
-        check(short); check(story)
-        assertTrue(story.scenes.size > short.scenes.size)
-        assertEquals(short.figures, story.figures)
-        assertEquals(setOf("BBB", "CCC", "DDD"), short.countries.toSet() - "AAA")
-        assertEquals(short.revision, TimelinePlanner.plan(journeys()).revision)
+        val minute = assertNotNull(film(facts)); val long = assertNotNull(film(facts, TimelineLength.LONG))
+        check(minute); check(long)
+        assertTrue(long.run >= minute.run); assertEquals(minute.km, long.km)
+        assertEquals(2026, minute.year); assertEquals(3, minute.journey.trips.size)
+        assertTrue(listOf("BBB", "CCC", "DDD").all { it in minute.names() })
+        assertEquals(minute.revision, assertNotNull(film(journeys())).revision)
+        assertNotEquals(minute.revision, assertNotNull(film(facts.with(TimelineEdits(countriesOnly = true)))).revision)
+        assertFalse(minute.moon); assertTrue(minute.laps in .1..1.0)
     }
 
-    @Test fun anotherVersionPinsRhythmAndUndoAreDecisionsOnTheSamePlan() = runTest {
-        val facts = journeys()
-        val story = TimelineEdits(length = TimelineLength.STORY)
-        val before = TimelinePlanner.plan(facts.with(story))
-        for (e in TimelineEmphasis.entries) check(TimelinePlanner.plan(facts.with(story.copy(emphasis = e))))
-        val all = TimelineSceneFinder(facts).scenes
-        val pin = all.last().id
-        val pinned = TimelinePlanner.plan(facts.with(story.copy(pinned = listOf(pin))))
-        check(pinned); assertTrue(pinned.scenes.any { it.id == pin })
-        assertTrue(TimelinePlanner.plan(facts.with(TimelineEdits(pinned = listOf(pin)))).scenes.any { it.id == pin })
-        val many = TimelinePlanner.plan(facts.with(TimelineEdits(pinned = all.map { it.id })))
-        check(many); assertEquals(all.size - many.scenes.size, many.overflow.size)
-        val dropped = TimelinePlanner.plan(facts.with(story.copy(dropped = setOf(before.scenes.first().id))))
-        check(dropped); assertFalse(dropped.scenes.any { it.id == before.scenes.first().id })
-        assertEquals(before.revision, TimelinePlanner.plan(facts.with(story)).revision)
-        for (bpm in listOf(61.7, 97.3, 128.0, 173.9)) for (shift in listOf(-140, 0, 333)) for (l in TimelineLength.entries) check(TimelinePlanner.plan(facts.with(TimelineEdits(length = l, rhythm = TimelineRhythm(bpm, shift)))))
+    @Test fun everyChangeOfTransportIsSeen() = runTest {
+        val plan = assertNotNull(film(journeys(), TimelineLength.LONG))
+        assertTrue(plan.carriers.map { it.mode }.containsAll(listOf(TimelineMode.FLIGHT, TimelineMode.TRAIN, TimelineMode.FERRY)), "${plan.carriers}")
+        for (length in TimelineLength.entries) { val film = assertNotNull(film(journeys(), length)); for (s in film.spans.filter { it.plane }) for (f in s.start.toInt() + 1..s.end.toInt() - 1) assertEquals(TimelineMode.FLIGHT, film.carrier(f.toDouble()).mode, "$f") }
+        // A flight leaves the ground and comes back to it, and everything else stays there.
+        for (s in plan.spans) if (s.plane) assertTrue(s.points.maxOf { it.length } > 1.005) else assertTrue(s.points.all { it.length < 1.005 })
     }
 
-    @Test fun aCutOnTheBeatIsCountedFromTheStartAndDoesNotDrift() = runTest {
-        val facts = journeys(); val bpm = 127.3
-        val plan = TimelinePlanner.plan(facts.with(TimelineEdits(length = TimelineLength.STORY, rhythm = TimelineRhythm(bpm))))
-        val free = TimelinePlanner.plan(facts.with(TimelineEdits(length = TimelineLength.STORY)))
-        assertNotEquals(free.shots.map { it.start }, plan.shots.map { it.start })
-        val beat = 60 / bpm * 30
-        for (s in plan.shots.drop(1).filter { s -> free.shots.none { it.start == s.start } }) assertTrue(kotlin.math.abs(s.start / beat - kotlin.math.round(s.start / beat)) * beat <= .51, "${s.start}")
+    @Test fun whatIsFarGetsTimeAndWhatIsUsualFlashesByWithoutAName() = runTest {
+        val facts = facts {
+            routine()
+            for (i in 0..5) { move(at(3, 2 + i * 4, 8), 90, "IN_PASSENGER_VEHICLE", home, 45.9 to 5.9); visit(at(3, 2 + i * 4, 10), 300, 45.9, 5.9); move(at(3, 2 + i * 4, 16), 90, "IN_PASSENGER_VEHICLE", 45.9 to 5.9, home); visit(at(3, 2 + i * 4, 19), 700, home.first, home.second, "INFERRED_HOME") }
+            move(at(5, 10, 8), 400, "FLYING", home, 45.3 to 45.3); visit(at(5, 10, 18), 3_000, 45.0, 45.0); move(at(5, 13, 8), 400, "FLYING", 45.3 to 45.3, home); back()
+        }
+        val plan = assertNotNull(film(facts)); check(plan)
+        val (often, rare) = plan.journey.trips.indices.partition { plan.journey.trips[it].often }
+        assertEquals(6, often.size); assertEquals(1, rare.size)
+        assertTrue(often.all { plan.held(it) <= .4 } && plan.held(rare.single()) >= 2.5, "${plan.journey.trips.indices.map { plan.held(it) }}")
+        for (i in often) assertTrue(plan.titles.none { it.from >= plan.spans.first { s -> s.trip == i }.start && it.to <= plan.spans.last { s -> s.trip == i }.end })
+        // The eye goes down to the far place.
+        assertTrue(plan.spans.filter { it.trip == rare.single() }.minOf { plan.height(it.end - 1) } < 1.0)
     }
 
     @Test fun hidingTakesEveryTraceAndBringingBackRestoresTheSameFilm() = runTest {
-        val facts = journeys(); val plan = TimelinePlanner.plan(facts.with(TimelineEdits(length = TimelineLength.STORY)))
-        val hidden = facts.with(TimelineEdits(length = TimelineLength.STORY, hiddenCountries = setOf("DDD")))
-        val without = TimelinePlanner.plan(hidden); check(without)
-        assertEquals(plan.figures.first().value - 1, without.figures.first().value)
-        assertFalse("DDD" in without.toString()); assertFalse("g4" in without.toString()); assertFalse("i1" in without.toString())
-        for ((lat, lon) in without.scenes.flatMap { it.points } + without.hooks.flatMap { it.points }) assertNotEquals("DDD", TimelineWorld.country(lat, lon)?.key)
+        val facts = journeys(); val plan = assertNotNull(film(facts))
+        fun gone(edits: TimelineEdits, lat: Double, lon: Double, vararg names: String) {
+            val without = assertNotNull(film(facts.with(edits))); check(without)
+            assertTrue(plan.near(lat, lon, 50.0)); assertFalse(without.near(lat, lon, 300.0)); assertTrue(without.names().none { it in names }); assertTrue(without.km < plan.km)
+        }
+        // A gap in a line points at what was taken out of it, so the whole journey goes.
+        gone(TimelineEdits(hiddenCountries = setOf("DDD")), 45.0, 25.0, "CCC", "DDD", "g3", "g4")
+        gone(TimelineEdits(hiddenZones = listOf(TimelineZone(45.0, 15.0, 30_000.0))), 45.0, 15.0, "BBB", "g2")
+        gone(TimelineEdits(hiddenMonths = setOf(2026 * 12 + 4)), 45.0, 25.0, "CCC", "DDD")
+        gone(TimelineEdits(hiddenTrips = setOf(plan.journey.trips[1].id)), 45.0, 25.0, "CCC", "DDD")
         // Hiding is about the film. The list and the import still know.
+        val hidden = facts.with(TimelineEdits(hiddenCountries = setOf("DDD")))
         assertTrue(TimelineImport.visits(facts.history, TimelineWorld, hidden.edits, null, null).any { it.country == "DDD" })
-        val zone = facts.with(TimelineEdits(length = TimelineLength.STORY, hiddenZones = listOf(TimelineZone(45.0, 15.0, 30_000.0))))
-        assertFalse("g2" in TimelinePlanner.plan(zone).toString())
+        assertEquals(facts.allCountries.map { it.key }, hidden.allCountries.map { it.key })
         val rejected = facts.with(TimelineEdits(answers = mapOf("country:DDD" to false)))
         assertFalse(TimelineImport.visits(facts.history, TimelineWorld, rejected.edits, null, null).any { it.country == "DDD" })
-        assertEquals(plan.revision, TimelinePlanner.plan(facts.with(TimelineEdits(length = TimelineLength.STORY))).revision)
+        assertEquals(3, TimelineJourneys.find(facts.with(TimelineEdits(hiddenTrips = setOf(plan.journey.trips[1].id))), TimelineWorld).all.size, "A hidden journey can be brought back")
+        assertEquals(plan.revision, film(facts.with(TimelineEdits()))?.revision)
     }
 
-    @Test fun aReturnIsSeenOnceInTheSumAndTwiceInTheStory() = runTest {
-        val facts = journeys()
-        assertEquals(1, facts.places.count { it.id == "g2" })
-        assertTrue(TimelineSceneFinder(facts).scenes.any { it.kind == TimelineSceneKind.RETURN && "BBB" in it.countries })
-        assertTrue(TimelineSceneFinder(facts.with(TimelineEdits(returns = false))).scenes.none { it.kind == TimelineSceneKind.RETURN })
-        assertTrue(facts.chapters.size >= 3)
-    }
-
-    @Test fun noRecordAndNoHookWithoutProof() = runTest {
-        val facts = journeys(); val finder = TimelineSceneFinder(facts)
-        for (scene in finder.scenes) { assertTrue(scene.proof.isNotEmpty(), scene.id); for (id in scene.proof) assertTrue(facts.history.stay(id) != null || id in facts.history.legById, "$id of ${scene.id}") }
-        // Home lies at the latitude of the line between the two farthest places, so that line is no opening and the map fills in.
-        assertEquals(listOf(TimelineHookKind.RETURN, TimelineHookKind.MAP), finder.hooks.map { it.kind })
-        val none = facts { routine() }
-        assertTrue(TimelineSceneFinder(none).scenes.none { it.kind == TimelineSceneKind.RECORD })
-        assertTrue(TimelineSceneFinder(none).hooks.all { it.kind == TimelineHookKind.MAP })
-    }
-
-    @Test fun anIconIsOnlyAPicture() = runTest {
-        val facts = journeys()
-        val leg = facts.history.legs.first { it.mode == TimelineMode.FERRY }
-        val bus = facts.with(TimelineEdits(icons = mapOf(leg.id to TimelineMode.BUS)))
-        assertEquals(TimelineMode.BUS, bus.icon(leg)); assertNull(facts.with(TimelineEdits(icons = mapOf(leg.id to null))).icon(leg)); assertNull(facts.with(TimelineEdits(transport = false)).icon(leg))
-        assertEquals(facts.countries.map { it.key }, bus.countries.map { it.key })
-        assertEquals(TimelineImport.possibleFlights(facts.history, null, null), TimelineImport.possibleFlights(bus.history, null, null))
-    }
-
-    @Test fun aHiddenMonthLeavesTheFilmAndNotTheList() = runTest {
-        val all = journeys()
-        val may = all.chapters.first { "CCC" in it.countries }.start.month!!
-        val facts = all.with(TimelineEdits(hiddenMonths = setOf(may)))
-        val plan = TimelinePlanner.plan(facts)
-        check(plan)
-        assertEquals(setOf("BBB"), plan.countries.toSet() - "AAA")
-        assertTrue(facts.legs.none { it.start.month == may }); assertTrue(plan.scenes.none { it.month == may }); assertTrue(plan.hooks.none { "CCC" in it.countries || "DDD" in it.countries })
-        assertEquals(all.allCountries.map { it.key }, facts.allCountries.map { it.key })
-        assertNotEquals(TimelinePlanner.plan(all).revision, plan.revision)
-        assertEquals(TimelinePlanner.plan(all).revision, TimelinePlanner.plan(all.with(TimelineEdits())).revision)
-    }
-
-    @Test fun inTheSweepACountryArrivesWithItsOwnMonth() = runTest {
-        // Only the names are pinned down by scenes, so dropping every scene sends the later countries to the sweep.
-        val all = journeys()
-        val facts = all.with(TimelineEdits(dropped = TimelineSceneFinder(all).scenes.mapTo(hashSetOf()) { it.id }))
-        for (length in TimelineLength.entries) {
-            val plan = TimelinePlanner.plan(facts.with(facts.edits.copy(length = length)))
-            check(plan)
-            val sweep = plan.shots.first { it.role == TimelineShotRole.SWEEP }
-            for (r in plan.reveals.filter { it.frame >= sweep.start }) {
-                val month = TimelineMoment.monthAt(facts.countries.first { it.key == r.key }.first.start.epoch)
-                assertTrue(TimelinePlanner.monthAt(sweep, r.frame, plan.firstMonth!!, plan.lastMonth!!) >= month, "$r")
-                assertTrue(r.frame < sweep.end)
-            }
+    @Test fun hoursOfFalsePositionsFarAwayAreNoJourney() = runTest {
+        suspend fun of(vararg wrong: Triple<Long, Double, Double>) = facts {
+            routine(); move(at(3, 10, 8), 90, "FLYING", home, 45.3 to 15.3); visit(at(3, 10, 10), 600, 45.0, 15.0)
+            if (wrong.isNotEmpty()) path(wrong.toList())
+            visit(at(3, 11, 6), 600, 45.0, 15.0); move(at(3, 11, 17), 120, "FLYING", 45.3 to 15.3, home); back()
         }
+        val right = assertNotNull(film(of()))
+        // Another continent within minutes, where the phone then seems to drive about for hours.
+        val wrong = assertNotNull(film(of(*Array(9) { Triple(at(3, 10, 20, 10) + it * 1_800, -40.0 + it * .05, 95.0 + it * .05) })))
+        assertEquals(right.km, wrong.km, 1.0); assertEquals(right.journey.trips.map { it.ways.size }, wrong.journey.trips.map { it.ways.size })
     }
 
-    @Test fun anEmptyAndAnEndlessHistoryBothMakeAFilm() = runTest {
-        val empty = TimelineFacts(TimelineWorld.history(TimelineSynthetic()), TimelineWorld, TimelineEdits())
-        assertEquals(0, TimelinePlanner.plan(empty).countries.size)
-        assertEquals(TimelineShortage.NOTHING, TimelinePlanner.plan(empty).shortage)
+    @Test fun countriesOnlyNamesNoTown() = runTest {
+        val plan = assertNotNull(film(journeys().with(TimelineEdits(countriesOnly = true))))
+        assertTrue(plan.labels.isEmpty()); assertTrue(plan.titles.all { it.town == null })
+    }
+
+    @Test fun aFilmHasExactlyOneYear() = runTest {
+        val year = TimelineWorld.history(TimelineSynthetic().apply {
+            routine(); move(at(3, 10, 8), 90, "FLYING", home, 45.3 to 15.3); visit(at(3, 10, 12), 1600, 45.0, 15.0); move(at(3, 11, 16), 120, "FLYING", 45.3 to 15.3, home); back()
+            // Left in December and came back in January: it belongs to the year with its middle, and is whole there.
+            move(at(12, 30, 8), 90, "FLYING", home, 45.3 to 25.3); visit(at(12, 30, 12), 9 * 1440, 45.0, 25.0)
+            val next = TimelineSynthetic.at(2027, 1, 9, 8); move(next, 90, "FLYING", 45.3 to 25.3, home)
+            for (d in 0..3) visit(next + 7200 + d * TimelineMoment.DAY, 900, home.first, home.second, "INFERRED_HOME")
+        })
+        assertEquals(listOf(2026, 2027), TimelineJourneys.years(year)); assertEquals(2026, TimelineJourneys.latest(year), "Two weeks of a new year are no film yet")
+        fun of(y: Int) = film(TimelineFacts(year, TimelineWorld, TimelineEdits().ofYear(y)))
+        assertEquals(listOf("BBB"), assertNotNull(of(2026)).titles.flatMap { it.lands }.distinct())
+        assertEquals(listOf("CCC"), assertNotNull(of(2027)).titles.flatMap { it.lands }.distinct())
+        assertNull(of(2025))
+        // What is hidden on the other side of New Year is hidden on this one too.
+        assertNull(film(TimelineFacts(year, TimelineWorld, TimelineEdits(hiddenStays = setOf(year.stays.first { it.country == "CCC" }.id)).ofYear(2027))))
+        assertNull(film(TimelineFacts(year, TimelineWorld, TimelineEdits(hiddenMonths = setOf(2026 * 12 + 11)).ofYear(2027))))
+    }
+
+    @Test fun theLargerTownStandsForItsSurroundings() {
+        val towns = TimelineTowns.parse("# note\ng7\t10.00\t10.00\t900000\nLittle\t10.05\t10.05\t900\nAlone\t20.00\t20.00\t600\n")
+        assertEquals("g7", towns.near(10.04, 10.04)?.id); assertEquals("Alone", towns.near(20.1, 20.1)?.id); assertNull(towns.near(0.0, 0.0))
+    }
+
+    @Test fun anAircraftFollowsTheLengthOfTheFlight() {
+        assertEquals(listOf("dhc6", "atr72", "b737", "a320", "a330", "b787", "a350"), listOf(90.0, 300.0, 900.0, 2_000.0, 5_000.0, 8_000.0, 12_000.0).map { TimelineCraft.of(TimelineMode.FLIGHT, it) })
+    }
+
+    @Test fun anEmptyHistoryMakesNoFilm() = runTest {
+        assertNull(film(TimelineFacts(TimelineWorld.history(TimelineSynthetic()), TimelineWorld, TimelineEdits())))
     }
 
     @Test fun onlyPlacesAndDaysLeaveTheDevice() = runTest {
         val facts = journeys()
         val visits = TimelineImport.visits(facts.history, TimelineWorld, TimelineEdits(), null, null)
-        assertEquals(visits, TimelineImport.visits(facts.history, TimelineWorld, TimelineEdits(from = 2026 * 12 + 8, hiddenCountries = setOf("BBB"), length = TimelineLength.STORY), null, null))
+        assertEquals(visits, TimelineImport.visits(facts.history, TimelineWorld, TimelineEdits(from = 2026 * 12 + 8, hiddenCountries = setOf("BBB"), length = TimelineLength.LONG), null, null))
         assertEquals(2, visits.count { it.place?.id == "g2" }, "Two journeys to one place are two visits")
         assertEquals(visits.size, visits.distinctBy { it.id }.size)
         assertTrue(visits.none { it.country == "AAA" }, "Home is no journey")

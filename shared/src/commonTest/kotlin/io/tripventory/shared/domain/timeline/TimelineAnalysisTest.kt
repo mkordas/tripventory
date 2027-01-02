@@ -3,6 +3,7 @@ package io.tripventory.shared.domain.timeline
 import io.tripventory.shared.domain.timeline.TimelineWorld.at
 import io.tripventory.shared.domain.timeline.TimelineWorld.back
 import io.tripventory.shared.domain.timeline.TimelineWorld.facts
+import io.tripventory.shared.domain.timeline.TimelineWorld.film
 import io.tripventory.shared.domain.timeline.TimelineWorld.history
 import io.tripventory.shared.domain.timeline.TimelineWorld.home
 import io.tripventory.shared.domain.timeline.TimelineWorld.routine
@@ -19,7 +20,7 @@ import kotlin.test.assertTrue
 class TimelineAnalysisTest {
     // Recognition tests measure local evidence, not the public film privacy window.
     private fun TimelineFacts.strong() = allCountries.filter { !it.home && it.evidence == TimelineEvidence.STRONG }.map { it.key }
-    private fun TimelineFacts.strongPlaces() = places.map { it.id }.toSet()
+    private fun TimelineFacts.strongPlaces() = claims.filter { it.evidence == TimelineEvidence.STRONG }.map { it.id }.toSet()
 
     @Test fun aChangeOfPlanesIsNotAVisitAndACityBreakOfThreeHoursIs() = runTest {
         val airport = 45.3 to 15.3
@@ -87,7 +88,7 @@ class TimelineAnalysisTest {
         val ab = history(a(), b()); val ba = history(b(), a())
         fun seen(h: TimelineHistory) = h.stays.map { listOf(it.id, it.start.epoch, it.end.epoch, it.country, it.evidence, it.reasons) }
         assertEquals(seen(ab), seen(ba)); assertEquals(ab.samples.size, ba.samples.size)
-        assertEquals(TimelinePlanner.plan(TimelineFacts(ab, TimelineWorld, TimelineEdits())).revision, TimelinePlanner.plan(TimelineFacts(ba, TimelineWorld, TimelineEdits())).revision)
+        assertEquals(assertNotNull(film(TimelineFacts(ab, TimelineWorld, TimelineEdits()))).revision, film(TimelineFacts(ba, TimelineWorld, TimelineEdits()))?.revision)
     }
 
     @Test fun staysAreFoundInPositionsAloneWhereverGoogleListedNothing() = runTest {
@@ -102,31 +103,27 @@ class TimelineAnalysisTest {
         assertNotEquals(TimelineCoverage.NONE, h.coverage.first { it.month == 2026 * 12 }.coverage)
     }
 
-    @Test fun someoneWhoNeverLeftSeesNoGrandJourneyAndNoHome() = runTest {
+    @Test fun someoneWhoNeverLeftGetsNoFilmAndNoHome() = runTest {
         val facts = facts { routine(40) }
-        val plan = TimelinePlanner.plan(facts)
-        assertEquals(TimelineShortage.NOTHING, plan.shortage)
-        assertTrue(plan.scenes.isEmpty())
-        assertTrue(facts.places.isEmpty())
+        assertNull(film(facts)); assertTrue(TimelineJourneys.find(facts, TimelineWorld).all.isEmpty())
         assertTrue(facts.history.stays.all { it.privacy != null })
     }
 
-    @Test fun nothingInTheFilmPointsAtHome() = runTest {
-        val facts = facts { routine(); move(at(3, 10, 8), 90, "FLYING", home, 45.3 to 15.3); visit(at(3, 10, 12), 1000, 45.0, 15.0); move(at(3, 11, 12), 90, "FLYING", 45.3 to 15.3, home); trail(at(3, 12, 10), 60, home, 45.05 to 5.05); move(at(3, 12, 10), 60, "WALKING", home, 45.05 to 5.05) }
+    @Test fun theLineBeginsAndEndsInTheTownAndNeverAtTheDoor() = runTest {
+        val facts = facts { routine(); move(at(3, 10, 8), 90, "FLYING", home, 45.3 to 15.3); visit(at(3, 10, 12), 1000, 45.0, 15.0); move(at(3, 11, 12), 90, "FLYING", 45.3 to 15.3, home); trail(at(3, 12, 10), 60, home, 45.05 to 5.05); move(at(3, 12, 10), 60, "WALKING", home, 45.05 to 5.05); back() }
         for (length in TimelineLength.entries) {
-            val plan = TimelinePlanner.plan(TimelineFacts(facts.history, TimelineWorld, TimelineEdits(length = length)))
-            val points = plan.scenes.flatMap { it.points } + plan.hooks.flatMap { it.points }
-            for ((lat, lon) in points) assertTrue(TimelineGeo.meters(lat, lon, home.first, home.second) > 1_500, "$lat,$lon")
-            for (secret in listOf("synthetic", "INFERRED", "45.03")) assertFalse(secret in plan.toString(), secret)
+            val plan = assertNotNull(film(facts, length))
+            val town = TimelineVector.of(45.0, 5.0); val door = TimelineVector.of(home.first, home.second); val work = TimelineVector.of(TimelineWorld.work.first, TimelineWorld.work.second)
+            assertTrue((plan.spans.first().points.first().unit() - town).length < 1e-9); assertTrue((plan.spans.last().points.last().unit() - town).length < 1e-9)
+            for (f in 0 until plan.run * 4) for (secret in listOf(door, work)) assertTrue((plan.tip(f / 4.0).unit() - secret).length * 6_371 > 1.5, "$f")
         }
     }
 
     @Test fun whereSomeoneMayBeNowStaysOutOfTheFilm() = runTest {
         val facts = facts { routine(); move(at(3, 10, 8), 90, "FLYING", home, 45.3 to 15.3); visit(at(3, 10, 12), 1000, 45.0, 15.0) }
         assertEquals(listOf("BBB"), facts.strong()) // remains visible in private review
-        assertTrue(facts.places.isEmpty()); assertTrue(facts.filmStays.none { it.country == "BBB" })
         assertFalse("BBB" in facts.countryKeys)
-        assertFalse("BBB" in TimelinePlanner.plan(facts).countries)
+        assertNull(film(facts))
         assertTrue(TimelineImport.visits(facts.history, TimelineWorld, TimelineEdits(), null, null).any { it.country == "BBB" })
     }
 
@@ -140,43 +137,10 @@ class TimelineAnalysisTest {
         assertEquals(at(3, 14, 21) - 48 * TimelineMoment.HOUR, facts.history.privacyCutoffEpoch)
         assertTrue("BBB" in facts.countryKeys); assertFalse("CCC" in facts.countryKeys)
         assertTrue(facts.allCountries.any { it.key == "CCC" })
-        for (length in TimelineLength.entries) {
-            val plan = TimelinePlanner.plan(TimelineFacts(facts.history, TimelineWorld, TimelineEdits(length = length)))
-            assertFalse("CCC" in plan.toString()); assertFalse("g3" in plan.toString())
-        }
-        assertTrue(facts.places.none { it.id == "g3" })
+        film(facts)?.let { plan -> for (s in plan.spans) for (p in s.points) assertTrue((p.unit() - TimelineVector.of(45.0, 25.0)).length > .05) }
     }
 
-    @Test fun aSegmentBetweenSafeEndpointsCannotExposeAPrivateCircle() = runTest {
-        val facts = facts {
-            routine()
-            val a = 45.03 to 4.94
-            val b = 45.03 to 5.12
-            move(at(3, 10), 60, "CYCLING", a, b)
-            // Two safe vertices span the private home; no point inside is required.
-            path(listOf(Triple(at(3, 10), a.first, a.second), Triple(at(3, 10) + 3600, b.first, b.second)))
-            back()
-        }
-        val l = facts.history.legs.single { it.start.epoch == at(3, 10) }
-        assertFalse(facts.history.zones.any { it.holds(l.fromLat, l.fromLon, 600.0) || it.holds(l.toLat, l.toLon, 600.0) })
-        assertFalse(facts.safePath(listOf(l.fromLat to l.fromLon, l.toLat to l.toLon)))
-        assertFalse(l in facts.legs)
-        assertTrue(facts.trail(l).isEmpty())
-    }
 
-    @Test fun aHiddenCountryWithdrawsRoutesEvenWhenEndpointsAreElsewhere() = runTest {
-        val facts = facts(TimelineEdits(hiddenCountries = setOf("CCC"))) {
-            routine()
-            visit(at(3, 10), 180, 45.0, 15.0)
-            move(at(3, 11), 300, "IN_TRAIN", 45.0 to 15.0, 45.0 to 35.0)
-            visit(at(3, 12), 180, 45.0, 35.0)
-            back()
-        }
-        assertTrue(facts.history.legs.any { it.start.epoch == at(3, 11) })
-        assertTrue(facts.legs.isEmpty())
-        assertFalse(facts.safePath(listOf(45.0 to 15.0, 45.0 to 35.0)))
-        assertTrue("BBB" in facts.countryKeys && "DDD" in facts.countryKeys)
-    }
 
     @Test fun aRideBelievesItsSpeedAndNotItsLabel() = runTest {
         val h = history(TimelineSynthetic().apply { routine(); move(at(3, 10, 8), 60, "FLYING", 45.0 to 15.0, 45.1 to 15.1); move(at(3, 11, 8), 60, "IN_TRAIN", 45.0 to 15.0, 46.0 to 15.5); move(at(3, 12, 8), 60, "WALKING", 45.0 to 15.0, 47.0 to 16.0) })

@@ -9,7 +9,7 @@ import kotlin.system.exitProcess
 
 private const val USAGE = "Usage: runMotionHost --handoff <file> --script <file> --out <dir> --authorize [--fake-encoder]\n" +
     "   or: runMotionHost --film <file> --ffmpeg <program> --out <dir> [--craft <dir>] --authorize\n" +
-    "   or: runMotionHost --timeline <Timeline.json|example> [--seconds 24|60] [--language <tag>] --ffmpeg <program> --out <dir> --authorize"
+    "   or: runMotionHost --timeline <Timeline.json|example> [--seconds 60|90] [--language <tag>] --ffmpeg <program> --out <dir> --authorize"
 
 /** Local Motion export host entry point. No secrets in argv: only file paths and flags. */
 fun main(args: Array<String>) {
@@ -34,7 +34,7 @@ fun main(args: Array<String>) {
 
 /** "example" is the invented history of the public page. */
 private fun exportTimeline(file: String, seconds: String?, language: String?, ffmpeg: String?, out: String?, authorized: Boolean): Int {
-    val length = TimelineLength.entries.firstOrNull { it.seconds.toString() == (seconds ?: "24") }
+    val length = TimelineLength.entries.firstOrNull { it.seconds.toString() == (seconds ?: "60") }
     if (length == null || out == null || ffmpeg == null) { System.err.println(USAGE); return 2 }
     val source = if (file == "example") null else File(file)
     if (source?.isFile == false) { System.err.println("Cannot read input file"); return 2 }

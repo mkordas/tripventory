@@ -34,6 +34,8 @@ interface TimelineAtlas {
     fun water(lat: Double, lon: Double): Boolean
     fun near(lat: Double, lon: Double, kind: TimelinePlaceKind): List<TimelinePlaceHit>
     fun place(id: String): TimelinePlace?
+    /** Names for the film. Null where they are not loaded. */
+    fun towns(): TimelineTowns? = null
     /** Every island of the catalogue. */
     fun islands(): List<TimelinePlace>
     /** An island that is a whole country says nothing that the country did not. */

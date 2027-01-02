@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.ImageBitmap
 
 /** A file the person chose. It is read from the start to the end in pieces, as often as needed, and never as a whole. */
 internal interface TimelineSource {
@@ -58,17 +57,6 @@ internal const val FILM_WIDTH = 1080
 internal const val FILM_HEIGHT = 1920
 /** Enough for sharp type on a moving map; a minute stays near 60 MB. */
 internal const val FILM_BITRATE = 8_000_000
-
-/** One photo the person picked. Only its first bytes and a smaller upright picture are ever read into the app. */
-internal interface TimelinePhotoFile {
-    suspend fun head(): ByteArray
-    /** Upright, with its longer side at most [longest]. Null when the device cannot read the format. */
-    suspend fun picture(longest: Int): ImageBitmap?
-}
-
-/** Opens the system's picker for single photos, never the whole gallery. Null where the app has no such picker yet. */
-@Composable
-internal expect fun rememberTimelinePhotoChooser(onChosen: (List<TimelinePhotoFile>) -> Unit): (() -> Unit)?
 
 /** The gesture, not a later callback, owns the original session and history. */
 @Composable

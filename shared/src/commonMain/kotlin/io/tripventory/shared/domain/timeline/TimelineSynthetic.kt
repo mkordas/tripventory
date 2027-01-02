@@ -84,7 +84,7 @@ object TimelineDemo {
         fun stay(m: Int, d: Int, h: Int, hours: Int, at: Pair<Double, Double>) = visit(day(m, d, h), hours * 60, at.first, at.second)
         fun fly(m: Int, d: Int, h: Int, minutes: Int, from: Pair<Double, Double>, to: Pair<Double, Double>) = move(day(m, d, h), minutes, "FLYING", from, to)
         // Ordinary weeks, which the film must leave alone.
-        val away = setOf(7, 8, 15, 16, 17, 23, 24, 31, 32, 33, 41, 42, 47)
+        val away = setOf(7, 8, 15, 16, 17, 23, 24, 31, 32, 33, 36, 37, 41, 42, 47)
         for (week in 0..51) if (week !in away) for (d in 0..1) {
             val start = TimelineSynthetic.at(2026, 1, 1, 8, 0, offset) + (week * 7 + d) * TimelineMoment.DAY
             visit(start - 9 * 3600, 530, home.first, home.second, "INFERRED_HOME")
@@ -129,6 +129,16 @@ object TimelineDemo {
         move(day(8, 16, 12), 35, "IN_BUS", 35.3390 to 25.1400, 35.2980 to 25.1630)
         fly(8, 17, 9, 190, 35.34 to 25.18, 51.72 to 19.40)
         memory(day(8, 8), day(8, 17))
+        // September: far away, by air and by road.
+        offset = 120
+        fly(9, 12, 8, 690, 52.17 to 20.97, -22.48 to 17.47)
+        stay(9, 12, 21, 38, -22.5597 to 17.0832)
+        move(day(9, 14, 12), 270, "IN_PASSENGER_VEHICLE", -22.5597 to 17.0832, -22.6792 to 14.5266); trail(day(9, 14, 12), 270, -22.5597 to 17.0832, -22.6792 to 14.5266, .12)
+        stay(9, 14, 18, 62, -22.6792 to 14.5266)
+        fly(9, 17, 10, 130, -22.98 to 14.64, -33.97 to 18.60)
+        stay(9, 17, 14, 64, -33.9249 to 18.4241)
+        fly(9, 20, 8, 590, -33.97 to 18.60, 25.27 to 51.61)
+        fly(9, 20, 20, 340, 25.27 to 51.61, 52.17 to 20.97)
         // October: back in Rome.
         offset = 120
         fly(10, 16, 8, 150, 51.72 to 19.40, 41.80 to 12.25)

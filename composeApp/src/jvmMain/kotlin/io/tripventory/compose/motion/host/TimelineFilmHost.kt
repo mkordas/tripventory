@@ -17,8 +17,10 @@ import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
 import io.tripventory.compose.timelinefilm.FILM_WIDTH
 import io.tripventory.compose.timelinefilm.FileTimelineSource
 import io.tripventory.compose.timelinefilm.TimelineFilmPainter
-import io.tripventory.compose.timelinefilm.TimelineFilmScript
+import io.tripventory.compose.timelinefilm.TimelineGlobe
+import io.tripventory.compose.timelinefilm.TimelineModels
 import io.tripventory.compose.timelinefilm.TimelinePlaceNames
+import io.tripventory.compose.timelinefilm.TimelineScenery
 import io.tripventory.compose.timelinefilm.TimelineWords
 import io.tripventory.compose.timelinefilm.TimelineWorldAtlas
 import io.tripventory.compose.wrapped.film.YEAR_MAP_MARK
@@ -29,6 +31,7 @@ import io.tripventory.shared.domain.timeline.TimelineDemo
 import io.tripventory.shared.domain.timeline.TimelineEdits
 import io.tripventory.shared.domain.timeline.TimelineFacts
 import io.tripventory.shared.domain.timeline.TimelineHistory
+import io.tripventory.shared.domain.timeline.TimelineJourneys
 import io.tripventory.shared.domain.timeline.TimelineLength
 import io.tripventory.shared.domain.timeline.TimelinePlan
 import io.tripventory.shared.domain.timeline.TimelinePlanner
@@ -51,13 +54,15 @@ internal class TimelineFilmHost(private val encoder: MotionLocalEncoder) {
         if (!explicitlyAuthorized) return MotionHostResult.Refused(MotionHostRefusal.NOT_AUTHORIZED)
         val history = try { runBlocking { read(file) } } catch (e: TimelineReadException) { return MotionHostResult.Refused(MotionHostRefusal.INVALID_SCRIPT, e.problem.name) }
         val profile = MotionOutputProfile.travelFilm("1080p", FILM_WIDTH, TimelineLength.FPS)
-        return TimelineFrames(history, edits, language).use { source ->
-            if (source.plan.countries.isEmpty()) return MotionHostResult.Refused(MotionHostRefusal.INVALID_SCRIPT, "no journey to show")
-            FilmFiles.encode(encoder, source, profile, outDir, "tripventory-timeline-${edits.length.seconds}s", source.plan.revision, cancelled, onProgress)
+        val plan = runBlocking { plan(history, if (edits.from == null) edits.ofYear(TimelineJourneys.latest(history)) else edits) } ?: return MotionHostResult.Refused(MotionHostRefusal.INVALID_SCRIPT, "no journey to show")
+        return TimelineFrames(plan, language).use { source ->
+            FilmFiles.encode(encoder, source, profile, outDir, "tripventory-timeline-${plan.year}-${plan.seconds}s", plan.revision, cancelled, onProgress)
         }
     }
 
     companion object {
+        suspend fun plan(history: TimelineHistory, edits: TimelineEdits): TimelinePlan? { val atlas = TimelineWorldAtlas.load(); return TimelinePlanner.plan(TimelineJourneys.find(TimelineFacts(history, atlas, edits), atlas), edits.length) }
+
         suspend fun read(file: File?): TimelineHistory {
             val decoder = TimelineDecoder()
             if (file == null) TimelineDemo.export().pieces().forEach { decoder.feed(it.encodeToByteArray()) } else FileTimelineSource(file).read { piece, size -> decoder.feed(piece, size) }
@@ -66,12 +71,9 @@ internal class TimelineFilmHost(private val encoder: MotionLocalEncoder) {
     }
 }
 
-internal class TimelineFrames(history: TimelineHistory, edits: TimelineEdits, language: UiLanguage, private val width: Int = FILM_WIDTH, workers: Int = Runtime.getRuntime().availableProcessors()) : FilmFrames {
+internal class TimelineFrames(val plan: TimelinePlan, language: UiLanguage, private val width: Int = FILM_WIDTH, workers: Int = Runtime.getRuntime().availableProcessors()) : FilmFrames {
     private val height = width * 16 / 9
-    private val rings = runBlocking { registerCompose(); UiStrings.ensureLoaded(language); TerritoryNames.ensureLoaded(language); WorldMapData.ensureLoaded() }
-    private val atlas = runBlocking { TimelineWorldAtlas.load() }
-    private val facts = TimelineFacts(history, atlas, edits)
-    val plan: TimelinePlan = TimelinePlanner.plan(facts)
+    private val scenery = runBlocking { registerCompose(); UiStrings.ensureLoaded(language); TerritoryNames.ensureLoaded(language); TimelineScenery(TimelineGlobe(WorldMapData.ensureLoaded()), TimelineModels.load()) }
     val words = TimelineWords(UiStrings(language), runBlocking { TimelinePlaceNames.load(language) })
     private val workers = workers.coerceIn(1, 8)
     private val pool = Executors.newFixedThreadPool(this.workers) { Thread(it, "timeline-film").apply { isDaemon = true } }
@@ -87,11 +89,11 @@ internal class TimelineFrames(history: TimelineHistory, edits: TimelineEdits, la
 
     override fun close() { pool.shutdownNow() }
 
-    /** Workers must not share a path before it is drawn for the first time, so each has a map of its own. */
+    /** Each worker has a painter with a drawing board of its own; the globe and the models are only read. */
     private inner class Worker {
         private val surface = Surface.makeRaster(ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.PREMUL))
         private val painter = TimelineFilmPainter(
-            TimelineFilmScript(plan, rings, atlas), words, { key -> facts.countries.firstOrNull { it.key == key }?.first?.month },
+            plan, scenery, words,
             TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 64), TravelFilmFrameSource.filmFonts(),
             Image.makeFromEncoded(checkNotNull(readBundledResourceBytesSyncOrNull(YEAR_MAP_MARK))).toComposeImageBitmap(),
         )

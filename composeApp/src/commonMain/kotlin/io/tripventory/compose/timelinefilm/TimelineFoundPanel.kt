@@ -200,10 +200,8 @@ private fun TimelineScrub(desk: TimelineDesk, facts: TimelineFacts, ui: Timeline
         val line = listOfNotNull(ui.monthYear(month), facts.countryKey(stay)?.let(ui::country), leg?.mode?.let(ui::mode), t("scrub_counter", lit.size)).joinToString(" · ")
         Text(line, modifier = Modifier.testTag("timeline-scrub-now"))
         Slider(value = at, onValueChange = { at = it }, modifier = Modifier.fillMaxWidth().testTag("timeline-scrub").semantics { contentDescription = line })
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { desk.edit { it.copy(from = month, to = it.to?.takeIf { end -> end >= month }, chapter = null) } }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("timeline-start-here")) { Text(t("start_here")) }
-            TextButton(onClick = { desk.edit { it.copy(to = month, from = it.from?.takeIf { start -> start <= month }, chapter = null) } }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("timeline-end-here")) { Text(t("end_here")) }
-        }
+        val year = month / 12
+        if (facts.edits.from != year * 12) TextButton(onClick = { desk.edit { it.ofYear(year) } }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-film-year")) { Text(t("film_year", year)) }
         val silent = month in facts.edits.hiddenMonths
         TextButton(onClick = { desk.edit { it.copy(hiddenMonths = if (silent) it.hiddenMonths - month else it.hiddenMonths + month) } }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-hide-month")) { Text(t(if (silent) "show_month" else "hide_month")) }
         TextButton(onClick = { onList(stay) }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-scrub-list")) { Text(t("scrub_list")) }

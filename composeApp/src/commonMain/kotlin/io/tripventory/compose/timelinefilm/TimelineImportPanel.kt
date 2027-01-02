@@ -61,7 +61,7 @@ internal fun TimelineImportPanel(desk: TimelineDesk, account: TimelineAccount?, 
     StudioDrawer(t("import"), StatIcons.Luggage, open, "timeline-import", { open = !open }) {
         // Only corrected facts and the import's own range matter here.
         val edits = desk.edits
-        val visits = remember(history, edits.answers, edits.splits, edits.joins, state.from, state.to) { TimelineImport.visits(history, atlas, edits, state.from, state.to) }
+        val visits = remember(history, edits.answers, state.from, state.to) { TimelineImport.visits(history, atlas, edits, state.from, state.to) }
         if (account == null) {
             Text(t("sign_in", remember(visits) { visits.mapNotNull { it.place?.id ?: it.country }.distinct().size }))
             if (onSignIn != null) {

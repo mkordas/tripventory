@@ -59,7 +59,6 @@ internal fun TimelineScreen(
     desk: TimelineDesk, account: TimelineAccount?, placesFirst: Boolean, onBack: () -> Unit, onSignIn: (() -> Unit)?, notice: String?, link: String?,
     saveFile: (String, String, ByteArray, Boolean) -> Boolean, recorder: TimelineRecorder? = rememberTimelineRecorder(),
     chooser: @Composable ((TimelineSource?) -> Unit) -> (() -> Unit) = { rememberTimelineChooser(onChosen = it) },
-    photos: @Composable ((List<TimelinePhotoFile>) -> Unit) -> (() -> Unit)? = { rememberTimelinePhotoChooser(it) },
     sessionCurrent: () -> Boolean = { true },
 ) {
     val strings = LocalUiStrings.current
@@ -91,7 +90,7 @@ internal fun TimelineScreen(
                     TimelinePhase.Start -> TimelineStart(ability, null, choose, desk::openDemo)
                     is TimelinePhase.Failed -> TimelineStart(ability, phase.problem, choose, desk::openDemo)
                     is TimelinePhase.Working -> TimelineWorking(phase.percent, desk::cancel)
-                    TimelinePhase.Ready -> TimelineStudio(desk, account, placesFirst, ability, recorder, onSignIn, link, saveFile, chooser, photos, sessionCurrent)
+                    TimelinePhase.Ready -> TimelineStudio(desk, account, placesFirst, ability, recorder, onSignIn, link, saveFile, chooser, sessionCurrent)
                 }
             }
         }

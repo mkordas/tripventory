@@ -7,6 +7,7 @@ import com.microsoft.playwright.assertions.LocatorAssertions
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.FilePayload
 import io.tripventory.shared.domain.timeline.TimelineDemo
+import io.tripventory.shared.domain.timeline.TimelineSynthetic
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -100,7 +101,7 @@ class TimelineWebE2ETest : WebE2ESupport() {
         tap("timeline-pause")
         page.locator("#timeline-play").waitFor()
         captureEvidence("timeline-film-playing-phone", stable = true)
-        tap("timeline-short"); tap("timeline-story")
+        tap("timeline-long"); tap("timeline-minute")
         tap("timeline-import")
         reveal(page.locator("#timeline-sign-in")).scrollComposeIntoView(minimumStableMillis = 250)
         wholeControl("timeline-sign-in")
@@ -156,17 +157,26 @@ class TimelineWebE2ETest : WebE2ESupport() {
         captureEvidence("timeline-import-phone", stable = true)
     }
 
-    /** Takes about seven minutes on a runner without a graphics card, so the full scheduled run has it and the one of a pull request has not. */
+    /** Takes some minutes on a runner without a graphics card, so the full scheduled run has it and the one of a pull request has not. */
     @Test
     fun `the browser writes a real MP4 or says before the file that it cannot`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/timeline")
         page.locator("#timeline-ability").waitFor()
-        tap("timeline-demo")
+        // A year with one drive in it: a film says everything it has to say in some ten seconds.
+        val drive = TimelineSynthetic(60).apply {
+            fun at(month: Int, day: Int, hour: Int) = TimelineSynthetic.at(2026, month, day, hour)
+            val home = 51.77 to 19.46; val there = 51.11 to 17.03
+            for (week in 0..5) for (d in 0..2) visit(at(1, 5 + d, 20) + week * 7 * 86_400, 600, home.first, home.second, "INFERRED_HOME")
+            move(at(3, 10, 8), 150, "IN_PASSENGER_VEHICLE", home, there); visit(at(3, 10, 12), 1_200, there.first, there.second); move(at(3, 11, 9), 150, "IN_PASSENGER_VEHICLE", there, home)
+            for (d in 0..3) visit(at(3, 11 + d, 20), 600, home.first, home.second, "INFERRED_HOME")
+        }
+        val picker = page.waitForFileChooser { tap("timeline-choose") }
+        picker.setFiles(FilePayload("Timeline.json", "application/json", drive.text().toByteArray()))
         page.locator("#timeline-preview").waitFor()
         if (page.locator("#timeline-save").count() == 0) { page.locator("#timeline-unable").waitFor(); return@withFailureArtifact }
-        tap("timeline-short")
+        reveal(page.locator("#timeline-length-note"))
         val film = page.waitForDownload(Page.WaitForDownloadOptions().setTimeout(900_000.0)) { tap("timeline-save") }
-        assertEquals("tripventory-2026-24s.mp4", film.suggestedFilename())
+        assertTrue(Regex("tripventory-2026-(9|1\\d)s\\.mp4").matches(film.suggestedFilename()), film.suggestedFilename())
         val bytes = Files.readAllBytes(film.path())
         assertEquals("ftyp", bytes.copyOfRange(4, 8).decodeToString())
         val text = String(bytes, Charsets.ISO_8859_1)

@@ -1,6 +1,5 @@
 package io.tripventory.compose.timelinefilm
 
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.TextMeasurer
@@ -14,33 +13,36 @@ import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.motion.host.TimelineFilmHost
 import io.tripventory.compose.motion.host.TravelFilmFrameSource
+import io.tripventory.shared.domain.timeline.TimelineCraft
 import io.tripventory.shared.domain.timeline.TimelineEdits
-import io.tripventory.shared.domain.timeline.TimelineFacts
-import io.tripventory.shared.domain.timeline.TimelinePlanner
+import io.tripventory.shared.domain.timeline.TimelineMode
 import kotlinx.coroutines.runBlocking
-import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @OptIn(androidx.compose.ui.InternalComposeUiApi::class)
 class TimelineFramesTest {
-    /** The film keeps sea, light and shade from picture to picture. Nobody may see that. */
-    @Test fun keptLightLooksLikeFreshLight() = runBlocking {
+    /** Workers draw frames side by side and in any order, and a preview jumps about. A picture must depend on its number alone. */
+    @Test fun aFrameDoesNotKnowWhatWasDrawnBefore() = runBlocking {
         registerSkikoComposeImplementation()
         val english = UiLanguages.fromTag("en")
         UiStrings.ensureLoaded(english); TerritoryNames.ensureLoaded(english)
-        val atlas = TimelineWorldAtlas.load()
-        val facts = TimelineFacts(TimelineFilmHost.read(null), atlas, TimelineEdits())
-        val plan = TimelinePlanner.plan(facts)
-        val painter = TimelineFilmPainter(TimelineFilmScript(plan, WorldMapData.ensureLoaded(), atlas), TimelineWords(UiStrings(english), TimelinePlaceNames.load(english)), { null },
-            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 64), TravelFilmFrameSource.filmFonts(), null)
+        val plan = checkNotNull(TimelineFilmHost.plan(TimelineFilmHost.read(null), TimelineEdits()))
+        val film = TimelineFilm(plan, TimelineWords(UiStrings(english), TimelinePlaceNames.load(english)), TimelineScenery(TimelineGlobe(WorldMapData.ensureLoaded()), TimelineModels.load()))
+        fun painter() = film.painter(TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 64), TravelFilmFrameSource.filmFonts(), null)
         fun pixels(draw: (Canvas) -> Unit) = IntArray(FILM_WIDTH * FILM_HEIGHT).also { out -> ImageBitmap(FILM_WIDTH, FILM_HEIGHT).also { draw(Canvas(it)) }.readPixels(out) }
-        for (start in listOf(0, 40, 120, 330, 620, 660, 712)) for (n in start until start + 4) {
-            val fresh = pixels { painter.draw(it, Size(FILM_WIDTH.toFloat(), FILM_HEIGHT.toFloat()), n) }
-            val film = pixels { painter.film(it, n) }
-            var worst = 0
-            for (i in fresh.indices) for (shift in 0..16 step 8) worst = maxOf(worst, abs((fresh[i] ushr shift and 255) - (film[i] ushr shift and 255)))
-            assertTrue(worst <= 2, "Frame $n differs by $worst")
+        val used = painter(); val frames = listOf(0, 80, 140, 700, 1_300, plan.finale + 30, plan.end + 40)
+        val seen = frames.shuffled(kotlin.random.Random(3)).associateWith { n -> pixels { used.film(it, n) } }
+        for (n in frames) {
+            assertTrue(pixels { painter().film(it, n) } contentEquals seen.getValue(n), "Frame $n")
+            assertTrue(seen.getValue(n).distinct().size > 500, "Frame $n is empty")
         }
+    }
+
+    @Test fun everyRideHasItsModel() = runBlocking {
+        val models = TimelineModels.load()
+        for (mode in TimelineMode.entries) for (km in listOf(1.0, 300.0, 1_000.0, 3_000.0, 5_000.0, 8_000.0, 12_000.0)) assertTrue(TimelineCraft.of(mode, km) in models.names, "$mode $km")
+        assertEquals(models.names, TimelineMode.entries.flatMap { m -> listOf(1.0, 300.0, 1_000.0, 3_000.0, 5_000.0, 8_000.0, 12_000.0).map { TimelineCraft.of(m, it) } }.toSet(), "No model is shipped for nothing")
     }
 }

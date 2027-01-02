@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontWeight
@@ -90,13 +92,25 @@ internal class YearMapPainter(
     // region Map
 
     private fun DrawScope.drawMap(camera: YearMapCamera, micros: Long, cover: Float) {
+        drawRect(Brush.verticalGradient(listOf(lerp(P.inkLight, P.windowTop, cover), lerp(P.ocean, P.windowTop, cover), lerp(P.ink, P.windowBottom, cover)), 0f, H), size = PICTURE)
         val matrix = camera.matrix()
         // Light lies over the region that the film is about: where the camera looks, and over the countries of the year on the whole world.
         val lit = lerp(Offset(540f, camera.focusY.toFloat()), yearCenter?.let(matrix::map) ?: Offset(540f, camera.focusY.toFloat()), worldly(camera))
         val pixel = (1 / camera.scale).toFloat()
-        val close = FilmGround.closeness(camera.scale, script.world.scale)
-        val view = FilmGround.visible(matrix)
-        with(FilmGround) { drawGround(geometry, camera.scale, matrix, view, close, cover, lit) }
+        val close = ((camera.scale - script.world.scale) / 900).coerceIn(0.0, 1.0).toFloat()
+        val view = visible(matrix)
+        val world = geometry.world(camera.scale, view)
+        withTransform({ transform(matrix) }) {
+            drawPath(geometry.graticule, P.graticule.copy(alpha = 0.10f), style = Stroke(1.6f * pixel))
+            // Relief: a shadow away from the light, a lit coast towards it.
+            translate((2.5f + 7 * close) * pixel, (3.5f + 10 * close) * pixel) { for (tile in world) drawPath(tile.path, Color.Black.copy(alpha = 0.34f)) }
+            for (tile in world) drawPath(tile.outline, P.coast.copy(alpha = 0.75f), style = Stroke((1.4f + 3.2f * close) * pixel, join = StrokeJoin.Round))
+            for (tile in world) drawPath(tile.path, lerp(P.land, P.windowLand, cover))
+            for (tile in world) drawPath(tile.outline, P.ink.copy(alpha = 0.42f + 0.15f * close), style = Stroke((0.7f + 0.7f * close) * pixel, join = StrokeJoin.Round))
+        }
+        // It falls on the land and the sea alike, so a coast does not drown where the picture is brightest. Only its own circle is painted.
+        val glow = Rect(lit, LIGHT).intersect(Rect(Offset.Zero, PICTURE))
+        if (!glow.isEmpty) drawRect(Brush.radialGradient(0f to P.light.copy(alpha = 0.31f), 0.35f to P.light.copy(alpha = 0.155f), 1f to Color.Transparent, center = lit, radius = LIGHT), glow.topLeft, glow.size)
         withTransform({ transform(matrix) }) {
             // From afar a soft light lifts the smaller countries of the year off the quiet land around them; a large one needs none.
             for (land in geometry.order) {
@@ -231,6 +245,11 @@ internal class YearMapPainter(
 
     private val milestoneStart get() = timeline.overviewMicros + 1_000_000L
 
+    private fun visible(matrix: Matrix): Rect {
+        val back = Matrix(matrix.values.copyOf()).apply { invert() }
+        return back.map(Rect(-20f, -20f, W + 20f, H + 20f))
+    }
+
     private fun color(status: YearMapStatus) = when (status) {
         YearMapStatus.NEW -> P.fresh
         YearMapStatus.RETURN -> P.returning
@@ -241,7 +260,18 @@ internal class YearMapPainter(
     // endregion
     // region Paper
 
-    private fun DrawScope.drawPaper(opened: Float, alpha: Float) = with(FilmGround) { drawCutPaper(year, paper, opened, alpha) }
+    private fun DrawScope.drawPaper(opened: Float, alpha: Float) {
+        // The point inside the widest stroke stays in place while everything around it leaves the picture.
+        withTransform({ scale(opened, opened, year.pivot) }) {
+            val near = (1 - (opened - 1) / 2.5f).coerceIn(0f, 1f)
+            if (near > 0f) clipPath(year.path) {
+                // The thickness of the paper: a soft shadow along the edge that faces the light.
+                for (i in 1..7) translate(1.6f * i, 2.2f * i) { drawPath(paper, Color.Black.copy(alpha = 0.085f * near * alpha)) }
+            }
+            drawPath(paper, Brush.verticalGradient(listOf(P.inkLight, P.ink, P.ink), 0f, H), alpha)
+            if (near > 0f) drawPath(year.path, P.returningEdge.copy(alpha = 0.34f * near * alpha), style = Stroke(2f))
+        }
+    }
 
     /**
      * The coast that leaves the year: the outline of the first country of the film, drawn over the paper as well. It is the same
@@ -274,7 +304,8 @@ internal class YearMapPainter(
         // Quiet ground for the words, top and bottom; the map stays clean between them.
 // In a quick row coloured countries of the same region may lie right behind the words, so the ground reaches below the month.
         val (deep, reach) = if (timeline.brisk) 0.80f to TOP_SHADE + 60f else 0.58f to TOP_SHADE
-        with(FilmGround) { drawWordShade(open, deep, reach, BOTTOM_SHADE) }
+        drawRect(Brush.verticalGradient(0f to P.ink.copy(alpha = 0.94f * open), deep to P.ink.copy(alpha = 0.74f * open), 1f to Color.Transparent, startY = 0f, endY = reach), size = Size(W, reach))
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.19f to P.ink.copy(alpha = 0.74f * open), 1f to P.ink.copy(alpha = 0.97f * open), startY = BOTTOM_SHADE, endY = H), Offset(0f, BOTTOM_SHADE), Size(W, H - BOTTOM_SHADE))
         drawFigure(micros, open * closing, soft(finale))
         for (moment in timeline.moments) {
             // In a quick row a name changes in the same frame as the figure; two names never lie over each other.
@@ -435,11 +466,14 @@ internal class YearMapPainter(
     // endregion
 
     companion object {
-        const val W = FilmGround.W
-        const val H = FilmGround.H
+        const val W = 1080f
+        const val H = 1920f
+        /** The scaled scope still reports the size of the output, so full rectangles name their own. */
+        private val PICTURE = Size(W, H)
         private const val WIDTH = 832f
         private const val TOP_SHADE = 595f
         private const val BOTTOM_SHADE = 1018f
+        private const val LIGHT = 820f
         /** The figures stay this wide, so the buttons of Reels on the right leave them free. */
         private const val ROOM = 760f
         private const val GAP = 50f

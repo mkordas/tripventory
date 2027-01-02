@@ -44,23 +44,21 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.encodePng
 import io.tripventory.compose.platformCopyText
-import io.tripventory.shared.domain.timeline.TimelineShotRole
+import io.tripventory.shared.domain.timeline.TimelinePlan
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 
 /** A fixed picture of the film that can stand for it. */
-internal enum class TimelineCover { MAP, FACT, MEMORY }
+internal enum class TimelineCover { LINE, FAR, END }
 
-/** Real moments of this film: its finished map, its strongest sentence and its first chosen scene. */
-internal fun TimelineFilmScript.covers(): Map<TimelineCover, Int> = buildMap {
-    put(TimelineCover.MAP, still(plan.shots.indexOfFirst { it.role == TimelineShotRole.FINALE }))
-    val scenes = plan.shots.withIndex().filter { it.value.role == TimelineShotRole.SCENE }
-    val record = scenes.firstOrNull { it.value.scene?.record != null }
-    val memory = scenes.firstOrNull { it.value.scene?.place != null && it.value.scene?.record == null } ?: scenes.firstOrNull { it != record }
-    (record ?: scenes.firstOrNull { it != memory })?.let { put(TimelineCover.FACT, still(it.index)) }
-    memory?.let { put(TimelineCover.MEMORY, still(it.index)) }
+/** Real moments of this film: the whole line, the farthest journey and the last card. */
+internal fun TimelinePlan.covers(): Map<TimelineCover, Int> = buildMap {
+    put(TimelineCover.LINE, TimelinePlan.HOOK - 12)
+    val far = journey.trips.indices.maxByOrNull { journey.trips[it].reachKm }
+    titles.filter { t -> spans[at(t.from.toDouble()).first].trip == far }.maxByOrNull { it.to - it.from }?.let { put(TimelineCover.FAR, TimelinePlan.HOOK + TimelinePlan.REWIND + (it.from + it.to) / 2) }
+    put(TimelineCover.END, end + 45)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -75,9 +73,9 @@ internal fun TimelinePublish(film: TimelineFilm, mark: ImageBitmap?, link: Strin
     fun current() = mounted && latestCurrent()
     val fonts = timelineFonts()
     val measurer = rememberTextMeasurer(cacheSize = 64)
-    val painter = remember(film, mark, fonts.text, fonts.display, fonts.flags) { film.apart().let { TimelineFilmPainter(it.script, it.words, it::firstMonth, measurer, fonts, mark, it.photo) } }
-    val covers = remember(film) { film.script.covers() }
-    var chosen by remember { mutableStateOf(TimelineCover.MAP) }
+    val painter = remember(film, mark, fonts.text, fonts.display, fonts.flags) { film.painter(measurer, fonts, mark) }
+    val covers = remember(film) { film.plan.covers() }
+    var chosen by remember { mutableStateOf(TimelineCover.LINE) }
     var said by remember(film, mark) { mutableStateOf<String?>(null) }
     // Small pictures of the same frames, drawn one at a time so that the page stays awake.
     var small by remember(film, mark) { mutableStateOf<Map<TimelineCover, ImageBitmap>>(emptyMap()) }
@@ -89,7 +87,7 @@ internal fun TimelinePublish(film: TimelineFilm, mark: ImageBitmap?, link: Strin
             small = small + (cover to image)
         }
     }
-    val cover = chosen.takeIf { it in covers } ?: TimelineCover.MAP
+    val cover = chosen.takeIf { it in covers } ?: TimelineCover.LINE
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         for (kind in TimelineCover.entries.filter { it in covers }) Column(
             Modifier.weight(1f).selectable(cover == kind, onClick = { chosen = kind }).testTag("timeline-cover-${kind.name.lowercase()}"), horizontalAlignment = Alignment.CenterHorizontally,
@@ -123,7 +121,7 @@ internal fun TimelinePublish(film: TimelineFilm, mark: ImageBitmap?, link: Strin
             if (!current()) return@launch
             copy(TimelineWords(UiStrings(language), film.words.names).description(film.plan))
         } }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-copy-$code")) { Text("${t("copy_text")} ${code.uppercase()}") }
-        TextButton(onClick = { copy(film.transcript.joinToString(". ") + ".") }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-copy-alt")) { Text(t("copy_alt")) }
+        TextButton(onClick = { copy(film.words.spoken(film.plan)) }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-copy-alt")) { Text(t("copy_alt")) }
         // The address says nothing about the person: no place, no history, no account.
         if (link != null) TextButton(onClick = { copy(link) }, modifier = Modifier.heightIn(min = 48.dp).testTag("timeline-copy-link")) { Text(t("copy_link")) }
     }

@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -79,13 +80,16 @@ import io.tripventory.compose.wrapped.StudioSegment
 import io.tripventory.compose.wrapped.StudioSegments
 import io.tripventory.compose.wrapped.StudioStage
 import io.tripventory.compose.wrapped.StudioTransport
+import io.tripventory.compose.wrapped.WrappedChip
 import io.tripventory.compose.wrapped.WrappedFilterCard
+import io.tripventory.compose.wrapped.WrappedFilterGroup
 import io.tripventory.compose.wrapped.film.TravelFilmFonts
 import io.tripventory.compose.wrapped.film.YEAR_MAP_MARK
 import io.tripventory.compose.wrapped.rememberFilmValue
 import io.tripventory.shared.domain.timeline.TimelineFacts
+import io.tripventory.shared.domain.timeline.TimelineJourneys
 import io.tripventory.shared.domain.timeline.TimelineLength
-import io.tripventory.shared.domain.timeline.TimelineShortage
+import io.tripventory.shared.domain.timeline.TimelinePlan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -95,16 +99,10 @@ import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 /** Everything the picture is made of, for one plan in one language. Each user of it draws with a painter of its own. */
-internal class TimelineFilm(
-    val script: TimelineFilmScript, val words: TimelineWords, val facts: TimelineFacts, private val rings: List<io.tripventory.compose.map.WorldMapRing>, private val atlas: TimelineWorldAtlas,
-    val photo: (String) -> ImageBitmap? = { null },
-) {
-    val plan get() = script.plan
+internal class TimelineFilm(val plan: TimelinePlan, val words: TimelineWords, val scenery: TimelineScenery) {
     val revision: String = "${plan.revision}-${words.strings.language.code}"
-    fun firstMonth(key: String): Int? = facts.countries.firstOrNull { it.key == key }?.first?.month
-    val transcript: List<String> by lazy { words.transcript(plan, ::firstMonth, script::kind) }
-    /** Paths of the map are built while they are drawn, so the encoder and the preview must not share them. */
-    fun apart() = TimelineFilm(TimelineFilmScript(plan, rings, atlas), words, facts, rings, atlas, photo)
+    val transcript: List<String> by lazy { words.transcript(plan) }
+    fun painter(measurer: TextMeasurer, fonts: TravelFilmFonts, mark: ImageBitmap?) = TimelineFilmPainter(plan, scenery, words, measurer, fonts, mark)
 }
 
 @Composable
@@ -114,39 +112,32 @@ internal fun timelineFonts() = TravelFilmFonts(collectorFontFamily(), FontFamily
 internal fun TimelineStudio(
     desk: TimelineDesk, account: TimelineAccount?, placesFirst: Boolean, ability: TimelineAbility, recorder: TimelineRecorder?, onSignIn: (() -> Unit)?, link: String?,
     saveFile: (String, String, ByteArray, Boolean) -> Boolean, chooser: @Composable ((TimelineSource?) -> Unit) -> (() -> Unit),
-    photos: @Composable ((List<TimelinePhotoFile>) -> Unit) -> (() -> Unit)?,
     sessionCurrent: () -> Boolean,
 ) {
     val strings = LocalUiStrings.current
     val facts = desk.facts ?: return
-    val atlas = desk.atlas ?: return
     var locale by remember { mutableStateOf(strings.language.code) }
     var words by remember { mutableStateOf<TimelineWords?>(null) }
     var mark by remember { mutableStateOf<ImageBitmap?>(null) }
+    var scenery by remember { mutableStateOf<TimelineScenery?>(null) }
     LaunchedEffect(locale) {
         val language = UiLanguages.fromTag(locale)
         if (mark == null) mark = cancellableRunCatching { readBundledResourceBytes(YEAR_MAP_MARK).decodeToImageBitmap() }.getOrNull()
         cancellableRunCatching { UiStrings.ensureLoaded(language); TerritoryNames.ensureLoaded(language); TerritoryNames.ensureLoaded(UiLanguages.fromTag("en")) }
+        if (scenery == null) scenery = TimelineScenery(TimelineGlobe(desk.rings), TimelineModels.load())
         words = TimelineWords(UiStrings(language), TimelinePlaceNames.load(language))
     }
     val spoken = words?.takeIf { it.strings.language.code == UiLanguages.fromTag(locale).code }
-    if (spoken == null) { LinearProgressIndicator(Modifier.fillMaxWidth()); return }
+    val ground = scenery
+    if (spoken == null || ground == null) { LinearProgressIndicator(Modifier.fillMaxWidth()); return }
     val plan = desk.plan
     val history = desk.history
     val edits = desk.edits
-    val picturedIds = plan?.photos?.values?.map { it.first }?.toSet().orEmpty()
-    fun selectedPhotos() = desk.photos.all.filter { it.id in picturedIds }
-    val photoSnapshot = selectedPhotos()
     val selectedLocale = locale
-    val film = remember(plan, spoken, facts, history, edits, photoSnapshot, atlas, desk.rings) {
-        plan?.let {
-            val pictures = photoSnapshot.associate { photo -> photo.id to photo.picture }
-            TimelineFilm(TimelineFilmScript(it, desk.rings, atlas), spoken, facts, desk.rings, atlas) { id -> pictures[id] }
-        }
-    }
-    // Read the live desk as well as Compose's committed render. A clear/redaction/photo edit
+    val film = remember(plan, spoken, ground) { plan?.let { TimelineFilm(it, spoken, ground) } }
+    // Read the live desk as well as Compose's committed render. A clear/redaction
     // must revoke an old encoder even before the next recomposition or effect runs.
-    val isCurrent = { sessionCurrent() && desk.history === history && desk.edits === edits && selectedPhotos() == photoSnapshot && locale == selectedLocale && desk.phase == TimelinePhase.Ready }
+    val isCurrent = { sessionCurrent() && desk.history === history && desk.edits === edits && locale == selectedLocale && desk.phase == TimelinePhase.Ready }
     var found by remember { mutableStateOf(placesFirst) }
     var custom by remember { mutableStateOf(false) }
     var publish by remember { mutableStateOf(false) }
@@ -170,11 +161,14 @@ internal fun TimelineStudio(
         @Composable
         fun Main() {
             if (desk.demo) StudioNote(strings.text("timeline.ui.demo_note"), "timeline-demo-note")
-            StudioSegments(listOf(TimelineLength.SHORT to "short", TimelineLength.STORY to "story").map { (length, key) ->
+            StudioSegments(listOf(TimelineLength.MINUTE to "minute", TimelineLength.LONG to "long").map { (length, key) ->
                 StudioSegment(strings.text("timeline.ui.$key"), null, desk.edits.length == length, "timeline-$key") { desk.edit { it.copy(length = length) } }
             })
-            if (plan?.shortage == TimelineShortage.FEW_FOR_STORY) StudioNote(strings.text("timeline.ui.few_for_story"), "timeline-length-note")
-            else if (plan != null && plan.recommended == TimelineLength.STORY && plan.length == TimelineLength.SHORT) StudioNote(strings.text("timeline.ui.story_hint"), "timeline-length-note")
+            if (plan != null && plan.seconds < plan.length.seconds - 1) StudioNote(strings.text("timeline.ui.shorter", plan.seconds), "timeline-length-note")
+            val years = remember(history) { history?.let(TimelineJourneys::years).orEmpty().asReversed() }
+            if (years.size > 1) WrappedFilterGroup(strings.text("timeline.ui.years")) {
+                for (year in years) WrappedChip("$year", null, desk.edits.from == year * 12, "timeline-year-$year") { desk.edit { it.ofYear(year) } }
+            }
             if (film != null) TimelineSave(film, mark, ability, recorder, isCurrent) { publish = true }
         }
 
@@ -185,9 +179,8 @@ internal fun TimelineStudio(
             fun Findings() = StudioDrawer(strings.text("timeline.ui.found"), Icons.Filled.Search, found, "timeline-found", { found = !found }) { TimelineFindings(desk, facts, TimelineWords(strings, spoken.names), chooser, sessionCurrent) }
             if (placesFirst) Findings()
             StudioDrawer(strings.text("timeline.ui.customise"), TripventoryIcons.Tune, custom, "timeline-customise", { custom = !custom }) {
-                TimelineEditor(desk, facts, film, mark, TimelineWords(strings, spoken.names), locale) { locale = it }
+                TimelineEditor(desk, facts, film, TimelineWords(strings, spoken.names), locale) { locale = it }
             }
-            if (film != null) TimelinePhotoPanel(desk, facts, film, TimelineWords(strings, spoken.names), photos, sessionCurrent)
             if (!placesFirst) Findings()
             if (film != null) StudioDrawer(strings.text("timeline.ui.publish"), Icons.Filled.Share, publish, "timeline-publish", { publish = !publish }) { androidx.compose.runtime.key(film, mark) { TimelinePublish(film, mark, link, saveFile, isCurrent) } }
             if (!desk.demo) TimelineImportPanel(desk, account, spoken.names, onSignIn)
@@ -210,10 +203,10 @@ private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androi
     val last = plan.frames - 1
     val fonts = timelineFonts()
     val measurer = rememberTextMeasurer(cacheSize = 64)
-    val painter = remember(film, measurer, fonts.text, fonts.display, fonts.flags, mark) { TimelineFilmPainter(film.script, film.words, film::firstMonth, measurer, fonts, mark, film.photo) }
+    val painter = remember(film, measurer, fonts.text, fonts.display, fonts.flags, mark) { film.painter(measurer, fonts, mark) }
     val reduced = remember { platformPrefersReducedMotion() }
-    // The finished map stands until the first play.
-    val poster = remember(plan) { film.script.still(plan.shots.lastIndex) }
+    // The finished line stands until the first play.
+    val poster = TimelinePlan.HOOK - 12
     var frame by remember { mutableIntStateOf(0) }
     var opened by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(false) }
@@ -243,15 +236,13 @@ private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androi
     fun toggle() { if (!playing && (!opened || frame >= last)) frame = 0; opened = true; playing = !playing }
     fun clock(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
     val second by rememberFilmValue(plan) { frame / TimelineLength.FPS }
-    val shot by rememberFilmValue(plan) { plan.shots.indexOfLast { frame >= it.start } }
-    val position = remember(shot, film) {
-        plan.shots[shot].let { s -> s.scene?.let { film.words.caption(it, plan, film.script.kind(it)).title } ?: s.countries.take(3).joinToString(", ", transform = film.words::country).ifEmpty { film.words.range(plan) } }
-    }
+    val title by rememberFilmValue(plan) { plan.titles.indexOfLast { frame - TimelinePlan.HOOK - TimelinePlan.REWIND >= it.from }.takeIf { frame < plan.finale } ?: -1 }
+    val position = remember(title, film) { plan.titles.getOrNull(title)?.let { t -> (t.lands.map(film.words::land) + listOfNotNull(t.town?.let(film.words::place))).joinToString(" · ") } ?: "${plan.year}" }
     var focused by remember { mutableStateOf(false) }
     val corners = MaterialTheme.shapes.large
     Box(
         Modifier.width(width).aspectRatio(9f / 16f).clip(corners).testTag("timeline-preview")
-            .semantics { contentDescription = film.transcript.joinToString(". ") }
+            .semantics { contentDescription = film.words.spoken(plan) }
             .onFocusChanged { focused = it.isFocused }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
@@ -260,7 +251,7 @@ private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androi
                     Key.DirectionRight -> seek(frame + 15)
                     Key.DirectionLeft -> seek(frame - 15)
                     Key.MoveHome -> seek(0)
-                    Key.MoveEnd -> seek(poster)
+                    Key.MoveEnd -> seek(last)
                     else -> return@onKeyEvent false
                 }
                 true
@@ -274,8 +265,8 @@ private fun TimelinePlayer(film: TimelineFilm, mark: ImageBitmap?, width: androi
     }
     StudioTransport(
         tag = "timeline", playing = playing, frame = { frame }, lastFrame = last,
-        time = strings.text(UiTextMotion.COUNTER, clock(second), clock(plan.length.seconds)), position = position,
-        chapters = remember(plan) { plan.shots.drop(1).map { it.start.toFloat() / plan.frames } },
+        time = strings.text(UiTextMotion.COUNTER, clock(second), clock(plan.seconds)), position = position,
+        chapters = remember(plan) { plan.chapters.map { it.toFloat() / plan.frames } },
         onToggle = { toggle() }, onSeek = { seek(it) }, onReplay = { opened = true; frame = 0; playing = true },
         modifier = if (wide) Modifier else Modifier.width(maxOf(width, 320.dp)),
     )
@@ -325,7 +316,7 @@ private fun TimelineSave(film: TimelineFilm, mark: ImageBitmap?, ability: Timeli
         if (making != null || handingOff || video?.let { !matches(it) } == true) { revoke(); said = "stale" }
     }
     DisposableEffect(Unit) { onDispose { mounted = false; revoke() } }
-    val name = "tripventory-${film.words.range(film.plan).replace('–', '-').ifEmpty { "timeline" }}-${film.plan.length.seconds}s.mp4"
+    val name = "tripventory-${film.plan.year}-${film.plan.seconds}s.mp4"
 
     fun make(then: suspend (TimelineVideo, () -> Boolean) -> Unit) {
         val maker = recorder ?: return
@@ -341,9 +332,8 @@ private fun TimelineSave(film: TimelineFilm, mark: ImageBitmap?, ability: Timeli
             var unclaimed: TimelineVideo? = null
             try {
                 val output = if (cached != null) cached.video else {
-                    val own = film.apart()
-                    val painter = TimelineFilmPainter(own.script, own.words, own::firstMonth, measurer, fonts, mark, own.photo)
-                    val made = maker.record(own.plan.frames, { n, canvas -> painter.film(canvas, n) }) { if (valid()) percent = it }
+                    val painter = film.painter(measurer, fonts, mark)
+                    val made = maker.record(film.plan.frames, { n, canvas -> painter.film(canvas, n) }) { if (valid()) percent = it }
                     unclaimed = made
                     currentCoroutineContext().ensureActive()
                     if (!valid()) return@launch
@@ -392,6 +382,6 @@ private fun TimelineSave(film: TimelineFilm, mark: ImageBitmap?, ability: Timeli
             val megabytes = video?.takeIf(::matches)?.video?.bytes?.let { " " + (it / 1_048_576.0).let { v -> "${(v * 10).toInt() / 10.0} MB" } } ?: ""
             Text(strings.text("timeline.ui.$key") + if (key == "ready" || key == "saved") megabytes else "", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("timeline-result").semantics { liveRegion = LiveRegionMode.Polite })
         }
-        Text("MP4 · 1080 × 1920 · 30 fps · ${film.plan.length.seconds} s", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("timeline-profile"))
+        Text("MP4 · 1080 × 1920 · 30 fps · ${film.plan.seconds} s", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("timeline-profile"))
     }
 }

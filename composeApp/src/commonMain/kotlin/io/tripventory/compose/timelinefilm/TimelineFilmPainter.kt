@@ -3,422 +3,355 @@ package io.tripventory.compose.timelinefilm
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import io.tripventory.compose.globe.GlobeFlag
-import io.tripventory.compose.globe.drawGlobeFlag
-import io.tripventory.compose.globe.isoFlagEmoji
 import io.tripventory.compose.wrapped.YearMapPalette
-import io.tripventory.compose.wrapped.film.FilmGround
-import io.tripventory.compose.wrapped.film.FilmPanes
 import io.tripventory.compose.wrapped.film.FilmType
 import io.tripventory.compose.wrapped.film.TravelFilmFonts
-import io.tripventory.compose.wrapped.film.YearMapCamera
-import io.tripventory.compose.wrapped.film.YearMapDigits
-import io.tripventory.compose.wrapped.film.YearMapLand
-import io.tripventory.shared.domain.timeline.TimelineFigure
-import io.tripventory.shared.domain.timeline.TimelineHookKind
 import io.tripventory.shared.domain.timeline.TimelineMode
-import io.tripventory.shared.domain.timeline.TimelinePlanner
-import io.tripventory.shared.domain.timeline.TimelineRecordKind
-import io.tripventory.shared.domain.timeline.TimelineScene
-import io.tripventory.shared.domain.timeline.TimelineSceneKind
-import io.tripventory.shared.domain.timeline.TimelineShot
-import io.tripventory.shared.domain.timeline.TimelineShotRole
+import io.tripventory.shared.domain.timeline.TimelinePlan
+import io.tripventory.shared.domain.timeline.TimelineTitle
+import io.tripventory.shared.domain.timeline.TimelineVector
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
+/** What the film stands on besides the plan. It is read once and shared by every painter. */
+internal class TimelineScenery(val globe: TimelineGlobe, val models: TimelineModels)
+
 /**
- * Draws any frame of the film of a Google Timeline. The preview, the covers and the MP4 all call [draw]. It stands on the
- * same map, paper and type as "My year on the map" and knows nothing beyond the plan.
+ * Draws any frame of the film of a Google Timeline: one line, one year. The preview, the covers and the MP4 all call [draw].
+ * Its type, its colours and its signature are those of "My year on the map", and it knows nothing beyond the plan.
  */
 internal class TimelineFilmPainter(
-    private val script: TimelineFilmScript, private val words: TimelineWords, private val firstMonth: (String) -> Int?,
-    private val measurer: TextMeasurer, private val fonts: TravelFilmFonts, private val mark: ImageBitmap?,
-    /** A photo of the person by its number, already upright and no larger than the picture needs. */
-    private val photo: (String) -> ImageBitmap? = { null },
+    private val plan: TimelinePlan, scenery: TimelineScenery, private val words: TimelineWords,
+    measurer: TextMeasurer, fonts: TravelFilmFonts, private val mark: ImageBitmap?,
 ) {
-    private val plan = script.plan
-    private val geometry = script.geometry
+    private val globe = scenery.globe
+    private val board = scenery.models.Board()
     private val type = FilmType(measurer, fonts)
-    private val icons = TimelineIcons()
-    private val photos = TimelinePhotoLayer(plan, photo)
     private val scope = CanvasDrawScope()
-    private val kept = FilmPanes()
-    private var panes: FilmPanes? = null
-    /** One year in full, or the first over the last when the history spans several. */
-    private val several = plan.years?.let { it.first != it.last } == true
-    private val cut = YearMapDigits.cut(plan.years?.let { if (several) it.first % 100 * 100 + it.last % 100 else it.first } ?: 0, 42f, 396f, 996f, 34f)
-    private val most = listOf(Offset.Zero, Offset(W, H), Offset(W, 0f), Offset(0f, H)).maxOf { (it - cut.pivot).getDistance() } * 1.05f / cut.radius
-    private val paper = Path().apply { fillType = PathFillType.EvenOdd; addRect(Rect(-W, -H, 2 * W, 2 * H)); addPath(cut.path) }
-    private val reveals = plan.reveals.associate { it.key to it.frame }
-    private val intro = plan.shots.first().end
-    private val finale = plan.shots.last().start
+    private val last = plan.run - 1.0
+    private val layer = Paint()
 
     fun draw(canvas: Canvas, target: Size, frame: Int, reduced: Boolean = false) =
         scope.draw(Density(1f, 1f), LayoutDirection.Ltr, canvas, target) { picture(frame, reduced) }
 
-    /** The same picture in full size for a film, where most of the light is painted only once. */
-    fun film(canvas: Canvas, frame: Int) { panes = kept; try { draw(canvas, PICTURE, frame) } finally { panes = null } }
+    /** The picture of a film in full size. Where the eye flies, the shutter stays open for half a frame, so nothing flickers. */
+    fun film(canvas: Canvas, frame: Int) {
+        val f = frame - TimelinePlan.HOOK - TimelinePlan.REWIND
+        val moved = if (f in 1 until plan.run) (plan.look(f.toDouble()) - plan.look(f - 1.0)).length * TimelineEye.FOCAL / plan.height(f.toDouble()) else 0.0
+        if (moved < 16) { draw(canvas, PICTURE, frame); return }
+        val n = min(5, (moved / 16).toInt() + 2)
+        scope.draw(Density(1f, 1f), LayoutDirection.Ltr, canvas, PICTURE) {
+            for (k in 0 until n) {
+                layer.alpha = 1f / (k + 1)
+                canvas.saveLayer(WHOLE, layer); ground(f - .25 + .5 * k / (n - 1)); canvas.restore()
+            }
+            hud(f)
+        }
+    }
 
-    fun cover(frame: Int): ImageBitmap = ImageBitmap(W.toInt(), H.toInt()).also { draw(Canvas(it), Size(W, H), frame) }
+    fun cover(frame: Int): ImageBitmap = ImageBitmap(FILM_WIDTH, FILM_HEIGHT).also { draw(Canvas(it), PICTURE, frame) }
 
     /** 1080 × 1350 with the words and figures set again for it, not a crop that cuts them. */
-    fun portrait(frame: Int): ImageBitmap = ImageBitmap(W.toInt(), 1350).also { image ->
-        scope.draw(Density(1f, 1f), LayoutDirection.Ltr, Canvas(image), Size(W, 1350f)) {
-            val shot = plan.shotAt(frame)
-            withTransform({ translate(0f, -270f) }) { map(script.camera(frame), frame, 0f, shot) }
-            with(FilmGround) { drawWordShade(1f, .8f, 460f, 760f) }
-            withTransform({ translate(0f, -150f) }) { if (shot.role == TimelineShotRole.FINALE) heading(1f) else caption(shot, frame, 1f) }
-            withTransform({ translate(0f, -190f) }) { figures(frame, 1f, if (shot.role == TimelineShotRole.FINALE) 1f else 0f) }
-            with(type) { signature(mark, 1f, 1286f) }
-        }
+    fun portrait(frame: Int): ImageBitmap = ImageBitmap(FILM_WIDTH, 1350).also { image ->
+        scope.draw(Density(1f, 1f), LayoutDirection.Ltr, Canvas(image), Size(W, 1350f)) { translate(0f, -210f) { picture(frame, true) } }
     }
 
+    /** [reduced] stands still where the film would fly: for people who asked their device for less movement. */
     fun DrawScope.picture(frame: Int, reduced: Boolean) {
-        scale(size.width / W, size.height / H, Offset.Zero) {
-            val shot = plan.shotAt(frame)
-            val opened = if (reduced) 1f else script.opened(frame, most)
-            val cover = max(1 - ramp(frame, intro - 18, 16), ramp(frame, script.closeFrame, 8))
-            map(script.camera(frame, reduced), frame, cover, shot)
-            val shown = photos.shown(shot, frame, script)
-            words(frame, shot, 1 - shown)
-            if (shown > 0f) with(photos) { drawPhoto(shot, shown, script.camera(frame, reduced), script) }
-            if (reduced) { if (cover > 0f) with(FilmGround) { drawCutPaper(cut, paper, 1f, cover) } }
-            else if (opened < most) with(FilmGround) { drawCutPaper(cut, paper, opened, 1f) }
-            val said = if (reduced) cover else max(1 - ramp(frame, intro - 24, 9), ramp(frame, plan.frames - 8, 8))
-            if (cover > 0f) opening(said)
-        }
-    }
-
-    // region Map
-
-    private fun DrawScope.map(camera: YearMapCamera, frame: Int, cover: Float, shot: TimelineShot) {
-        val matrix = camera.matrix()
-        val pixel = (1 / camera.scale).toFloat()
-        val close = FilmGround.closeness(camera.scale, script.world.scale)
-        val view = FilmGround.visible(matrix)
-        val lit = Offset(540f, camera.focusY.toFloat())
-        with(FilmGround) { drawGround(geometry, camera.scale, matrix, view, close, cover, lit, panes) }
-        withTransform({ transform(matrix) }) {
-            for (land in geometry.order) if (land.bounds.overlaps(view)) country(land, camera.scale, pixel, close, frame, cover)
-        }
-        // So close the simplified coast would be a lie: a plain sheet stands there instead, and only the recorded way is drawn.
-        val sheet = ((camera.scale - 45_000) / 110_000).coerceIn(0.0, 1.0).toFloat()
-        if (sheet > 0f) { drawRect(P.land.copy(alpha = sheet), size = PICTURE); grid(camera, sheet) }
-        marks(matrix, camera, frame, cover)
-        if (shot.role == TimelineShotRole.SCENE) scene(shot.scene!!, shot, matrix, camera, frame, sheet)
-        if (shot.role == TimelineShotRole.OPENING && plan.hook.points.size in 1..12) for (p in script.ways.getValue("hook")) spot(matrix.map(p), 1f, .8f)
-    }
-
-    private fun fill(key: String, frame: Int, cover: Float): Float {
-        // The opening shows a promise of the map, without moving the count.
-        val promised = if (plan.hook.kind != TimelineHookKind.MAP && plan.hook.countries.isNotEmpty() && key !in plan.hook.countries && frame < intro) 0f else cover
-        return max(promised, reveals[key]?.let { soft(ramp(frame, it, 16)) } ?: 0f)
-    }
-
-    private fun DrawScope.country(land: YearMapLand, scale: Double, pixel: Float, close: Float, frame: Int, cover: Float) {
-        val amount = fill(land.key, frame, cover)
-        if (amount <= 0f) return
-        val shape = land.shape(scale)
-        val home = land.key in plan.home
-        val color = if (home) P.earlier else P.returning
-        if (amount >= 1f || cover > 0f) drawPath(shape.path, color.copy(alpha = amount))
-        else clipPath(shape.path) {
-            // The colour runs in from the coast, as on the map of the year.
-            drawPath(shape.path, color.copy(alpha = .25f * amount))
-            drawPath(shape.path, color, style = Stroke(min(land.bounds.width, land.bounds.height) * 1.24f * amount, join = StrokeJoin.Round))
-        }
-        val pulse = pulse(land.key, frame)
-        if (pulse > 0f) drawPath(shape.path, Color.White.copy(alpha = .3f * pulse))
-        drawPath(shape.outline, P.ink.copy(alpha = .62f * amount), style = Stroke((1.1f + 1.3f * close) * pixel, join = StrokeJoin.Round))
-        if (home) drawPath(shape.outline, P.earlierEdge.copy(alpha = .55f * amount), style = Stroke((.8f + 1.2f * close) * pixel, join = StrokeJoin.Round))
-        else clipPath(shape.path) { drawPath(shape.outline, P.returningEdge.copy(alpha = amount), style = Stroke(min(3.4f + 8f * close, max(3.4f, land.piece / pixel * .04f)) * pixel, join = StrokeJoin.Round)) }
-    }
-
-    /** One breath of light when a country arrives, and a fainter one when the film comes back to it. */
-    private fun pulse(key: String, frame: Int): Float {
-        fun glow(start: Int, strength: Float) = sin(((frame - start) / 26f).coerceIn(0f, 1f) * PI).toFloat() * strength
-        val first = reveals[key] ?: return 0f
-        return max(glow(first + 8, 1f), plan.shots.filter { it.role == TimelineShotRole.SCENE && key in it.countries && it.start > first }.maxOfOrNull { glow(it.start + 12, .55f) } ?: 0f)
-    }
-
-    /** Very small countries get a mark at their true place; marks that would touch become smaller instead of moving. */
-    private fun DrawScope.marks(matrix: Matrix, camera: YearMapCamera, frame: Int, cover: Float) {
-        class Mark(val at: Offset, val shown: Float, var r: Float, val home: Boolean)
-        val marks = geometry.order.mapNotNull { land ->
-            val shown = (1 - (land.piece * camera.scale.toFloat() - 26f) / 26f).coerceIn(0f, 1f) * fill(land.key, frame, cover)
-            if (shown <= 0f) null else Mark(matrix.map(land.center), shown, 15f + 4f * pulse(land.key, frame), land.key in plan.home)
-        }
-        for (i in marks.indices) for (j in 0 until i) {
-            val (a, b) = marks[i] to marks[j]
-            val space = (a.at - b.at).getDistance() - 3f
-            if (space < a.r + b.r) { val share = space * a.r / (a.r + b.r); a.r = min(a.r, max(share, 6.5f)); b.r = min(b.r, max(space - share, 6.5f)) }
-        }
-        for (m in marks) {
-            drawCircle(P.ink.copy(alpha = .72f * m.shown), m.r + 2.4f, m.at)
-            drawCircle((if (m.home) P.earlier else P.returning).copy(alpha = m.shown), m.r, m.at)
-            drawCircle((if (m.home) P.earlierEdge else P.returningEdge).copy(alpha = m.shown), m.r - m.r * .11f, m.at, style = Stroke((m.r * .22f).coerceAtLeast(1.4f)))
-        }
-    }
-
-    private fun DrawScope.spot(at: Offset, alpha: Float, size: Float = 1f) {
-        drawCircle(P.ink.copy(alpha = .7f * alpha), 20f * size, at)
-        drawCircle(P.milestone.copy(alpha = alpha), 15f * size, at)
-        drawCircle(P.type.copy(alpha = alpha), 6f * size, at)
-    }
-
-    private fun DrawScope.scene(scene: TimelineScene, shot: TimelineShot, matrix: Matrix, camera: YearMapCamera, frame: Int, sheet: Float) {
-        val way = script.ways.getValue(scene.id)
-        val arrive = soft(ramp(frame, shot.start + shot.frames / 5, 12)) * (1 - ramp(frame, shot.end - 4, 4))
-        if (way.isEmpty() || arrive <= 0f) return
-        val points = way.map(matrix::map)
-        val run = ((frame - shot.start - shot.frames * .22f) / (shot.frames * .62f)).coerceIn(0f, 1f)
-        when {
-            scene.traced -> trace(points, scene.modes.firstOrNull(), run, arrive, camera, sheet)
-            scene.kind == TimelineSceneKind.RECORD && scene.record == TimelineRecordKind.FARTHEST_PAIR -> {
-                // A measured distance and not a flight: a dotted line, and nobody moves along it.
-                drawLine(P.milestone.copy(alpha = .85f * arrive), points[0], points[0] + (points[1] - points[0]) * soft(run), 5f, StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(2f, 16f)))
-                points.forEach { spot(it, arrive) }
-            }
-            scene.kind == TimelineSceneKind.DAY -> {
-                val reached = (run * points.size).toInt()
-                points.forEachIndexed { i, p -> if (i <= reached) spot(p, arrive * if (i == reached) 1f else .6f, if (i == reached) 1.1f else .8f) }
-            }
-            scene.kind == TimelineSceneKind.RETURN -> {
-                // Same place, same picture: only the ring of the second visit joins the first.
-                spot(points[0], arrive)
-                drawCircle(P.returningEdge.copy(alpha = arrive), 40f, points[0], style = Stroke(4f))
-                val again = soft(ramp(frame, shot.start + shot.frames / 2, 14)) * arrive
-                if (again > 0f) drawCircle(P.milestone.copy(alpha = again), 40f + 26f * again, points[0], style = Stroke(5f))
-            }
-            else -> {
-                points.take(12).forEach { p ->
-                    spot(p, arrive)
-                    val ring = ramp(frame, shot.start + shot.frames / 5, 22)
-                    if (ring < 1f) drawCircle(P.milestone.copy(alpha = .8f * (1 - ring)), 20f + 70f * soft(ring), p, style = Stroke(4f))
-                }
-                // Two ends and a sign of the ship between them. Without a recorded way there is no line and nothing moves.
-                val ship = scene.modes.firstOrNull()
-                if (scene.kind == TimelineSceneKind.CROSSING && points.size == 2 && plan.transport && ship != null) with(icons) { drawBadge(ship, (points[0] + points[1]) / 2f, 40f, arrive, 1f) }
+        scale(size.width / W, size.width / W, Offset.Zero) {
+            val f = frame - TimelinePlan.HOOK - TimelinePlan.REWIND
+            when {
+                f < 0 -> opening(frame, reduced)
+                frame < plan.finale -> { ground(f.toDouble(), reduced); hud(f) }
+                frame < plan.end -> if (plan.moon) moon(frame - plan.finale) else laps(frame - plan.finale, reduced)
+                else -> closing(frame - plan.end, reduced)
             }
         }
     }
 
-    private val measure = PathMeasure()
+    // region The line
 
-    /** The recorded way grows with the distance covered. The last piece of it is where the traveller is. */
-    private fun DrawScope.trace(points: List<Offset>, mode: TimelineMode?, run: Float, alpha: Float, camera: YearMapCamera, sheet: Float) {
-        // Points closer than a pixel and a half cannot be seen and only make the direction shake.
-        val kept = ArrayList<Offset>()
-        points.forEachIndexed { i, p -> if (kept.isEmpty() || i == points.lastIndex || (p - kept.last()).getDistance() > 1.5f) kept += p }
-        val path = Path().apply { kept.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else { val a = kept[i - 1]; quadraticTo(a.x, a.y, (a.x + p.x) / 2, (a.y + p.y) / 2) } }; lineTo(kept.last().x, kept.last().y) }
-        measure.setPath(path, false)
-        val e = run * run * (3 - 2 * run)
-        val at = measure.length * e
-        val shown = Path().also { measure.getSegment(0f, at, it, true) }
-        drawPath(path, P.type.copy(alpha = .16f * alpha), style = Stroke(5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(shown, P.ink.copy(alpha = .6f * alpha), style = Stroke(14f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(shown, P.milestone.copy(alpha = alpha), style = Stroke(7f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        if (at > 0f) {
-            val here = measure.getPosition(at)
-            // The heading looks a little back and ahead, so a noisy fix does not spin the vehicle.
-            val a = measure.getPosition(max(0f, at - 34f)); val b = measure.getPosition(min(measure.length, at + 34f))
-            if (mode != null) with(icons) { drawOnWay(mode, here, atan2(b.y - a.y, b.x - a.x), alpha) } else spot(here, alpha)
+    private val start = TimelineVector.of(38.0, 16.0)
+    private fun eye(f: Double, reduced: Boolean): TimelineEye {
+        val b = if (reduced) 1.0 else ease(f / 24); val height = WIDE * (1 - b) + plan.height(f) * b
+        val near = ((.85 - height) / .6).coerceIn(0.0, 1.0)
+        return TimelineEye(start * (1 - b) + plan.look(f) * b, height, (.14 + .4 * near) * b)
+    }
+
+    private fun DrawScope.ground(f: Double, reduced: Boolean = false) {
+        val eye = eye(f, reduced)
+        with(globe) { drawSky(eye); drawEarth(eye) }
+        line(eye, f, 1f, 0f, true)
+    }
+
+    /** Everything travelled so far with one pen. The newest journey has the colour of what carried it. */
+    private fun DrawScope.line(eye: TimelineEye, f: Double, dim: Float, bright: Float, hot: Boolean) {
+        val (now, share) = plan.at(f)
+        val old = Path(); val fresh = ArrayList<Triple<Path, TimelineMode?, Int>>()
+        for (i in 0..now) {
+            val s = plan.spans[i]
+            val own = hot && s.trip == plan.spans[now].trip && now - i < 9
+            val path = if (own) Path() else old
+            val until = if (i == now) s.passed(share) else s.points.lastIndex
+            var on = false; var x = 0f; var y = 0f
+            fun put(p: TimelineVector, end: Boolean) {
+                if (!eye.sees(p)) { on = false; return }
+                val at = eye.project(p)
+                if (at.x !in -3_000f..4_000f || at.y !in -3_000f..5_000f) { on = false; return }
+                // What is closer than a pixel and a half cannot be seen and only costs time.
+                if (on && !end && abs(at.x - x) + abs(at.y - y) < 1.5f) return
+                if (on) path.lineTo(at.x, at.y) else path.moveTo(at.x, at.y)
+                on = true; x = at.x; y = at.y
+            }
+            for (k in 0..until) put(s.points[k], k == until && i != now)
+            if (i == now) put(s.at(share), true)
+            if (own) fresh += Triple(path, s.mode, now - i)
         }
-        if (sheet > .5f) ruler(camera, alpha)
+        fun glow(path: Path, color: Color, alpha: Float, width: Float, effect: PathEffect? = null) = drawPath(path, color.copy(alpha = (alpha * dim).coerceIn(0f, 1f)), style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = effect), blendMode = BlendMode.Screen)
+        glow(old, P.returning, .05f + .05f * bright, 15f); glow(old, P.returning, .09f + .09f * bright, 8f); glow(old, OLD, .5f + .32f * bright, 2.2f + .5f * bright)
+        for ((path, mode, age) in fresh) {
+            val k = 1 - age / 14f; val color = color(mode); val dash = DASH[mode]
+            glow(path, color, .07f * k, 34f); glow(path, color, .12f * k, 22f); glow(path, color, .22f * k, 12f)
+            if (dash != null) glow(path, color, .35f * k, 2f)
+            glow(path, color, k, if (dash != null) 5.5f else 4.6f, dash?.let { PathEffect.dashPathEffect(it) })
+        }
     }
 
-    /** A quiet net in real kilometres, so a way without a coast still has a scale. */
-    private fun DrawScope.grid(camera: YearMapCamera, alpha: Float) {
-        val km = metres(camera) * 1000
-        val step = listOf(.5f, 1f, 2f, 5f, 10f, 20f).firstOrNull { it * km >= 110f } ?: return
-        var x = 540f % (step * km); while (x < W) { drawLine(P.graticule.copy(alpha = .1f * alpha), Offset(x, 0f), Offset(x, H), 1.6f); x += step * km }
-        var y = MIDDLE % (step * km); while (y < H) { drawLine(P.graticule.copy(alpha = .1f * alpha), Offset(0f, y), Offset(W, y), 1.6f); y += step * km }
+    private fun DrawScope.light(at: Offset, size: Float, alpha: Float) {
+        drawCircle(Brush.radialGradient(0f to P.milestone.copy(alpha = .62f * alpha), .35f to P.milestone.copy(alpha = .18f * alpha), 1f to Color.Transparent, center = at, radius = 70f * size), 70f * size, at, blendMode = BlendMode.Screen)
+        drawCircle(Color(0xFFFFFAEC).copy(alpha = alpha), 7.5f * size, at)
     }
-    private fun metres(camera: YearMapCamera): Float {
-        val m = camera.matrix(); val p = io.tripventory.compose.wrapped.film.YearMapProjection
-        // One thousandth of a degree of latitude, measured where the camera looks. Doubles: the difference is tiny.
-        return (abs(p.y((camera.lat + .01) * p.RAD) - p.y((camera.lat - .01) * p.RAD)) * m.values[Matrix.ScaleY] / (.02 * 111_195)).toFloat()
+
+    private fun way(f: Double): Offset {
+        val (i, u) = plan.at(f); val s = plan.spans[i]; val eye = eye(f, false)
+        val r = if (s.plane) .06 else (.012 / max(s.length, 1e-9)).coerceIn(.02, .5)
+        val d = eye.project(s.at(min(1.0, u + r))) - eye.project(s.at(max(0.0, u - r)))
+        return d / max(d.getDistance(), 1e-6f)
     }
-    private fun DrawScope.ruler(camera: YearMapCamera, alpha: Float) {
-        val km = metres(camera) * 1000
-        val n = listOf(20, 10, 5, 2, 1).firstOrNull { it * km <= 260f } ?: return
-        drawLine(P.quietType.copy(alpha = alpha), Offset(130f, 1052f), Offset(130f + n * km, 1052f), 4f, StrokeCap.Round)
-        with(type) { put(text("$n km", 32f, FontWeight.Medium, P.quietType, 300f), 130f, 1036f, alpha) }
+
+    private fun DrawScope.ride(f: Int, eye: TimelineEye) {
+        val tip = plan.tip(f.toDouble())
+        if (!eye.sees(tip)) return
+        val at = eye.project(tip); val carrier = plan.carrier(f.toDouble()); val mode = carrier.mode
+        light(at, 1.35f, .55f)
+        if (mode == null) { light(at, 1.2f, 1f); return }
+        // A vehicle turns within a few frames and never flips because of a noisy position.
+        var turn = Offset.Zero
+        for (k in -5..5) if (f + k in 0 until plan.run) turn += way((f + k).toDouble()) * exp(-k * k / 10f)
+        val a = way(max(0, f - 4).toDouble()); val b = way(min(plan.run - 1, f + 4).toDouble())
+        with(board) { drawRide(mode, carrier.km, at, atan2(turn.y.toDouble(), turn.x.toDouble()), ((a.x * b.y - a.y * b.x) * 1.1).coerceIn(-.5, .5), min(1f, f / 6f), 1 + .3f * exp(-(f - carrier.from) / 2f)) }
     }
 
     // endregion
     // region Words
 
-    private fun DrawScope.opening(alpha: Float) = with(type) {
-        if (alpha <= 0f) return@with
-        val value = words.hook(plan.hook)
-        val one = text(value, 62f, FontWeight.Bold, P.type, 2_000f)
-        if (one.size.width <= FilmType.WIDTH) center(one, 330f, alpha)
+    private fun DrawScope.shade(alpha: Float = 1f) {
+        drawRect(Brush.verticalGradient(0f to P.ink.copy(alpha = .92f * alpha), .5f to P.ink.copy(alpha = .6f * alpha), 1f to Color.Transparent, startY = 0f, endY = 620f), size = Size(W, 620f))
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, .55f to P.ink.copy(alpha = .72f * alpha), 1f to P.ink.copy(alpha = .95f * alpha), startY = 1_120f, endY = H), Offset(0f, 1_120f), Size(W, H - 1_120f))
+    }
+
+    private fun DrawScope.hud(f: Int) {
+        val eye = eye(f.toDouble(), false)
+        shade()
+        ride(f, eye)
+        var held = Float.NaN
+        for (label in plan.labels) {
+            if (f !in label.from..label.to || !eye.sees(label.at * 1.001)) continue
+            val at = eye.project(label.at); val alpha = min(1f, (f - label.from + 1) / 4f) * min(1f, (label.to - f + 1) / 7f)
+            if (at.x !in 40f..1_020f || at.y !in 520f..1_220f || abs(at.y - held) < 56f) continue
+            held = at.y
+            drawCircle(P.type.copy(alpha = alpha), 6f, at)
+            with(type) { text(words.place(label.town), 46f, FontWeight.Bold, P.type, 600f).let { shadowed(it.size.width.toFloat(), at, alpha) { x, y, a, c -> put(text(words.place(label.town), 46f, FontWeight.Bold, c, 600f), x, y, a) } } }
+        }
+        with(type) { center(text(words.month(plan.month(f.toDouble())), 46f, FontWeight.Bold, P.returningEdge, FilmType.WIDTH), 300f, .95f) }
+        for (t in plan.titles) if (f in t.from - 1..t.to + 1) title(t, min(ease((f - t.from + 1) / 3f), if (t.to < plan.run) 1 - ease((f - t.to + 3) / 3f) else 1f))
+        number(plan.kilometres(f.toDouble()), 1_400f, 1f)
+    }
+
+    private inline fun shadowed(width: Float, at: Offset, alpha: Float, put: (Float, Float, Float, Color) -> Unit) {
+        val x = if (at.x + 60 + width < W) at.x + 46 else at.x - 50 - width; val y = at.y + 62
+        put(x + 2, y + 3, .7f * alpha, P.ink); put(x, y, alpha, P.type)
+    }
+
+    private fun DrawScope.title(t: TimelineTitle, alpha: Float) = with(type) {
+        val names = t.town?.let { listOf(words.place(it)) } ?: t.lands.map(words::land)
+        val whole = names.joinToString(" · ")
+        val one = fitted(whole, listOf(110f, 98f, 86f, 74f, 62f), FilmType.WIDTH)
+        if (names.size < 2 || one.layoutInput.style.fontSize.value >= 74f) center(one, 420f, alpha)
         else {
-            val at = value.indices.filter { value[it] == ' ' }.minByOrNull { abs(it - value.length / 2) }
-            if (at == null) center(fitted(value, listOf(56f, 48f), FilmType.WIDTH), 330f, alpha)
-            else { center(text(value.take(at), 58f, FontWeight.Bold, P.type, FilmType.WIDTH), 274f, alpha); center(text(value.drop(at + 1), 58f, FontWeight.Bold, P.type, FilmType.WIDTH), 342f, alpha) }
-        }
-        if (several) center(text(words.range(plan), 48f, FontWeight.Medium, P.quietType, FilmType.WIDTH), 1546f, alpha)
-    }
-
-    private fun DrawScope.words(frame: Int, shot: TimelineShot, room: Float) {
-        val open = min(ramp(frame, intro - 8, 9), 1 - ramp(frame, script.closeFrame, 9))
-        if (open <= 0f) return
-        with(FilmGround) { drawWordShade(open, .86f, 595f, 1018f, panes) }
-        val closing = open * (1 - ramp(frame, script.closeFrame, 5))
-        figures(frame, closing * room, if (shot.role == TimelineShotRole.FINALE) soft(ramp(frame, finale, 13)) else 0f)
-        // A name is there from the first frames of its picture to the last ones, so it keeps its full time.
-        val alpha = min(ramp(frame, shot.start, 4), if (shot.role == TimelineShotRole.FINALE) 1f else 1 - ramp(frame, shot.end - 3, 3)) * closing
-        when (shot.role) {
-            TimelineShotRole.FINALE -> { heading(alpha); with(type) { signature(mark, alpha) } }
-            TimelineShotRole.OPENING -> Unit
-            else -> caption(shot, frame, alpha, room)
+            val cut = (1 until names.size).minBy { k -> max(names.take(k).sumOf { it.length + 3 }, names.drop(k).sumOf { it.length + 3 }) }
+            val lines = listOf(names.take(cut), names.drop(cut)).map { it.joinToString(" · ") }
+            // Both lines in the size that the longer one needs.
+            val size = lines.minOf { fitted(it, listOf(84f, 74f, 64f, 54f), FilmType.WIDTH).layoutInput.style.fontSize.value }
+            lines.forEachIndexed { i, line -> center(fitted(line, listOf(size), FilmType.WIDTH), 392f + 88 * i, alpha) }
         }
     }
 
-    private fun DrawScope.caption(shot: TimelineShot, frame: Int, alpha: Float, room: Float = 1f) {
-        when (shot.role) {
-            TimelineShotRole.NAMES -> if (shot.countries.size == 1) {
-                val key = shot.countries.single()
-                label(listOf(key), null, alpha)
-                with(type) { name(words.country(key), alpha); firstMonth(key)?.let { center(text(words.date(it, plan), 48f, FontWeight.Medium, P.quietType, FilmType.WIDTH), 504f, alpha) } }
-            } else {
-                label(shot.countries.take(6), null, alpha)
-                with(type) {
-                    name("+${shot.countries.size} ${words.figure(TimelineFigure(io.tripventory.shared.domain.timeline.TimelineFigureKind.COUNTRIES, shot.countries.size))}", alpha)
-                    center(text(shot.countries.take(3).joinToString(" · ", transform = words::country) + if (shot.countries.size > 3) " …" else "", 44f, FontWeight.Medium, P.quietType, FilmType.WIDTH), 504f, alpha)
-                }
-            }
-            TimelineShotRole.SCENE -> {
-                val scene = shot.scene!!
-                val said = words.caption(scene, plan, script.kind(scene))
-                val flags = scene.countries.take(if (scene.record == TimelineRecordKind.COUNTRIES_WEEK) 6 else 2)
-                label(flags, said.label, alpha)
-                with(type) {
-                    name(said.title, alpha)
-                    if (scene.kind == TimelineSceneKind.RETURN && scene.monthBefore != null) {
-                        // The dates change in place while the picture stands still.
-                        val (before, after) = said.detail!!.split(" → ").let { it.first() to it.last() }
-                        val turn = ramp(frame, shot.start + shot.frames / 2, 8)
-                        center(text(if (turn < .5f) before else after, 48f, FontWeight.Medium, P.quietType, FilmType.WIDTH), 504f, alpha * abs(turn * 2 - 1))
-                    } else said.detail?.let { center(fittedQuiet(it), 504f, alpha) }
-                }
-                strip(scene, shot, frame, alpha * room)
-            }
-            TimelineShotRole.SWEEP -> sweep(shot, frame, alpha)
-            else -> Unit
+    /** Digits keep their places, so the number runs and never jumps. */
+    private fun DrawScope.number(km: Double, baseline: Float, alpha: Float, size: Float = 150f) = with(type) {
+        val digits = km.toLong().toString(); val wide = ('0'..'9').maxOf { figure("$it", size, P.type).size.width }.toFloat(); val gap = size * .2f
+        val unit = text("km", size * .34f, FontWeight.Bold, P.returningEdge, 300f)
+        val gaps = (digits.length - 1) / 3
+        var x = 540f - (digits.length * wide + gaps * gap + size * .16f + unit.size.width) / 2
+        digits.forEachIndexed { i, c ->
+            if (i > 0 && (digits.length - i) % 3 == 0) x += gap
+            val d = figure("$c", size, P.type); put(d, x + (wide - d.size.width) / 2, baseline, alpha); x += wide
         }
+        put(unit, x + size * .16f, baseline, alpha * .9f)
     }
 
-    private fun fittedQuiet(value: String) = listOf(48f, 42f, 36f).map { type.text(value, it, FontWeight.Medium, P.quietType, 2_000f) }.firstOrNull { it.size.width <= FilmType.WIDTH } ?: type.text(value, 36f, FontWeight.Medium, P.quietType, FilmType.WIDTH)
+    // endregion
+    // region Beginning and end
 
-    /** Flags with a word beside them, over the name. */
-    private fun DrawScope.label(keys: List<String>, value: String?, alpha: Float) {
-        val flags = keys.mapNotNull { GlobeFlag.of(isoFlagEmoji(it), it, null) }
-        val word = value?.let { type.text(it, 44f, FontWeight.Bold, P.returningEdge, if (flags.size > 2) 500f else 700f) }
-        val flagsWidth = if (flags.isEmpty()) 0f else flags.size * 104f - 12f
-        val space = if (flags.isNotEmpty() && word != null) 28f else 0f
-        var x = 540f - (flagsWidth + space + (word?.size?.width ?: 0)) / 2
-        for (flag in flags) { drawGlobeFlag(flag, Rect(x, 252f, x + 92f, 321f), measurer, fonts.flags, alpha); x += 104f }
-        word?.let { with(type) { put(it, 540f - (flagsWidth + space + it.size.width) / 2 + flagsWidth + space, 302f, alpha) } }
-    }
+    private fun turned(f: Double) = TimelineVector.of(20 + 5 * sin(f / 70), 12 + f * .42)
 
-    /** One badge per way of moving, lit in the order of the day. */
-    private fun DrawScope.strip(scene: TimelineScene, shot: TimelineShot, frame: Int, alpha: Float) {
-        if (!plan.transport || scene.kind != TimelineSceneKind.DAY || scene.modes.isEmpty()) return
-        val run = ((frame - shot.start - shot.frames * .22f) / (shot.frames * .62f)).coerceIn(0f, 1f)
-        val step = 104f
-        val from = 540f - step * (scene.modes.size - 1) / 2
-        if (scene.modes.size > 1) drawLine(P.coast.copy(alpha = .8f * alpha), Offset(from, STRIP), Offset(from + step * (scene.modes.size - 1), STRIP), 4f)
-        scene.modes.forEachIndexed { i, mode ->
-            val lit = if (scene.modes.size == 1) 1f else soft(((run * scene.modes.size - i) * 2.5f).coerceIn(0f, 1f))
-            with(icons) { drawBadge(mode, Offset(from + step * i, STRIP), 36f + 4f * lit, alpha, lit) }
+    private fun DrawScope.opening(frame: Int, reduced: Boolean) {
+        val z = if (reduced) 0.0 else ease((frame - TimelinePlan.HOOK + 6) / (TimelinePlan.REWIND + 4.0))
+        val eye = TimelineEye(turned(if (reduced) 0.0 else frame.toDouble()) * (1 - z) + start * z, WIDE, 0.0)
+        with(globe) { drawSky(eye); drawEarth(eye) }
+        if (frame < TimelinePlan.HOOK || reduced) line(eye, last, 1f, 1f, false)
+        else {
+            // The whole year runs back to its first day.
+            val back = (1 - Math01.pow(ease((frame - TimelinePlan.HOOK) / TimelinePlan.REWIND.toDouble()), .8)) * plan.run
+            line(eye, back, 1f, 1f, false)
+            plan.tip(back).let { if (eye.sees(it)) light(eye.project(it), 1f, 1f) }
         }
-    }
-
-    /** The months run by while the rest of the map fills up. */
-    private fun DrawScope.sweep(shot: TimelineShot, frame: Int, alpha: Float) {
-        // A flag belongs to the month its country arrived in and leaves with it.
-        val recent = plan.reveals.filter { it.frame in maxOf(shot.start, frame - 30)..frame }.takeLast(5)
-        recent.lastOrNull()?.let { label(recent.map { it.key }, null, alpha * (1 - ramp(frame, it.frame + 22, 8))) }
+        shade()
+        val out = if (reduced) 1f else 1 - ease((frame - TimelinePlan.HOOK + 4) / 10f)
         with(type) {
-            val first = plan.firstMonth; val last = plan.lastMonth
-            if (first != null && last != null) {
-                val at = TimelinePlanner.monthAt(shot, frame, first, last)
-                name(words.month(at), alpha)
-                center(figure("${at / 12}", 56f, P.quietType), 512f, alpha)
-            } else name(words.text("timeline.scene.whole"), alpha)
+            center(fitted(words.text("timeline.film.year", plan.year), TITLE, FilmType.WIDTH), 390f, out)
+            center(text(words.text("timeline.film.line"), 92f, FontWeight.ExtraBold, P.milestone, FilmType.WIDTH), 500f, out * if (reduced) 1f else ease((frame - 16) / 8f))
         }
     }
 
-    private fun DrawScope.heading(alpha: Float) = with(type) {
-        val range = words.range(plan)
-        center(if (several) fitted(range, listOf(132f, 112f, 96f), FilmType.WIDTH) else figure(range, 166f, P.type), 426f, alpha)
-        center(text(words.text("timeline.title"), 48f, FontWeight.Medium, P.quietType, FilmType.WIDTH), 486f, alpha)
+    /** The whole way wound round the earth, every turn a little farther out. Answers its tip when the eye sees it. */
+    private fun DrawScope.winding(eye: TimelineEye, share: Double, front: Boolean, alpha: Float = 1f): Pair<Offset, Offset>? {
+        val whole = plan.laps * 2 * PI; val n = (share * plan.laps * 90).toInt() + 2
+        val path = Path(); var on = false; var tip: Offset? = null; var before = Offset.Zero; val points = ArrayList<Offset>(2)
+        for (i in 0 until n) {
+            val t = share * whole * i / (n - 1); val r = 1.05 + .30 * t / max(whole, 2 * PI); val lean = .42 + .05 * t / (2 * PI); val node = .5 * t / (2 * PI)
+            val x = cos(t); val y = sin(t) * cos(lean); val p = TimelineVector(x * cos(node) - y * sin(node), x * sin(node) + y * cos(node), sin(t) * sin(lean)) * r
+            val at = eye.project(p); val seen = eye.sees(p); val near = (p dot eye.toward) > 0
+            if (seen && (near == front)) { if (on) path.lineTo(at.x, at.y) else path.moveTo(at.x, at.y); on = true } else { if (on && seen) path.lineTo(at.x, at.y); on = false }
+            if (i == max(0, n - 4)) before = at
+            if (i == n - 1 && seen && near) tip = at
+        }
+        for ((width, a) in listOf(30f to .06f, 20f to .10f, 11f to .2f, 5f to if (front) 1f else .55f)) drawPath(path, P.milestone.copy(alpha = a * alpha), style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = BlendMode.Screen)
+        points.clear()
+        return tip?.let { it to it - before }
     }
 
-    /** The running count, which the last picture joins with at most two more figures. */
-    private fun DrawScope.figures(frame: Int, alpha: Float, arrived: Float) = with(type) {
-        val n = if (frame >= finale) plan.countries.size else plan.counter(frame)
-        if (n == 0) return@with
-        val main = figure(n.toString(), 250f, P.type)
-        val noun = text(words.figure(TimelineFigure(io.tripventory.shared.domain.timeline.TimelineFigureKind.COUNTRIES, n)), LABEL, FontWeight.Bold, P.type, FilmType.WIDTH)
-        val sides = plan.figures.drop(1).map { figure(it.value.toString(), SIDE, P.type) to text(words.figure(it), LABEL, FontWeight.Medium, P.quietType, 400f) }
-        val wide = max(main.size.width, noun.size.width).toFloat()
-        val widths = sides.map { max(it.first.size.width, it.second.size.width).toFloat() }
-        val room = wide + widths.sumOf { it + 50.0 }.toFloat()
-        val fit = 1 - (1 - min(1f, 790f / room)) * arrived
-        // Left, middle, right; with one more figure the pair shares the middle.
-        val left = widths.getOrNull(0) ?: 0f; val right = widths.getOrNull(1) ?: 0f
-        val shift = if (widths.size == 2) (left - right) / 2 else if (widths.size == 1) (left + 50f) / 2 else 0f
-        withTransform({ scale(fit, fit, Offset(540f, FIGURE)) }) {
-            val x = 540f + shift * arrived
-            center(main, FIGURE, alpha, x); center(noun, FIGURE + 60f, alpha, x)
-            sides.forEachIndexed { i, (value, label) ->
-                val at = if (i == 0) x - wide / 2 - 50f - left / 2 else x + wide / 2 + 50f + right / 2
-                center(value, FIGURE, alpha * arrived, at); center(label, FIGURE + 60f, alpha * arrived, at)
-            }
+    private fun DrawScope.laps(f: Int, reduced: Boolean) {
+        val z = if (reduced) 1.0 else ease(f / 18.0)
+        val eye = TimelineEye(plan.look(last) * (1 - z) + TimelineVector.of(22.0, 20 + f * .3) * z, plan.height(last) * (1 - z) + 4.3 * z, 0.0)
+        val share = if (reduced) 1.0 else ease((f - 10) / 62.0)
+        with(globe) { drawSky(eye) }
+        if (share > 0) winding(eye, share, false)
+        with(globe) { drawEarth(eye) }
+        line(eye, last, (1 - .45 * z).toFloat(), 1f, false)
+        if (share > 0) winding(eye, share, true)?.let { (at, way) -> if (share < .995) with(board) { drawRide(TimelineMode.FLIGHT, 9_500.0, at, atan2(way.y.toDouble(), way.x.toDouble()), 0.0, 1f, .72f) } }
+        shade(.9f)
+        val said = if (reduced) 1f else ease((f - 8) / 8f) * (1 - ease((f - TimelinePlan.FINALE + 6) / 6f))
+        with(type) {
+            center(figure(words.times(share * plan.laps), 150f, P.milestone), 400f, said)
+            center(text(words.text("timeline.film.around"), 62f, FontWeight.ExtraBold, P.type, FilmType.WIDTH), 488f, said)
+        }
+        number(plan.km, 1_400f, 1f)
+    }
+
+    /** Only for a year that really was as long as the way to the Moon. */
+    private fun DrawScope.moon(f: Int) {
+        val z = ease(f / 26.0)
+        val eye = TimelineEye(plan.look(last) * (1 - z) + TimelineVector.of(22.0, 20 + f * .3) * z, exp(ln(plan.height(last)) * (1 - z) + ln(24.0) * z), 0.0, (540 - 230 * z).toFloat(), (TimelineEye.MIDDLE + 260 * z).toFloat())
+        with(globe) { drawSky(eye); drawEarth(eye) }
+        line(eye, last, (1 - .7 * z).toFloat(), 1f, false)
+        val target = Offset(720f, 680f); val alpha = z.toFloat()
+        drawCircle(Brush.radialGradient(.45f to P.returningEdge.copy(alpha = .3f * alpha), 1f to Color.Transparent, center = target, radius = 250f), 250f, target, blendMode = BlendMode.Screen)
+        drawCircle(Brush.radialGradient(0f to Color(0xFFECEEF6), .55f to Color(0xFFA8B0CC), 1f to Color(0xFF3E4870), center = target - Offset(50f, 50f), radius = 230f), 130f, target, alpha)
+        for ((x, y, r) in listOf(Triple(-.35f, -.3f, .3f), Triple(.3f, -.1f, .27f), Triple(-.1f, .1f, .2f), Triple(-.5f, .25f, .18f), Triple(.52f, .38f, .1f))) drawCircle(Color(0xFF46507A).copy(alpha = .28f * alpha), r * 130, target + Offset(x, y) * 130f)
+        val share = ease((f - 14) / 54.0)
+        if (share > 0) {
+            val a = Offset(310f, 1_050f); val b = target + Offset(-84f, 100f); val path = Path(); var tip = a
+            for (i in 0..60) { val t = share * i / 60; val u = (1 - t).toFloat(); val v = t.toFloat(); tip = a * (u * u * u) + Offset(260f, 860f) * (3 * u * u * v) + Offset(540f, 980f) * (3 * u * v * v) + b * (v * v * v); if (i == 0) path.moveTo(tip.x, tip.y) else path.lineTo(tip.x, tip.y) }
+            for ((width, k) in listOf(30f to .06f, 20f to .10f, 11f to .2f, 5f to 1f)) drawPath(path, P.milestone.copy(alpha = k), style = Stroke(width, cap = StrokeCap.Round), blendMode = BlendMode.Screen)
+            light(tip, 1f, 1f)
+        }
+        shade(.9f)
+        val said = ease((f - 14) / 8f) * (1 - ease((f - TimelinePlan.FINALE + 6) / 6f))
+        with(type) {
+            center(figure(words.times(share * plan.km / TimelinePlan.MOON), 150f, P.milestone), 400f, said)
+            center(text(words.text("timeline.film.moon"), 62f, FontWeight.ExtraBold, P.type, FilmType.WIDTH), 488f, said)
+        }
+        number(plan.km, 1_400f, 1f)
+    }
+
+    private fun DrawScope.closing(f: Int, reduced: Boolean) {
+        val z = if (reduced) 1.0 else ease(f / 20.0); val from = if (plan.moon) 24.0 else 4.3
+        val eye = TimelineEye(TimelineVector.of(22.0, 20 + (TimelinePlan.FINALE + f) * .3), exp(ln(from) * (1 - z) + ln(WIDE) * z), 0.0,
+            if (plan.moon) (310 + 230 * z).toFloat() else 540f, if (plan.moon) (TimelineEye.MIDDLE + 260 * (1 - z)).toFloat() else TimelineEye.MIDDLE)
+        with(globe) { drawSky(eye); drawEarth(eye) }
+        line(eye, last, (.55 + .45 * z).toFloat(), 1f, false)
+        if (z < 1 && !plan.moon) winding(eye, 1.0, true, (1 - z).toFloat())
+        shade()
+        val out = if (reduced) 1f else 1 - ease((f - TimelinePlan.END + 8) / 8f)
+        fun come(at: Int) = out * if (reduced) 1f else ease((f - at) / 10f)
+        with(type) {
+            center(fitted(words.text("timeline.film.year", plan.year).trimEnd('.'), TITLE, FilmType.WIDTH), 410f, come(6))
+            number(plan.km, 1_330f, out, 160f)
+            center(text(words.distance(plan), 48f, FontWeight.Bold, P.returningEdge, FilmType.WIDTH), 1_402f, come(12))
+            signature(mark, come(16))
         }
     }
 
     // endregion
 
+    private object Math01 { fun pow(a: Double, b: Double) = exp(b * ln(max(a, 1e-9))) }
+
     companion object {
-        private const val W = FilmGround.W
-        private const val H = FilmGround.H
-        private val PICTURE = FilmGround.PICTURE
+        private const val W = FilmType.W
+        private const val H = FilmType.H
+        private const val WIDE = 3.6
+        private val PICTURE = Size(W, H)
+        private val WHOLE = Rect(0f, 0f, W, H)
         private val P = YearMapPalette
-        private const val FIGURE = 1280f
-        private const val SIDE = 136f
-        private const val LABEL = 46f
-        private const val STRIP = 1030f
-        private const val MIDDLE = 806f
-        private fun ramp(frame: Int, start: Int, length: Int): Float = ((frame - start).toFloat() / length).coerceIn(0f, 1f)
-        private fun soft(t: Float): Float = 1 - (1 - t) * (1 - t) * (1 - t)
+        private val OLD = Color(0xFF9EB0FC)
+        private val TITLE = listOf(112f, 100f, 88f, 76f)
+        private val DASH = mapOf(TimelineMode.TRAIN to floatArrayOf(11f, 7f), TimelineMode.FERRY to floatArrayOf(2f, 11f), TimelineMode.WALK to floatArrayOf(.1f, 8f), TimelineMode.SKI to floatArrayOf(.1f, 8f), TimelineMode.BIKE to floatArrayOf(5f, 7f))
+        private fun color(mode: TimelineMode?) = when (mode) {
+            TimelineMode.CAR, TimelineMode.BUS, TimelineMode.MOTORCYCLE -> Color(0xFFFF8F70)
+            TimelineMode.TRAIN, TimelineMode.SUBWAY, TimelineMode.TRAM -> Color(0xFFC496FF)
+            TimelineMode.FERRY -> Color(0xFF5CD0FF)
+            TimelineMode.WALK, TimelineMode.RUN, TimelineMode.BIKE -> Color(0xFF70ECB2)
+            TimelineMode.SKI -> Color(0xFFECF4FF)
+            else -> YearMapPalette.milestone
+        }
+        private fun ease(x: Float): Float { val t = x.coerceIn(0f, 1f); return t * t * (3 - 2 * t) }
+        private fun ease(x: Double): Double { val t = x.coerceIn(0.0, 1.0); return t * t * (3 - 2 * t) }
     }
 }

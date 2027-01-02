@@ -180,12 +180,6 @@ class TimelineScreenTest {
     private val history = Memory(TimelineDemo.export().text().encodeToByteArray())
     private val saved = mutableListOf<Pair<String, ByteArray>>()
     private var signIns = 0
-    private var photos = emptyList<TimelinePhotoFile>()
-    private class Photo(private val readable: Boolean = true) : TimelinePhotoFile {
-        override suspend fun head() = ByteArray(0)
-        override suspend fun picture(longest: Int) = if (readable) ImageBitmap(longest, longest * 3 / 4).also { androidx.compose.ui.graphics.Canvas(it).drawRect(0f, 0f, 4000f, 4000f, androidx.compose.ui.graphics.Paint().apply { color = androidx.compose.ui.graphics.Color(0xFF3A7D44) }) } else null
-    }
-
     private fun screen(recorder: TimelineRecorder?, account: Account? = null, width: Int = 390, height: Int = 4200, places: Boolean = false, choices: List<TimelineSource?> = listOf(history), heldChooser: (((TimelineSource?) -> Unit) -> Unit)? = null, currentSession: () -> Boolean = { true }, check: Screen.() -> Unit) {
         val next = choices.iterator()
         val scene = ImageComposeScene(width, height, Density(1f)) {
@@ -193,7 +187,7 @@ class TimelineScreenTest {
                 CompositionLocalProvider(LocalUiStrings provides UiStrings(UiLanguages.fromTag("pl")), LocalMotionAppInForeground provides true) {
                     androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
                         val page = androidx.compose.runtime.remember(account) { account?.let { TimelineAccount(it.stories, it.travels, null, {}, null) } }
-                        TimelineScreen(rememberTimelineDesk(), page, places, {}, { signIns++ }, null, "https://example.test/timeline", { name, _, bytes, _ -> saved += name to bytes; true }, recorder, { done -> { if (heldChooser != null) heldChooser(done) else done(next.next()) } }, { done -> { done(photos) } }, sessionCurrent = currentSession)
+                        TimelineScreen(rememberTimelineDesk(), page, places, {}, { signIns++ }, null, "https://example.test/timeline", { name, _, bytes, _ -> saved += name to bytes; true }, recorder, { done -> { if (heldChooser != null) heldChooser(done) else done(next.next()) } }, sessionCurrent = currentSession)
                     }
                 }
             }
@@ -209,18 +203,16 @@ class TimelineScreenTest {
             assertTrue("2026" in spoken(), spoken())
             // The film says nothing about home and work.
             assertFalse("Łódź" in spoken(), spoken())
-            // A year with this much in it is offered as the story; the short one is a tap away.
-            click("timeline-short"); frames(5)
             click("timeline-save"); until("timeline-result")
-            assertEquals(listOf("start 720", "save tripventory-2026-24s.mp4"), recorder.log)
+            assertEquals(listOf("start 1800", "save tripventory-2026-60s.mp4"), recorder.log)
             click("timeline-share"); frames(10)
             // The same film is not made twice.
-            assertEquals("share tripventory-2026-24s.mp4", recorder.log.last()); assertEquals(1, recorder.log.count { it.startsWith("start") })
-            click("timeline-story"); frames(20)
+            assertEquals("share tripventory-2026-60s.mp4", recorder.log.last()); assertEquals(1, recorder.log.count { it.startsWith("start") })
+            click("timeline-long"); frames(20)
             assertEquals("release", recorder.log.last())
             assertTrue("zmienił" in text("timeline-result"), text("timeline-result"))
             click("timeline-save"); frames(20)
-            assertEquals(listOf("start 1800", "save tripventory-2026-60s.mp4"), recorder.log.takeLast(2))
+            assertEquals(listOf("start 2700", "save tripventory-2026-90s.mp4"), recorder.log.takeLast(2))
             assertEquals(1, history.reads)
         }
     }
@@ -231,7 +223,7 @@ class TimelineScreenTest {
         click("timeline-choose"); until("timeline-preview")
         assertNull(find("timeline-save")); assertNotNull(find("timeline-unable"))
         click("timeline-publish"); click("timeline-save-cover"); until("timeline-publish-result")
-        assertEquals("tripventory-map-9x16.png", saved.single().first)
+        assertEquals("tripventory-line-9x16.png", saved.single().first)
     }
 
     @Test fun hidingSomethingStopsTheFilmThatWouldShowIt() {
@@ -245,6 +237,10 @@ class TimelineScreenTest {
             shot("3-customise")
             click("timeline-undo"); frames(10)
             assertTrue("Włochy" in spoken())
+            // A single journey can be left out and comes back with the same tap.
+            val italy = tags("timeline-trip-").first { "Włochy" in text(it) }
+            click(italy); frames(10); assertFalse("Rzym" in spoken() && "Kwiecień" in spoken(), spoken())
+            click(italy); frames(10); assertTrue("Kwiecień: Włochy" in spoken(), spoken())
         }
     }
 
@@ -420,11 +416,12 @@ class TimelineScreenTest {
         }
     }
 
-    @Test fun theFilmRangeNeverMovesTheImportRange() = screen(Recorder(), Account()) {
+    @Test fun theYearOfTheFilmNeverMovesTheImportRange() = screen(Recorder(), Account(), choices = listOf(twoYears())) {
         click("timeline-choose"); click("timeline-import"); click("timeline-mode-chosen")
         val before = tags("timeline-visit-")
-        click("timeline-found"); click("timeline-start-here"); frames(10)
-        assertEquals(before, tags("timeline-visit-"))
+        assertTrue("2026" in spoken() && "Włochy" in spoken() && "Norwegia" !in spoken(), spoken())
+        click("timeline-year-2025"); frames(10)
+        assertTrue("2025" in spoken() && "Norwegia" in spoken(), spoken()); assertEquals(before, tags("timeline-visit-"))
         click("timeline-import-film-range"); frames(10)
         assertTrue(tags("timeline-visit-").size < before.size)
     }
@@ -443,8 +440,18 @@ class TimelineScreenTest {
         error("The first phone stayed: ${spoken()}")
     }
 
+    private fun twoYears() = Memory(io.tripventory.shared.domain.timeline.TimelineSynthetic(60).apply {
+        fun at(year: Int, month: Int, day: Int, hour: Int) = io.tripventory.shared.domain.timeline.TimelineSynthetic.at(year, month, day, hour)
+        val home = 51.77 to 19.46
+        for ((year, place) in listOf(2025 to (59.9139 to 10.7522), 2026 to (41.8925 to 12.4850))) {
+            for (week in 0..5) for (d in 0..2) visit(at(year, 3, 2 + d, 20) + week * 7 * 86_400, 600, home.first, home.second, "INFERRED_HOME")
+            move(at(year, 6, 10, 8), 150, "FLYING", home, place); visit(at(year, 6, 10, 13), 60 * 40, place.first, place.second); move(at(year, 6, 12, 8), 150, "FLYING", place, home)
+            for (d in 0..3) visit(at(year, 6, 12 + d, 20), 600, home.first, home.second, "INFERRED_HOME")
+        }
+    }.text().encodeToByteArray())
+
     private fun second() = Memory(io.tripventory.shared.domain.timeline.TimelineSynthetic(60).apply {
-        val at = io.tripventory.shared.domain.timeline.TimelineSynthetic.at(2027, 1, 20, 12)
+        val at = io.tripventory.shared.domain.timeline.TimelineSynthetic.at(2026, 12, 12, 12)
         visit(at, 60 * 40, 59.9139, 10.7522); visit(at + 3 * 86_400, 60 * 40, 60.3913, 5.3221); visit(at + 9 * 86_400, 600, 59.9139, 10.7522)
     }.text().encodeToByteArray())
 
@@ -452,22 +459,6 @@ class TimelineScreenTest {
         click("timeline-choose"); assertTrue("uszkodzony" in text("timeline-problem"), text("timeline-problem"))
         click("timeline-choose"); frames(40); assertTrue("Osi czasu" in text("timeline-problem") || "Timeline" in text("timeline-problem"), text("timeline-problem"))
         click("timeline-choose"); click("timeline-choose"); until("timeline-save")
-    }
-
-    @Test fun aPhotoWithoutItsOwnDateIsPlacedByHandAndMakesAnotherFilm() {
-        val recorder = Recorder(); photos = listOf(Photo(), Photo(readable = false))
-        screen(recorder) {
-            click("timeline-choose"); click("timeline-save"); until("timeline-result")
-            click("timeline-photos"); click("timeline-photos-choose"); until("timeline-photo-001"); until("timeline-photos-unread")
-            assertTrue("Nie znaleziono" in text("timeline-photo-001-state"))
-            assertFalse("release" in recorder.log, "A photo that is only proposed changes nothing")
-            click("timeline-photo-001-hand"); click(tags("timeline-photo-001-to-").first()); frames(20); shot("9-photos")
-            assertTrue("W filmie" in text("timeline-photo-001-state")); assertEquals("release", recorder.log.last())
-            click("timeline-photo-001-whole"); click("timeline-photo-001-out"); click("timeline-undo"); frames(5)
-            assertTrue("W filmie" in text("timeline-photo-001-state"))
-            click("timeline-photo-001-remove"); gone("timeline-photo-001")
-            click("timeline-save"); frames(20); assertEquals("save tripventory-2026-60s.mp4", recorder.log.last())
-        }
     }
 
     @Test fun wideScreen() = screen(Recorder(), Account(), width = 1280, height = 1500) {

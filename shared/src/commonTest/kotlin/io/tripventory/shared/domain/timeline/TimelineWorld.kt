@@ -24,6 +24,8 @@ internal object TimelineWorld : TimelineAtlas {
     override fun water(lat: Double, lon: Double) = lon in 30.0..32.0
     override fun near(lat: Double, lon: Double, kind: TimelinePlaceKind) = index.near(lat, lon, kind)
     override fun place(id: String) = index.place(id)
+    private val towns = TimelineTowns(places.filter { it.kind == TimelinePlaceKind.CITY }.map { TimelineTown(it.id, it.lat, it.lon, 200_000) })
+    override fun towns() = towns
     override fun islands() = places.filter { it.kind == TimelinePlaceKind.ISLAND }
 
     val home = 45.03 to 5.03
@@ -36,6 +38,7 @@ internal object TimelineWorld : TimelineAtlas {
     } }
     /** Home again. The last place of a file is where someone may be now, so the film leaves it alone. */
     fun TimelineSynthetic.back(month: Int = 11) { visit(at(month, 20), 900, home.first, home.second, "INFERRED_HOME"); visit(at(month, 21), 900, home.first, home.second, "INFERRED_HOME") }
+    fun film(facts: TimelineFacts, length: TimelineLength = TimelineLength.MINUTE): TimelinePlan? = TimelinePlanner.plan(TimelineJourneys.find(facts, this), length)
     suspend fun history(vararg files: TimelineSynthetic) = TimelineAnalyzer(this).analyze(files.map { it.file() })
     suspend fun facts(edits: TimelineEdits = TimelineEdits(), build: TimelineSynthetic.() -> Unit) = TimelineFacts(history(TimelineSynthetic().apply(build)), this, edits)
 }

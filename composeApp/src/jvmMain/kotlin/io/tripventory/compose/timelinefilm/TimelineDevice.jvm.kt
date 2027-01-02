@@ -43,6 +43,3 @@ internal actual fun rememberTimelineChooser(endings: List<String>, onChosen: (Ti
 /** The computer renders with the command of `MOTION_LOCAL_EXPORT.md`, which brings its own ffmpeg. */
 @Composable
 internal actual fun rememberTimelineRecorder(): TimelineRecorder? = null
-
-@Composable
-internal actual fun rememberTimelinePhotoChooser(onChosen: (List<TimelinePhotoFile>) -> Unit): (() -> Unit)? = null

@@ -107,13 +107,13 @@ class TimelineFacts(val history: TimelineHistory, private val atlas: TimelineAtl
         // Hiding a city or island must suppress other claims attached to that same stay too.
         edits.hiddenPlaces.isNotEmpty() && hits(stay).any { it.place.id in edits.hiddenPlaces }
 
-    /** Stays the film may come close to. */
-    val open: List<TimelineStay> = considered.filter { it.evidence == TimelineEvidence.STRONG && it.privacy == null && !hidden(it) && it.inside.none { p -> private(p.first, p.second) } }
+    /** Something of this stay was hidden by the person. The last days are not hidden but cut off. */
+    internal fun concealed(stay: TimelineStay) = !recent(stay) && hidden(stay)
+    internal fun silentBetween(from: Long, to: Long) = silent(TimelineMoment(from), TimelineMoment(to))
+
     private val base = considered.filter { it.privacy == TimelinePrivacy.HOME }
 
     val chapters: List<TimelineChapter>
-    /** The chapter of each stay, for the lists and the import. */
-    val chapterOf: Map<String, String>
 
     init {
         val away = considered.filter { it.evidence == TimelineEvidence.STRONG && it.privacy != TimelinePrivacy.HOME && it.privacy != TimelinePrivacy.WORK && it.privacy != TimelinePrivacy.ROUTINE && !aroundHome(it) }
@@ -129,26 +129,19 @@ class TimelineFacts(val history: TimelineHistory, private val atlas: TimelineAtl
             val cut = last != null && (home || pause > 10 * TimelineMoment.DAY || pause > 4 * TimelineMoment.DAY && apart && !hinted ||
                 // Without a base a long stay ends one journey and the move after it begins the next.
                 base.isEmpty() && apart && last.minutes > 14 * 24 * 60)
-            if (last == null || s.id in edits.splits || cut && s.id !in edits.joins) groups += mutableListOf(s) else groups.last() += s
+            if (last == null || cut) groups += mutableListOf(s) else groups.last() += s
         }
         val byStay = claims.flatMap { c -> c.stays.map { it.id to c } }.groupBy({ it.first }, { it.second })
         chapters = groups.map { g -> TimelineChapter(g.first().id, g, g.mapNotNull { located.getValue(it.id).first }.distinct(),
             g.flatMap { s -> byStay[s.id].orEmpty().filter { it.evidence == TimelineEvidence.STRONG } }.groupingBy { it.id }.eachCount().entries.sortedWith(compareBy({ -it.value }, { it.key })).map { it.key }) }
-        chapterOf = chapters.flatMap { c -> c.stays.map { it.id to c.id } }.toMap()
     }
 
     private fun aroundHome(stay: TimelineStay) = history.zones.any { it.privacy == TimelinePrivacy.HOME && it.holds(stay.lat, stay.lon, 30_000.0) }
 
-    val chapter: TimelineChapter? = edits.chapter?.let { id -> chapters.firstOrNull { it.id == id } }
-    private val inChapter: Set<String>? = chapter?.stays?.mapTo(hashSetOf()) { it.id }
-    private fun chosen(stay: TimelineStay) = inChapter == null || stay.id in inChapter
-
     /** What the film counts and colours. Only proven countries; the home country counts and is never approached. */
     val countries: List<TimelineCountry> = allCountries.filter { it.evidence == TimelineEvidence.STRONG && it.key !in edits.hiddenCountries }
-        .mapNotNull { c -> c.stays.filter { chosen(it) && !hidden(it) }.takeIf { it.isNotEmpty() }?.let { c.copy(stays = it) } }.sortedWith(compareBy({ it.first.start.epoch }, { it.key }))
+        .mapNotNull { c -> c.stays.filter { !hidden(it) }.takeIf { it.isNotEmpty() }?.let { c.copy(stays = it) } }.sortedWith(compareBy({ it.first.start.epoch }, { it.key }))
     val countryKeys: Set<String> = countries.mapTo(hashSetOf()) { it.key }
-    val filmStays: List<TimelineStay> = open.filter { chosen(it) && located.getValue(it.id).first in countryKeys }
-    private val filmIds = filmStays.mapTo(hashSetOf()) { it.id }
 
     /** An older ambiguous stay does not become proof just because a recent stay proved the same place. */
     internal fun provenAt(claim: TimelineClaim, stay: TimelineStay): Boolean {
@@ -159,94 +152,14 @@ class TimelineFacts(val history: TimelineHistory, private val atlas: TimelineAtl
         return all.firstOrNull { it.place.id == claim.id }?.let { judge(stay, it, all).first == TimelineEvidence.STRONG } == true
     }
 
-    /** Places the film may name, each with the independently proven stays that remain. */
-    val places: List<TimelineClaim> = if (edits.countriesOnly) emptyList() else claims.filter { c ->
-        c.evidence == TimelineEvidence.STRONG && c.id !in edits.hiddenPlaces &&
-            c.place.lats.indices.none { i -> private(c.place.lats[i], c.place.lons[i]) }
-    }.mapNotNull { c -> c.stays.filter { it.id in filmIds && provenAt(c, it) }.takeIf { it.isNotEmpty() }?.let { c.copy(stays = it) } }
     /** Counted places include routine ones of the person: a number points nowhere. */
     fun count(kind: TimelinePlaceKind): Int = if (edits.countriesOnly) 0 else claims.count { c ->
         c.kind == kind && c.evidence == TimelineEvidence.STRONG && c.id !in edits.hiddenPlaces &&
-            c.stays.any { chosen(it) && !hidden(it) && provenAt(c, it) }
+            c.stays.any { !hidden(it) && provenAt(c, it) }
     }
 
     fun isCountry(place: TimelinePlace) = atlas.isCountry(place)
     fun countryKey(stay: TimelineStay): String? = located[stay.id]?.first
-
-    private fun private(lat: Double, lon: Double, margin: Double = 400.0) = history.zones.any { it.holds(lat, lon, margin) } || edits.hiddenZones.any { it.holds(lat, lon, margin) }
-
-    // There is no exact boundary for a hidden country or place in this offline
-    // analysis. A route may cross it even with safe endpoints. Withdraw movement
-    // geometry whenever the user explicitly hides a spatial item.
-    private val spatialRedaction = edits.hiddenCountries.isNotEmpty() || edits.hiddenPlaces.isNotEmpty() ||
-        edits.hiddenStays.isNotEmpty() || edits.hiddenZones.isNotEmpty()
-
-    /**
-     * Conservative proof that a geographic path cannot enter a private circle.
-     * Each point along a geographic segment is within the latitude+longitude
-     * upper bound of one endpoint (triangle inequality). Ambiguous seam paths
-     * are withheld. No exact private point leaves the analysis.
-     */
-    fun safePath(points: List<Pair<Double, Double>>): Boolean {
-        if (points.isEmpty() || points.any { private(it.first, it.second, 600.0) }) return false
-        if (points.size == 1) return true
-        if (spatialRedaction) return false
-        val zones = history.zones
-        return points.zipWithNext().all { (a, b) ->
-            val lon = kotlin.math.abs(a.second - b.second)
-            if (lon >= 180.0) return@all false
-            val bound = (kotlin.math.abs(a.first - b.first) + lon) * 112_000.0
-            zones.all { z ->
-                val nearest = minOf(TimelineGeo.meters(z.lat, z.lon, a.first, a.second), TimelineGeo.meters(z.lat, z.lon, b.first, b.second))
-                nearest > z.meters + 600.0 + bound
-            }
-        }
-    }
-
-    /**
-     * The renderer joins projected points rather than drawing an exact geographic
-     * segment. Its latitude is monotonic between the endpoints; if a private
-     * circle intersects that latitude band, exact exclusion is unproven, so
-     * withhold the line (or a marker drawn at its projected midpoint).
-     */
-    fun safeDrawnLine(points: List<Pair<Double, Double>>): Boolean = safePath(points) &&
-        points.zipWithNext().all { (a, b) ->
-            history.zones.all { z ->
-                val margin = (z.meters + 600.0) / 110_000.0
-                z.lat + margin < minOf(a.first, b.first) || z.lat - margin > maxOf(a.first, b.first)
-            }
-        }
-
-    /** Rides between two places that may be shown, with the icon the person chose. */
-    val legs: List<TimelineLeg> = if (edits.countriesOnly || spatialRedaction) emptyList() else history.legs.filter { l ->
-        inRange(l.start) && !silent(l.start, l.end) && answer(l.id) != false && safePath(listOf(l.fromLat to l.fromLon, l.toLat to l.toLon)) &&
-            (chapter == null || l.start.epoch >= chapter.start.epoch - TimelineMoment.DAY && l.end.epoch <= chapter.end.epoch + TimelineMoment.DAY) &&
-            listOf(atlas.country(l.fromLat, l.fromLon)?.key, atlas.country(l.toLat, l.toLon)?.key).none { it != null && it in edits.hiddenCountries } &&
-            // The way to where the person is now says where that is.
-            (history.privacyCutoffEpoch?.let { l.end.epoch < it } ?: true)
-    }.map { l -> l.copy(mode = if (answer(l.id) == true) l.mode ?: l.claimed else l.mode) }
-    /** The icon shown for a leg; null draws none. The fact behind it stays as it is. */
-    fun icon(leg: TimelineLeg): TimelineMode? = if (!edits.transport) null else if (leg.id in edits.icons) edits.icons[leg.id] else leg.mode
-
-    /** The recorded line of a leg, already cut near private places and at both of its ends. Empty when a gap breaks it. */
-    fun trail(leg: TimelineLeg): List<Pair<Double, Double>> {
-        val s = history.samples
-        val line = ArrayList<Pair<Double, Double>>()
-        var before = 0L
-        var i = s.from(leg.start.epoch)
-        while (i < s.size && s.epoch(i) <= leg.end.epoch) {
-            if ((s.accuracy(i) ?: 0) <= 60) {
-                if (line.isNotEmpty() && s.epoch(i) - before > 6 * 60) return emptyList()
-                before = s.epoch(i)
-                if (line.isEmpty() || !TimelineGeo.within(line.last().first, line.last().second, s.lat(i), s.lon(i), 8.0)) line += s.lat(i) to s.lon(i)
-            }
-            i++
-        }
-        if (line.size < 12 || !safeDrawnLine(line)) return emptyList()
-        // The first and last 250 m are left out before anything is simplified.
-        fun trim(from: List<Pair<Double, Double>>) = from.dropWhile { TimelineGeo.within(from.first().first, from.first().second, it.first, it.second, 250.0) }
-        return trim(trim(line).reversed().takeIf { it.isNotEmpty() } ?: return emptyList()).reversed().takeIf { it.size >= 8 && safeDrawnLine(it) } ?: emptyList()
-    }
 
     /** Months for the range title. A night at home on New Year's Eve does not make the film a film of two years. */
     val months: List<Int> get() = countries.flatMap { it.stays }.let { all -> all.filter { it.privacy == null }.ifEmpty { all } }.map { it.month ?: TimelineMoment.monthAt(it.start.epoch) }

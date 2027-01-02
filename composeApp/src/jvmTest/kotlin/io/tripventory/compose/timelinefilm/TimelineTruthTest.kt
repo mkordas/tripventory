@@ -88,33 +88,32 @@ class TimelineTruthTest {
         visit(t + 30 * DAY, 600, home.first, home.second); visit(t + 33 * DAY, 600, home.first, home.second)
     }
 
-    @Test fun theExampleKeepsItsThreeOpeningsAndItsWaysNextToTheGuardedHome() = runBlocking {
-        val facts = TimelineFacts(io.tripventory.compose.motion.host.TimelineFilmHost.read(null), TimelineWorldAtlas.load(), TimelineEdits(length = TimelineLength.STORY))
-        assertEquals(listOf(TimelineHookKind.ISLANDS, TimelineHookKind.TRANSFER, TimelineHookKind.MODES_DAY), TimelineSceneFinder(facts).hooks.map { it.kind })
-        val kinds = TimelinePlanner.plan(facts).scenes.map { it.kind }
-        assertTrue(kinds.containsAll(listOf(TimelineSceneKind.TRAIL, TimelineSceneKind.DAY, TimelineSceneKind.CROSSING, TimelineSceneKind.RETURN)), "$kinds")
+    @Test fun theExampleShowsFarAndNearWaysAndEveryKindOfRide() = runBlocking {
+        val facts = TimelineFacts(io.tripventory.compose.motion.host.TimelineFilmHost.read(null), atlas, TimelineEdits())
+        for (length in TimelineLength.entries) {
+            val plan = checkNotNull(TimelinePlanner.plan(TimelineJourneys.find(facts, atlas), length))
+            assertEquals(length.frames, plan.frames)
+            assertTrue(plan.carriers.mapNotNull { it.mode }.toSet().containsAll(listOf(TimelineMode.FLIGHT, TimelineMode.TRAIN, TimelineMode.FERRY, TimelineMode.CAR)), "${plan.carriers}")
+            assertTrue(plan.titles.size >= 5); assertTrue(plan.labels.isNotEmpty())
+        }
     }
 
     @Test fun aFilmOfAnySizeIsExactAndEverySumAgrees() = runBlocking {
-        val rings = io.tripventory.compose.map.WorldMapData.ensureLoaded()
         for (n in listOf(0, 1, 5, 50, 150)) {
             val history = TimelineAnalyzer(atlas).analyze(listOf(grandTour(n).file()))
-            val revisions = TimelineLength.entries.map { length ->
-                val facts = TimelineFacts(history, atlas, TimelineEdits(length = length)); val plan = TimelinePlanner.plan(facts)
-                assertEquals(length.frames, plan.shots.last().end)
-                assertTrue(facts.countries.size in n..n + 1, "$n countries became ${facts.countries.size}, without ${history.stays.mapNotNull { it.country }.toSet() - facts.countryKeys}; ${history.stays.filter { it.country !in facts.countryKeys }.map { "${it.country} ${it.evidence} ${it.reasons} ${it.privacy}" }}")
-                if (plan.countries.isNotEmpty()) {
-                    assertEquals(facts.countries.size, plan.counter(plan.frames - 1))
-                    assertEquals(facts.countries.size, plan.figures.first { it.kind == TimelineFigureKind.COUNTRIES }.value)
-                    // Everyone is named once, in groups where there is no time for more.
-                    assertEquals(plan.countries.toSet(), facts.countryKeys)
-                    TimelineFilmScript(plan, rings, atlas).let { script -> for (f in 0 until plan.frames step 7) script.camera(f) }
-                    val hide = TimelineFacts(history, atlas, TimelineEdits(length = length, hiddenCountries = setOf(facts.countries.first().key)))
-                    assertEquals(facts.countries.size - 1, hide.countries.size)
-                }
-                plan.revision
+            val facts = TimelineFacts(history, atlas, TimelineEdits())
+            assertTrue(facts.countries.size in n..n + 1, "$n countries became ${facts.countries.size}, without ${history.stays.mapNotNull { it.country }.toSet() - facts.countryKeys}")
+            if (n == 0) continue
+            // Years with journeys make films, each of its own length and never longer than promised.
+            for (year in TimelineJourneys.years(history)) for (length in TimelineLength.entries) {
+                val edits = TimelineEdits(length = length).ofYear(year)
+                val plan = TimelinePlanner.plan(TimelineJourneys.find(TimelineFacts(history, atlas, edits), atlas), length) ?: continue
+                assertTrue(plan.frames <= length.frames); assertEquals(year, plan.year)
+                assertEquals(plan.km, plan.kilometres(plan.run.toDouble()), 1.0)
+                for (f in 0 until plan.run step 7) { plan.tip(f.toDouble()); plan.look(f.toDouble()); assertTrue(plan.height(f.toDouble()).isFinite()) }
             }
-            if (n > 0) assertTrue(revisions[0] != revisions[1])
+            val hide = TimelineFacts(history, atlas, TimelineEdits(hiddenCountries = setOf(facts.countries.first().key)))
+            assertEquals(facts.countries.size - 1, hide.countries.size)
         }
     }
 
