@@ -34,6 +34,9 @@ BUCKET = re.compile(r"[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]")
 KEY = re.compile(r"[A-Z][A-Z_]{1,39}")
 EDITION = re.compile(r"20[0-9]{6}")
 SHA = re.compile(r"[a-f0-9]{64}")
+MAX_GITHUB_PACK_BYTES = 64 * 1024 * 1024  # relay admits strictly smaller country packs
+GITHUB_RELEASE_HOSTING = "github-release-proxy"
+GITHUB_RELEASE_BASE = "https://tripventory.app/api/v1/offline-maps/countries"
 BASE_TILES, MAX_TILES = 1000, 1600  # the app stores at most MAX_OFFLINE_REGION_TILES per country
 # The app shows these under their parent country; see WorldMapData.SUBUNIT_KEYS.
 SUBUNITS = {"ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND", "BONAIRE", "SINT_EUSTATIUS", "SABA", "GUERNSEY_ISLAND",
@@ -307,7 +310,7 @@ def validate_pack(path, key, entry):
         raise ValueError("Pack levels mismatch")
 
 
-def index(folder, base_url=None, approved_bucket=None, expected=None, require_packs=False, shard_budget=False, require_publication=False):
+def index(folder, base_url=None, approved_bucket=None, expected=None, require_packs=False, shard_budget=False, require_publication=False, hosting=None):
     packs={p.stem:json.loads(p.read_text()) for p in sorted(folder.glob("*.json"))}
     if not packs or expected is not None and set(packs)!=set(expected):
         raise ValueError("Missing or unexpected countries")
@@ -335,15 +338,37 @@ def index(folder, base_url=None, approved_bucket=None, expected=None, require_pa
     total=sum(e["packBytes"] for e in packs.values())
     if total>(MAX_SHARD_BYTES if shard_budget else MAX_EDITION_BYTES):
         raise ValueError("Storage cap exceeded; do not publish")
-    if base_url is not None and (not approved_bucket or not BUCKET.fullmatch(approved_bucket)
+    if hosting == GITHUB_RELEASE_HOSTING:
+        if (approved_bucket is not None or base_url != f"{GITHUB_RELEASE_BASE}/{edition}"
+                or not require_publication or set(packs) != set(supported_keys()) or len(packs) != 254):
+            raise ValueError("GitHub release activation requires canonical proxy and all 254 countries")
+        if any(type(e["packBytes"]) is not int or not 0 < e["packBytes"] < MAX_GITHUB_PACK_BYTES for e in packs.values()):
+            raise ValueError("GitHub country pack exceeds strict relay cap")
+        receipts = [entry.get("githubReleaseReceipt", {}) for entry in packs.values()]
+        if (any(type(r.get("releaseId")) is not int or r["releaseId"] <= 0
+                or type(r.get("assetId")) is not int or r["assetId"] <= 0
+                or r.get("rangeVerified") is not True
+                or r.get("assetSha256") != e["packSha256"]
+                or r.get("assetBytes") != e["packBytes"]
+                for r, e in zip(receipts, packs.values()))
+                or len({r["releaseId"] for r in receipts}) != 1
+                or len({r["assetId"] for r in receipts}) != len(receipts)):
+            raise ValueError("Missing or inconsistent verified GitHub release receipts")
+    elif hosting is not None:
+        raise ValueError("Unknown publication hosting")
+    elif base_url is not None and (not approved_bucket or not BUCKET.fullmatch(approved_bucket)
             or base_url!=f"https://storage.googleapis.com/{approved_bucket}/countries/{edition}"):
         raise ValueError("Unapproved or noncanonical GCS bucket")
     if require_publication and (base_url is None or expected is None):
-        raise ValueError("Activation needs exact approved bucket and full expected set")
-    # Keep dry-run output deliberately unpinned; a publication receipt cannot leak into clients.
-    return json.dumps({"baseUrl":base_url,"approvedBucket":approved_bucket,"countries":{
-        k:{name:value for name,value in entry.items() if name not in ("md5","published")} for k,entry in packs.items()
-    }},ensure_ascii=False,separators=(",",":"))
+        raise ValueError("Activation needs exact approved hosting and full expected set")
+    # Keep dry-run output deliberately unpinned; publication receipts are not client data.
+    result={"baseUrl":base_url,"approvedBucket":approved_bucket,"countries":{
+        k:{name:value for name,value in entry.items() if name not in
+           ("md5","published","githubReleaseReceipt","githubAsset","firstTileBytes","firstTileSha256")} for k,entry in packs.items()
+    }}
+    if hosting is not None:
+        result["hosting"] = hosting
+    return json.dumps(result,ensure_ascii=False,separators=(",",":"))
 
 
 def main():
@@ -355,6 +380,7 @@ def main():
     parser.add_argument("--index", type=pathlib.Path, help="print the index the app bundles for a folder of packs")
     parser.add_argument("--base-url")
     parser.add_argument("--approved-bucket")
+    parser.add_argument("--hosting", choices=[GITHUB_RELEASE_HOSTING])
     parser.add_argument("--edition")
     parser.add_argument("--require-packs", action="store_true")
     parser.add_argument("--shard-budget", action="store_true")
@@ -371,7 +397,7 @@ def main():
         if args.shard:
             first,step=map(int,args.shard.split("/"))
             expected=supported_keys()[first::step]
-        print(index(args.index,args.base_url,args.approved_bucket,expected,args.require_packs,args.shard_budget,args.require_publication))
+        print(index(args.index,args.base_url,args.approved_bucket,expected,args.require_packs,args.shard_budget,args.require_publication,args.hosting))
         return
     if not args.build or not args.out or bool(args.keys) == bool(args.shard):
         parser.error("give --build, --out and either country keys or --shard")

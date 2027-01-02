@@ -17,6 +17,10 @@
       "mobile"
     ],
     [
+      "offline-regions-relay-paused-phone",
+      "mobile"
+    ],
+    [
       "offline-regions-trips-phone",
       "mobile"
     ]
@@ -25,7 +29,8 @@
     "e2eTest/src/test/kotlin/io/tripventory/e2e/OfflineRegionsWebE2ETest.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/OfflineRegions.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/OfflineMapsPanel.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/OfflineCountryRow.kt"
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/OfflineCountryRow.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/OfflineCountryPack.kt"
   ],
   "rules": [
     {
