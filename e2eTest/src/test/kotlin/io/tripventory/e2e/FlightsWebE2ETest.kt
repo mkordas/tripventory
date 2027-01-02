@@ -2943,16 +2943,22 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("[id^='flight-item-']").first().waitFor()
         page.openAirportTools()
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
+        // The real records shelf precedes the finder. Its async content can
+        // change both the list width and scroll offset after opening Tools.
+        revealBelow(page.locator("#personal-records"), frame = false)
+        page.locator("#personal-records-data-settled").waitFor(
+            Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val searchField = page.locator("#airport-search")
         revealBelow(searchField, frame = false)
-        // The finder is inside the main list. Frame and activate its actual
-        // controls there; generic canvas framing can land on a recent flight row.
-        searchField.clickComposeInMainList()
-        assertTrue(page.url().endsWith("#/flights"), "Focusing airport search must not open a flight")
-        // Wait for the browser text target after the real pointer click; a single frame
-        // does not guarantee that Compose has installed its canvas keyboard bridge.
+        assertThat(searchField).isEnabled()
+        val pressSearch = searchField.prepareSeatedPaintedPress(paintReady = ::hasPaintedAirportSearchField)
+        assertTrue(page.url().endsWith("#/flights"), "Airport search admission must remain in Flights")
+        pressSearch()
+        // In the failure trace the semantic midpoint selected KRK's Explore
+        // detail instead of a text field. Observe either the real editable
+        // focus or a route departure, and never retry a delivered press.
         page.waitForCondition {
-            page.evaluate(
+            !page.url().endsWith("#/flights") || page.evaluate(
                 """() => {
                     let target = document.activeElement;
                     while (target?.shadowRoot?.activeElement) target = target.shadowRoot.activeElement;
@@ -2961,39 +2967,27 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 }""".trimIndent(),
             ) == true
         }
+        assertTrue(page.url().endsWith("#/flights"), "Focusing airport search must not open another route")
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
                 it.url().substringAfter('?').split('&').contains("query=EPKK") },
             {
-                // The focused visuals can arrive before the browser text bridge accepts input.
-                // Keep the response listener armed, but retry only the real pointer/key gesture
-                // while this exact field has not acknowledged the query.
-                for (attempt in 1..3) {
-                    if (searchField.textContent()?.trim() == "EPKK") break
-                    if (attempt > 1) searchField.clickComposeInMainList()
-                    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-                    if (searchField.textContent().orEmpty().trim().isNotEmpty()) {
-                        page.keyboard().press("Control+A")
-                        page.keyboard().press("Backspace")
-                    }
-                    page.keyboard().type("EPKK")
-                    val accepted = runCatching {
-                        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(searchField).hasText(
-                            "EPKK", com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(2000.0),
-                        )
-                    }.isSuccess
-                    if (accepted) break
-                }
-                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(searchField).hasText("EPKK")
+                page.keyboard().type("EPKK")
+                if (searchField.evaluate("element => element instanceof HTMLInputElement") == true) {
+                    assertThat(searchField).hasValue("EPKK")
+                } else assertThat(searchField).hasText("EPKK")
             },
         )
         assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
+        assertTrue(page.url().endsWith("#/flights"), "Airport query must remain in the Flights finder")
         val result = page.locator("#airport-result-KRK")
-        // The finder is already framed. The directory response precedes Compose
-        // mounting its first result, so a speculative reveal wheel can still
-        // displace KRK by 400 px after the old click coordinates are measured.
         result.waitFor()
-        result.clickComposeInMainList(minimumStableMillis = 350L)
+        val profile = page.waitForResponse({ it.request().method() == "GET" &&
+            java.net.URI.create(it.url()).path == "/api/v1/airports/KRK" }) {
+            result.clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        assertTrue(profile.ok(), "Selecting KRK must load its actual Airport Passport")
+        assertTrue(page.url().endsWith("#/flights"), "Selecting KRK must stay in the Flights finder")
 
         val passport = page.locator("#airport-passport")
         passport.waitFor()

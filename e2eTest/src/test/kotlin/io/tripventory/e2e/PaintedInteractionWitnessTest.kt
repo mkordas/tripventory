@@ -37,6 +37,76 @@ class PaintedInteractionWitnessTest {
     }
 
     @Test @Tag("smoke")
+    fun `airport finder requires actual outlines icon and label`() {
+        val finder = image(968, 65, 0x171E2D)
+        finder.createGraphics().useGraphics { g ->
+            g.color = Color(0x77839A)
+            g.drawRoundRect(0, 8, 967, 56, 12, 12)
+            g.color = Color(0xC2C9DA)
+            g.stroke = java.awt.BasicStroke(2f)
+            g.drawOval(16, 24, 12, 12)
+            g.drawLine(26, 34, 33, 41)
+            g.font = java.awt.Font("SansSerif", java.awt.Font.PLAIN, 16)
+            g.drawString("Search airports", 48, 41)
+        }
+        assertTrue(hasPaintedAirportSearchField(finder))
+        // Approximate the filled Material 24dp vector's dimensions with an
+        // antialiased lens (center 9.5, radius 6.5/4.5) and low-right stem.
+        val material = image(968, 65, 0x171E2D)
+        material.createGraphics().useGraphics { g ->
+            g.drawImage(finder, 0, 0, null)
+            g.color = Color(0x171E2D); g.fillRect(10, 16, 32, 36)
+            g.color = Color(0xC2C9DA)
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+            g.translate(12, 21)
+            val lens = java.awt.geom.Area(java.awt.geom.Ellipse2D.Double(3.0, 3.0, 13.0, 13.0))
+            lens.subtract(java.awt.geom.Area(java.awt.geom.Ellipse2D.Double(5.0, 5.0, 9.0, 9.0)))
+            val stem = java.awt.geom.Path2D.Double().apply {
+                moveTo(13.5, 15.0); lineTo(15.0, 13.5); lineTo(20.5, 19.0); lineTo(19.0, 20.5); closePath()
+            }
+            lens.add(java.awt.geom.Area(stem))
+            g.fill(lens)
+        }
+        assertTrue(hasPaintedAirportSearchField(material))
+        val stale = image(968, 65, 0x101522)
+        stale.createGraphics().useGraphics { g -> g.drawImage(finder, 0, -16, null) }
+        assertFalse(hasPaintedAirportSearchField(stale))
+        val unlabelled = image(968, 65, 0x171E2D)
+        unlabelled.createGraphics().useGraphics { g ->
+            g.drawImage(finder, 0, 0, null)
+            g.color = Color(0x171E2D); g.fillRect(44, 16, 200, 36)
+        }
+        assertFalse(hasPaintedAirportSearchField(unlabelled))
+        val noIcon = image(968, 65, 0x171E2D)
+        noIcon.createGraphics().useGraphics { g ->
+            g.drawImage(finder, 0, 0, null)
+            g.color = Color(0x171E2D); g.fillRect(10, 16, 32, 36)
+        }
+        assertFalse(hasPaintedAirportSearchField(noIcon))
+        val solidIcon = image(968, 65, 0x171E2D)
+        solidIcon.createGraphics().useGraphics { g ->
+            g.drawImage(finder, 0, 0, null)
+            g.color = Color(0x171E2D); g.fillRect(10, 16, 32, 36)
+            g.color = Color(0xC2C9DA); g.fillRect(15, 23, 18, 18)
+        }
+        assertFalse(hasPaintedAirportSearchField(solidIcon))
+        val ringWithoutHandle = image(968, 65, 0x171E2D)
+        ringWithoutHandle.createGraphics().useGraphics { g ->
+            g.drawImage(finder, 0, 0, null)
+            g.color = Color(0x171E2D); g.fillRect(10, 16, 32, 36)
+            g.color = Color(0xC2C9DA); g.stroke = java.awt.BasicStroke(2f)
+            g.drawOval(16, 24, 16, 16)
+        }
+        assertFalse(hasPaintedAirportSearchField(ringWithoutHandle))
+        val wrongRow = image(968, 65, 0x171E2D)
+        wrongRow.createGraphics().useGraphics { g ->
+            g.color = Color(0x343D52); g.drawRoundRect(0, 0, 967, 64, 12, 12)
+            g.color = Color(0xC2C9DA); g.drawString("KRK", 48, 41)
+        }
+        assertFalse(hasPaintedAirportSearchField(wrongRow))
+    }
+
+    @Test @Tag("smoke")
     fun `language tile requires five ascending columns on common baseline`() {
         val tile = image(158, 108, 0x202A3C)
         tile.createGraphics().useGraphics { g ->
