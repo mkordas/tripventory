@@ -1,6 +1,7 @@
 package io.tripventory.countryprofile
 
 import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.common.ConflictException
 import io.tripventory.shared.countryprofile.*
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
@@ -129,6 +130,35 @@ class CountryProfileService(
             userId, encoded,
         )
         return stamped
+    }
+
+    @Transactional
+    fun selectTravellerPassport(userId: UUID, request: SelectTravellerPassportRequest): TravellerSettingsDto {
+        val iso = request.passport.trim().uppercase()
+        require(iso.matches(Regex("[A-Z]{2}"))) { "Invalid passport country" }
+        // Insert an empty account row only if absent, then lock it. The picker
+        // changes one preference and must not overwrite a newer settings write.
+        jdbc.update(
+            "INSERT INTO user_traveller_settings (user_id, settings_json) VALUES (?, ?) ON CONFLICT (user_id) DO NOTHING",
+            userId, objectMapper.writeValueAsString(TravellerSettingsDto()),
+        )
+        val raw = checkNotNull(jdbc.queryForObject(
+            "SELECT settings_json FROM user_traveller_settings WHERE user_id = ? FOR UPDATE",
+            String::class.java, userId,
+        ))
+        val current = runCatching { objectMapper.readValue(raw, TravellerSettingsDto::class.java) }
+            .getOrElse { throw ConflictException("Traveller settings cannot currently be updated") }
+            .migrateLegacyCurrency(request.legacyCurrency)
+        val passports = (listOf(iso) + current.passportNationalities).distinct()
+        if (passports.size > 5) throw ConflictException("Passport limit reached")
+        val changed = current.copy(passportNationalities = passports, passportDeclined = false, updatedAt = Instant.now().toString())
+        jdbc.update(
+            "UPDATE user_traveller_settings SET settings_json = ?, updated_at = now() WHERE user_id = ?",
+            objectMapper.writeValueAsString(changed), userId,
+        )
+        // Match the existing read contract, preserving the stored legacy device
+        // fields rather than treating an inferred voltage as confirmed.
+        return if (changed.deviceConfirmed) changed else changed.copy(plugProfile = PlugProfileDto())
     }
 
     @Transactional

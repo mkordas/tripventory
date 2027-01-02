@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import io.tripventory.shared.countryprofile.TravellerSettingsDto
+import io.tripventory.shared.countryprofile.SelectTravellerPassportRequest
 import io.tripventory.compose.motion.export.MotionExportFactsDto
 import io.tripventory.shared.api.CreateMotionProjectRequestDto
 import io.tripventory.shared.api.MotionProjectRevisionDto
@@ -103,6 +104,8 @@ interface TravelDataApi {
     suspend fun updateTravellerSettings(
         settings: TravellerSettingsDto
     ): TravellerSettingsDto = settings
+    suspend fun selectTravellerPassport(request: SelectTravellerPassportRequest): TravellerSettingsDto =
+        error("Passport selection is unavailable")
     /** Overview figures: all time, one [year], up to [through], or [from]..[to]. */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null,
         from: String? = null, to: String? = null): OverviewStatsDto? = null

@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import io.tripventory.shared.countryprofile.TravellerSettingsDto
+import io.tripventory.shared.countryprofile.SelectTravellerPassportRequest
 import io.tripventory.compose.motion.export.MotionExportFactsDto
 import io.tripventory.shared.api.CreateMotionProjectRequestDto
 import io.tripventory.shared.api.MotionProjectRevisionDto
@@ -728,6 +729,14 @@ class KtorTravelDataApi(
             auth(token)
             contentType(ContentType.Application.Json)
             setBody(settings)
+        }.body()
+    }
+
+    override suspend fun selectTravellerPassport(request: SelectTravellerPassportRequest): TravellerSettingsDto = call { token ->
+        http.put("$baseUrl/api/v1/settings/traveller/passport") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
         }.body()
     }
 

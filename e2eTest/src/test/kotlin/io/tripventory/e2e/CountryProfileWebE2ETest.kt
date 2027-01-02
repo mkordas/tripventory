@@ -40,7 +40,13 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.locator("#cp-tab-overview").clickCompose()
         assertThat(page.locator("#cp-fx-card")).isVisible()
         // en-GB browser: citizenship is assumed until the traveller chooses one.
-        assertThat(page.locator("#cp-tile-entry")).containsText("Assumed GB")
+        val entry = page.locator("#cp-tile-entry")
+        entry.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(entry).not().containsText("GB")
+        entry.clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-entry-assumed")).containsText("GB")
+        page.keyboard().press("Escape")
+        assertThat(page.locator("#cp-detail")).hasCount(0)
 
         val water = page.locator("#cp-tile-water")
         water.clickCompose(requireWholeBounds = true)
@@ -160,7 +166,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
             consent.tapComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
         }
         check(response.ok()) { "Manual marking consent failed: ${response.status()}" }
-        val payload = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
+        val payload = com.google.gson.JsonParser.parseString(checkNotNull(response.request().postData())).asJsonObject
         check(!payload.has("includedCategoryCodes") || payload["includedCategoryCodes"].isJsonNull)
         val saved = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
         check(saved["allowManualCountryMarking"].asBoolean && selected(saved) == selected(current))
@@ -263,8 +269,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-fx-card")).containsText("NBP")
         val entry = page.locator("#cp-tile-entry")
         entry.scrollComposeIntoView(bottomInset = 32.0)
-        assertThat(entry).containsText("Dhaka")
-        assertThat(entry).containsText("PL")
+        assertThat(entry).not().containsText("Dhaka")
+        assertThat(entry).not().containsText("PL")
         assertThat(entry).not().containsText("Assumed")
         val clockBounds = checkNotNull(page.locator("#cp-tile-clock").boundingBox())
         val visaBounds = checkNotNull(entry.boundingBox())
@@ -289,6 +295,76 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(source).isVisible()
         source.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
         captureEvidence("country-profile-bgd-detail-phone")
+        assertThat(page.locator("#cp-entry-passport")).containsText("Polish passport")
+        assertThat(page.locator("#cp-entry-assumed")).hasCount(0)
+        val change = page.locator("#cp-entry-change")
+        change.scrollComposeIntoView(bottomInset = 32.0)
+        change.clickCompose(requireWholeBounds = true)
+        page.setViewportSize(360, 800)
+        // A focused phone country detail deliberately has no bottom navigation.
+        // Keep the original conservative 104px browser clearance and also prove
+        // the entire control fits the actual scroll viewport, not a missing dock.
+        assertThat(page.locator("#main-bottom-navigation")).hasCount(0)
+        fun framePassportControl(control: com.microsoft.playwright.Locator) {
+            control.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 250L)
+            val viewport = checkNotNull(page.viewportSize())
+            val pane = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            val bounds = checkNotNull(control.boundingBox())
+            check(bounds.width > 0 && bounds.height > 0 &&
+                bounds.x >= maxOf(0.0, pane.x) &&
+                bounds.x + bounds.width <= minOf(viewport.width.toDouble(), pane.x + pane.width) &&
+                bounds.y >= maxOf(0.0, pane.y + 8.0) &&
+                bounds.y + bounds.height <= minOf(viewport.height - 104.0, pane.y + pane.height - 8.0)) {
+                "Passport control is clipped in the focused phone detail: $control"
+            }
+        }
+        val search = page.locator("#cp-passport-search")
+        framePassportControl(search)
+        page.fillCompose("Search", "Germany", testTagOverride = "cp-passport-search", inMainList = true)
+        val german = page.locator("#cp-passport-DE")
+        german.scrollComposeIntoView(bottomInset = 104.0, minimumStableMillis = 250L)
+        german.clickCompose(requireWholeBounds = true)
+        val savePassport = page.locator("#cp-passport-save")
+        framePassportControl(savePassport)
+        captureEvidence("country-profile-passport-confirm-360")
+        // Exercise the real control's failure and retry UI; only the first
+        // request is rejected synthetically, the retry reaches PostGIS.
+        var rejectFirst = true
+        page.route("**/api/v1/settings/traveller/passport") { route ->
+            if (route.request().method() == "PUT" && rejectFirst) {
+                rejectFirst = false
+                route.fulfill(Route.FulfillOptions().setStatus(409).setContentType("application/json").setBody("{}"))
+            } else route.resume()
+        }
+        val denied = page.waitForResponse({ it.request().method() == "PUT" && it.url().endsWith("/api/v1/settings/traveller/passport") && it.status() == 409 }) {
+            savePassport.clickComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 250L)
+        }
+        check(denied.status() == 409)
+        assertThat(page.locator("#cp-passport-error")).containsText("Try again")
+        assertThat(savePassport).isEnabled()
+        consoleErrors.remove("Failed to load resource: the server responded with a status of 409 (Conflict)")
+        val response = page.waitForResponse({
+            it.request().method() == "PUT" && it.url().endsWith("/api/v1/settings/traveller/passport")
+        }) {
+            framePassportControl(savePassport)
+            savePassport.clickComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 250L)
+        }
+        check(response.status() == 200)
+        val actual = page.request().get(response.url().removeSuffix("/passport"), fixtureRequestOptions())
+        check(actual.ok())
+        val saved = JsonParser.parseString(actual.text()).asJsonObject
+        check(saved.getAsJsonArray("passportNationalities").map { it.asString } == listOf("DE", "PL"))
+        check(saved.get("homeCountryKey").asString == "POL")
+        val request = JsonParser.parseString(checkNotNull(response.request().postData())).asJsonObject
+        check(request.get("passport").asString == "DE")
+        check(!request.has("homeCountryKey")) { "Passport selection must not send unrelated settings" }
+        assertThat(page.locator("#cp-entry-passport")).containsText("Germany")
+        assertThat(page.locator("#country-entry-caveat")).hasCount(0)
+        page.reload()
+        entry.scrollComposeIntoView(bottomInset = 32.0)
+        entry.clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-entry-passport")).containsText("Germany")
+        assertThat(page.locator("#cp-entry-assumed")).hasCount(0)
     }
 
     @Test
