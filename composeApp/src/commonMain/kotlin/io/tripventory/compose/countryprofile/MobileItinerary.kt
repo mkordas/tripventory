@@ -50,6 +50,21 @@ internal fun SavedFlightOption.mobileDeparture() = flightTime(
     scheduledDepartureInstant, scheduledDepartureLocal, scheduledDepartureOffset, departureZone,
 )
 
+internal data class MobileFlightTime(val flight: SavedFlightOption, val departure: Instant?, val order: Instant?)
+
+/** The timetable can position a corrupted actual time, but cannot certify a stay. */
+internal fun orderMobileFlights(flights: List<SavedFlightOption>): List<MobileFlightTime> {
+    val timed = flights.filterNot { it.dateOnly || it.status in setOf("CANCELLED", "CANCELED") }.map { flight ->
+        val departure = flight.mobileDeparture()
+        val order = departure ?: flightTime(null, null, null, flight.scheduledDepartureInstant,
+            flight.scheduledDepartureLocal, flight.scheduledDepartureOffset, flight.departureZone)
+            ?: flight.mobileArrival()
+        MobileFlightTime(flight, departure, order)
+    }
+    // With no usable clock at all, keep the source order instead of moving a missing leg to the front.
+    return if (timed.any { it.order == null }) timed else timed.sortedBy { it.order }
+}
+
 /** Require an unambiguous country. A nearby coastline is not evidence of island coverage. */
 @Composable
 internal fun mobileItinerary(directory: TravellerDirectory): List<MobileLeg> {
@@ -59,10 +74,9 @@ internal fun mobileItinerary(directory: TravellerDirectory): List<MobileLeg> {
     return key(sources, directory, revision) {
         produceState(emptyList<MobileLeg>()) {
             val airports = cancellableRunCatching { sources.airports.all() }.getOrNull() ?: return@produceState
-            val legs = sources.planned.filterNot { it.dateOnly || it.status in setOf("CANCELLED", "CANCELED") }
-                .map { it to it.mobileDeparture() }
-                .sortedBy { it.second }
-            value = legs.mapIndexedNotNull { i, (flight, _) ->
+            val legs = orderMobileFlights(sources.planned)
+            value = legs.mapIndexedNotNull { i, timed ->
+                val flight = timed.flight
                 val code = flight.actualDestinationIata ?: flight.scheduledDestinationIata ?: flight.destinationIata
                 val airport = plannedTripAirport(airports, code) ?: return@mapIndexedNotNull null
                 val country = directory.countries.singleOrNull { airport.countryName in it.countryNames }
@@ -71,12 +85,12 @@ internal fun mobileItinerary(directory: TravellerDirectory): List<MobileLeg> {
                     val zone = flight.actualArrivalZone ?: flight.arrivalZone
                     val arrival = flight.mobileArrival() ?: return@runCatching null
                     if (arrival < Clock.System.now()) return@runCatching null
-                    val following = legs.getOrNull(i + 1)?.first
+                    val following = legs.getOrNull(i + 1)?.flight
                     // Different airports in the same country are a stay, never a sterile connection.
                     val next = following?.takeIf {
                         it.originIata == code || plannedTripAirport(airports, it.originIata)?.countryName == airport.countryName
                     }
-                    val departure = if (next != null) legs[i + 1].second else null
+                    val departure = if (next != null) legs[i + 1].departure else null
                     if (next != null && departure == null) return@runCatching null
                     if (departure != null && departure.epochSeconds <= arrival.epochSeconds) return@runCatching null
                     val transit = departure != null && next?.originIata == code && shortMobileTransit(arrival, departure)

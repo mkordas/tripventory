@@ -63,6 +63,19 @@ class MobileItineraryTest {
         assertEquals(null, delayed.copy(actualDepartureLocal = "invalid").mobileDeparture())
     }
 
+    @Test fun anInvalidActualDepartureDoesNotTurnATransferIntoAThreeDayStay() {
+        val inbound = leg("KRK", "FRA", "DEU", 1, 3).flight.copy(
+            scheduledDepartureInstant = "2027-01-03T08:00:00Z", scheduledArrivalInstant = "2027-01-03T10:00:00Z")
+        val connection = leg("FRA", "NRT", "JPN", 18, 68).flight.copy(
+            scheduledDepartureInstant = "2027-01-03T11:00:00Z", scheduledArrivalInstant = "2027-01-03T22:00:00Z",
+            actualDepartureLocal = "invalid")
+        val ordered = orderMobileFlights(listOf(connection, inbound))
+        assertEquals(listOf(inbound, connection), ordered.map { it.flight })
+        assertEquals(null, ordered.last().departure)
+        assertEquals(inbound, orderMobileFlights(listOf(inbound,
+            connection.copy(scheduledDepartureInstant = null, scheduledArrivalInstant = null))).first().flight)
+    }
+
     @Test fun actualOffsetWinsAcrossTheDateLine() {
         val scheduled = leg("LAX", "NRT", "JPN", 10, 25).flight.copy(
             scheduledArrivalInstant = "2027-01-01T15:15:00Z", arrivalZone = "Asia/Tokyo")
