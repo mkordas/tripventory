@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1307": {
+      "owner": "dot-2004-map-recovery-guard",
+      "expectedHead": "69092bb344e05ee8935e2aee2b31395e7933a297",
+      "baseHead": "e4fcf9b250376f3739fc7121eef2fb90e8be10f7",
+      "leaseUntil": "2027-01-02T19:14:33.449Z"
+    }
+  }
 }
