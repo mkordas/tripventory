@@ -1,5 +1,9 @@
 {
   "checkpoints": [
+    ["flight-pulse-next-wide", "desktop"],
+    ["flight-pulse-next-phone", "mobile"],
+    ["flight-pulse-outcome-wide", "desktop"],
+    ["flight-pulse-outcome-phone", "mobile"],
     ["flight-pulse-car-wide", "desktop"],
     ["flight-pulse-car-phone", "mobile"],
     ["flight-pulse-alerts-wide", "desktop"],

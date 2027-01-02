@@ -176,6 +176,65 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `overview pulse selects an upcoming scheduled flight within seventy two hours`() = withFailureArtifact {
+        val tomorrow = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Warsaw")).plusDays(1)
+        val seeded = seedManualFlight("ZZ125", "KRK", "FRA", "${tomorrow}T08:00", "${tomorrow}T09:40", status = "PLANNED")
+        val id = JsonParser.parseString(seeded).asJsonObject.get("id").asString
+        seedManualFlight("ZZ126", "KRK", "FRA", "${tomorrow.plusDays(4)}T08:00", "${tomorrow.plusDays(4)}T09:40", status = "PLANNED")
+        var detailRequests = 0
+        page.onRequest { if (it.url().contains("/detail-times")) detailRequests++ }
+        val history = page.waitForResponse({ response ->
+            response.request().method() == "GET" && java.net.URI(response.url()).path == "/api/v1/flights"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(history.ok())
+        assertTrue(history.text().contains(id))
+        val next = page.locator("#pulse-next")
+        next.waitFor()
+        assertThat(next).containsText("ZZ125")
+        assertThat(next).not().containsText("ZZ126")
+        assertThat(next).containsText("Scheduled")
+        assertThat(next).containsText("Check flight details")
+        captureResponsiveEvidence("flight-pulse-next-wide", "flight-pulse-next-phone", next, phoneBottomInset = 100.0)
+        next.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$id") }
+        assertThat(page.locator("#flight-detail-number")).containsText("ZZ125")
+        assertEquals(0, detailRequests, "Overview and opening the flight must not spend provider quota")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `completed pulse compares persisted actual and scheduled instants`() = withFailureArtifact {
+        val seeded = seedManualFlight("ZZ127", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
+        val id = JsonParser.parseString(seeded).asJsonObject.get("id").asString
+        val path = "/api/v1/flights/$id"
+        val original = httpClient.send(backendRequest(path).GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, original.statusCode())
+        val version = JsonParser.parseString(original.body()).asJsonObject.get("rowVersion").asLong
+        val body = """{"expectedVersion":$version,"status":"COMPLETED",
+            "actualDeparture":{"localDateTime":"2020-05-01T08:14:00","timeZoneId":"Europe/Warsaw","utcOffset":"+02:00"},
+            "actualArrival":{"localDateTime":"2020-05-01T09:44:00","timeZoneId":"Europe/Berlin","utcOffset":"+02:00"}}"""
+        val saved = httpClient.send(backendRequest(path).header("Content-Type", "application/json")
+            .method("PATCH", HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, saved.statusCode(), saved.body())
+        val stored = httpClient.send(backendRequest(path).GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, stored.statusCode())
+        val actual = JsonParser.parseString(stored.body()).asJsonObject
+        assertEquals("COMPLETED", actual.get("status").asString)
+        assertEquals("MANUAL_USER", actual.getAsJsonObject("provenance").get("actualDeparture").asString)
+        assertEquals("MANUAL_USER", actual.getAsJsonObject("provenance").get("actualArrival").asString)
+        var detailRequests = 0
+        page.onRequest { if (it.url().endsWith("$path/detail-times")) detailRequests++ }
+        openSeededFlight("ARRIVED", "ZZ127")
+        val outcome = page.locator("#pulse-outcome")
+        revealBelow(outcome)
+        assertThat(outcome).containsText("Departure +14 min · Arrival +4 min")
+        assertThat(outcome).containsText("Made up 10 min")
+        captureResponsiveEvidence("flight-pulse-outcome-wide", "flight-pulse-outcome-phone", outcome, phoneBottomInset = 100.0)
+        assertEquals(0, detailRequests, "Actual saved history must not require a provider lookup")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `pulse reads only on request and ignores a late gate revision`() = withFailureArtifact {
         val flight = seedManualFlight("ZZ123", "KRK", "FRA", "2028-05-01T08:00", "2028-05-01T09:40", status = "PLANNED")
         val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
