@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:tv834-github-release-hosting": {
+      "owner": "dot-tv834-release-hosting-1053",
+      "expectedHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
+      "baseHead": "7a5381d4e9b25620124ff6b4bf7ac9310b608bb3",
+      "leaseUntil": "2027-01-02T10:03:00Z"
+    }
+  }
 }
