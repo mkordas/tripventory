@@ -555,18 +555,25 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         val toggle = page.locator("#experience-wow-calendar-toggle")
         val opened = page.locator("#experience-unvisited")
         assertThat(opened).hasCount(0)
-        val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
-            // On desktop the restored scroll can briefly expose the semantic calendar
-            // row while the real canvas is still painting the map above it. Require
-            // the actual calendar icon and title over three stable painted frames.
+        // A late direct-route anchor moved the desktop toggle y=52 to -363.
+        // Settle the actual Collections anchor before any wheel and admit the
+        // genuine calendar icon/title outside the independent HTTP response wait.
+        val desktopTarget = if (phone) null else {
+            waitForCollectionsAnchor(page)
+            toggle.scrollComposeInMainList(minimumStableMillis = 350L, gutterOnly = true)
+            assertThat(toggle).containsText("WOW Calendar")
+            assertThat(toggle).isEnabled()
+            toggle.requireStablePaintedBounds(browserBottomInset = bottomInset,
+                minimumTargetHeight = 47.5, reframeOnShift = true, allowStableNotice = true,
+                fullCssFrames = true, paintReady = ::hasPaintedWowCalendarToggle)
+        }
+        assertThat(opened).hasCount(0)
+        val response = page.waitForResponse({ result -> result.request().method() == "GET" &&
+            result.url().endsWith("/api/v1/places/experience-calendar") }) {
             if (phone) {
                 toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
             } else {
-                assertThat(toggle).containsText("WOW Calendar")
-                assertThat(toggle).isEnabled()
-                val box = toggle.requireStablePaintedBounds(browserBottomInset = bottomInset,
-                    minimumTargetHeight = 47.5, reframeOnShift = true,
-                    paintReady = ::hasPaintedWowCalendarToggle)
+                val box = checkNotNull(desktopTarget)
                 // The icon/title are real clickable content of the same Surface.
                 page.mouse().click(box.x + 60.0, box.y + box.height / 2.0)
             }

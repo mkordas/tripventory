@@ -352,8 +352,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
         assertTrue(!fullyVisibleInList("#collection-select-WORLD_UNESCO"),
             "An absent lazy target must immediately report no visible geometry")
-        // The global viewport can still accept a mirrored target above the scrolled list after reload.
-        parks.clickComposeInMainList()
+        // The failed phone trace had a stable mirror at y=349, but the real canvas
+        // painted Travel progress there. Use the same actual Compose layout witness
+        // as the independent exact cursor test, never the stale native mirror.
+        parks.clickPaintedControl("main-scroll-list", reframeMainList = true, nationalParksLayoutWitness = true,
+            allowStableNotice = true)
         assertThat(page.locator("#collection-picker")).containsText("National Parks")
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)

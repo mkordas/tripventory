@@ -1956,6 +1956,7 @@ abstract class WebE2ESupport {
         seasonalOptionLayoutWitness: Boolean = false,
         allowStableNotice: Boolean = false,
         reframeOnShift: Boolean = false,
+        fullCssFrames: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         require(minimumStableMillis >= 0L)
@@ -2019,11 +2020,38 @@ abstract class WebE2ESupport {
                 }
                 return@waitForCondition false
             }
-            val frame = page().paintFrame(deadline, target)
+            // On the observed desktop trace the full frame completed in 2820ms
+            // while the clipped RPC exhausted its 2500ms cap. For that caller,
+            // use the complete CSS viewport then crop; still require three equal
+            // real target frames and the original absolute 30s admission ceiling.
+            val frame = if (fullCssFrames) {
+                val budget = remainingPaintRpcMillis(deadline, 6000.0)
+                val bytes = budget?.let {
+                    try {
+                        page().screenshot(Page.ScreenshotOptions().setTimeout(it)
+                            .setScale(com.microsoft.playwright.options.ScreenshotScale.CSS))
+                    } catch (_: com.microsoft.playwright.TimeoutError) { null }
+                }
+                val image = bytes?.let { javax.imageio.ImageIO.read(it.inputStream()) }
+                if (image == null || image.width != viewport.width || image.height != viewport.height) null
+                else completeCssViewportCrop(image, target.x, target.y, target.width, target.height)?.let {
+                    java.io.ByteArrayOutputStream().apply { javax.imageio.ImageIO.write(it, "png", this) }.toByteArray()
+                }
+            } else page().paintFrame(deadline, target)
             val (currentTarget, currentList, currentNotice) = pair.paintLayout(containerId, deadline, allowSettledNotice || allowStableNotice, nationalParksLayoutWitness, seasonalOptionLayoutWitness) ?: run {
                 reset(); return@waitForCondition false
             }
             if (frame == null || !same(target, currentTarget) || !same(pane, currentList) || !sameNotice(notice, currentNotice)) {
+                reset(); return@waitForCondition false
+            }
+            val currentViewport = checkNotNull(page().viewportSize())
+            if (currentViewport.width != viewport.width || currentViewport.height != viewport.height ||
+                currentTarget.x < maxOf(0.0, currentList.x) ||
+                currentTarget.x + currentTarget.width > minOf(currentViewport.width.toDouble(), currentList.x + currentList.width) ||
+                currentTarget.y < maxOf(0.0, currentList.y + verticalInset) ||
+                currentTarget.y + currentTarget.height > minOf(currentList.y + currentList.height - verticalInset, currentViewport.height - browserBottomInset) ||
+                currentTarget.height < minimumTargetHeight ||
+                (currentNotice != null && overlaps(currentNotice, currentTarget))) {
                 reset(); return@waitForCondition false
             }
             val matches = same(previousTarget, target) && same(previousList, pane) && sameNotice(previousNotice, notice) && previousFrame?.contentEquals(frame) == true

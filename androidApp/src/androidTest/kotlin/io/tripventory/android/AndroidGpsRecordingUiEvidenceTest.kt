@@ -5,13 +5,19 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -111,46 +117,99 @@ class AndroidGpsRecordingUiEvidenceTest {
         rule.setContent {
             TripventoryTheme {
                 CompositionLocalProvider(LocalUiStrings provides strings) {
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                        RoadTripPanel(api, travelApi, recorder, outbox, accountNamespace = account, flushOfflineQueue = {})
+                    // Match the real app's dark root and system safe-drawing insets.
+                    // The tagged viewport is inside the insets and outside scrolling.
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                            Column(Modifier.fillMaxSize().testTag("gps-evidence-safe-viewport")
+                                .verticalScroll(rememberScrollState()).padding(16.dp)) {
+                                RoadTripPanel(api, travelApi, recorder, outbox, accountNamespace = account, flushOfflineQueue = {})
+                            }
+                        }
                     }
                 }
             }
         }
-        rule.onNodeWithTag("road-trip-resume-record-button").performScrollTo().assertIsDisplayed().performClick()
-        rule.onNodeWithTag("road-trip-resume-record-button").assertDoesNotExist()
+        val recordCard = rule.onNodeWithTag("road-trip-record-card")
+        val tripCard = rule.onNodeWithTag("road-trip-item-synthetic-gps", useUnmergedTree = true)
+        val resume = rule.onNodeWithTag("road-trip-resume-record-button")
+        val stop = rule.onNodeWithTag("road-trip-stop-record-button")
+        val counter = rule.onNodeWithTag("road-trip-points-synthetic-gps", useUnmergedTree = true)
+        val pill = rule.onNodeWithTag("road-trip-recording-pill", useUnmergedTree = true)
+        val menu = rule.onNodeWithTag("road-trip-options-synthetic-gps", useUnmergedTree = true)
+
+        fun activeCard(samples: Int) {
+            assertFullyVisible(recordCard, "recording card")
+            assertFullyVisible(rule.onNodeWithText("Recording is active. Saved samples: $samples"), "active counter")
+            assertFullyVisible(stop, "Stop and save", touch = true)
+        }
+        fun activeList(samples: Int) {
+            assertFullyVisible(tripCard, "saved trip row")
+            assertFullyVisible(counter, "list counter")
+            counter.assertTextEquals("GPS points saved: $samples")
+            assertFullyVisible(pill, "recording pill")
+            assertFullyVisible(menu, "trip menu", touch = true)
+        }
+
+        resume.performScrollTo().assertIsDisplayed()
+        assertFullyVisible(resume, "initial Resume", touch = true)
+        resume.performClick()
+        resume.assertDoesNotExist()
         rule.runOnIdle { recorder.emit(4) }
-        rule.onNodeWithTag("road-trip-record-card").performScrollTo()
-        rule.onNodeWithText("Recording is active. Saved samples: 4").assertIsDisplayed()
-        rule.onNodeWithTag("road-trip-stop-record-button").assertIsDisplayed()
-        capture("active-$label")
-        rule.onNodeWithTag("road-trip-points-synthetic-gps", useUnmergedTree = true).performScrollTo().assertIsDisplayed().assertTextEquals("GPS points saved: 4")
-        rule.onNodeWithTag("road-trip-recording-pill", useUnmergedTree = true).assertIsDisplayed()
-        capture("active-list-$label")
+        recordCard.performScrollTo()
+        capture("active-$label") { activeCard(4) }
+        tripCard.performScrollTo()
+        capture("active-list-$label") { activeList(4) }
 
         rule.runOnIdle { recorder.interrupt() }
-        rule.onNodeWithTag("road-trip-recording-pill", useUnmergedTree = true).assertDoesNotExist()
-        rule.onNodeWithTag("road-trip-record-card").performScrollTo()
-        rule.onNodeWithTag("road-trip-resume-record-button").assertIsDisplayed()
-        rule.onNode(hasText("GPS points saved: 4") and hasAnyAncestor(hasTestTag("road-trip-record-card")), useUnmergedTree = true).assertIsDisplayed()
-        rule.onNodeWithText("GPS is disabled. Enable location services to continue recording.").assertIsDisplayed()
-        capture("interrupted-$label")
-        rule.onNodeWithTag("road-trip-resume-record-button").performClick()
-        rule.onNodeWithTag("road-trip-resume-record-button").assertDoesNotExist()
+        pill.assertDoesNotExist()
+        recordCard.performScrollTo()
+        capture("interrupted-$label") {
+            assertFullyVisible(recordCard, "interrupted recording card")
+            assertFullyVisible(resume, "Resume", touch = true)
+            assertFullyVisible(stop, "Stop and save", touch = true)
+            assertFullyVisible(rule.onNode(hasText("GPS points saved: 4") and
+                hasAnyAncestor(hasTestTag("road-trip-record-card")), useUnmergedTree = true), "interrupted counter")
+            assertFullyVisible(rule.onNodeWithText("GPS is disabled. Enable location services to continue recording."), "GPS disabled explanation")
+        }
+        resume.performClick()
+        resume.assertDoesNotExist()
         rule.runOnIdle { recorder.emit(5) }
-        rule.onNodeWithTag("road-trip-record-card").performScrollTo()
-        rule.onNodeWithText("Recording is active. Saved samples: 5").assertIsDisplayed()
-        rule.onNodeWithTag("road-trip-points-synthetic-gps", useUnmergedTree = true).performScrollTo().assertIsDisplayed().assertTextEquals("GPS points saved: 5")
-        rule.onNodeWithTag("road-trip-recording-pill", useUnmergedTree = true).assertIsDisplayed()
-        capture("resumed-list-$label")
+        recordCard.performScrollTo()
+        // On landscape the complete controls and list need separate frames.
+        capture("resumed-$label") { activeCard(5) }
+        tripCard.performScrollTo()
+        capture("resumed-list-$label") { activeList(5) }
         // Only the disposable synthetic namespace is removed.
         rule.runOnIdle { OfflineReadCache(namespace = account).clearAll() }
     }
 
-    private fun capture(view: String) {
+    /** Reject partial layout bounds and hit targets under system UI, not just semantic visibility. */
+    private fun assertFullyVisible(node: SemanticsNodeInteraction, label: String, touch: Boolean = false) {
+        val actual = node.assertIsDisplayed().fetchSemanticsNode()
+        val frame = actual.boundsInRoot
+        val viewport = rule.onNodeWithTag("gps-evidence-safe-viewport").fetchSemanticsNode().boundsInRoot
+        assertTrue("$label has clipped geometry: $frame in $viewport",
+            frame.width + 1f >= actual.size.width && frame.height + 1f >= actual.size.height &&
+                frame.left >= viewport.left - 1f && frame.right <= viewport.right + 1f &&
+                frame.top >= viewport.top - 1f && frame.bottom <= viewport.bottom + 1f)
+        if (touch) {
+            val hit = actual.touchBoundsInRoot
+            val px48 = 48f * InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+            assertTrue("$label has clipped or inaccessible touch bounds: $hit in $viewport",
+                hit.width >= px48 - 1f && hit.height >= px48 - 1f &&
+                    hit.left >= viewport.left - 1f && hit.right <= viewport.right + 1f &&
+                    hit.top >= viewport.top - 1f && hit.bottom <= viewport.bottom + 1f)
+        }
+    }
+
+    private fun capture(view: String, required: () -> Unit) {
         rule.waitForIdle()
+        required()
         val bitmap = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
         try {
+            // Recheck the same complete targets after the real full-screen readback.
+            required()
             PlatformTestStorageRegistry.getInstance().openOutputFile("tripventory-gps-synthetic-$view.png").use {
                 assertTrue("Native full-screen PNG must be written", bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
