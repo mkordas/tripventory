@@ -15,6 +15,8 @@ import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.sights.application.CuratedSightCatalogSyncService
 import io.tripventory.sights.application.SightCatalogRepository
 import io.tripventory.sights.infrastructure.jdbc.JdbcReplacedPlaceMerge
+import io.tripventory.sights.infrastructure.jdbc.CatalogueIdentityHealthIndicator
+import io.tripventory.sights.infrastructure.jdbc.CatalogueIdentitySteadyHealthIndicator
 import io.tripventory.sync.application.SyncMutationCommand
 import io.tripventory.sync.application.SyncMutationService
 import io.tripventory.sync.application.SyncWantMutationPayload
@@ -28,6 +30,8 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.boot.health.contributor.Status
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
@@ -37,15 +41,39 @@ import org.springframework.transaction.TransactionDefinition
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
 import org.testcontainers.junit.jupiter.Testcontainers
+import tools.jackson.databind.ObjectMapper
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
 import java.time.LocalDate
 import java.util.UUID
 
 /** An approved catalogue-only cutover refuses old user evidence and preserves all kept history. */
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class], properties = ["tripventory.catalogue.identity-cutover-approved=true"])
+@SpringBootTest(
+    classes = [TripventoryApplication::class],
+    properties = ["tripventory.catalogue.identity-cutover-approved=true"],
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+)
 @ActiveProfiles("local")
 class ReplacedPlaceMergeIntegrationTest {
+    @LocalServerPort private var port: Int = 0
+    private val healthHttp = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+    private val healthJson = ObjectMapper()
+    private fun assertHealth(path: String, expected: Int, status: String) {
+        val response = healthHttp.send(
+            HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/actuator/health/$path"))
+                .timeout(Duration.ofSeconds(8)).GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(expected, response.statusCode())
+        // No component names, row counts, exceptions, credentials or other details.
+        assertEquals(healthJson.readTree("""{"status":"$status"}"""), healthJson.readTree(response.body()))
+    }
     @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var catalogueIdentity: CatalogueIdentityHealthIndicator
     @Autowired private lateinit var transactionManager: PlatformTransactionManager
     @Autowired private lateinit var visits: VisitEpisodeService
     @Autowired private lateinit var curatedSync: CuratedSightCatalogSyncService
@@ -105,6 +133,60 @@ class ReplacedPlaceMergeIntegrationTest {
     private fun wish(user: UUID, place: UUID, at: String) {
         jdbc.update("INSERT INTO place_want_episode(id, user_id, geo_entity_id, wanted_at) VALUES (?, ?, ?, ?::timestamptz)", UUID.randomUUID(), user, place, at)
         jdbc.update("INSERT INTO place_want_revision(user_id, geo_entity_id, revision) VALUES (?, ?, 3)", user, place)
+    }
+
+    @Test
+    @Transactional
+    fun `catalogue health is status only and reads the committed activation receipt`() {
+        assertEquals(Status.UP, catalogueIdentity.health().status)
+        assertTrue(catalogueIdentity.health().details.isEmpty())
+        assertHealth("catalogueIdentity", 200, "UP")
+        assertHealth("readiness", 200, "UP")
+        // The temporary approved candidate is ready to activate, but cannot admit ordinary rollouts.
+        assertHealth("catalogueIdentitySteady", 503, "DOWN")
+        val steady = CatalogueIdentitySteadyHealthIndicator(catalogueIdentity, approved = false)
+        assertEquals(Status.UP, steady.health().status)
+        assertTrue(steady.health().details.isEmpty())
+        // The outer test transaction simulates an unfinished mutation; the receipt
+        // endpoint's independent transaction sees the real committed activation.
+        jdbc.update("DELETE FROM catalogue_identity_cutover")
+        assertEquals(0, count("SELECT count(*)::int FROM catalogue_identity_cutover"))
+        assertEquals(Status.UP, catalogueIdentity.health().status)
+        // A new process has not completed the startup application runners yet.
+        val notReady = CatalogueIdentityHealthIndicator(jdbc, transactionManager)
+        assertEquals(Status.DOWN, notReady.health().status)
+        assertTrue(notReady.health().details.isEmpty())
+    }
+
+    @Test
+    fun `catalogue health refuses a missing committed receipt even after startup`() {
+        // This class has its own synthetic PostGIS database and runs sequentially.
+        val edition = "unesco-primary-v1"
+        val activated = checkNotNull(jdbc.queryForObject(
+            "SELECT activated_at::text FROM catalogue_identity_cutover WHERE edition = ?", String::class.java, edition,
+        ))
+        try {
+            assertEquals(1, jdbc.update("DELETE FROM catalogue_identity_cutover WHERE edition = ?", edition))
+            // No test-managed transaction: the deletion is genuinely committed.
+            val unavailable = catalogueIdentity.health()
+            assertEquals(Status.DOWN, unavailable.status)
+            assertTrue(unavailable.details.isEmpty())
+            assertHealth("catalogueIdentity", 503, "DOWN")
+            assertHealth("readiness", 503, "DOWN")
+            assertHealth("catalogueIdentitySteady", 503, "DOWN")
+            assertEquals(Status.DOWN, CatalogueIdentitySteadyHealthIndicator(catalogueIdentity, approved = false).health().status)
+        } finally {
+            jdbc.update("INSERT INTO catalogue_identity_cutover(edition, activated_at) VALUES (?, ?::timestamptz) ON CONFLICT DO NOTHING",
+                edition, activated)
+        }
+        assertEquals(Status.UP, catalogueIdentity.health().status)
+        assertHealth("catalogueIdentity", 200, "UP")
+        assertHealth("readiness", 200, "UP")
+        // The temporary approved candidate is ready to activate, but cannot admit ordinary rollouts.
+        assertHealth("catalogueIdentitySteady", 503, "DOWN")
+        val steady = CatalogueIdentitySteadyHealthIndicator(catalogueIdentity, approved = false)
+        assertEquals(Status.UP, steady.health().status)
+        assertTrue(steady.health().details.isEmpty())
     }
 
     @Test

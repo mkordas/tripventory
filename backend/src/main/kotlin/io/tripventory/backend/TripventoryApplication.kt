@@ -19,7 +19,7 @@ fun main(args: Array<String>) {
 }
 
 internal fun startTripventory(args: Array<String>): ConfigurableApplicationContext {
-    val context = runApplication<TripventoryApplication>(*args) { addInitializers(CatalogueCutoverBackup()) }
+    val context = runApplication<TripventoryApplication>(*args)
     // The catalogue runners have returned. Scheduled web maintenance must not keep this CLI alive.
     if (context.environment.matchesProfiles("geonames-import") &&
         context.environment.getProperty("spring.main.web-application-type").equals("none", ignoreCase = true)

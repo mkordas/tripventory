@@ -5,7 +5,7 @@ Related: [Owner decisions OP-03](../architecture/OWNER_DECISIONS.md), [backlog](
 
 ## 1. Safety contract
 
-- The one-way UNESCO identity cutover (OP-08) is pending. Until it runs, Web deployments of a revision with `V1293` stop before any change, and Release cannot finish its Web part. Start `hourly.yml` on `main` with `identity_cutover=activate`; see [the cutover steps](../research/top-1000/canonical-migration-plan.md#existing-database-activation).
+- The one-way UNESCO identity cutover (OP-08) is pending. Ordinary Web deployments stay blocked until the live exact catalogue identity receipt is verified; Release cannot finish its Web part before that. Use the separate protected [Catalogue identity one-shot cutover](../../.github/workflows/catalogue-identity-cutover.yml), defaulting to read-only admission, following the [cutover runbook](../../deploy/test/catalogue-cutover-runbook.md). Activation requires actual existing provider, exclusive writer and recovery proof. No automatic old-binary rollback or backup deletion is allowed.
 - The formal Release workflow is manual only. The existing hourly Web and green-main Android delivery triggers are unchanged.
 - Dry run is the default. It runs Gradle configuration and resolves the task graph; dependency/toolchain downloads and ordinary CI usage are possible, but no Gradle task action, signing, publication or cloud provisioning is intended or enabled.
 - The current production origin is `https://tripventory.app`, backed by the existing `tripventory-test` service. Existing protected environments are `tripventory-test` and `android-phone`; their names are retained to preserve identity and signing. A future separate staging environment must not use production data or signing material.

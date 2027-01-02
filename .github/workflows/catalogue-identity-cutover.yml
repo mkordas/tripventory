@@ -1,0 +1,104 @@
+name: Catalogue identity one-shot cutover
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Read-only admission check, or explicitly activate the verified one-way cutover
+        type: choice
+        options: [check, activate]
+        default: check
+      target_sha:
+        description: Full exact qualified main commit SHA containing the reviewed migration
+        required: true
+      ci_run_id:
+        description: Exact successful main push Tripventory CI run ID
+        required: true
+      confirm_activation:
+        description: Confirm the owner-approved production interruption and final backup (activate only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: tripventory-test
+  cancel-in-progress: false
+jobs:
+  cutover:
+    if: github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' && (inputs.action == 'check' || inputs.confirm_activation)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    environment: tripventory-test
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      PROJECT: ${{ vars.TEST_PROJECT }}
+      REGION: europe-west3
+      URL: ${{ vars.TEST_ORIGIN }}
+      CLIENT: ${{ vars.TEST_GOOGLE_CLIENT }}
+      TARGET_SHA: ${{ inputs.target_sha }}
+      CI_RUN_ID: ${{ inputs.ci_run_id }}
+      GH_TOKEN: ${{ github.token }}
+      TEST_CUTOVER_PROOF: ${{ vars.TEST_CUTOVER_PROOF }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validate versioned one-shot code and exact target
+        run: |
+          set -euo pipefail
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ && "$CI_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$(cat deploy/test/catalogue-identity-cutover.txt)" == unesco-primary-v1 ]]
+          # Exact target must be current main; never select another revision implicitly.
+          [[ "$TARGET_SHA" == "$GITHUB_SHA" && "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$TARGET_SHA" ]]
+          cd deploy/test && python3 -m unittest -v test_catalogue_cutover.py test_revision.py
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.TEST_WIF_PROVIDER }}
+          service_account: ${{ vars.TEST_DEPLOYER }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify current provider, writer topology, existing credentials and prior recovery
+        run: |
+          set -euo pipefail
+          command -v psql >/dev/null || { echo "No existing PostgreSQL client; cutover refused before drain."; exit 1; }
+          python3 deploy/test/catalogue_cutover.py check --sha "$TARGET_SHA" --run-id "$CI_RUN_ID" --receipt "$RUNNER_TEMP/catalogue-cutover-receipt.json"
+      - uses: actions/download-artifact@v5
+        if: inputs.action == 'activate' && inputs.confirm_activation
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.ci_run_id }}
+          pattern: 'web-e2e-{revision,backend-jar,wasm-dist}'
+          path: ${{ runner.temp }}/artifacts
+      - name: Package and publish exact existing registry image
+        if: inputs.action == 'activate' && inputs.confirm_activation
+        id: image
+        run: |
+          set -euo pipefail
+          [[ "$PROJECT" == tripventory-test && "$URL" == https://tripventory-test-424715901681.europe-west3.run.app ]]
+          DEPLOY_SHA="$TARGET_SHA" bash deploy/test/package.sh "$RUNNER_TEMP/artifacts" "$RUNNER_TEMP/image"
+          host="$REGION-docker.pkg.dev"
+          name="$host/$PROJECT/tripventory-test/app:$TARGET_SHA"
+          docker build -t "$name" "$RUNNER_TEMP/image"
+          gcloud auth configure-docker "$host" --quiet
+          docker push "$name" | tee "$RUNNER_TEMP/catalogue-image-push.log"
+          digest="$(gcloud artifacts docker images describe "$name" --project="$PROJECT" --format='value(image_summary.digest)')"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          grep -F "digest: $digest " "$RUNNER_TEMP/catalogue-image-push.log" >/dev/null
+          printf 'image=%s\n' "$host/$PROJECT/tripventory-test/app@$digest" >> "$GITHUB_OUTPUT"
+      - name: Drain, verify final backup, activate exactly once and remove approval
+        if: inputs.action == 'activate' && inputs.confirm_activation
+        env:
+          CATALOGUE_CUTOVER_ACTIVATE: 'true'
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: |
+          set -euo pipefail
+          python3 deploy/test/catalogue_cutover.py activate --sha "$TARGET_SHA" --run-id "$CI_RUN_ID" --image "$IMAGE" --receipt "$RUNNER_TEMP/catalogue-cutover-receipt.json"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: catalogue-cutover-receipt
+          path: ${{ runner.temp }}/catalogue-cutover-receipt.json
+          if-no-files-found: ignore
+          retention-days: 7

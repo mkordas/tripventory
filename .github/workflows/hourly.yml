@@ -3,12 +3,6 @@ on:
   schedule:
     - cron: '17 0,7-23 * * *'
   workflow_dispatch:
-    inputs:
-      identity_cutover:
-        description: "One-way UNESCO identity cutover: activate closes the service for some minutes and copies the database first; drop-backup removes that copy."
-        type: choice
-        options: [none, activate, drop-backup]
-        default: none
   # Recover missed cron ticks and pushes whose CI was still running at :17.
   workflow_run:
     workflows: ["Tripventory CI"]
@@ -24,7 +18,7 @@ concurrency:
 jobs:
   check:
     if: >-
-      github.ref == 'refs/heads/main' && vars.TEST_DEPLOY_ENABLED == 'true' && inputs.identity_cutover != 'drop-backup' &&
+      github.ref == 'refs/heads/main' && vars.TEST_DEPLOY_ENABLED == 'true' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.event == 'push' &&
         github.event.workflow_run.conclusion == 'success' &&
@@ -74,7 +68,7 @@ jobs:
     needs: check
     if: needs.check.outputs.run_id != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
     environment: tripventory-test
     permissions:
       contents: read
@@ -113,15 +107,10 @@ jobs:
       - name: Update existing service and verify
         env:
           GH_TOKEN: ${{ github.token }}
-          CUTOVER: ${{ inputs.identity_cutover }}
         run: |
           set -euo pipefail
           [[ "$PROJECT" == tripventory-test && "$URL" == https://tripventory-test-424715901681.europe-west3.run.app ]]
           python3 deploy/test/revision.py validate "$DEPLOY_SHA" "$DEPLOY_RUN_ID"
-          # Stops here, before the image and the database, while the one-way cutover is pending.
-          if [[ "$CUTOVER" != activate ]]; then
-            python3 deploy/test/identity_cutover.py ready "$RUNNER_TEMP/image/backend.jar"
-          fi
           host="$REGION-docker.pkg.dev"
           image="$host/$PROJECT/tripventory-test/app:$DEPLOY_SHA"
           gcloud auth configure-docker "$host" --quiet
@@ -135,40 +124,9 @@ jobs:
           # A newer pending main must not cancel an already qualified deployment.
           # Recheck exact CI, ancestry and monotonic progression immediately before mutation.
           python3 deploy/test/revision.py validate "$DEPLOY_SHA" "$DEPLOY_RUN_ID"
-          if [[ "$CUTOVER" == activate ]]; then
-            python3 deploy/test/identity_cutover.py activate "$image"
-          else
-            gcloud run services update tripventory-test --project="$PROJECT" --region="$REGION" --image="$image" \
-              --startup-probe='httpGet.path=/actuator/health,httpGet.port=8080,periodSeconds=10,timeoutSeconds=5,failureThreshold=24' --quiet
-          fi
-          curl -fsS --max-time 60 "$URL/actuator/health" | jq -e '.status == "UP"'
+          gcloud run services update tripventory-test --project="$PROJECT" --region="$REGION" --image="$image" \
+            --remove-env-vars=TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_APPROVED \
+            --startup-probe='httpGet.path=/actuator/health/readiness,httpGet.port=8080,periodSeconds=10,timeoutSeconds=5,failureThreshold=24' --quiet
+          curl -fsS --max-time 60 "$URL/actuator/health/readiness" | jq -e '.status == "UP"'
+          curl -fsS --max-time 30 "$URL/actuator/health/catalogueIdentitySteady" | jq -e '.status == "UP"'
           test "$(curl -fsS --max-time 30 "$URL/revision.txt")" = "$DEPLOY_SHA"
-      - name: Open the service again after an interrupted cutover
-        if: ${{ !success() && inputs.identity_cutover == 'activate' }}
-        run: python3 deploy/test/identity_cutover.py recover
-
-  drop-backup:
-    if: github.ref == 'refs/heads/main' && vars.TEST_DEPLOY_ENABLED == 'true' && inputs.identity_cutover == 'drop-backup'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    environment: tripventory-test
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      PROJECT: ${{ vars.TEST_PROJECT }}
-      REGION: europe-west3
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          sparse-checkout: deploy/test
-      - uses: google-github-actions/auth@v3
-        with:
-          workload_identity_provider: ${{ vars.TEST_WIF_PROVIDER }}
-          service_account: ${{ vars.TEST_DEPLOYER }}
-      - uses: google-github-actions/setup-gcloud@v3
-      - name: Remove the private copy of the database
-        run: |
-          [[ "$PROJECT" == tripventory-test ]]
-          python3 deploy/test/identity_cutover.py drop-backup

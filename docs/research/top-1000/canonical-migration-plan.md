@@ -70,23 +70,16 @@ The full OP-08 catalogue edition is delivered in one change, with a guarded one-
 
 ### Existing-database activation
 
-On 2027-01-02 the owner chose to run the cutover as a step of the deployment workflow. Start `hourly.yml` on `main` with `identity_cutover=activate`. It does this in order:
+On 2027-01-02 the owner approved a one-shot production cold cutover using the existing deployment service, with a verified final backup and no destructive history operation. Use the dedicated protected [catalogue identity workflow](../../../.github/workflows/catalogue-identity-cutover.yml), not an ordinary hourly deployment. The [cutover runbook](../../../deploy/test/catalogue-cutover-runbook.md) describes the exact admission, actual provider and recovery evidence, and fail-closed phase receipts.
 
-1. Checks that one revision has all traffic and that no instance is kept running. Otherwise nothing changes.
-2. Closes the service to the public, scales it to zero and waits until a running request can no longer write.
-3. Starts the new version with approval. Before Flyway runs, `CatalogueCutoverBackup` copies the whole database inside the same server (`<database>_before_unesco_primary`) and compares the rows of every table. PostgreSQL refuses the copy while anyone else is connected.
-4. Runs the guarded cutover in one transaction.
-5. Starts the same version without approval. It only starts on a completed cutover, so this is the proof. Then the service is marked with the label `identity-cutover` and opened.
+1. Default check is read-only. Verify the exact green main artifact, existing service and credential, no tagged or competing writers, actual database/provider identity and recovery evidence. Never infer these from the Terraform example or absence of users.
+2. On explicitly confirmed activation, recheck admission, pin the exact registry image digest, disable the existing service and prove complete writer drain before the final on-demand backup. Require a successful, uniquely identified backup receipt from the actual existing provider.
+3. Stage and start only the exact candidate with temporary approval and catalogue-gated readiness. The migration refuses historical references as described above, and the durable marker commits in the same verified catalogue transaction.
+4. Verify the exact deployed SHA and catalogue/readiness receipt on both public origins; create a forward steady-state revision from the same image digest without the temporary approval. Restore only the prior scaling profile, not an old binary.
 
-If a step fails or the run is cancelled, the workflow opens the service again. It uses the new version if the cutover was complete, and the previous one if not. Do not retry by weakening the guard or deleting old records.
+If any phase fails or becomes uncertain, stop and reconcile the actual cloud/database state. Once the candidate starts, a failed verification attempts to disable only that exact candidate, and records if the stop cannot be confirmed. Never automatically reopen the old version, delete a backup, rename databases or restore over current data. A provider backup is not a proof of executed recovery; the workflow requires independently verified existing restore readiness. No new IAM, credential issuance, infrastructure or provider cost is authorized by this workflow.
 
-The guard refuses any visit, wish, achievement or collection entry on one of the old ids, also a closed one. It also refuses private binary content that it cannot read: a connected mailbox and a story draft, which expires after seven days. The workflow prints the table name if it may read the log. A local database of a developer needs `TRIPVENTORY_CATALOGUE_IDENTITY_CUTOVER_APPROVED=true` once, or a fresh volume.
-
-Rehearsed on 2027-01-02 with a database that the live release created, plus 30,000 synthetic places, on a quarter of one processor: copy and cutover took 107 seconds of the 240 that the startup probe allows. Before the cutover the previous version started again after a refusal. The copy, put back by renaming, also worked with the previous version.
-
-Until the label is there, every ordinary deployment of this version stops before it changes the service or the database. The migration has the highest number, so that an older version still starts after it. A lower number would make Flyway refuse the older version.
-
-The copy holds private data and is for this cutover only. Remove it within seven days with `identity_cutover=drop-backup`. To go back while it exists: close and stop the service, rename both databases, and start the previous image. Writes made since the cutover are lost, so this needs the owner's decision. Do not roll back to a binary that can recreate retired catalogue rows or write old identifiers on the new database.
+The guard refuses a visit, wish, achievement, collection entry, or unreviewed reference to one of the retired identifiers, including closed history. A local developer may deliberately test with synthetic data and explicit approval. The source-level local synthetic PostGIS rehearsal is useful but not a witness of the live provider, credentials, writer isolation, backup or restore ability. Ordinary deployments remain blocked until the exact live catalogue receipt is verified.
 
 The exact fresh/legacy PostGIS integration tests, concurrent/rollback behavior, native/web CI and current visual evidence are release prerequisites; no production migration is claimed until these and operational verification actually pass.
 
