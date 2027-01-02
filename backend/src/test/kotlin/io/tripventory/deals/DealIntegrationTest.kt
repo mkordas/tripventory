@@ -37,7 +37,7 @@ class DealIntegrationTest {
         val db = DriverManagerDataSource(SharedPostgisContainer.jdbcUrlFor("tripventory_deals_test"),
             SharedPostgisContainer.username, SharedPostgisContainer.password)
         JdbcTemplate(db).execute("CREATE TABLE app_user(id uuid PRIMARY KEY); CREATE TABLE auth_session(id uuid PRIMARY KEY)")
-        ResourceDatabasePopulator(ClassPathResource("db/migration/V930__country_profile.sql"), ClassPathResource("db/migration/V1291__flight_deals.sql"), ClassPathResource("db/migration/V1291_1__deal_radar.sql"), ClassPathResource("db/migration/V1291_2__deal_jobs.sql"), ClassPathResource("db/migration/V1291_3__calendar_access.sql"), ClassPathResource("db/migration/V1291_4__calendar_selection_revision.sql")).execute(db)
+        ResourceDatabasePopulator(ClassPathResource("db/migration/V930__country_profile.sql"), ClassPathResource("db/migration/V1291_0_1__flight_deals.sql"), ClassPathResource("db/migration/V1291_1__deal_radar.sql"), ClassPathResource("db/migration/V1291_2__deal_jobs.sql"), ClassPathResource("db/migration/V1291_3__calendar_access.sql"), ClassPathResource("db/migration/V1291_4__calendar_selection_revision.sql")).execute(db)
         val jdbc = JdbcTemplate(db)
         val tx = TransactionTemplate(DataSourceTransactionManager(db))
         val env = MockEnvironment().apply { setActiveProfiles("local") }

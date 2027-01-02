@@ -57,7 +57,7 @@ class BookingWorkerTest {
         val db = DriverManagerDataSource(SharedPostgisContainer.jdbcUrlFor("tripventory_booking_worker"),
             SharedPostgisContainer.username,SharedPostgisContainer.password)
         JdbcTemplate(db).execute("CREATE TABLE app_user(id uuid PRIMARY KEY); CREATE TABLE auth_session(id uuid PRIMARY KEY)")
-        val migrations = listOf("V930__country_profile","V1291__flight_deals","V1291_1__deal_radar","V1291_2__deal_jobs",
+        val migrations = listOf("V930__country_profile","V1291_0_1__flight_deals","V1291_1__deal_radar","V1291_2__deal_jobs",
             "V1291_3__calendar_access","V1291_4__calendar_selection_revision")
         ResourceDatabasePopulator(*migrations.map { ClassPathResource("db/migration/$it.sql") }.toTypedArray()).execute(db)
         val jdbc = JdbcTemplate(db)

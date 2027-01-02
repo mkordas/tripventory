@@ -78,6 +78,15 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM deal_calendar_attempt WHERE owner_id = ?", userId)
         jdbc.update("DELETE FROM deal_calendar WHERE owner_id = ?", userId)
         jdbc.update("DELETE FROM user_traveller_settings WHERE user_id = ?", userId)
+        // Fly Together account-scoped state.
+        jdbc.update("DELETE FROM flight_recurring_exclusion WHERE share_id IN (SELECT id FROM flight_recurring_share WHERE sender_user_id = ? OR recipient_user_id = ?)", userId, userId)
+        jdbc.update("DELETE FROM flight_recurring_share WHERE sender_user_id = ? OR recipient_user_id = ?", userId, userId)
+        jdbc.update("DELETE FROM flight_personal_arrival WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_share_participant WHERE user_id = ? OR session_id IN (SELECT id FROM flight_share_session WHERE host_user_id = ?)", userId, userId)
+        jdbc.update("DELETE FROM flight_share_invitation WHERE sender_user_id = ? OR recipient_user_id = ?", userId, userId)
+        jdbc.update("DELETE FROM flight_share_session WHERE host_user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_share_connection WHERE user_id = ? OR peer_user_id = ?", userId, userId)
+        jdbc.update("DELETE FROM user_pairing_code WHERE user_id = ?", userId)
     }
 
     /** Test shortcut for toggling local deterministic Travel Story availability and one-shot 503 retry recovery. */

@@ -25,6 +25,13 @@ class FlywayVersionsTest(unittest.TestCase):
                             "R__repeatable.sql")
         self.assertEqual(0, result.returncode, result.stderr)
 
+    def test_nested_ticket_fraction_is_distinct_and_normalized(self):
+        result = self.check("V1291__fly_together.sql", "V1291_0_1__flight_deals.sql", "V1291_1__deal_radar.sql")
+        self.assertEqual(0, result.returncode, result.stderr)
+        duplicate = self.check("V1291_0_1__flight_deals.sql", "V1291.0.1.0__duplicate.sql")
+        self.assertEqual(1, duplicate.returncode)
+        self.assertIn("duplicate Flyway migration version 1291.0.1:", duplicate.stderr)
+
     def test_exact_duplicate_reports_filenames(self):
         result = self.check("V233__a.sql", "V233__b.sql")
         self.assertEqual(1, result.returncode)
