@@ -247,6 +247,7 @@ tasks.withType<Test>().configureEach {
 if (!webOnly && !iosSimOnly) {
     // Local Motion Studio export host (TV-542): ./gradlew :composeApp:runMotionHost --args="--handoff h.json --script s.json --out out --authorize --fake-encoder"
     // Travel film to MP4: ./gradlew :composeApp:runMotionHost --args="--film film.json --ffmpeg /path/to/ffmpeg --out out --authorize"
+    // Travel Fingerprint loop to MP4: the same with --fingerprint tripventory-fingerprint-loop.json
     val jvmMain = kotlin.targets.getByName("jvm").compilations.getByName("main")
     tasks.register<JavaExec>("runMotionHost") {
         group = "application"

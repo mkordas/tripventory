@@ -57,6 +57,7 @@ import io.tripventory.shared.api.CountryReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.api.RarestFindsDto
+import io.tripventory.shared.api.TravelFingerprintDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.api.CollectionMemberDto
 import io.tripventory.shared.api.CollectionMembersPageDto
@@ -179,6 +180,10 @@ class KtorTravelDataApi(
 
     override suspend fun rarestFinds(): RarestFindsDto = call { token ->
         http.get("$baseUrl/api/v1/dashboard/rarest-finds") { auth(token) }.body()
+    }
+
+    override suspend fun travelFingerprint(): TravelFingerprintDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/travel-fingerprint") { auth(token) }.body()
     }
 
     override suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int?,

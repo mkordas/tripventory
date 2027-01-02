@@ -9,6 +9,13 @@ import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.store.MigratingStorage
 import io.tripventory.shared.offline.store.PlatformUnavailableStorage
 
+internal data class FlightRecovery(
+    val key: String,
+    val encoded: String,
+    val sourceAttempts: Map<String, Long> = emptyMap(),
+    val expectedSources: Map<String, String> = emptyMap(),
+)
+
 internal fun hasPhysicalCopy(storage: OfflineCacheStorage, namespace: String, key: String): Boolean {
     val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
     val fallback = (storage as? MigratingStorage)?.countryFallbackMarkerStorage()

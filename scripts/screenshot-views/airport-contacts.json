@@ -13,7 +13,9 @@
       "mobile"
     ]
   ],
-  "paths": [],
+  "paths": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/CountriesWebE2ETest.kt"
+  ],
   "rules": [
     {
       "priority": 70,

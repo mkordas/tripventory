@@ -7,6 +7,8 @@ import io.tripventory.shared.explore.ExploreLinkCodec
 sealed interface AppRoute {
     data object Overview : AppRoute
     data object MappaMundi : AppRoute
+    /** Full view of the Travel Fingerprint (`#/overview/fingerprint`). */
+    data object TravelFingerprint : AppRoute
     data object Flights : AppRoute
     /** CSV flight import screen (`#/flights/import`, moved from `#/places/import` in TV-234). */
     data object FlightImport : AppRoute
@@ -70,6 +72,7 @@ object AppRoutes {
     fun toHash(route: AppRoute): String = when (route) {
         AppRoute.Overview -> "#/overview"
         AppRoute.MappaMundi -> "#/mappa-mundi"
+        AppRoute.TravelFingerprint -> "#/overview/fingerprint"
         AppRoute.Flights -> "#/flights"
         AppRoute.FlightImport -> "#/flights/import"
         is AppRoute.FlightDetail -> "#/flights/${route.flightId}"
@@ -153,7 +156,7 @@ object AppRoutes {
         val query = hash.substringAfter('?', "")
         val segments = path.trim('/').split('/').filter(String::isNotEmpty)
         return when (segments.firstOrNull()?.lowercase()) {
-            "overview" -> AppRoute.Overview
+            "overview" -> if (segments.getOrNull(1).equals("fingerprint", ignoreCase = true)) AppRoute.TravelFingerprint else AppRoute.Overview
             "mappa-mundi" -> if (segments.size == 1) AppRoute.MappaMundi else DEFAULT
             "flights" -> when (val second = segments.getOrNull(1)) {
                 null -> AppRoute.Flights

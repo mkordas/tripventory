@@ -920,6 +920,143 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `fingerprint refusal guards payload and ledger until exact replacement and retirement persist`() = runTest {
+        val key = OfflineReadCache.KEY_TRAVEL_FINGERPRINT
+        val ledger = OfflineReadCache.KEY_TRAVEL_FINGERPRINT_LEDGER
+        val codec = io.tripventory.shared.api.TravelFingerprintCacheDto.serializer()
+        val old = io.tripventory.shared.api.TravelFingerprintCacheDto("2026-01-01", io.tripventory.shared.api.TravelFingerprintDto(
+            countries = listOf(io.tripventory.shared.api.TravelFingerprintCountryDto("synthetic-country", "Old")), countingVersion = "1"))
+        val fresh = old.copy(result = io.tripventory.shared.api.TravelFingerprintDto(countingVersion = "2"))
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var blocked: String? = null
+            fun blockedKey(name: String) = blocked?.let { name.contains(".$it.") || name.endsWith(".$it") } == true
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) {
+                if (blockedKey(key)) error("private payload write refused")
+                values[key] = value
+            }
+            override fun remove(key: String) {
+                if (blockedKey(key)) error("private payload erase refused")
+                values.remove(key)
+            }
+        }
+        val cache = OfflineReadCache(storage, "fingerprint-recovery")
+        assertEquals(LocalWriteResult.Stored, cache.save(key, codec, old))
+        assertEquals(LocalWriteResult.Stored, cache.save(ledger, String.serializer(), "synthetic-old-ledger"))
+        storage.blocked = ledger
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        assertNull(cache.load(key, codec))
+        assertNull(cache.load(ledger, String.serializer()))
+        assertIs<LocalWriteResult.Failed>(cache.save(ledger, String.serializer(), "new-before-grant"))
+        val attempt = cache.beginPrivateRead(key)
+        assertFalse(cache.resolvePrivateRead(key, attempt, true, listOf(key)))
+        assertFalse(cache.grantTravelFingerprint(attempt, fresh))
+        val deniedRestart = OfflineReadCache(storage, "fingerprint-recovery")
+        assertTrue(deniedRestart.privateReadDenied(key))
+        assertNull(deniedRestart.load(ledger, String.serializer()))
+        storage.blocked = key
+        assertFalse(cache.grantTravelFingerprint(cache.beginPrivateRead(key), fresh))
+        assertTrue(cache.privateReadDenied(key))
+        storage.blocked = null
+        assertTrue(cache.grantTravelFingerprint(cache.beginPrivateRead(key), fresh))
+        val reopened = OfflineReadCache(storage, "fingerprint-recovery")
+        assertFalse(reopened.privateReadDenied(key))
+        assertEquals(fresh, reopened.load(key, codec))
+        assertNull(reopened.load(ledger, String.serializer()), "older reveal ledger must not revive")
+        assertEquals(LocalWriteResult.Stored, reopened.save(ledger, String.serializer(), "fresh-ledger"))
+    }
+
+    @Test
+    fun `fingerprint refusal persists when a successor read starts while the marker lock is occupied`() = runTest {
+        val key = OfflineReadCache.KEY_TRAVEL_FINGERPRINT
+        val ledger = OfflineReadCache.KEY_TRAVEL_FINGERPRINT_LEDGER
+        val codec = io.tripventory.shared.api.TravelFingerprintCacheDto.serializer()
+        val old = io.tripventory.shared.api.TravelFingerprintCacheDto("2026-01-01",
+            io.tripventory.shared.api.TravelFingerprintDto(countingVersion = "old"))
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var hold = false
+            var failErase = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(name: String) {
+                if (failErase && (name.contains(".$key.") || name.contains(".$ledger."))) error("erase refused")
+                values.remove(name)
+            }
+            override suspend fun awaitPersistence() {
+                if (hold) { hold = false; entered.complete(Unit); release.await() }
+            }
+        }
+        val cache = OfflineReadCache(storage, "fingerprint-successor")
+        assertEquals(LocalWriteResult.Stored, cache.save(key, codec, old))
+        assertEquals(LocalWriteResult.Stored, cache.save(ledger, String.serializer(), "old-ledger"))
+        storage.hold = true
+        val unrelated = async { cache.resolvePrivateRead("unrelated", cache.beginPrivateRead("unrelated"), false) }
+        entered.await()
+        storage.failErase = true
+        val denied = async { cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)) }
+        runCurrent()
+        assertTrue(cache.privateReadDenied(key))
+        assertNull(cache.load(ledger, String.serializer()))
+        cache.beginPrivateRead(key) // a successor fetch starts, but no authoritative grant exists
+        release.complete(Unit)
+        unrelated.await(); denied.await()
+        val restarted = OfflineReadCache(storage, "fingerprint-successor")
+        assertTrue(restarted.privateReadDenied(key))
+        assertNull(restarted.load(key, codec))
+        assertNull(restarted.load(ledger, String.serializer()))
+        storage.failErase = false
+        val fresh = old.copy(result = old.result.copy(countingVersion = "new"))
+        assertTrue(restarted.grantTravelFingerprint(restarted.beginPrivateRead(key), fresh))
+        val recovered = OfflineReadCache(storage, "fingerprint-successor")
+        assertEquals(fresh, recovered.load(key, codec))
+        assertNull(recovered.load(ledger, String.serializer()))
+    }
+
+    @Test
+    fun `fingerprint recovery cannot clear a durable denial after the original login retires`() = runTest {
+        val key = OfflineReadCache.KEY_TRAVEL_FINGERPRINT
+        val ledger = OfflineReadCache.KEY_TRAVEL_FINGERPRINT_LEDGER
+        val codec = io.tripventory.shared.api.TravelFingerprintCacheDto.serializer()
+        val fresh = io.tripventory.shared.api.TravelFingerprintCacheDto("2026-01-01",
+            io.tripventory.shared.api.TravelFingerprintDto(countingVersion = "fresh"))
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var hold = false
+            private var flush = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(name: String, value: String) {
+                values[name] = value
+                if (hold && name.contains(".$ledger.")) { hold = false; flush = true }
+            }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (flush) { flush = false; entered.complete(Unit); release.await() }
+            }
+        }
+        val cache = OfflineReadCache(storage, "fingerprint-owner-recovery")
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        var owner = true
+        storage.hold = true
+        val pending = async { cache.grantTravelFingerprint(cache.beginPrivateRead(key), fresh) { owner } }
+        entered.await()
+        owner = false
+        release.complete(Unit)
+        assertFalse(pending.await())
+        val reopened = OfflineReadCache(storage, "fingerprint-owner-recovery")
+        assertTrue(reopened.privateReadDenied(key))
+        assertNull(reopened.load(key, codec))
+        assertNull(reopened.load(ledger, String.serializer()))
+        assertTrue(reopened.grantTravelFingerprint(reopened.beginPrivateRead(key), fresh))
+        assertEquals(fresh, reopened.load(key, codec))
+    }
+
+    @Test
     fun `country denial cannot be granted until its exact replacement survives storage failure`() = runTest {
         val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
         val storage = object : OfflineCacheStorage {

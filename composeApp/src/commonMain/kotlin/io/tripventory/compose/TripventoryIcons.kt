@@ -228,6 +228,12 @@ internal object TripventoryIcons {
         fromPath("Collapse", "M5 16h3v3h2v-5H5zM8 8H5v2h5V5H8zM14 19h2v-3h3v-2h-5zM16 8V5h-2v5h5V8z")
     }
 
+    /** Three rings around a first country, for the Travel Fingerprint. */
+    val Fingerprint: ImageVector by lazy {
+        fromPath("Fingerprint", "M12 10.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z" +
+            "M12 6.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zM12 8a4 4 0 1 1 0 8a4 4 0 1 1 0-8z" +
+            "M12 2.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19zM12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16z")
+    }
     val Pause: ImageVector by lazy {
         fromPath("Pause", "M6 5h4v14H6zM14 5h4v14h-4z")
     }

@@ -101,6 +101,19 @@ class ScreenshotSelectionTest(unittest.TestCase):
         owners = screens.scenario_owners(path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e")
         self.assertEqual(len(set(owners[name] for name in new)), 2)
 
+    def test_fingerprint_entry_copy_icons_and_api_have_actual_feature_evidence(self):
+        names = {name for name, _ in screens.VIEWS["travel-fingerprint"]}
+        self.assertEqual(len(names), 14)
+        for file in ("TravelFingerprintEntry.kt", "UiTextFingerprint.kt", "TravelDataApi.kt", "TripventoryIcons.kt"):
+            selected, unknown = screens.select("auto", [f"composeApp/src/commonMain/kotlin/io/tripventory/compose/{file}"])
+            self.assertFalse(unknown)
+            self.assertTrue(names.issubset(selected))
+        selected, unknown = screens.select("auto", ["e2eTest/src/test/kotlin/io/tripventory/e2e/CountriesWebE2ETest.kt"])
+        self.assertFalse(unknown)
+        self.assertIn("airport-contacts-wide-dark", selected)
+        owners = screens.scenario_owners(path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e")
+        self.assertEqual(4, len({owners[name] for name in names}))
+
     def test_aircraft_evidence_has_literal_scenarios_for_all_fourteen_views(self):
         names = {name for name, _ in screens.VIEWS["aircraft"]}
         self.assertEqual(len(names), 14)

@@ -14,6 +14,12 @@ internal enum class OverviewSection(
     val toggleTestTag: String,
     val bandTestTag: String
 ) {
+    TRAVEL_FINGERPRINT(
+        storageKey = "travel_fingerprint",
+        labelKey = UiTextFingerprint.TITLE,
+        toggleTestTag = "overview-toggle-travel-fingerprint",
+        bandTestTag = "overview-band-travel-fingerprint"
+    ),
     ACTIVE_WORLD_SETS(
         storageKey = "active_world_sets",
         labelKey = UiTextWorld.OVERVIEW_SECTION_WORLD_SETS,
@@ -46,9 +52,11 @@ internal data class OverviewSectionPrefs(
     val showActiveWorldSets: Boolean = true,
     val showRarityVaultPreview: Boolean = true,
     val showMonthlyChart: Boolean = true,
-    val showMarginNote: Boolean = true
+    val showMarginNote: Boolean = true,
+    val showTravelFingerprint: Boolean = true
 ) {
     fun isVisible(section: OverviewSection): Boolean = when (section) {
+        OverviewSection.TRAVEL_FINGERPRINT -> showTravelFingerprint
         OverviewSection.ACTIVE_WORLD_SETS -> showActiveWorldSets
         OverviewSection.RARITY_VAULT_PREVIEW -> showRarityVaultPreview
         OverviewSection.MONTHLY_CHART -> showMonthlyChart
@@ -56,6 +64,7 @@ internal data class OverviewSectionPrefs(
     }
 
     fun setVisible(section: OverviewSection, visible: Boolean): OverviewSectionPrefs = when (section) {
+        OverviewSection.TRAVEL_FINGERPRINT -> copy(showTravelFingerprint = visible)
         OverviewSection.ACTIVE_WORLD_SETS -> copy(showActiveWorldSets = visible)
         OverviewSection.RARITY_VAULT_PREVIEW -> copy(showRarityVaultPreview = visible)
         OverviewSection.MONTHLY_CHART -> copy(showMonthlyChart = visible)

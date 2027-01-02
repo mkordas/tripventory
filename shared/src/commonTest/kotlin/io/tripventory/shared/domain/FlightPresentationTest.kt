@@ -117,6 +117,7 @@ class FlightPresentationTest {
     fun `routes round trip and unknown paths open the overview`() {
         listOf(
             AppRoute.Overview,
+            AppRoute.TravelFingerprint,
             AppRoute.Flights,
             AppRoute.FlightImport,
             AppRoute.RoadTrips,

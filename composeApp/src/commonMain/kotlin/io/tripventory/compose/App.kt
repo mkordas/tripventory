@@ -678,6 +678,14 @@ fun App(
         refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, disconnected),
         retryGeneration = overviewFindReload
     )
+    val fingerprint = io.tripventory.compose.fingerprint.rememberTravelFingerprint(
+        api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, strings = strings,
+        enabled = route == AppRoute.TravelFingerprint || showingOverview && overviewPrefs.showTravelFingerprint,
+        watching = overviewPrefs.showTravelFingerprint,
+        pendingEdits = pendingMutations.isNotEmpty(),
+        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision),
+        owner = storyScope,
+    )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val scrollDestination = if (route is AppRoute.Settings) {
         settingsOriginRoute?.destination() ?: AppDestination.OVERVIEW
@@ -766,6 +774,7 @@ fun App(
         captureFocus = target.takeUnless { it == QuickCaptureTarget.IMPORT }
         capturePending = null
     }
+    fingerprint.navigate = ::navigateFeature
     LaunchedEffect(accountNamespace) {
         // The address bar is the source of truth, so Back/Forward, a pasted link and a refresh all land on the same screen.
         val initialHash = AppRoutes.toHash(route)
@@ -882,6 +891,7 @@ fun App(
     }
     CompositionLocalProvider(
         LocalAutoVisitEngine provides autoVisit,
+        io.tripventory.compose.fingerprint.LocalTravelFingerprint provides fingerprint,
         LocalOverviewReceiptScope provides scope,
         LocalOffline provides (disconnected || unreachable),
         io.tripventory.compose.explore.map.LocalOfflineRegionAccount provides accountNamespace.takeUnless { demoRestricted },

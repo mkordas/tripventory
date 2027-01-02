@@ -471,7 +471,9 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         // The semantic row can settle before the canvas finishes the direct-route scroll.
         // Align and sample the real painted control, then send exactly one pointer click.
         rows.first().scrollComposeIntoView(minimumStableMillis = 350L)
-        rows.first().clickPaintedControl("main-scroll-list")
+        // A persistent save warning at the top is independent of this read-only
+        // contact explanation. It must not move or overlap this actual target.
+        rows.first().clickPaintedControl("main-scroll-list", allowStableNotice = true)
         page.locator("#airport-contact-explain").waitFor()
         page.locator("#airport-contacts-layer").clickComposeInMainList()
         captureEvidence("airport-contacts-wide-dark")

@@ -102,8 +102,11 @@ class TravelAnalyticsFactsLoader(
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun loadSnapshot(userId: UUID, countriesOnly: Boolean = false): AnalyticsSnapshot {
-        val facts = facts(userId, countriesOnly)
+    fun loadSnapshot(userId: UUID, countriesOnly: Boolean = false): AnalyticsSnapshot =
+        AnalyticsSnapshot(facts(userId, countriesOnly), countingVersion(userId))
+
+    /** Opaque version of the traveller's counting choices; it does not change when only their history does. */
+    fun countingVersion(userId: UUID): String {
         val revision = jdbc.queryForObject(
             """SELECT COALESCE((SELECT string_agg(c.category_code || '=' || COALESCE(p.included,c.default_included)::text,
                             ',' ORDER BY c.category_code)
@@ -114,9 +117,8 @@ class TravelAnalyticsFactsLoader(
                          FROM user_country_counting_options WHERE user_id = ?), '')""",
             String::class.java, userId, userId,
         ).orEmpty()
-        val preferencesVersion = java.security.MessageDigest.getInstance("SHA-256")
+        return java.security.MessageDigest.getInstance("SHA-256")
             .digest("$userId|$revision".toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-        return AnalyticsSnapshot(facts, preferencesVersion)
     }
 
     /** Match entity cards using country, GeoNames and canonical name. Localize only returned rows. */

@@ -17,3 +17,4 @@ wrapped	TrashWebE2ETest
 places	CandidatePreviewWebE2ETest
 places	ExploreFiltersWebE2ETest
 places	ExploreBasemapWebE2ETest
+explore	TravelFingerprintWebE2ETest

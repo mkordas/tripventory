@@ -79,7 +79,7 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     is AppRoute.CountryProfile -> AppDestination.EXPLORE
     AppRoute.Achievements, is AppRoute.WrappedJourney, is AppRoute.WrappedWorldmark, is AppRoute.WrappedStory -> AppDestination.ACHIEVEMENTS
     is AppRoute.FlyTogether -> AppDestination.FLIGHTS
-    AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot, is AppRoute.LiveOdyssey -> AppDestination.OVERVIEW
+    AppRoute.TravelFingerprint, AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot, is AppRoute.LiveOdyssey -> AppDestination.OVERVIEW
 }
 
 /** Country Memories shares Overview navigation, but not its atlas, widgets or scroll state. */
@@ -125,7 +125,7 @@ internal fun resolveAppChromeLayout(
 ): AppChromeLayout {
     val isSettings = route is AppRoute.Settings
     val isLogbook = route == AppRoute.Logbook
-    val inFlightJourney = route is AppRoute.FlightJourney
+    val inFlightJourney = route is AppRoute.FlightJourney || route == AppRoute.TravelFingerprint
     val isStoryTaskRoute = route == AppRoute.MappaMundi || route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
     val selectedDestination = route.destination()
     val isExploreMapPhone = !expandedLayout &&

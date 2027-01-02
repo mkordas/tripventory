@@ -55,6 +55,7 @@ import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.domain.RarityTier
 
 private fun OverviewSection.icon(): ImageVector = when (this) {
+    OverviewSection.TRAVEL_FINGERPRINT -> TripventoryIcons.Fingerprint
     OverviewSection.ACTIVE_WORLD_SETS -> StatIcons.Public
     OverviewSection.RARITY_VAULT_PREVIEW -> TripventoryIcons.Trophy
     OverviewSection.MONTHLY_CHART -> StatIcons.CalendarMonth

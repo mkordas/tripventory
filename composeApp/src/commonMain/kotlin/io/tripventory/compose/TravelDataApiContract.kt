@@ -35,6 +35,7 @@ import io.tripventory.shared.api.CountryReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.api.RarestFindsDto
+import io.tripventory.shared.api.TravelFingerprintDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.api.CollectionMemberDto
 import io.tripventory.shared.api.CollectionMembersPageDto
@@ -112,6 +113,7 @@ interface TravelDataApi {
         kind: String, status: String = "ALL", cursor: String? = null, limit: Int = 30): io.tripventory.shared.api.TravelAnalyticsItemsDto? = null
     /** Confirmed lifetime highlights; null means unsupported by this API implementation, not an empty collection. */
     suspend fun rarestFinds(): RarestFindsDto? = null
+    suspend fun travelFingerprint(): TravelFingerprintDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
     /** Offline World Sets, capitals and core cities with ETag (TV-261). */
     suspend fun placeSnapshot(knownVersion: String? = null): PlaceSnapshotFetch = PlaceSnapshotFetch.NotModified
