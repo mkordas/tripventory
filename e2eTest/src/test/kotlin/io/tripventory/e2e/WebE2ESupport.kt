@@ -1966,12 +1966,18 @@ abstract class WebE2ESupport {
     protected fun Page.catalogueExploreResult(matchingText: String): Locator {
         val rows = locator("#explore-place-list [id^='explore-result-']")
             .filter(Locator.FilterOptions().setHasText(matchingText))
-        rows.first().waitFor()
         val pattern = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-        return rows.all().first { row ->
-            val placeId = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-")
-            pattern.matches(placeId)
+        // Editorial-only search results can arrive before visit-capable catalogue UUIDs.
+        // Snapshot all matching row identities atomically and wait for the real UUID.
+        var found: String? = null
+        waitForCondition {
+            found = (rows.evaluateAll("nodes => nodes.map(node => node.id)") as List<*>)
+                .filterIsInstance<String>()
+                .firstOrNull { pattern.matches(it.removePrefix("explore-result-")) }
+            found != null
         }
+        return locator("""#explore-place-list [id="${checkNotNull(found)}"]""")
+            .filter(Locator.FilterOptions().setHasText(matchingText))
     }
 
     companion object {
