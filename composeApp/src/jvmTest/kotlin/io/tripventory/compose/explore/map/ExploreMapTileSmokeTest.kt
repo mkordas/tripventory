@@ -22,12 +22,17 @@ class ExploreMapTileSmokeTest {
 
     @Test
     fun syntheticGridTracksMarkerThenRevealsAtlas() {
-        val scene = ImageComposeScene(720, 1280, Density(2f)) { OsmBasemapSmokeHost() }
+        // As in the app, one thread changes the state of the map. Without it, loads of the atlas and of the live tiles end on many.
+        val thread = OneThread()
+        val before = mapImages.used
+        val scene = ImageComposeScene(720, 1280, Density(2f), coroutineContext = thread) { OsmBasemapSmokeHost() }
         var time = 0L
         try {
             for (stage in listOf("Grid", "Pan", "Zoom", "Offline", "Denied")) {
                 var tags = emptyMap<String, SemanticsNode>()
-                for (frame in 1..60) {
+                val end = System.nanoTime() + 30_000_000_000L
+                while (System.nanoTime() < end) {
+                    thread.run()
                     time += 16_666_667
                     scene.render(time).close()
                     tags = buildMap {
@@ -38,6 +43,7 @@ class ExploreMapTileSmokeTest {
                         scene.semanticsOwners.forEach { visit(it.unmergedRootSemanticsNode) }
                     }
                     if ("grid-$stage-OK" in tags) break
+                    Thread.sleep(2)
                 }
                 assertTrue("grid-$stage-OK" in tags, "$stage: ${tags.keys}")
                 assertTrue(("explore-map-attribution" in tags) == (stage != "Denied"))
@@ -47,6 +53,12 @@ class ExploreMapTileSmokeTest {
             }
         } finally {
             scene.close()
+            // Loads that were under way end now and give their memory back, as they do in the app.
+            val end = System.nanoTime() + 10_000_000_000L
+            while (mapImages.used > before && System.nanoTime() < end) {
+                thread.run()
+                Thread.sleep(2)
+            }
         }
     }
 }
