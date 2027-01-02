@@ -122,13 +122,18 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
         fun primary(rgb: Int) = kotlin.math.abs((rgb shr 16 and 255) - 135) <= 12 &&
             kotlin.math.abs((rgb shr 8 and 255) - 156) <= 12 && kotlin.math.abs((rgb and 255) - 243) <= 12
-        // Both active and inactive tones must contrast with the surrounding dark surface.
+        // Match the theme's expected tone for the previous endpoint, not arbitrary blue ink.
+        // Material3 inactive primaryContainer (#293553) is exactly 11 luma above
+        // the adjacent surface (#202A3C); requiring 12 rejects the genuine track.
+        fun inactive(rgb: Int) = kotlin.math.abs((rgb shr 16 and 255) - 41) <= 6 &&
+            kotlin.math.abs((rgb shr 8 and 255) - 53) <= 6 && kotlin.math.abs((rgb and 255) - 83) <= 6
         fun trackColumn(x: Int): Boolean {
             val outside = (luma(image.getRGB(x, h / 8)) + luma(image.getRGB(x, h * 7 / 8))) / 2
             val rows = h * 2 / 5 until h * 3 / 5
             return rows.count { y ->
                 val rgb = image.getRGB(x, y)
-                luma(rgb) - outside >= 12 && (rgb and 255) - (rgb shr 16 and 255) >= 12
+                val expectedTone = if (clickFraction < 0.5) primary(rgb) else inactive(rgb)
+                expectedTone && luma(rgb) - outside >= 11 && (rgb and 255) - (rgb shr 16 and 255) >= 12
             } * 100 >= rows.count() * 70
         }
         val columns = (w / 10 until w * 9 / 10 step maxOf(1, w / 80)).toList()
